@@ -10,12 +10,11 @@ Decisões pendentes. Ao decidir, registre a resposta, a data e mova o item para 
 ## Pendentes
 
 ### Técnicas
-- [ ] **Engine** — ainda não escolhida. Critérios a considerar: suporte a isométrico 2:1 e pixel-perfect, co-op em rede, fluxo de trabalho com pixel art, licença/custo, familiaridade da equipe.
 - [ ] **Co-op** — local, online ou ambos? Quantos jogadores?
 - [ ] **Plataformas-alvo** — PC? Consoles? Steam Deck?
 
 ### Arte
-- [ ] **Resolução base** — tamanho de tile isométrico (ex.: 32×16, 64×32) e altura padrão de sprite de personagem.
+- [ ] **Resolução base** — tamanho de tile isométrico (ex.: 32×16, 64×32) e altura padrão de sprite de personagem. *Provisório no projeto: viewport 640×360, tile 64×32.*
 - [ ] **Paleta** — paleta fixa/limitada? Quantas cores?
 - [ ] **Direções de sprite** — 4 ou 8 direções?
 
@@ -26,7 +25,7 @@ Decisões pendentes. Ao decidir, registre a resposta, a data e mova o item para 
 - [ ] **Recursos de combate** — mana, stamina, outro recurso temático (ligado à praga?).
 
 ## Decididas
-*(vazio)*
+- [x] **Engine** — **Godot 4 (4.4+), GDScript tipado.** Decidido por Italo em 2026-11-30. Motivos e configuração em [[Arquitetura do Projeto]].
 
 ## Relacionados
 - [[GDD - Visao Geral]]

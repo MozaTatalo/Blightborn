@@ -1,8 +1,18 @@
 # =============================================================
 # Blightborn — .gitignore
-# Agnóstico de engine. Ao escolher a engine (ver
-# docs/00_Core/Questoes em Aberto.md), acrescente a seção dela.
+# Engine: Godot 4 (ver docs/04_Sistemas/Arquitetura do Projeto.md).
 # =============================================================
+
+# --- Godot 4 ---
+# Cache de importação e metadados locais do editor.
+.godot/
+# (export_presets.cfg é versionado; credenciais ficam em .godot/.)
+# Saídas de exportação.
+/exports/
+# Builds .NET (caso C# seja adotado no futuro).
+.mono/
+data_*/
+mono_crash.*.json
 
 # --- Sistema operacional ---
 .DS_Store

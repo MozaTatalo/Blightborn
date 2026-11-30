@@ -11,13 +11,32 @@ status: rascunho
 
 ## Status
 
-🩸 **Pré-produção.** Engine ainda não definida (ver [Questões em Aberto](docs/00_Core/Questoes%20em%20Aberto.md)).
+🩸 **Pré-produção.** Engine: **Godot 4.4+** (GDScript). Arquitetura em [Arquitetura do Projeto](docs/04_Sistemas/Arquitetura%20do%20Projeto.md).
+
+## Rodando
+
+1. Instale o [Godot 4.4+](https://godotengine.org/download) (versão padrão, não .NET).
+2. No Project Manager, **Import** → selecione `project.godot` na raiz do repositório.
+3. **F5** abre a arena de teste: WASD move, J/clique ataca (combo de 3), Espaço esquiva.
+
+### Gerando o executável (Windows)
+
+Com os export templates instalados (Editor → Manage Export Templates):
+
+```
+godot --headless --export-release "Windows Desktop" exports/windows/Blightborn.exe
+```
+
+O preset está em `export_presets.cfg`; a pasta `exports/` não é versionada.
 
 ## Estrutura do repositório
 
 ```
 Blightborn/
-├── docs/                 # Vault Obsidian: GDD e documentação viva
+├── project.godot         # Projeto Godot 4
+├── assets/               # Sprites, tilesets, áudio, fontes, shaders
+├── src/                  # Código e cenas por domínio (core, components, actors, camera, world, ui)
+├── docs/                 # Vault Obsidian: GDD e documentação viva (.gdignore)
 │   ├── 00_Core/          # Visão geral, pilares, convenções, questões em aberto
 │   ├── 01_Lore/          # Mundo, praga, facções, história
 │   ├── 02_Herois/        # Heróis pré-definidos, talentos, combos
@@ -29,7 +48,7 @@ Blightborn/
 └── README.md
 ```
 
-A pasta do código-fonte será criada quando a engine for escolhida, seguindo arquitetura **modular** (nunca monolítica).
+O código segue arquitetura **modular** (composição de componentes, máquina de estados genérica, dados em Resources). Detalhes em [Arquitetura do Projeto](docs/04_Sistemas/Arquitetura%20do%20Projeto.md).
 
 ## Documentação
 

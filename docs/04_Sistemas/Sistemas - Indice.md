@@ -9,6 +9,8 @@ Sistemas de jogo e seu status.
 
 | Sistema               | Status      | Nota |
 |-----------------------|-------------|------|
+| Arquitetura (Godot 4) | em-progresso | [[Arquitetura do Projeto]] |
+| Máquina de estados do herói | em-progresso | [[Maquina de Estados do Heroi]] |
 | Combate               | não iniciado | —   |
 | Talentos e combos     | não iniciado | —   |
 | Progressão do herói   | não iniciado | —   |
@@ -18,7 +20,8 @@ Sistemas de jogo e seu status.
 | Co-op                 | não iniciado | —   |
 
 ## Notas
-*(nenhuma ainda)*
+- [[Arquitetura do Projeto]] — engine, configuração, pastas e princípios de código
+- [[Maquina de Estados do Heroi]] — Idle, Move, Attack (combo), Dodge, Hurt, Dead
 
 Para documentar um sistema, use [[Template - Sistema]].
 

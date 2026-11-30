@@ -11,3 +11,9 @@
 *.wav      binary
 *.ogg      binary
 *.mp3      binary
+
+# Godot: recursos binários
+*.res      binary
+*.scn      binary
+*.ttf      binary
+*.otf      binary

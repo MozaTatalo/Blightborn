@@ -1,0 +1,80 @@
+---
+tags: [blightborn, sistema, combate]
+status: em-progresso
+---
+
+# Máquina de Estados do Herói
+
+## Objetivo
+Dar ao herói um controle **legível e punitivo**: cada ação tem início, meio e fim claros, e o jogador se compromete com ela. Reforça os pilares **Combate técnico** e **Desvantagem constante** (ver [[Pilares de Design]]).
+
+## Regras
+
+```mermaid
+stateDiagram-v2
+    [*] --> Idle
+    Idle --> Move: input de movimento
+    Move --> Idle: sem input
+    Idle --> Attack: atacar
+    Move --> Attack: atacar
+    Idle --> Dodge: esquivar (fora do cooldown)
+    Move --> Dodge: esquivar (fora do cooldown)
+    Attack --> Attack: atacar no buffer (próximo golpe do combo)
+    Attack --> Dodge: esquivar na recuperação (se o golpe permitir)
+    Attack --> Idle: fim do golpe
+    Dodge --> Idle: fim da esquiva
+    Idle --> Hurt: dano
+    Move --> Hurt: dano
+    Attack --> Hurt: dano
+    Hurt --> Idle: fim do stagger
+    Hurt --> Dead: vida zerada
+    Dead --> [*]
+```
+
+| Estado | O que faz | Sai para |
+|--------|-----------|----------|
+| **Idle** | Parado, desacelera | Move, Attack, Dodge, Hurt |
+| **Move** | Anda em iso 2:1 com aceleração | Idle, Attack, Dodge, Hurt |
+| **Attack** | Golpe em 3 fases: *windup* → *active* → *recovery* | Attack (combo), Dodge, Idle/Move, Hurt |
+| **Dodge** | Investida curta com i-frames; tem cooldown | Idle/Move |
+| **Hurt** | Stagger + knockback; perde o controle | Idle, Dead |
+| **Dead** | Terminal; emite `Hero.died` | — |
+
+### Ataque e combo
+- **Mira**: no início de cada golpe o herói vira para o alvo. Atacando com o **clique do mouse**, mira no cursor; com teclado/controle, na direção do movimento (ou mantém a direção atual). Decidido por Italo em 2026-11-30.
+- **Windup** (antecipação): o golpe ainda não acerta.
+- **Active**: hitbox ligado, pequeno avanço (*lunge*).
+- **Recovery**: herói vulnerável. Só a esquiva cancela, e só se `dodge_cancelable`.
+- Apertar atacar durante o golpe fica no **buffer** (0,2 s); no fim da recuperação encadeia o próximo golpe. O último golpe do combo básico é pesado e **não** cancela em esquiva.
+- Levar dano interrompe qualquer fase (exceto durante a esquiva, que é invulnerável).
+
+## Interações com outros sistemas
+- **Dano**: `Hurtbox` → `HealthComponent.damaged` → `Hero` pede `Hurt`; `died` → `Dead`.
+- **Visual**: estados chamam `hero.play_animation(nome)`; o sinal leva a direção em 8 vias.
+- **Talentos/combos** (futuro): heróis diferentes trocam a lista `combo` de `AttackData` e podem acrescentar estados (ex.: habilidade especial) sem mudar a máquina.
+
+## Parâmetros ajustáveis
+| Parâmetro | Valor inicial | Faixa | Observação |
+|-----------|---------------|-------|------------|
+| `move_speed` | 70 px/s (chão) | 50–110 | ~99 px/s na horizontal da tela |
+| `dodge_speed` / `dodge_duration` | 190 / 0,22 s | — | ~42 px no chão |
+| `dodge_cooldown` | 0,45 s | 0,3–1,0 | Esquiva não é spam |
+| `hurt_stun` | 0,25 s | 0,15–0,5 | |
+| Buffer de input | 0,2 s | 0,1–0,3 | `InputBuffer.buffer_window` |
+| Golpe 1 | 8 dano · 0,10/0,08/0,22 s | | windup/active/recovery |
+| Golpe 2 | 10 dano · 0,12/0,08/0,26 s | | |
+| Golpe 3 (pesado) | 18 dano · 0,22/0,10/0,40 s | | Não cancela em esquiva |
+
+## Notas técnicas
+- Código: `src/core/state_machine/` (genérico) e `src/actors/heroes/states/` (concreto).
+- Estados não trocam de estado sozinhos: emitem `transition_requested` e a `StateMachine` decide.
+- A máquina é genérica: inimigos usarão a mesma, com estados próprios.
+- Cena de teste: `src/world/test_arena/test_arena.tscn` (cena principal), com bonecos de treino.
+
+## Questões em aberto
+- Recurso de combate (stamina?) deve custar esquiva/ataque? Ver [[Questoes em Aberto]].
+- Hit-stop (congelar alguns frames no impacto) para dar peso aos golpes.
+
+## Relacionados
+- [[Arquitetura do Projeto]]
+- [[Sistemas - Indice]]
