@@ -11,8 +11,9 @@ extends RefCounted
 ## - canto de baixo: as covas dos que não voltaram;
 ## - canto de cima: a santa, com velas que alguém ainda acende.
 ##
-## Não há inimigos aqui. O ponto [code]&"arena_gate"[/code] marca o chão em
-## frente à Brecha.
+## Não há inimigos aqui. Pontos nomeados: [code]&"arena_gate"[/code] (chão em
+## frente à Brecha), [code]&"campfire"[/code], [code]&"shrine"[/code] e
+## [code]&"collector"[/code] (onde a negociante fica).
 
 ## Primeira e última célula da área murada.
 const LO := -11
@@ -108,6 +109,7 @@ static func _gate(layout: MapLayout) -> void:
 static func _camp(layout: MapLayout) -> void:
 	layout.add_decal(&"scorch", CENTER)
 	layout.add_prop(&"campfire", CENTER)
+	layout.markers[&"campfire"] = CENTER
 	layout.add_prop(&"bedroll", CENTER + Vector2(-44, 10))
 	layout.add_prop(&"bedroll", CENTER + Vector2(40, -8))
 	layout.add_prop(&"bedroll", CENTER + Vector2(-6, 44))
@@ -131,6 +133,7 @@ static func _supplies(layout: MapLayout) -> void:
 	layout.add_prop(&"barrel", Vector2(114, -100))
 	layout.add_prop(&"barrel_broken", Vector2(96, -112))
 	layout.add_prop(&"well", Vector2(88, -30))
+	layout.markers[&"collector"] = Vector2(66, -108)
 	layout.add_decal(&"puddle_6", Vector2(62, -10))
 	layout.add_decal(&"planks", Vector2(80, -112), true)
 
@@ -150,6 +153,7 @@ static func _memorial(layout: MapLayout) -> void:
 
 static func _shrine(layout: MapLayout) -> void:
 	layout.add_prop(&"statue", Vector2(-144, -144))
+	layout.markers[&"shrine"] = Vector2(-128, -128)
 	layout.add_prop(&"candles", Vector2(-122, -142))
 	layout.add_prop(&"candles", Vector2(-146, -120))
 

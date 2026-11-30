@@ -36,7 +36,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _on_hero_died() -> void:
 	_time = 0.0
 	if director:
-		RunRecord.report(director.wave, director.kills)
+		RunRecord.finish(director.wave, director.kills, false)
 
 
 func _draw() -> void:
@@ -47,9 +47,18 @@ func _draw() -> void:
 	_center("A PRAGA TE LEVOU", 150, 24, Color(TITLE, fade))
 	if director:
 		_center("Onda %d   ·   %d abates" % [director.wave, director.kills], 176, 8, Color(TEXT, fade))
+	_center(_ashes_line(), 188, 8, Color(TEXT, fade * 0.8))
 	if _time >= RESTART_DELAY:
 		var blink := 0.55 + 0.45 * sin(_time * 4.0)
 		_center("Ataque para voltar ao Refúgio", 210, 8, Color(TEXT, blink))
+
+
+func _ashes_line() -> String:
+	if RunRecord.last_ashes_kept > 0:
+		return "a vela votiva salvou %d cinzas   ·   %d ficaram" % [RunRecord.last_ashes_kept, RunRecord.last_ashes_lost]
+	if RunRecord.last_ashes_lost > 0:
+		return "%d cinzas ficaram com os mortos" % RunRecord.last_ashes_lost
+	return ""
 
 
 func _center(text: String, y: float, font_size: int, color: Color) -> void:
