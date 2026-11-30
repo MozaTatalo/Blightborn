@@ -1,0 +1,62 @@
+{
+	"frame": [
+		64,
+		64
+	],
+	"pivot": [
+		32,
+		46
+	],
+	"directions": 8,
+	"columns": 34,
+	"animations": {
+		"spawn": {
+			"start": 0,
+			"count": 6,
+			"fps": 8,
+			"loop": false
+		},
+		"idle": {
+			"start": 6,
+			"count": 4,
+			"fps": 4,
+			"loop": true
+		},
+		"chase": {
+			"start": 10,
+			"count": 8,
+			"fps": 9,
+			"loop": true
+		},
+		"windup": {
+			"start": 18,
+			"count": 4,
+			"fps": 8,
+			"loop": false
+		},
+		"strike": {
+			"start": 22,
+			"count": 2,
+			"fps": 16,
+			"loop": false
+		},
+		"recover": {
+			"start": 24,
+			"count": 2,
+			"fps": 3,
+			"loop": false
+		},
+		"stagger": {
+			"start": 26,
+			"count": 2,
+			"fps": 8,
+			"loop": false
+		},
+		"dead": {
+			"start": 28,
+			"count": 6,
+			"fps": 10,
+			"loop": false
+		}
+	}
+}
