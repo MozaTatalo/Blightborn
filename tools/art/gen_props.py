@@ -526,6 +526,106 @@ def blight_growth(seed: int, size: int, pods: int, tall: float) -> VoxelModel:
     return model
 
 
+# --- O Refúgio (lobby) ------------------------------------------------------------------
+
+def gate_arch(seed: int) -> VoxelModel:
+    """A Brecha: arco de pedra no muro do Refúgio, com a passagem tomada pela praga.
+
+    Ocupa 4 células de parede ao longo de u; a abertura olha para +v (a câmera).
+    """
+    width, depth, height = 64, 16, 56
+    model = VoxelModel(width, depth + 4, height + 6)
+    grid = model.grid()
+    u, v, z = int_grid(model)
+    model.box(0, 0, 0, width, depth, height, "stone")
+    brick_texture(model, seed, course=5, length=9)
+    stone_gradient(model)
+    # Topo roído pelo tempo.
+    top = height - np.round(6 * value_noise(u + seed * 5, v, 9, seed=seed)).astype(np.int64)
+    model.mat[(z >= top) & (v < depth)] = 0
+
+    # Abertura em arco pleno; atrás fica a membrana escura da praga.
+    half = np.abs(grid[0] - width / 2)
+    opening = (half < 17) & ((grid[2] < 26) | (half ** 2 + (grid[2] - 26) ** 2 < 17 ** 2))
+    model.mat[opening & (v >= 4) & (v < depth)] = 0
+    veil = opening & (v < 4)
+    model.fill(veil, "blight", -3)
+    veins = veil & (v == 3) & (value_noise(u + seed, z * 2, 5, seed=seed + 4) > 0.62)
+    model.fill(veins, "blight", 1)
+    glow = veil & (v == 3) & (hash2(u // 2, z // 2, seed + 9) < 0.07)
+    model.fill(glow, "pustule", 1, emissive=True)
+
+    # Aduelas mais claras contornando o arco e a pedra-chave com o crânio.
+    rim = (model.mat > 0) & (v >= 4) & (v < depth) & ~opening & (
+        (half < 20) & ((grid[2] < 26) | (half ** 2 + (grid[2] - 26) ** 2 < 20 ** 2)))
+    model.fill(rim, "stone_warm", 1)
+    model.box(29, 12, 41, 35, depth, 49, "stone_warm", 2)
+    skull(model, grid, (32, depth + 0.5, 45), facing=(0, 1))
+
+    # Raízes da praga escorrendo da passagem para o chão.
+    for i in range(7):
+        start = (17 + i * 5 + 3 * float(hash2(i, seed, 2)), 4, 0)
+        end = (start[0] + 6 * (float(hash2(i, seed, 3)) - 0.5), 12 + 7 * float(hash2(i, seed, 4)), 0)
+        model.fill(capsule(grid, start, end, 1.6, 0.7), "blight", 0)
+    speckle(model, seed, 0.06)
+    moss_patches(model, seed, line=9, amount=0.3)
+    return model
+
+
+def tent(seed: int) -> VoxelModel:
+    """Barraca de lona remendada; a entrada olha para +v."""
+    size_u, size_v, size_z = 26, 30, 24
+    model = VoxelModel(size_u, size_v, size_z)
+    grid = model.grid()
+    u, v, z = int_grid(model)
+    slope = 19.0 * (1.0 - np.abs(grid[0] - size_u / 2) / 12.0)
+    body = (grid[2] < slope) & (v >= 2) & (v < size_v - 2)
+    model.fill(body, "rags", 1)
+    # Remendos e sujeira na lona.
+    patch = np.round(2.4 * (value_noise(v + seed, z * 2 + u, 6, seed=seed) - 0.5)).astype(np.int16)
+    for face in (TOP, LEFT, RIGHT):
+        model.add_tone(face, patch)
+    model.add_tone(TOP, -(v % 7 == 0).astype(np.int16))
+    # Entrada escura.
+    door = body & (v >= size_v - 6) & (np.abs(grid[0] - size_u / 2) < 5.5 * (1.0 - grid[2] / 15.0))
+    model.mat[door & (v >= size_v - 4)] = 0
+    model.fill(door & (v < size_v - 4), "stone_dark", -3)
+    # Cumeeira e estacas.
+    model.fill(capsule(grid, (size_u / 2, 0.5, 19), (size_u / 2, size_v - 0.5, 19), 0.9), "wood", 1)
+    for cv in (1.0, size_v - 1.0):
+        model.fill(capsule(grid, (size_u / 2, cv, 0), (size_u / 2, cv, 20), 0.8), "wood", 0)
+    speckle(model, seed, 0.1)
+    return model
+
+
+def bedroll(seed: int) -> VoxelModel:
+    model = VoxelModel(24, 12, 5)
+    model.box(1, 1, 0, 23, 11, 2, "rags", 1)
+    model.box(1, 1, 0, 8, 11, 2, "leather", 0)
+    model.box(18, 2, 2, 23, 10, 4, "rags", 2)  # trouxa servindo de travesseiro
+    speckle(model, seed, 0.2)
+    return model
+
+
+def campfire(seed: int) -> VoxelModel:
+    """Fogueira: roda de pedras, lenha cruzada e brasa (a chama é animada no jogo)."""
+    model = VoxelModel(20, 20, 9)
+    grid = model.grid()
+    for i in range(9):
+        angle = i * 2 * np.pi / 9 + 0.3
+        radius = 1.9 + 0.8 * float(hash2(i, seed, 1))
+        center = (10 + 7.2 * np.cos(angle), 10 + 7.2 * np.sin(angle), radius * 0.6)
+        model.fill(ellipsoid(grid, center, (radius, radius, radius * 0.9)), "stone", int(hash2(i, seed, 2) * 3) - 1)
+    model.fill(cylinder(grid, 10, 10, 5.0, 0, 1), "stone_dark", -2)
+    model.fill(capsule(grid, (5, 7, 1), (15, 13, 3), 1.3), "wood", -1)
+    model.fill(capsule(grid, (14, 6, 1), (6, 14, 3), 1.3), "wood", 0)
+    model.fill(capsule(grid, (10, 5, 1), (10, 15, 2), 1.2), "wood", -2)
+    model.fill(cylinder(grid, 10, 10, 2.6, 1, 4), "fire", -1, emissive=True)
+    model.fill(cylinder(grid, 10, 10, 1.4, 3, 5), "fire", 1, emissive=True)
+    speckle(model, seed, 0.1)
+    return model
+
+
 # --- Montagem -----------------------------------------------------------------------------
 
 def build_all() -> None:
@@ -560,6 +660,11 @@ def build_all() -> None:
     blight_light = {"color": [0.7, 0.85, 0.25], "radius": 60, "energy": 0.75, "height": 8}
     register("blight_small", blight_growth(11, 18, 3, 7), (8, 8), light={**blight_light, "radius": 38, "energy": 0.55})
     register("blight_medium", blight_growth(13, 26, 5, 11), (12, 12), light=blight_light)
+    register("gate_arch", gate_arch(31), (64, 16), center=(32, 8), outline=False,
+             light={"color": [0.7, 0.85, 0.25], "radius": 96, "energy": 0.9, "height": 20})
+    register("tent", tent(12), (22, 26))
+    register("bedroll", bedroll(6), None, kind="flat", shadow=False, outline=False)
+    register("campfire", campfire(8), (14, 14), light={"color": [1.0, 0.6, 0.3], "radius": 150, "energy": 1.4, "height": 8})
     register("blight_large", blight_growth(17, 36, 7, 17), (16, 16), light={**blight_light, "radius": 84, "energy": 0.9})
 
 
