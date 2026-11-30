@@ -17,6 +17,9 @@ enum Phase { WAITING, SPAWNING, FIGHTING, STOPPED }
 ## Onde os inimigos entram (o nó com Y-sort dos atores).
 @export var spawn_parent: Node2D
 @export var hero: Hero
+## Mapa da arena. Com ele os inimigos só surgem em chão livre e alcançável;
+## sem ele vale o quadrado de [member spawn_half_tiles].
+@export var map: ArenaMap
 
 @export_group("Ritmo")
 @export var first_wave_delay: float = 2.5
@@ -105,6 +108,9 @@ func _spawn_enemy() -> void:
 
 
 func _pick_spawn_position() -> Vector2:
+	if map:
+		var avoid := hero.global_position if hero else Vector2.ZERO
+		return spawn_parent.to_local(map.random_spawn_point(avoid, min_hero_distance))
 	var half := spawn_half_tiles * IsoMath.TILE_SIZE.y  # 1 tile = 32 px no chão
 	var best := Vector2.ZERO
 	for attempt: int in 12:

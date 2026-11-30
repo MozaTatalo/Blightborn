@@ -1,0 +1,77 @@
+{
+	"frame": [
+		64,
+		64
+	],
+	"pivot": [
+		32,
+		46
+	],
+	"directions": 8,
+	"columns": 43,
+	"animations": {
+		"idle": {
+			"start": 0,
+			"count": 4,
+			"fps": 4,
+			"loop": true
+		},
+		"move": {
+			"start": 4,
+			"count": 8,
+			"fps": 12,
+			"loop": true
+		},
+		"attack_1": {
+			"start": 12,
+			"count": 6,
+			"fps": 8,
+			"loop": false,
+			"phases": [
+				2,
+				2,
+				2
+			]
+		},
+		"attack_2": {
+			"start": 18,
+			"count": 6,
+			"fps": 8,
+			"loop": false,
+			"phases": [
+				2,
+				2,
+				2
+			]
+		},
+		"attack_3": {
+			"start": 24,
+			"count": 7,
+			"fps": 8,
+			"loop": false,
+			"phases": [
+				3,
+				2,
+				2
+			]
+		},
+		"dodge": {
+			"start": 31,
+			"count": 4,
+			"fps": 18,
+			"loop": false
+		},
+		"hurt": {
+			"start": 35,
+			"count": 2,
+			"fps": 8,
+			"loop": false
+		},
+		"dead": {
+			"start": 37,
+			"count": 6,
+			"fps": 9,
+			"loop": false
+		}
+	}
+}

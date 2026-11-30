@@ -56,6 +56,7 @@ var last_hit_heavy: bool = false
 var strafe_sign: float = 1.0
 
 var _target: Hero
+var _map: ArenaMap
 
 
 func _ready() -> void:
@@ -79,6 +80,16 @@ func has_target() -> bool:
 ## Vetor (em tela) até o alvo. Chame só se [method has_target].
 func to_target() -> Vector2:
 	return _target.global_position - global_position
+
+
+## Direção (em tela) para andar até o alvo. Com um mapa na cena, contorna
+## paredes; sem mapa, vai em linha reta. Chame só se [method has_target].
+func direction_to_target() -> Vector2:
+	if not is_instance_valid(_map):
+		_map = get_tree().get_first_node_in_group(&"arena_map") as ArenaMap
+	if _map:
+		return _map.steer(global_position, _target.global_position)
+	return to_target().normalized()
 
 
 ## Empurrão (em tela) para longe de inimigos próximos, para não empilhar.

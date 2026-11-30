@@ -14,9 +14,9 @@ Decisões pendentes. Ao decidir, registre a resposta, a data e mova o item para 
 - [ ] **Plataformas-alvo** — PC? Consoles? Steam Deck?
 
 ### Arte
-- [ ] **Resolução base** — tamanho de tile isométrico (ex.: 32×16, 64×32) e altura padrão de sprite de personagem. *Provisório no projeto: viewport 640×360, tile 64×32.*
+- [ ] **Resolução base** — tamanho de tile isométrico (ex.: 32×16, 64×32) e altura padrão de sprite de personagem. *Em uso: viewport 640×360, tile 64×32, quadro de personagem 64×64 com cerca de 34 px de altura (ver [[Pipeline de Arte]]).*
 - [ ] **Paleta** — paleta fixa/limitada? Quantas cores?
-- [ ] **Direções de sprite** — 4 ou 8 direções?
+- [ ] **Direções de sprite** — 4 ou 8 direções? *Em uso: 8 (os sprites são gerados, então o custo é baixo).*
 
 ### Design
 - [ ] **Quantidade de heróis** no lançamento / na vertical slice.

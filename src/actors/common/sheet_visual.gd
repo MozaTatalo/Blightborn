@@ -1,0 +1,74 @@
+class_name SheetVisual
+extends Node2D
+## Base dos visuais de ator feitos com folha de sprites ([ActorSheet]).
+##
+## Monta três camadas: este nó desenha o que fica no chão (sombra, avisos), o
+## filho Body mostra o quadro do sprite e o filho Overlay desenha o que fica
+## por cima (rastro do golpe, barra de vida). Também cuida do clarão de dano e
+## do esmaga/estica. As subclasses só escolhem animação e quadro.
+
+const FLASH_SHADER := preload("res://assets/shaders/sprite_flash.gdshader")
+const FLASH_TIME := 0.12
+
+## Caminho da folha, sem extensão (PNG + JSON).
+@export_file var sheet_path: String
+
+var sheet: ActorSheet
+var body: Sprite2D
+var overlay: CanvasOverlay
+
+## Deformação atual do corpo; volta sozinha para (1, 1).
+var squash: Vector2 = Vector2.ONE
+var squash_recovery: float = 12.0
+
+var _flash: float = 0.0
+var _material: ShaderMaterial
+
+
+func _ready() -> void:
+	sheet = ActorSheet.load_sheet(sheet_path)
+	body = Sprite2D.new()
+	body.name = "Body"
+	body.texture = sheet.texture
+	body.region_enabled = true
+	body.centered = false
+	body.offset = -sheet.pivot
+	_material = ShaderMaterial.new()
+	_material.shader = FLASH_SHADER
+	body.material = _material
+	add_child(body)
+	overlay = CanvasOverlay.new()
+	overlay.name = "Overlay"
+	overlay.painter = _draw_overlay
+	add_child(overlay)
+
+
+func _process(delta: float) -> void:
+	_flash = maxf(_flash - delta / FLASH_TIME, 0.0)
+	_material.set_shader_parameter(&"flash", _flash)
+	squash = squash.lerp(Vector2.ONE, 1.0 - exp(-squash_recovery * delta))
+	body.scale = squash
+	queue_redraw()
+	overlay.queue_redraw()
+
+
+## Clarão branco de dano.
+func flash() -> void:
+	_flash = 1.0
+
+
+## Mostra um quadro da folha na direção em tela [param facing].
+func show_frame(animation: StringName, frame: int, facing: Vector2) -> void:
+	body.region_rect = sheet.region(animation, frame, IsoMath.direction_8(facing))
+
+
+## Sombra elíptica no chão (iso 2:1). Chame de dentro de [method _draw].
+func draw_shadow(radius: float, alpha: float = 0.5) -> void:
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.5))
+	draw_circle(Vector2.ZERO, radius, Color(0, 0, 0, alpha))
+	draw_set_transform(Vector2.ZERO)
+
+
+## Para as subclasses: desenha por cima do sprite, usando [param canvas].
+func _draw_overlay(_canvas: CanvasItem) -> void:
+	pass

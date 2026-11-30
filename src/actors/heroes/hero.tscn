@@ -13,7 +13,7 @@
 [ext_resource type="Script" path="res://src/components/hurtbox.gd" id="11_hurtbox"]
 [ext_resource type="Script" path="res://src/components/hitbox.gd" id="12_hitbox"]
 [ext_resource type="Script" path="res://src/components/input_buffer.gd" id="13_buffer"]
-[ext_resource type="Script" path="res://src/actors/heroes/hero_placeholder_visual.gd" id="14_visual"]
+[ext_resource type="Script" path="res://src/actors/heroes/hero_sprite_visual.gd" id="14_visual"]
 [ext_resource type="Script" path="res://src/components/stamina_component.gd" id="15_stamina"]
 [ext_resource type="Script" path="res://src/world/lighting/flicker_light.gd" id="16_light"]
 
@@ -79,6 +79,7 @@ combo = Array[ExtResource("2_attack")]([SubResource("Attack_slash_1"), SubResour
 
 [node name="Visual" type="Node2D" parent="."]
 script = ExtResource("14_visual")
+sheet_path = "res://assets/sprites/heroes/wanderer"
 
 [node name="BodyShape" type="CollisionShape2D" parent="."]
 shape = SubResource("Shape_body")

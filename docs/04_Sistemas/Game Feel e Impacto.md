@@ -16,7 +16,7 @@ Levantamento de boas práticas de "juice" e de leitura de ataques em jogos de a�
 | Hitstop | Desacelerar o tempo (~0,05x) por ~0,06 s no acerto vende o peso do golpe | 0,05 s leve, 0,12 s pesado, 0,10 s ao levar dano |
 | Tremor por trauma | Trauma 0–1 soma por evento, decai, deslocamento = trauma² | Câmera com decaimento 2,2/s e máx. 7 px |
 | Clarão de dano | Branco por ~0,12 s | Herói e inimigos piscam branco por 0,12 s |
-| Esmaga/estica | Deformar o visual, nunca a colisão | Só nos visuais placeholder |
+| Esmaga/estica | Deformar o visual, nunca a colisão | No sprite do ator (`SheetVisual.squash`) |
 | Variação de tom | ±8% de altura por som evita fadiga | Aplicado em todo som |
 | Buffer de input | ~120–200 ms | Já existia (200 ms) |
 | Telegrafar ataques | Todo ataque avisa antes; somar pistas (pose, som, efeito) | Pose + rosnado + marca vermelha no chão |

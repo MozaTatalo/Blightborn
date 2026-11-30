@@ -18,12 +18,16 @@ Sistemas de jogo e seu status.
 | Loot e itens          | não iniciado | —   |
 | IA de inimigos        | em-progresso | [[IA de Inimigos]] |
 | Co-op                 | não iniciado | —   |
+| Arte (pixel art gerada) | em-progresso | [[Pipeline de Arte]] |
+| Mapa e cenário        | em-progresso | [[Mapa e Cenario]] |
 
 ## Notas
 - [[Arquitetura do Projeto]] — engine, configuração, pastas e princípios de código
 - [[Maquina de Estados do Heroi]] — Idle, Move, Attack (combo), Dodge, Hurt, Dead
 - [[Game Feel e Impacto]] — pesquisa, hitstop, tremor, fôlego, sons e atmosfera
 - [[IA de Inimigos]] — estados, aviso de ataque, fila de ataque e ondas
+- [[Pipeline de Arte]] — especificações de sprites e tiles, paleta e como regerar a arte
+- [[Mapa e Cenario]] — como o mapa é montado, paredes, colisão e navegação
 
 Para documentar um sistema, use [[Template - Sistema]].
 

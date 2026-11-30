@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://src/world/test_arena/arena_ground.gd" id="1_ground"]
+[ext_resource type="Script" path="res://src/world/map/arena_map.gd" id="1_map"]
 [ext_resource type="Script" path="res://src/vfx/ground_decals.gd" id="2_decals"]
 [ext_resource type="PackedScene" path="res://src/actors/heroes/hero.tscn" id="3_hero"]
 [ext_resource type="PackedScene" path="res://src/world/props/brazier.tscn" id="4_brazier"]
@@ -19,11 +19,14 @@ shader = ExtResource("8_shader")
 [node name="TestArena" type="Node2D"]
 
 [node name="Darkness" type="CanvasModulate" parent="."]
-color = Color(0.46, 0.48, 0.57, 1)
+color = Color(0.6, 0.62, 0.72, 1)
 
-[node name="Ground" type="Node2D" parent="."]
-z_index = -10
-script = ExtResource("1_ground")
+[node name="Map" type="Node2D" parent="." node_paths=PackedStringArray("entities")]
+script = ExtResource("1_map")
+entities = NodePath("../Entities")
+prop_scenes = Dictionary[StringName, PackedScene]({
+&"brazier": ExtResource("4_brazier")
+})
 
 [node name="GroundDecals" type="Node2D" parent="."]
 z_index = -9
@@ -33,33 +36,22 @@ script = ExtResource("2_decals")
 
 [node name="Edge" type="CollisionPolygon2D" parent="Walls"]
 build_mode = 1
-polygon = PackedVector2Array(0, -192, 384, 0, 0, 192, -384, 0)
+polygon = PackedVector2Array(0, -272, 512, -16, 0, 240, -512, -16)
 
 [node name="Entities" type="Node2D" parent="."]
 y_sort_enabled = true
 
 [node name="Hero" parent="Entities" instance=ExtResource("3_hero")]
 
-[node name="BrazierNorth" parent="Entities" instance=ExtResource("4_brazier")]
-position = Vector2(0, -112)
-
-[node name="BrazierEast" parent="Entities" instance=ExtResource("4_brazier")]
-position = Vector2(224, 0)
-
-[node name="BrazierSouth" parent="Entities" instance=ExtResource("4_brazier")]
-position = Vector2(0, 112)
-
-[node name="BrazierWest" parent="Entities" instance=ExtResource("4_brazier")]
-position = Vector2(-224, 0)
-
 [node name="VfxLayer" type="Node2D" parent="." groups=["vfx_layer"]]
 z_index = 20
 
-[node name="WaveDirector" type="Node" parent="." node_paths=PackedStringArray("spawn_parent", "hero")]
+[node name="WaveDirector" type="Node" parent="." node_paths=PackedStringArray("spawn_parent", "hero", "map")]
 script = ExtResource("6_director")
 enemy_scene = ExtResource("5_husk")
 spawn_parent = NodePath("../Entities")
 hero = NodePath("../Entities/Hero")
+map = NodePath("../Map")
 
 [node name="Camera" type="Camera2D" parent="." node_paths=PackedStringArray("target")]
 script = ExtResource("7_camera")

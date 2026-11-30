@@ -22,14 +22,14 @@ func physics_update(delta: float) -> void:
 	var to_target := enemy.to_target()
 	enemy.set_facing(to_target)
 
-	var direction := to_target.normalized()
+	var direction := enemy.direction_to_target()
 	var speed := enemy.move_speed
 	if to_target.length() <= enemy.attack_range:
 		_reaction_left -= delta
 		if _reaction_left <= 0.0 and enemy.can_start_attack():
 			transition_to(&"Attack")
 			return
-		direction = direction.orthogonal() * enemy.strafe_sign
+		direction = to_target.normalized().orthogonal() * enemy.strafe_sign
 		speed *= STRAFE_SPEED_FACTOR
 
 	direction += enemy.separation() * 1.5
