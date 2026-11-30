@@ -1,5 +1,6 @@
 extends Control
-## Tela de morte: escurece, mostra o resultado e recomeça a arena no ataque.
+## Tela de morte: escurece, mostra o resultado, registra a incursão e, no
+## ataque, devolve o herói ao Refúgio.
 
 const TITLE := Color(0.70, 0.10, 0.08)
 const TEXT := Color(0.70, 0.66, 0.60)
@@ -17,7 +18,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_font = ThemeDB.fallback_font
 	if hero:
-		hero.died.connect(func() -> void: _time = 0.0)
+		hero.died.connect(_on_hero_died)
 
 
 func _process(delta: float) -> void:
@@ -29,8 +30,13 @@ func _process(delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if _time >= RESTART_DELAY and event.is_action_pressed(&"attack"):
-		GameFeel.reset()
-		get_tree().reload_current_scene()
+		SceneFlow.go_to_lobby()
+
+
+func _on_hero_died() -> void:
+	_time = 0.0
+	if director:
+		RunRecord.report(director.wave, director.kills)
 
 
 func _draw() -> void:
@@ -43,7 +49,7 @@ func _draw() -> void:
 		_center("Onda %d   ·   %d abates" % [director.wave, director.kills], 176, 8, Color(TEXT, fade))
 	if _time >= RESTART_DELAY:
 		var blink := 0.55 + 0.45 * sin(_time * 4.0)
-		_center("Ataque para tentar de novo", 210, 8, Color(TEXT, blink))
+		_center("Ataque para voltar ao Refúgio", 210, 8, Color(TEXT, blink))
 
 
 func _center(text: String, y: float, font_size: int, color: Color) -> void:
