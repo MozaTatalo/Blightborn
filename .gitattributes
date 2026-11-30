@@ -1,0 +1,13 @@
+# Normalização de fim de linha
+* text=auto eol=lf
+
+# Binários de arte e áudio (não fazer diff/merge textual)
+*.png      binary
+*.gif      binary
+*.aseprite binary
+*.ase      binary
+*.psd      binary
+*.kra      binary
+*.wav      binary
+*.ogg      binary
+*.mp3      binary
