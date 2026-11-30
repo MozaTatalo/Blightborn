@@ -7,11 +7,8 @@ status: rascunho
 
 Criaturas, variantes e chefes do mundo infectado.
 
-> [!warning] Placeholder
-> Nenhuma criatura definida ainda.
-
 ## Notas
-*(nenhuma ainda)*
+- [[Carcaca]] — inimigo corpo a corpo básico
 
 Para criar uma criatura, use [[Template - Criatura]].
 

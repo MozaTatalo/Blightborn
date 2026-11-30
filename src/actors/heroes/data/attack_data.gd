@@ -18,6 +18,19 @@ extends Resource
 ## Se a esquiva pode cancelar a recuperação deste golpe.
 @export var dodge_cancelable: bool = true
 
+@export_group("Custo")
+@export var stamina_cost: float = 10.0
+
+@export_group("Impacto")
+## Empurrão (px/s no chão) aplicado a quem leva o golpe.
+@export var knockback: float = 90.0
+## Congelamento (s reais) quando o golpe conecta.
+@export_range(0.0, 0.3, 0.005, "suffix:s") var hitstop: float = 0.05
+## Tremor de câmera (0 a 1) quando o golpe conecta.
+@export_range(0.0, 1.0, 0.05) var shake: float = 0.2
+## Golpe pesado: som e rastro mais fortes.
+@export var heavy: bool = false
+
 
 func total_duration() -> float:
 	return windup + active + recovery

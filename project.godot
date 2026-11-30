@@ -12,6 +12,13 @@ run/main_scene="res://src/world/test_arena/test_arena.tscn"
 config/features=PackedStringArray("4.4", "GL Compatibility")
 config/icon="res://icon.svg"
 
+[autoload]
+
+GameFeel="*res://src/core/feel/game_feel.gd"
+Sfx="*res://src/audio/sfx.gd"
+Vfx="*res://src/vfx/vfx.gd"
+WindowControls="*res://src/core/app/window_controls.gd"
+
 [debug]
 
 gdscript/warnings/untyped_declaration=1
@@ -24,6 +31,11 @@ window/size/window_width_override=1280
 window/size/window_height_override=720
 window/stretch/mode="viewport"
 window/stretch/scale_mode="integer"
+
+[gui]
+
+theme/default_font_antialiasing=0
+theme/default_font_subpixel_positioning=0
 
 [input]
 

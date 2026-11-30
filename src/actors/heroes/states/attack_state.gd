@@ -23,7 +23,9 @@ func enter(msg: Dictionary = {}) -> void:
 	# Mira no início de cada golpe: cursor (clique) ou direção do movimento.
 	hero.set_facing(hero.get_attack_aim())
 	hero.velocity = Vector2.ZERO
+	hero.current_attack = _attack
 	hero.play_animation(_attack.animation)
+	hero.attack_started.emit(_attack)
 	_start_phase(Phase.WINDUP)
 
 
@@ -45,8 +47,7 @@ func physics_update(delta: float) -> void:
 				_start_phase(Phase.RECOVERY)
 		Phase.RECOVERY:
 			hero.apply_friction(delta)
-			if _attack.dodge_cancelable and hero.can_dodge() and hero.input_buffer.consume(&"dodge"):
-				transition_to(&"Dodge")
+			if _attack.dodge_cancelable and try_dodge():
 				return
 			if _phase_time_left <= 0.0:
 				_finish()
@@ -60,7 +61,8 @@ func _start_phase(phase: Phase) -> void:
 		Phase.ACTIVE:
 			_phase_time_left = _attack.active
 			hero.velocity = hero.velocity_toward(hero.facing, _attack.lunge_speed)
-			hero.hitbox.activate(_attack.damage)
+			hero.hitbox.activate(_attack.damage, _attack.knockback, _attack.heavy)
+			Sfx.play(&"swing_heavy" if _attack.heavy else &"swing", -5.0)
 		Phase.RECOVERY:
 			_phase_time_left = _attack.recovery
 			hero.hitbox.deactivate()
@@ -68,9 +70,10 @@ func _start_phase(phase: Phase) -> void:
 
 func _finish() -> void:
 	var next_index := _combo_index + 1
-	if next_index < hero.combo.size() and hero.input_buffer.consume(&"attack"):
-		transition_to(&"Attack", {"combo_index": next_index})
-	elif hero.get_move_input().is_zero_approx():
+	if next_index < hero.combo.size() and hero.input_buffer.consume(&"attack") \
+			and try_attack(next_index):
+		return
+	if hero.get_move_input().is_zero_approx():
 		transition_to(&"Idle")
 	else:
 		transition_to(&"Move")

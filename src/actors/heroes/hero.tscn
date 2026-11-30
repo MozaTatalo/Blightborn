@@ -14,6 +14,8 @@
 [ext_resource type="Script" path="res://src/components/hitbox.gd" id="12_hitbox"]
 [ext_resource type="Script" path="res://src/components/input_buffer.gd" id="13_buffer"]
 [ext_resource type="Script" path="res://src/actors/heroes/hero_placeholder_visual.gd" id="14_visual"]
+[ext_resource type="Script" path="res://src/components/stamina_component.gd" id="15_stamina"]
+[ext_resource type="Script" path="res://src/world/lighting/flicker_light.gd" id="16_light"]
 
 [sub_resource type="Resource" id="Attack_slash_1"]
 script = ExtResource("2_attack")
@@ -23,7 +25,11 @@ damage = 8
 windup = 0.1
 active = 0.08
 recovery = 0.22
-lunge_speed = 35.0
+lunge_speed = 45.0
+stamina_cost = 8.0
+knockback = 80.0
+hitstop = 0.05
+shake = 0.2
 
 [sub_resource type="Resource" id="Attack_slash_2"]
 script = ExtResource("2_attack")
@@ -33,7 +39,11 @@ damage = 10
 windup = 0.12
 active = 0.08
 recovery = 0.26
-lunge_speed = 40.0
+lunge_speed = 50.0
+stamina_cost = 9.0
+knockback = 95.0
+hitstop = 0.06
+shake = 0.25
 
 [sub_resource type="Resource" id="Attack_heavy"]
 script = ExtResource("2_attack")
@@ -43,8 +53,13 @@ damage = 18
 windup = 0.22
 active = 0.1
 recovery = 0.4
-lunge_speed = 70.0
+lunge_speed = 85.0
 dodge_cancelable = false
+stamina_cost = 16.0
+knockback = 210.0
+hitstop = 0.12
+shake = 0.55
+heavy = true
 
 [sub_resource type="CircleShape2D" id="Shape_body"]
 radius = 5.0
@@ -53,7 +68,7 @@ radius = 5.0
 size = Vector2(10, 24)
 
 [sub_resource type="CircleShape2D" id="Shape_hitbox"]
-radius = 9.0
+radius = 13.0
 
 [node name="Hero" type="CharacterBody2D"]
 collision_layer = 2
@@ -71,6 +86,16 @@ shape = SubResource("Shape_body")
 [node name="HealthComponent" type="Node" parent="."]
 script = ExtResource("10_health")
 
+[node name="StaminaComponent" type="Node" parent="."]
+script = ExtResource("15_stamina")
+
+[node name="Lantern" type="PointLight2D" parent="."]
+position = Vector2(0, -10)
+color = Color(1, 0.82, 0.6, 1)
+energy = 1.35
+script = ExtResource("16_light")
+radius = 105.0
+
 [node name="Hurtbox" type="Area2D" parent="." node_paths=PackedStringArray("health")]
 collision_layer = 8
 collision_mask = 0
@@ -85,6 +110,7 @@ shape = SubResource("Shape_hurtbox")
 collision_layer = 0
 collision_mask = 16
 script = ExtResource("12_hitbox")
+reach = 16.0
 
 [node name="Shape" type="CollisionShape2D" parent="Hitbox"]
 shape = SubResource("Shape_hitbox")

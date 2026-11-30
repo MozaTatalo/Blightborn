@@ -11,6 +11,10 @@ extends CharacterBody2D
 ## escuta este sinal; o herói não conhece a parte visual.
 ## [param direction] segue [method IsoMath.direction_8].
 signal animation_requested(animation: StringName, direction: int)
+## Um golpe do combo começou (o visual usa para animar a arma).
+signal attack_started(attack: AttackData)
+## Esquivou de um golpe no tempo certo.
+signal perfect_dodge
 signal died
 
 @export_group("Movimento")
@@ -24,10 +28,16 @@ signal died
 @export var dodge_duration: float = 0.22
 @export var dodge_cooldown: float = 0.45
 
+@export var dodge_stamina_cost: float = 22.0
+## Fôlego devolvido ao esquivar de um golpe no tempo certo.
+@export var perfect_dodge_refund: float = 30.0
+
 @export_group("Dano recebido")
 ## Duração do stagger ao levar dano.
 @export var hurt_stun: float = 0.25
 @export var hurt_knockback: float = 110.0
+## Invulnerabilidade (s) depois de levar dano, para não ser preso num canto.
+@export var hurt_mercy: float = 0.7
 
 @export_group("Combate")
 ## Golpes do combo básico, em ordem.
@@ -38,21 +48,36 @@ signal died
 @onready var hurtbox: Hurtbox = $Hurtbox
 @onready var hitbox: Hitbox = $Hitbox
 @onready var input_buffer: InputBuffer = $InputBuffer
+@onready var stamina: StaminaComponent = $StaminaComponent
 
 ## Direção (em tela, normalizada) para onde o herói está virado.
 var facing: Vector2 = Vector2(0.0, 1.0)
 
+## Golpe em execução (definido pelo estado Attack).
+var current_attack: AttackData
+## Já premiou a esquiva perfeita nesta esquiva (o estado Dodge zera).
+var perfect_dodge_awarded: bool = false
+
 var _dodge_cooldown_left: float = 0.0
+var _mercy_left: float = 0.0
 
 
 func _ready() -> void:
+	add_to_group(&"hero")
 	health.damaged.connect(_on_damaged)
 	health.died.connect(_on_died)
+	hitbox.hit_landed.connect(_on_hit_landed)
+	hurtbox.hit_evaded.connect(_on_hit_evaded)
+	stamina.denied.connect(func() -> void: Sfx.play(&"deny", -6.0))
 	hitbox.aim(facing)
 
 
 func _physics_process(delta: float) -> void:
 	_dodge_cooldown_left = maxf(_dodge_cooldown_left - delta, 0.0)
+	if _mercy_left > 0.0:
+		_mercy_left -= delta
+		if _mercy_left <= 0.0:
+			hurtbox.set_invulnerable(&"mercy", false)
 
 
 # --- Ajudantes usados pelos estados -----------------------------------------
@@ -97,21 +122,56 @@ func can_dodge() -> bool:
 	return _dodge_cooldown_left <= 0.0
 
 
+## Está na janela de invulnerabilidade pós-dano.
+func is_in_mercy() -> bool:
+	return _mercy_left > 0.0
+
+
 func start_dodge_cooldown() -> void:
 	_dodge_cooldown_left = dodge_cooldown
 
 
 # --- Reações a componentes --------------------------------------------------
 
-func _on_damaged(_amount: int, source: Node) -> void:
-	if health.is_dead:
-		return  # _on_died cuida disso.
+func _on_hit_landed(_hurtbox: Hurtbox) -> void:
+	if current_attack == null:
+		return
+	GameFeel.hitstop(current_attack.hitstop)
+	GameFeel.shake(current_attack.shake)
+	Sfx.play(&"hit_heavy" if current_attack.heavy else &"hit")
+
+
+func _on_hit_evaded(_hitbox: Hitbox) -> void:
+	if perfect_dodge_awarded or state_machine.get_current_state_name() != &"Dodge":
+		return
+	perfect_dodge_awarded = true
+	stamina.restore(perfect_dodge_refund)
+	GameFeel.hitstop(0.07)
+	Sfx.play(&"evade", -4.0)
+	Vfx.ring(global_position, Color(0.75, 0.9, 1.0), 26.0)
+	perfect_dodge.emit()
+
+
+func _on_damaged(amount: int, source: Node) -> void:
 	var knock_dir := Vector2.ZERO
 	if source is Node2D:
 		knock_dir = ((source as Node2D).global_position.direction_to(global_position))
+	GameFeel.hitstop(0.1)
+	GameFeel.shake(0.55)
+	Sfx.play(&"hurt")
+	Vfx.blood(global_position + Vector2(0, -12), knock_dir, 10)
+	Vfx.damage_number(global_position, amount, Color(0.95, 0.25, 0.2), true)
+	if health.is_dead:
+		return  # _on_died cuida do resto.
+	_mercy_left = hurt_mercy
+	hurtbox.set_invulnerable(&"mercy", true)
 	state_machine.transition_to(&"Hurt", {"knockback_dir": knock_dir})
 
 
 func _on_died() -> void:
+	GameFeel.hitstop(0.35)
+	GameFeel.shake(1.0)
+	Sfx.play(&"hero_death")
+	Vfx.stain(global_position, 9.0)
 	state_machine.transition_to(&"Dead")
 	died.emit()

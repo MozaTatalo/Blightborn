@@ -56,14 +56,17 @@ res://
 ├── src/                 # Código e cenas, agrupados por domínio
 │   ├── core/            # Genérico, sem regra de jogo
 │   │   ├── state_machine/   # StateMachine + State
+│   │   ├── feel/            # GameFeel (hitstop, tremor)
 │   │   └── iso/             # IsoMath (projeção 2:1)
-│   ├── components/      # Peças reutilizáveis: Health, Hitbox, Hurtbox, InputBuffer
+│   ├── components/      # Peças reutilizáveis: Health, Stamina, Hitbox, Hurtbox, InputBuffer
 │   ├── actors/
 │   │   ├── heroes/          # Hero, estados, dados de golpe
-│   │   └── enemies/         # Inimigos (hoje: boneco de treino)
+│   │   └── enemies/         # Enemy, estados de IA, cenas (Carcaça)
 │   ├── camera/          # IsoCamera
-│   ├── world/           # Fases, arenas, grade de debug
-│   └── ui/              # HUD e ferramentas de debug
+│   ├── world/           # Arenas, ondas, luz e objetos de cenário
+│   ├── audio/           # Sons (placeholder gerado em código)
+│   ├── vfx/             # Partículas, números de dano, manchas
+│   └── ui/              # HUD
 └── docs/                # Este vault (.gdignore: o Godot ignora)
 ```
 
