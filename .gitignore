@@ -57,3 +57,7 @@ obj/
 .env
 .env.*
 !.env.example
+
+# --- Python (tools/art) ---
+__pycache__/
+*.pyc
