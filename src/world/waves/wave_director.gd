@@ -1,0 +1,121 @@
+class_name WaveDirector
+extends Node
+## Controla as ondas de inimigos da arena.
+##
+## Ciclo: espera -> surge a onda (um inimigo por vez) -> luta até limpar ->
+## descanso curto -> próxima onda, maior. A cada [member waves_per_tier]
+## ondas os inimigos ficam mais resistentes. Para quando o herói morre.
+## HUD e outros sistemas só escutam os sinais.
+
+signal wave_started(wave: int, enemy_count: int)
+signal wave_cleared(wave: int)
+signal kills_changed(kills: int)
+
+enum Phase { WAITING, SPAWNING, FIGHTING, STOPPED }
+
+@export var enemy_scene: PackedScene
+## Onde os inimigos entram (o nó com Y-sort dos atores).
+@export var spawn_parent: Node2D
+@export var hero: Hero
+
+@export_group("Ritmo")
+@export var first_wave_delay: float = 2.5
+@export var rest_time: float = 4.0
+@export var spawn_interval: float = 0.5
+@export var base_count: int = 2
+@export var count_per_wave: int = 1
+@export var max_count: int = 12
+## Vida recuperada ao limpar uma onda (pouca, de propósito).
+@export var heal_on_clear: int = 10
+
+@export_group("Escalada")
+@export var waves_per_tier: int = 3
+## Vida extra dos inimigos por patamar (0.25 = +25%).
+@export var health_per_tier: float = 0.25
+
+@export_group("Área")
+## Meio-lado da área de surgimento, em tiles a partir do centro.
+@export var spawn_half_tiles: float = 5.0
+## Distância mínima (px em tela) do herói para surgir.
+@export var min_hero_distance: float = 90.0
+
+var wave: int = 0
+var kills: int = 0
+
+var _phase: Phase = Phase.WAITING
+var _timer: float = 0.0
+var _to_spawn: int = 0
+var _alive: int = 0
+
+
+func _ready() -> void:
+	_timer = first_wave_delay
+	if hero:
+		hero.died.connect(func() -> void: _phase = Phase.STOPPED)
+
+
+func _process(delta: float) -> void:
+	match _phase:
+		Phase.WAITING:
+			_timer -= delta
+			if _timer <= 0.0:
+				_start_wave()
+		Phase.SPAWNING:
+			_timer -= delta
+			if _timer <= 0.0:
+				_spawn_enemy()
+				_to_spawn -= 1
+				_timer = spawn_interval
+				if _to_spawn <= 0:
+					_phase = Phase.FIGHTING
+		Phase.FIGHTING:
+			if _alive <= 0:
+				_clear_wave()
+
+
+func _start_wave() -> void:
+	wave += 1
+	_to_spawn = mini(base_count + (wave - 1) * count_per_wave, max_count)
+	_timer = 0.0
+	_phase = Phase.SPAWNING
+	Sfx.play(&"bell", -3.0)
+	wave_started.emit(wave, _to_spawn)
+
+
+func _clear_wave() -> void:
+	_phase = Phase.WAITING
+	_timer = rest_time
+	if hero and not hero.health.is_dead:
+		hero.health.heal(heal_on_clear)
+	wave_cleared.emit(wave)
+
+
+func _spawn_enemy() -> void:
+	if enemy_scene == null or spawn_parent == null:
+		return
+	var enemy := enemy_scene.instantiate() as Enemy
+	@warning_ignore("integer_division")
+	var tier := (wave - 1) / waves_per_tier
+	var enemy_health := enemy.get_node(^"HealthComponent") as HealthComponent
+	enemy_health.max_health = int(enemy_health.max_health * (1.0 + health_per_tier * tier))
+	enemy.died.connect(_on_enemy_died)
+	enemy.position = _pick_spawn_position()
+	spawn_parent.add_child(enemy)
+	_alive += 1
+
+
+func _pick_spawn_position() -> Vector2:
+	var half := spawn_half_tiles * IsoMath.TILE_SIZE.y  # 1 tile = 32 px no chão
+	var best := Vector2.ZERO
+	for attempt: int in 12:
+		var ground := Vector2(randf_range(-half, half), randf_range(-half, half))
+		best = IsoMath.cart_to_iso(ground)
+		if hero == null or best.distance_to(hero.global_position) >= min_hero_distance:
+			break
+	return best
+
+
+func _on_enemy_died(_enemy: Enemy) -> void:
+	_alive -= 1
+	kills += 1
+	kills_changed.emit(kills)

@@ -1,0 +1,80 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/actors/enemies/enemy.gd" id="1_enemy"]
+[ext_resource type="Script" path="res://src/actors/enemies/enemy_placeholder_visual.gd" id="2_visual"]
+[ext_resource type="Script" path="res://src/components/health_component.gd" id="3_health"]
+[ext_resource type="Script" path="res://src/components/hurtbox.gd" id="4_hurtbox"]
+[ext_resource type="Script" path="res://src/components/hitbox.gd" id="5_hitbox"]
+[ext_resource type="Script" path="res://src/core/state_machine/state_machine.gd" id="6_fsm"]
+[ext_resource type="Script" path="res://src/actors/enemies/states/enemy_spawn_state.gd" id="7_spawn"]
+[ext_resource type="Script" path="res://src/actors/enemies/states/enemy_idle_state.gd" id="8_idle"]
+[ext_resource type="Script" path="res://src/actors/enemies/states/enemy_chase_state.gd" id="9_chase"]
+[ext_resource type="Script" path="res://src/actors/enemies/states/enemy_attack_state.gd" id="10_attack"]
+[ext_resource type="Script" path="res://src/actors/enemies/states/enemy_stagger_state.gd" id="11_stagger"]
+[ext_resource type="Script" path="res://src/actors/enemies/states/enemy_dead_state.gd" id="12_dead"]
+
+[sub_resource type="CircleShape2D" id="Shape_body"]
+radius = 5.0
+
+[sub_resource type="RectangleShape2D" id="Shape_hurtbox"]
+size = Vector2(14, 26)
+
+[sub_resource type="CircleShape2D" id="Shape_hitbox"]
+radius = 11.0
+
+[node name="Husk" type="CharacterBody2D"]
+collision_layer = 4
+collision_mask = 7
+motion_mode = 1
+script = ExtResource("1_enemy")
+
+[node name="Visual" type="Node2D" parent="."]
+script = ExtResource("2_visual")
+
+[node name="BodyShape" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape_body")
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("3_health")
+max_health = 34
+
+[node name="Hurtbox" type="Area2D" parent="." node_paths=PackedStringArray("health")]
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("4_hurtbox")
+health = NodePath("../HealthComponent")
+
+[node name="Shape" type="CollisionShape2D" parent="Hurtbox"]
+position = Vector2(0, -12)
+shape = SubResource("Shape_hurtbox")
+
+[node name="Hitbox" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 8
+script = ExtResource("5_hitbox")
+reach = 14.0
+
+[node name="Shape" type="CollisionShape2D" parent="Hitbox"]
+shape = SubResource("Shape_hitbox")
+
+[node name="StateMachine" type="Node" parent="." node_paths=PackedStringArray("initial_state")]
+script = ExtResource("6_fsm")
+initial_state = NodePath("Spawn")
+
+[node name="Spawn" type="Node" parent="StateMachine"]
+script = ExtResource("7_spawn")
+
+[node name="Idle" type="Node" parent="StateMachine"]
+script = ExtResource("8_idle")
+
+[node name="Chase" type="Node" parent="StateMachine"]
+script = ExtResource("9_chase")
+
+[node name="Attack" type="Node" parent="StateMachine"]
+script = ExtResource("10_attack")
+
+[node name="Stagger" type="Node" parent="StateMachine"]
+script = ExtResource("11_stagger")
+
+[node name="Dead" type="Node" parent="StateMachine"]
+script = ExtResource("12_dead")
