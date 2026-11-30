@@ -60,20 +60,23 @@ res://
 │   │   └── iso/             # IsoMath (projeção 2:1)
 │   ├── components/      # Peças reutilizáveis: Health, Stamina, Hitbox, Hurtbox, InputBuffer
 │   ├── actors/
+│   │   ├── common/          # ActorSheet e SheetVisual (folhas de sprites)
 │   │   ├── heroes/          # Hero, estados, dados de golpe
 │   │   └── enemies/         # Enemy, estados de IA, cenas (Carcaça)
 │   ├── camera/          # IsoCamera
 │   ├── world/           # Arenas, ondas, luz e objetos de cenário
+│   │   └── map/             # MapLayout, ArenaMap, NavGrid (ver Mapa e Cenario)
 │   ├── audio/           # Sons (placeholder gerado em código)
 │   ├── vfx/             # Partículas, números de dano, manchas
 │   └── ui/              # HUD
+├── tools/art/           # Geradores de pixel art em Python (ver Pipeline de Arte)
 └── docs/                # Este vault (.gdignore: o Godot ignora)
 ```
 
 ## Princípios
 1. **Composição, não herança profunda.** Entidades são montadas com componentes ([[Arquitetura do Projeto#Componentes|ver abaixo]]).
 2. **Sinais sobem, chamadas descem.** Um nó chama métodos dos filhos e escuta sinais deles; nunca o contrário.
-3. **Lógica separada de visual.** O `Hero` emite `animation_requested`; quem desenha só escuta. Trocar placeholder por sprites não toca na lógica.
+3. **Lógica separada de visual.** O `Hero` emite `animation_requested`; quem desenha só escuta. Trocar o visual (foi assim que os sprites entraram) não toca na lógica.
 4. **Dados separados de código.** Golpes são `AttackData` (Resource), ajustáveis no Inspector.
 5. **Um script, uma responsabilidade.** Nada de "God object".
 6. **GDScript tipado.** O aviso `untyped_declaration` está ligado.

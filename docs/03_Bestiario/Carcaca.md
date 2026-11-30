@@ -20,7 +20,7 @@ O que sobra de quem a praga levou e não deixou deitar. Lenta, curvada, de olhos
 | 34 | 12 | 46 px/s | 0,55 s | 0,75 s |
 
 ## Notas
-Visual placeholder em código. Lore e variantes a definir. Regras de IA em [[IA de Inimigos]].
+Sprites em 8 direções (ver [[Pipeline de Arte]]): corcunda, braços compridos, olhos acesos e tumores da praga nas costas. Lore e variantes a definir. Regras de IA em [[IA de Inimigos]].
 
 ## Relacionados
 - [[Bestiario - Indice]]
