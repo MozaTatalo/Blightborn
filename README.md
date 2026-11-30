@@ -19,6 +19,16 @@ status: rascunho
 2. No Project Manager, **Import** → selecione `project.godot` na raiz do repositório.
 3. **F5** abre a arena de teste: WASD move, J/clique ataca (combo de 3), Espaço esquiva.
 
+### Gerando o executável (Windows)
+
+Com os export templates instalados (Editor → Manage Export Templates):
+
+```
+godot --headless --export-release "Windows Desktop" exports/windows/Blightborn.exe
+```
+
+O preset está em `export_presets.cfg`; a pasta `exports/` não é versionada.
+
 ## Estrutura do repositório
 
 ```

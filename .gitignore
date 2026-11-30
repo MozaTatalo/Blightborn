@@ -6,8 +6,7 @@
 # --- Godot 4 ---
 # Cache de importação e metadados locais do editor.
 .godot/
-# Presets de exportação podem conter caminhos/credenciais locais.
-export_presets.cfg
+# (export_presets.cfg é versionado; credenciais ficam em .godot/.)
 # Saídas de exportação.
 /exports/
 # Builds .NET (caso C# seja adotado no futuro).
