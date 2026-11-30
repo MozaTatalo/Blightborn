@@ -30,7 +30,7 @@ status: em-progresso
 | Ação | Teclado/mouse | Controle |
 |------|---------------|----------|
 | `move_*` | WASD / setas | Analógico esquerdo |
-| `attack` | J / clique esquerdo | X (Xbox) / □ |
+| `attack` | J / clique esquerdo (mira no cursor) | X (Xbox) / □ |
 | `dodge` | Espaço / clique direito | B (Xbox) / ○ |
 
 ### Camadas de física

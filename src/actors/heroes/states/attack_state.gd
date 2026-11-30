@@ -20,8 +20,8 @@ func enter(msg: Dictionary = {}) -> void:
 	_combo_index = int(msg.get("combo_index", 0))
 	_attack = hero.combo[_combo_index]
 
-	# Mira: o jogador pode corrigir a direção no início do golpe.
-	hero.set_facing(hero.get_move_input())
+	# Mira no início de cada golpe: cursor (clique) ou direção do movimento.
+	hero.set_facing(hero.get_attack_aim())
 	hero.velocity = Vector2.ZERO
 	hero.play_animation(_attack.animation)
 	_start_phase(Phase.WINDUP)

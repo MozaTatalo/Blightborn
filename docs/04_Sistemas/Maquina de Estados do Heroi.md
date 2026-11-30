@@ -41,7 +41,8 @@ stateDiagram-v2
 | **Dead** | Terminal; emite `Hero.died` | — |
 
 ### Ataque e combo
-- **Windup** (antecipação): o golpe ainda não acerta. Pode-se corrigir a mira no primeiro frame.
+- **Mira**: no início de cada golpe o herói vira para o alvo. Atacando com o **clique do mouse**, mira no cursor; com teclado/controle, na direção do movimento (ou mantém a direção atual). Decidido por Italo em 2026-11-30.
+- **Windup** (antecipação): o golpe ainda não acerta.
 - **Active**: hitbox ligado, pequeno avanço (*lunge*).
 - **Recovery**: herói vulnerável. Só a esquiva cancela, e só se `dodge_cancelable`.
 - Apertar atacar durante o golpe fica no **buffer** (0,2 s); no fim da recuperação encadeia o próximo golpe. O último golpe do combo básico é pesado e **não** cancela em esquiva.
@@ -73,7 +74,6 @@ stateDiagram-v2
 ## Questões em aberto
 - Recurso de combate (stamina?) deve custar esquiva/ataque? Ver [[Questoes em Aberto]].
 - Hit-stop (congelar alguns frames no impacto) para dar peso aos golpes.
-- Golpes direcionais por mouse vs. por direção do movimento.
 
 ## Relacionados
 - [[Arquitetura do Projeto]]

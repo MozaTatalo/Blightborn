@@ -62,6 +62,15 @@ func get_move_input() -> Vector2:
 	return Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
 
 
+## Direção (em tela) para onde mirar o golpe. Ataque no clique do mouse mira
+## no cursor; no teclado/controle, na direção do movimento. Pode ser zero
+## (mantém o [member facing] atual).
+func get_attack_aim() -> Vector2:
+	if input_buffer.was_last_press_from_mouse(&"attack"):
+		return global_position.direction_to(get_global_mouse_position())
+	return get_move_input()
+
+
 ## Velocidade em tela para andar em [param screen_dir] a [param speed] no chão.
 func velocity_toward(screen_dir: Vector2, speed: float) -> Vector2:
 	return IsoMath.screen_dir_to_velocity(screen_dir, speed)
