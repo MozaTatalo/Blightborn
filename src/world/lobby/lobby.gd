@@ -1,10 +1,21 @@
 extends Node2D
-## Cena do Refúgio (lobby): põe o herói no ponto de partida do mapa.
-## O resto se monta sozinho: [ArenaMap] (layout "refuge"), [ArenaGate] e a HUD.
+## Cena do Refúgio (lobby): põe cada coisa no seu ponto do mapa e liga os
+## pontos de interação aos menus. Não tem regra de jogo: quem decide é o
+## [ArenaGate], os menus e o [code]Profile[/code].
 
 @export var map: ArenaMap
 @export var hero: Hero
 @export var camera: Camera2D
+
+@export_group("Pontos de interação")
+@export var campfire: Interactable
+@export var shrine: Interactable
+@export var collector: Node2D
+
+@export_group("Menus")
+@export var hero_menu: ListMenu
+@export var talent_menu: ListMenu
+@export var trade_menu: ListMenu
 
 
 func _ready() -> void:
@@ -16,3 +27,17 @@ func _ready() -> void:
 	hero.play_animation(&"idle")
 	if camera:
 		camera.global_position = hero.global_position
+
+	_place(campfire, &"campfire", hero_menu)
+	_place(shrine, &"shrine", talent_menu)
+	if collector:
+		collector.global_position = map.marker_position(&"collector")
+		(collector.get_node(^"Talk") as Interactable).interacted.connect(trade_menu.open)
+
+
+func _place(point: Interactable, marker: StringName, menu: ListMenu) -> void:
+	if point == null:
+		return
+	point.global_position = map.marker_position(marker)
+	if menu:
+		point.interacted.connect(menu.open)
