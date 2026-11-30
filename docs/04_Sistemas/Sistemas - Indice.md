@@ -20,6 +20,7 @@ Sistemas de jogo e seu status.
 | Co-op                 | não iniciado | —   |
 | Arte (pixel art gerada) | em-progresso | [[Pipeline de Arte]] |
 | Mapa e cenário        | em-progresso | [[Mapa e Cenario]] |
+| Lobby e fluxo de jogo | em-progresso | [[Lobby e Fluxo de Jogo]] |
 
 ## Notas
 - [[Arquitetura do Projeto]] — engine, configuração, pastas e princípios de código
@@ -28,6 +29,7 @@ Sistemas de jogo e seu status.
 - [[IA de Inimigos]] — estados, aviso de ataque, fila de ataque e ondas
 - [[Pipeline de Arte]] — especificações de sprites e tiles, paleta e como regerar a arte
 - [[Mapa e Cenario]] — como o mapa é montado, paredes, colisão e navegação
+- [[Lobby e Fluxo de Jogo]] — o Refúgio, a Brecha e a ida e volta da arena
 
 Para documentar um sistema, use [[Template - Sistema]].
 
