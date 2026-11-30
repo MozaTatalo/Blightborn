@@ -7,6 +7,8 @@ extends Node2D
 
 ## Nó com Y-sort onde entram paredes e props (o mesmo dos atores).
 @export var entities: Node2D
+## Qual mapa montar (ver [MapLayouts]).
+@export var layout_id: StringName = &"ruined_courtyard"
 @export var layout_seed: int = 1347
 ## Cenas usadas no lugar do sprite simples, por nome de peça (ex.: braseiro,
 ## que tem chama animada e solta brasas).
@@ -24,7 +26,7 @@ var _spawn_cells: Array[Vector2i] = []
 func _ready() -> void:
 	add_to_group(&"arena_map")
 	_catalog = PropCatalog.shared()
-	layout = RuinedCourtyard.build(layout_seed)
+	layout = MapLayouts.build(layout_id, layout_seed)
 
 	var ground := MapGround.new()
 	ground.name = "Ground"
@@ -50,6 +52,17 @@ func _ready() -> void:
 func steer(from_screen: Vector2, to_screen: Vector2) -> Vector2:
 	var ground_dir := nav.steer(IsoMath.iso_to_cart(to_local(from_screen)), IsoMath.iso_to_cart(to_local(to_screen)))
 	return IsoMath.cart_to_iso(ground_dir).normalized()
+
+
+## Posição em tela de um ponto do chão do mapa.
+func ground_to_global(cart: Vector2) -> Vector2:
+	return to_global(IsoMath.cart_to_iso(cart))
+
+
+## Posição em tela de um ponto nomeado do layout (ver [member MapLayout.markers]).
+## Devolve o início do herói se o nome não existir.
+func marker_position(marker: StringName) -> Vector2:
+	return ground_to_global(layout.markers.get(marker, layout.hero_start))
 
 
 ## Sorteia um ponto livre (em tela), alcançável a pé, a pelo menos

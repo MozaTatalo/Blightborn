@@ -1,0 +1,158 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/world/map/arena_map.gd" id="1_map"]
+[ext_resource type="Script" path="res://src/vfx/ground_decals.gd" id="2_decals"]
+[ext_resource type="PackedScene" path="res://src/actors/heroes/hero.tscn" id="3_hero"]
+[ext_resource type="PackedScene" path="res://src/world/props/brazier.tscn" id="4_brazier"]
+[ext_resource type="PackedScene" path="res://src/world/props/campfire.tscn" id="5_campfire"]
+[ext_resource type="Script" path="res://src/world/lobby/arena_gate.gd" id="6_gate"]
+[ext_resource type="Script" path="res://src/camera/iso_camera.gd" id="7_camera"]
+[ext_resource type="Shader" path="res://assets/shaders/atmosphere.gdshader" id="8_shader"]
+[ext_resource type="Script" path="res://src/world/lighting/atmosphere.gd" id="9_atmosphere"]
+[ext_resource type="Script" path="res://src/ui/hud/hud_bars.gd" id="10_bars"]
+[ext_resource type="Script" path="res://src/ui/lobby/lobby_panel.gd" id="11_panel"]
+[ext_resource type="Script" path="res://src/world/lobby/lobby.gd" id="12_lobby"]
+
+[ext_resource type="Script" path="res://src/world/interact/interactable.gd" id="13_interact"]
+[ext_resource type="PackedScene" path="res://src/actors/npcs/collector.tscn" id="14_collector"]
+[ext_resource type="Script" path="res://src/ui/common/interact_prompt.gd" id="15_prompt"]
+[ext_resource type="Script" path="res://src/ui/lobby/hero_select_menu.gd" id="16_heroes"]
+[ext_resource type="Script" path="res://src/ui/lobby/talent_menu.gd" id="17_talents"]
+[ext_resource type="Script" path="res://src/ui/lobby/trade_menu.gd" id="18_trade"]
+
+[sub_resource type="ShaderMaterial" id="Material_atmosphere"]
+shader = ExtResource("8_shader")
+
+[node name="Lobby" type="Node2D" node_paths=PackedStringArray("map", "hero", "camera", "campfire", "shrine", "collector", "hero_menu", "talent_menu", "trade_menu")]
+script = ExtResource("12_lobby")
+map = NodePath("Map")
+hero = NodePath("Entities/Hero")
+camera = NodePath("Camera")
+campfire = NodePath("CampfirePoint")
+shrine = NodePath("ShrinePoint")
+collector = NodePath("Entities/Collector")
+hero_menu = NodePath("HUD/HeroSelectMenu")
+talent_menu = NodePath("HUD/TalentMenu")
+trade_menu = NodePath("HUD/TradeMenu")
+
+[node name="Darkness" type="CanvasModulate" parent="."]
+color = Color(0.56, 0.56, 0.66, 1)
+
+[node name="Map" type="Node2D" parent="." node_paths=PackedStringArray("entities")]
+script = ExtResource("1_map")
+entities = NodePath("../Entities")
+layout_id = &"refuge"
+layout_seed = 2203
+prop_scenes = Dictionary[StringName, PackedScene]({
+&"brazier": ExtResource("4_brazier"),
+&"campfire": ExtResource("5_campfire")
+})
+
+[node name="GroundDecals" type="Node2D" parent="."]
+z_index = -9
+script = ExtResource("2_decals")
+
+[node name="Entities" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Hero" parent="Entities" instance=ExtResource("3_hero")]
+
+[node name="Collector" parent="Entities" instance=ExtResource("14_collector")]
+
+[node name="CampfirePoint" type="Area2D" parent="."]
+script = ExtResource("13_interact")
+prompt_title = "Sentar junto ao fogo"
+prompt_detail = "escolher quem atravessa a Brecha"
+prompt_color = Color(0.85, 0.52, 0.22, 1)
+reach = 28.0
+
+[node name="ShrinePoint" type="Area2D" parent="."]
+script = ExtResource("13_interact")
+prompt_title = "Ajoelhar diante da santa"
+prompt_detail = "gastar cinzas em votos (talentos)"
+
+[node name="ArenaGate" type="Area2D" parent="." node_paths=PackedStringArray("map")]
+script = ExtResource("6_gate")
+map = NodePath("../Map")
+
+[node name="VfxLayer" type="Node2D" parent="." groups=["vfx_layer"]]
+z_index = 20
+
+[node name="Camera" type="Camera2D" parent="." node_paths=PackedStringArray("target")]
+script = ExtResource("7_camera")
+target = NodePath("../Entities/Hero")
+
+[node name="Atmosphere" type="CanvasLayer" parent="."]
+layer = 5
+
+[node name="Fog" type="ColorRect" parent="Atmosphere" node_paths=PackedStringArray("hero", "camera")]
+material = SubResource("Material_atmosphere")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("9_atmosphere")
+hero = NodePath("../../Entities/Hero")
+camera = NodePath("../../Camera")
+
+[node name="HUD" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="Bars" type="Control" parent="HUD" node_paths=PackedStringArray("hero")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("10_bars")
+hero = NodePath("../../Entities/Hero")
+
+[node name="LobbyPanel" type="Control" parent="HUD"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("11_panel")
+
+[node name="InteractPrompt" type="Control" parent="HUD"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("15_prompt")
+
+[node name="HeroSelectMenu" type="Control" parent="HUD" node_paths=PackedStringArray("hero")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("16_heroes")
+hero = NodePath("../../Entities/Hero")
+
+[node name="TalentMenu" type="Control" parent="HUD" node_paths=PackedStringArray("hero")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("17_talents")
+hero = NodePath("../../Entities/Hero")
+
+[node name="TradeMenu" type="Control" parent="HUD" node_paths=PackedStringArray("hero")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("18_trade")
+hero = NodePath("../../Entities/Hero")

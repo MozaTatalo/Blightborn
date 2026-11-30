@@ -1,0 +1,83 @@
+---
+tags: [blightborn, sistema, lobby, fluxo]
+status: em-progresso
+---
+
+# Lobby e Fluxo de Jogo
+
+## Objetivo
+Dar ao jogador um lugar seguro antes do combate. O jogo deixa de abrir direto na arena: o herói surge no **Refúgio**, anda livre e só entra em combate quando decide atravessar a **Brecha**. O Refúgio é o respiro entre incursões e o lugar onde, no futuro, entram escolha de herói, talentos e recursos. Reforça o tom do [[GDD - Visao Geral]]: o abrigo é pobre, o fogo é pequeno e as covas no canto lembram quem não voltou.
+
+## Regras
+- **O jogo começa no Refúgio.** Cena principal: `src/world/lobby/lobby.tscn`.
+- **Não há inimigos no Refúgio.** O herói pode andar, atacar e esquivar à vontade (serve de treino).
+- **A Brecha leva à arena.** Perto do arco no muro do fundo aparece o convite; a ação `interact` (E, Enter ou Y no controle) começa a incursão. Nada acontece por encostar: entrar é sempre uma escolha.
+- **Dá para sair vivo.** A cada 3 ondas a Brecha de volta abre no círculo de giz por 14 s. Interagir encerra a incursão e leva as cinzas para o Refúgio; ficar é apostar tudo de novo.
+- **Morrer devolve ao Refúgio.** A tela de morte mostra onda, abates e as cinzas perdidas; no ataque, o herói volta ao Refúgio com a vida cheia.
+- **No Refúgio se prepara a próxima incursão**, em três pontos de interação: a **fogueira** (escolher o herói), a **santa** (talentos) e a **Coletora** (provisões). Ver [[Progressao e Recursos]].
+- **O Refúgio lembra.** A HUD mostra as cinzas guardadas, a última incursão e a que foi mais longe. Tudo fica gravado em disco.
+- **Menus param o herói, não o mundo.** Com um menu aberto o herói não anda nem ataca, mas o fogo continua queimando.
+- **Toda troca de lugar escurece a tela** (0,45 s para sair, 0,6 s para entrar).
+
+```
+Refúgio --[E na Brecha]--> Arena (ondas) --[Brecha de volta, a cada 3 ondas]--> Refúgio (com as cinzas)
+                                         --[morte + ataque]----------------> Refúgio (sem as cinzas)
+```
+
+## O mapa: O Refúgio
+Pátio murado de 10×10 tiles (`RefugeLayout`), montado pelo mesmo sistema da arena (ver [[Mapa e Cenario]]).
+
+| Região | O que tem | Leitura |
+|---|---|---|
+| Centro | Fogueira, sacos de dormir, um toco | O pouco de calor que sobrou |
+| Muro do fundo | A Brecha: arco com a passagem tomada pela praga, dois braseiros, estaca de aviso | A saída é também a ameaça |
+| Canto esquerdo | Barracas remendadas | Gente ainda dorme aqui |
+| Canto direito | Caixotes, barris, o poço e a Coletora | Provisões contadas, e quem as vende |
+| Canto de baixo | Quatro covas, velas, espada quebrada | Os que não voltaram |
+| Canto de cima | A santa, com velas acesas | Alguém ainda reza |
+
+## Interações com outros sistemas
+- [[Mapa e Cenario]] — `ArenaMap` agora escolhe o layout por nome (`layout_id`) e os layouts têm pontos nomeados (`markers`).
+- [[Pipeline de Arte]] — peças novas em `tools/art/gen_props.py`: `gate_arch`, `tent`, `bedroll`, `campfire`.
+- [[IA de Inimigos]] — o `WaveDirector` continua só na arena; a tela de morte informa o resultado ao `RunRecord`.
+- [[Game Feel e Impacto]] — `SceneFlow` zera o hitstop ao trocar de cena.
+
+## Parâmetros ajustáveis
+| Parâmetro | Valor inicial | Faixa | Observação |
+|-----------|---------------|-------|------------|
+| Alcance da Brecha | 30 px | 20–50 | `ArenaGate.reach` |
+| Escurecer / clarear | 0,45 s / 0,6 s | 0,2–1,0 | `SceneFlow.FADE_OUT` / `FADE_IN` |
+| Semente do Refúgio | 2203 | — | `ArenaMap.layout_seed` na cena do lobby |
+| Tamanho do Refúgio | 10×10 tiles | — | `RefugeLayout.LO` / `HI` |
+| Escuridão da cena | (0,56 0,56 0,66) | — | `CanvasModulate` do lobby |
+
+## Notas técnicas
+| Script | Papel |
+|---|---|
+| `src/core/app/scene_flow.gd` | Autoload `SceneFlow`: único lugar que conhece os caminhos das cenas; troca com escurecimento |
+| `src/core/app/run_record.gd` | Autoload `RunRecord`: a incursão em andamento e o resultado da última |
+| `src/world/interact/interactable.gd` | `Interactable`: ponto de interação genérico (foco quando o herói está perto, sinal `interacted`) |
+| `src/world/lobby/lobby.gd` | Põe herói, pontos e a Coletora nos marcadores do layout e liga cada ponto ao seu menu |
+| `src/world/lobby/arena_gate.gd` | `ArenaGate` (um `Interactable`): começa a incursão e chama `SceneFlow.go_to_arena()` |
+| `src/world/arena/return_breach.gd` | `ReturnBreach` (um `Interactable`): a saída da arena |
+| `src/ui/common/interact_prompt.gd` | Convite na tela do ponto em foco (Refúgio e arena) |
+| `src/ui/menu/list_menu.gd` | `ListMenu`: base dos menus de lista (teclado, mouse e controle) |
+| `src/ui/lobby/*_menu.gd` | Escolha de herói, talentos e troca |
+| `src/actors/npcs/` | A Coletora (cena, visual que olha para o herói) |
+| `src/ui/lobby/lobby_panel.gd` | HUD do Refúgio (nome do lugar, herói, cinzas, incursões, controles) |
+| `src/world/map/layouts/refuge.gd` | O layout do Refúgio |
+| `src/world/map/map_layouts.gd` | Registro nome -> layout |
+| `src/world/props/campfire.tscn` | Fogueira (mesmo script do braseiro, base e altura diferentes) |
+
+Ninguém além do `SceneFlow` chama `change_scene_to_file`. Os pontos de interação não conhecem a HUD nem os menus: tudo passa por sinais e pelos autoloads.
+
+## Questões em aberto
+- **Fim da arena.** A incursão é infinita; falta um objetivo final (chefe, número de ondas) além de sair com as cinzas.
+- **Mais gente no Refúgio.** Os heróis não escolhidos poderiam aparecer sentados junto ao fogo; NPCs com falas.
+- **Pausa e opções** (volume, tela) ainda não existem.
+- **Co-op:** o Refúgio é o lugar natural para os jogadores se juntarem antes da incursão.
+
+## Relacionados
+- [[Sistemas - Indice]]
+- [[Mapa e Cenario]]
+- [[Questoes em Aberto]]

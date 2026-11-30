@@ -1,0 +1,169 @@
+extends Node
+## Autoload [code]Profile[/code]: tudo que o jogador guarda entre sessões.
+##
+## Herói escolhido, cinzas guardadas, talentos comprados (por herói),
+## provisões no alforje e a incursão que foi mais longe. Grava em
+## [code]user://profile.json[/code] a cada mudança.
+
+signal changed
+
+const SAVE_PATH := "user://profile.json"
+
+var selected_hero: StringName = &"wanderer"
+## Cinzas guardadas no Refúgio (a moeda do jogo).
+var ashes: int = 0
+var best_wave: int = 0
+var best_kills: int = 0
+
+## herói -> { talento -> nível }
+var _talents: Dictionary = {}
+## provisão -> quantidade
+var _supplies: Dictionary = {}
+
+
+func _ready() -> void:
+	load_from_disk()
+
+
+# --- Cinzas ---------------------------------------------------------------------
+
+func add_ashes(amount: int) -> void:
+	if amount <= 0:
+		return
+	ashes += amount
+	_commit()
+
+
+func can_afford(cost: int) -> bool:
+	return ashes >= cost
+
+
+## Gasta cinzas. Retorna [code]false[/code] se não houver o bastante.
+func spend(cost: int) -> bool:
+	if cost > ashes:
+		return false
+	ashes -= cost
+	_commit()
+	return true
+
+
+# --- Herói e talentos ---------------------------------------------------------------
+
+func select_hero(hero_id: StringName) -> void:
+	selected_hero = hero_id
+	_commit()
+
+
+func talent_rank(hero_id: StringName, talent_id: StringName) -> int:
+	return int((_talents.get(String(hero_id), {}) as Dictionary).get(String(talent_id), 0))
+
+
+## Preço do próximo nível, ou -1 se já está no máximo.
+func talent_cost(hero_id: StringName, talent: TalentData) -> int:
+	var rank := talent_rank(hero_id, talent.id)
+	return talent.costs[rank] if rank < talent.max_rank() else -1
+
+
+## O talento exigido antes deste já tem ao menos um nível.
+func talent_unlocked(hero_id: StringName, talent: TalentData) -> bool:
+	return talent.requires == &"" or talent_rank(hero_id, talent.requires) > 0
+
+
+## Compra um nível do talento. Retorna [code]false[/code] se não puder.
+func buy_talent(hero_id: StringName, talent: TalentData) -> bool:
+	var cost := talent_cost(hero_id, talent)
+	if cost < 0 or not talent_unlocked(hero_id, talent) or not spend(cost):
+		return false
+	var owned: Dictionary = _talents.get(String(hero_id), {})
+	owned[String(talent.id)] = talent_rank(hero_id, talent.id) + 1
+	_talents[String(hero_id)] = owned
+	_commit()
+	return true
+
+
+# --- Provisões ----------------------------------------------------------------------
+
+func supply_count(supply_id: StringName) -> int:
+	return int(_supplies.get(String(supply_id), 0))
+
+
+func buy_supply(supply: SupplyData) -> bool:
+	if supply_count(supply.id) >= supply.max_count or not spend(supply.cost):
+		return false
+	_supplies[String(supply.id)] = supply_count(supply.id) + 1
+	_commit()
+	return true
+
+
+## Tira [param amount] unidades do alforje (até zerar). Devolve quantas saíram.
+func take_supply(supply_id: StringName, amount: int) -> int:
+	var taken := mini(amount, supply_count(supply_id))
+	if taken > 0:
+		_supplies[String(supply_id)] = supply_count(supply_id) - taken
+		_commit()
+	return taken
+
+
+func return_supply(supply_id: StringName, amount: int) -> void:
+	if amount > 0:
+		_supplies[String(supply_id)] = supply_count(supply_id) + amount
+		_commit()
+
+
+# --- Recorde -------------------------------------------------------------------------
+
+func report_run(wave: int, kills: int) -> void:
+	if wave > best_wave or (wave == best_wave and kills > best_kills):
+		best_wave = wave
+		best_kills = kills
+		_commit()
+
+
+# --- Disco --------------------------------------------------------------------------
+
+func save_to_disk() -> void:
+	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	if file == null:
+		push_warning("Profile: não consegui gravar %s" % SAVE_PATH)
+		return
+	file.store_string(JSON.stringify({
+		"version": 1,
+		"selected_hero": String(selected_hero),
+		"ashes": ashes,
+		"best_wave": best_wave,
+		"best_kills": best_kills,
+		"talents": _talents,
+		"supplies": _supplies,
+	}, "\t"))
+
+
+func load_from_disk() -> void:
+	if not FileAccess.file_exists(SAVE_PATH):
+		return
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(SAVE_PATH))
+	if not (parsed is Dictionary):
+		push_warning("Profile: arquivo de progresso ilegível; começando do zero.")
+		return
+	var data: Dictionary = parsed
+	selected_hero = StringName(str(data.get("selected_hero", "wanderer")))
+	ashes = int(data.get("ashes", 0))
+	best_wave = int(data.get("best_wave", 0))
+	best_kills = int(data.get("best_kills", 0))
+	_talents = data.get("talents", {}) if data.get("talents") is Dictionary else {}
+	_supplies = data.get("supplies", {}) if data.get("supplies") is Dictionary else {}
+
+
+## Apaga todo o progresso (debug e testes).
+func wipe() -> void:
+	selected_hero = &"wanderer"
+	ashes = 0
+	best_wave = 0
+	best_kills = 0
+	_talents = {}
+	_supplies = {}
+	_commit()
+
+
+func _commit() -> void:
+	save_to_disk()
+	changed.emit()

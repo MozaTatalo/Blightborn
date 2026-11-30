@@ -30,6 +30,11 @@ func _ready() -> void:
 	_time = randf() * 10.0
 
 
+## Muda a energia de base (a tremulação continua em volta dela).
+func set_base_energy(value: float) -> void:
+	_base_energy = value
+
+
 func _process(delta: float) -> void:
 	_time += delta
 	var wobble := sin(_time * 11.0) * 0.5 + sin(_time * 23.7) * 0.3 + sin(_time * 5.3) * 0.2

@@ -13,6 +13,10 @@
 [ext_resource type="Script" path="res://src/ui/hud/wave_panel.gd" id="11_waves"]
 [ext_resource type="Script" path="res://src/ui/hud/death_screen.gd" id="12_death"]
 
+[ext_resource type="Script" path="res://src/world/arena/return_breach.gd" id="13_breach"]
+[ext_resource type="Script" path="res://src/world/arena/run_ledger.gd" id="14_ledger"]
+[ext_resource type="Script" path="res://src/ui/common/interact_prompt.gd" id="15_prompt"]
+
 [sub_resource type="ShaderMaterial" id="Material_atmosphere"]
 shader = ExtResource("8_shader")
 
@@ -52,6 +56,16 @@ enemy_scene = ExtResource("5_husk")
 spawn_parent = NodePath("../Entities")
 hero = NodePath("../Entities/Hero")
 map = NodePath("../Map")
+
+[node name="ReturnBreach" type="Area2D" parent="." node_paths=PackedStringArray("director", "map")]
+script = ExtResource("13_breach")
+director = NodePath("../WaveDirector")
+map = NodePath("../Map")
+
+[node name="RunLedger" type="Node" parent="." node_paths=PackedStringArray("director", "hero")]
+script = ExtResource("14_ledger")
+director = NodePath("../WaveDirector")
+hero = NodePath("../Entities/Hero")
 
 [node name="Camera" type="Camera2D" parent="." node_paths=PackedStringArray("target")]
 script = ExtResource("7_camera")
@@ -93,6 +107,15 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("11_waves")
 director = NodePath("../../WaveDirector")
+
+[node name="InteractPrompt" type="Control" parent="HUD"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("15_prompt")
 
 [node name="DeathScreen" type="Control" parent="HUD" node_paths=PackedStringArray("hero", "director")]
 layout_mode = 3

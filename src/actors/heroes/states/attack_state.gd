@@ -61,7 +61,7 @@ func _start_phase(phase: Phase) -> void:
 		Phase.ACTIVE:
 			_phase_time_left = _attack.active
 			hero.velocity = hero.velocity_toward(hero.facing, _attack.lunge_speed)
-			hero.hitbox.activate(_attack.damage, _attack.knockback, _attack.heavy)
+			hero.hitbox.activate(hero.attack_damage(_attack), hero.attack_knockback(_attack), _attack.heavy)
 			Sfx.play(&"swing_heavy" if _attack.heavy else &"swing", -5.0)
 		Phase.RECOVERY:
 			_phase_time_left = _attack.recovery

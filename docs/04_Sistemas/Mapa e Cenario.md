@@ -9,7 +9,7 @@ status: em-progresso
 Trocar a arena de losangos por um lugar de verdade: chão variado, muros, ruínas e props, com profundidade correta e colisão. O cenário conta a história do mundo sem texto: a fé falhou, a praga entrou, alguém tentou conter e não conseguiu. Sustenta o tom do [[GDD - Visao Geral]].
 
 ## Regras
-- **O mapa é dado, não cena.** Um `MapLayout` descreve tudo (terreno por tile, blocos de parede por célula, props e detalhes por posição). O `ArenaMap` lê o layout e monta a cena. Mapa novo = script novo em `src/world/map/layouts/`.
+- **O mapa é dado, não cena.** Um `MapLayout` descreve tudo (terreno por tile, blocos de parede por célula, props e detalhes por posição). O `ArenaMap` lê o layout e monta a cena. Mapa novo = script novo em `src/world/map/layouts/` + uma linha em `map_layouts.gd`; a cena escolhe pelo nome (`ArenaMap.layout_id`). Hoje há dois: o pátio (arena) e o Refúgio (ver [[Lobby e Fluxo de Jogo]]).
 - **Três grades** no plano do chão: tiles de 32 unidades (terreno), células de 16 unidades (paredes) e posições livres (props).
 - **Profundidade por Y-sort.** Paredes e props entram no mesmo nó dos atores (`Entities`). Cada célula de parede é um sprite próprio, ordenado pelo centro da célula; por isso muros são feitos de blocos de meio tile e não de peças compridas.
 - **O herói nunca some.** Peças altas que estão na frente dele ficam translúcidas (`OcclusionFader`).
@@ -37,6 +37,7 @@ Pátio murado de 16×16 tiles (`RuinedCourtyard`).
 |---|---|
 | `map_layout.gd` | Dados do mapa e contas de grade |
 | `layouts/ruined_courtyard.gd` | O layout do pátio (semente fixa) |
+| `map_layouts.gd` | Registro nome -> layout |
 | `arena_map.gd` | Monta chão, sprites, colisão, luzes e navegação |
 | `map_ground.gd` | Desenha tiles e detalhes de chão |
 | `prop_catalog.gd` | Lê os JSON dos atlas e entrega sprites com âncora |

@@ -12,14 +12,15 @@ Sistemas de jogo e seu status.
 | Arquitetura (Godot 4) | em-progresso | [[Arquitetura do Projeto]] |
 | Máquina de estados do herói | em-progresso | [[Maquina de Estados do Heroi]] |
 | Combate (game feel)   | em-progresso | [[Game Feel e Impacto]] |
-| Talentos e combos     | não iniciado | —   |
-| Progressão do herói   | não iniciado | —   |
-| Recursos e escassez   | não iniciado | —   |
+| Talentos e combos     | em-progresso | [[Progressao e Recursos]] (talentos; combos não iniciado) |
+| Progressão do herói   | em-progresso | [[Progressao e Recursos]] |
+| Recursos e escassez   | em-progresso | [[Progressao e Recursos]] |
 | Loot e itens          | não iniciado | —   |
 | IA de inimigos        | em-progresso | [[IA de Inimigos]] |
 | Co-op                 | não iniciado | —   |
 | Arte (pixel art gerada) | em-progresso | [[Pipeline de Arte]] |
 | Mapa e cenário        | em-progresso | [[Mapa e Cenario]] |
+| Lobby e fluxo de jogo | em-progresso | [[Lobby e Fluxo de Jogo]] |
 
 ## Notas
 - [[Arquitetura do Projeto]] — engine, configuração, pastas e princípios de código
@@ -28,6 +29,8 @@ Sistemas de jogo e seu status.
 - [[IA de Inimigos]] — estados, aviso de ataque, fila de ataque e ondas
 - [[Pipeline de Arte]] — especificações de sprites e tiles, paleta e como regerar a arte
 - [[Mapa e Cenario]] — como o mapa é montado, paredes, colisão e navegação
+- [[Lobby e Fluxo de Jogo]] — o Refúgio, a Brecha e a ida e volta da arena
+- [[Progressao e Recursos]] — cinzas, talentos, provisões e progresso gravado
 
 Para documentar um sistema, use [[Template - Sistema]].
 

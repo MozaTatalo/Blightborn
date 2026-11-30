@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/actors/npcs/npc_visual.gd" id="1_visual"]
+[ext_resource type="Script" path="res://src/world/interact/interactable.gd" id="2_interact"]
+[ext_resource type="Script" path="res://src/world/lighting/flicker_light.gd" id="3_light"]
+
+[sub_resource type="CircleShape2D" id="Shape_body"]
+radius = 6.0
+
+[node name="Collector" type="StaticBody2D"]
+
+[node name="BodyShape" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape_body")
+
+[node name="Visual" type="Node2D" parent="."]
+script = ExtResource("1_visual")
+sheet_path = "res://assets/sprites/npcs/collector"
+
+[node name="Lamp" type="PointLight2D" parent="."]
+position = Vector2(0, -10)
+color = Color(1, 0.75, 0.45, 1)
+energy = 0.9
+script = ExtResource("3_light")
+radius = 60.0
+flicker = 0.15
+
+[node name="Talk" type="Area2D" parent="."]
+script = ExtResource("2_interact")
+prompt_title = "Falar com a Coletora"
+prompt_detail = "troca cinzas por provisões"
+reach = 26.0

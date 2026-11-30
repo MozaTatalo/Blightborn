@@ -139,6 +139,7 @@ static func _colonnade(layout: MapLayout) -> void:
 ## Centro da luta: círculo de contenção e os quatro braseiros.
 static func _center(layout: MapLayout) -> void:
 	layout.add_decal(&"ritual_circle", CENTER)
+	layout.markers[&"return_breach"] = CENTER
 	layout.add_decal(&"scorch", CENTER)
 	for offset: Vector2 in [Vector2(-76, -76), Vector2(76, 76), Vector2(76, -76), Vector2(-76, 76)]:
 		layout.add_prop(&"brazier", CENTER + offset)
