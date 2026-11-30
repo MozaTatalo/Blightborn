@@ -1,0 +1,51 @@
+extends Control
+## Tela de morte: escurece, mostra o resultado e recomeça a arena no ataque.
+
+const TITLE := Color(0.70, 0.10, 0.08)
+const TEXT := Color(0.70, 0.66, 0.60)
+## Espera (s) antes de aceitar o recomeço, para ninguém pular sem querer.
+const RESTART_DELAY := 1.4
+
+@export var hero: Hero
+@export var director: WaveDirector
+
+var _time: float = -1.0
+var _font: Font
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_font = ThemeDB.fallback_font
+	if hero:
+		hero.died.connect(func() -> void: _time = 0.0)
+
+
+func _process(delta: float) -> void:
+	if _time < 0.0:
+		return
+	_time += delta
+	queue_redraw()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if _time >= RESTART_DELAY and event.is_action_pressed(&"attack"):
+		GameFeel.reset()
+		get_tree().reload_current_scene()
+
+
+func _draw() -> void:
+	if _time < 0.0:
+		return
+	var fade := clampf(_time / 1.2, 0.0, 1.0)
+	draw_rect(Rect2(Vector2.ZERO, size), Color(0.02, 0.0, 0.0, 0.72 * fade))
+	_center("A PRAGA TE LEVOU", 150, 24, Color(TITLE, fade))
+	if director:
+		_center("Onda %d   ·   %d abates" % [director.wave, director.kills], 176, 8, Color(TEXT, fade))
+	if _time >= RESTART_DELAY:
+		var blink := 0.55 + 0.45 * sin(_time * 4.0)
+		_center("Ataque para tentar de novo", 210, 8, Color(TEXT, blink))
+
+
+func _center(text: String, y: float, font_size: int, color: Color) -> void:
+	draw_string(_font, Vector2(1, y + 1), text, HORIZONTAL_ALIGNMENT_CENTER, size.x, font_size, Color(0, 0, 0, color.a))
+	draw_string(_font, Vector2(0, y), text, HORIZONTAL_ALIGNMENT_CENTER, size.x, font_size, color)

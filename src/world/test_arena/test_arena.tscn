@@ -1,39 +1,114 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://src/world/debug/iso_grid.gd" id="1_grid"]
-[ext_resource type="PackedScene" path="res://src/actors/heroes/hero.tscn" id="2_hero"]
-[ext_resource type="PackedScene" path="res://src/actors/enemies/training_dummy/training_dummy.tscn" id="3_dummy"]
-[ext_resource type="Script" path="res://src/camera/iso_camera.gd" id="4_camera"]
-[ext_resource type="Script" path="res://src/ui/debug/state_debug_label.gd" id="5_label"]
+[ext_resource type="Script" path="res://src/world/test_arena/arena_ground.gd" id="1_ground"]
+[ext_resource type="Script" path="res://src/vfx/ground_decals.gd" id="2_decals"]
+[ext_resource type="PackedScene" path="res://src/actors/heroes/hero.tscn" id="3_hero"]
+[ext_resource type="PackedScene" path="res://src/world/props/brazier.tscn" id="4_brazier"]
+[ext_resource type="PackedScene" path="res://src/actors/enemies/husk/husk.tscn" id="5_husk"]
+[ext_resource type="Script" path="res://src/world/waves/wave_director.gd" id="6_director"]
+[ext_resource type="Script" path="res://src/camera/iso_camera.gd" id="7_camera"]
+[ext_resource type="Shader" path="res://assets/shaders/atmosphere.gdshader" id="8_shader"]
+[ext_resource type="Script" path="res://src/world/lighting/atmosphere.gd" id="9_atmosphere"]
+[ext_resource type="Script" path="res://src/ui/hud/hud_bars.gd" id="10_bars"]
+[ext_resource type="Script" path="res://src/ui/hud/wave_panel.gd" id="11_waves"]
+[ext_resource type="Script" path="res://src/ui/hud/death_screen.gd" id="12_death"]
+
+[sub_resource type="ShaderMaterial" id="Material_atmosphere"]
+shader = ExtResource("8_shader")
 
 [node name="TestArena" type="Node2D"]
 
-[node name="IsoGrid" type="Node2D" parent="."]
+[node name="Darkness" type="CanvasModulate" parent="."]
+color = Color(0.46, 0.48, 0.57, 1)
+
+[node name="Ground" type="Node2D" parent="."]
 z_index = -10
-script = ExtResource("1_grid")
+script = ExtResource("1_ground")
+
+[node name="GroundDecals" type="Node2D" parent="."]
+z_index = -9
+script = ExtResource("2_decals")
+
+[node name="Walls" type="StaticBody2D" parent="."]
+
+[node name="Edge" type="CollisionPolygon2D" parent="Walls"]
+build_mode = 1
+polygon = PackedVector2Array(0, -192, 384, 0, 0, 192, -384, 0)
 
 [node name="Entities" type="Node2D" parent="."]
 y_sort_enabled = true
 
-[node name="Hero" parent="Entities" instance=ExtResource("2_hero")]
+[node name="Hero" parent="Entities" instance=ExtResource("3_hero")]
 
-[node name="TrainingDummy" parent="Entities" instance=ExtResource("3_dummy")]
-position = Vector2(64, 32)
+[node name="BrazierNorth" parent="Entities" instance=ExtResource("4_brazier")]
+position = Vector2(0, -112)
 
-[node name="TrainingDummy2" parent="Entities" instance=ExtResource("3_dummy")]
-position = Vector2(-96, -16)
+[node name="BrazierEast" parent="Entities" instance=ExtResource("4_brazier")]
+position = Vector2(224, 0)
 
-[node name="IsoCamera" type="Camera2D" parent="." node_paths=PackedStringArray("target")]
-script = ExtResource("4_camera")
+[node name="BrazierSouth" parent="Entities" instance=ExtResource("4_brazier")]
+position = Vector2(0, 112)
+
+[node name="BrazierWest" parent="Entities" instance=ExtResource("4_brazier")]
+position = Vector2(-224, 0)
+
+[node name="VfxLayer" type="Node2D" parent="." groups=["vfx_layer"]]
+z_index = 20
+
+[node name="WaveDirector" type="Node" parent="." node_paths=PackedStringArray("spawn_parent", "hero")]
+script = ExtResource("6_director")
+enemy_scene = ExtResource("5_husk")
+spawn_parent = NodePath("../Entities")
+hero = NodePath("../Entities/Hero")
+
+[node name="Camera" type="Camera2D" parent="." node_paths=PackedStringArray("target")]
+script = ExtResource("7_camera")
 target = NodePath("../Entities/Hero")
 
-[node name="DebugHUD" type="CanvasLayer" parent="."]
+[node name="Atmosphere" type="CanvasLayer" parent="."]
+layer = 5
 
-[node name="StateLabel" type="Label" parent="DebugHUD" node_paths=PackedStringArray("hero")]
-offset_left = 6.0
-offset_top = 4.0
-offset_right = 634.0
-offset_bottom = 20.0
-theme_override_font_sizes/font_size = 8
-script = ExtResource("5_label")
+[node name="Fog" type="ColorRect" parent="Atmosphere" node_paths=PackedStringArray("hero", "camera")]
+material = SubResource("Material_atmosphere")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("9_atmosphere")
 hero = NodePath("../../Entities/Hero")
+camera = NodePath("../../Camera")
+
+[node name="HUD" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="Bars" type="Control" parent="HUD" node_paths=PackedStringArray("hero")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("10_bars")
+hero = NodePath("../../Entities/Hero")
+
+[node name="WavePanel" type="Control" parent="HUD" node_paths=PackedStringArray("director")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("11_waves")
+director = NodePath("../../WaveDirector")
+
+[node name="DeathScreen" type="Control" parent="HUD" node_paths=PackedStringArray("hero", "director")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("12_death")
+hero = NodePath("../../Entities/Hero")
+director = NodePath("../../WaveDirector")
