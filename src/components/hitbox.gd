@@ -6,10 +6,18 @@ extends Area2D
 ## atingir (ex.: herói atinge "enemy_hurtbox"). Cada ativação acerta cada alvo
 ## no máximo uma vez.
 
+## O golpe valeu (o alvo não estava invulnerável). Quem ataca usa isto para
+## hitstop, tremor e som.
+signal hit_landed(hurtbox: Hurtbox)
+
 ## Distância do centro do dono até o hitbox, na direção do golpe.
 @export var reach: float = 14.0
 
 var damage: int = 0
+## Empurrão (px/s no chão) aplicado ao alvo.
+var knockback: float = 0.0
+## Golpe pesado: quebra a postura de quem está no meio de um ataque.
+var heavy: bool = false
 var _already_hit: Array[Hurtbox] = []
 
 
@@ -19,9 +27,11 @@ func _ready() -> void:
 	area_entered.connect(_on_area_entered)
 
 
-## Liga o hitbox com o dano do golpe atual.
-func activate(attack_damage: int) -> void:
+## Liga o hitbox com o dano e o empurrão do golpe atual.
+func activate(attack_damage: int, attack_knockback: float = 0.0, is_heavy: bool = false) -> void:
 	damage = attack_damage
+	knockback = attack_knockback
+	heavy = is_heavy
 	_already_hit.clear()
 	set_deferred("monitoring", true)
 
@@ -40,4 +50,5 @@ func _on_area_entered(area: Area2D) -> void:
 	if hurtbox == null or hurtbox.owner == owner or hurtbox in _already_hit:
 		return
 	_already_hit.append(hurtbox)
-	hurtbox.receive_hit(self)
+	if hurtbox.receive_hit(self):
+		hit_landed.emit(hurtbox)

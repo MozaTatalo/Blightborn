@@ -1,0 +1,93 @@
+extends Node
+## Autoload [code]Vfx[/code]: fábrica de efeitos visuais de combate.
+##
+## Atores pedem efeitos por aqui e não sabem como eles são feitos. Os efeitos
+## entram no nó do grupo "vfx_layer" (acima dos atores) e as manchas no nó do
+## grupo "ground_decals" (no chão). Sem esses nós na cena, nada quebra.
+
+const BLOOD := Color(0.42, 0.04, 0.05)
+const ROT_BLOOD := Color(0.20, 0.24, 0.08)
+const SPARK := Color(1.0, 0.86, 0.55)
+const DUST := Color(0.42, 0.38, 0.34, 0.7)
+const EMBER := Color(1.0, 0.55, 0.15)
+
+
+## Faíscas de impacto, na direção do golpe.
+func sparks(at: Vector2, direction: Vector2, count: int = 6) -> void:
+	var burst := _burst(at)
+	if burst == null:
+		return
+	burst.unshaded = true
+	burst.emit(count, SPARK, direction, 0.9, Vector2(60, 150), Vector2(20, 70), 260.0, Vector2(0.12, 0.25))
+
+
+## Jorro de sangue; as gotas mancham o chão ao cair.
+func blood(at: Vector2, direction: Vector2, count: int = 8, color: Color = BLOOD) -> void:
+	var burst := _burst(at)
+	if burst == null:
+		return
+	burst.stain_color = color
+	burst.emit(count, color, direction, 0.7, Vector2(30, 110), Vector2(30, 90), 320.0, Vector2(0.4, 0.8))
+
+
+## Poeira baixa (passos, esquiva, surgimento de inimigo).
+func dust(at: Vector2, count: int = 3) -> void:
+	var burst := _burst(at, false)
+	if burst == null:
+		return
+	burst.emit(count, DUST, Vector2.ZERO, PI, Vector2(6, 22), Vector2(4, 14), 20.0, Vector2(0.25, 0.5))
+
+
+## Brasas subindo (fogo).
+func embers(at: Vector2, count: int = 1) -> void:
+	var burst := _burst(at)
+	if burst == null:
+		return
+	burst.unshaded = true
+	burst.emit(count, EMBER, Vector2.ZERO, PI, Vector2(2, 10), Vector2(18, 40), -8.0, Vector2(0.6, 1.3))
+
+
+## Anel que se expande no chão (esquiva perfeita, surgimento).
+func ring(at: Vector2, color: Color, radius: float = 22.0) -> void:
+	var layer := _layer(&"vfx_layer")
+	if layer == null:
+		return
+	var node := GroundRing.new()
+	node.color = color
+	node.max_radius = radius
+	layer.add_child(node)
+	node.global_position = at
+
+
+## Número de dano flutuante.
+func damage_number(at: Vector2, amount: int, color: Color, big: bool = false) -> void:
+	var layer := _layer(&"vfx_layer")
+	if layer == null:
+		return
+	var number := DamageNumber.new()
+	number.amount = amount
+	number.color = color
+	number.big = big
+	layer.add_child(number)
+	number.global_position = at + Vector2(randf_range(-4.0, 4.0), 0.0)
+
+
+## Mancha permanente no chão.
+func stain(at: Vector2, radius: float, color: Color = BLOOD) -> void:
+	var decals := _layer(&"ground_decals") as GroundDecals
+	if decals:
+		decals.add_stain(at, radius, color)
+
+
+func _burst(at: Vector2, above_actors: bool = true) -> ParticleBurst:
+	var layer := _layer(&"vfx_layer" if above_actors else &"ground_decals")
+	if layer == null:
+		return null
+	var burst := ParticleBurst.new()
+	layer.add_child(burst)
+	burst.global_position = at
+	return burst
+
+
+func _layer(group: StringName) -> Node:
+	return get_tree().get_first_node_in_group(group)
