@@ -1,10 +1,15 @@
 class_name Brazier
 extends StaticBody2D
-## Braseiro: ponto de luz fixo da arena. Base de ferro (sprite do atlas de
-## props), chama animada e brasas de vez em quando.
+## Fogo fixo do cenário (braseiro, fogueira): base do atlas de props, chama
+## animada e brasas de vez em quando. A cena define a base e a altura da chama.
 
 const FLAME_FRAMES := 8
 const FLAME_FPS := 11.0
+
+## Peça do atlas usada como base.
+@export var base_prop: StringName = &"brazier"
+## Altura (px) de onde saem as brasas.
+@export var ember_height: float = 22.0
 
 @onready var _flame: Sprite2D = $Flame
 
@@ -14,7 +19,7 @@ var _ember_left: float = 0.0
 
 func _ready() -> void:
 	_time = randf() * 10.0
-	var base := PropCatalog.shared().make_sprite(&"brazier")
+	var base := PropCatalog.shared().make_sprite(base_prop)
 	add_child(base)
 	move_child(base, 0)
 
@@ -25,4 +30,4 @@ func _process(delta: float) -> void:
 	_ember_left -= delta
 	if _ember_left <= 0.0:
 		_ember_left = randf_range(0.25, 0.8)
-		Vfx.embers(global_position + Vector2(randf_range(-3.0, 3.0), -22.0))
+		Vfx.embers(global_position + Vector2(randf_range(-3.0, 3.0), -ember_height))

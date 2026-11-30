@@ -10,6 +10,7 @@ const ROT_BLOOD := Color(0.20, 0.24, 0.08)
 const SPARK := Color(1.0, 0.86, 0.55)
 const DUST := Color(0.42, 0.38, 0.34, 0.7)
 const EMBER := Color(1.0, 0.55, 0.15)
+const SPORE := Color(0.72, 0.85, 0.3)
 
 
 ## Faíscas de impacto, na direção do golpe.
@@ -45,6 +46,15 @@ func embers(at: Vector2, count: int = 1) -> void:
 		return
 	burst.unshaded = true
 	burst.emit(count, EMBER, Vector2.ZERO, PI, Vector2(2, 10), Vector2(18, 40), -8.0, Vector2(0.6, 1.3))
+
+
+## Esporos da praga flutuando para cima (passagens e tumores).
+func spores(at: Vector2, count: int = 1) -> void:
+	var burst := _burst(at)
+	if burst == null:
+		return
+	burst.unshaded = true
+	burst.emit(count, SPORE, Vector2.ZERO, PI, Vector2(2, 8), Vector2(8, 22), -4.0, Vector2(0.9, 1.8))
 
 
 ## Anel que se expande no chão (esquiva perfeita, surgimento).

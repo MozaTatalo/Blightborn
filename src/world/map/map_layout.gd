@@ -27,6 +27,9 @@ var decals: Array[Dictionary] = []
 var play_cells: Rect2i
 ## Onde o herói começa (chão).
 var hero_start: Vector2 = Vector2.ZERO
+## Pontos nomeados do mapa (chão), para a cena achar lugares sem números
+## soltos. Ex.: [code]&"arena_gate"[/code] no Refúgio.
+var markers: Dictionary[StringName, Vector2] = {}
 
 
 ## Centro da célula, em unidades de chão.
