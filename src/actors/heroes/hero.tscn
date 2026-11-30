@@ -1,0 +1,115 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/actors/heroes/hero.gd" id="1_hero"]
+[ext_resource type="Script" path="res://src/actors/heroes/data/attack_data.gd" id="2_attack"]
+[ext_resource type="Script" path="res://src/core/state_machine/state_machine.gd" id="3_fsm"]
+[ext_resource type="Script" path="res://src/actors/heroes/states/idle_state.gd" id="4_idle"]
+[ext_resource type="Script" path="res://src/actors/heroes/states/move_state.gd" id="5_move"]
+[ext_resource type="Script" path="res://src/actors/heroes/states/attack_state.gd" id="6_attack"]
+[ext_resource type="Script" path="res://src/actors/heroes/states/dodge_state.gd" id="7_dodge"]
+[ext_resource type="Script" path="res://src/actors/heroes/states/hurt_state.gd" id="8_hurt"]
+[ext_resource type="Script" path="res://src/actors/heroes/states/dead_state.gd" id="9_dead"]
+[ext_resource type="Script" path="res://src/components/health_component.gd" id="10_health"]
+[ext_resource type="Script" path="res://src/components/hurtbox.gd" id="11_hurtbox"]
+[ext_resource type="Script" path="res://src/components/hitbox.gd" id="12_hitbox"]
+[ext_resource type="Script" path="res://src/components/input_buffer.gd" id="13_buffer"]
+[ext_resource type="Script" path="res://src/actors/heroes/hero_placeholder_visual.gd" id="14_visual"]
+
+[sub_resource type="Resource" id="Attack_slash_1"]
+script = ExtResource("2_attack")
+id = &"slash_1"
+animation = &"attack_1"
+damage = 8
+windup = 0.1
+active = 0.08
+recovery = 0.22
+lunge_speed = 35.0
+
+[sub_resource type="Resource" id="Attack_slash_2"]
+script = ExtResource("2_attack")
+id = &"slash_2"
+animation = &"attack_2"
+damage = 10
+windup = 0.12
+active = 0.08
+recovery = 0.26
+lunge_speed = 40.0
+
+[sub_resource type="Resource" id="Attack_heavy"]
+script = ExtResource("2_attack")
+id = &"heavy"
+animation = &"attack_3"
+damage = 18
+windup = 0.22
+active = 0.1
+recovery = 0.4
+lunge_speed = 70.0
+dodge_cancelable = false
+
+[sub_resource type="CircleShape2D" id="Shape_body"]
+radius = 5.0
+
+[sub_resource type="RectangleShape2D" id="Shape_hurtbox"]
+size = Vector2(10, 24)
+
+[sub_resource type="CircleShape2D" id="Shape_hitbox"]
+radius = 9.0
+
+[node name="Hero" type="CharacterBody2D"]
+collision_layer = 2
+collision_mask = 5
+motion_mode = 1
+script = ExtResource("1_hero")
+combo = Array[ExtResource("2_attack")]([SubResource("Attack_slash_1"), SubResource("Attack_slash_2"), SubResource("Attack_heavy")])
+
+[node name="Visual" type="Node2D" parent="."]
+script = ExtResource("14_visual")
+
+[node name="BodyShape" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape_body")
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("10_health")
+
+[node name="Hurtbox" type="Area2D" parent="." node_paths=PackedStringArray("health")]
+collision_layer = 8
+collision_mask = 0
+script = ExtResource("11_hurtbox")
+health = NodePath("../HealthComponent")
+
+[node name="Shape" type="CollisionShape2D" parent="Hurtbox"]
+position = Vector2(0, -12)
+shape = SubResource("Shape_hurtbox")
+
+[node name="Hitbox" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 16
+script = ExtResource("12_hitbox")
+
+[node name="Shape" type="CollisionShape2D" parent="Hitbox"]
+shape = SubResource("Shape_hitbox")
+
+[node name="InputBuffer" type="Node" parent="."]
+script = ExtResource("13_buffer")
+
+[node name="StateMachine" type="Node" parent="." node_paths=PackedStringArray("initial_state")]
+script = ExtResource("3_fsm")
+initial_state = NodePath("Idle")
+
+[node name="Idle" type="Node" parent="StateMachine"]
+script = ExtResource("4_idle")
+
+[node name="Move" type="Node" parent="StateMachine"]
+script = ExtResource("5_move")
+
+[node name="Attack" type="Node" parent="StateMachine"]
+script = ExtResource("6_attack")
+
+[node name="Dodge" type="Node" parent="StateMachine"]
+script = ExtResource("7_dodge")
+
+[node name="Hurt" type="Node" parent="StateMachine"]
+script = ExtResource("8_hurt")
+
+[node name="Dead" type="Node" parent="StateMachine"]
+script = ExtResource("9_dead")

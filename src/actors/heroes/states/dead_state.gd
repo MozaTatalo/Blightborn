@@ -1,0 +1,10 @@
+extends HeroState
+## Estado terminal. Nenhuma transição sai daqui; respawn/game over é decidido
+## fora do herói (escutando [signal Hero.died]).
+
+
+func enter(_msg: Dictionary = {}) -> void:
+	hero.velocity = Vector2.ZERO
+	hero.hurtbox.set_deferred("monitorable", false)
+	hero.hitbox.deactivate()
+	hero.play_animation(&"dead")

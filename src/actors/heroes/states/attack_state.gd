@@ -1,0 +1,76 @@
+extends HeroState
+## Golpe do combo básico, em três fases: windup -> active -> recovery.
+##
+## - Input de ataque durante o golpe fica no [InputBuffer]; no fim da
+##   recuperação ele encadeia o próximo golpe do combo.
+## - Esquiva só cancela a recuperação (e só se o golpe permitir): atacar é um
+##   compromisso, como pede o pilar de combate técnico.
+##
+## msg: { "combo_index": int }
+
+enum Phase { WINDUP, ACTIVE, RECOVERY }
+
+var _attack: AttackData
+var _combo_index: int = 0
+var _phase: Phase = Phase.WINDUP
+var _phase_time_left: float = 0.0
+
+
+func enter(msg: Dictionary = {}) -> void:
+	_combo_index = int(msg.get("combo_index", 0))
+	_attack = hero.combo[_combo_index]
+
+	# Mira: o jogador pode corrigir a direção no início do golpe.
+	hero.set_facing(hero.get_move_input())
+	hero.velocity = Vector2.ZERO
+	hero.play_animation(_attack.animation)
+	_start_phase(Phase.WINDUP)
+
+
+func exit() -> void:
+	hero.hitbox.deactivate()
+
+
+func physics_update(delta: float) -> void:
+	_phase_time_left -= delta
+
+	match _phase:
+		Phase.WINDUP:
+			hero.apply_friction(delta)
+			if _phase_time_left <= 0.0:
+				_start_phase(Phase.ACTIVE)
+		Phase.ACTIVE:
+			hero.move_and_slide()
+			if _phase_time_left <= 0.0:
+				_start_phase(Phase.RECOVERY)
+		Phase.RECOVERY:
+			hero.apply_friction(delta)
+			if _attack.dodge_cancelable and hero.can_dodge() and hero.input_buffer.consume(&"dodge"):
+				transition_to(&"Dodge")
+				return
+			if _phase_time_left <= 0.0:
+				_finish()
+
+
+func _start_phase(phase: Phase) -> void:
+	_phase = phase
+	match phase:
+		Phase.WINDUP:
+			_phase_time_left = _attack.windup
+		Phase.ACTIVE:
+			_phase_time_left = _attack.active
+			hero.velocity = hero.velocity_toward(hero.facing, _attack.lunge_speed)
+			hero.hitbox.activate(_attack.damage)
+		Phase.RECOVERY:
+			_phase_time_left = _attack.recovery
+			hero.hitbox.deactivate()
+
+
+func _finish() -> void:
+	var next_index := _combo_index + 1
+	if next_index < hero.combo.size() and hero.input_buffer.consume(&"attack"):
+		transition_to(&"Attack", {"combo_index": next_index})
+	elif hero.get_move_input().is_zero_approx():
+		transition_to(&"Idle")
+	else:
+		transition_to(&"Move")
