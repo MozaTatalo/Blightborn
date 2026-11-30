@@ -21,7 +21,7 @@ ARPG isométrico grimdark em que heróis quebrados enfrentam um mundo consumido 
 | Estilo visual  | Pixel art grimdark (ref. Ragnarok Online, Diablo II)        |
 | Tom narrativo  | Adulto, cruel, sem heroísmo fácil                           |
 | Personagens    | Heróis pré-definidos (sem criação de personagem)            |
-| Engine         | **Em aberto** — ver [[Questoes em Aberto]]                  |
+| Engine         | **Godot 4** (GDScript) — ver [[Arquitetura do Projeto]]     |
 | Plataforma     | **Em aberto** — ver [[Questoes em Aberto]]                  |
 
 ## 3. Pilares
@@ -58,6 +58,7 @@ Visão geral e status de cada sistema em [[Sistemas - Indice]].
 
 ## 10. Direção de arte
 - Pixel art em projeção isométrica 2:1.
+- Resolução interna 640×360 com escala inteira; tile 64×32 provisório (ver [[Arquitetura do Projeto]]).
 - Paleta e linguagem visual grimdark — *placeholder* (paleta, resolução de sprite e tile a definir; ver [[Questoes em Aberto]]).
 
 ## 11. Escopo e produção
@@ -66,3 +67,4 @@ Visão geral e status de cada sistema em [[Sistemas - Indice]].
 ## Relacionados
 - [[Home]]
 - [[Questoes em Aberto]]
+- [[Arquitetura do Projeto]]

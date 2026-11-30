@@ -18,6 +18,7 @@ Mapa de conteúdo (MOC) do vault. Ponto de partida de toda a documentação.
 - [[Herois - Indice|Heróis]] — personagens jogáveis, talentos e combos
 - [[Bestiario - Indice|Bestiário]] — criaturas, chefes e comportamentos
 - [[Sistemas - Indice|Sistemas]] — combate, progressão, loot, co-op, IA
+- [[Arquitetura do Projeto]] — Godot 4, pastas e princípios de código
 
 ## Templates
 - [[Template - Heroi]]
