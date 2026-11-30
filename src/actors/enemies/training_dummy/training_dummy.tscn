@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/actors/enemies/training_dummy/training_dummy.gd" id="1_dummy"]
+[ext_resource type="Script" path="res://src/components/health_component.gd" id="2_health"]
+[ext_resource type="Script" path="res://src/components/hurtbox.gd" id="3_hurtbox"]
+
+[sub_resource type="CircleShape2D" id="Shape_body"]
+radius = 6.0
+
+[sub_resource type="RectangleShape2D" id="Shape_hurtbox"]
+size = Vector2(18, 30)
+
+[node name="TrainingDummy" type="StaticBody2D"]
+collision_layer = 4
+collision_mask = 0
+script = ExtResource("1_dummy")
+
+[node name="BodyShape" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape_body")
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("2_health")
+max_health = 9999
+
+[node name="Hurtbox" type="Area2D" parent="." node_paths=PackedStringArray("health")]
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("3_hurtbox")
+health = NodePath("../HealthComponent")
+
+[node name="Shape" type="CollisionShape2D" parent="Hurtbox"]
+position = Vector2(0, -15)
+shape = SubResource("Shape_hurtbox")
