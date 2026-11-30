@@ -1,8 +1,14 @@
 extends HeroState
 ## Andando. A velocidade é calculada no chão e projetada em iso 2:1.
 
+## Intervalo (s) entre passos (som e poeira).
+const STEP_INTERVAL := 0.3
+
+var _step_left: float = 0.0
+
 
 func enter(_msg: Dictionary = {}) -> void:
+	_step_left = STEP_INTERVAL * 0.5
 	hero.play_animation(&"move")
 
 
@@ -22,3 +28,9 @@ func physics_update(delta: float) -> void:
 	var target := hero.velocity_toward(input_dir, hero.move_speed)
 	hero.velocity = hero.velocity.move_toward(target, hero.acceleration * delta)
 	hero.move_and_slide()
+
+	_step_left -= delta
+	if _step_left <= 0.0:
+		_step_left = STEP_INTERVAL
+		Sfx.play(&"step", -12.0)
+		Vfx.dust(hero.global_position, 2)
