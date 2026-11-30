@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://src/actors/enemies/enemy.gd" id="1_enemy"]
-[ext_resource type="Script" path="res://src/actors/enemies/enemy_placeholder_visual.gd" id="2_visual"]
+[ext_resource type="Script" path="res://src/actors/enemies/enemy_sprite_visual.gd" id="2_visual"]
 [ext_resource type="Script" path="res://src/components/health_component.gd" id="3_health"]
 [ext_resource type="Script" path="res://src/components/hurtbox.gd" id="4_hurtbox"]
 [ext_resource type="Script" path="res://src/components/hitbox.gd" id="5_hitbox"]
@@ -30,6 +30,7 @@ script = ExtResource("1_enemy")
 
 [node name="Visual" type="Node2D" parent="."]
 script = ExtResource("2_visual")
+sheet_path = "res://assets/sprites/enemies/husk"
 
 [node name="BodyShape" type="CollisionShape2D" parent="."]
 shape = SubResource("Shape_body")
