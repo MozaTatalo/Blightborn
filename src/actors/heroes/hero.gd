@@ -50,6 +50,12 @@ signal died
 @onready var input_buffer: InputBuffer = $InputBuffer
 @onready var stamina: StaminaComponent = $StaminaComponent
 
+## Ficha do herói (números de base, combo, talentos). Sem ficha definida,
+## usa o herói escolhido no [code]Profile[/code].
+var data: HeroData
+## Bônus de talentos e provisões (ver [HeroStats]).
+var stats: HeroStats
+
 ## Direção (em tela, normalizada) para onde o herói está virado.
 var facing: Vector2 = Vector2(0.0, 1.0)
 
@@ -60,6 +66,14 @@ var perfect_dodge_awarded: bool = false
 
 var _dodge_cooldown_left: float = 0.0
 var _mercy_left: float = 0.0
+
+
+func _enter_tree() -> void:
+	# Antes dos filhos ficarem prontos: eles leem estes números no _ready.
+	if data == null:
+		data = HeroRoster.find(Profile.selected_hero)
+	stats = HeroStats.compute(data)
+	_apply_data()
 
 
 func _ready() -> void:
@@ -129,6 +143,44 @@ func is_in_mercy() -> bool:
 
 func start_dodge_cooldown() -> void:
 	_dodge_cooldown_left = dodge_cooldown
+
+
+## Dano do golpe com os bônus do herói.
+func attack_damage(attack: AttackData) -> int:
+	var mult := 1.0 + stats.value(&"damage_mult")
+	if attack.heavy:
+		mult += stats.value(&"heavy_mult")
+	return roundi(attack.damage * mult)
+
+
+func attack_knockback(attack: AttackData) -> float:
+	return attack.knockback * (1.0 + stats.value(&"knockback_mult"))
+
+
+## Um inimigo morreu (avisado por quem controla a luta).
+func notify_kill() -> void:
+	var heal := roundi(stats.value(&"heal_on_kill"))
+	if heal > 0 and not health.is_dead:
+		health.heal(heal)
+
+
+## Passa a ficha e os bônus para os nós da cena.
+func _apply_data() -> void:
+	combo = data.combo
+	move_speed = data.move_speed
+	dodge_stamina_cost = data.dodge_stamina_cost * (1.0 - stats.value(&"dodge_discount"))
+	perfect_dodge_refund += stats.value(&"perfect_refund")
+	hurt_mercy += stats.value(&"mercy")
+	(get_node(^"Visual") as SheetVisual).sheet_path = data.sheet_path
+	(get_node(^"HealthComponent") as HealthComponent).max_health = data.max_health + roundi(stats.value(&"max_health"))
+	var stamina_node := get_node(^"StaminaComponent") as StaminaComponent
+	stamina_node.max_stamina = data.max_stamina + stats.value(&"max_stamina")
+	stamina_node.regen_per_second = data.stamina_regen
+	(get_node(^"Hitbox") as Hitbox).reach = data.reach
+	var hit_shape := get_node(^"Hitbox/Shape") as CollisionShape2D
+	var circle := CircleShape2D.new()
+	circle.radius = data.hit_radius
+	hit_shape.shape = circle
 
 
 # --- Reações a componentes --------------------------------------------------
