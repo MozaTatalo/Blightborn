@@ -20,14 +20,18 @@ from rig import Pose, lerp, vec
 
 FRAME_SIZE = (144, 144)
 PIVOT = (72, 110)
-SCALE = 1.6
-#: Pernas mais compridas que o esqueleto padrão: figura alta e esguia.
-LEG_SCALE = 1.3
+SCALE = 2.1
+#: Proporção chibi: cerca de duas cabeças e meia de altura. As poses são
+#: escritas para um corpo alto e encolhidas por estes fatores.
+LEG_SCALE = 0.7
+#: Quanto encolhem o alcance das mãos, a passada e o avanço do corpo.
+REACH = 0.62
 #: Ossos dos heróis: (braço, antebraço) e (coxa, canela), em unidades.
-ARM_BONES = (5.7, 5.5)
-LEG_BONES = (7.7, 7.3)
-#: Ombros um pouco mais largos que o esqueleto padrão: silhueta de herói.
-SHOULDER = 4.8
+ARM_BONES = (3.5, 3.3)
+LEG_BONES = (3.9, 3.7)
+SHOULDER = 3.3
+#: Tronco curto, quase sem pescoço, cabeça grande (raio em ``anatomy.CHIBI_HEAD``).
+BUILD = {"torso": 5.8, "neck": 0.5, "head": 4.4, "hip": 1.6}
 
 ANIMATIONS = {
     # Parado: um ciclo de respiração em 2 segundos.
@@ -72,7 +76,7 @@ def sample(keys: list[tuple], at: float) -> tuple:
 def swing_hand(angle_deg: float, reach: float = 7.0, height: float = -1.5) -> np.ndarray:
     """Mão da arma num arco em volta do peito (0 = frente, + = esquerda)."""
     angle = np.radians(angle_deg)
-    return vec(reach * np.sin(angle) + SHOULDER, reach * np.cos(angle), height)
+    return vec(reach * np.sin(angle) + SHOULDER / REACH, reach * np.cos(angle), height)
 
 
 def swing_weapon(angle_deg: float, tilt: float = -0.12) -> np.ndarray:
@@ -151,7 +155,7 @@ def heavy(frame: int) -> Pose:
     pose.hand_r = hand
     pose.weapon = weapon
     # As duas mãos no cabo: a esquerda logo abaixo da direita.
-    pose.hand_l = hand + vec(-2 * SHOULDER + 0.3, 0, 0) - weapon / np.linalg.norm(weapon) * 2.3
+    pose.hand_l = hand + vec(-2 * SHOULDER / REACH + 0.3, 0, 0) - weapon / np.linalg.norm(weapon) * 2.3
     pose.edge = np.cross(weapon, vec(1, 0, 0))   # corte de cima para baixo: o fio no plano vertical
     pose.sway = sway
     return pose
@@ -195,7 +199,7 @@ def make_pose(animation: str, frame: int, two_handed: bool = False) -> Pose:
     elif animation in ("attack_1", "attack_2"):
         pose = slash(frame, 1.0 if animation == "attack_1" else -1.0)
         if two_handed:
-            pose.hand_l = pose.hand_r + vec(-2 * SHOULDER + 1.0, 0, 0) - pose.weapon * 2.8
+            pose.hand_l = pose.hand_r + vec(-2 * SHOULDER / REACH + 1.0, 0, 0) - pose.weapon * 2.8
     elif animation == "attack_3":
         pose = heavy(frame)
     elif animation == "dodge":
@@ -240,5 +244,7 @@ def make_pose(animation: str, frame: int, two_handed: bool = False) -> Pose:
         pose.sway = 0.3
     pose.flutter = phase if ANIMATIONS[animation].get("loop") else 1.3 * frame
     pose.pelvis = pose.pelvis * vec(1, 1, LEG_SCALE)
-    pose.arm, pose.leg = ARM_BONES, LEG_BONES
+    pose.arm, pose.leg, pose.build, pose.reach = ARM_BONES, LEG_BONES, BUILD, REACH
+    pose.pelvis = pose.pelvis * vec(REACH, REACH, 1)
+    pose.foot_l, pose.foot_r = pose.foot_l * vec(0.62, REACH, REACH), pose.foot_r * vec(0.62, REACH, REACH)
     return pose

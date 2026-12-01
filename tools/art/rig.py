@@ -59,6 +59,11 @@ class Pose:
     #: personagem não usa os de ``solve``.
     arm: tuple | None = None
     leg: tuple | None = None
+    #: Proporções do corpo que trocam as de ``solve`` (torso, neck, head,
+    #: shoulder, hip): é como um personagem vira chibi sem reescrever as poses.
+    build: dict | None = None
+    #: Escala do alcance das mãos (as poses são escritas para o corpo alto).
+    reach: float = 1.0
     #: Respiração (-1 = vazio, 1 = peito cheio): enche o tórax e sobe os ombros.
     breath: float = 0.0
     #: Para onde aponta o fio da lâmina (local). Sem isso, o fio fica para baixo.
@@ -128,6 +133,9 @@ def solve(pose: Pose, torso: float = 9.5, neck: float = 2.2, head: float = 3.4, 
     (``arm`` e ``leg``, ou os da própria pose) e dobram por cinemática inversa."""
     arm = pose.arm or arm
     leg = pose.leg or leg
+    if pose.build:
+        torso, neck, head = pose.build.get("torso", torso), pose.build.get("neck", neck), pose.build.get("head", head)
+        shoulder, hip = pose.build.get("shoulder", shoulder), pose.build.get("hip", hip)
     pitch, roll, twist = np.radians([pose.pitch, pose.roll, pose.twist])
     spine = unit(vec(np.sin(roll), np.sin(pitch) * np.cos(roll), np.cos(pitch) * np.cos(roll)))
     flat_side = vec(np.cos(twist), -np.sin(twist), 0.0)
@@ -140,6 +148,7 @@ def solve(pose: Pose, torso: float = 9.5, neck: float = 2.2, head: float = 3.4, 
     shoulder_r = chest - side * shoulder
 
     def solve_arm(start: np.ndarray, hand: np.ndarray, sign: float) -> tuple[np.ndarray, np.ndarray]:
+        hand = hand * pose.reach
         hand_at = start + side * hand[0] + forward * hand[1] + spine * hand[2]
         # O cotovelo aponta para trás, para baixo e para fora.
         return two_bone(start, hand_at, arm[0], arm[1], unit(-forward * 0.8 - spine * 0.35 + side * sign * 0.55))

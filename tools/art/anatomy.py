@@ -206,3 +206,101 @@ def grips(s: Skeleton, hand: np.ndarray, reach: float = 6.0) -> bool:
     """A mão está no cabo da arma? (a direita sempre; a esquerda quando encosta nele)."""
     offset = hand - s.hand_r
     return float(np.linalg.norm(np.cross(offset, s.weapon))) < 1.7 and abs(float(offset @ s.weapon)) < reach
+
+
+# --- Estilo chibi ------------------------------------------------------------------
+# Cabeça grande, olhos grandes de anime, cabelo em mechas, mãos e pés graúdos.
+
+#: Raio da cabeça chibi, em unidades (o corpo todo tem umas duas cabeças e meia).
+CHIBI_HEAD = 4.9
+
+
+def chibi_head(scene: Scene, p: Placer, f: Frame, skin: str = "fair", tone: int = 0, radius: float = CHIBI_HEAD) -> None:
+    """Cabeça redonda com as bochechas cheias e o queixo pequeno."""
+    with scene.blended(0.6):
+        scene.sphere(p(f.on(0, 0, 0.3)), radius, skin, tone)
+        scene.capsule(p(f.on(0.5, -1.3, -1.6)), p(f.on(0.5, 1.3, -1.6)), radius * 0.66, radius * 0.66, skin, tone)
+        scene.sphere(p(f.on(1.2, 0, -3.0)), radius * 0.42, skin, tone)
+
+
+def anime_eye(scene: Scene, p: Placer, f: Frame, sign: float, iris: str = "crimson", radius: float = CHIBI_HEAD,
+              size: float = 1.0, spread: float = 0.42, height: float = -0.2, white: str = "ash", stern: float = 0.25,
+              lash: str = "stone_dark", closed: bool = False) -> np.ndarray:
+    """Olho grande de anime: cílio grosso em cima, branco, íris colorida com a
+    parte de cima mais escura e o brilho. ``stern`` inclina a sobrancelha."""
+    c = f.toward(1.0, spread * sign, height, radius + 0.1)
+    up, out, fwd = f.up, f.side * sign, f.fwd
+    if closed:
+        scene.capsule(p(c - out * 0.8 * size), p(c + out * 0.8 * size), 0.34 * size, 0.34 * size, lash, -4, emissive=True, priority=True)
+        return c
+    scene.capsule(p(c - up * 0.6 * size), p(c + up * 0.55 * size), 0.85 * size, 0.85 * size, white, 2, emissive=True, priority=True)
+    core = c - out * 0.12 * size + fwd * 0.3
+    scene.capsule(p(core - up * 0.55 * size), p(core + up * 0.35 * size), 0.66 * size, 0.66 * size, iris, 0, emissive=True, priority=True)
+    scene.sphere(p(core + up * 0.4 * size + fwd * 0.3), 0.56 * size, iris, -3, emissive=True, priority=True)
+    scene.sphere(p(core + up * 0.55 * size + out * 0.3 * size + fwd * 0.75), 0.32 * size, white, 2, emissive=True, priority=True)
+    top = c + up * 1.25 * size + fwd * 0.45
+    scene.capsule(p(top - out * 0.9 * size + up * 0.05), p(top + out * 0.95 * size - up * 0.3 * size), 0.28 * size, 0.24 * size,
+                  lash, -4, emissive=True, priority=True)
+    brow = c + up * 2.0 * size + fwd * 0.3
+    scene.capsule(p(brow - out * 0.6 * size - up * stern * size), p(brow + out * 0.7 * size + up * stern * 0.6 * size), 0.15 * size,
+                  0.15 * size, lash, -2, emissive=True, priority=True)
+    return c
+
+
+def chibi_mouth(scene: Scene, p: Placer, f: Frame, radius: float = CHIBI_HEAD, width: float = 0.5, height: float = -0.62,
+                material: str = "gore", tone: int = -2) -> None:
+    at = f.toward(1.0, 0, height, radius * 0.93)
+    scene.capsule(p(at - f.side * width), p(at + f.side * width), 0.26, 0.26, material, tone, emissive=True, priority=True)
+
+
+def hair(scene: Scene, p: Placer, f: Frame, material: str, radius: float = CHIBI_HEAD, tone: int = 0,
+         bangs: tuple = ((-0.55, 3.0, -0.25), (-0.18, 3.4, 0.1), (0.2, 3.2, -0.1), (0.58, 2.8, 0.3)),
+         spikes: tuple = (), volume: float = 0.5) -> None:
+    """Cabelo em mechas: a massa que cobre o alto e a nuca, a franja caindo na
+    testa (lado, comprimento, inclinação) e as pontas espetadas (lado, cima,
+    trás, comprimento)."""
+    with scene.blended(0.45):
+        scene.sphere(p(f.on(-1.5, 0, 0.9)), radius + volume, material, tone)
+        scene.sphere(p(f.on(-0.9, 0, 1.7)), radius + volume * 0.3, material, tone + 1)
+    hairline = radius + volume * 0.3
+    for index, (side, length, lean) in enumerate(bangs):
+        root = f.toward(0.45, side, 0.95, hairline)
+        tip = f.toward(1.0, side + lean * 0.3, 0.9 - length * 0.17, radius + 0.6)
+        scene.capsule(p(root), p(tip), 1.75, 0.3, material, tone + (1 if index % 2 else 0), priority=True)
+    for index, (side, up, back, length) in enumerate(spikes):
+        root = f.toward(-back, side, up, radius * 0.75)
+        tip = f.toward(-back, side, up, radius + volume + length) - f.up * 0.3 * length
+        scene.capsule(p(root), p(tip), 2.3, 0.25, material, tone + (1 if index % 2 else -1))
+
+
+def chibi_arm(scene: Scene, p: Placer, shoulder: np.ndarray, elbow: np.ndarray, hand: np.ndarray, upper: str, lower: str,
+              tones: tuple[int, int] = (0, 0), radius: tuple[float, float, float] = (1.35, 1.25, 1.5),
+              metal: tuple[bool, bool] = (False, False)) -> np.ndarray:
+    """Braço curto que engrossa no antebraço (luva ou manopla graúda). Devolve o punho."""
+    wrist = hand - unit(hand - elbow) * 0.6
+    with scene.blended(0.5):
+        scene.capsule(p(shoulder), p(elbow), radius[0], radius[1], upper, tones[0], metal=metal[0])
+        scene.capsule(p(elbow), p(wrist), radius[1], radius[2], lower, tones[1], metal=metal[1])
+    return wrist
+
+
+def mitt(scene: Scene, p: Placer, hand: np.ndarray, forearm: np.ndarray, material: str, tone: int = 0, size: float = 1.35,
+         grip: np.ndarray | None = None, metal: bool = False) -> None:
+    """Mão chibi: graúda e arredondada, com o polegar. Com ``grip`` ela fecha no cabo."""
+    forearm = unit(forearm)
+    scene.sphere(p(hand + forearm * 0.2), size, material, tone, metal=metal)
+    axis = unit(grip) if grip is not None else unit(np.cross(forearm, UP) + forearm * 0.3)
+    scene.sphere(p(hand + axis * size * 0.75 + forearm * 0.3), size * 0.5, material, tone + 1, priority=True, metal=metal)
+
+
+def chibi_leg(scene: Scene, p: Placer, hip: np.ndarray, knee: np.ndarray, ankle: np.ndarray, sole: np.ndarray, sign: float,
+              upper: str, lower: str, tones: tuple[int, int] = (0, 0), thigh: float = 1.7, boot: float = 1.75,
+              metal: tuple[bool, bool] = (False, False), toe: float = 2.3) -> np.ndarray:
+    """Perna curta com a bota graúda: coxa, cano que alarga e o pé redondo. Devolve a ponta do pé."""
+    toe_dir = unit(vec(0.3 * sign, 1.0, 0.0) - UP * min(0.25 * max(float(sole[2]), 0.0), 0.7))
+    tip = sole + toe_dir * toe + UP * 0.9
+    with scene.blended(0.5):
+        scene.capsule(p(hip), p(knee), thigh, thigh * 0.85, upper, tones[0], metal=metal[0])
+        scene.capsule(p(knee), p(ankle), boot * 0.85, boot, lower, tones[1], metal=metal[1])
+        scene.capsule(p(sole + UP * 1.0 - toe_dir * 0.4), p(tip), boot * 0.85, boot * 0.72, lower, tones[1] - 1, metal=metal[1])
+    return tip

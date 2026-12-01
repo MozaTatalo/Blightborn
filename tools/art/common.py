@@ -57,6 +57,10 @@ RAMPS: dict[str, list[tuple[int, int, int]]] = {
     "ivory": hex_ramp("#2a2233", "#4a3d4c", "#6f5e66", "#978680", "#bdae9c", "#dfd3ba", "#f6eedb"),
     "violet": hex_ramp("#120822", "#22103c", "#36185a", "#502478", "#703698", "#9450b4", "#bc78d0"),
     "teal": hex_ramp("#06141a", "#0c242c", "#133842", "#1c505a", "#2a6c74", "#439090", "#70b8ac"),
+    # Rampas vivas do estilo chibi: pele clara e cabelos de cor cheia.
+    "fair": hex_ramp("#4e2a30", "#7c4640", "#aa6a56", "#d49676", "#f0bc98", "#fcd8b8", "#fff0de"),
+    "ash": hex_ramp("#23263a", "#3e4460", "#666e8c", "#949db4", "#bfc7d6", "#e3e8f0", "#ffffff"),
+    "ember": hex_ramp("#3a0a10", "#6a1016", "#a01c1c", "#d43a22", "#f26a2c", "#fca24a", "#ffd88a"),
     "chalk": hex_ramp("#3b3a3c", "#525154", "#6e6c6d", "#8c8987", "#aaa6a1", "#c6c2ba", "#e0dcd2"),
 }
 OUTLINE = (10, 8, 12)
