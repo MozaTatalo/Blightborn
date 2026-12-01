@@ -50,6 +50,9 @@ class Pose:
     weapon: np.ndarray = field(default_factory=lambda: vec(0, 1, 0))
     #: Balanço da capa/trapos para trás (0 = parada).
     sway: float = 0.0
+    #: Giro lateral da capa (+ = para a esquerda do personagem): o pano atrasa
+    #: em relação ao tronco nos golpes.
+    swirl: float = 0.0
 
 
 @dataclass
