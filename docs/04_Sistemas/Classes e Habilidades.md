@@ -65,10 +65,10 @@ Sangramento e queimadura não interrompem nem empurram o inimigo.
 ### Habilidades
 | Degrau | Tecla | Custo | Papel | Proteção |
 |--------|-------|-------|-------|----------|
-| I (fraca) | 1 ou Z | 25 | ferramenta do dia a dia | nenhuma |
-| II (média) | 2 ou X | 50 | abre espaço ou atravessa | nenhuma |
-| III (forte) | 3 ou C | 75 | o grande dano da classe | dano não interrompe |
-| IV (suprema) | 4 ou V | 100 | limpa a tela em volta | invulnerável; pausa e retrato |
+| I (fraca) | Q | 25 | ferramenta do dia a dia | nenhuma |
+| II (média) | W | 50 | abre espaço ou atravessa | nenhuma |
+| III (forte) | E | 75 | o grande dano da classe | dano não interrompe |
+| IV (suprema) | R | 100 | limpa a tela em volta | invulnerável; pausa e retrato |
 
 - No controle: RB, LT, RT e clique do analógico direito.
 - Habilidade só sai de parado, andando ou **na recuperação de um golpe** (o combo emenda nela). Não cancela em esquiva: gastou, está comprometido.

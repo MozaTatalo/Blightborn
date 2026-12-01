@@ -27,11 +27,16 @@ status: em-progresso
 | Física | 60 ticks/s | Timings de combate determinísticos por frame |
 
 ### Input (Project Settings > Input Map)
-| Ação | Teclado/mouse | Controle |
-|------|---------------|----------|
-| `move_*` | WASD / setas | Analógico esquerdo |
-| `attack` | J / clique esquerdo (mira no cursor) | X (Xbox) / □ |
-| `dodge` | Espaço / clique direito | B (Xbox) / ○ |
+Só teclado e controle, sem mouse. Tabela completa em [[Visao Lateral]].
+
+| Ação | Teclado | Controle |
+|------|---------|----------|
+| `move_*` | setas | Analógico esquerdo |
+| `jump` | seta ↑ / Espaço | A (Xbox) / ✕ |
+| `attack` | Z | X (Xbox) / □ |
+| `dodge` | X / Shift | B (Xbox) / ○ |
+| `skill_1..4` | Q W E R | RB, LT, RT, R3 |
+| `interact` / `use_item` | C ou Enter / A | Y / Start |
 
 ### Camadas de física
 | # | Nome | Quem está |

@@ -17,7 +17,7 @@ status: rascunho
 
 1. Instale o [Godot 4.4+](https://godotengine.org/download) (versão padrão, não .NET).
 2. No Project Manager, **Import** → selecione `project.godot` na raiz do repositório.
-3. **F5** abre a arena de teste: WASD move, J/clique ataca (combo de 3), Espaço esquiva.
+3. **F5** abre a arena de teste: setas movem e pulam, Z ataca (combo de 3), X esquiva, Q W E R são as habilidades.
 
 ### Gerando o executável (Windows)
 

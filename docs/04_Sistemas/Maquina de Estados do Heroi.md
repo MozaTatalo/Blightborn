@@ -48,7 +48,7 @@ stateDiagram-v2
 | **Dead** | Terminal; emite `Hero.died` | — |
 
 ### Ataque e combo
-- **Mira**: no início de cada golpe o herói vira para o alvo. Atacando com o **clique do mouse**, mira no cursor; com teclado/controle, na direção do movimento (ou mantém a direção atual). Decidido por Italo em 2026-11-30.
+- **Mira**: no início de cada golpe o herói vira para o lado do movimento pedido (se não houver, mantém o lado atual). Não há mira por mouse.
 - **Windup** (antecipação): o golpe ainda não acerta.
 - **Active**: hitbox ligado, pequeno avanço (*lunge*).
 - **Recovery**: herói vulnerável. Só a esquiva cancela, e só se `dodge_cancelable`.

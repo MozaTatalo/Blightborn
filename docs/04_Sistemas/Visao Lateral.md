@@ -20,13 +20,15 @@ Em 2026-12-01 o Italo trocou a câmera isométrica por **visão lateral com pulo
 ## Controles
 | Ação | Teclado | Controle |
 |---|---|---|
-| Andar | A / D ou setas | direcional |
-| Pular | Espaço, W ou seta para cima | A |
-| Descer do andaime | S (segurando) + pulo | baixo + A |
-| Atacar | J ou clique | X |
-| Esquivar | Shift, K ou clique direito | B |
-| Habilidades | 1 2 3 4 ou Z X C V | como antes |
-| Interagir / atadura | E / Q | Y / Start |
+| Andar | setas ← → | direcional |
+| Pular | seta ↑ ou Espaço | A |
+| Descer do andaime | seta ↓ (segurando) + pulo | baixo + A |
+| Atacar | Z | X |
+| Esquivar | X ou Shift | B |
+| Habilidades | Q W E R | como antes |
+| Interagir / atadura | C ou Enter / A | Y / Start |
+
+O jogo **não usa mouse**: nem para atacar, nem nos menus. Nos menus, ↑ ↓ escolhem, Z (ou C) confirma e X (ou Esc) fecha. As dicas na tela leem as teclas do mapa de entrada (`Controls`), então trocar uma tecla em Projeto > Mapa de Entrada atualiza tudo.
 
 ## Interações com outros sistemas
 - [[Maquina de Estados do Heroi]]: ganhou o estado **Air** (no ar); todo estado move o corpo por `Hero.step`, que aplica a gravidade.

@@ -1,0 +1,43 @@
+class_name Controls
+extends RefCounted
+## Nomes das teclas para mostrar na tela, lidos do mapa de entrada do
+## projeto. Trocar uma tecla em Projeto > Mapa de Entrada atualiza as dicas
+## sozinho: nenhuma tela escreve o nome de tecla à mão.
+
+const ARROWS := {KEY_LEFT: "←", KEY_RIGHT: "→", KEY_UP: "↑", KEY_DOWN: "↓"}
+const SKILLS: Array[StringName] = [&"skill_1", &"skill_2", &"skill_3", &"skill_4"]
+
+
+## Nome da primeira tecla ligada a [param action] ("Z", "Espaço", "↑"...).
+static func key(action: StringName) -> String:
+	for event: InputEvent in InputMap.action_get_events(action):
+		var pressed := event as InputEventKey
+		if pressed == null:
+			continue
+		var code := pressed.physical_keycode if pressed.physical_keycode != KEY_NONE else pressed.keycode
+		if ARROWS.has(code):
+			return ARROWS[code]
+		if code == KEY_SPACE:
+			return "Espaço"
+		return OS.get_keycode_string(code)
+	return "?"
+
+
+## Tecla da habilidade na casa [param slot] (0 a 3).
+static func skill_key(slot: int) -> String:
+	return key(SKILLS[slot])
+
+
+## Linha de dicas do combate e da exploração, com as teclas atuais.
+static func hint(with_item: bool) -> String:
+	var parts: Array[String] = [
+		"%s %s mover" % [key(&"move_left"), key(&"move_right")],
+		"%s pular" % key(&"jump"),
+		"%s atacar" % key(&"attack"),
+		"%s esquivar" % key(&"dodge"),
+		"%s habilidades" % " ".join(SKILLS.map(func(action: StringName) -> String: return key(action))),
+	]
+	if with_item:
+		parts.append("%s atadura" % key(&"use_item"))
+	parts.append("%s interagir" % key(&"interact"))
+	return "   ·   ".join(parts)

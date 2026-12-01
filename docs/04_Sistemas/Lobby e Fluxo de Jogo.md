@@ -61,7 +61,7 @@ Pátio murado de 896 px de comprimento, visto de lado (`RefugeLayout`), montado 
 | `src/world/lobby/arena_gate.gd` | `ArenaGate` (um `Interactable`): começa a incursão e chama `SceneFlow.go_to_arena()` |
 | `src/world/arena/return_breach.gd` | `ReturnBreach` (um `Interactable`): a saída da arena |
 | `src/ui/common/interact_prompt.gd` | Convite na tela do ponto em foco (Refúgio e arena) |
-| `src/ui/menu/list_menu.gd` | `ListMenu`: base dos menus de lista (teclado, mouse e controle) |
+| `src/ui/menu/list_menu.gd` | `ListMenu`: base dos menus de lista (teclado e controle) |
 | `src/ui/lobby/*_menu.gd` | Escolha de herói, talentos e troca |
 | `src/actors/npcs/` | A Coletora (cena, visual que olha para o herói) |
 | `src/ui/lobby/lobby_panel.gd` | HUD do Refúgio (nome do lugar, herói, cinzas, incursões, controles) |

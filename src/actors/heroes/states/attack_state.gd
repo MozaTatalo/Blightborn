@@ -24,7 +24,7 @@ func enter(msg: Dictionary = {}) -> void:
 	_combo_index = int(msg.get("combo_index", 0))
 	_attack = hero.combo[_combo_index]
 
-	# Mira no início de cada golpe: cursor (clique) ou direção do movimento.
+	# Mira no início de cada golpe: o lado do movimento pedido.
 	hero.set_facing(hero.get_attack_aim())
 	hero.velocity.x = 0.0
 	hero.current_attack = _attack

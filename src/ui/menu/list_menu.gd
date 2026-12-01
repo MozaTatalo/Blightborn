@@ -6,8 +6,8 @@ extends Control
 ## linha escolhida ([method _choose]). Enquanto está aberto, o herói fica
 ## parado e ninguém interage com o cenário.
 ##
-## Controles: W/S ou mouse escolhem, E / Enter / clique confirmam,
-## Esc / Shift / clique direito fecham.
+## Controles (só teclado ou controle): cima/baixo escolhem, atacar ou
+## interagir confirmam, Esc ou esquivar fecham.
 
 signal closed
 
@@ -28,7 +28,7 @@ const ROWS_TOP := 44.0
 
 var title: String = ""
 var subtitle: String = ""
-var footer: String = "W/S escolher   ·   E confirmar   ·   Esc fechar"
+var footer: String = ""
 ## Linhas: { "id": Variant, "title": String, "detail": String, "right": String,
 ## "disabled": bool, "header": bool }.
 var rows: Array[Dictionary] = []
@@ -106,30 +106,17 @@ func add_row(id: Variant, row_title: String, detail: String = "", right: String 
 func _input(event: InputEvent) -> void:
 	if not visible:
 		return
-	if event is InputEventMouseMotion:
-		var hovered := _row_at((event as InputEventMouseMotion).position)
-		if hovered >= 0 and hovered != selected:
-			selected = hovered
-			queue_redraw()
-		return
-	if not (event is InputEventKey or event is InputEventMouseButton or event is InputEventJoypadButton or event is InputEventAction):
+	if not (event is InputEventKey or event is InputEventJoypadButton or event is InputEventAction):
 		return
 	get_viewport().set_input_as_handled()
 	if event.is_action_pressed(&"move_up", true):
 		_step(-1)
 	elif event.is_action_pressed(&"move_down", true):
 		_step(1)
-	elif event.is_action_pressed(&"interact"):
+	elif event.is_action_pressed(&"interact") or event.is_action_pressed(&"attack"):
 		_confirm()
 	elif event.is_action_pressed(&"ui_cancel") or event.is_action_pressed(&"dodge"):
 		close()
-	elif event is InputEventMouseButton:
-		var click := event as InputEventMouseButton
-		if click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
-			var hovered := _row_at(click.position)
-			if hovered >= 0:
-				selected = hovered
-				_confirm()
 
 
 func _confirm() -> void:
@@ -161,13 +148,6 @@ func _first_selectable() -> int:
 		if not rows[index].get("header", false):
 			return index
 	return 0
-
-
-func _row_at(point: Vector2) -> int:
-	for index: int in _row_rects.size():
-		if not rows[index].get("header", false) and _row_rects[index].has_point(point):
-			return index
-	return -1
 
 
 # --- Desenho ---------------------------------------------------------------------
@@ -202,7 +182,7 @@ func _draw() -> void:
 		_text(str(row["detail"]), Vector2(left + 4.0, y + 19.0), width, HORIZONTAL_ALIGNMENT_LEFT, 8, TEXT_OFF if off else TEXT_DIM)
 		_text(str(row["right"]), Vector2(left, y + 10.0), width - 4.0, HORIZONTAL_ALIGNMENT_RIGHT, 8, TEXT_OFF if off else EMBER)
 		y += ROW_HEIGHT
-	_text(footer, Vector2(left, panel.end.y - 8.0), width, HORIZONTAL_ALIGNMENT_CENTER, 8, TEXT_DIM)
+	_text(footer if footer != "" else _default_footer(), Vector2(left, panel.end.y - 8.0), width, HORIZONTAL_ALIGNMENT_CENTER, 8, TEXT_DIM)
 
 
 func _text(text: String, at: Vector2, width: float, align: HorizontalAlignment, font_size: int, color: Color) -> void:
@@ -210,3 +190,8 @@ func _text(text: String, at: Vector2, width: float, align: HorizontalAlignment, 
 		return
 	draw_string(_font, at + Vector2.ONE, text, align, width, font_size, Color(0, 0, 0, color.a * 0.8))
 	draw_string(_font, at, text, align, width, font_size, color)
+
+
+func _default_footer() -> String:
+	return "%s %s escolher   ·   %s confirmar   ·   %s fechar" % [
+		Controls.key(&"move_up"), Controls.key(&"move_down"), Controls.key(&"attack"), Controls.key(&"dodge")]

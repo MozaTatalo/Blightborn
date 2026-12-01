@@ -146,12 +146,9 @@ func get_move_input() -> Vector2:
 	return Vector2(Input.get_axis(&"move_left", &"move_right"), 0.0)
 
 
-## Direção (em tela) para onde mirar o golpe: só o lado importa. Ataque no
-## clique do mouse vira para o lado do cursor; no teclado/controle, para o
-## lado do movimento. Pode ser zero (mantém o [member facing] atual).
+## Lado para onde mirar o golpe: o do movimento pedido. Pode ser zero
+## (mantém o [member facing] atual).
 func get_attack_aim() -> Vector2:
-	if input_buffer.was_last_press_from_mouse(&"attack"):
-		return global_position.direction_to(get_global_mouse_position())
 	return get_move_input()
 
 

@@ -7,7 +7,7 @@ extends Control
 ## escutar [signal finished]. Enquanto está aberta, o herói fica parado e
 ## ninguém interage com o cenário (mesmo grupo modal dos menus).
 ##
-## Controles: E / Enter / ataque completam a fala ou passam para a próxima;
+## Controles: atacar ou interagir completam a fala ou passam para a próxima;
 ## Esc pula tudo.
 
 signal finished
@@ -71,7 +71,7 @@ func _process(delta: float) -> void:
 func _input(event: InputEvent) -> void:
 	if not visible:
 		return
-	if not (event is InputEventKey or event is InputEventMouseButton or event is InputEventJoypadButton or event is InputEventAction):
+	if not (event is InputEventKey or event is InputEventJoypadButton or event is InputEventAction):
 		return
 	get_viewport().set_input_as_handled()
 	if event.is_action_pressed(&"ui_cancel"):
@@ -126,7 +126,7 @@ func _draw() -> void:
 	draw_multiline_string(_font, Vector2(left, panel.position.y + 38.0), visible_text, HORIZONTAL_ALIGNMENT_LEFT, width, 8, 4, TEXT)
 	if _shown >= float(_text().length()):
 		var blink := 0.5 + 0.5 * sin(_time * 5.0)
-		var hint := "E  continuar" if _index < _lines.size() - 1 else "E  fechar"
+		var hint := "%s  %s" % [Controls.key(&"attack"), "continuar" if _index < _lines.size() - 1 else "fechar"]
 		draw_string(_font, Vector2(left, panel.end.y - 7.0), hint, HORIZONTAL_ALIGNMENT_RIGHT, width, 8, Color(TEXT_DIM, 0.5 + 0.5 * blink))
 
 

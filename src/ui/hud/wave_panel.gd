@@ -53,7 +53,7 @@ func _draw() -> void:
 
 	if _hint_left > 0.0:
 		_text(
-			"A D mover   ·   Espaço pular   ·   Clique / J atacar   ·   Shift esquivar   ·   1 2 3 4 habilidades   ·   Q atadura   ·   E interagir",
+			Controls.hint(true),
 			Vector2(0, size.y - 10), width, HORIZONTAL_ALIGNMENT_CENTER, 8,
 			Color(TEXT_DIM, clampf(_hint_left / 2.0, 0.0, 1.0)),
 		)

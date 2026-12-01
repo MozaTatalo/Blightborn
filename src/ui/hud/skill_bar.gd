@@ -10,7 +10,6 @@ const BORDER := Color(0.32, 0.27, 0.22)
 const OFF := Color(0.36, 0.34, 0.32)
 const TEXT := Color(0.82, 0.78, 0.70)
 const MANA := Color(0.30, 0.46, 0.82)
-const KEYS: Array[String] = ["1", "2", "3", "4"]
 const SLOT := Vector2(22, 22)
 const GAP := 4.0
 const NAME_TIME := 1.3
@@ -72,8 +71,7 @@ func _draw_slot(rect: Rect2, skill: SkillData, index: int) -> void:
 		fill.size.y *= ratio
 		draw_rect(fill, Color(MANA, 0.35))
 	draw_rect(rect, accent if ready else BORDER, false, 1.0)
-	_text(skill.tier_name(), rect.position + Vector2(0, 13.0), rect.size.x, 8, TEXT if ready else OFF)
-	_text(KEYS[index], rect.position + Vector2(0, 21.0), rect.size.x, 8, Color(TEXT if ready else OFF, 0.6))
+	_text(Controls.skill_key(index), rect.position + Vector2(0, 17.0), rect.size.x, 8, TEXT if ready else OFF)
 
 
 ## Entrada da suprema: faixa escura, retrato deslizando e o nome em cima.
