@@ -19,6 +19,7 @@ Sistemas de jogo e seu status.
 | IA de inimigos        | em-progresso | [[IA de Inimigos]] |
 | Co-op                 | não iniciado | —   |
 | Arte (pixel art gerada) | em-progresso | [[Pipeline de Arte]] |
+| Retratos e diálogos | em-progresso | [[Retratos e Dialogos]] |
 | Mapa e cenário        | em-progresso | [[Mapa e Cenario]] |
 | Lobby e fluxo de jogo | em-progresso | [[Lobby e Fluxo de Jogo]] |
 
@@ -28,6 +29,7 @@ Sistemas de jogo e seu status.
 - [[Game Feel e Impacto]] — pesquisa, hitstop, tremor, fôlego, sons e atmosfera
 - [[IA de Inimigos]] — estados, aviso de ataque, fila de ataque e ondas
 - [[Pipeline de Arte]] — especificações de sprites e tiles, paleta e como regerar a arte
+- [[Retratos e Dialogos]] — retrato na HUD, caixa de diálogo, onde pôr cada imagem e como é o rosto de cada personagem
 - [[Mapa e Cenario]] — como o mapa é montado, paredes, colisão e navegação
 - [[Lobby e Fluxo de Jogo]] — o Refúgio, a Brecha e a ida e volta da arena
 - [[Progressao e Recursos]] — cinzas, talentos, provisões e progresso gravado

@@ -87,7 +87,7 @@ Detalhes planos de chão (sangue, ossos, veias da praga, círculo de giz) ficam 
 | `dead` | 6 | 10 fps, para no último e some |
 
 ### Marcadores
-A folha dos heróis grava no JSON, para cada quadro e direção, onde ficam três pontos do corpo (em pixels do quadro): `weapon_base`, `weapon_tip` e `glow` (lanterna do Andarilho, velas da Penitente). A Carcaça usa os mesmos nomes para o braço da garra e a pústula acesa; a Coletora só tem `glow` (lamparina do cajado). O jogo lê com `ActorSheet.marker(...)` e prende efeitos neles. No gerador, basta chamar `scene.mark("nome", ponto)` dentro da roupa.
+A folha dos heróis grava no JSON, para cada quadro e direção, onde ficam quatro pontos do corpo (em pixels do quadro): `head`, `weapon_base`, `weapon_tip` e `glow` (lanterna do Andarilho, velas da Penitente). A Carcaça usa os mesmos nomes para o braço da garra e a pústula acesa; a Coletora só tem `glow` (lamparina do cajado). O jogo lê com `ActorSheet.marker(...)` e prende efeitos neles. No gerador, basta chamar `scene.mark("nome", ponto)` dentro da roupa.
 
 ### Peso das animações
 - **Antecipação funda**: antes do corte o corpo enrola para o lado contrário e abaixa.
