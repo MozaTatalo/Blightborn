@@ -38,7 +38,7 @@ void fragment() {
 	vec2 pixel = floor(UV * viewport_size);
 	vec2 world = pixel + floor(world_offset);
 
-	// Neblina: bancos largos que derivam devagar; achatada em Y (chão iso).
+	// Neblina: bancos largos que derivam devagar; achatada em Y (deitada no chão).
 	float n = fbm(vec2(world.x, world.y * 2.0) / 110.0 + vec2(TIME * 0.035, TIME * 0.012));
 	float fog = smoothstep(0.42, 0.8, n);
 	fog = floor(fog * 5.0) / 5.0 * fog_strength;  // degraus, sem gradiente liso

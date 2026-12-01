@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b2f8t1j7qkb3a"
-path="res://.godot/imported/ground_courtyard.png-9b040d97095f5a97da514fbea9896d1a.ctex"
+uid="uid://cvoifwqa53djm"
+path="res://.godot/imported/post.png-a2686e5e0691604999e437c23c6faf13.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/tilesets/ground_courtyard.png"
-dest_files=["res://.godot/imported/ground_courtyard.png-9b040d97095f5a97da514fbea9896d1a.ctex"]
+source_file="res://assets/stage/post.png"
+dest_files=["res://.godot/imported/post.png-a2686e5e0691604999e437c23c6faf13.ctex"]
 
 [params]
 

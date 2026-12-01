@@ -1,0 +1,7 @@
+{
+	"period": 256,
+	"floors": {
+		"stone": "floor_stone.png",
+		"earth": "floor_earth.png"
+	}
+}

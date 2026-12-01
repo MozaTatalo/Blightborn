@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://drwkfn63waai2"
-path="res://.godot/imported/ground_chapel.png-1539593eaeddc7a3504d787814f89abd.ctex"
+uid="uid://b357jwlmsfa34"
+path="res://.godot/imported/far.png-7abb2c8f8eb6960495bbd5497d702376.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/tilesets/ground_chapel.png"
-dest_files=["res://.godot/imported/ground_chapel.png-1539593eaeddc7a3504d787814f89abd.ctex"]
+source_file="res://assets/stage/far.png"
+dest_files=["res://.godot/imported/far.png-7abb2c8f8eb6960495bbd5497d702376.ctex"]
 
 [params]
 

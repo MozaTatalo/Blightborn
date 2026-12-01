@@ -1,11 +1,14 @@
-"""Renderizador de voxels em isométrico 2:1 para cenário (paredes, props).
+"""Renderizador de voxels para cenário (props), em duas vistas.
 
-Um modelo é uma grade 3D ``mat[u, v, z]``: ``u`` cresce para a direita-baixo da
-tela, ``v`` para a esquerda-baixo e ``z`` para cima. Cada voxel vale 2 px de
-largura por 1 px de altura na tela, a mesma escala do chão (tile = 32 x 32
-unidades), então as arestas saem em degraus 2:1 limpos.
+Um modelo é uma grade 3D ``mat[u, v, z]``: ``u`` é a largura, ``v`` a
+profundidade (cresce para perto da câmera) e ``z`` a altura.
 
-A luz vem do alto à esquerda: topo claro, face esquerda média, face direita
+- ``render_front`` (a vista do jogo): visão lateral. Vê-se a face da frente
+  (``v+``) inteira e o topo achatado pela metade, como o chão do palco.
+  1 voxel = 1 px de largura e de altura.
+- ``render`` (legado): isométrico 2:1, da época da câmera isométrica.
+
+A luz vem do alto à esquerda: topo claro, frente média, borda direita
 escura. Textura (tijolo, veio da madeira) é um desvio de tom por face.
 """
 from __future__ import annotations
@@ -63,7 +66,89 @@ class VoxelModel:
     def add_tone(self, face: int, delta: np.ndarray) -> None:
         self.tone[face] = np.clip(self.tone[face].astype(np.int16) + delta, -6, 6).astype(np.int8)
 
-    # --- Renderização ---------------------------------------------------------
+    def scaled(self, factor: int) -> "VoxelModel":
+        """Cópia com cada voxel repetido ``factor`` vezes nos três eixos."""
+        if factor == 1:
+            return self
+        out = VoxelModel(*(n * factor for n in self.size))
+        out.materials = list(self.materials)
+        out.emissive = set(self.emissive)
+        mat, tone = self.mat, self.tone
+        for axis in range(3):
+            mat = np.repeat(mat, factor, axis=axis)
+            tone = np.repeat(tone, factor, axis=axis + 1)
+        out.mat, out.tone = mat, tone
+        return out
+
+    # --- Visão lateral ----------------------------------------------------------
+
+    def anchor_front(self, u: float, v: float) -> tuple[int, int]:
+        """Pixel da imagem (visão lateral) onde cai o ponto de chão (u, v, 0)."""
+        return int(round(u)) + 1, self.size[2] + int(v) // 2 + 1
+
+    def render_front(self, ground_shadow: bool = True) -> np.ndarray:
+        """Visão lateral: frente inteira, topo achatado (2 voxels de fundo = 1 px)."""
+        size_u, size_v, size_z = self.size
+        width = size_u + 2
+        height = size_z + size_v // 2 + 4
+        image = np.zeros((height, width, 4), dtype=np.uint8)
+        mat, tone = self.mat, self.tone
+        solid = np.pad(mat > 0, 1)
+
+        def is_solid(u: int, v: int, z: int) -> bool:
+            return bool(solid[u + 1, v + 1, z + 1]) if -1 <= u <= size_u and -1 <= v <= size_v and -1 <= z <= size_z else False
+
+        if ground_shadow:
+            footprint = mat[:, :, : max(2, size_z // 6)].any(axis=2)
+            us, vs = np.nonzero(footprint)
+            for reach, alpha in ((4, 45), (2, 80), (1, 115)):
+                for u, v in zip(us, vs):
+                    for du, dv in ((reach, 0), (0, reach), (reach, reach)):
+                        x, y = u + du + 1, size_z + (v + dv) // 2 + 1
+                        if 0 <= y < height and 0 <= x < width and image[y, x, 3] < alpha:
+                            image[y, x] = (0, 0, 0, alpha)
+
+        us, vs, zs = np.nonzero(mat)
+        order = np.lexsort((zs, vs))  # de trás para a frente, de baixo para cima
+        for index in order:
+            u, v, z = int(us[index]), int(vs[index]), int(zs[index])
+            show_top = not is_solid(u, v, z + 1)
+            show_front = not is_solid(u, v + 1, z)
+            if not (show_top or show_front):
+                continue
+            material = int(mat[u, v, z])
+            ramp = RAMPS[self.materials[material]]
+            glow = material in self.emissive
+            x = u + 1
+            y = size_z - z + v // 2
+
+            def put(py: int, face: int, base: int, extra: int) -> None:
+                level = (4 if glow else base) + int(tone[face, u, v, z]) + (0 if glow else extra)
+                image[py, x] = (*ramp[max(0, min(len(ramp) - 1, level))], 255)
+
+            if show_front:
+                extra = 0
+                # Volume: borda esquerda pega luz, borda direita cai na sombra.
+                if not is_solid(u - 1, v, z) or not is_solid(u - 2, v, z):
+                    extra += 1
+                elif not is_solid(u + 1, v, z) or not is_solid(u + 2, v, z) or not is_solid(u + 3, v, z):
+                    extra -= 1
+                # Sombra de contato no chão e debaixo de saliências.
+                if z <= 1:
+                    extra -= 1
+                if is_solid(u, v + 1, z + 1) or is_solid(u, v + 2, z + 2):
+                    extra -= 1
+                put(y + 1, LEFT, 3, extra)
+            if show_top:
+                extra = 0
+                if is_solid(u, v - 1, z + 1) or is_solid(u - 1, v, z + 1):
+                    extra -= 1  # algo mais alto logo atrás escurece o topo
+                elif not is_solid(u, v + 1, z):
+                    extra += 1  # aresta da frente iluminada
+                put(y, TOP, 4, extra)
+        return image
+
+    # --- Isométrico (legado) -----------------------------------------------------
 
     def anchor(self, u: float, v: float) -> tuple[int, int]:
         """Pixel da imagem onde cai o ponto de chão (u, v, 0)."""

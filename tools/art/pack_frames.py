@@ -1,16 +1,21 @@
 """Monta a folha de sprites de um personagem a partir de PNGs soltos.
 
-Para arte feita fora do gerador (PixelLab, Aseprite, à mão). Lê
+Para arte feita fora do gerador (PixelLab, Aseprite, à mão). O jogo é em
+visão lateral: cada animação tem UM lado só, com o personagem olhando para a
+DIREITA (o jogo espelha para a esquerda). Lê
 
-    art_src/<grupo>/<nome>/<animação>/<direção>/<quadro>.png
+    art_src/<grupo>/<nome>/<animação>/<quadro>.png
 
 e grava ``assets/sprites/<grupo>/<nome>.png`` + ``.json`` no formato que o
-jogo lê (``ActorSheet``): linhas = 8 direções, colunas = todos os quadros de
-todas as animações. Especificação completa em
-docs/04_Sistemas/Import de Sprites.md.
+jogo lê (``ActorSheet``): uma linha só, colunas = todos os quadros de todas
+as animações. Especificação completa em docs/04_Sistemas/Import de Sprites.md.
 
     python tools/art/pack_frames.py heroes/wanderer     # um personagem
     python tools/art/pack_frames.py                      # todos em art_src/
+
+Os quadros também podem vir dentro de uma subpasta de direção, como algumas
+ferramentas exportam: ``east``/``right`` é usada como está e ``west``/``left``
+é espelhada. Outras direções são ignoradas.
 
 Um ``meta.json`` opcional na pasta do personagem ajusta pivô, fps e fases.
 """
@@ -26,41 +31,19 @@ from PIL import Image
 from common import ASSETS, ROOT, save_json, save_png
 
 SOURCE = ROOT / "art_src"
-#: Linha da folha -> nomes aceitos para a pasta da direção (para onde o
-#: personagem olha NA TELA). 0 = leste, sentido horário, como IsoMath.direction_8.
-DIRECTIONS = [
-    ("east", "e", "right", "leste", "direita"),
-    ("south-east", "southeast", "se", "sudeste"),
-    ("south", "s", "down", "sul", "baixo"),
-    ("south-west", "southwest", "sw", "sudoeste"),
-    ("west", "w", "left", "oeste", "esquerda"),
-    ("north-west", "northwest", "nw", "noroeste"),
-    ("north", "n", "up", "norte", "cima"),
-    ("north-east", "northeast", "ne", "nordeste"),
-]
-#: Direção que falta -> de onde copiar: (linha de origem, espelhar?), em ordem de preferência.
-FALLBACK = {
-    4: [(0, True)], 3: [(1, True), (2, False), (4, False)], 5: [(7, True), (6, False), (4, False)],
-    0: [(4, True)], 1: [(3, True), (2, False), (0, False)], 7: [(5, True), (6, False), (0, False)],
-    2: [(1, False), (3, False), (0, False)], 6: [(7, False), (5, False), (0, False)],
-}
+#: Nomes aceitos para a subpasta de direção (opcional): olhando para a
+#: direita (usada como está) e para a esquerda (espelhada).
+RIGHT = ("east", "e", "right", "side", "leste", "direita", "lado")
+LEFT = ("west", "w", "left", "oeste", "esquerda")
 #: Ordem das colunas e valores padrão por animação: (fps, em laço).
 DEFAULTS = {
-    "idle": (6, True), "move": (10, True), "attack_1": (12, False), "attack_2": (12, False), "attack_3": (12, False),
+    "idle": (6, True), "move": (10, True), "jump": (8, False), "attack_1": (12, False), "attack_2": (12, False), "attack_3": (12, False),
     "dodge": (14, False), "hurt": (8, False), "dead": (9, False),
     # Inimigos e NPCs
     "spawn": (8, False), "chase": (9, True), "windup": (8, False), "strike": (16, False), "recover": (6, False),
     "stagger": (8, False),
 }
 ATTACKS = ("attack_1", "attack_2", "attack_3")
-
-
-def _direction_row(name: str) -> int | None:
-    name = name.lower().replace("_", "-").replace(" ", "-")
-    for row, names in enumerate(DIRECTIONS):
-        if name in names:
-            return row
-    return None
 
 
 def _load(folder: Path) -> list[np.ndarray]:
@@ -81,47 +64,43 @@ def _pivot(frame: np.ndarray) -> list[int]:
     return [frame.shape[1] // 2, max(bottom - 2, 0)]
 
 
+def _frames(animation: Path) -> list[np.ndarray]:
+    """Quadros de uma animação, olhando para a direita."""
+    frames = _load(animation)
+    if frames:
+        return frames
+    folders = {folder.name.lower(): folder for folder in animation.iterdir() if folder.is_dir()}
+    for name in RIGHT:
+        if name in folders and (frames := _load(folders[name])):
+            return frames
+    for name in LEFT:
+        if name in folders and (frames := _load(folders[name])):
+            return [frame[:, ::-1] for frame in frames]
+    return []
+
+
 def pack(character: Path) -> None:
     relative = character.relative_to(SOURCE)
     meta_path = character / "meta.json"
     meta = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else {}
-    found: dict[str, dict[int, list[np.ndarray]]] = {}
+    found: dict[str, list[np.ndarray]] = {}
     for animation in sorted(path for path in character.iterdir() if path.is_dir()):
-        rows = {}
-        for folder in animation.iterdir():
-            row = _direction_row(folder.name) if folder.is_dir() else None
-            frames = _load(folder) if row is not None else []
-            if frames:
-                rows[row] = frames
-        if rows:
-            found[animation.name] = rows
+        frames = _frames(animation)
+        if frames:
+            found[animation.name] = frames
     if not found:
         print(f"  {relative}: nenhum quadro encontrado")
         return
     order = [name for name in DEFAULTS if name in found] + [name for name in found if name not in DEFAULTS]
-    sample = next(iter(next(iter(found.values())).values()))[0]
-    height, width = sample.shape[:2]
+    height, width = found[order[0]][0].shape[:2]
     animations, column, strips = {}, 0, []
     for name in order:
-        rows = found[name]
-        count = max(len(frames) for frames in rows.values())
-        grid = []
-        for row in range(8):
-            frames, flip = rows.get(row), False
-            for source, mirrored in ([] if frames else FALLBACK[row]):
-                if source in rows:
-                    frames, flip = rows[source], mirrored
-                    break
-            if frames is None:
-                frames = next(iter(rows.values()))
-            line = []
-            for index in range(count):
-                frame = frames[min(index, len(frames) - 1)]
-                if frame.shape[:2] != (height, width):
-                    raise SystemExit(f"{relative}/{name}: quadro de {frame.shape[1]}x{frame.shape[0]}, esperado {width}x{height}")
-                line.append(frame[:, ::-1] if flip else frame)
-            grid.append(np.concatenate(line, axis=1))
-        strips.append(np.concatenate(grid, axis=0))
+        frames = found[name]
+        for frame in frames:
+            if frame.shape[:2] != (height, width):
+                raise SystemExit(f"{relative}/{name}: quadro de {frame.shape[1]}x{frame.shape[0]}, esperado {width}x{height}")
+        count = len(frames)
+        strips.append(np.concatenate(frames, axis=1))
         fps, loop = DEFAULTS.get(name, (8, False))
         custom = meta.get("animations", {}).get(name, {})
         info = {"start": column, "count": count, "fps": custom.get("fps", fps), "loop": custom.get("loop", loop)}
@@ -132,11 +111,10 @@ def pack(character: Path) -> None:
         animations[name] = info
         column += count
     sheet = np.concatenate(strips, axis=1)
-    idle = found.get("idle", next(iter(found.values())))
-    pivot = meta.get("pivot") or _pivot(idle.get(2, next(iter(idle.values())))[0])
+    pivot = meta.get("pivot") or _pivot(found.get("idle", found[order[0]])[0])
     out = ASSETS / "sprites" / relative
     save_png(sheet, out.with_suffix(".png"))
-    save_json({"frame": [width, height], "pivot": pivot, "directions": 8, "columns": column, "animations": animations},
+    save_json({"frame": [width, height], "pivot": pivot, "directions": 1, "columns": column, "animations": animations},
               out.with_suffix(".json"))
 
 

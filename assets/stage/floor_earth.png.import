@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cw3gtaucciqos"
-path="res://.godot/imported/ground_earth.png-5f9233ca679a5061724861c88b32e1a9.ctex"
+uid="uid://cwfmy1lrx26m0"
+path="res://.godot/imported/floor_earth.png-21a1bbeabb0c08428a58e1d0822ef752.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/tilesets/ground_earth.png"
-dest_files=["res://.godot/imported/ground_earth.png-5f9233ca679a5061724861c88b32e1a9.ctex"]
+source_file="res://assets/stage/floor_earth.png"
+dest_files=["res://.godot/imported/floor_earth.png-21a1bbeabb0c08428a58e1d0822ef752.ctex"]
 
 [params]
 

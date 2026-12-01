@@ -1,8 +1,9 @@
-"""Gera paredes, ruínas e props (assets/tilesets/props.png + props.json).
+"""Gera os props do cenário em visão lateral (assets/tilesets/props.png + props.json).
 
-Cada peça é um modelo de voxels (ver voxel.py). O JSON guarda, por peça, o
-recorte no atlas, a âncora (pixel que fica no ponto de chão) e a pegada de
-colisão em unidades de chão.
+Cada peça é um modelo de voxels (ver voxel.py), desenhado de frente com o
+topo achatado. O JSON guarda, por peça, o recorte no atlas, a âncora (pixel
+que fica na linha do chão, no meio da frente da base) e o tamanho da base
+(largura, profundidade).
 """
 from __future__ import annotations
 
@@ -13,6 +14,8 @@ from voxel import LEFT, RIGHT, TOP, VoxelModel, capsule, cylinder, ellipsoid
 
 #: Lado (em unidades de chão) da célula de parede: meio tile.
 CELL = 16
+#: Os modelos foram feitos para heróis de ~32 px; hoje eles têm ~64 px.
+SCALE = 2
 PROPS: dict[str, dict] = {}
 SPRITES: dict[str, np.ndarray] = {}
 
@@ -21,21 +24,39 @@ def register(name: str, model: VoxelModel, footprint: tuple[int, int] | None, ki
              center: tuple[float, float] | None = None, outline: bool = True, light: dict | None = None,
              shadow: bool = True) -> None:
     """Renderiza o modelo e registra a peça. ``footprint`` = (u, v) da colisão."""
-    size_u, size_v, size_z = model.size
+    size_u, size_v, _ = model.size
     center = center or (size_u / 2, size_v / 2)
-    image = model.render(ground_shadow=shadow)
+    model = detailed(model.scaled(SCALE), len(PROPS))
+    image = model.render_front(ground_shadow=shadow)
     if outline:
         image = add_outline(image)
-    image, anchor = crop_to_content(image, model.anchor(*center))
+    image, anchor = crop_to_content(image, model.anchor_front(center[0] * SCALE, size_v * SCALE))
     SPRITES[name] = image
     PROPS[name] = {
         "anchor": list(anchor),
-        "footprint": list(footprint) if footprint else None,
+        "footprint": [footprint[0] * SCALE, footprint[1] * SCALE] if footprint else None,
         "height": int(np.nonzero(model.mat.any(axis=(0, 1)))[0].max() + 1),
         "kind": kind,
     }
     if light:
-        PROPS[name]["light"] = light
+        PROPS[name]["light"] = {**light, "height": light.get("height", 0) * SCALE, "radius": round(light["radius"] * 1.4)}
+
+
+def detailed(model: VoxelModel, seed: int) -> VoxelModel:
+    """Quebra os blocos 2x2 da ampliação: grão fino de tom e quinas roídas."""
+    u, v, z = int_grid(model)
+    grain = hash2(u * 7 + z * 13, v * 5 + z * 3, seed + 90)
+    delta = (grain > 0.86).astype(np.int16) - (grain < 0.14).astype(np.int16)
+    for face in (TOP, LEFT, RIGHT):
+        model.add_tone(face, delta)
+    # Quinas: tira um voxel das arestas expostas, aqui e ali.
+    solid = np.pad(model.mat > 0, 1)
+    neighbors = sum(solid[1 + du:solid.shape[0] - 1 + du, 1 + dv:solid.shape[1] - 1 + dv, 1 + dz:solid.shape[2] - 1 + dz].astype(np.int8)
+                    for du, dv, dz in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)))
+    corner = (neighbors <= 3) & (hash2(u + z * 31, v + z * 17, seed + 91) < 0.5) & (z > 0)
+    emissive = np.isin(model.mat, list(model.emissive)) if model.emissive else np.zeros_like(corner)
+    model.mat[corner & ~emissive] = 0
+    return model
 
 
 def add_outline(image: np.ndarray) -> np.ndarray:
