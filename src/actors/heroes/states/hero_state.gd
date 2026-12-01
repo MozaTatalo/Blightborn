@@ -10,10 +10,10 @@ func _setup() -> void:
 	assert(hero != null, "%s precisa de um Hero como actor." % name)
 
 
-## Checa habilidade, esquiva e ataque (nessa prioridade). Retorna [code]true[/code] se
-## pediu transição, para o estado chamador parar o próprio frame.
+## Checa habilidade, esquiva, pulo e ataque (nessa prioridade). Retorna
+## [code]true[/code] se pediu transição, para o estado chamador parar o próprio frame.
 func try_combat_actions() -> bool:
-	if try_skill() or try_dodge():
+	if try_skill() or try_dodge() or try_jump():
 		return true
 	if hero.input_buffer.consume(&"attack") and not hero.combo.is_empty():
 		return try_attack(0)
@@ -29,6 +29,27 @@ func try_dodge() -> bool:
 		return false
 	transition_to(&"Dodge")
 	return true
+
+
+## Pula se houver pedido no buffer e chão (ou beirada recém-deixada) sob os
+## pés. Com "baixo" apertado em cima de uma plataforma, desce por ela.
+func try_jump() -> bool:
+	if not hero.input_buffer.is_buffered(&"jump") or not hero.can_jump():
+		return false
+	hero.input_buffer.consume(&"jump")
+	if Input.is_action_pressed(&"move_down") and hero.is_on_floor():
+		hero.drop_through()
+	else:
+		hero.jump()
+	transition_to(&"Air")
+	return true
+
+
+## Para onde ir quando uma ação termina: no ar, parado ou andando.
+func rest_state() -> StringName:
+	if not hero.is_on_floor():
+		return &"Air"
+	return &"Idle" if hero.get_move_input().is_zero_approx() else &"Move"
 
 
 ## Solta a habilidade pedida no buffer, se houver mana para ela.

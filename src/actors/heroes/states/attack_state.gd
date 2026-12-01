@@ -26,7 +26,7 @@ func enter(msg: Dictionary = {}) -> void:
 
 	# Mira no início de cada golpe: cursor (clique) ou direção do movimento.
 	hero.set_facing(hero.get_attack_aim())
-	hero.velocity = Vector2.ZERO
+	hero.velocity.x = 0.0
 	hero.current_attack = _attack
 	hero.play_animation(_attack.animation)
 	hero.attack_started.emit(_attack)
@@ -46,7 +46,7 @@ func physics_update(delta: float) -> void:
 			if _phase_time_left <= 0.0:
 				_start_phase(Phase.ACTIVE)
 		Phase.ACTIVE:
-			hero.move_and_slide()
+			hero.step(delta)
 			if _phase_time_left <= 0.0:
 				_start_phase(Phase.RECOVERY)
 		Phase.RECOVERY:
@@ -83,7 +83,4 @@ func _finish() -> void:
 	if next_index < hero.combo.size() and hero.input_buffer.consume(&"attack") \
 			and try_attack(next_index):
 		return
-	if hero.get_move_input().is_zero_approx():
-		transition_to(&"Idle")
-	else:
-		transition_to(&"Move")
+	transition_to(rest_state())

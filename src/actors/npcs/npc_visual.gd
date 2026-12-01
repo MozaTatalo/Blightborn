@@ -2,8 +2,8 @@ extends SheetVisual
 ## Visual de um personagem parado (NPC): respira e vira o rosto para o herói
 ## quando ele chega perto.
 
-## Para onde olha quando não há ninguém perto (direção em tela).
-@export var rest_facing: Vector2 = Vector2(-1.0, 0.5)
+## Para que lado olha quando não há ninguém perto (só o sinal de x importa).
+@export var rest_facing: Vector2 = Vector2.LEFT
 ## Distância (px) em que passa a olhar para o herói.
 @export var notice_range: float = 70.0
 
@@ -33,9 +33,8 @@ func _process(delta: float) -> void:
 	var frame := sheet.frame_at(&"idle", _time)
 	show_frame(&"idle", frame, _facing)
 	if _glow != null:
-		var direction := IsoMath.direction_8(_facing)
-		_glow.glow_at = sheet.marker(&"glow", &"idle", frame, direction)
-		_glow.lit = sheet.marker_lit(&"glow", &"idle", frame, direction)
+		_glow.glow_at = marker_at(&"glow", &"idle", frame)
+		_glow.lit = sheet.marker_lit(&"glow", &"idle", frame)
 
 
 func _draw() -> void:

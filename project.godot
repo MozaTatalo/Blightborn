@@ -6,7 +6,7 @@ config_version=5
 [application]
 
 config/name="Blightborn"
-config/description="ARPG isométrico grimdark, 100% PvE (single-player e co-op)."
+config/description="ARPG grimdark em visão lateral 2D, 100% PvE (single-player e co-op)."
 config/version="0.1.0"
 run/main_scene="res://src/world/lobby/lobby.tscn"
 config/features=PackedStringArray("4.4", "GL Compatibility")
@@ -64,7 +64,11 @@ attack={
 }
 dodge={
 "deadzone": 0.5,
-"events": [Object(InputEventKey,"device":-1,"physical_keycode":32), Object(InputEventMouseButton,"device":-1,"button_index":2), Object(InputEventJoypadButton,"device":-1,"button_index":1)]
+"events": [Object(InputEventKey,"device":-1,"physical_keycode":4194325), Object(InputEventKey,"device":-1,"physical_keycode":75), Object(InputEventMouseButton,"device":-1,"button_index":2), Object(InputEventJoypadButton,"device":-1,"button_index":1)]
+}
+jump={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"device":-1,"physical_keycode":32), Object(InputEventKey,"device":-1,"physical_keycode":87), Object(InputEventKey,"device":-1,"physical_keycode":4194320), Object(InputEventJoypadButton,"device":-1,"button_index":0)]
 }
 interact={
 "deadzone": 0.5,
@@ -98,6 +102,7 @@ skill_4={
 2d_physics/layer_3="enemy_body"
 2d_physics/layer_4="hero_hurtbox"
 2d_physics/layer_5="enemy_hurtbox"
+2d_physics/layer_6="platform"
 
 [physics]
 

@@ -1,5 +1,5 @@
 extends SheetVisual
-## Visual de inimigo com folha de sprites (8 direções).
+## Visual de inimigo com folha de sprites (um lado; o outro é espelhado).
 ##
 ## O mais importante continua sendo a leitura do ataque: na antecipação os
 ## braços sobem quadro a quadro conforme o aviso avança, o corpo avermelha e
@@ -69,7 +69,7 @@ func _draw_telegraph() -> void:
 	if progress <= 0.0:
 		return
 	var reach := enemy.hitbox.reach + 10.0
-	var center := Vector2(enemy.facing.x, enemy.facing.y * 0.7) * reach * 0.8
+	var center := enemy.facing * reach * 0.8
 	draw_set_transform(center, 0.0, Vector2(1.0, 0.5))
 	draw_circle(Vector2.ZERO, 15.0, Color(DANGER, 0.12 + 0.1 * progress))
 	draw_circle(Vector2.ZERO, 15.0 * progress, Color(DANGER, 0.3 + 0.25 * progress))
@@ -93,16 +93,15 @@ func _draw_overlay(canvas: CanvasItem) -> void:
 func _update_effects() -> void:
 	if _glow == null or not sheet.has_marker(&"glow"):
 		return
-	var direction := IsoMath.direction_8(enemy.facing)
 	var frame := _current_frame()
 	_glow.enabled = _animation != &"dead" and _animation != &"spawn"
-	_glow.glow_at = sheet.marker(&"glow", _animation, frame, direction)
-	_glow.lit = sheet.marker_lit(&"glow", _animation, frame, direction)
-	var tip := sheet.marker(&"weapon_tip", _animation, frame, direction)
+	_glow.glow_at = marker_at(&"glow", _animation, frame)
+	_glow.lit = sheet.marker_lit(&"glow", _animation, frame)
+	var tip := marker_at(&"weapon_tip", _animation, frame)
 	_glow.weapon_at = tip
 	_glow.charge = 0.7 * enemy.windup_progress
 	if _animation == &"strike" or (_animation == &"recover" and _animation_time < 0.08):
-		_trail.add_sample(global_position + sheet.marker(&"weapon_base", _animation, frame, direction), global_position + tip)
+		_trail.add_sample(global_position + marker_at(&"weapon_base", _animation, frame), global_position + tip)
 
 
 func _current_frame() -> int:
@@ -129,11 +128,10 @@ func _on_animation_requested(animation: StringName) -> void:
 		return
 	# O rastro começa de onde a garra estava no alto da antecipação.
 	if animation == &"strike" and _trail != null and sheet.has_marker(&"weapon_tip"):
-		var direction := IsoMath.direction_8(enemy.facing)
 		var last := sheet.frame_count(&"windup") - 1
 		_trail.clear()
-		_trail.add_sample(global_position + sheet.marker(&"weapon_base", &"windup", last, direction),
-				global_position + sheet.marker(&"weapon_tip", &"windup", last, direction))
+		_trail.add_sample(global_position + marker_at(&"weapon_base", &"windup", last),
+				global_position + marker_at(&"weapon_tip", &"windup", last))
 	_animation = animation
 	_animation_time = 0.0
 	match animation:

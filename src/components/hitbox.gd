@@ -5,6 +5,9 @@ extends Area2D
 ## Configure a máscara de colisão para as camadas de [Hurtbox] que ela pode
 ## atingir (ex.: herói atinge "enemy_hurtbox"). Cada ativação acerta cada alvo
 ## no máximo uma vez.
+##
+## O hitbox fica na altura do corpo ([constant SideView.CHEST]): dá para
+## escapar de um golpe pulando por cima dele.
 
 ## O golpe valeu (o alvo não estava invulnerável). Quem ataca usa isto para
 ## hitstop, tremor e som.
@@ -50,9 +53,9 @@ func get_attacker() -> Node:
 	return attacker if attacker != null else owner
 
 
-## Posiciona o hitbox na direção (em tela) para onde o dono está virado.
+## Posiciona o hitbox do lado para onde o dono está virado, na altura do corpo.
 func aim(screen_dir: Vector2) -> void:
-	position = screen_dir.normalized() * reach
+	position = screen_dir.normalized() * reach + SideView.CHEST
 
 
 func _on_area_entered(area: Area2D) -> void:

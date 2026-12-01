@@ -1,9 +1,12 @@
 class_name ActorSheet
 extends RefCounted
-## Folha de sprites de um ator, gerada por tools/art: linhas = 8 direções
-## (0 = leste, sentido horário, como [method IsoMath.direction_8]), colunas =
-## quadros de todas as animações em sequência. O JSON ao lado do PNG diz o
-## tamanho do quadro, o pivô (pixel dos pés) e onde cada animação começa.
+## Folha de sprites de um ator: colunas = quadros de todas as animações em
+## sequência, com o personagem olhando para a DIREITA. O lado esquerdo é
+## espelhado pelo jogo ([SheetVisual]). O JSON ao lado do PNG diz o tamanho
+## do quadro, o pivô (pixel dos pés) e onde cada animação começa.
+##
+## Só a primeira linha da folha é usada. Folhas antigas, de 8 direções, têm
+## "olhando para a direita" justamente na primeira linha e continuam valendo.
 
 var texture: Texture2D
 var frame_size: Vector2 = Vector2(64, 64)
@@ -11,7 +14,7 @@ var pivot: Vector2 = Vector2(32, 46)
 
 var _animations: Dictionary = {}
 ## Pontos nomeados por quadro (ponta da arma, lanterna...): nome ->
-## [direção][coluna] -> [x, y] em pixels do quadro. Vêm de tools/art.
+## [linha][coluna] -> [x, y] em pixels do quadro. Só a linha 0 é lida.
 var _markers: Dictionary = {}
 
 static var _cache: Dictionary[String, ActorSheet] = {}
@@ -75,34 +78,36 @@ func frame_at_progress(animation: StringName, progress: float) -> int:
 
 
 ## Recorte do quadro na textura.
-func region(animation: StringName, frame: int, direction: int) -> Rect2:
-	var column := int(_info(animation).get("start", 0)) + clampi(frame, 0, frame_count(animation) - 1)
-	return Rect2(Vector2(column, posmod(direction, 8)) * frame_size, frame_size)
+func region(animation: StringName, frame: int) -> Rect2:
+	return Rect2(Vector2(_column(animation, frame), 0) * frame_size, frame_size)
 
 
 func has_marker(marker_name: StringName) -> bool:
 	return _markers.has(String(marker_name))
 
 
-## Posição de um marcador num quadro, relativa aos pés do ator.
-func marker(marker_name: StringName, animation: StringName, frame: int, direction: int) -> Vector2:
+## Posição de um marcador num quadro, relativa aos pés do ator (olhando
+## para a direita).
+func marker(marker_name: StringName, animation: StringName, frame: int) -> Vector2:
 	var grid: Array = _markers.get(String(marker_name), [])
 	if grid.is_empty():
 		return Vector2.ZERO
-	var column := int(_info(animation).get("start", 0)) + clampi(frame, 0, frame_count(animation) - 1)
-	var point: Array = grid[posmod(direction, 8)][column]
+	var point: Array = grid[0][_column(animation, frame)]
 	return Vector2(float(point[0]), float(point[1])) - pivot
 
 
 ## Falso quando o corpo esconde o ponto de luz naquele quadro (a lanterna do
 ## lado de lá). Marcadores sem essa informação contam como visíveis.
-func marker_lit(marker_name: StringName, animation: StringName, frame: int, direction: int) -> bool:
+func marker_lit(marker_name: StringName, animation: StringName, frame: int) -> bool:
 	var grid: Array = _markers.get(String(marker_name), [])
 	if grid.is_empty():
 		return false
-	var column := int(_info(animation).get("start", 0)) + clampi(frame, 0, frame_count(animation) - 1)
-	var point: Array = grid[posmod(direction, 8)][column]
+	var point: Array = grid[0][_column(animation, frame)]
 	return point.size() < 3 or int(point[2]) != 0
+
+
+func _column(animation: StringName, frame: int) -> int:
+	return int(_info(animation).get("start", 0)) + clampi(frame, 0, frame_count(animation) - 1)
 
 
 func _info(animation: StringName) -> Dictionary:

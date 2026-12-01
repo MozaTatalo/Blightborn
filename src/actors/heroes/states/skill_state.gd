@@ -10,10 +10,6 @@ extends HeroState
 
 enum Phase { WINDUP, ACTIVE, RECOVERY }
 
-## Avanço (px/s) a partir do qual a batida atravessa inimigos, como a esquiva.
-const PHASING_LUNGE := 200.0
-## Camada "world".
-const WORLD_ONLY_MASK := 1
 ## Pausa dramática (s reais) na entrada da suprema.
 const ULTIMATE_FREEZE := 0.32
 
@@ -22,12 +18,10 @@ var _beat_index: int = 0
 var _beat: AttackData
 var _phase: Phase = Phase.WINDUP
 var _phase_time_left: float = 0.0
-var _normal_mask: int = 0
 
 
 func enter(msg: Dictionary = {}) -> void:
 	_skill = msg["skill"]
-	_normal_mask = hero.collision_mask
 	hero.set_facing(hero.get_attack_aim())
 	hero.input_buffer.clear()
 	hero.unstoppable = _skill.is_unstoppable()
@@ -43,7 +37,6 @@ func enter(msg: Dictionary = {}) -> void:
 
 func exit() -> void:
 	hero.unstoppable = false
-	hero.collision_mask = _normal_mask
 	hero.hurtbox.set_invulnerable(&"skill", false)
 	hero.hitbox.deactivate()
 
@@ -56,7 +49,7 @@ func physics_update(delta: float) -> void:
 			if _phase_time_left <= 0.0:
 				_start_phase(Phase.ACTIVE)
 		Phase.ACTIVE:
-			hero.move_and_slide()
+			hero.step(delta)
 			if _phase_time_left <= 0.0:
 				_start_phase(Phase.RECOVERY)
 		Phase.RECOVERY:
@@ -68,7 +61,7 @@ func physics_update(delta: float) -> void:
 func _start_beat(index: int) -> void:
 	_beat_index = index
 	_beat = _skill.beats[index]
-	hero.velocity = Vector2.ZERO
+	hero.velocity.x = 0.0
 	hero.current_attack = _beat
 	hero.play_animation(_beat.animation)
 	hero.attack_started.emit(_beat)
@@ -83,19 +76,14 @@ func _start_phase(phase: Phase) -> void:
 		Phase.ACTIVE:
 			_phase_time_left = _beat.active
 			hero.velocity = hero.velocity_toward(hero.facing, _beat.lunge_speed)
-			if absf(_beat.lunge_speed) >= PHASING_LUNGE:
-				hero.collision_mask = WORLD_ONLY_MASK
 			hero.release_strikes(_beat)
 			Sfx.play(&"swing_heavy" if _beat.heavy else &"swing", -5.0)
 		Phase.RECOVERY:
 			_phase_time_left = _beat.recovery
-			hero.collision_mask = _normal_mask
 
 
 func _next_beat() -> void:
 	if _beat_index + 1 < _skill.beats.size():
 		_start_beat(_beat_index + 1)
-	elif hero.get_move_input().is_zero_approx():
-		transition_to(&"Idle")
 	else:
-		transition_to(&"Move")
+		transition_to(rest_state())

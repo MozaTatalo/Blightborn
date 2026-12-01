@@ -17,7 +17,7 @@ var _phase_time_left: float = 0.0
 
 func enter(_msg: Dictionary = {}) -> void:
 	enemy.add_to_group(&"enemy_attacking")
-	enemy.velocity = Vector2.ZERO
+	enemy.velocity.x = 0.0
 	_start_phase(Phase.WINDUP)
 
 
@@ -39,7 +39,7 @@ func physics_update(delta: float) -> void:
 			if _phase_time_left <= 0.0:
 				_start_phase(Phase.ACTIVE)
 		Phase.ACTIVE:
-			enemy.move_and_slide()
+			enemy.step(delta)
 			if _phase_time_left <= 0.0:
 				_start_phase(Phase.RECOVERY)
 		Phase.RECOVERY:

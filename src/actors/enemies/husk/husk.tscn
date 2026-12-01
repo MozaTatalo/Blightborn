@@ -13,19 +13,18 @@
 [ext_resource type="Script" path="res://src/actors/enemies/states/enemy_stagger_state.gd" id="11_stagger"]
 [ext_resource type="Script" path="res://src/actors/enemies/states/enemy_dead_state.gd" id="12_dead"]
 
-[sub_resource type="CircleShape2D" id="Shape_body"]
-radius = 5.0
+[sub_resource type="RectangleShape2D" id="Shape_body"]
+size = Vector2(12, 40)
 
 [sub_resource type="RectangleShape2D" id="Shape_hurtbox"]
-size = Vector2(14, 26)
+size = Vector2(18, 44)
 
 [sub_resource type="CircleShape2D" id="Shape_hitbox"]
 radius = 11.0
 
 [node name="Husk" type="CharacterBody2D"]
 collision_layer = 4
-collision_mask = 7
-motion_mode = 1
+collision_mask = 33
 script = ExtResource("1_enemy")
 
 [node name="Visual" type="Node2D" parent="."]
@@ -33,6 +32,7 @@ script = ExtResource("2_visual")
 sheet_path = "res://assets/sprites/enemies/husk"
 
 [node name="BodyShape" type="CollisionShape2D" parent="."]
+position = Vector2(0, -20)
 shape = SubResource("Shape_body")
 
 [node name="HealthComponent" type="Node" parent="."]
@@ -46,7 +46,7 @@ script = ExtResource("4_hurtbox")
 health = NodePath("../HealthComponent")
 
 [node name="Shape" type="CollisionShape2D" parent="Hurtbox"]
-position = Vector2(0, -12)
+position = Vector2(0, -24)
 shape = SubResource("Shape_hurtbox")
 
 [node name="Hitbox" type="Area2D" parent="."]

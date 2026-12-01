@@ -4,6 +4,9 @@ extends Hitbox
 ##
 ## Nasce pelo [method spawn], acerta cada alvo uma vez e some sozinho. Como
 ## é um [Hitbox], inimigos e componentes o tratam igual a um golpe comum.
+##
+## O nó fica aos pés de quem solta; a forma de colisão sobe até a altura do
+## corpo. Projéteis voam em linha reta, sem gravidade.
 
 ## Tempo (s) que uma área fica ligada.
 const AREA_LIFE := 0.12
@@ -33,16 +36,16 @@ static func spawn(from: Node2D, data: SkillStrike, aim: Vector2, final_damage: i
 	var circle := CircleShape2D.new()
 	circle.radius = data.radius
 	shape.shape = circle
+	shape.position = SideView.CHEST
 	area.add_child(shape)
+	# Leques abrem para cima e para baixo da mira.
 	area._direction = aim.rotated(deg_to_rad(data.spread)).normalized()
 	parent.add_child(area)
-	# No chão, a frente encolhe na vertical (iso 2:1), como o andar do herói.
-	var ground := Vector2(area._direction.x, area._direction.y * 0.6)
 	match data.shape:
 		SkillStrike.Shape.AROUND:
 			area.global_position = from.global_position
 		_:
-			area.global_position = from.global_position + ground * data.distance
+			area.global_position = from.global_position + area._direction * data.distance
 	area.affliction = data.affliction
 	area.activate(final_damage, final_knockback, data.heavy)
 	area._announce()
@@ -61,7 +64,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if strike.shape == SkillStrike.Shape.BOLT:
 		var step := strike.speed * delta
-		global_position += IsoMath.screen_dir_to_velocity(_direction, step)
+		global_position += _direction * step
 		_travelled += step
 		if _travelled >= strike.reach:
 			queue_free()
@@ -75,9 +78,9 @@ func _physics_process(delta: float) -> void:
 func _draw() -> void:
 	if strike.shape != SkillStrike.Shape.BOLT:
 		return
-	# Projétil: um traço claro com cauda, levantado do chão.
-	var lift := Vector2(0, -14)
-	var tail := -Vector2(_direction.x, _direction.y * 0.6).normalized() * (10.0 + strike.radius)
+	# Projétil: um traço claro com cauda, na altura do corpo.
+	var lift := SideView.CHEST
+	var tail := -_direction * (10.0 + strike.radius)
 	draw_line(lift + tail, lift, Color(color, 0.55), maxf(strike.radius * 0.5, 2.0))
 	draw_line(lift + tail * 0.4, lift, Color(1, 1, 1, 0.9), 1.0)
 	draw_circle(lift, maxf(strike.radius * 0.45, 1.5), Color(color, 0.9))
@@ -98,5 +101,5 @@ func _announce() -> void:
 
 func _on_hit_landed(_hurtbox: Hurtbox) -> void:
 	if strike.shape == SkillStrike.Shape.BOLT and not strike.pierce:
-		Vfx.shards(global_position + Vector2(0, -14), color, 4)
+		Vfx.shards(global_position + SideView.CHEST, color, 4)
 		queue_free()

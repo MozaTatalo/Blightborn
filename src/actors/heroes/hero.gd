@@ -2,15 +2,18 @@ class_name Hero
 extends CharacterBody2D
 ## Herói jogável.
 ##
+## Jogo de plataforma em visão lateral: anda para os lados, pula e cai com
+## gravidade ([method step] é o único lugar que move o corpo).
+##
 ## O Hero é um orquestrador fino: guarda parâmetros e expõe ajudantes. O
 ## comportamento (andar, atacar, esquivar...) vive nos estados filhos da
 ## [StateMachine] e o dano vive nos componentes. Heróis específicos (com
 ## talentos e combos próprios) devem herdar esta cena ou trocar os dados.
 
 ## Pedido de animação. Quem desenha o herói (placeholder hoje, sprites amanhã)
-## escuta este sinal; o herói não conhece a parte visual.
-## [param direction] segue [method IsoMath.direction_8].
-signal animation_requested(animation: StringName, direction: int)
+## escuta este sinal; o herói não conhece a parte visual. O lado para onde
+## ele olha está em [member facing].
+signal animation_requested(animation: StringName)
 ## Um golpe do combo começou (o visual usa para animar a arma).
 signal attack_started(attack: AttackData)
 ## Uma habilidade começou (a HUD mostra o nome; a suprema ganha entrada).
@@ -23,10 +26,24 @@ signal died
 const SKILL_ACTIONS: Array[StringName] = [&"skill_1", &"skill_2", &"skill_3", &"skill_4"]
 
 @export_group("Movimento")
-## Velocidade no chão (px/s). Na tela a horizontal fica ~1,41x maior (iso 2:1).
+## Velocidade andando (px/s).
 @export var move_speed: float = 70.0
 @export var acceleration: float = 900.0
 @export var friction: float = 1100.0
+
+@export_group("Pulo")
+## Velocidade inicial do pulo (px/s). Com a gravidade padrão sobe ~70 px.
+@export var jump_speed: float = 372.0
+@export var gravity: float = 980.0
+@export var max_fall_speed: float = 540.0
+## Soltar o botão cedo corta a subida para esta fração (pulo curto).
+@export_range(0.0, 1.0, 0.05) var jump_cut: float = 0.45
+## Tempo (s) depois de sair da beirada em que ainda dá para pular.
+@export var coyote_time: float = 0.1
+## Fração da aceleração enquanto está no ar.
+@export_range(0.0, 1.0, 0.05) var air_control: float = 0.8
+## Tempo (s) atravessando a plataforma ao descer por ela.
+@export var drop_time: float = 0.25
 
 @export_group("Esquiva")
 @export var dodge_speed: float = 190.0
@@ -72,8 +89,9 @@ var hero_class: ClassData
 ## Bônus de talentos e provisões (ver [HeroStats]).
 var stats: HeroStats
 
-## Direção (em tela, normalizada) para onde o herói está virado.
-var facing: Vector2 = Vector2(0.0, 1.0)
+## Lado para onde o herói está virado: (1, 0) direita ou (-1, 0) esquerda.
+## Golpes e habilidades saem sempre para esse lado.
+var facing: Vector2 = Vector2.RIGHT
 
 ## Golpe em execução (definido pelo estado Attack).
 var current_attack: AttackData
@@ -84,6 +102,8 @@ var unstoppable: bool = false
 
 var _dodge_cooldown_left: float = 0.0
 var _mercy_left: float = 0.0
+var _coyote_left: float = 0.0
+var _drop_left: float = 0.0
 
 
 func _enter_tree() -> void:
@@ -109,6 +129,10 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_dodge_cooldown_left = maxf(_dodge_cooldown_left - delta, 0.0)
+	if _drop_left > 0.0:
+		_drop_left -= delta
+		if _drop_left <= 0.0:
+			collision_mask |= SideView.PLATFORM_LAYER
 	if _mercy_left > 0.0:
 		_mercy_left -= delta
 		if _mercy_left <= 0.0:
@@ -117,40 +141,82 @@ func _physics_process(delta: float) -> void:
 
 # --- Ajudantes usados pelos estados -----------------------------------------
 
-## Direção de movimento pedida pelo jogador, em tela.
+## Direção de movimento pedida pelo jogador: só esquerda/direita.
 func get_move_input() -> Vector2:
-	return Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
+	return Vector2(Input.get_axis(&"move_left", &"move_right"), 0.0)
 
 
-## Direção (em tela) para onde mirar o golpe. Ataque no clique do mouse mira
-## no cursor; no teclado/controle, na direção do movimento. Pode ser zero
-## (mantém o [member facing] atual).
+## Direção (em tela) para onde mirar o golpe: só o lado importa. Ataque no
+## clique do mouse vira para o lado do cursor; no teclado/controle, para o
+## lado do movimento. Pode ser zero (mantém o [member facing] atual).
 func get_attack_aim() -> Vector2:
 	if input_buffer.was_last_press_from_mouse(&"attack"):
 		return global_position.direction_to(get_global_mouse_position())
 	return get_move_input()
 
 
-## Velocidade em tela para andar em [param screen_dir] a [param speed] no chão.
+## Velocidade para andar para o lado de [param screen_dir] a [param speed],
+## mantendo a queda ou a subida em que o herói já está.
 func velocity_toward(screen_dir: Vector2, speed: float) -> Vector2:
-	return IsoMath.screen_dir_to_velocity(screen_dir, speed)
+	return Vector2(SideView.run_speed(screen_dir, speed), velocity.y)
 
 
-## Desacelera até parar e move.
-func apply_friction(delta: float) -> void:
-	velocity = velocity.move_toward(Vector2.ZERO, friction * delta)
+## Aplica a gravidade e move o corpo. Todo estado chama isto uma vez por
+## quadro de física. [param with_gravity] falso = voo reto (esquiva).
+func step(delta: float, with_gravity: bool = true) -> void:
+	if with_gravity:
+		velocity.y = minf(velocity.y + gravity * delta, max_fall_speed)
 	move_and_slide()
+	_coyote_left = coyote_time if is_on_floor() else maxf(_coyote_left - delta, 0.0)
 
 
+## Desacelera para os lados até parar e move.
+func apply_friction(delta: float) -> void:
+	velocity.x = move_toward(velocity.x, 0.0, friction * delta)
+	step(delta)
+
+
+## Acelera para os lados até a velocidade pedida pelo direcional e move.
+## No ar o controle é mais frouxo.
+func run(delta: float) -> void:
+	var target := SideView.run_speed(get_move_input(), move_speed)
+	var rate := acceleration * (1.0 if is_on_floor() else air_control)
+	velocity.x = move_toward(velocity.x, target, rate * delta)
+	step(delta)
+
+
+## Dá para pular agora? No chão, ou logo depois de sair de uma beirada.
+func can_jump() -> bool:
+	return is_on_floor() or _coyote_left > 0.0
+
+
+func jump() -> void:
+	velocity.y = -jump_speed
+	_coyote_left = 0.0
+	Sfx.play(&"dodge", -10.0, 1.3)
+	Vfx.dust(global_position, 3)
+
+
+## Soltou o botão no meio da subida: pulo curto.
+func cut_jump() -> void:
+	velocity.y = maxf(velocity.y, -jump_speed * jump_cut)
+
+
+## Desce pela plataforma em que está pisando (não faz nada no chão firme).
+func drop_through() -> void:
+	collision_mask &= ~SideView.PLATFORM_LAYER
+	_drop_left = drop_time
+
+
+## Vira para o lado de [param screen_dir]. Direção só de profundidade (ou
+## zero) não muda o lado.
 func set_facing(screen_dir: Vector2) -> void:
-	if screen_dir.is_zero_approx():
-		return
-	facing = screen_dir.normalized()
+	facing = SideView.side_of(screen_dir, facing)
 	hitbox.aim(facing)
 
 
 func play_animation(animation: StringName) -> void:
-	animation_requested.emit(animation, IsoMath.direction_8(facing))
+	animation_requested.emit(animation)
 
 
 func can_dodge() -> bool:

@@ -1,5 +1,5 @@
 extends SheetVisual
-## Visual do herói com folha de sprites (8 direções).
+## Visual do herói com folha de sprites (um lado; o outro é espelhado).
 ##
 ## Escuta os sinais do [Hero]; o herói não sabe que este nó existe. A
 ## jogabilidade manda no tempo: os quadros dos golpes seguem as fases do
@@ -26,7 +26,7 @@ var _time: float = 0.0
 ## Tempo desde o início da animação atual.
 var _animation_time: float = 0.0
 var _attack: AttackData
-var _ghosts: Array[Dictionary] = []  # { "at": Vector2 (global), "region": Rect2, "life": float }
+var _ghosts: Array[Dictionary] = []  # { "at": Vector2 (global), "region": Rect2, "left": bool, "life": float }
 var _ghost_timer: float = 0.0
 var _trail: WeaponTrail
 var _aura: ActorGlow
@@ -69,7 +69,7 @@ func _process(delta: float) -> void:
 		_ghost_timer -= delta
 		if _ghost_timer <= 0.0:
 			_ghost_timer = GHOST_INTERVAL
-			_ghosts.append({"at": global_position, "region": body.region_rect, "life": 1.0})
+			_ghosts.append({"at": global_position, "region": body.region_rect, "left": facing_left, "life": 1.0})
 	for ghost: Dictionary in _ghosts:
 		ghost["life"] = float(ghost["life"]) - delta / GHOST_LIFE
 	_ghosts = _ghosts.filter(func(ghost: Dictionary) -> bool: return float(ghost["life"]) > 0.0)
@@ -79,15 +79,18 @@ func _draw() -> void:
 	# Rastro da esquiva: cópias do quadro, esfriando.
 	for ghost: Dictionary in _ghosts:
 		var at: Vector2 = (ghost["at"] as Vector2) - global_position - sheet.pivot
-		draw_texture_rect_region(sheet.texture, Rect2(at, sheet.frame_size), ghost["region"], Color(GHOST, 0.45 * float(ghost["life"])))
+		var target := Rect2(at, sheet.frame_size)
+		if ghost["left"]:
+			# Largura negativa = quadro espelhado em volta dos pés.
+			target = Rect2(at.x + 2.0 * sheet.pivot.x, at.y, -sheet.frame_size.x, sheet.frame_size.y)
+		draw_texture_rect_region(sheet.texture, target, ghost["region"], Color(GHOST, 0.45 * float(ghost["life"])))
 	draw_shadow(15.0)
 	if _animation == &"dead":
 		return
 	# Indicador discreto de para onde o golpe vai sair.
 	var dir := hero.facing
-	var side := Vector2(-dir.y, dir.x)
-	var ground_dir := Vector2(dir.x, dir.y * 0.6)
-	var ground_side := Vector2(side.x, side.y * 0.6)
+	var ground_dir := dir
+	var ground_side := Vector2(0.0, 0.5)
 	draw_colored_polygon(
 		PackedVector2Array([ground_dir * 21.0, ground_dir * 17.0 + ground_side * 3.0, ground_dir * 17.0 - ground_side * 3.0]),
 		AIM,
@@ -122,11 +125,10 @@ func _update_trail() -> void:
 ## Marcador da arma numa posição fracionária do golpe: nos cortes, gira em
 ## arco em volta do peito entre o quadro atual e o próximo.
 func _weapon_point(marker_name: StringName, swing: float) -> Vector2:
-	var direction := IsoMath.direction_8(hero.facing)
 	var centered := maxf(swing - 0.5, 0.0)
 	var frame := int(centered)
-	var a := sheet.marker(marker_name, _animation, frame, direction) - SWING_CENTER
-	var b := sheet.marker(marker_name, _animation, frame + 1, direction) - SWING_CENTER
+	var a := marker_at(marker_name, _animation, frame) - SWING_CENTER
+	var b := marker_at(marker_name, _animation, frame + 1) - SWING_CENTER
 	var t := centered - float(frame)
 	if _attack.heavy:
 		return SWING_CENTER + a.lerp(b, t)  # golpe de cima para baixo: desce reto
@@ -135,7 +137,7 @@ func _weapon_point(marker_name: StringName, swing: float) -> Vector2:
 
 ## O golpe pesado bate no chão: anel, poeira e faíscas onde a arma desce.
 func _heavy_impact() -> void:
-	var ground := Vector2(hero.facing.x, hero.facing.y * 0.6) * (hero.hero_class.reach + 6.0)
+	var ground := hero.facing * (hero.hero_class.reach + 6.0)
 	var at := hero.global_position + ground
 	Vfx.ring(at, Color(hero.hero_class.trail_color, 0.8), 30.0)
 	Vfx.dust(at, 7)
@@ -146,12 +148,11 @@ func _update_aura() -> void:
 	if _aura == null:
 		return
 	_aura.enabled = _animation != &"dead"
-	var direction := IsoMath.direction_8(hero.facing)
 	var frame := _current_frame()
 	if sheet.has_marker(&"glow"):
-		_aura.glow_at = sheet.marker(&"glow", _animation, frame, direction)
-		_aura.lit = sheet.marker_lit(&"glow", _animation, frame, direction)
-	_aura.weapon_at = sheet.marker(&"weapon_tip", _animation, frame, direction)
+		_aura.glow_at = marker_at(&"glow", _animation, frame)
+		_aura.lit = sheet.marker_lit(&"glow", _animation, frame)
+	_aura.weapon_at = marker_at(&"weapon_tip", _animation, frame)
 	# A arma acende enquanto o golpe pesado é erguido e apaga logo depois.
 	var target := 0.0
 	if _is_attacking() and _attack.heavy:
@@ -211,7 +212,10 @@ func _body_alpha() -> float:
 	return 1.0
 
 
-func _on_animation_requested(animation: StringName, _direction: int) -> void:
+func _on_animation_requested(animation: StringName) -> void:
+	# Folha sem animação de pulo: usa a de corrida.
+	if animation == &"jump" and not sheet.has_animation(animation):
+		animation = &"move"
 	if not sheet.has_animation(animation):
 		return
 	if animation != _animation or String(animation).begins_with("attack"):

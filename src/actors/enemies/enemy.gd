@@ -14,12 +14,20 @@ signal died(enemy: Enemy)
 @export var move_speed: float = 46.0
 @export var acceleration: float = 420.0
 @export var friction: float = 650.0
+@export var gravity: float = 980.0
+@export var max_fall_speed: float = 540.0
+## Velocidade do pulo (px/s) para alcançar o herói numa plataforma.
+@export var jump_speed: float = 400.0
+## Espera (s) entre um pulo e outro.
+@export var jump_cooldown: float = 1.1
 ## Distância (px em tela) em que se afasta de outros inimigos.
 @export var separation_radius: float = 18.0
 
 @export_group("Ataque")
-## Distância (px em tela) do alvo para começar o golpe.
-@export var attack_range: float = 24.0
+## Distância horizontal (px) do alvo para começar o golpe.
+@export var attack_range: float = 26.0
+## Diferença de altura (px) em que ainda considera o alvo ao alcance do golpe.
+@export var height_tolerance: float = 22.0
 @export var attack_damage: int = 12
 ## Antecipação: é o aviso para o jogador. Nunca zerar.
 @export var attack_windup: float = 0.55
@@ -44,8 +52,8 @@ signal died(enemy: Enemy)
 @onready var hurtbox: Hurtbox = $Hurtbox
 @onready var hitbox: Hitbox = $Hitbox
 
-## Direção (em tela, normalizada) para onde está virado.
-var facing: Vector2 = Vector2.DOWN
+## Lado para onde está virado: (1, 0) direita ou (-1, 0) esquerda.
+var facing: Vector2 = Vector2.LEFT
 ## Progresso da antecipação do golpe (0 a 1). O visual usa para telegrafar.
 var windup_progress: float = 0.0
 ## Dados do último golpe recebido, lidos pelos estados Stagger e Dead.
@@ -56,7 +64,8 @@ var last_hit_heavy: bool = false
 var strafe_sign: float = 1.0
 
 var _target: Hero
-var _map: ArenaMap
+var _jump_left: float = 0.0
+var _drop_left: float = 0.0
 
 
 func _ready() -> void:
@@ -82,14 +91,29 @@ func to_target() -> Vector2:
 	return _target.global_position - global_position
 
 
-## Direção (em tela) para andar até o alvo. Com um mapa na cena, contorna
-## paredes; sem mapa, vai em linha reta. Chame só se [method has_target].
-func direction_to_target() -> Vector2:
-	if not is_instance_valid(_map):
-		_map = get_tree().get_first_node_in_group(&"arena_map") as ArenaMap
-	if _map:
-		return _map.steer(global_position, _target.global_position)
-	return to_target().normalized()
+## Posição (em tela) do alvo. Chame só se [method has_target].
+func target_position() -> Vector2:
+	return _target.global_position
+
+
+## O alvo está pisando em algum lugar (não no meio de um pulo).
+func target_grounded() -> bool:
+	return _target.is_on_floor()
+
+
+## Pula, se estiver no chão e o último pulo já tiver passado.
+func try_jump() -> bool:
+	if not is_on_floor() or _jump_left > 0.0:
+		return false
+	velocity.y = -jump_speed
+	_jump_left = jump_cooldown
+	return true
+
+
+## Desce pela plataforma em que está pisando.
+func drop_through() -> void:
+	collision_mask &= ~SideView.PLATFORM_LAYER
+	_drop_left = 0.3
 
 
 ## Empurrão (em tela) para longe de inimigos próximos, para não empilhar.
@@ -111,19 +135,31 @@ func can_start_attack() -> bool:
 	return get_tree().get_nodes_in_group(&"enemy_attacking").size() < max_simultaneous_attackers
 
 
+## Velocidade para andar para o lado de [param screen_dir], mantendo a queda.
 func velocity_toward(screen_dir: Vector2, speed: float) -> Vector2:
-	return IsoMath.screen_dir_to_velocity(screen_dir, speed)
+	return Vector2(SideView.run_speed(screen_dir, speed), velocity.y)
+
+
+## Aplica a gravidade e move o corpo. Todo estado chama isto uma vez por
+## quadro de física.
+func step(delta: float) -> void:
+	velocity.y = minf(velocity.y + gravity * delta, max_fall_speed)
+	move_and_slide()
+	_jump_left = maxf(_jump_left - delta, 0.0)
+	if _drop_left > 0.0:
+		_drop_left -= delta
+		if _drop_left <= 0.0:
+			collision_mask |= SideView.PLATFORM_LAYER
 
 
 func apply_friction(delta: float) -> void:
-	velocity = velocity.move_toward(Vector2.ZERO, friction * delta)
-	move_and_slide()
+	velocity.x = move_toward(velocity.x, 0.0, friction * delta)
+	step(delta)
 
 
+## Vira para o lado de [param screen_dir] (só o sinal de x importa).
 func set_facing(screen_dir: Vector2) -> void:
-	if screen_dir.is_zero_approx():
-		return
-	facing = screen_dir.normalized()
+	facing = SideView.side_of(screen_dir, facing)
 	hitbox.aim(facing)
 
 
