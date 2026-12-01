@@ -11,7 +11,7 @@ Dar ao jogo pixel art de verdade (personagens e cenário) com um estilo único e
 > [!info] Como a arte é feita hoje
 > Toda a arte é **gerada por scripts** em `tools/art/` (Python + numpy + Pillow) e gravada como PNG em `assets/`. Os scripts são determinísticos: rodar de novo gera os mesmos arquivos. Arte desenhada à mão pode substituir qualquer PNG depois, desde que respeite as especificações abaixo.
 
-Para regerar tudo: `python tools/art/build_all.py` (leva cerca de 3 minutos).
+Para regerar tudo: `python tools/art/build_all.py` (leva cerca de 15 minutos; as folhas dos heróis são a parte lenta).
 
 ## Regras de estilo
 - **Luz sempre do alto à esquerda.** No cenário: topo claro, face esquerda média, face direita escura. Nos personagens: mesma direção.
@@ -53,21 +53,21 @@ Detalhes planos de chão (sangue, ossos, veias da praga, círculo de giz) ficam 
 ### Personagens
 | Item | Valor |
 |---|---|
-| Quadro | 64×64 px |
-| Pivô (pés) | pixel (32, 46) |
-| Altura em pé | cerca de 34 px |
+| Quadro | heróis 128×120 px; Carcaça e NPCs 64×64 px |
+| Pivô (pés) | heróis (64, 90); Carcaça e NPCs (32, 46) |
+| Altura em pé | heróis cerca de 45 px; Carcaça cerca de 34 px |
 | Direções | 8, uma por linha: 0 = leste, depois sentido horário (igual a `IsoMath.direction_8`) |
 | Colunas | todos os quadros de todas as animações, em sequência |
-| Arquivos | `<nome>.png` + `<nome>.json` (quadro, pivô, início/quantidade/fps de cada animação) |
+| Arquivos | `<nome>.png` + `<nome>.json` (quadro, pivô, início/quantidade/fps de cada animação, marcadores) |
 
-**Herói** (`assets/sprites/heroes/wanderer`), 43 quadros por direção:
+**Heróis** (`assets/sprites/heroes/wanderer` e `penitent`), 48 quadros por direção. Os dois usam as mesmas poses (`tools/art/hero_poses.py`); cada um tem a própria roupa (`gen_hero.py`, `gen_penitent.py`) e os panos vêm de `gear.py`.
 
 | Animação | Quadros | Tempo |
 |---|---|---|
-| `idle` | 4 | 4 fps, em laço |
+| `idle` | 6 | 5 fps, em laço |
 | `move` | 8 | 12 fps, em laço |
-| `attack_1`, `attack_2` | 6 | 2 de antecipação, 2 ativos, 2 de recuperação |
-| `attack_3` (pesado) | 7 | 3 de antecipação, 2 ativos, 2 de recuperação |
+| `attack_1`, `attack_2` | 7 | 2 de antecipação, 2 ativos, 3 de recuperação |
+| `attack_3` (pesado) | 8 | 3 de antecipação, 2 ativos, 3 de recuperação |
 | `dodge` | 4 | acompanha a duração da esquiva |
 | `hurt` | 2 | acompanha o atordoamento |
 | `dead` | 6 | 9 fps, para no último |
@@ -85,10 +85,25 @@ Detalhes planos de chão (sangue, ossos, veias da praga, círculo de giz) ficam 
 | `stagger` | 2 | acompanha o atordoamento |
 | `dead` | 6 | 10 fps, para no último e some |
 
+### Marcadores
+A folha dos heróis grava no JSON, para cada quadro e direção, onde ficam três pontos do corpo (em pixels do quadro): `weapon_base`, `weapon_tip` e `glow` (lanterna do Andarilho, velas da Penitente). O jogo lê com `ActorSheet.marker(...)` e prende efeitos neles. No gerador, basta chamar `scene.mark("nome", ponto)` dentro da roupa.
+
+### Peso das animações
+- **Antecipação funda**: antes do corte o corpo enrola para o lado contrário e abaixa.
+- **Passo largo no quadro ativo** e a arma **passa do ponto** antes de voltar (3 quadros de recuperação).
+- **O pano atrasa**: capa, cachecol e saia têm `sway` (para trás) e `swirl` (para o lado) próprios por quadro, sempre um tempo depois do tronco.
+
+### Efeitos presos ao herói
+| Efeito | Onde | O que faz |
+|---|---|---|
+| Rastro da arma | `weapon_trail.gd` | Fita aditiva que segue a lâmina de verdade (marcadores), em arco em volta do peito. Cor por herói (`HeroData.trail_color`) |
+| Luz carregada | `hero_aura.gd` | Clarão tremulando na lanterna/velas, brasas subindo, e a arma acende enquanto o golpe pesado é erguido. Cor em `HeroData.glow_color`. Apaga quando o herói morre |
+| Impacto do pesado | `hero_sprite_visual.gd` | Anel, poeira e faíscas no chão onde a arma desce |
+
 ## Regras
 - **A jogabilidade manda no tempo da animação.** Os quadros de golpe seguem as fases do `AttackData`; mudar os números do combate não desalinha o sprite.
 - **O visual só escuta.** `SheetVisual` (base), `hero_sprite_visual.gd` e `enemy_sprite_visual.gd` ouvem `animation_requested`; o ator não conhece o sprite.
-- **Avisos continuam em código.** Marca vermelha de ataque, arco do golpe, barra de vida e rastro da esquiva são desenhados por cima do sprite: são informação de jogo, não arte.
+- **Avisos continuam em código.** Marca vermelha de ataque, rastro da arma, barra de vida e rastro da esquiva são desenhados por cima do sprite: são informação de jogo, não arte.
 - **Atores recebem menos luz** (40%, no shader `sprite_flash`), senão o herói estoura de claro debaixo da própria lanterna.
 
 ## Como fazer
@@ -99,7 +114,10 @@ Detalhes planos de chão (sangue, ossos, veias da praga, círculo de giz) ficam 
 ## Parâmetros ajustáveis
 | Parâmetro | Valor inicial | Observação |
 |-----------|---------------|------------|
-| Escala do personagem | 1,2 (`SCALE`) | Altura em tela; mexer exige rever pivô e hurtbox |
+| Escala do personagem | heróis 1,55; demais 1,2 (`SCALE`) | Altura em tela; mexer exige rever pivô e hurtbox |
+| Brilho do metal | 0,9 (`sdf.SPECULAR_AT`) | Mais baixo = mais área de aço brilhando |
+| Luz de recorte | ligada nos heróis (`RIM_LIGHT`) | Filete claro na borda do lado da sombra; destaca a silhueta no escuro |
+| Duração do rastro | 0,16 s (`WeaponTrail.LIFE`) | O golpe pesado dura 60% a mais |
 | Superamostragem | 3×3 (`sdf.SUPERSAMPLE`) | Mais alto = contorno mais estável, geração mais lenta |
 | Luz nos atores | 0,4 (`light_gain`) | Subir deixa os atores mais claros perto do fogo |
 | Tons por face (voxel) | topo 4, esquerda 3, direita 1 | Contraste do cenário |
@@ -110,7 +128,8 @@ Detalhes planos de chão (sangue, ossos, veias da praga, círculo de giz) ficam 
 - [[Maquina de Estados do Heroi]] e [[IA de Inimigos]] — nomes das animações
 
 ## Pendências / Questões
-- Sprites do herói ainda são do **andarilho provisório**: cada herói definitivo terá a própria folha.
+- A Carcaça e a Coletora ainda estão no tamanho antigo (64×64): ficaram menores que os heróis. Rever quando ganharem o mesmo tratamento.
+- Poses de golpe próprias para a Penitente (hoje ela usa as do Andarilho com as duas mãos no cabo).
 - Arte à mão para peças de destaque (chefes, retratos) quando houver direção de arte fechada.
 - Paredes com portas e janelas, e peças de canto.
 - Animação de água e de vegetação.
