@@ -60,7 +60,7 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	_draw_telegraph()
 	var rise := clampf(_animation_time / SPAWN_TIME, 0.2, 1.0) if _animation == &"spawn" else 1.0
-	draw_shadow(11.0 * rise, 0.5 * _alpha())
+	draw_shadow(14.0 * rise, 0.5 * _alpha())
 
 
 ## Marca vermelha no chão, onde o golpe vai cair. Cresce com a antecipação.

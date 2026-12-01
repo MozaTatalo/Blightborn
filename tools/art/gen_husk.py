@@ -15,9 +15,9 @@ from rig import Placer, Pose, Skeleton, solve, vec
 from sdf import Scene
 
 UP = vec(0, 0, 1)
-FRAME_SIZE = (112, 112)
-PIVOT = (56, 82)
-SCALE = 1.6
+FRAME_SIZE = (140, 140)
+PIVOT = (70, 102)
+SCALE = 2.0
 RIM_LIGHT = True
 DRAMATIC = True
 #: Enquadramento do retrato provisório (gen_portraits.py).
@@ -26,11 +26,11 @@ PORTRAIT = {"scale": 4.0, "offset": (0, -2), "animation": "idle"}
 SWAY = {"chase": 1.8, "strike": 3.0, "recover": 1.6, "stagger": -1.0, "windup": 0.2}
 
 ANIMATIONS = {
-    "spawn": {"frames": 6, "fps": 8},
-    "idle": {"frames": 8, "fps": 5, "loop": True},
-    "chase": {"frames": 8, "fps": 9, "loop": True},
+    "spawn": {"frames": 8, "fps": 10},
+    "idle": {"frames": 12, "fps": 7, "loop": True},
+    "chase": {"frames": 12, "fps": 13, "loop": True},
     # Antecipação: o quadro acompanha o progresso do aviso (0 a 1).
-    "windup": {"frames": 4},
+    "windup": {"frames": 6},
     "strike": {"frames": 3, "fps": 20},
     "recover": {"frames": 4, "fps": 6},
     "stagger": {"frames": 2, "fps": 8},

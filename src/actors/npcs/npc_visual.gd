@@ -39,4 +39,4 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	draw_shadow(11.0)
+	draw_shadow(14.0)

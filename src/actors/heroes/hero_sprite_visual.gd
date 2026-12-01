@@ -12,7 +12,7 @@ extends SheetVisual
 
 ## Centro do giro da arma (peito), relativo aos pés: o rastro é interpolado
 ## em arco em volta dele, não em linha reta entre dois quadros.
-const SWING_CENTER := Vector2(0.0, -32.0)
+const SWING_CENTER := Vector2(0.0, -40.0)
 const TRAIL_SUBSTEPS := 3
 const GHOST := Color(0.55, 0.68, 0.80)
 const AIM := Color(0.75, 0.15, 0.12, 0.55)
@@ -80,7 +80,7 @@ func _draw() -> void:
 	for ghost: Dictionary in _ghosts:
 		var at: Vector2 = (ghost["at"] as Vector2) - global_position - sheet.pivot
 		draw_texture_rect_region(sheet.texture, Rect2(at, sheet.frame_size), ghost["region"], Color(GHOST, 0.45 * float(ghost["life"])))
-	draw_shadow(12.0)
+	draw_shadow(15.0)
 	if _animation == &"dead":
 		return
 	# Indicador discreto de para onde o golpe vai sair.
