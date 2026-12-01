@@ -14,6 +14,7 @@
 [ext_resource type="Script" path="res://src/components/hurtbox.gd" id="11_hurtbox"]
 [ext_resource type="Script" path="res://src/components/hitbox.gd" id="12_hitbox"]
 [ext_resource type="Script" path="res://src/components/input_buffer.gd" id="13_buffer"]
+[ext_resource type="Script" path="res://src/components/double_tap.gd" id="16_tap"]
 [ext_resource type="Script" path="res://src/actors/heroes/hero_sprite_visual.gd" id="14_visual"]
 [ext_resource type="Script" path="res://src/components/stamina_component.gd" id="15_stamina"]
 [ext_resource type="Script" path="res://src/world/lighting/flicker_light.gd" id="16_light"]
@@ -124,6 +125,9 @@ shape = SubResource("Shape_hitbox")
 
 [node name="InputBuffer" type="Node" parent="."]
 script = ExtResource("13_buffer")
+
+[node name="DoubleTap" type="Node" parent="."]
+script = ExtResource("16_tap")
 
 [node name="StateMachine" type="Node" parent="." node_paths=PackedStringArray("initial_state")]
 script = ExtResource("3_fsm")

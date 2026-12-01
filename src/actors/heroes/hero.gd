@@ -30,6 +30,8 @@ const SKILL_ACTIONS: Array[StringName] = [&"skill_1", &"skill_2", &"skill_3", &"
 @export var move_speed: float = 70.0
 @export var acceleration: float = 900.0
 @export var friction: float = 1100.0
+## Quanto a corrida (dois toques na direção) multiplica [member move_speed].
+@export_range(1.0, 3.0, 0.05) var sprint_multiplier: float = 1.65
 
 @export_group("Pulo")
 ## Velocidade inicial do pulo (px/s). Com a gravidade padrão sobe ~70 px.
@@ -77,6 +79,7 @@ const SKILL_ACTIONS: Array[StringName] = [&"skill_1", &"skill_2", &"skill_3", &"
 @onready var hurtbox: Hurtbox = $Hurtbox
 @onready var hitbox: Hitbox = $Hitbox
 @onready var input_buffer: InputBuffer = $InputBuffer
+@onready var double_tap: DoubleTap = $DoubleTap
 @onready var stamina: StaminaComponent = $StaminaComponent
 @onready var mana: ManaComponent = $ManaComponent
 
@@ -101,6 +104,8 @@ var perfect_dodge_awarded: bool = false
 var unstoppable: bool = false
 
 var _dodge_cooldown_left: float = 0.0
+## Lado da corrida em curso (-1, +1) ou 0 se está só andando.
+var _sprint_side: int = 0
 var _mercy_left: float = 0.0
 var _coyote_left: float = 0.0
 var _drop_left: float = 0.0
@@ -125,9 +130,13 @@ func _ready() -> void:
 	stamina.denied.connect(func() -> void: Sfx.play(&"deny", -6.0))
 	mana.denied.connect(func() -> void: Sfx.play(&"deny", -6.0))
 	hitbox.aim(facing)
+	double_tap.tapped.connect(func(side: int) -> void: _sprint_side = side)
 
 
 func _physics_process(delta: float) -> void:
+	# A corrida dura enquanto a direção dos dois toques continuar apertada.
+	if _sprint_side != 0 and signf(get_move_input().x) != float(_sprint_side):
+		_sprint_side = 0
 	_dodge_cooldown_left = maxf(_dodge_cooldown_left - delta, 0.0)
 	if _drop_left > 0.0:
 		_drop_left -= delta
@@ -150,6 +159,11 @@ func get_move_input() -> Vector2:
 ## (mantém o [member facing] atual).
 func get_attack_aim() -> Vector2:
 	return get_move_input()
+
+
+## [code]true[/code] enquanto o herói corre (dois toques na direção, segurando).
+func is_sprinting() -> bool:
+	return _sprint_side != 0
 
 
 ## Velocidade para andar para o lado de [param screen_dir] a [param speed],
@@ -176,7 +190,7 @@ func apply_friction(delta: float) -> void:
 ## Acelera para os lados até a velocidade pedida pelo direcional e move.
 ## No ar o controle é mais frouxo.
 func run(delta: float) -> void:
-	var target := SideView.run_speed(get_move_input(), move_speed)
+	var target := SideView.run_speed(get_move_input(), move_speed * (sprint_multiplier if is_sprinting() else 1.0))
 	var rate := acceleration * (1.0 if is_on_floor() else air_control)
 	velocity.x = move_toward(velocity.x, target, rate * delta)
 	step(delta)

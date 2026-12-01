@@ -12,6 +12,8 @@ extends SheetVisual
 
 ## Centro do giro da arma (peito), relativo aos pés: o rastro é interpolado
 ## em arco em volta dele, não em linha reta entre dois quadros.
+## Quanto a animação de andar acelera quando faz as vezes da corrida.
+const RUN_FALLBACK_SPEED := 1.5
 const SWING_CENTER := Vector2(0.0, -40.0)
 const TRAIL_SUBSTEPS := 3
 const GHOST := Color(0.55, 0.68, 0.80)
@@ -25,6 +27,7 @@ var _animation: StringName = &"idle"
 var _time: float = 0.0
 ## Tempo desde o início da animação atual.
 var _animation_time: float = 0.0
+var _time_scale: float = 1.0
 var _attack: AttackData
 var _ghosts: Array[Dictionary] = []  # { "at": Vector2 (global), "region": Rect2, "left": bool, "life": float }
 var _ghost_timer: float = 0.0
@@ -59,7 +62,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	super(delta)
 	_time += delta
-	_animation_time += delta
+	_animation_time += delta * _time_scale
 	show_frame(_animation, _current_frame(), hero.facing)
 	body.modulate.a = _body_alpha()
 	_update_trail()
@@ -213,9 +216,14 @@ func _body_alpha() -> float:
 
 
 func _on_animation_requested(animation: StringName) -> void:
-	# Folha sem animação de pulo: usa a de corrida.
+	# Folha sem animação de pulo: usa a de andar.
 	if animation == &"jump" and not sheet.has_animation(animation):
 		animation = &"move"
+	# Folha sem animação de corrida: usa a de andar, mais depressa.
+	_time_scale = 1.0
+	if animation == &"run" and not sheet.has_animation(animation):
+		animation = &"move"
+		_time_scale = RUN_FALLBACK_SPEED
 	if not sheet.has_animation(animation):
 		return
 	if animation != _animation or String(animation).begins_with("attack"):

@@ -66,6 +66,8 @@ stateDiagram-v2
 | Parâmetro | Valor inicial | Faixa | Observação |
 |-----------|---------------|-------|------------|
 | `move_speed` | 70 px/s | 50–110 | Varia por classe |
+| `sprint_multiplier` | 1,65x | 1,4–2,0 | Corrida: dois toques na direção, vale enquanto segurar. Sem custo de vigor |
+| `DoubleTap.window` | 0,28 s | 0,2–0,35 | Tempo máximo entre os dois toques |
 | `dodge_speed` / `dodge_duration` | 190 / 0,22 s | — | ~42 px (mais o deslize até parar) |
 | `dodge_cooldown` | 0,45 s | 0,3–1,0 | Esquiva não é spam |
 | `hurt_stun` | 0,25 s | 0,15–0,5 | |

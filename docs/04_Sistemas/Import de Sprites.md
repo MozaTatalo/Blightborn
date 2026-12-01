@@ -77,8 +77,9 @@ Os nomes das pastas têm que ser exatamente estes. A quantidade de quadros é li
 | Pasta | O que é | Sugerido | Obrigatória? | Tempo no jogo |
 |---|---|---|---|---|
 | `idle` | parado, respirando | 4 a 8 | sim | em laço |
-| `move` | corrida | 6 a 8 | sim | em laço |
-| `jump` | no ar: subindo, no topo, caindo | 3 a 4 | recomendada | para no último quadro; sem ela o herói usa a corrida no ar |
+| `move` | andar | 6 a 8 | sim | em laço |
+| `run` | correr (dois toques na seta) | 6 a 8 | opcional | em laço; sem ela o herói usa `move` 50% mais rápido |
+| `jump` | no ar: subindo, no topo, caindo | 3 a 4 | recomendada | para no último quadro; sem ela o herói usa `move` no ar |
 | `attack_1` | 1º golpe do combo | 6 | sim | segue as fases do golpe |
 | `attack_2` | 2º golpe (volta) | 6 | sim | segue as fases do golpe |
 | `attack_3` | golpe pesado | 8 | sim | segue as fases do golpe |

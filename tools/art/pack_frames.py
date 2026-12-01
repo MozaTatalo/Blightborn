@@ -37,7 +37,7 @@ RIGHT = ("east", "e", "right", "side", "leste", "direita", "lado")
 LEFT = ("west", "w", "left", "oeste", "esquerda")
 #: Ordem das colunas e valores padrão por animação: (fps, em laço).
 DEFAULTS = {
-    "idle": (6, True), "move": (10, True), "jump": (8, False), "attack_1": (12, False), "attack_2": (12, False), "attack_3": (12, False),
+    "idle": (6, True), "move": (10, True), "run": (14, True), "jump": (8, False), "attack_1": (12, False), "attack_2": (12, False), "attack_3": (12, False),
     "dodge": (14, False), "hurt": (8, False), "dead": (9, False),
     # Inimigos e NPCs
     "spawn": (8, False), "chase": (9, True), "windup": (8, False), "strike": (16, False), "recover": (6, False),

@@ -21,6 +21,7 @@ Em 2026-12-01 o Italo trocou a câmera isométrica por **visão lateral com pulo
 | Ação | Teclado | Controle |
 |---|---|---|
 | Andar | setas ← → | direcional |
+| Correr | dois toques rápidos em ← ou →, segurando o segundo | dois toques no direcional |
 | Pular | seta ↑ ou Espaço | A |
 | Descer do andaime | seta ↓ (segurando) + pulo | baixo + A |
 | Atacar | Z | X |
