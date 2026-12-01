@@ -97,8 +97,34 @@ def heavy(frame: int) -> Pose:
     return pose
 
 
-def make_pose(animation: str, frame: int, two_handed: bool = False) -> Pose:
-    """Pose do quadro. ``two_handed`` põe a mão esquerda no cabo nos cortes."""
+def thrust(frame: int, count: int, two_handed: bool) -> Pose:
+    """Estocada / disparo: a arma recua junto ao corpo, aponta e dá o coice."""
+    keys = [  # avanço da mão, altura da mão, inclinação, torção, avanço do corpo, agachamento
+        (2.0, -4.0, -4, -20, -0.6, 0.6), (0.5, -2.5, -8, -30, -1.2, 1.0),
+        (9.5, -1.5, 12, 14, 2.4, 1.6), (10.5, -1.5, 15, 18, 2.8, 1.8),
+        (7.5, -1.0, 4, 8, 1.4, 1.2), (6.0, -2.0, 2, 2, 0.8, 0.8), (4.0, -4.0, 0, -8, 0.3, 0.4),
+    ]
+    # O golpe forte (8 quadros) segura a mira um quadro a mais.
+    index = frame if count == 7 else (0, 1, 1, 2, 3, 4, 5, 6)[frame]
+    reach, height, pitch, twist, advance, crouch = keys[index]
+    pose = Pose(pitch=pitch, twist=twist)
+    forward = index in (2, 3)
+    pose.pelvis = vec(0, advance, 12 - crouch)
+    pose.foot_l = vec(2.8, 1.0 + (4.0 if forward else 1.2), 0)
+    pose.foot_r = vec(-2.8, -1.2 - (3.0 if forward else 1.0), 0)
+    pose.hand_r = vec(-1.0, reach, height)
+    pose.weapon = vec(0.0, 1.0, 0.12 if index == 4 else 0.02)
+    pose.hand_l = (pose.hand_r + vec(-2 * SHOULDER + 2.0, -3.0, -0.6)) if two_handed else vec(-3.5, max(reach - 3.0, 1.0), height - 1.0)
+    pose.head = vec(0, 0.6 if forward else 0, 0)
+    pose.sway = (0.8, 0.4, 2.8, 3.4, 2.2, 1.4, 0.8)[index]
+    pose.swirl = (0.5, 1.0, -1.0, -1.6, -1.0, -0.5, 0.0)[index]
+    return pose
+
+
+def make_pose(animation: str, frame: int, two_handed: bool = False, style: str = "slash") -> Pose:
+    """Pose do quadro. ``two_handed`` põe a mão esquerda no cabo nos cortes;
+    ``style`` "thrust" troca os três golpes por estocadas/disparos e "staff"
+    faz o mesmo com a haste em pé fora dos golpes."""
     count = ANIMATIONS[animation]["frames"]
     phase = 2 * np.pi * frame / count
     pose = Pose(hand_r=REST_HAND_R.copy(), weapon=REST_WEAPON.copy(), foot_l=STANCE_L.copy(), foot_r=STANCE_R.copy())
@@ -124,6 +150,8 @@ def make_pose(animation: str, frame: int, two_handed: bool = False) -> Pose:
         pose.hand_r = REST_HAND_R + vec(0, 1.6 * swing, 0.4)
         pose.sway = 3.0 + 0.9 * np.sin(2 * phase - 0.8)
         pose.swirl = -1.2 * np.sin(phase - 0.8)
+    elif style in ("thrust", "staff") and animation.startswith("attack"):
+        pose = thrust(frame, count, two_handed)
     elif animation in ("attack_1", "attack_2"):
         pose = slash(frame, 1.0 if animation == "attack_1" else -1.0)
         if two_handed:
@@ -170,6 +198,8 @@ def make_pose(animation: str, frame: int, two_handed: bool = False) -> Pose:
         pose.hand_r = vec(-3.0, hand_forward, hand_up - 1.0)
         pose.weapon = lerp(REST_WEAPON, vec(-0.5, 0.85, 0.0), min(frame / 3, 1.0))
         pose.sway = 0.3
+    if style == "staff" and animation in ("idle", "move", "dodge", "hurt"):
+        pose.weapon = vec(-0.08, 0.16, 1.0)   # haste em pé, chamas para o alto
     pose.flutter = phase if ANIMATIONS[animation].get("loop") else 1.3 * frame
     pose.pelvis = pose.pelvis * vec(1, 1, LEG_SCALE)
     return pose

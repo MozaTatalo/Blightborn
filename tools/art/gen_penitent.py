@@ -17,6 +17,7 @@ from gear import cape, cloth, cloth_points, ring, tatters
 from hero_poses import ANIMATIONS, FRAME_SIZE, PIVOT, SCALE, SHOULDER, make_pose  # noqa: F401 (lidos pelo sheet.py)
 from rig import Placer, Pose, Skeleton, solve, unit, vec
 from sdf import Scene
+import weapons
 
 RIM_LIGHT = True
 DRAMATIC = True
@@ -32,7 +33,7 @@ def dress(scene: Scene, s: Skeleton, place: Placer, pose: Pose) -> None:
     _hood(scene, s, p)
     _halo(scene, s, p)
     _arms(scene, s, p)
-    _maul(scene, s, p, pose)
+    weapons.DRAW.get(weapons.CHOSEN, _maul)(scene, s, p, pose)
 
 
 def _legs(scene: Scene, s: Skeleton, p: Placer) -> None:
@@ -156,7 +157,8 @@ def _maul(scene: Scene, s: Skeleton, p: Placer, pose: Pose) -> None:
 
 def build_scene(animation: str, frame: int, place) -> Scene:
     """Monta o quadro com um posicionador qualquer (o retrato usa um próprio)."""
-    pose = make_pose(animation, frame, two_handed=True)
+    style, two_handed = weapons.style_of(weapons.CHOSEN, True)
+    pose = make_pose(animation, frame, two_handed=two_handed, style=style)
     scene = Scene()
     dress(scene, solve(pose, shoulder=SHOULDER), place, pose)
     return scene
@@ -168,10 +170,11 @@ def frame_scene(animation: str, frame: int, direction: int) -> Scene:
 
 def main(preview_dir=None, only=None):
     import sheet
+    name = "penitent_" + weapons.CHOSEN if weapons.CHOSEN else "penitent"
     print("Penitente:")
     if preview_dir:
-        return sheet.build("gen_penitent", preview_dir / "penitent.png", preview_dir / "penitent.json", only)
-    return sheet.build("gen_penitent", ASSETS / "sprites" / "heroes" / "penitent.png", ASSETS / "sprites" / "heroes" / "penitent.json")
+        return sheet.build("gen_penitent", preview_dir / f"{name}.png", preview_dir / f"{name}.json", only)
+    return sheet.build("gen_penitent", ASSETS / "sprites" / "heroes" / f"{name}.png", ASSETS / "sprites" / "heroes" / f"{name}.json")
 
 
 if __name__ == "__main__":

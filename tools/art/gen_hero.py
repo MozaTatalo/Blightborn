@@ -16,6 +16,7 @@ from gear import cape, cloth, cloth_points
 from hero_poses import ANIMATIONS, FRAME_SIZE, PIVOT, SCALE, SHOULDER, make_pose  # noqa: F401 (lidos pelo sheet.py)
 from rig import Placer, Pose, Skeleton, solve, unit, vec
 from sdf import Scene
+import weapons
 
 RIM_LIGHT = True
 DRAMATIC = True
@@ -34,7 +35,7 @@ def dress(scene: Scene, s: Skeleton, place: Placer, pose: Pose) -> None:
     _hood(scene, s, p)
     _arms(scene, s, p)
     _lantern(scene, s, p)
-    _sword(scene, s, p)
+    weapons.DRAW.get(weapons.CHOSEN, lambda *_: _sword(scene, s, p))(scene, s, p, pose)
     # Cachecol: volta no pescoço e duas pontas compridas ao vento.
     collar = s.neck - s.spine * 0.5
     scene.capsule(p(collar - s.side * 1.6), p(collar + s.side * 1.6), 3.4, 3.4, "crimson", 1)
@@ -151,7 +152,8 @@ def _sword(scene: Scene, s: Skeleton, p: Placer) -> None:
 
 def build_scene(animation: str, frame: int, place) -> Scene:
     """Monta o quadro com um posicionador qualquer (o retrato usa um próprio)."""
-    pose = make_pose(animation, frame)
+    style, two_handed = weapons.style_of(weapons.CHOSEN, False)
+    pose = make_pose(animation, frame, two_handed=two_handed, style=style)
     scene = Scene()
     dress(scene, solve(pose, shoulder=SHOULDER), place, pose)
     return scene
@@ -163,10 +165,11 @@ def frame_scene(animation: str, frame: int, direction: int) -> Scene:
 
 def main(preview_dir=None, only=None):
     import sheet
+    name = "wanderer_" + weapons.CHOSEN if weapons.CHOSEN else "wanderer"
     print("Andarilho:")
     if preview_dir:
-        return sheet.build("gen_hero", preview_dir / "wanderer.png", preview_dir / "wanderer.json", only)
-    return sheet.build("gen_hero", ASSETS / "sprites" / "heroes" / "wanderer.png", ASSETS / "sprites" / "heroes" / "wanderer.json")
+        return sheet.build("gen_hero", preview_dir / f"{name}.png", preview_dir / f"{name}.json", only)
+    return sheet.build("gen_hero", ASSETS / "sprites" / "heroes" / f"{name}.png", ASSETS / "sprites" / "heroes" / f"{name}.json")
 
 
 if __name__ == "__main__":
