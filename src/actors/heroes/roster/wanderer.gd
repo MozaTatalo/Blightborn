@@ -11,6 +11,8 @@ static func build() -> HeroData:
 	hero.epithet = "enterrou a própria vila e seguiu andando"
 	hero.style = "Espada rápida, esquiva barata. Vive de não ser atingido."
 	hero.sheet_path = "res://assets/sprites/heroes/wanderer"
+	hero.trail_color = Color(0.82, 0.9, 1.0)
+	hero.glow_color = Color(1.0, 0.58, 0.18)
 	hero.combo = [
 		HeroData.attack(&"slash_1", &"attack_1", 8, Vector3(0.10, 0.08, 0.22), 45.0, 8.0, 80.0, 0.05, 0.2),
 		HeroData.attack(&"slash_2", &"attack_2", 10, Vector3(0.12, 0.08, 0.26), 50.0, 9.0, 95.0, 0.06, 0.25),

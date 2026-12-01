@@ -14,6 +14,11 @@ var style: String
 ## Folha de sprites, sem extensão.
 var sheet_path: String
 
+## Cor do rastro da arma.
+var trail_color: Color = Color(1.0, 0.93, 0.75)
+## Cor da luz que o herói carrega (lanterna, velas) e das brasas dela.
+var glow_color: Color = Color(1.0, 0.6, 0.2)
+
 var max_health: int = 100
 var max_stamina: float = 100.0
 var stamina_regen: float = 34.0

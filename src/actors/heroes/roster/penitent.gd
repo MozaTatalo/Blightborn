@@ -11,6 +11,8 @@ static func build() -> HeroData:
 	hero.epithet = "abriu a porta do convento para a praga"
 	hero.style = "Malho lento e pesado, muita vida. Cada golpe é um compromisso."
 	hero.sheet_path = "res://assets/sprites/heroes/penitent"
+	hero.trail_color = Color(1.0, 0.5, 0.28)
+	hero.glow_color = Color(1.0, 0.72, 0.3)
 	hero.max_health = 135
 	hero.max_stamina = 90.0
 	hero.stamina_regen = 28.0
