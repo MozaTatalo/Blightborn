@@ -20,6 +20,7 @@ Sistemas de jogo e seu status.
 | Co-op                 | não iniciado | —   |
 | Arte (pixel art gerada) | em-progresso | [[Pipeline de Arte]] |
 | Retratos e diálogos | em-progresso | [[Retratos e Dialogos]] |
+| Import de sprites | em-progresso | [[Import de Sprites]] |
 | Mapa e cenário        | em-progresso | [[Mapa e Cenario]] |
 | Lobby e fluxo de jogo | em-progresso | [[Lobby e Fluxo de Jogo]] |
 
