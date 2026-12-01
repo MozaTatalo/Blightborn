@@ -18,7 +18,7 @@ ARPG isométrico grimdark em que heróis quebrados enfrentam um mundo consumido 
 | Gênero         | Action RPG (ARPG)                                           |
 | Modo           | 100% PvE — single-player e co-op                            |
 | Perspectiva    | Isométrica 2:1                                              |
-| Estilo visual  | Pixel art: cenário grimdark (ref. Diablo II) e personagens chibi de anime, de cores vivas (ref. Ragnarok Online, Grand Chase, Elsword) |
+| Estilo visual  | Pixel art grimdark (ref. Ragnarok Online, Diablo II)        |
 | Tom narrativo  | Adulto, cruel, sem heroísmo fácil                           |
 | Personagens    | Heróis pré-definidos (sem criação de personagem)            |
 | Engine         | **Godot 4** (GDScript) — ver [[Arquitetura do Projeto]]     |

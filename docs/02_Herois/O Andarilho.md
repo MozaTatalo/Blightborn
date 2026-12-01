@@ -39,7 +39,7 @@ Espada longa, combo de três golpes (dois cortes e um golpe pesado). Vida 100, f
 | *(a definir)* | | | |
 
 ## Direção de arte
-Cavaleiro errante em estilo chibi de anime (cabeça grande, corpo pequeno). Cabelo cinza-claro espetado para trás, diadema fino de ouro com granada, olho direito verde-azulado e o esquerdo cego, branco, cortado por uma cicatriz (retrato em [[Retratos e Dialogos]]). Cachecol carmesim grande de duas pontas ao vento (a cor que o identifica), couraça azul-noite ornamentada de ouro com uma brasa no peito, espaldares redondos de borda dourada, manoplas e botas graúdas, saiote carmesim, capa azul-noite com forro carmesim, espadão de lâmina larga com o miolo em brasa e guarda de ouro, lanterna no cinto. Rastro do golpe frio, cor de aço. Gerado por `tools/art/gen_hero.py` (ver [[Pipeline de Arte]]).
+Cavaleiro errante gótico, de armadura de placas completa. Elmo fechado com viseira em bico, duas fendas de visão (na esquerda brilha o olho cego e branco dele), crista de ouro e penacho carmesim; por baixo, barba grisalha e a cicatriz (retrato em [[Retratos e Dialogos]]). Couraça com quilha, espaldares de lâminas com o guarda-pescoço no ombro esquerdo, cotoveleiras e joelheiras com asa, manoplas, escarcelas, grevas e sabatos, tudo em prata gasta com filetes de ouro. Capa longa azul-noite com forro carmesim, cachecol vermelho de duas pontas ao vento (a cor que o identifica), espada longa de guarda dourada com runas de brasa na lâmina, lanterna no cinto. Rastro do golpe frio, cor de aço. Gerado por `tools/art/gen_hero.py` (ver [[Pipeline de Arte]]).
 
 ## Relacionados
 - [[Herois - Indice]]

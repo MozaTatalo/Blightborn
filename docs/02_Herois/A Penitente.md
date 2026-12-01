@@ -39,7 +39,7 @@ Malho de duas mãos, combo de três golpes lentos e largos. Vida 135, fôlego 90
 | *(a definir)* | | | |
 
 ## Direção de arte
-Inquisidora em estilo chibi de anime (cabeça grande, corpo pequeno). Capuz de marfim com capirote alto e franja loura saindo dele, olhos grandes cor de âmbar com duas lágrimas de sangue e meia-máscara de ferro sobre a boca (retrato em [[Retratos e Dialogos]]), auréola de ouro com raios e três velas votivas acesas atrás da cabeça, hábito de marfim em sino com barra dourada e tiras de sangue, escapulário carmesim, capa de marfim com forro carmesim, faixas ensanguentadas nos braços, descalça, malho de duas mãos maior que ela, com cintas de ouro, cravo e um turíbulo em brasa pendurado. A única figura clara num mundo escuro. Rastro do golpe cor de brasa. Gerada por `tools/art/gen_penitent.py` (mesmo esqueleto e poses do Andarilho; ver [[Pipeline de Arte]]).
+Inquisidora gótica. Capuz alto e pontudo de penitente, olhos à mostra com duas lágrimas de sangue seco e meia-máscara de ferro do nariz ao queixo (retrato em [[Retratos e Dialogos]]), auréola de ouro com raios e três velas votivas acesas atrás da cabeça, hábito de marfim com barra dourada em tiras sujas de sangue, escapulário carmesim, correntes cruzadas no peito, capa de marfim com forro carmesim, faixas ensanguentadas nos braços, descalça, malho de duas mãos com cintas de ouro, cravo e um turíbulo em brasa pendurado. A única figura clara num mundo escuro. Rastro do golpe cor de brasa. Gerada por `tools/art/gen_penitent.py` (mesmo esqueleto e poses do Andarilho; ver [[Pipeline de Arte]]).
 
 ## Relacionados
 - [[Herois - Indice]]
