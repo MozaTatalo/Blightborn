@@ -16,9 +16,10 @@ Para regerar tudo: `python tools/art/build_all.py` (leva cerca de 15 minutos; as
 ## Regras de estilo
 - **Luz sempre do alto à esquerda.** No cenário: topo claro, face esquerda média, face direita escura. Nos personagens: mesma direção.
 - **Paleta única** em `tools/art/common.py` (`RAMPS`): cada material tem uma rampa de 7 tons, da sombra para a luz. Nada usa cor fora das rampas.
-- **Cores com significado.** Vermelho do cachecol = herói. Amarelo-esverdeado aceso = praga. Vermelho no chão = perigo (ver [[Game Feel e Impacto]]). Laranja = fogo, o único conforto.
+- **Cores com significado.** Carmesim e ouro = heróis e gente viva. Roxo = praga. Amarelo-esverdeado aceso = praga. Vermelho no chão = perigo (ver [[Game Feel e Impacto]]). Laranja = fogo, o único conforto.
 - **Contorno escuro de 1 px** em personagens e props soltos; paredes não têm contorno (precisam emendar umas nas outras).
 - **Sem suavização**: filtro *nearest*, sem anti-aliasing, sem gradiente.
+- **Personagens em gótico dramático**: figuras altas e esguias, capas longas com forro de outra cor sempre ao vento, armadura de prata com filetes de ouro, carmesim como cor de destaque e contraste forte. As rampas `midnight`, `crimson`, `gold`, `silver`, `ivory`, `violet` e `teal` puxam a sombra para o azul/roxo e a luz para o quente. O cenário continua dessaturado: é isso que faz os personagens saltarem.
 
 ## Especificações
 
@@ -53,9 +54,9 @@ Detalhes planos de chão (sangue, ossos, veias da praga, círculo de giz) ficam 
 ### Personagens
 | Item | Valor |
 |---|---|
-| Quadro | heróis 128×120 px; Carcaça 96×96 px; Coletora 96×112 px |
-| Pivô (pés) | heróis (64, 90); Carcaça (48, 70); Coletora (48, 86) |
-| Altura em pé | cerca de 45 px (a Carcaça, corcunda, fica um pouco abaixo) |
+| Quadro | heróis 144×144 px; Carcaça 112×112 px; Coletora 112×128 px |
+| Pivô (pés) | heróis (72, 110); Carcaça (56, 82); Coletora (56, 98) |
+| Altura em pé | cerca de 55 px (a Carcaça, corcunda, fica um pouco abaixo) |
 | Direções | 8, uma por linha: 0 = leste, depois sentido horário (igual a `IsoMath.direction_8`) |
 | Colunas | todos os quadros de todas as animações, em sequência |
 | Arquivos | `<nome>.png` + `<nome>.json` (quadro, pivô, início/quantidade/fps de cada animação, marcadores) |
@@ -116,7 +117,10 @@ A folha dos heróis grava no JSON, para cada quadro e direção, onde ficam trê
 ## Parâmetros ajustáveis
 | Parâmetro | Valor inicial | Observação |
 |-----------|---------------|------------|
-| Escala do personagem | heróis 1,55; Carcaça e Coletora 1,5 (`SCALE`) | Altura em tela; mexer exige rever pivô e hurtbox |
+| Escala do personagem | 1,6 (`SCALE`) |
+| Comprimento das pernas | 1,3 (`hero_poses.LEG_SCALE`) | Figura mais alta e esguia; 1,0 volta à proporção atarracada |
+| Contraste | ligado (`DRAMATIC`) | Sombra um tom mais funda e luz um tom mais alta |
+| Vento na capa | 0,9 a 1,0 (`ripple` em `gear.cape`) | Onda que corre pelo pano; a fase vem de `Pose.flutter` | Altura em tela; mexer exige rever pivô e hurtbox |
 | Brilho do metal | 0,9 (`sdf.SPECULAR_AT`) | Mais baixo = mais área de aço brilhando |
 | Luz de recorte | ligada nos heróis (`RIM_LIGHT`) | Filete claro na borda do lado da sombra; destaca a silhueta no escuro |
 | Duração do rastro | 0,16 s (`WeaponTrail.LIFE`) | O golpe pesado dura 60% a mais |

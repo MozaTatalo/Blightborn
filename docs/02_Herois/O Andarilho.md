@@ -39,7 +39,7 @@ Espada longa, combo de três golpes (dois cortes e um golpe pesado). Vida 100, f
 | *(a definir)* | | | |
 
 ## Direção de arte
-Capuz de ponta caída com o rosto na sombra, capa longa em farrapos, cachecol vermelho de duas pontas ao vento (a cor que o identifica), ombreira e braçais de aço gasto, espada longa de lâmina larga com uma brasa no ricasso, lanterna no cinto. Rastro do golpe frio, cor de aço. Gerado por `tools/art/gen_hero.py` (ver [[Pipeline de Arte]]).
+Cavaleiro errante gótico. Capuz de ponta caída com o rosto na sombra, capa longa azul-noite com forro carmesim e gola alta, cachecol vermelho de duas pontas ao vento (a cor que o identifica), armadura de prata gasta com filetes de ouro (peitoral, ombreiras, manoplas, caneleiras), espada longa de guarda dourada com runas de brasa na lâmina, lanterna no cinto. Rastro do golpe frio, cor de aço. Gerado por `tools/art/gen_hero.py` (ver [[Pipeline de Arte]]).
 
 ## Relacionados
 - [[Herois - Indice]]

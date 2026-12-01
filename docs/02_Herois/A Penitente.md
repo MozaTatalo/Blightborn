@@ -39,7 +39,7 @@ Malho de duas mãos, combo de três golpes lentos e largos. Vida 135, fôlego 90
 | *(a definir)* | | | |
 
 ## Direção de arte
-Capuz alto e pontudo de penitente, máscara de ferro com fenda, hábito de estopa clara com a barra em tiras sujas de sangue, escapulário cor de sangue seco na frente, correntes cruzadas no peito, três velas votivas acesas numa canga de ferro no ombro, faixas ensanguentadas nos braços, descalça, malho de duas mãos com cravo. A única figura clara num mundo escuro. Rastro do golpe cor de brasa. Gerada por `tools/art/gen_penitent.py` (mesmo esqueleto e poses do Andarilho; ver [[Pipeline de Arte]]).
+Inquisidora gótica. Capuz alto e pontudo de penitente, máscara de ferro com fenda, auréola de ouro com raios e três velas votivas acesas atrás da cabeça, hábito de marfim com barra dourada em tiras sujas de sangue, escapulário carmesim, correntes cruzadas no peito, capa de marfim com forro carmesim, faixas ensanguentadas nos braços, descalça, malho de duas mãos com cintas de ouro, cravo e um turíbulo em brasa pendurado. A única figura clara num mundo escuro. Rastro do golpe cor de brasa. Gerada por `tools/art/gen_penitent.py` (mesmo esqueleto e poses do Andarilho; ver [[Pipeline de Arte]]).
 
 ## Relacionados
 - [[Herois - Indice]]

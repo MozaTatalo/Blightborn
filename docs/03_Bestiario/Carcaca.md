@@ -20,7 +20,7 @@ O que sobra de quem a praga levou e não deixou deitar. Lenta, curvada, de olhos
 | 34 | 12 | 46 px/s | 0,55 s | 0,75 s |
 
 ## Notas
-Sprites em 8 direções (ver [[Pipeline de Arte]]): corcunda de tumores com espinhos de osso, costelas à mostra, mortalha em tiras, o braço direito inchado pela praga com garras compridas, a algema ainda no pulso esquerdo, olhos e pústulas acesos (a pústula solta esporos e a garra deixa rastro no golpe). Lore e variantes a definir. Regras de IA em [[IA de Inimigos]].
+Sprites em 8 direções (ver [[Pipeline de Arte]]): corcunda de tumores roxos com espinhos longos de osso, coroa de chifres, o coração da praga aceso atrás das costelas, resto de mortalha como capa rasgada, mortalha em tiras, o braço direito inchado pela praga com garras compridas, a algema ainda no pulso esquerdo, olhos e pústulas acesos (a pústula solta esporos e a garra deixa rastro no golpe). Lore e variantes a definir. Regras de IA em [[IA de Inimigos]].
 
 ## Relacionados
 - [[Bestiario - Indice]]
