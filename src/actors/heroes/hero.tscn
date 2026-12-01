@@ -16,6 +16,8 @@
 [ext_resource type="Script" path="res://src/actors/heroes/hero_sprite_visual.gd" id="14_visual"]
 [ext_resource type="Script" path="res://src/components/stamina_component.gd" id="15_stamina"]
 [ext_resource type="Script" path="res://src/world/lighting/flicker_light.gd" id="16_light"]
+[ext_resource type="Script" path="res://src/components/mana_component.gd" id="17_mana"]
+[ext_resource type="Script" path="res://src/actors/heroes/states/skill_state.gd" id="18_skill"]
 
 [sub_resource type="Resource" id="Attack_slash_1"]
 script = ExtResource("2_attack")
@@ -90,6 +92,9 @@ script = ExtResource("10_health")
 [node name="StaminaComponent" type="Node" parent="."]
 script = ExtResource("15_stamina")
 
+[node name="ManaComponent" type="Node" parent="."]
+script = ExtResource("17_mana")
+
 [node name="Lantern" type="PointLight2D" parent="."]
 position = Vector2(0, -10)
 color = Color(1, 0.82, 0.6, 1)
@@ -131,6 +136,9 @@ script = ExtResource("5_move")
 
 [node name="Attack" type="Node" parent="StateMachine"]
 script = ExtResource("6_attack")
+
+[node name="Skill" type="Node" parent="StateMachine"]
+script = ExtResource("18_skill")
 
 [node name="Dodge" type="Node" parent="StateMachine"]
 script = ExtResource("7_dodge")

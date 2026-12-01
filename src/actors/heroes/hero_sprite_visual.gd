@@ -47,12 +47,12 @@ func _ready() -> void:
 	hero.health.damaged.connect(func(_amount: int, _source: Node) -> void: flash())
 	_trail = WeaponTrail.new()
 	_trail.name = "WeaponTrail"
-	_trail.color = hero.data.trail_color
+	_trail.color = hero.hero_class.trail_color
 	add_child(_trail)
 	_aura = ActorGlow.new()
 	_aura.name = "Aura"
 	_aura.color = hero.data.glow_color
-	_aura.weapon_color = hero.data.trail_color
+	_aura.weapon_color = hero.hero_class.trail_color
 	add_child(_aura)
 
 
@@ -102,7 +102,7 @@ func _update_trail() -> void:
 	if _trail == null:
 		return
 	var counts := sheet.phases(_animation) if _is_attacking() else []
-	if counts.size() != 3 or not sheet.has_marker(&"weapon_tip"):
+	if counts.size() != 3 or not sheet.has_marker(&"weapon_tip") or hero.hero_class.ranged:
 		_last_swing = -1.0
 		return
 	var swing := _attack_position()
@@ -135,9 +135,9 @@ func _weapon_point(marker_name: StringName, swing: float) -> Vector2:
 
 ## O golpe pesado bate no chão: anel, poeira e faíscas onde a arma desce.
 func _heavy_impact() -> void:
-	var ground := Vector2(hero.facing.x, hero.facing.y * 0.6) * (hero.data.reach + 6.0)
+	var ground := Vector2(hero.facing.x, hero.facing.y * 0.6) * (hero.hero_class.reach + 6.0)
 	var at := hero.global_position + ground
-	Vfx.ring(at, Color(hero.data.trail_color, 0.8), 30.0)
+	Vfx.ring(at, Color(hero.hero_class.trail_color, 0.8), 30.0)
 	Vfx.dust(at, 7)
 	Vfx.sparks(at + Vector2(0, -4), Vector2.UP, 5)
 

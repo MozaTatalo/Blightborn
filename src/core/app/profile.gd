@@ -1,7 +1,8 @@
 extends Node
 ## Autoload [code]Profile[/code]: tudo que o jogador guarda entre sessões.
 ##
-## Herói escolhido, cinzas guardadas, talentos comprados (por herói),
+## Herói escolhido, classe em uso de cada herói, cinzas guardadas, talentos
+## comprados (por herói),
 ## provisões no alforje e a incursão que foi mais longe. Grava em
 ## [code]user://profile.json[/code] a cada mudança.
 
@@ -17,6 +18,8 @@ var best_kills: int = 0
 
 ## herói -> { talento -> nível }
 var _talents: Dictionary = {}
+## herói -> classe em uso
+var _classes: Dictionary = {}
 ## provisão -> quantidade
 var _supplies: Dictionary = {}
 
@@ -51,6 +54,16 @@ func spend(cost: int) -> bool:
 
 func select_hero(hero_id: StringName) -> void:
 	selected_hero = hero_id
+	_commit()
+
+
+## Classe em uso de [param hero_id] (vazio = a de origem do herói).
+func selected_class(hero_id: StringName) -> StringName:
+	return StringName(str(_classes.get(String(hero_id), "")))
+
+
+func select_class(hero_id: StringName, class_id: StringName) -> void:
+	_classes[String(hero_id)] = String(class_id)
 	_commit()
 
 
@@ -133,6 +146,7 @@ func save_to_disk() -> void:
 		"best_wave": best_wave,
 		"best_kills": best_kills,
 		"talents": _talents,
+		"classes": _classes,
 		"supplies": _supplies,
 	}, "\t"))
 
@@ -150,6 +164,7 @@ func load_from_disk() -> void:
 	best_wave = int(data.get("best_wave", 0))
 	best_kills = int(data.get("best_kills", 0))
 	_talents = data.get("talents", {}) if data.get("talents") is Dictionary else {}
+	_classes = data.get("classes", {}) if data.get("classes") is Dictionary else {}
 	_supplies = data.get("supplies", {}) if data.get("supplies") is Dictionary else {}
 
 
@@ -160,6 +175,7 @@ func wipe() -> void:
 	best_wave = 0
 	best_kills = 0
 	_talents = {}
+	_classes = {}
 	_supplies = {}
 	_commit()
 

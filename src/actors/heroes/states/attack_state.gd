@@ -5,6 +5,10 @@ extends HeroState
 ##   recuperação ele encadeia o próximo golpe do combo.
 ## - Esquiva só cancela a recuperação (e só se o golpe permitir): atacar é um
 ##   compromisso, como pede o pilar de combate técnico.
+## - Habilidade também só entra na recuperação, mas cancela qualquer golpe:
+##   é assim que o combo emenda numa habilidade.
+## - Golpe com acertos próprios ([member AttackData.strikes], classes à
+##   distância) dispara os acertos em vez de ligar o hitbox.
 ##
 ## msg: { "combo_index": int }
 
@@ -47,6 +51,8 @@ func physics_update(delta: float) -> void:
 				_start_phase(Phase.RECOVERY)
 		Phase.RECOVERY:
 			hero.apply_friction(delta)
+			if try_skill():
+				return
 			if _attack.dodge_cancelable and try_dodge():
 				return
 			if _phase_time_left <= 0.0:
@@ -61,7 +67,11 @@ func _start_phase(phase: Phase) -> void:
 		Phase.ACTIVE:
 			_phase_time_left = _attack.active
 			hero.velocity = hero.velocity_toward(hero.facing, _attack.lunge_speed)
-			hero.hitbox.activate(hero.attack_damage(_attack), hero.attack_knockback(_attack), _attack.heavy)
+			if _attack.strikes.is_empty():
+				hero.hitbox.affliction = hero.hero_class.affliction
+				hero.hitbox.activate(hero.attack_damage(_attack), hero.attack_knockback(_attack), _attack.heavy)
+			else:
+				hero.release_strikes(_attack)
 			Sfx.play(&"swing_heavy" if _attack.heavy else &"swing", -5.0)
 		Phase.RECOVERY:
 			_phase_time_left = _attack.recovery

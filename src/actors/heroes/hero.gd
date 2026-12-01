@@ -13,9 +13,14 @@ extends CharacterBody2D
 signal animation_requested(animation: StringName, direction: int)
 ## Um golpe do combo começou (o visual usa para animar a arma).
 signal attack_started(attack: AttackData)
+## Uma habilidade começou (a HUD mostra o nome; a suprema ganha entrada).
+signal skill_started(skill: SkillData)
 ## Esquivou de um golpe no tempo certo.
 signal perfect_dodge
 signal died
+
+## Ações de entrada das quatro habilidades, na ordem dos degraus.
+const SKILL_ACTIONS: Array[StringName] = [&"skill_1", &"skill_2", &"skill_3", &"skill_4"]
 
 @export_group("Movimento")
 ## Velocidade no chão (px/s). Na tela a horizontal fica ~1,41x maior (iso 2:1).
@@ -43,16 +48,27 @@ signal died
 ## Golpes do combo básico, em ordem.
 @export var combo: Array[AttackData] = []
 
+@export_group("Mana")
+## Mana ganha por ponto de dano causado com o combo básico.
+@export var mana_per_damage: float = 0.45
+## Mana ganha por ponto de dano recebido.
+@export var mana_per_damage_taken: float = 0.3
+@export var perfect_dodge_mana: float = 10.0
+
 @onready var state_machine: StateMachine = $StateMachine
 @onready var health: HealthComponent = $HealthComponent
 @onready var hurtbox: Hurtbox = $Hurtbox
 @onready var hitbox: Hitbox = $Hitbox
 @onready var input_buffer: InputBuffer = $InputBuffer
 @onready var stamina: StaminaComponent = $StaminaComponent
+@onready var mana: ManaComponent = $ManaComponent
 
-## Ficha do herói (números de base, combo, talentos). Sem ficha definida,
-## usa o herói escolhido no [code]Profile[/code].
+## Ficha do herói (quem é, classes, talentos). Sem ficha definida, usa o
+## herói escolhido no [code]Profile[/code].
 var data: HeroData
+## Classe em uso (arma, números de combate, combo, habilidades). Sem classe
+## definida, usa a escolhida no [code]Profile[/code] para este herói.
+var hero_class: ClassData
 ## Bônus de talentos e provisões (ver [HeroStats]).
 var stats: HeroStats
 
@@ -63,6 +79,8 @@ var facing: Vector2 = Vector2(0.0, 1.0)
 var current_attack: AttackData
 ## Já premiou a esquiva perfeita nesta esquiva (o estado Dodge zera).
 var perfect_dodge_awarded: bool = false
+## Dano não interrompe (habilidades do degrau III em diante ligam).
+var unstoppable: bool = false
 
 var _dodge_cooldown_left: float = 0.0
 var _mercy_left: float = 0.0
@@ -72,6 +90,8 @@ func _enter_tree() -> void:
 	# Antes dos filhos ficarem prontos: eles leem estes números no _ready.
 	if data == null:
 		data = HeroRoster.find(Profile.selected_hero)
+	if hero_class == null:
+		hero_class = data.find_class(Profile.selected_class(data.id))
 	stats = HeroStats.compute(data)
 	_apply_data()
 
@@ -83,6 +103,7 @@ func _ready() -> void:
 	hitbox.hit_landed.connect(_on_hit_landed)
 	hurtbox.hit_evaded.connect(_on_hit_evaded)
 	stamina.denied.connect(func() -> void: Sfx.play(&"deny", -6.0))
+	mana.denied.connect(func() -> void: Sfx.play(&"deny", -6.0))
 	hitbox.aim(facing)
 
 
@@ -157,6 +178,22 @@ func attack_knockback(attack: AttackData) -> float:
 	return attack.knockback * (1.0 + stats.value(&"knockback_mult"))
 
 
+## Solta os acertos próprios de [param attack] (projéteis, áreas), cada um
+## no seu tempo. Vale para o combo de classes à distância e para as batidas
+## das habilidades.
+func release_strikes(attack: AttackData) -> void:
+	for strike: SkillStrike in attack.strikes:
+		if strike.delay <= 0.0:
+			_spawn_strike(attack, strike)
+		else:
+			get_tree().create_timer(strike.delay, false, true).timeout.connect(_spawn_strike.bind(attack, strike))
+
+
+## Habilidade no espaço [param index] (0 a 3), ou [code]null[/code].
+func skill_at(index: int) -> SkillData:
+	return hero_class.skills[index] if index < hero_class.skills.size() else null
+
+
 ## Um inimigo morreu (avisado por quem controla a luta).
 func notify_kill() -> void:
 	var heal := roundi(stats.value(&"heal_on_kill"))
@@ -166,21 +203,35 @@ func notify_kill() -> void:
 
 ## Passa a ficha e os bônus para os nós da cena.
 func _apply_data() -> void:
-	combo = data.combo
-	move_speed = data.move_speed
-	dodge_stamina_cost = data.dodge_stamina_cost * (1.0 - stats.value(&"dodge_discount"))
+	var c := hero_class
+	combo = c.combo
+	move_speed = c.move_speed
+	dodge_stamina_cost = c.dodge_stamina_cost * (1.0 - stats.value(&"dodge_discount"))
 	perfect_dodge_refund += stats.value(&"perfect_refund")
 	hurt_mercy += stats.value(&"mercy")
-	(get_node(^"Visual") as SheetVisual).sheet_path = data.sheet_path
-	(get_node(^"HealthComponent") as HealthComponent).max_health = data.max_health + roundi(stats.value(&"max_health"))
+	(get_node(^"Visual") as SheetVisual).sheet_path = c.sheet_path
+	(get_node(^"HealthComponent") as HealthComponent).max_health = c.max_health + roundi(stats.value(&"max_health"))
 	var stamina_node := get_node(^"StaminaComponent") as StaminaComponent
-	stamina_node.max_stamina = data.max_stamina + stats.value(&"max_stamina")
-	stamina_node.regen_per_second = data.stamina_regen
-	(get_node(^"Hitbox") as Hitbox).reach = data.reach
+	stamina_node.max_stamina = c.max_stamina + stats.value(&"max_stamina")
+	stamina_node.regen_per_second = c.stamina_regen
+	(get_node(^"Hitbox") as Hitbox).reach = c.reach
 	var hit_shape := get_node(^"Hitbox/Shape") as CollisionShape2D
 	var circle := CircleShape2D.new()
-	circle.radius = data.hit_radius
+	circle.radius = c.hit_radius
 	hit_shape.shape = circle
+
+
+func _spawn_strike(attack: AttackData, strike: SkillStrike) -> void:
+	if health.is_dead:
+		return
+	var mult := 1.0 + stats.value(&"damage_mult") + (stats.value(&"heavy_mult") if strike.heavy else 0.0)
+	var area := StrikeArea.spawn(self, strike, facing, roundi(strike.damage * mult),
+		strike.knockback * (1.0 + stats.value(&"knockback_mult")), hero_class.trail_color)
+	# Só o combo básico enche a mana; habilidade não se paga sozinha.
+	var feeds_mana := attack in combo
+	area.hit_landed.connect(_on_strike_landed.bind(area, feeds_mana))
+	if strike.shape == SkillStrike.Shape.BOLT:
+		Sfx.play(&"bolt", -5.0)
 
 
 # --- Reações a componentes --------------------------------------------------
@@ -191,6 +242,15 @@ func _on_hit_landed(_hurtbox: Hurtbox) -> void:
 	GameFeel.hitstop(current_attack.hitstop)
 	GameFeel.shake(current_attack.shake)
 	Sfx.play(&"hit_heavy" if current_attack.heavy else &"hit")
+	mana.gain(hitbox.damage * mana_per_damage)
+
+
+func _on_strike_landed(_hurtbox: Hurtbox, area: StrikeArea, feeds_mana: bool) -> void:
+	GameFeel.hitstop(area.strike.hitstop)
+	GameFeel.shake(area.strike.shake)
+	Sfx.play(&"hit_heavy" if area.strike.heavy else &"hit")
+	if feeds_mana:
+		mana.gain(area.damage * mana_per_damage)
 
 
 func _on_hit_evaded(_hitbox: Hitbox) -> void:
@@ -198,6 +258,7 @@ func _on_hit_evaded(_hitbox: Hitbox) -> void:
 		return
 	perfect_dodge_awarded = true
 	stamina.restore(perfect_dodge_refund)
+	mana.gain(perfect_dodge_mana)
 	GameFeel.hitstop(0.07)
 	Sfx.play(&"evade", -4.0)
 	Vfx.ring(global_position, Color(0.75, 0.9, 1.0), 26.0)
@@ -215,8 +276,11 @@ func _on_damaged(amount: int, source: Node) -> void:
 	Vfx.damage_number(global_position, amount, Color(0.95, 0.25, 0.2), true)
 	if health.is_dead:
 		return  # _on_died cuida do resto.
+	mana.gain(amount * mana_per_damage_taken)
 	_mercy_left = hurt_mercy
 	hurtbox.set_invulnerable(&"mercy", true)
+	if unstoppable:
+		return
 	state_machine.transition_to(&"Hurt", {"knockback_dir": knock_dir})
 
 

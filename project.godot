@@ -74,6 +74,22 @@ use_item={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,"device":-1,"physical_keycode":81), Object(InputEventJoypadButton,"device":-1,"button_index":9)]
 }
+skill_1={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"device":-1,"physical_keycode":49), Object(InputEventKey,"device":-1,"physical_keycode":90), Object(InputEventJoypadButton,"device":-1,"button_index":10)]
+}
+skill_2={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"device":-1,"physical_keycode":50), Object(InputEventKey,"device":-1,"physical_keycode":88), Object(InputEventJoypadMotion,"device":-1,"axis":4,"axis_value":1.0)]
+}
+skill_3={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"device":-1,"physical_keycode":51), Object(InputEventKey,"device":-1,"physical_keycode":67), Object(InputEventJoypadMotion,"device":-1,"axis":5,"axis_value":1.0)]
+}
+skill_4={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"device":-1,"physical_keycode":52), Object(InputEventKey,"device":-1,"physical_keycode":86), Object(InputEventJoypadButton,"device":-1,"button_index":8)]
+}
 
 [layer_names]
 
