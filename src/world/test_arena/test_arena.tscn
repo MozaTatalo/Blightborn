@@ -6,7 +6,7 @@
 [ext_resource type="PackedScene" path="res://src/world/props/brazier.tscn" id="4_brazier"]
 [ext_resource type="PackedScene" path="res://src/actors/enemies/husk/husk.tscn" id="5_husk"]
 [ext_resource type="Script" path="res://src/world/waves/wave_director.gd" id="6_director"]
-[ext_resource type="Script" path="res://src/camera/iso_camera.gd" id="7_camera"]
+[ext_resource type="Script" path="res://src/camera/side_camera.gd" id="7_camera"]
 [ext_resource type="Shader" path="res://assets/shaders/atmosphere.gdshader" id="8_shader"]
 [ext_resource type="Script" path="res://src/world/lighting/atmosphere.gd" id="9_atmosphere"]
 [ext_resource type="Script" path="res://src/ui/hud/hud_bars.gd" id="10_bars"]
@@ -26,9 +26,9 @@ shader = ExtResource("8_shader")
 [node name="Darkness" type="CanvasModulate" parent="."]
 color = Color(0.6, 0.62, 0.72, 1)
 
-[node name="Map" type="Node2D" parent="." node_paths=PackedStringArray("entities")]
+[node name="Map" type="Node2D" parent="." node_paths=PackedStringArray("start_actor")]
 script = ExtResource("1_map")
-entities = NodePath("../Entities")
+start_actor = NodePath("../Entities/Hero")
 prop_scenes = Dictionary[StringName, PackedScene]({
 &"brazier": ExtResource("4_brazier")
 })
@@ -37,14 +37,7 @@ prop_scenes = Dictionary[StringName, PackedScene]({
 z_index = -9
 script = ExtResource("2_decals")
 
-[node name="Walls" type="StaticBody2D" parent="."]
-
-[node name="Edge" type="CollisionPolygon2D" parent="Walls"]
-build_mode = 1
-polygon = PackedVector2Array(0, -272, 512, -16, 0, 240, -512, -16)
-
 [node name="Entities" type="Node2D" parent="."]
-y_sort_enabled = true
 
 [node name="Hero" parent="Entities" instance=ExtResource("3_hero")]
 
@@ -68,9 +61,10 @@ script = ExtResource("14_ledger")
 director = NodePath("../WaveDirector")
 hero = NodePath("../Entities/Hero")
 
-[node name="Camera" type="Camera2D" parent="." node_paths=PackedStringArray("target")]
+[node name="Camera" type="Camera2D" parent="." node_paths=PackedStringArray("target", "map")]
 script = ExtResource("7_camera")
 target = NodePath("../Entities/Hero")
+map = NodePath("../Map")
 
 [node name="Atmosphere" type="CanvasLayer" parent="."]
 layer = 5

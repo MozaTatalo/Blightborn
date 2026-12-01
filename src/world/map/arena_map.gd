@@ -1,26 +1,30 @@
 class_name ArenaMap
 extends Node2D
-## Monta o mapa na cena a partir de um [MapLayout]: chão, paredes e props
-## (dentro do nó com Y-sort dos atores), colisão e grade de navegação.
+## Monta o mapa na cena a partir de um [MapLayout]: fundo em parallax, chão,
+## muro do fundo, props, plataformas e a colisão (chão, pontas do palco e
+## plataformas atravessáveis por baixo).
 ##
 ## Nada aqui conhece um mapa específico: troque o layout e o resto se adapta.
 
-## Nó com Y-sort onde entram paredes e props (o mesmo dos atores).
-@export var entities: Node2D
+## Espessura (px) do chão e das barreiras das pontas.
+const BORDER := 96.0
+## Altura (px) das barreiras das pontas: ninguém pula por cima.
+const END_HEIGHT := 600.0
+const PLATFORM_THICKNESS := 6.0
+
 ## Qual mapa montar (ver [MapLayouts]).
 @export var layout_id: StringName = &"ruined_courtyard"
 @export var layout_seed: int = 1347
+## Quem começa no ponto de partida do mapa (o herói). Opcional.
+@export var start_actor: Node2D
 ## Cenas usadas no lugar do sprite simples, por nome de peça (ex.: braseiro,
 ## que tem chama animada e solta brasas).
 @export var prop_scenes: Dictionary[StringName, PackedScene] = {}
 
 var layout: MapLayout
-var nav: NavGrid
 
 var _catalog: PropCatalog
-var _body: StaticBody2D
-var _fader: OcclusionFader
-var _spawn_cells: Array[Vector2i] = []
+var _scenery: Node2D
 
 
 func _ready() -> void:
@@ -28,102 +32,119 @@ func _ready() -> void:
 	_catalog = PropCatalog.shared()
 	layout = MapLayouts.build(layout_id, layout_seed)
 
+	var backdrop := StageBackdrop.new()
+	backdrop.name = "Backdrop"
+	add_child(backdrop)
+	_scenery = Node2D.new()
+	_scenery.name = "Scenery"
+	_scenery.z_index = -12  # atrás do chão e dos atores
+	add_child(_scenery)
 	var ground := MapGround.new()
 	ground.name = "Ground"
 	ground.z_index = -10
 	add_child(ground)
 	ground.setup(layout, _catalog)
+	var foreground := StageForeground.new()
+	foreground.name = "Foreground"
+	add_child(foreground)
 
-	_body = StaticBody2D.new()
-	_body.name = "Collision"
-	add_child(_body)
-	_fader = OcclusionFader.new()
-	_fader.name = "OcclusionFader"
-	add_child(_fader)
-
-	nav = NavGrid.new()
-	nav.setup(layout.play_cells)
-	_build_blocks()
+	_build_collision()
+	_build_walls()
 	_build_props()
-	_spawn_cells = nav.reachable_cells(layout.hero_start)
+	if start_actor:
+		start_actor.global_position = to_global(Vector2(layout.hero_start, 0.0))
 
 
-## Direção (em tela) para ir de um ponto a outro desviando das paredes.
-func steer(from_screen: Vector2, to_screen: Vector2) -> Vector2:
-	var ground_dir := nav.steer(IsoMath.iso_to_cart(to_local(from_screen)), IsoMath.iso_to_cart(to_local(to_screen)))
-	return IsoMath.cart_to_iso(ground_dir).normalized()
-
-
-## Posição em tela de um ponto do chão do mapa.
-func ground_to_global(cart: Vector2) -> Vector2:
-	return to_global(IsoMath.cart_to_iso(cart))
-
-
-## Posição em tela de um ponto nomeado do layout (ver [member MapLayout.markers]).
+## Posição (global) de um ponto nomeado do layout (ver [member MapLayout.markers]).
 ## Devolve o início do herói se o nome não existir.
 func marker_position(marker: StringName) -> Vector2:
-	return ground_to_global(layout.markers.get(marker, layout.hero_start))
+	return to_global(layout.markers.get(marker, Vector2(layout.hero_start, 0.0)))
 
 
-## Sorteia um ponto livre (em tela), alcançável a pé, a pelo menos
-## [param min_distance] px de [param avoid].
-func random_spawn_point(avoid: Vector2, min_distance: float) -> Vector2:
-	var best := to_global(IsoMath.cart_to_iso(layout.hero_start))
-	if _spawn_cells.is_empty():
-		return best
-	for attempt: int in 16:
-		var cell: Vector2i = _spawn_cells.pick_random()
-		best = to_global(IsoMath.cart_to_iso(MapLayout.cell_center(cell)))
-		if best.distance_to(avoid) >= min_distance:
+## Trecho do mundo que a câmera pode mostrar: o palco e os muros das pontas.
+func camera_span() -> Vector2:
+	return Vector2(global_position.x - MapLayout.BLOCK * 1.5, global_position.x + layout.length + MapLayout.BLOCK * 1.5)
+
+
+## Sorteia um ponto do chão entre [param min_distance] e [param max_distance]
+## px de [param avoid], de um lado ou do outro. O palco é comprido: sem o
+## máximo, o inimigo surgiria a telas de distância.
+func random_spawn_point(avoid: Vector2, min_distance: float, max_distance: float = INF) -> Vector2:
+	var local_x := to_local(avoid).x
+	var margin := 28.0
+	var far := minf(max_distance, layout.length)
+	var best := local_x
+	for attempt: int in 8:
+		var side := 1.0 if randf() < 0.5 else -1.0
+		var x := clampf(local_x + side * randf_range(min_distance, far), margin, layout.length - margin)
+		if absf(x - local_x) > absf(best - local_x):
+			best = x
+		if absf(x - local_x) >= min_distance:
 			break
-	return best
+	return to_global(Vector2(best, 0.0))
 
 
 # --- Montagem ------------------------------------------------------------------
 
-func _build_blocks() -> void:
-	for cell: Vector2i in layout.blocks:
-		var sprite := _catalog.make_sprite(layout.blocks[cell])
-		sprite.position = IsoMath.cart_to_iso(MapLayout.cell_center(cell))
-		entities.add_child(sprite)
-		_fader.track(sprite)
-		nav.block_cell(cell)
-	for rect: Rect2i in _merge_cells(layout.blocks.keys()):
-		var center := (Vector2(rect.position) + Vector2(rect.size) * 0.5) * MapLayout.CELL
-		_add_collision(PropCatalog.rect_polygon(center, Vector2(rect.size) * MapLayout.CELL))
+## Chão, as duas pontas e as plataformas (camada própria, de mão única).
+func _build_collision() -> void:
+	var solid := StaticBody2D.new()
+	solid.name = "Solid"
+	add_child(solid)
+	var length := layout.length
+	_add_box(solid, Rect2(-BORDER, 0.0, length + BORDER * 2.0, BORDER))
+	_add_box(solid, Rect2(-BORDER, -END_HEIGHT, BORDER, END_HEIGHT))
+	_add_box(solid, Rect2(length, -END_HEIGHT, BORDER, END_HEIGHT))
+
+	var ledges := StaticBody2D.new()
+	ledges.name = "Platforms"
+	ledges.collision_layer = SideView.PLATFORM_LAYER
+	ledges.collision_mask = 0
+	add_child(ledges)
+	for platform: Dictionary in layout.platforms:
+		var box := _add_box(ledges, Rect2(float(platform["x"]), -float(platform["height"]), float(platform["width"]), PLATFORM_THICKNESS))
+		box.one_way_collision = true
+
+
+func _add_box(body: StaticBody2D, rect: Rect2) -> CollisionShape2D:
+	var shape := CollisionShape2D.new()
+	var box := RectangleShape2D.new()
+	box.size = rect.size
+	shape.shape = box
+	shape.position = rect.get_center()
+	body.add_child(shape)
+	return shape
+
+
+## Muro do fundo, mais as pontas: uma torre de muro de cada lado.
+func _build_walls() -> void:
+	for column: int in layout.walls:
+		_place(layout.walls[column], Vector2((column + 0.5) * MapLayout.BLOCK, 0.0))
+	for column: int in [-1, layout.block_columns()]:
+		for level: int in 3:
+			_place(&"wall_full_%d" % ((column + level) % 3 if column >= 0 else level), Vector2((column + 0.5) * MapLayout.BLOCK, -78.0 * level))
 
 
 func _build_props() -> void:
 	for prop: Dictionary in layout.props:
 		var prop_name: StringName = prop["name"]
 		var at: Vector2 = prop["at"]
-		var kind := _catalog.prop_kind(prop_name)
-		if kind == &"flat":
-			continue  # desenhado pelo MapGround
-		var screen := IsoMath.cart_to_iso(at).round()
-		var footprint := _catalog.prop_footprint(prop_name)
-		if not footprint.is_zero_approx():
-			nav.block_rect(at, footprint)
 		if prop_scenes.has(prop_name):
 			var node := prop_scenes[prop_name].instantiate() as Node2D
-			node.position = screen
-			entities.add_child(node)
+			node.position = at
+			_scenery.add_child(node)
 			continue
-		var sprite := _catalog.make_sprite(prop_name)
-		sprite.position = screen
-		entities.add_child(sprite)
-		_fader.track(sprite, 34.0)
-		if not footprint.is_zero_approx():
-			_add_collision(PropCatalog.rect_polygon(at, footprint))
+		var sprite := _place(prop_name, at)
 		var light := _catalog.prop_light(prop_name)
 		if not light.is_empty():
 			sprite.add_child(_make_light(light))
 
 
-func _add_collision(polygon: PackedVector2Array) -> void:
-	var shape := CollisionPolygon2D.new()
-	shape.polygon = polygon
-	_body.add_child(shape)
+func _place(prop_name: StringName, at: Vector2) -> Sprite2D:
+	var sprite := _catalog.make_sprite(prop_name)
+	sprite.position = at.round()
+	_scenery.add_child(sprite)
+	return sprite
 
 
 func _make_light(data: Dictionary) -> FlickerLight:
@@ -135,29 +156,3 @@ func _make_light(data: Dictionary) -> FlickerLight:
 	light.flicker = 0.12
 	light.position = Vector2(0.0, -float(data.get("height", 0.0)))
 	return light
-
-
-## Junta células vizinhas em retângulos (fileiras) para a colisão não ter
-## emendas onde o herói possa enroscar.
-static func _merge_cells(cells: Array) -> Array[Rect2i]:
-	var pending: Dictionary[Vector2i, bool] = {}
-	for cell: Vector2i in cells:
-		pending[cell] = true
-	var rects: Array[Rect2i] = []
-	# Primeiro fileiras ao longo de x com 2+ células; depois o resto ao longo de y.
-	for axis: Vector2i in [Vector2i(1, 0), Vector2i(0, 1)]:
-		var sorted: Array = pending.keys()
-		sorted.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
-			return (a.y < b.y or (a.y == b.y and a.x < b.x)) if axis.x == 1 else (a.x < b.x or (a.x == b.x and a.y < b.y)))
-		for cell: Vector2i in sorted:
-			if not pending.has(cell) or pending.has(cell - axis):
-				continue
-			var length := 1
-			while pending.has(cell + axis * length):
-				length += 1
-			if axis.x == 1 and length < 2:
-				continue
-			for i: int in length:
-				pending.erase(cell + axis * i)
-			rects.append(Rect2i(cell, Vector2i.ONE + axis * (length - 1)))
-	return rects

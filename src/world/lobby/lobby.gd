@@ -5,7 +5,7 @@ extends Node2D
 
 @export var map: ArenaMap
 @export var hero: Hero
-@export var camera: Camera2D
+@export var camera: SideCamera
 
 @export_group("Pontos de interação")
 @export var campfire: Interactable
@@ -22,14 +22,13 @@ extends Node2D
 func _ready() -> void:
 	if map == null or hero == null:
 		return
-	hero.global_position = map.ground_to_global(map.layout.hero_start)
-	# Chega de costas para a fogueira, olhando para a Brecha.
+	# O mapa já pôs o herói no ponto de partida. Chega olhando para a Brecha.
 	hero.set_facing(hero.global_position.direction_to(map.marker_position(&"arena_gate")))
 	hero.play_animation(&"idle")
 	# No Refúgio a mana não acaba: é onde se experimenta a classe.
 	hero.mana.infinite = true
 	if camera:
-		camera.global_position = hero.global_position
+		camera.snap_to_target()
 
 	_place(campfire, &"campfire", hero_menu)
 	_place(shrine, &"shrine", talent_menu)

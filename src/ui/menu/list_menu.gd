@@ -7,7 +7,7 @@ extends Control
 ## parado e ninguém interage com o cenário.
 ##
 ## Controles: W/S ou mouse escolhem, E / Enter / clique confirmam,
-## Esc / Espaço / clique direito fecham.
+## Esc / Shift / clique direito fecham.
 
 signal closed
 

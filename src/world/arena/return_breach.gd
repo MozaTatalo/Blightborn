@@ -23,7 +23,7 @@ func _ready() -> void:
 	prompt_color = GLOW
 	enabled = false
 	reach = 26.0
-	z_index = -8  # no chão, acima dos detalhes e abaixo dos atores
+	z_index = -8  # rente ao chão, acima do cenário e abaixo dos atores
 	super()
 	if map:
 		global_position = map.marker_position(marker)

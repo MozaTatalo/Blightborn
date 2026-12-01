@@ -6,7 +6,7 @@
 [ext_resource type="PackedScene" path="res://src/world/props/brazier.tscn" id="4_brazier"]
 [ext_resource type="PackedScene" path="res://src/world/props/campfire.tscn" id="5_campfire"]
 [ext_resource type="Script" path="res://src/world/lobby/arena_gate.gd" id="6_gate"]
-[ext_resource type="Script" path="res://src/camera/iso_camera.gd" id="7_camera"]
+[ext_resource type="Script" path="res://src/camera/side_camera.gd" id="7_camera"]
 [ext_resource type="Shader" path="res://assets/shaders/atmosphere.gdshader" id="8_shader"]
 [ext_resource type="Script" path="res://src/world/lighting/atmosphere.gd" id="9_atmosphere"]
 [ext_resource type="Script" path="res://src/ui/hud/hud_bars.gd" id="10_bars"]
@@ -42,9 +42,9 @@ dialogue = NodePath("HUD/Dialogue")
 [node name="Darkness" type="CanvasModulate" parent="."]
 color = Color(0.56, 0.56, 0.66, 1)
 
-[node name="Map" type="Node2D" parent="." node_paths=PackedStringArray("entities")]
+[node name="Map" type="Node2D" parent="." node_paths=PackedStringArray("start_actor")]
 script = ExtResource("1_map")
-entities = NodePath("../Entities")
+start_actor = NodePath("../Entities/Hero")
 layout_id = &"refuge"
 layout_seed = 2203
 prop_scenes = Dictionary[StringName, PackedScene]({
@@ -57,7 +57,6 @@ z_index = -9
 script = ExtResource("2_decals")
 
 [node name="Entities" type="Node2D" parent="."]
-y_sort_enabled = true
 
 [node name="Hero" parent="Entities" instance=ExtResource("3_hero")]
 
@@ -82,9 +81,10 @@ map = NodePath("../Map")
 [node name="VfxLayer" type="Node2D" parent="." groups=["vfx_layer"]]
 z_index = 20
 
-[node name="Camera" type="Camera2D" parent="." node_paths=PackedStringArray("target")]
+[node name="Camera" type="Camera2D" parent="." node_paths=PackedStringArray("target", "map")]
 script = ExtResource("7_camera")
 target = NodePath("../Entities/Hero")
+map = NodePath("../Map")
 
 [node name="Atmosphere" type="CanvasLayer" parent="."]
 layer = 5

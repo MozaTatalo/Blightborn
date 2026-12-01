@@ -36,7 +36,7 @@ func _ready() -> void:
 	var circle := CircleShape2D.new()
 	circle.radius = reach
 	shape.shape = circle
-	# Achatado como tudo que está deitado no chão isométrico.
+	# Achatado como tudo que está deitado no chão.
 	shape.scale = Vector2(1.0, 0.6)
 	add_child(shape)
 	body_entered.connect(_on_body_changed.unbind(1))
