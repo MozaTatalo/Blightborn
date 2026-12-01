@@ -53,6 +53,8 @@ class Pose:
     #: Giro lateral da capa (+ = para a esquerda do personagem): o pano atrasa
     #: em relação ao tronco nos golpes.
     swirl: float = 0.0
+    #: Fase (radianos) da onda que corre pelo pano: o vento.
+    flutter: float = 0.0
 
 
 @dataclass

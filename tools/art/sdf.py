@@ -152,10 +152,11 @@ def project(point: np.ndarray, pivot: tuple[int, int], scale: float = 1.0) -> li
 
 
 def render(scene: Scene, size: tuple[int, int], pivot: tuple[int, int], scale: float = 1.0,
-           rim: bool = False) -> np.ndarray:
+           rim: bool = False, dramatic: bool = False) -> np.ndarray:
     """Renderiza a cena num quadro RGBA. ``pivot`` é o pixel do ponto de chão (0, 0, 0).
 
-    ``rim`` liga a luz de recorte na borda do lado da sombra."""
+    ``rim`` liga a luz de recorte na borda do lado da sombra; ``dramatic``
+    abre o contraste (sombra mais funda, luz mais alta)."""
     width, height = size
     ss = SUPERSAMPLE
     py, px = np.mgrid[0:height * ss, 0:width * ss]
@@ -228,6 +229,8 @@ def render(scene: Scene, size: tuple[int, int], pivot: tuple[int, int], scale: f
     padded = np.pad(depth, 1, constant_values=1e9)
     nearer = np.minimum.reduce([padded[:-2, 1:-1], padded[2:, 1:-1], padded[1:-1, :-2], padded[1:-1, 2:]])
     tone_shift = tone_shift - (depth - nearer > 2.2 / max(scale, 1e-6))
+    if dramatic:
+        tone_shift = np.where(tone_shift <= -2, -3, np.where(tone_shift >= 2, 3, tone_shift))
     metal = np.array([entry[4] for entry in info])[winner]
     tone_shift = tone_shift + 2 * (metal & (shine > SPECULAR_AT)) + (metal & (shine > 0.975))
     if rim:

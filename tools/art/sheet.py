@@ -26,7 +26,8 @@ def _render_frame(job: tuple[str, str, int, int]) -> tuple[np.ndarray, dict]:
     module_name, animation, frame, direction = job
     module = importlib.import_module(module_name)
     scene = module.frame_scene(animation, frame, direction)
-    image = sdf.render(scene, module.FRAME_SIZE, module.PIVOT, module.SCALE, getattr(module, "RIM_LIGHT", False))
+    image = sdf.render(scene, module.FRAME_SIZE, module.PIVOT, module.SCALE, getattr(module, "RIM_LIGHT", False),
+                       getattr(module, "DRAMATIC", False))
     markers = {name: sdf.project(point, module.PIVOT, module.SCALE) for name, point in scene.markers.items()}
     return image, markers
 

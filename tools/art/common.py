@@ -48,6 +48,15 @@ RAMPS: dict[str, list[tuple[int, int, int]]] = {
     "eye": hex_ramp("#6b5a14", "#99801c", "#c9a927", "#f0cf3c", "#ffe566", "#fff2a0", "#fffbd6"),
     "fire": hex_ramp("#3a0d05", "#6b1a06", "#a03208", "#d2560c", "#f08a1c", "#fbc040", "#fff0a0"),
     "water": hex_ramp("#0b0e14", "#11151d", "#182029", "#212c36", "#2c3a45", "#3d4f5a", "#5a707a"),
+    # Rampas "góticas": sombra puxada para o azul/roxo e luz para o quente.
+    # Dão cor rica e contraste forte aos personagens.
+    "midnight": hex_ramp("#0b0a16", "#141430", "#1d2046", "#2a2f5e", "#3c4678", "#566694", "#7f93b8"),
+    "crimson": hex_ramp("#1e0612", "#3a0a1a", "#5c0f22", "#861628", "#b0222b", "#d23f33", "#ee6f4a"),
+    "gold": hex_ramp("#2e1a0c", "#53300f", "#7f4d12", "#ad7419", "#d6a12a", "#f0cd55", "#fff2a8"),
+    "silver": hex_ramp("#14162a", "#252a44", "#3e4764", "#626e8a", "#909db2", "#c4cfdb", "#f4f8fb"),
+    "ivory": hex_ramp("#2a2233", "#4a3d4c", "#6f5e66", "#978680", "#bdae9c", "#dfd3ba", "#f6eedb"),
+    "violet": hex_ramp("#120822", "#22103c", "#36185a", "#502478", "#703698", "#9450b4", "#bc78d0"),
+    "teal": hex_ramp("#06141a", "#0c242c", "#133842", "#1c505a", "#2a6c74", "#439090", "#70b8ac"),
     "chalk": hex_ramp("#3b3a3c", "#525154", "#6e6c6d", "#8c8987", "#aaa6a1", "#c6c2ba", "#e0dcd2"),
 }
 OUTLINE = (10, 8, 12)

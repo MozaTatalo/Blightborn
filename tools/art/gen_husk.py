@@ -9,14 +9,15 @@ from __future__ import annotations
 import numpy as np
 
 from common import ASSETS
-from gear import cloth, cloth_points, tatters
+from gear import cape, cloth, cloth_points, tatters
 from rig import Placer, Pose, Skeleton, solve, vec
 from sdf import Scene
 
-FRAME_SIZE = (96, 96)
-PIVOT = (48, 70)
-SCALE = 1.5
+FRAME_SIZE = (112, 112)
+PIVOT = (56, 82)
+SCALE = 1.6
 RIM_LIGHT = True
+DRAMATIC = True
 #: Quanto os trapos abrem para trás em cada animação.
 SWAY = {"chase": 1.8, "strike": 3.0, "recover": 1.6, "stagger": -1.0, "windup": 0.2}
 
@@ -133,6 +134,15 @@ def dress(scene: Scene, s: Skeleton, place: Placer, sway: float = 0.5) -> None:
     _hump(scene, s, place)
     _head(scene, s, place)
     _arms(scene, s, place)
+    _shroud(scene, s, place, sway)
+
+
+def _shroud(scene: Scene, s: Skeleton, p: Placer, sway: float) -> None:
+    """Resto da mortalha preso nos espinhos: uma capa rasgada, roxa de praga por dentro."""
+    back = -s.forward
+    top = s.chest + back * 4.6 + s.spine * 0.4
+    cape(scene, p, top, back, s.side, max(float(top[2]) - 3.0, 3.0), 1.0 + sway, 0.8, "rags", "violet",
+         phase=2.0 * sway, ripple=0.8, width=3.2, flare=1.3, shade=-1)
 
 
 def _legs(scene: Scene, s: Skeleton, p: Placer) -> None:
@@ -152,6 +162,8 @@ def _torso(scene: Scene, s: Skeleton, p: Placer, sway: float) -> None:
     for index in range(3):
         rib = s.chest - s.spine * (1.2 + 1.7 * index) + s.forward * 3.2
         scene.capsule(p(rib + s.side * 0.4), p(rib + s.side * 3.6 - s.forward * 1.2), 0.75, 0.6, "bone", 1, priority=True)
+    # O coração da praga aceso atrás das costelas.
+    scene.sphere(p(s.chest - s.spine * 2.6 + s.forward * 2.6 + s.side * 1.6), 1.7, "pustule", 1, emissive=True, priority=True)
     belly = s.pelvis + s.spine * 2.6 + s.forward * 2.6 - s.side * 0.6
     scene.sphere(p(belly), 2.5, "gore", 0)
     scene.capsule(p(belly - s.side * 0.8), p(belly - s.side * 1.4 - vec(0, 0, 4.2) + s.forward * 0.6), 1.0, 0.7, "gore", 2)
@@ -172,10 +184,10 @@ def _hump(scene: Scene, s: Skeleton, p: Placer) -> None:
     """Tumores da praga nas costas, espinhos de osso rompendo a pele e pústulas acesas."""
     back = -s.forward
     hump = s.chest + back * 2.8 + s.spine * 0.8
-    scene.sphere(p(hump - s.side * 1.4), 3.7, "blight", 1)
-    scene.sphere(p(hump + s.side * 2.6 - s.spine * 2.2), 2.8, "blight", 0)
-    scene.sphere(p(hump - s.side * 3.4 - s.spine * 2.6 + back * 0.4), 2.2, "blight", 2)
-    for side, lean, length in ((-2.4, 0.9, 6.5), (0.6, 0.5, 8.0), (3.2, 1.3, 5.0)):
+    scene.sphere(p(hump - s.side * 1.4), 3.7, "violet", 0)
+    scene.sphere(p(hump + s.side * 2.6 - s.spine * 2.2), 2.8, "violet", -1)
+    scene.sphere(p(hump - s.side * 3.4 - s.spine * 2.6 + back * 0.4), 2.2, "violet", 1)
+    for side, lean, length in ((-2.4, 0.9, 8.5), (0.6, 0.5, 11.0), (3.2, 1.3, 7.0)):
         root = hump + s.side * side + s.spine * 1.6
         tip = root + s.spine * length * 0.8 + back * length * lean * 0.5 + s.side * side * 0.5
         scene.capsule(p(root), p(tip), 1.1, 0.2, "bone", 1, priority=True)
@@ -193,6 +205,10 @@ def _head(scene: Scene, s: Skeleton, p: Placer) -> None:
     jaw = s.head + s.forward * 1.9 - s.spine * 2.7
     scene.sphere(p(jaw), 2.2, "gore", -1)
     scene.capsule(p(jaw - s.side * 1.3 + s.forward * 1.5), p(jaw + s.side * 1.3 + s.forward * 1.5), 0.7, 0.7, "bone", 2, priority=True)
+    # Coroa de chifres de osso: três pontas tortas para trás.
+    for side, length in ((-1.9, 4.6), (0.2, 6.0), (2.1, 4.0)):
+        root = s.head + s.spine * 2.6 + s.side * side - s.forward * 0.6
+        scene.capsule(p(root), p(root + s.spine * length * 0.8 - s.forward * length * 0.55 + s.side * side * 0.4), 0.95, 0.2, "bone", 2, priority=True)
     eyes = s.head + s.forward * 3.1 + s.spine * 0.3
     scene.sphere(p(eyes + s.side * 1.4), 0.95, "eye", 0, emissive=True, priority=True)
     scene.sphere(p(eyes - s.side * 1.4), 0.95, "eye", 0, emissive=True, priority=True)
@@ -209,9 +225,9 @@ def _arms(scene: Scene, s: Skeleton, p: Placer) -> None:
     _claws(scene, s, p, s.hand_l, 1.5, 2.6, (-0.8, 0.8))
     # Braço direito: inchado de praga, mão enorme, garras compridas de osso.
     scene.capsule(p(s.shoulder_r), p(s.elbow_r), 2.3, 2.0, "rot", 0)
-    scene.sphere(p(s.shoulder_r - s.side * 0.6), 2.7, "blight", 1)
-    scene.capsule(p(s.elbow_r), p(s.hand_r), 2.1, 1.9, "blight", 2)
-    tip = _claws(scene, s, p, s.hand_r, 2.3, 5.2, (-1.4, 0.0, 1.4))
+    scene.sphere(p(s.shoulder_r - s.side * 0.6), 2.9, "violet", 0)
+    scene.capsule(p(s.elbow_r), p(s.hand_r), 2.2, 2.0, "violet", 1)
+    tip = _claws(scene, s, p, s.hand_r, 2.4, 7.0, (-1.5, 0.0, 1.5))
     scene.mark("weapon_base", p(s.elbow_r))
     scene.mark("weapon_tip", p(tip))
 

@@ -11,9 +11,11 @@ import numpy as np
 
 from rig import Pose, lerp, vec
 
-FRAME_SIZE = (128, 120)
-PIVOT = (64, 90)
-SCALE = 1.55
+FRAME_SIZE = (144, 144)
+PIVOT = (72, 110)
+SCALE = 1.6
+#: Pernas mais compridas que o esqueleto padrão: figura alta e esguia.
+LEG_SCALE = 1.3
 #: Ombros um pouco mais largos que o esqueleto padrão: silhueta de herói.
 SHOULDER = 4.8
 
@@ -109,8 +111,8 @@ def make_pose(animation: str, frame: int, two_handed: bool = False) -> Pose:
         pose.pelvis = vec(0, 0, 11.6 + 0.35 * breath)
         pose.hand_r = REST_HAND_R + vec(0, 0, 0.5 * late)
         pose.hand_l = vec(1.6, 0.6, -8.6 + 0.4 * late)
-        pose.sway = 0.7 + 0.5 * late
-        pose.swirl = 0.5 * np.sin(phase - 1.8)
+        pose.sway = 1.3 + 0.6 * late     # sempre há vento: a capa nunca fica parada
+        pose.swirl = 0.9 * np.sin(phase - 1.8)
     elif animation == "move":
         swing = np.sin(phase)
         pose.pitch = 14
@@ -168,4 +170,6 @@ def make_pose(animation: str, frame: int, two_handed: bool = False) -> Pose:
         pose.hand_r = vec(-3.0, hand_forward, hand_up - 1.0)
         pose.weapon = lerp(REST_WEAPON, vec(-0.5, 0.85, 0.0), min(frame / 3, 1.0))
         pose.sway = 0.3
+    pose.flutter = phase if ANIMATIONS[animation].get("loop") else 1.3 * frame
+    pose.pelvis = pose.pelvis * vec(1, 1, LEG_SCALE)
     return pose
