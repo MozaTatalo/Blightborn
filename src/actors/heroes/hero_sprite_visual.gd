@@ -8,7 +8,7 @@ extends SheetVisual
 ##
 ## Os efeitos presos ao corpo usam os marcadores da folha ([method
 ## ActorSheet.marker]): o [WeaponTrail] segue a lâmina de verdade e a
-## [HeroAura] acende na lanterna/velas e na arma carregada.
+## [ActorGlow] acende na lanterna/velas e na arma carregada.
 
 ## Centro do giro da arma (peito), relativo aos pés: o rastro é interpolado
 ## em arco em volta dele, não em linha reta entre dois quadros.
@@ -29,7 +29,7 @@ var _attack: AttackData
 var _ghosts: Array[Dictionary] = []  # { "at": Vector2 (global), "region": Rect2, "life": float }
 var _ghost_timer: float = 0.0
 var _trail: WeaponTrail
-var _aura: HeroAura
+var _aura: ActorGlow
 ## Posição (fracionária) no golpe no quadro anterior; < 0 = sem golpe.
 var _last_swing: float = -1.0
 var _impact_done: bool = false
@@ -49,7 +49,7 @@ func _ready() -> void:
 	_trail.name = "WeaponTrail"
 	_trail.color = hero.data.trail_color
 	add_child(_trail)
-	_aura = HeroAura.new()
+	_aura = ActorGlow.new()
 	_aura.name = "Aura"
 	_aura.color = hero.data.glow_color
 	_aura.weapon_color = hero.data.trail_color

@@ -1,6 +1,6 @@
 class_name WeaponTrail
 extends Node2D
-## Rastro da arma: uma fita luminosa que segue a lâmina de verdade.
+## Rastro da arma (ou da garra): uma fita luminosa que segue a lâmina de verdade.
 ##
 ## Quem usa chama [method add_sample] a cada quadro do golpe com a base e a
 ## ponta da arma (em coordenadas deste nó). As amostras envelhecem e a fita

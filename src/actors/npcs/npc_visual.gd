@@ -9,12 +9,17 @@ extends SheetVisual
 
 var _time: float = 0.0
 var _facing: Vector2
+var _glow: ActorGlow
 
 
 func _ready() -> void:
 	super()
 	_facing = rest_facing
 	_time = randf() * 4.0
+	if sheet.has_marker(&"glow"):
+		_glow = ActorGlow.new()
+		_glow.name = "Glow"
+		add_child(_glow)
 
 
 func _process(delta: float) -> void:
@@ -25,8 +30,13 @@ func _process(delta: float) -> void:
 		_facing = global_position.direction_to(hero.global_position)
 	else:
 		_facing = rest_facing
-	show_frame(&"idle", sheet.frame_at(&"idle", _time), _facing)
+	var frame := sheet.frame_at(&"idle", _time)
+	show_frame(&"idle", frame, _facing)
+	if _glow != null:
+		var direction := IsoMath.direction_8(_facing)
+		_glow.glow_at = sheet.marker(&"glow", &"idle", frame, direction)
+		_glow.lit = sheet.marker_lit(&"glow", &"idle", frame, direction)
 
 
 func _draw() -> void:
-	draw_shadow(8.0)
+	draw_shadow(11.0)

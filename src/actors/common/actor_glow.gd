@@ -1,10 +1,13 @@
-class_name HeroAura
+class_name ActorGlow
 extends Node2D
-## A luz que o herói carrega: clarão quente na lanterna/velas, brasas subindo
-## e um brilho que cresce na arma enquanto o golpe pesado é carregado.
+## A luz que um ator carrega: clarão na lanterna, nas velas ou na pústula,
+## partículas subindo dela e um brilho que cresce na arma (ou na garra)
+## enquanto o golpe é carregado.
 ##
-## Não sabe nada do herói: o visual diz a cada quadro onde estão os pontos de
+## Não sabe nada do ator: o visual diz a cada quadro onde estão os pontos de
 ## luz ([member glow_at], [member weapon_at]) e quanto a arma está carregada.
+
+enum Particles { NONE, EMBERS, SPORES }
 
 const EMBER_INTERVAL := Vector2(0.25, 0.7)
 
@@ -16,6 +19,10 @@ var weapon_at: Vector2 = Vector2.ZERO
 ## 0 = arma apagada; 1 = golpe pesado pronto para descer.
 var charge: float = 0.0
 var enabled: bool = true
+## Raio do clarão, em pixels.
+var radius: float = 15.0
+## O que sobe do ponto de luz.
+var particles: Particles = Particles.EMBERS
 ## Falso quando o corpo esconde a chama: sobra só um resto de claridade.
 var lit: bool = true
 
@@ -40,8 +47,10 @@ func _process(delta: float) -> void:
 		_ember_timer -= delta
 		if _ember_timer <= 0.0:
 			_ember_timer = randf_range(EMBER_INTERVAL.x, EMBER_INTERVAL.y)
-			if lit:
+			if lit and particles == Particles.EMBERS:
 				Vfx.embers(global_position + glow_at, 1)
+			elif lit and particles == Particles.SPORES:
+				Vfx.spores(global_position + glow_at, 1)
 	queue_redraw()
 
 
@@ -50,8 +59,8 @@ func _draw() -> void:
 		return
 	# Chama: tremula em dois ritmos para não parecer um pulso de máquina.
 	var flicker := (0.8 + 0.12 * sin(_time * 11.0) + 0.08 * sin(_time * 23.7)) * _visibility
-	_glow(glow_at, 15.0, Color(color, 0.42 * flicker))
-	_glow(glow_at, 5.0, Color(color.lerp(Color.WHITE, 0.5), 0.6 * flicker))
+	_glow(glow_at, radius, Color(color, 0.42 * flicker))
+	_glow(glow_at, radius / 3.0, Color(color.lerp(Color.WHITE, 0.5), 0.6 * flicker))
 	if charge > 0.01:
 		_glow(weapon_at, 6.0 + 12.0 * charge, Color(weapon_color, 0.75 * charge))
 		_glow(weapon_at, 3.0 + 3.0 * charge, Color(1, 1, 1, charge))
