@@ -1,0 +1,149 @@
+---
+tags: [blightborn, sistema, combate]
+status: em-progresso
+---
+
+# Classes e Habilidades
+
+## Objetivo
+Dar a cada herói **quatro jeitos de lutar** sem criar um "melhor". A classe muda a arma, a velocidade, o tipo de dano, o alcance e as quatro habilidades; o herói (história, retrato, talentos) continua o mesmo. Reforça **Combate técnico** (cada arma pede uma leitura diferente da luta) e **Desvantagem constante** (toda classe paga por aquilo que tem de bom). Ver [[Pilares de Design]].
+
+Pedido do Italo em 2026-12-01: quatro classes por herói, equiparadas, de escolha livre; quatro habilidades em escala (fraca, média, forte, suprema); barra de mana.
+
+## Referências estudadas
+Só o **desenho de sistema** serviu de inspiração. Nomes, personagens e arte são nossos.
+
+| Jogo | O que observamos | O que levamos |
+|------|------------------|---------------|
+| Grand Chase | Cada personagem tem até quatro classes, cada uma com arma e golpes próprios, e o jogador entra na fase com a que quiser. A barra de mana tem degraus: quanto mais cheia, mais forte a habilidade que sai. | Quatro classes por herói com arma própria. Mana em **quartos**: o degrau N gasta N quartos. |
+| Elsword | Habilidades em faixas de custo crescente e uma suprema à parte. A mana vem de **bater e apanhar**. Combos básicos emendam em habilidade. Habilidade forte congela o tempo um instante e mostra o retrato do personagem. | Mana só por combate. Habilidade cancela a recuperação do golpe. Pausa e entrada com retrato na suprema. |
+| Ambos | Golpes com antecipação curta, muitos acertos rápidos, rastro largo na arma, avanço do corpo a cada golpe. | Habilidade = fila de **batidas** curtas (ver Notas técnicas), cada uma com rastro, avanço e clarão. |
+
+O que **não** levamos: classe posterior mais forte que a anterior (nas referências a troca de classe também é progressão). Aqui as quatro valem o mesmo desde o primeiro minuto.
+
+## Regras
+
+### Classes
+- Cada herói tem **4 classes**. A primeira é a de origem (a arma com que ele aparece na história).
+- **Todas liberadas desde o início** e trocadas à vontade na fogueira do Refúgio: escolhe o herói, depois a arma. Não se troca no meio da incursão.
+- A classe define: arma (sprite próprio), vida, fôlego, velocidade, custo da esquiva, alcance, combo básico, tipo de dano e as 4 habilidades.
+- **Talentos são do herói**, não da classe: o que foi comprado na Santa vale para as quatro.
+
+### Orçamento (por que nenhuma é melhor)
+Cada classe tem nota de 1 a 5 em cinco eixos e **a soma é sempre 15**. Subir um eixo obriga a descer outro. As notas aparecem no menu de escolha.
+
+| Eixo | O que mede |
+|------|------------|
+| dano | dano por segundo do combo, contando sangramento/queimadura |
+| alcance | de onde acerta (corpo a corpo curto até projétil) |
+| ritmo | velocidade a pé e dos golpes, custo da esquiva |
+| defesa | vida |
+| controle | área atingida, empurrão, quebra de postura |
+
+Regras de bolso para ajustar números:
+- Quem acerta **de longe** bate cerca de 25% mais fraco que quem precisa encostar.
+- Quem tem **mal** (sangramento, queimadura) tem dano direto menor: o total só empata com o alvo vivo por alguns segundos.
+- **Lento** bate mais forte e em área maior, mas cada golpe errado custa mais tempo exposto.
+
+### Tipos de dano
+| Tipo | Efeito | Quem usa |
+|------|--------|----------|
+| cortante | nenhum efeito extra; números equilibrados | Errante |
+| contundente | empurrão grande; mais golpes pesados (quebram a postura de quem está atacando) | Coveiro, Carrasca |
+| perfurante | projéteis; os fortes atravessam a fileira | Batedor |
+| sangramento | 1 de dano a cada 0,5 s por 3 s; **acumula até 3 vezes** (premia bater rápido) | Esfolador, Disciplinante |
+| fogo | queimadura: 2 de dano a cada 0,5 s por 2 s; **não acumula** (premia espalhar) | Turiferária, Veladora |
+
+Sangramento e queimadura não interrompem nem empurram o inimigo.
+
+### Mana
+- Barra de **100**, cortada em 4 quartos, abaixo do fôlego na HUD.
+- **Não regenera sozinha.** Enche com: dano do combo básico (0,45 por ponto de dano), esquiva perfeita (+10) e dano recebido (0,3 por ponto).
+- Habilidade **não** devolve mana: ninguém sustenta habilidade com habilidade.
+- Começa a incursão com 25 (um quarto). No Refúgio a mana é infinita, para experimentar a classe.
+
+### Habilidades
+| Degrau | Tecla | Custo | Papel | Proteção |
+|--------|-------|-------|-------|----------|
+| I (fraca) | 1 ou Z | 25 | ferramenta do dia a dia | nenhuma |
+| II (média) | 2 ou X | 50 | abre espaço ou atravessa | nenhuma |
+| III (forte) | 3 ou C | 75 | o grande dano da classe | dano não interrompe |
+| IV (suprema) | 4 ou V | 100 | limpa a tela em volta | invulnerável; pausa e retrato |
+
+- No controle: RB, LT, RT e clique do analógico direito.
+- Habilidade só sai de parado, andando ou **na recuperação de um golpe** (o combo emenda nela). Não cancela em esquiva: gastou, está comprometido.
+- Sem mana para o degrau pedido, nada sai e toca o som de negação.
+- Dano de referência num alvo só: I ≈ 25, II ≈ 55, III ≈ 100, IV ≈ 160. Habilidade de área larga fica abaixo disso por alvo.
+- Os talentos de dano e de empurrão valem para as habilidades.
+
+### As classes
+**[[O Andarilho]]**
+
+| Classe | Arma | Tipo | Vida | Velocidade | dano/alcance/ritmo/defesa/controle |
+|--------|------|------|------|------------|-----------------------------------|
+| Errante | espada longa | cortante | 100 | 70 | 3 / 3 / 3 / 3 / 3 |
+| Esfolador | facas de esfola | sangramento | 85 | 80 | 4 / 1 / 5 / 2 / 3 |
+| Coveiro | pá de cova | contundente | 120 | 62 | 4 / 3 / 1 / 4 / 3 |
+| Batedor | besta de repetição | perfurante | 80 | 72 | 2 / 5 / 3 / 1 / 4 |
+
+**[[A Penitente]]**
+
+| Classe | Arma | Tipo | Vida | Velocidade | dano/alcance/ritmo/defesa/controle |
+|--------|------|------|------|------------|-----------------------------------|
+| Carrasca | malho de duas mãos | contundente | 135 | 60 | 5 / 2 / 1 / 5 / 2 |
+| Turiferária | turíbulo de guerra | fogo | 120 | 62 | 3 / 3 / 2 / 4 / 3 |
+| Disciplinante | flagelo de ganchos | sangramento | 110 | 68 | 3 / 4 / 4 / 2 / 2 |
+| Veladora | círio processional | fogo | 105 | 60 | 3 / 5 / 2 / 2 / 3 |
+
+As habilidades de cada classe estão na ficha do herói.
+
+## Interações com outros sistemas
+- **[[Maquina de Estados do Heroi]]**: estado novo `Skill`; `Attack` aceita golpes que disparam acertos próprios (classes à distância).
+- **[[Progressao e Recursos]]**: talentos e provisões continuam por herói e valem em todas as classes. O perfil grava a classe em uso de cada herói.
+- **[[Lobby e Fluxo de Jogo]]**: a fogueira abre a escolha de herói e, em seguida, a de classe.
+- **[[Game Feel e Impacto]]**: cada acerto de habilidade tem o próprio congelamento e tremor; a suprema congela 0,32 s na entrada.
+- **[[IA de Inimigos]]**: sangramento e queimadura chegam como dano sem cambaleio.
+- **[[Pipeline de Arte]]**: uma folha de sprites por classe (o herói com a arma dela).
+
+## Parâmetros ajustáveis
+| Parâmetro | Valor inicial | Faixa | Observação |
+|-----------|---------------|-------|------------|
+| Custo por degrau | 25 / 50 / 75 / 100 | — | `SkillData.TIER_COST` |
+| Mana por dano causado | 0,45 | 0,3–0,6 | `Hero.mana_per_damage`; uma Carcaça (34 de vida) rende cerca de 15 |
+| Mana por dano recebido | 0,3 | 0–0,5 | `Hero.mana_per_damage_taken` |
+| Mana por esquiva perfeita | 10 | 5–15 | `Hero.perfect_dodge_mana` |
+| Mana inicial | 25 | 0–50 | `ManaComponent.starting_mana` |
+| Sangramento | 1 × 6 pulsos, até 3 pilhas | — | `Affliction.KINDS` |
+| Queimadura | 2 × 4 pulsos, 1 pilha | — | `Affliction.KINDS` |
+| Pausa da suprema | 0,32 s | 0,2–0,5 | `skill_state.gd` |
+| Avanço que atravessa inimigos | 200 px/s ou mais | — | `skill_state.gd` |
+
+## Notas técnicas
+- **Dados** (`src/actors/heroes/data`): `ClassData` (a classe), `SkillData` (a habilidade), `SkillStrike` (um acerto: à frente, em volta ou projétil), `SkillKit` (atalhos para escrever fichas). `HeroData` guarda só identidade, classes e talentos.
+- **Fichas**: uma classe por arquivo em `src/actors/heroes/roster/classes/`. O herói lista as suas em `roster/<heroi>.gd`.
+- **Batidas**: uma habilidade é uma fila de `AttackData` (o mesmo dado do combo básico). Cada batida toca uma animação de golpe com seus tempos e solta os `SkillStrike` na fase ativa. Por isso o rastro da arma, o avanço e o peso funcionam sem código novo no visual, e uma rajada é só uma fila de batidas curtas.
+- **Execução**: `src/combat/strike_area.gd` (`StrikeArea`, um `Hitbox` solto no mundo que some sozinho) e `src/combat/affliction.gd` (`Affliction`). `Hitbox.attacker` diz quem bateu quando o hitbox não pertence à cena do herói.
+- **Recurso**: `src/components/mana_component.gd`.
+- **Estado**: `src/actors/heroes/states/skill_state.gd`.
+- **Tela**: `src/ui/hud/hud_bars.gd` (barra de mana e nome da classe), `src/ui/hud/skill_bar.gd` (as 4 casas, nome da habilidade e entrada da suprema), `src/ui/lobby/class_select_menu.gd`.
+- **Efeito**: `src/vfx/skill_blast.gd` (luz colorida + disco + raios do tamanho da área).
+
+### Como criar uma classe
+1. Desenhe a arma em `tools/art/weapons.py` e gere a folha (ver [[Pipeline de Arte]]).
+2. Copie um arquivo de `roster/classes/`, troque os números respeitando a soma 15 e escreva as 4 habilidades com `SkillKit`.
+3. Acrescente a classe na lista `hero.classes` do herói.
+
+## Questões em aberto
+- **Liberação**: as quatro classes abertas desde o início (como está) ou a 2ª, 3ª e 4ª conquistadas no jogo (cinzas, chefe, história)? O pedido foi "escolhe a que quiser", então ficou tudo aberto.
+- **Habilidades compráveis**: as quatro já vêm com a classe. Devem ser liberadas ou melhoradas na Santa?
+- **Talentos por classe**: hoje a árvore é do herói. Vale um ramo pequeno por classe?
+- **Golpes próprios**: as classes novas reaproveitam as três animações de golpe (corte, corte invertido, golpe de cima) e a estocada/disparo. Cada arma merece animações só dela.
+- **Fraquezas dos inimigos**: os tipos de dano ainda não têm resistência nem fraqueza no bestiário.
+- **Nome do recurso**: "mana" é provisório? Algo ligado à praga ou à fé caberia melhor no mundo.
+- **Balanceamento**: números de primeira passada, não testados em incursão longa.
+
+## Relacionados
+- [[Sistemas - Indice]]
+- [[Herois - Indice]]
+- [[O Andarilho]]
+- [[A Penitente]]

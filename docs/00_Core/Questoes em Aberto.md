@@ -22,9 +22,12 @@ Decisões pendentes. Ao decidir, registre a resposta, a data e mova o item para 
 - [ ] **Quantidade de heróis** no lançamento / na vertical slice.
 - [ ] **Estrutura do mundo** — hub + zonas, mundo aberto, procedural, híbrido?
 - [ ] **Morte e punição** — o que se perde ao morrer?
-- [ ] **Recursos de combate** — mana, stamina, outro recurso temático (ligado à praga?).
+- [ ] **Liberação de classes e habilidades** — tudo aberto desde o início (como está) ou conquistado? Ver [[Classes e Habilidades]].
+- [ ] **Nome do recurso das habilidades** — "mana" ou algo do mundo (praga, fé)?
 
 ## Decididas
+- [x] **Recursos de combate** — **fôlego** (golpes e esquiva) e **mana** (habilidades; só enche em combate). Mana pedida por Italo em 2026-12-01. Ver [[Classes e Habilidades]].
+- [x] **Classes** — cada herói tem **4 classes equiparadas**, de escolha livre, cada uma com arma e 4 habilidades. Pedido por Italo em 2026-12-01. Ver [[Classes e Habilidades]].
 - [x] **Engine** — **Godot 4 (4.4+), GDScript tipado.** Decidido por Italo em 2026-11-30. Motivos e configuração em [[Arquitetura do Projeto]].
 
 ## Relacionados

@@ -11,6 +11,7 @@ Sistemas de jogo e seu status.
 |-----------------------|-------------|------|
 | Arquitetura (Godot 4) | em-progresso | [[Arquitetura do Projeto]] |
 | Máquina de estados do herói | em-progresso | [[Maquina de Estados do Heroi]] |
+| Classes e habilidades | em-progresso | [[Classes e Habilidades]] |
 | Combate (game feel)   | em-progresso | [[Game Feel e Impacto]] |
 | Talentos e combos     | em-progresso | [[Progressao e Recursos]] (talentos; combos não iniciado) |
 | Progressão do herói   | em-progresso | [[Progressao e Recursos]] |
@@ -25,7 +26,8 @@ Sistemas de jogo e seu status.
 
 ## Notas
 - [[Arquitetura do Projeto]] — engine, configuração, pastas e princípios de código
-- [[Maquina de Estados do Heroi]] — Idle, Move, Attack (combo), Dodge, Hurt, Dead
+- [[Maquina de Estados do Heroi]] — Idle, Move, Attack (combo), Skill, Dodge, Hurt, Dead
+- [[Classes e Habilidades]] — quatro classes por herói, orçamento de equilíbrio, mana e as quatro habilidades
 - [[Game Feel e Impacto]] — pesquisa, hitstop, tremor, fôlego, sons e atmosfera
 - [[IA de Inimigos]] — estados, aviso de ataque, fila de ataque e ondas
 - [[Pipeline de Arte]] — especificações de sprites e tiles, paleta e como regerar a arte

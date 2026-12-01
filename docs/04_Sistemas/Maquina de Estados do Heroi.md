@@ -25,6 +25,11 @@ stateDiagram-v2
     Dodge --> Idle: fim da esquiva
     Idle --> Hurt: dano
     Move --> Hurt: dano
+    Idle --> Skill: habilidade (com mana)
+    Move --> Skill: habilidade (com mana)
+    Attack --> Skill: habilidade na recuperação
+    Skill --> Idle: fim da habilidade
+    Skill --> Hurt: dano (só degraus I e II)
     Attack --> Hurt: dano
     Hurt --> Idle: fim do stagger
     Hurt --> Dead: vida zerada
@@ -33,9 +38,10 @@ stateDiagram-v2
 
 | Estado | O que faz | Sai para |
 |--------|-----------|----------|
-| **Idle** | Parado, desacelera | Move, Attack, Dodge, Hurt |
-| **Move** | Anda em iso 2:1 com aceleração | Idle, Attack, Dodge, Hurt |
-| **Attack** | Golpe em 3 fases: *windup* → *active* → *recovery* | Attack (combo), Dodge, Idle/Move, Hurt |
+| **Idle** | Parado, desacelera | Move, Attack, Skill, Dodge, Hurt |
+| **Move** | Anda em iso 2:1 com aceleração | Idle, Attack, Skill, Dodge, Hurt |
+| **Attack** | Golpe em 3 fases: *windup* → *active* → *recovery* | Attack (combo), Skill, Dodge, Idle/Move, Hurt |
+| **Skill** | Habilidade: fila de batidas (golpes curtos com acertos próprios); não cancela | Idle/Move, Hurt (degraus I e II) |
 | **Dodge** | Investida curta com i-frames; tem cooldown | Idle/Move |
 | **Hurt** | Stagger + knockback; perde o controle | Idle, Dead |
 | **Dead** | Terminal; emite `Hero.died` | — |
@@ -46,12 +52,14 @@ stateDiagram-v2
 - **Active**: hitbox ligado, pequeno avanço (*lunge*).
 - **Recovery**: herói vulnerável. Só a esquiva cancela, e só se `dodge_cancelable`.
 - Apertar atacar durante o golpe fica no **buffer** (0,2 s); no fim da recuperação encadeia o próximo golpe. O último golpe do combo básico é pesado e **não** cancela em esquiva.
+- **Habilidade** entra de parado, andando ou na recuperação de qualquer golpe (é como o combo emenda nela). Regras em [[Classes e Habilidades]].
+- Classes à distância usam o mesmo estado: o golpe dispara projéteis em vez de ligar o hitbox (`AttackData.strikes`).
 - Levar dano interrompe qualquer fase (exceto durante a esquiva, que é invulnerável).
 
 ## Interações com outros sistemas
 - **Dano**: `Hurtbox` → `HealthComponent.damaged` → `Hero` pede `Hurt`; `died` → `Dead`.
 - **Visual**: estados chamam `hero.play_animation(nome)`; o sinal leva a direção em 8 vias.
-- **Talentos/combos** (futuro): heróis diferentes trocam a lista `combo` de `AttackData` e podem acrescentar estados (ex.: habilidade especial) sem mudar a máquina.
+- **Classes**: a classe em uso fornece a lista `combo` e as habilidades; a máquina é a mesma para todas (ver [[Classes e Habilidades]]).
 
 ## Parâmetros ajustáveis
 | Parâmetro | Valor inicial | Faixa | Observação |
@@ -61,7 +69,7 @@ stateDiagram-v2
 | `dodge_cooldown` | 0,45 s | 0,3–1,0 | Esquiva não é spam |
 | `hurt_stun` | 0,25 s | 0,15–0,5 | |
 | Buffer de input | 0,2 s | 0,1–0,3 | `InputBuffer.buffer_window` |
-| Golpe 1 | 8 dano · 0,10/0,08/0,22 s | | windup/active/recovery |
+| Golpe 1 (Errante) | 8 dano · 0,10/0,08/0,22 s | | windup/active/recovery |
 | Golpe 2 | 10 dano · 0,12/0,08/0,26 s | | |
 | Golpe 3 (pesado) | 18 dano · 0,22/0,10/0,40 s | | Não cancela em esquiva |
 
@@ -77,4 +85,5 @@ stateDiagram-v2
 
 ## Relacionados
 - [[Arquitetura do Projeto]]
+- [[Classes e Habilidades]]
 - [[Sistemas - Indice]]

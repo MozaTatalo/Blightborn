@@ -63,6 +63,8 @@ Detalhes planos de chão (sangue, ossos, veias da praga, círculo de giz) ficam 
 
 **Heróis** (`assets/sprites/heroes/wanderer` e `penitent`), 48 quadros por direção. Os dois usam as mesmas poses (`tools/art/hero_poses.py`); cada um tem a própria roupa (`gen_hero.py`, `gen_penitent.py`) e os panos vêm de `gear.py`.
 
+**Classes** ([[Classes e Habilidades]]): cada classe tem a própria folha, igual à do herói mas com a arma dela: `wanderer_daggers`, `wanderer_shovel`, `wanderer_crossbow`, `penitent_censer`, `penitent_scourge`, `penitent_candle` (as de origem são `wanderer` e `penitent`). As armas ficam em `tools/art/weapons.py`; a variável de ambiente `BLIGHT_WEAPON` escolhe qual desenhar e `tools/art/render_classes.sh` gera as seis (cerca de 7 min por folha). Besta e círio trocam os três golpes por uma estocada/disparo (`hero_poses.thrust`); o círio fica em pé fora dos golpes.
+
 | Animação | Quadros | Tempo |
 |---|---|---|
 | `idle` | 6 | 5 fps, em laço |
@@ -112,6 +114,7 @@ A folha dos heróis grava no JSON, para cada quadro e direção, onde ficam quat
 ## Como fazer
 - **Nova peça de cenário**: escreva uma função em `tools/art/gen_props.py` que monte um `VoxelModel`, registre com `register(...)` e rode o gerador. Depois use o nome no layout do mapa (ver [[Mapa e Cenario]]).
 - **Novo personagem**: copie `gen_husk.py`, escreva as poses (`make_pose`) e a roupa (`dress`), inclua em `build_all.py`. Na cena, o nó `Visual` aponta para a folha em `sheet_path`.
+- **Nova arma de classe**: escreva a função em `tools/art/weapons.py` (grave os marcadores `weapon_base` e `weapon_tip`), registre em `DRAW` e `STYLES`, e rode `BLIGHT_WEAPON=<nome> python tools/art/gen_hero.py` (ou `gen_penitent.py`).
 - **Nova animação**: acrescente em `ANIMATIONS` e trate em `make_pose`. O JSON se atualiza sozinho.
 
 ## Parâmetros ajustáveis
