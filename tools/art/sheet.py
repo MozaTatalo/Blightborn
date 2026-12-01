@@ -18,6 +18,8 @@ from rig import sheet_layout
 DIRECTIONS = 8
 #: Marcadores que são fontes de luz (ver ``marker_lit``).
 LIGHT_MARKERS = ("glow",)
+#: Materiais que brilham: chama e pústula da praga.
+LIGHT_RAMPS = ("fire", "pustule")
 
 
 def _render_frame(job: tuple[str, str, int, int]) -> tuple[np.ndarray, dict]:
@@ -30,11 +32,11 @@ def _render_frame(job: tuple[str, str, int, int]) -> tuple[np.ndarray, dict]:
 
 
 def marker_lit(image: np.ndarray, point: list[float]) -> int:
-    """1 se há pixel de fogo à vista perto do ponto; 0 se o corpo o esconde."""
+    """1 se há pixel aceso à vista perto do ponto; 0 se o corpo o esconde."""
     x, y = int(point[0]), int(point[1])
     patch = image[max(y - 2, 0):y + 3, max(x - 2, 0):x + 3]
-    fire = np.array(RAMPS["fire"], dtype=np.uint8)
-    seen = (patch[:, :, None, :3] == fire[None, None]).all(-1).any(-1) & (patch[..., 3] > 0)
+    glow = np.array([color for ramp in LIGHT_RAMPS for color in RAMPS[ramp]], dtype=np.uint8)
+    seen = (patch[:, :, None, :3] == glow[None, None]).all(-1).any(-1) & (patch[..., 3] > 0)
     return int(seen.any())
 
 

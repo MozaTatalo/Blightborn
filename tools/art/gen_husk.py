@@ -1,19 +1,24 @@
 """Gera a folha de sprites da Carcaça (assets/sprites/enemies/husk.png).
 
-Um morto que a praga pôs de pé: corcunda, braços compridos demais, carne
-esverdeada, trapos, olhos acesos e tumores da praga brotando das costas.
+Um morto que a praga pôs de pé: corcunda de tumores com espinhos de osso,
+costelas à mostra, mortalha em tiras, um braço inchado com garras compridas,
+a algema ainda no outro pulso, olhos e pústulas acesos.
 """
 from __future__ import annotations
 
 import numpy as np
 
 from common import ASSETS
+from gear import cloth, cloth_points, tatters
 from rig import Placer, Pose, Skeleton, solve, vec
 from sdf import Scene
 
-FRAME_SIZE = (64, 64)
-PIVOT = (32, 46)
-SCALE = 1.2
+FRAME_SIZE = (96, 96)
+PIVOT = (48, 70)
+SCALE = 1.5
+RIM_LIGHT = True
+#: Quanto os trapos abrem para trás em cada animação.
+SWAY = {"chase": 1.8, "strike": 3.0, "recover": 1.6, "stagger": -1.0, "windup": 0.2}
 
 ANIMATIONS = {
     "spawn": {"frames": 6, "fps": 8},
@@ -120,36 +125,106 @@ def make_pose(animation: str, frame: int) -> tuple[Pose, float]:
     return pose, sink
 
 
-def dress(scene: Scene, s: Skeleton, place: Placer) -> None:
-    p = place
-    back = -s.forward
-    for hip, knee, foot in ((s.hip_l, s.knee_l, s.foot_l), (s.hip_r, s.knee_r, s.foot_r)):
+def dress(scene: Scene, s: Skeleton, place: Placer, sway: float = 0.5) -> None:
+    """Veste o esqueleto: carne podre, mortalha em tiras, corcunda de tumores
+    com espinhos de osso e o braço direito inchado pela praga."""
+    _legs(scene, s, place)
+    _torso(scene, s, place, sway)
+    _hump(scene, s, place)
+    _head(scene, s, place)
+    _arms(scene, s, place)
+
+
+def _legs(scene: Scene, s: Skeleton, p: Placer) -> None:
+    for index, (hip, knee, foot) in enumerate(((s.hip_l, s.knee_l, s.foot_l), (s.hip_r, s.knee_r, s.foot_r))):
         ankle = foot + vec(0, 0, 1.3)
-        scene.capsule(p(hip), p(knee), 1.8, 1.5, "rot", -1)
-        scene.capsule(p(knee), p(ankle), 1.4, 1.2, "rot", -2)
-        scene.capsule(p(ankle), p(foot + vec(0, 2.2, 0.9)), 1.4, 1.2, "rot", -2)
-    # Tronco magro, barriga aberta, trapos na cintura.
-    scene.capsule(p(s.pelvis), p(s.chest), 3.3, 4.2, "rot", 0)
-    scene.sphere(p(s.pelvis + s.spine * 3.6 + s.forward * 2.4), 2.3, "gore", 0)
-    scene.capsule(p(s.pelvis + s.spine * 1.0), p(s.pelvis - s.spine * 4.2 + back * 0.6), 3.7, 4.4, "rags", 0)
-    scene.capsule(p(s.chest + back * 1.0 + s.side * 2.0), p(s.pelvis + s.spine * 4.0 + back * 2.8 + s.side * 1.0), 2.4, 2.8, "rags", 1)
-    # Tumores da praga nas costas, com uma pústula acesa.
-    hump = s.chest + back * 2.6 + s.spine * 0.5
-    scene.sphere(p(hump - s.side * 1.6), 3.0, "blight", 1)
-    scene.sphere(p(hump + s.side * 2.2 - s.spine * 2.4), 2.2, "blight", 0)
-    scene.sphere(p(hump - s.side * 2.6 + s.spine * 2.2 + back * 0.8), 1.25, "pustule", 0, emissive=True, priority=True)
-    # Cabeça sem pescoço, mandíbula solta, olhos acesos.
-    scene.sphere(p(s.head), 3.4, "rot", 1)
-    scene.sphere(p(s.head + s.forward * 1.6 - s.spine * 2.4), 2.1, "gore", -1)
-    eyes = s.head + s.forward * 3.0 + s.spine * 0.3
-    scene.sphere(p(eyes + s.side * 1.35), 0.85, "eye", 0, emissive=True, priority=True)
-    scene.sphere(p(eyes - s.side * 1.35), 0.85, "eye", 0, emissive=True, priority=True)
-    # Braços compridos, mãos em garra de osso.
-    for shoulder, elbow, hand in ((s.shoulder_l, s.elbow_l, s.hand_l), (s.shoulder_r, s.elbow_r, s.hand_r)):
-        scene.capsule(p(shoulder), p(elbow), 1.7, 1.3, "rot", 0)
-        scene.capsule(p(elbow), p(hand), 1.3, 1.1, "rot", -1)
-        scene.sphere(p(hand), 1.6, "bone", -1)
-        scene.capsule(p(hand), p(hand + s.forward * 1.6 - s.spine * 1.6), 0.9, 0.5, "bone", 1, priority=True)
+        scene.capsule(p(hip), p(knee), 1.9, 1.6, "rot", -1)
+        # Uma canela já é só osso; a outra ainda tem carne e uma faixa.
+        scene.capsule(p(knee), p(ankle), 1.0 if index else 1.5, 0.9 if index else 1.3, "bone" if index else "rot", -2)
+        scene.sphere(p(knee), 1.5, "bone" if index else "rags", -1 if index else 1)
+        scene.capsule(p(ankle), p(foot + vec(0, 2.4, 0.9)), 1.5, 1.2, "rot", -2)
+
+
+def _torso(scene: Scene, s: Skeleton, p: Placer, sway: float) -> None:
+    back = -s.forward
+    scene.capsule(p(s.pelvis), p(s.chest), 3.3, 4.4, "rot", 0)
+    # Costelas à mostra de um lado e a barriga aberta, com as tripas pendendo.
+    for index in range(3):
+        rib = s.chest - s.spine * (1.2 + 1.7 * index) + s.forward * 3.2
+        scene.capsule(p(rib + s.side * 0.4), p(rib + s.side * 3.6 - s.forward * 1.2), 0.75, 0.6, "bone", 1, priority=True)
+    belly = s.pelvis + s.spine * 2.6 + s.forward * 2.6 - s.side * 0.6
+    scene.sphere(p(belly), 2.5, "gore", 0)
+    scene.capsule(p(belly - s.side * 0.8), p(belly - s.side * 1.4 - vec(0, 0, 4.2) + s.forward * 0.6), 1.0, 0.7, "gore", 2)
+    # Mortalha: tanga em tiras e um resto de pano atravessado no ombro.
+    scene.capsule(p(s.pelvis + s.spine * 1.0), p(s.pelvis - s.spine * 1.6), 3.7, 4.0, "rags", 0)
+    for sign, length in ((1.0, 6.5), (-1.0, 5.0)):
+        top = s.pelvis + s.forward * 3.4 * sign - s.spine * 0.5
+        line = cloth_points(top, back, s.side, length, sway * (0.6 if sign > 0 else 1.2), 0.6 * sign, steps=3)
+        cloth(scene, p, line, s.side, 2.6, 2.0, "rags", 1 if sign > 0 else -1, 0.7)
+        tatters(scene, p, line[-1], back, s.side, 2.0, (1.8, 0.8, 2.4), sway, "rags", -1)
+    sash = cloth_points(s.shoulder_l + back * 2.2 + s.spine * 0.6, back, s.side, 9.0, 1.0 + sway, 1.2, steps=3)
+    cloth(scene, p, sash, s.side, 2.2, 1.6, "rags", 2, 0.7)
+    tatters(scene, p, sash[-1], back, s.side, 1.6, (2.2, 1.0), sway, "rags", 0)
+    scene.capsule(p(s.shoulder_l + s.spine * 0.9), p(s.chest + s.forward * 3.6 - s.side * 2.6 - s.spine * 3.0), 1.5, 1.3, "rags", 2)
+
+
+def _hump(scene: Scene, s: Skeleton, p: Placer) -> None:
+    """Tumores da praga nas costas, espinhos de osso rompendo a pele e pústulas acesas."""
+    back = -s.forward
+    hump = s.chest + back * 2.8 + s.spine * 0.8
+    scene.sphere(p(hump - s.side * 1.4), 3.7, "blight", 1)
+    scene.sphere(p(hump + s.side * 2.6 - s.spine * 2.2), 2.8, "blight", 0)
+    scene.sphere(p(hump - s.side * 3.4 - s.spine * 2.6 + back * 0.4), 2.2, "blight", 2)
+    for side, lean, length in ((-2.4, 0.9, 6.5), (0.6, 0.5, 8.0), (3.2, 1.3, 5.0)):
+        root = hump + s.side * side + s.spine * 1.6
+        tip = root + s.spine * length * 0.8 + back * length * lean * 0.5 + s.side * side * 0.5
+        scene.capsule(p(root), p(tip), 1.1, 0.2, "bone", 1, priority=True)
+    main = hump - s.side * 2.8 + s.spine * 2.6 + back * 1.6
+    scene.sphere(p(main), 1.5, "pustule", 1, emissive=True, priority=True)
+    scene.sphere(p(hump + s.side * 3.4 + back * 1.6 - s.spine * 0.6), 1.0, "pustule", 0, emissive=True, priority=True)
+    scene.sphere(p(s.shoulder_r + s.spine * 1.6 + back * 0.6), 0.9, "pustule", -1, emissive=True, priority=True)
+    scene.mark("glow", p(main))
+
+
+def _head(scene: Scene, s: Skeleton, p: Placer) -> None:
+    # Cabeça sem pescoço, crânio aparecendo, mandíbula solta, olhos acesos.
+    scene.sphere(p(s.head), 3.5, "rot", 1)
+    scene.sphere(p(s.head + s.spine * 1.2 - s.side * 1.2 - s.forward * 0.4), 2.7, "bone", -1)
+    jaw = s.head + s.forward * 1.9 - s.spine * 2.7
+    scene.sphere(p(jaw), 2.2, "gore", -1)
+    scene.capsule(p(jaw - s.side * 1.3 + s.forward * 1.5), p(jaw + s.side * 1.3 + s.forward * 1.5), 0.7, 0.7, "bone", 2, priority=True)
+    eyes = s.head + s.forward * 3.1 + s.spine * 0.3
+    scene.sphere(p(eyes + s.side * 1.4), 0.95, "eye", 0, emissive=True, priority=True)
+    scene.sphere(p(eyes - s.side * 1.4), 0.95, "eye", 0, emissive=True, priority=True)
+
+
+def _arms(scene: Scene, s: Skeleton, p: Placer) -> None:
+    # Braço esquerdo: magro, com a algema de quando o enterraram vivo.
+    scene.capsule(p(s.shoulder_l), p(s.elbow_l), 1.7, 1.3, "rot", 0)
+    scene.capsule(p(s.elbow_l), p(s.hand_l), 1.3, 1.1, "rot", -1)
+    wrist = s.elbow_l + (s.hand_l - s.elbow_l) * 0.75
+    scene.sphere(p(wrist), 1.6, "iron", 2, priority=True, metal=True)
+    for link in (1.6, 3.0):
+        scene.sphere(p(wrist - vec(0, 0, link)), 0.8, "iron", 3, priority=True, metal=True)
+    _claws(scene, s, p, s.hand_l, 1.5, 2.6, (-0.8, 0.8))
+    # Braço direito: inchado de praga, mão enorme, garras compridas de osso.
+    scene.capsule(p(s.shoulder_r), p(s.elbow_r), 2.3, 2.0, "rot", 0)
+    scene.sphere(p(s.shoulder_r - s.side * 0.6), 2.7, "blight", 1)
+    scene.capsule(p(s.elbow_r), p(s.hand_r), 2.1, 1.9, "blight", 2)
+    tip = _claws(scene, s, p, s.hand_r, 2.3, 5.2, (-1.4, 0.0, 1.4))
+    scene.mark("weapon_base", p(s.elbow_r))
+    scene.mark("weapon_tip", p(tip))
+
+
+def _claws(scene: Scene, s: Skeleton, p: Placer, hand, palm: float, length: float, spread: tuple[float, ...]):
+    """Mão com garras de osso abertas em leque. Devolve a ponta da garra do meio."""
+    scene.sphere(p(hand), palm, "bone", -1)
+    reach = s.forward * 0.75 - s.spine * 0.66
+    tips = []
+    for offset in spread:
+        tips.append(hand + reach * (length + palm * 0.5) + s.side * offset * 1.3)
+        scene.capsule(p(hand + s.side * offset * 0.6), p(tips[-1]), 0.9, 0.25, "bone", 2, priority=True)
+    return tips[len(tips) // 2]
 
 
 def frame_scene(animation: str, frame: int, direction: int) -> Scene:
@@ -158,7 +233,7 @@ def frame_scene(animation: str, frame: int, direction: int) -> Scene:
     pose.foot_l = pose.foot_l - vec(0, 0, sink)
     pose.foot_r = pose.foot_r - vec(0, 0, sink)
     scene = Scene(clip_ground=sink > 0)
-    dress(scene, solve(pose, torso=9.0, neck=1.0, head=3.0, shoulder=4.6, hip=2.6), Placer(direction))
+    dress(scene, solve(pose, torso=9.0, neck=1.0, head=3.0, shoulder=4.8, hip=2.6), Placer(direction), SWAY.get(animation, 0.5))
     return scene
 
 
