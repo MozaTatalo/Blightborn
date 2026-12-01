@@ -28,9 +28,8 @@ func _draw() -> void:
 		_text("O REFÚGIO", Vector2(0, 84), width, HORIZONTAL_ALIGNMENT_CENTER, 16, Color(EMBER, alpha))
 		_text(_banner_sub(), Vector2(0, 98), width, HORIZONTAL_ALIGNMENT_CENTER, 8, Color(TEXT_DIM, alpha))
 
-	var hero_data := HeroRoster.find(Profile.selected_hero)
-	_text(hero_data.display_name.to_upper(), Vector2(8, 34), 300, HORIZONTAL_ALIGNMENT_LEFT, 8, TEXT)
-	_text(_supplies_line(), Vector2(8, 44), 300, HORIZONTAL_ALIGNMENT_LEFT, 8, TEXT_DIM)
+	# Retrato, nome e barras ficam com o HudBars; aqui só o alforje, logo abaixo.
+	_text(_supplies_line(), Vector2(9, 54), 300, HORIZONTAL_ALIGNMENT_LEFT, 8, TEXT_DIM)
 
 	var right := width - 308.0
 	_text("CINZAS %d" % Profile.ashes, Vector2(right, 14), 300, HORIZONTAL_ALIGNMENT_RIGHT, 8, EMBER)

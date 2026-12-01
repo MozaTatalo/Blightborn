@@ -1,5 +1,8 @@
 extends Control
-## Barras de vida e fôlego do herói (canto superior esquerdo).
+## Retrato, nome e barras de vida e fôlego do herói (canto superior esquerdo).
+##
+## O retrato vem de [PortraitCatalog] pelo id do herói e treme junto com as
+## barras quando ele apanha.
 ##
 ## A vida perdida fica um instante em claro antes de escoar ("barra fantasma"):
 ## mostra o tamanho do golpe que acabou de entrar.
@@ -10,6 +13,10 @@ const HEALTH_GHOST := Color(0.9, 0.82, 0.7)
 const STAMINA := Color(0.62, 0.66, 0.30)
 const STAMINA_EMPTY := Color(0.5, 0.2, 0.15)
 const GHOST_DELAY := 0.45
+const NAME := Color(0.82, 0.78, 0.70)
+## Lado do retrato na HUD (metade do tamanho guardado: escala exata).
+const PORTRAIT_SIZE := 32.0
+const PORTRAIT_GAP := 7.0
 
 @export var hero: Hero
 @export var health_size: Vector2 = Vector2(110, 7)
@@ -18,10 +25,12 @@ const GHOST_DELAY := 0.45
 var _ghost_ratio: float = 1.0
 var _ghost_wait: float = 0.0
 var _shake: float = 0.0
+var _font: Font
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_font = ThemeDB.fallback_font
 	if hero:
 		hero.health.damaged.connect(_on_damaged)
 
@@ -42,7 +51,13 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	if hero == null:
 		return
-	var origin := Vector2(8, 8) + Vector2(randf_range(-2, 2), randf_range(-2, 2)).round() * _shake
+	var corner := Vector2(9, 9) + Vector2(randf_range(-2, 2), randf_range(-2, 2)).round() * _shake
+	var portrait := Rect2(corner, Vector2.ONE * PORTRAIT_SIZE)
+	var accent := hero.data.glow_color
+	if _shake > 0.05:
+		accent = accent.lerp(HEALTH.lightened(0.3), _shake)
+	PortraitFrame.draw(self, portrait, hero.data.id, accent)
+	var origin := corner + Vector2(PORTRAIT_SIZE + PORTRAIT_GAP, 1)
 	var ratio := _health_ratio()
 	draw_rect(Rect2(origin - Vector2.ONE, health_size + Vector2(2, 2)), FRAME)
 	draw_rect(Rect2(origin, Vector2(health_size.x * _ghost_ratio, health_size.y)), HEALTH_GHOST)
@@ -58,6 +73,9 @@ func _draw() -> void:
 	if stamina_ratio <= 0.0:
 		draw_rect(Rect2(stamina_origin, stamina_size), Color(STAMINA_EMPTY, 0.6))
 	draw_rect(Rect2(stamina_origin, Vector2(stamina_size.x * stamina_ratio, stamina_size.y)), STAMINA)
+	var name_at := stamina_origin + Vector2(0, stamina_size.y + 11)
+	draw_string(_font, name_at + Vector2.ONE, hero.data.display_name.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, 200, 8, Color(0, 0, 0, 0.8))
+	draw_string(_font, name_at, hero.data.display_name.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, 200, 8, NAME)
 
 
 func _health_ratio() -> float:

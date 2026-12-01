@@ -19,11 +19,12 @@
 [ext_resource type="Script" path="res://src/ui/lobby/hero_select_menu.gd" id="16_heroes"]
 [ext_resource type="Script" path="res://src/ui/lobby/talent_menu.gd" id="17_talents"]
 [ext_resource type="Script" path="res://src/ui/lobby/trade_menu.gd" id="18_trade"]
+[ext_resource type="Script" path="res://src/ui/dialogue/dialogue_box.gd" id="19_dialogue"]
 
 [sub_resource type="ShaderMaterial" id="Material_atmosphere"]
 shader = ExtResource("8_shader")
 
-[node name="Lobby" type="Node2D" node_paths=PackedStringArray("map", "hero", "camera", "campfire", "shrine", "collector", "hero_menu", "talent_menu", "trade_menu")]
+[node name="Lobby" type="Node2D" node_paths=PackedStringArray("map", "hero", "camera", "campfire", "shrine", "collector", "hero_menu", "talent_menu", "trade_menu", "dialogue")]
 script = ExtResource("12_lobby")
 map = NodePath("Map")
 hero = NodePath("Entities/Hero")
@@ -34,6 +35,7 @@ collector = NodePath("Entities/Collector")
 hero_menu = NodePath("HUD/HeroSelectMenu")
 talent_menu = NodePath("HUD/TalentMenu")
 trade_menu = NodePath("HUD/TradeMenu")
+dialogue = NodePath("HUD/Dialogue")
 
 [node name="Darkness" type="CanvasModulate" parent="."]
 color = Color(0.56, 0.56, 0.66, 1)
@@ -155,4 +157,14 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("18_trade")
+hero = NodePath("../../Entities/Hero")
+
+[node name="Dialogue" type="Control" parent="HUD" node_paths=PackedStringArray("hero")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("19_dialogue")
 hero = NodePath("../../Entities/Hero")

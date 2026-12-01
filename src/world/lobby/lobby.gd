@@ -16,6 +16,7 @@ extends Node2D
 @export var hero_menu: ListMenu
 @export var talent_menu: ListMenu
 @export var trade_menu: ListMenu
+@export var dialogue: DialogueBox
 
 
 func _ready() -> void:
@@ -32,7 +33,7 @@ func _ready() -> void:
 	_place(shrine, &"shrine", talent_menu)
 	if collector:
 		collector.global_position = map.marker_position(&"collector")
-		(collector.get_node(^"Talk") as Interactable).interacted.connect(trade_menu.open)
+		(collector.get_node(^"Talk") as Interactable).interacted.connect(_talk_to_collector)
 
 
 func _place(point: Interactable, marker: StringName, menu: ListMenu) -> void:
@@ -41,3 +42,13 @@ func _place(point: Interactable, marker: StringName, menu: ListMenu) -> void:
 	point.global_position = map.marker_position(marker)
 	if menu:
 		point.interacted.connect(menu.open)
+
+
+## A Coletora fala primeiro; a troca abre quando a conversa acaba.
+func _talk_to_collector() -> void:
+	if dialogue == null:
+		trade_menu.open()
+		return
+	dialogue.play(CollectorTalk.lines(Profile.selected_hero))
+	await dialogue.finished
+	trade_menu.open()
