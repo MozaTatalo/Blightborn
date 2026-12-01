@@ -6,13 +6,12 @@ status: em-progresso
 # Pipeline de Arte
 
 > [!warning] Visão lateral (2026-12-01)
-> O jogo passou de isométrico para [[Visao Lateral|plataforma em visão lateral]]. O que vale hoje:
-> - **Cenário**: `gen_stage.py` gera o chão em corte, os andaimes, o céu e os fundos de parallax em `assets/stage/`; `gen_props.py` desenha os props **de frente** (`voxel.render_front`), ampliados 2x, com a âncora na linha do chão. O gerador de chão isométrico (`gen_ground.py`) saiu.
-> - **Personagens**: os geradores (`gen_hero.py` etc.) não foram refeitos; as folhas atuais são provisórias e os definitivos vêm do PixelLab, por [[Import de Sprites]].
-> As seções abaixo sobre ladrilho isométrico e 8 direções ficam como histórico até a próxima revisão.
+> O jogo passou de isométrico para [[Visao Lateral|plataforma em visão lateral]].
+> - **Cenário**: refeito por inteiro em perfil (seção "Cenário em perfil" abaixo). Nada mais é isométrico nem voxel.
+> - **Personagens**: os geradores (`gen_hero.py` etc.) não foram refeitos; as folhas atuais são provisórias e os definitivos vêm do PixelLab, por [[Import de Sprites]]. O que este documento diz sobre 8 direções fica como histórico.
 
 ## Objetivo
-Dar ao jogo pixel art de verdade (personagens e cenário) com um estilo único e coerente, sem depender de desenhar centenas de quadros à mão. Sustenta a direção visual do [[GDD - Visao Geral]]: isométrico 2:1, grimdark, dessaturado.
+Dar ao jogo pixel art de verdade (personagens e cenário) com um estilo único e coerente, sem depender de desenhar centenas de quadros à mão. Sustenta a direção visual do [[GDD - Visao Geral]]: plataforma em visão lateral, grimdark, dessaturado.
 
 > [!info] Como a arte é feita hoje
 > Toda a arte é **gerada por scripts** em `tools/art/` (Python + numpy + Pillow) e gravada como PNG em `assets/`. Os scripts são determinísticos: rodar de novo gera os mesmos arquivos. Arte desenhada à mão pode substituir qualquer PNG depois, desde que respeite as especificações abaixo.
@@ -20,7 +19,8 @@ Dar ao jogo pixel art de verdade (personagens e cenário) com um estilo único e
 Para regerar tudo: `python tools/art/build_all.py` (leva cerca de 15 minutos; as folhas dos heróis são a parte lenta).
 
 ## Regras de estilo
-- **Luz sempre do alto à esquerda.** No cenário: topo claro, face esquerda média, face direita escura. Nos personagens: mesma direção.
+- **Luz sempre do alto à esquerda.** No cenário: a borda de cima/esquerda de cada forma clareia um tom e a de baixo/direita escurece um tom. Nos personagens: mesma direção.
+- **Dois planos de cenário.** O muro do fundo é escurecido e esfriado (`side.FAR_TINT`); props e atores ficam na cor cheia, na frente.
 - **Paleta única** em `tools/art/common.py` (`RAMPS`): cada material tem uma rampa de 7 tons, da sombra para a luz. Nada usa cor fora das rampas.
 - **Cores com significado.** Carmesim e ouro = heróis e gente viva. Roxo = praga. Amarelo-esverdeado aceso = praga. Vermelho no chão = perigo (ver [[Game Feel e Impacto]]). Laranja = fogo, o único conforto.
 - **Contorno escuro de 1 px** em personagens e props soltos; paredes não têm contorno (precisam emendar umas nas outras).
@@ -29,33 +29,31 @@ Para regerar tudo: `python tools/art/build_all.py` (leva cerca de 15 minutos; as
 
 ## Especificações
 
-### Chão
+### Cenário em perfil
+Tudo é desenhado **de lado, chapado**, na densidade de pixel do jogo (1 px = 1 px, sem ampliar). O volume vem só do sombreado.
+
+| Script | O que faz |
+|---|---|
+| `side.py` | Kit de pintura: tela `Sprite` (X para a direita, Y para cima, origem no chão ao centro), formas (`rect`, `ellipse`, `capsule`, `polygon`), chanfro de luz automático, `tilted` e o plano do fundo (`push_back`) |
+| `props_masonry.py` | Muro modular, torres das pontas, paliçada, colunas, entulho e o arco da Brecha |
+| `props_objects.py` | Santa, altar, velas, covas, árvores, poço, barris, barraca, estacas, forca, braseiro, fogueira e a praga |
+| `gen_props.py` | Monta o atlas `assets/tilesets/props.png` + `props.json` |
+| `gen_decals.py` | Miudezas do chão em perfil (`decals.png` + `decals.json`) e a chama (`assets/vfx/flame.png`) |
+| `gen_stage.py` | Chão em corte, andaimes, céu, parallax e primeiro plano em `assets/stage/` |
+
 | Item | Valor |
 |---|---|
-| Tile | losango 64×32 px (2:1) |
-| Unidade de chão | 1 tile = 32×32 unidades; 1 unidade = 1 px na vertical da tela |
-| Arquivos | `assets/tilesets/ground_<terreno>.png` + `ground.json` |
-| Organização | grade de células 64×32; o tile (x, y) usa a célula (x mod N, y mod N) |
+| Módulo do muro | 32 px de largura; fiadas de 8 px, tijolos de 16 px |
+| Alturas do muro | `wall_full` 112, `wall_high` 88, `wall_mid` 64, `wall_low` 40, `wall_stub` 16 px (3 variações cada: lisa com rachadura, seteira, pilastra) |
+| Torre das pontas | `tower_0/1`, 48×128 px, empilhável |
+| Âncora | pixel do sprite no chão, sob o centro da base |
+| `kind` no JSON | `wall` (plano do fundo), `tower` ou `prop` |
+| Chão | faixa de 256 px que repete: capa de lajes de 5 px, alvenaria de 64 px e 32 px sumindo no escuro |
+| Miudezas | a última linha do desenho assenta no chão (afunda 1 px) |
+| Chama | 8 quadros de 16×20, âncora na base ao centro |
 
-Cada terreno é uma textura **contínua** que se repete a cada N tiles (pátio: 8, terra: 4, capela: 4). As pedras atravessam a borda dos tiles, por isso a grade não aparece.
-
-| Terreno | Uso |
-|---|---|
-| `courtyard` | Pátio de lajes gastas, com falhas de terra e musgo |
-| `earth` | Terra morta fora dos muros |
-| `chapel` | Piso em xadrez da capela |
-
-### Paredes e props
-| Item | Valor |
-|---|---|
-| Escala | 1 voxel = 2 px de largura × 1 px de altura (mesma escala do chão) |
-| Célula de parede | 16×16 unidades (meio tile), em tela um losango 32×16 |
-| Alturas de muro | `wall_full` 42, `wall_high` 34, `wall_mid` 24, `wall_low` 14, `wall_stub` 7 px (3 variações cada) |
-| Arquivos | `assets/tilesets/props.png` + `props.json` |
-| Âncora | pixel do sprite que fica no ponto de chão da peça (centro da pegada) |
-| Pegada | retângulo de colisão em unidades de chão (`footprint`) |
-
-Detalhes planos de chão (sangue, ossos, veias da praga, círculo de giz) ficam em `decals.png` + `decals.json`. O fogo é `assets/vfx/flame.png`: 8 quadros de 16×20, âncora na base ao centro.
+> [!tip] Peça nova
+> Escreva uma função que devolve um `Sprite` em `props_objects.py` (ou `props_masonry.py`), registre em `gen_props.build_all()` e rode `python tools/art/gen_props.py`. Depois é só usar o nome no layout do mapa.
 
 ### Personagens
 | Item | Valor |
@@ -164,7 +162,7 @@ Referências de estudo (só princípios de movimento, nada de arte copiada): os 
 | Duração do rastro | 0,16 s (`WeaponTrail.LIFE`) | O golpe pesado dura 60% a mais |
 | Superamostragem | 3×3 (`sdf.SUPERSAMPLE`) | Mais alto = contorno mais estável, geração mais lenta |
 | Luz nos atores | 0,4 (`light_gain`) | Subir deixa os atores mais claros perto do fogo |
-| Tons por face (voxel) | topo 4, esquerda 3, direita 1 | Contraste do cenário |
+| Plano do fundo | 0,60 / 0,62 / 0,72 (`side.FAR_TINT`) | Quanto o muro escurece e esfria atrás dos atores |
 
 ## Dependências
 - [[Arquitetura do Projeto]] — viewport 640×360, filtro nearest, `SideView`

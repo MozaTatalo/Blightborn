@@ -11,6 +11,8 @@ const BORDER := 96.0
 ## Altura (px) das barreiras das pontas: ninguém pula por cima.
 const END_HEIGHT := 600.0
 const PLATFORM_THICKNESS := 6.0
+## Quantos andares de torre fecham cada ponta do palco.
+const TOWER_STOREYS := 3
 
 ## Qual mapa montar (ver [MapLayouts]).
 @export var layout_id: StringName = &"ruined_courtyard"
@@ -116,13 +118,15 @@ func _add_box(body: StaticBody2D, rect: Rect2) -> CollisionShape2D:
 	return shape
 
 
-## Muro do fundo, mais as pontas: uma torre de muro de cada lado.
+## Muro do fundo, mais as pontas: uma torre empilhada de cada lado.
 func _build_walls() -> void:
 	for column: int in layout.walls:
 		_place(layout.walls[column], Vector2((column + 0.5) * MapLayout.BLOCK, 0.0))
-	for column: int in [-1, layout.block_columns()]:
-		for level: int in 3:
-			_place(&"wall_full_%d" % ((column + level) % 3 if column >= 0 else level), Vector2((column + 0.5) * MapLayout.BLOCK, -78.0 * level))
+	var storey := _catalog.prop_height(&"tower_0")
+	var half := _catalog.prop_region(&"tower_0").size.x * 0.5
+	for level: int in TOWER_STOREYS:
+		_place(&"tower_%d" % (level % 2), Vector2(-half, -storey * level))
+		_place(&"tower_%d" % ((level + 1) % 2), Vector2(layout.length + half, -storey * level))
 
 
 func _build_props() -> void:

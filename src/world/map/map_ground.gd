@@ -1,14 +1,15 @@
 class_name MapGround
 extends Node2D
 ## Desenha o chão do palco em corte (a faixa repetida ao longo do mapa), os
-## andaimes das plataformas e os detalhes rasteiros (ossos, mato, sangue
-## seco). É estático: desenha uma vez só.
+## andaimes das plataformas e as miudezas em perfil (ossos, mato, pedras). É estático: desenha uma vez só.
 
 const STAGE := "res://assets/stage/"
 const PLANKS := preload("res://assets/stage/platform.png")
 const POST := preload("res://assets/stage/post.png")
 ## Quanto o chão continua além das pontas do palco (debaixo dos muros).
 const OVERHANG := 96.0
+## Quanto as miudezas afundam no chão (px), para não parecerem coladas por cima.
+const SINK := 1.0
 ## De quantos em quantos px um andaime ganha um esteio.
 const POST_SPACING := 64.0
 
@@ -40,7 +41,7 @@ func _draw() -> void:
 	for decal: Dictionary in _layout.decals:
 		var decal_name: StringName = decal["name"]
 		var region := _catalog.decal_region(decal_name)
-		var top_left := Vector2(roundf(float(decal["x"]) - region.size.x * 0.5), -region.size.y * 0.5)
+		var top_left := Vector2(roundf(float(decal["x"]) - region.size.x * 0.5), SINK - region.size.y)
 		var target := Rect2(top_left, region.size)
 		if decal.get("flip", false):
 			target = Rect2(top_left + Vector2(region.size.x, 0.0), Vector2(-region.size.x, region.size.y))

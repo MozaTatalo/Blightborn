@@ -24,6 +24,8 @@ SCREEN = (640, 360)
 PERIOD = 256
 #: Corte do chão, em px: a alvenaria visível e o trecho em que some no escuro.
 FACE, DROP = 64, 32
+#: Espessura da capa de lajes em que se pisa.
+CAP = 5
 BAYER = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16.0
 
 
@@ -72,8 +74,18 @@ def floor(stone_cover: float, seed: int) -> np.ndarray:
     image[moss] = RAMPS["moss"][2]
     crack = np.abs(value_noise(x, y, 13, PERIOD, seed + 9) - 0.5) < 0.012
     image[crack & ~dirt & (hash2(stone, row, seed + 10) < 0.35)] = RAMPS["stone"][1]
+    # Lajes do piso: a capa em que se pisa, mais clara, com o beiral em sombra.
+    slab = x // 32
+    slab_tone = 4 + np.round((hash2(slab, 3, seed + 13) - 0.5) * 1.6).astype(np.int64)
+    slab_tone = slab_tone + (hash2(x, y, seed + 14) > 0.9).astype(np.int64) - (y == CAP - 1).astype(np.int64) * 3
+    slab_joint = (x % 32 == 0) | ((x % 32 == 18) & (hash2(slab, 5, seed + 15) < 0.5))
+    bare_top = value_noise(x, 0, 30, PERIOD, seed + 16) > stone_cover + 0.12
+    cap = (y < CAP) & ~bare_top
+    image[cap] = _ramp_image("stone", slab_tone)[cap]
+    image[cap & slab_joint & (y < CAP - 1)] = RAMPS["stone"][1]
+    image[(y < CAP) & bare_top] = _ramp_image("dirt", dirt_tone + 1)[(y < CAP) & bare_top]
     # Capim seco e musgo brotando na beirada de cima.
-    tuft = hash2(x // 2, 0, seed + 11) < 0.3
+    tuft = hash2(x // 2, 0, seed + 11) < 0.22
     image[(y == 0) & tuft] = RAMPS["grass_dead"][3]
     image[(y == 1) & tuft & (hash2(x, 1, seed + 12) < 0.5)] = RAMPS["moss"][3]
 
@@ -81,7 +93,8 @@ def floor(stone_cover: float, seed: int) -> np.ndarray:
     # A beirada de cima pega luz; para baixo escurece até o preto.
     shade = np.concatenate([np.linspace(0.95, 0.45, FACE), np.linspace(0.45, 0.0, DROP)])
     shade[0] = 1.2
-    shade[1:3] = 1.05
+    shade[1:CAP - 1] = 1.05
+    shade[CAP:CAP + 3] = 0.7  # sombra do beiral
     rgba[..., :3] = np.clip(rgba[..., :3] * shade[:, None, None], 0, 255).astype(np.uint8)
     return rgba
 

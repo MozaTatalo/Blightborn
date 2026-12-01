@@ -47,20 +47,14 @@ func prop_anchor(prop_name: StringName) -> Vector2:
 	return _to_vector(_prop(prop_name).get("anchor", [0, 0]))
 
 
-## Altura da peça em pixels (decide quem pode esconder o herói).
+## Altura da peça em pixels.
 func prop_height(prop_name: StringName) -> float:
 	return float(_prop(prop_name).get("height", 0))
 
 
-## "wall", "prop", "small" ou "flat" (flat é desenhado junto do chão).
+## "wall" (muro do fundo), "tower" (pontas do palco) ou "prop".
 func prop_kind(prop_name: StringName) -> StringName:
 	return StringName(str(_prop(prop_name).get("kind", "prop")))
-
-
-## Tamanho da base da peça (largura, profundidade) em px; zero se não tem.
-func prop_footprint(prop_name: StringName) -> Vector2:
-	var footprint: Variant = _prop(prop_name).get("footprint")
-	return _to_vector(footprint) if footprint is Array else Vector2.ZERO
 
 
 ## Dados da luz da peça ({} se não emite luz): color, radius, energy, height.
@@ -82,10 +76,6 @@ func make_sprite(prop_name: StringName) -> Sprite2D:
 
 func decal_region(decal_name: StringName) -> Rect2:
 	return _to_rect((_decals.get(String(decal_name), {}) as Dictionary).get("region", [0, 0, 1, 1]))
-
-
-func decal_anchor(decal_name: StringName) -> Vector2:
-	return _to_vector((_decals.get(String(decal_name), {}) as Dictionary).get("anchor", [0, 0]))
 
 
 func has_decal(decal_name: StringName) -> bool:

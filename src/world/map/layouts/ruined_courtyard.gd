@@ -20,7 +20,7 @@ const LEDGE := 54.0
 
 const SCATTER: Array[StringName] = [
 	&"pebbles_11", &"pebbles_12", &"pebbles_11", &"bones_0", &"bones_1", &"bones_2", &"bones_2", &"skull",
-	&"ribs", &"weeds_0", &"weeds_1", &"weeds_0", &"weeds_1", &"planks", &"sword_broken", &"shield_broken",
+	&"ribs", &"weeds_0", &"weeds_1", &"weeds_2", &"weeds_1", &"planks", &"sword_broken", &"shield_broken",
 ]
 
 
@@ -87,15 +87,15 @@ static func _center(layout: MapLayout) -> void:
 	layout.add_prop(&"brazier", center - 78)
 	layout.add_prop(&"brazier", center + 78)
 	layout.add_prop(&"pillar", 600)
-	layout.add_prop(&"gibbet", 690)
+	layout.add_prop(&"gibbet", 684)
 
 
 static func _stores(layout: MapLayout) -> void:
-	layout.add_prop(&"well", 800)
-	layout.add_prop(&"crate", 752)
+	layout.add_prop(&"well", 742)
+	layout.add_prop(&"crate", 806)
 	layout.add_prop(&"barrel", 868)
 	layout.add_prop(&"barrel_broken", 894)
-	layout.add_prop(&"statue_broken", 950)
+	layout.add_prop(&"statue_broken", 1002)
 	layout.add_platform(780.0, LEDGE, 192.0)
 	layout.add_prop(&"brazier", 934, LEDGE)
 	layout.add_prop(&"crate", 800, LEDGE)
@@ -103,10 +103,10 @@ static func _stores(layout: MapLayout) -> void:
 
 static func _graveyard(layout: MapLayout, rng: RandomNumberGenerator) -> void:
 	var stones: Array[StringName] = [&"grave_cross", &"grave_slab", &"grave_tilted", &"grave_slab"]
-	layout.add_prop(&"dead_tree_0", 990)
+	layout.add_prop(&"dead_tree_0", 984)
 	layout.add_prop(&"dead_tree_1", 1216)
 	for i: int in 5:
-		layout.add_prop(stones[rng.randi_range(0, 3)], 1010.0 + i * 40.0)
+		layout.add_prop(stones[rng.randi_range(0, 3)], 1036.0 + i * 34.0)
 	layout.add_prop(&"brazier", 1168)
 	layout.add_prop(&"stump", 1100)
 	layout.add_prop(&"stake_body", 1256)

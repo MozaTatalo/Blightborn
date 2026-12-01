@@ -14,7 +14,7 @@ ember_height = 26.0
 
 [node name="Flame" type="Sprite2D" parent="."]
 material = SubResource("Material_unshaded")
-position = Vector2(0, -8)
+position = Vector2(0, -5)
 scale = Vector2(2, 2)
 texture = ExtResource("3_flame")
 centered = false

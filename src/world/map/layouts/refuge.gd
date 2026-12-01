@@ -23,7 +23,7 @@ const GATE_LAST := 18
 const CAMP := 310.0
 
 const SCATTER: Array[StringName] = [
-	&"pebbles_11", &"pebbles_12", &"pebbles_11", &"weeds_0", &"weeds_1", &"weeds_0", &"weeds_1", &"bones_2", &"planks",
+	&"pebbles_11", &"pebbles_12", &"pebbles_11", &"weeds_0", &"weeds_1", &"weeds_2", &"weeds_1", &"bones_2", &"planks",
 ]
 
 
@@ -75,14 +75,15 @@ static func _shrine(layout: MapLayout) -> void:
 
 
 static func _tents(layout: MapLayout) -> void:
-	layout.add_prop(&"tent", 176)
-	layout.add_prop(&"tent", 232)
-	layout.add_prop(&"barrel_broken", 270)
+	layout.add_prop(&"tent", 172)
+	layout.add_prop(&"tent", 240)
+	layout.add_prop(&"barrel_broken", 207)
 
 
 static func _camp(layout: MapLayout) -> void:
 	layout.add_prop(&"dead_tree_1", 404)
 	layout.add_prop(&"stump", CAMP - 44)
+	layout.add_prop(&"bedroll", CAMP + 40)
 	layout.add_prop(&"campfire", CAMP)
 	layout.add_marker(&"campfire", CAMP)
 
