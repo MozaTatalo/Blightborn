@@ -31,6 +31,10 @@ extends Resource
 ## Golpe pesado: som e rastro mais fortes.
 @export var heavy: bool = false
 
+## Acertos próprios (projéteis, áreas). Vazio = usa o hitbox corpo a corpo do
+## herói. Habilidades e classes à distância preenchem (ver [SkillKit]).
+var strikes: Array[SkillStrike] = []
+
 
 func total_duration() -> float:
 	return windup + active + recovery

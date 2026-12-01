@@ -1,6 +1,6 @@
 class_name HeroData
 extends RefCounted
-## Ficha de um herói jogável: quem é, números de base, combo e talentos.
+## Ficha de um herói jogável: quem é, suas classes e seus talentos.
 ##
 ## A cena do herói (hero.tscn) é uma só; o que muda de um herói para outro
 ## está aqui. Heróis novos entram em [code]roster/[/code] (ver [HeroRoster]).
@@ -9,27 +9,13 @@ var id: StringName
 var display_name: String
 ## Uma linha que diz quem é.
 var epithet: String
-## Como joga, em uma frase.
-var style: String
-## Folha de sprites, sem extensão.
-var sheet_path: String
 
-## Cor do rastro da arma.
-var trail_color: Color = Color(1.0, 0.93, 0.75)
 ## Cor da luz que o herói carrega (lanterna, velas) e das brasas dela.
 var glow_color: Color = Color(1.0, 0.6, 0.2)
 
-var max_health: int = 100
-var max_stamina: float = 100.0
-var stamina_regen: float = 34.0
-var move_speed: float = 70.0
-var dodge_stamina_cost: float = 22.0
-## Alcance do golpe (distância do hitbox ao corpo).
-var reach: float = 16.0
-## Raio do hitbox.
-var hit_radius: float = 13.0
-
-var combo: Array[AttackData] = []
+## As quatro classes (arma + jeito de lutar). Os números de combate moram
+## nelas (ver [ClassData]); a primeira é a de origem do herói.
+var classes: Array[ClassData] = []
 var talents: Array[TalentData] = []
 
 
@@ -38,6 +24,14 @@ func find_talent(talent_id: StringName) -> TalentData:
 		if talent.id == talent_id:
 			return talent
 	return null
+
+
+## Classe [param class_id]; se não existir, devolve a de origem.
+func find_class(class_id: StringName) -> ClassData:
+	for hero_class: ClassData in classes:
+		if hero_class.id == class_id:
+			return hero_class
+	return classes[0]
 
 
 ## Monta um golpe do combo. Fases em segundos.

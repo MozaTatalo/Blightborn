@@ -1,0 +1,86 @@
+class_name SkillKit
+extends RefCounted
+## Atalhos para escrever classes, golpes e habilidades em poucas linhas.
+## Usado só pelas fichas em [code]roster/[/code].
+
+
+## Acerto em círculo à frente do herói.
+static func front(damage: int, distance: float, radius: float, knockback: float = 100.0, heavy: bool = false,
+		affliction: StringName = &"", delay: float = 0.0) -> SkillStrike:
+	var strike := SkillStrike.new()
+	strike.shape = SkillStrike.Shape.FRONT
+	strike.damage = damage
+	strike.distance = distance
+	strike.radius = radius
+	strike.knockback = knockback
+	strike.affliction = affliction
+	strike.delay = delay
+	return _weigh(strike, heavy)
+
+
+## Acerto em círculo em volta do herói.
+static func around(damage: int, radius: float, knockback: float = 140.0, heavy: bool = false,
+		affliction: StringName = &"", delay: float = 0.0) -> SkillStrike:
+	var strike := front(damage, 0.0, radius, knockback, heavy, affliction, delay)
+	strike.shape = SkillStrike.Shape.AROUND
+	return strike
+
+
+## Projétil. [param spread] em graus a partir da mira.
+static func bolt(damage: int, reach: float, spread: float = 0.0, pierce: bool = false, heavy: bool = false,
+		affliction: StringName = &"", delay: float = 0.0, radius: float = 6.0, speed: float = 300.0) -> SkillStrike:
+	var strike := front(damage, 12.0, radius, 70.0, heavy, affliction, delay)
+	strike.shape = SkillStrike.Shape.BOLT
+	strike.reach = reach
+	strike.spread = spread
+	strike.pierce = pierce
+	strike.speed = speed
+	return strike
+
+
+## Batida de habilidade (ou golpe básico com acertos próprios). Fases em
+## segundos: antecipação, ativo, recuperação.
+static func beat(animation: StringName, phases: Vector3, lunge: float, strikes: Array[SkillStrike],
+		heavy: bool = false) -> AttackData:
+	var data := AttackData.new()
+	data.id = animation
+	data.animation = animation
+	data.windup = phases.x
+	data.active = phases.y
+	data.recovery = phases.z
+	data.lunge_speed = lunge
+	data.stamina_cost = 0.0
+	data.heavy = heavy
+	data.dodge_cancelable = false
+	data.strikes = strikes
+	data.damage = 0
+	for strike: SkillStrike in strikes:
+		data.damage += strike.damage
+	return data
+
+
+## Golpe básico de classe à distância: um [AttackData] que dispara acertos.
+static func shot(attack_id: StringName, animation: StringName, phases: Vector3, stamina_cost: float,
+		strikes: Array[SkillStrike], heavy: bool = false) -> AttackData:
+	var data := beat(animation, phases, 0.0, strikes, heavy)
+	data.id = attack_id
+	data.stamina_cost = stamina_cost
+	data.dodge_cancelable = not heavy
+	return data
+
+
+static func skill(id: StringName, tier: int, title: String, description: String, beats: Array[AttackData]) -> SkillData:
+	var data := SkillData.new()
+	data.id = id
+	data.tier = tier
+	data.title = title
+	data.description = description
+	data.beats = beats
+	return data
+
+
+static func _weigh(strike: SkillStrike, heavy: bool) -> SkillStrike:
+	strike.heavy = heavy
+	strike.hitstop = 0.1 if heavy else 0.04
+	strike.shake = 0.5 if heavy else 0.2
+	return strike

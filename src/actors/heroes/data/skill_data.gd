@@ -1,0 +1,46 @@
+class_name SkillData
+extends RefCounted
+## Habilidade de uma classe. Sem lógica: só dados.
+##
+## Uma habilidade é uma sequência de [b]batidas[/b]. Cada batida é um
+## [AttackData] comum (animação, antecipação, ativo, recuperação, avanço) com
+## os acertos que nascem na fase ativa: assim o visual, o rastro da arma e o
+## peso dos golpes funcionam igual ao combo básico, e uma rajada é só uma
+## fila de batidas curtas.
+
+## Custo em mana de cada degrau (I, II, III, IV): um quarto da barra por degrau.
+const TIER_COST: Array[float] = [25.0, 50.0, 75.0, 100.0]
+const TIER_NAMES: Array[String] = ["I", "II", "III", "IV"]
+
+var id: StringName
+var title: String
+## Uma linha para o jogador.
+var description: String
+## Degrau de força: 1 (fraca), 2 (média), 3 (forte), 4 (suprema).
+var tier: int = 1
+var beats: Array[AttackData] = []
+
+
+func mana_cost() -> float:
+	return TIER_COST[tier - 1]
+
+
+func tier_name() -> String:
+	return TIER_NAMES[tier - 1]
+
+
+## Degrau III em diante não é interrompido por dano.
+func is_unstoppable() -> bool:
+	return tier >= 3
+
+
+## A suprema não leva dano enquanto dura.
+func is_invulnerable() -> bool:
+	return tier >= 4
+
+
+func total_duration() -> float:
+	var total := 0.0
+	for beat: AttackData in beats:
+		total += beat.total_duration()
+	return total
