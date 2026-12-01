@@ -53,9 +53,9 @@ Detalhes planos de chão (sangue, ossos, veias da praga, círculo de giz) ficam 
 ### Personagens
 | Item | Valor |
 |---|---|
-| Quadro | heróis 128×120 px; Carcaça e NPCs 64×64 px |
-| Pivô (pés) | heróis (64, 90); Carcaça e NPCs (32, 46) |
-| Altura em pé | heróis cerca de 45 px; Carcaça cerca de 34 px |
+| Quadro | heróis 128×120 px; Carcaça 96×96 px; Coletora 96×112 px |
+| Pivô (pés) | heróis (64, 90); Carcaça (48, 70); Coletora (48, 86) |
+| Altura em pé | cerca de 45 px (a Carcaça, corcunda, fica um pouco abaixo) |
 | Direções | 8, uma por linha: 0 = leste, depois sentido horário (igual a `IsoMath.direction_8`) |
 | Colunas | todos os quadros de todas as animações, em sequência |
 | Arquivos | `<nome>.png` + `<nome>.json` (quadro, pivô, início/quantidade/fps de cada animação, marcadores) |
@@ -86,19 +86,21 @@ Detalhes planos de chão (sangue, ossos, veias da praga, círculo de giz) ficam 
 | `dead` | 6 | 10 fps, para no último e some |
 
 ### Marcadores
-A folha dos heróis grava no JSON, para cada quadro e direção, onde ficam três pontos do corpo (em pixels do quadro): `weapon_base`, `weapon_tip` e `glow` (lanterna do Andarilho, velas da Penitente). O jogo lê com `ActorSheet.marker(...)` e prende efeitos neles. No gerador, basta chamar `scene.mark("nome", ponto)` dentro da roupa.
+A folha dos heróis grava no JSON, para cada quadro e direção, onde ficam três pontos do corpo (em pixels do quadro): `weapon_base`, `weapon_tip` e `glow` (lanterna do Andarilho, velas da Penitente). A Carcaça usa os mesmos nomes para o braço da garra e a pústula acesa; a Coletora só tem `glow` (lamparina do cajado). O jogo lê com `ActorSheet.marker(...)` e prende efeitos neles. No gerador, basta chamar `scene.mark("nome", ponto)` dentro da roupa.
 
 ### Peso das animações
 - **Antecipação funda**: antes do corte o corpo enrola para o lado contrário e abaixa.
 - **Passo largo no quadro ativo** e a arma **passa do ponto** antes de voltar (3 quadros de recuperação).
 - **O pano atrasa**: capa, cachecol e saia têm `sway` (para trás) e `swirl` (para o lado) próprios por quadro, sempre um tempo depois do tronco.
 
-### Efeitos presos ao herói
+### Efeitos presos aos atores
 | Efeito | Onde | O que faz |
 |---|---|---|
-| Rastro da arma | `weapon_trail.gd` | Fita aditiva que segue a lâmina de verdade (marcadores), em arco em volta do peito. Cor por herói (`HeroData.trail_color`) |
-| Luz carregada | `hero_aura.gd` | Clarão tremulando na lanterna/velas, brasas subindo, e a arma acende enquanto o golpe pesado é erguido. Cor em `HeroData.glow_color`. Apaga quando o herói morre |
+| Rastro da arma | `common/weapon_trail.gd` | Fita aditiva que segue a lâmina de verdade (marcadores), em arco em volta do peito. Cor por herói (`HeroData.trail_color`) |
+| Luz carregada | `common/actor_glow.gd` | Clarão tremulando na lanterna/velas, brasas subindo, e a arma acende enquanto o golpe pesado é erguido. Cor em `HeroData.glow_color`. Apaga quando o herói morre |
 | Impacto do pesado | `hero_sprite_visual.gd` | Anel, poeira e faíscas no chão onde a arma desce |
+| Carcaça | `enemy_sprite_visual.gd` | Pústula com clarão doente e esporos subindo; a garra avermelha junto com o aviso do ataque e deixa rastro no golpe |
+| Coletora | `npc_visual.gd` | Clarão e brasas na lamparina do cajado |
 
 ## Regras
 - **A jogabilidade manda no tempo da animação.** Os quadros de golpe seguem as fases do `AttackData`; mudar os números do combate não desalinha o sprite.
@@ -114,7 +116,7 @@ A folha dos heróis grava no JSON, para cada quadro e direção, onde ficam trê
 ## Parâmetros ajustáveis
 | Parâmetro | Valor inicial | Observação |
 |-----------|---------------|------------|
-| Escala do personagem | heróis 1,55; demais 1,2 (`SCALE`) | Altura em tela; mexer exige rever pivô e hurtbox |
+| Escala do personagem | heróis 1,55; Carcaça e Coletora 1,5 (`SCALE`) | Altura em tela; mexer exige rever pivô e hurtbox |
 | Brilho do metal | 0,9 (`sdf.SPECULAR_AT`) | Mais baixo = mais área de aço brilhando |
 | Luz de recorte | ligada nos heróis (`RIM_LIGHT`) | Filete claro na borda do lado da sombra; destaca a silhueta no escuro |
 | Duração do rastro | 0,16 s (`WeaponTrail.LIFE`) | O golpe pesado dura 60% a mais |
@@ -128,7 +130,6 @@ A folha dos heróis grava no JSON, para cada quadro e direção, onde ficam trê
 - [[Maquina de Estados do Heroi]] e [[IA de Inimigos]] — nomes das animações
 
 ## Pendências / Questões
-- A Carcaça e a Coletora ainda estão no tamanho antigo (64×64): ficaram menores que os heróis. Rever quando ganharem o mesmo tratamento.
 - Poses de golpe próprias para a Penitente (hoje ela usa as do Andarilho com as duas mãos no cabo).
 - Arte à mão para peças de destaque (chefes, retratos) quando houver direção de arte fechada.
 - Paredes com portas e janelas, e peças de canto.
