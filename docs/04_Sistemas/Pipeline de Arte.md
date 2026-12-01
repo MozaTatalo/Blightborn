@@ -19,7 +19,7 @@ Para regerar tudo: `python tools/art/build_all.py` (leva cerca de 15 minutos; as
 - **Cores com significado.** Carmesim e ouro = heróis e gente viva. Roxo = praga. Amarelo-esverdeado aceso = praga. Vermelho no chão = perigo (ver [[Game Feel e Impacto]]). Laranja = fogo, o único conforto.
 - **Contorno escuro de 1 px** em personagens e props soltos; paredes não têm contorno (precisam emendar umas nas outras).
 - **Sem suavização**: filtro *nearest*, sem anti-aliasing, sem gradiente.
-- **Personagens em gótico dramático**: figuras altas e esguias, capas longas com forro de outra cor sempre ao vento, armadura de prata com filetes de ouro, carmesim como cor de destaque e contraste forte. As rampas `midnight`, `crimson`, `gold`, `silver`, `ivory`, `violet` e `teal` puxam a sombra para o azul/roxo e a luz para o quente. O cenário continua dessaturado: é isso que faz os personagens saltarem.
+- **Personagens em chibi de anime** (direção dada pelo Italo em 2026-12-01, com referência de Grand Chase e Elsword; só o estilo, nenhum personagem copiado): cerca de duas cabeças e meia de altura, cabeça grande, olhos grandes com cílio, íris colorida e brilho, cabelo em mechas espetadas, mãos, botas e armas graúdas, contorno limpo e cores vivas. As rampas `midnight`, `crimson`, `gold`, `silver`, `ivory`, `violet`, `teal`, `fair` (pele), `ash` e `ember` dão a cor cheia. Capas com forro de outra cor sempre ao vento e carmesim como cor de destaque continuam. O cenário continua dessaturado: é isso que faz os personagens saltarem.
 
 ## Especificações
 
@@ -56,7 +56,7 @@ Detalhes planos de chão (sangue, ossos, veias da praga, círculo de giz) ficam 
 |---|---|
 | Quadro | heróis 144×144 px; Carcaça 112×112 px; Coletora 112×128 px |
 | Pivô (pés) | heróis (72, 110); Carcaça (56, 82); Coletora (56, 98) |
-| Altura em pé | cerca de 55 px (a Carcaça, corcunda, fica um pouco abaixo) |
+| Altura em pé | cerca de 48 px, com a cabeça ocupando quase metade (a Carcaça, corcunda, fica um pouco abaixo) |
 | Direções | 8, uma por linha: 0 = leste, depois sentido horário (igual a `IsoMath.direction_8`) |
 | Colunas | todos os quadros de todas as animações, em sequência |
 | Arquivos | `<nome>.png` + `<nome>.json` (quadro, pivô, início/quantidade/fps de cada animação, marcadores) |
@@ -102,7 +102,9 @@ O corpo não é feito de bolas e tubos soltos. O `rig.solve` resolve um esquelet
 | Perna | `leg`, `foot` | Coxa, patela, canela com panturrilha, pé com calcanhar e ponta |
 | Cabeça | `head_frame`, `skull`, `eye`, `nose`, `mouth` | Crânio com maxilar e queixo; olho com branco, pupila e sobrancelha; nariz; boca |
 
-As partes de um mesmo membro são fundidas com `Scene.blended` (união suave do `sdf.py`), como músculo, em vez de se cruzarem. Cada função recebe o material, então serve para pele, pano ou chapa de armadura. Regras do rosto: o olho é sempre um pixel claro ao lado de um escuro; quem usa elmo fechado tem as fendas de visão no lugar dos olhos; nenhum personagem pode ficar sem olhos legíveis no sprite.
+As peças chibi ficam no mesmo módulo: `chibi_head`, `anime_eye`, `chibi_mouth`, `hair` (massa, franja e pontas espetadas), `chibi_arm`, `mitt` (mão graúda) e `chibi_leg` (bota graúda). As proporções entram pela pose (`Pose.build`, `Pose.reach`), então as animações são as mesmas do corpo alto.
+
+As partes de um mesmo membro são fundidas com `Scene.blended` (união suave do `sdf.py`), como músculo, em vez de se cruzarem. Cada função recebe o material, então serve para pele, pano ou chapa de armadura. Regras do rosto: todo personagem mostra o rosto, com olhos grandes e legíveis no sprite (branco, íris, brilho); criatura tem órbita escura com o olho aceso dentro.
 
 A cabeça não acompanha toda a torção dos ombros (`head_frame`): o olhar fica no alvo enquanto o tronco enrola para o golpe.
 
@@ -145,11 +147,11 @@ Referências de estudo (só princípios de movimento, nada de arte copiada): os 
 ## Parâmetros ajustáveis
 | Parâmetro | Valor inicial | Observação |
 |-----------|---------------|------------|
-| Escala do personagem | 1,6 (`SCALE`) |
-| Ossos dos heróis | braço 5,7 + 5,5; perna 7,7 + 7,3 (`hero_poses.ARM_BONES`, `LEG_BONES`) | Comprimento fixo; o esqueleto dobra, não estica |
+| Escala do personagem | heróis 2,1; Carcaça e Coletora 2,0 (`SCALE`) | Maior que antes para o rosto ter pixels |
+| Proporção chibi | `hero_poses.LEG_SCALE` 0,7, `REACH` 0,62, `BUILD` (tronco 5,8, cabeça 4,4); cabeça de raio 4,9 (`anatomy.CHIBI_HEAD`) | As poses são escritas para um corpo alto e encolhidas por esses fatores; `SHRINK` 0,7 na Carcaça e na Coletora |
+| Ossos dos heróis | braço 3,5 + 3,3; perna 3,9 + 3,7 (`hero_poses.ARM_BONES`, `LEG_BONES`) | Comprimento fixo; o esqueleto dobra, não estica |
 | Filete das uniões | 0,4 a 0,7 (`Scene.blended`) | Mais alto = formas mais fundidas, menos detalhe |
 | Ladrilho do renderizador | 6 unidades (`sdf.TILE`) | Só afeta a velocidade da geração |
-| Comprimento das pernas | 1,3 (`hero_poses.LEG_SCALE`) | Figura mais alta e esguia; 1,0 volta à proporção atarracada |
 | Contraste | ligado (`DRAMATIC`) | Sombra um tom mais funda e luz um tom mais alta |
 | Vento na capa | 0,9 a 1,0 (`ripple` em `gear.cape`) | Onda que corre pelo pano; a fase vem de `Pose.flutter` | Altura em tela; mexer exige rever pivô e hurtbox |
 | Brilho do metal | 0,9 (`sdf.SPECULAR_AT`) | Mais baixo = mais área de aço brilhando |

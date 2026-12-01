@@ -12,7 +12,7 @@ extends SheetVisual
 
 ## Centro do giro da arma (peito), relativo aos pés: o rastro é interpolado
 ## em arco em volta dele, não em linha reta entre dois quadros.
-const SWING_CENTER := Vector2(0.0, -32.0)
+const SWING_CENTER := Vector2(0.0, -26.0)
 const TRAIL_SUBSTEPS := 3
 const GHOST := Color(0.55, 0.68, 0.80)
 const AIM := Color(0.75, 0.15, 0.12, 0.55)
