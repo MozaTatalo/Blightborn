@@ -61,38 +61,63 @@ Detalhes planos de chão (sangue, ossos, veias da praga, círculo de giz) ficam 
 | Colunas | todos os quadros de todas as animações, em sequência |
 | Arquivos | `<nome>.png` + `<nome>.json` (quadro, pivô, início/quantidade/fps de cada animação, marcadores) |
 
-**Heróis** (`assets/sprites/heroes/wanderer` e `penitent`), 48 quadros por direção. Os dois usam as mesmas poses (`tools/art/hero_poses.py`); cada um tem a própria roupa (`gen_hero.py`, `gen_penitent.py`) e os panos vêm de `gear.py`.
+**Heróis** (`assets/sprites/heroes/wanderer` e `penitent`), 60 quadros por direção. Os dois usam as mesmas poses (`tools/art/hero_poses.py`); cada um tem a própria roupa (`gen_hero.py`, `gen_penitent.py`), o corpo vem de `anatomy.py` e os panos de `gear.py`.
 
 | Animação | Quadros | Tempo |
 |---|---|---|
-| `idle` | 6 | 5 fps, em laço |
+| `idle` | 12 | 6 fps, em laço (uma respiração a cada 2 s) |
 | `move` | 8 | 12 fps, em laço |
-| `attack_1`, `attack_2` | 7 | 2 de antecipação, 2 ativos, 3 de recuperação |
-| `attack_3` (pesado) | 8 | 3 de antecipação, 2 ativos, 3 de recuperação |
+| `attack_1`, `attack_2` | 9 | 3 de antecipação, 2 ativos, 4 de recuperação |
+| `attack_3` (pesado) | 10 | 4 de antecipação, 2 ativos, 4 de recuperação |
 | `dodge` | 4 | acompanha a duração da esquiva |
 | `hurt` | 2 | acompanha o atordoamento |
 | `dead` | 6 | 9 fps, para no último |
 
-**Carcaça** (`assets/sprites/enemies/husk`), 34 quadros por direção:
+**Carcaça** (`assets/sprites/enemies/husk`), 41 quadros por direção:
 
 | Animação | Quadros | Tempo |
 |---|---|---|
 | `spawn` | 6 | sai do chão em 0,8 s |
-| `idle` | 4 | 4 fps, em laço |
+| `idle` | 8 | 5 fps, em laço |
 | `chase` | 8 | 9 fps, em laço |
 | `windup` | 4 | o quadro segue o progresso do aviso |
-| `strike` | 2 | 16 fps |
-| `recover` | 2 | acompanha a recuperação |
+| `strike` | 3 | 20 fps |
+| `recover` | 4 | acompanha a recuperação |
 | `stagger` | 2 | acompanha o atordoamento |
 | `dead` | 6 | 10 fps, para no último e some |
 
 ### Marcadores
 A folha dos heróis grava no JSON, para cada quadro e direção, onde ficam quatro pontos do corpo (em pixels do quadro): `head`, `weapon_base`, `weapon_tip` e `glow` (lanterna do Andarilho, velas da Penitente). A Carcaça usa os mesmos nomes para o braço da garra e a pústula acesa; a Coletora só tem `glow` (lamparina do cajado). O jogo lê com `ActorSheet.marker(...)` e prende efeitos neles. No gerador, basta chamar `scene.mark("nome", ponto)` dentro da roupa.
 
-### Peso das animações
-- **Antecipação funda**: antes do corte o corpo enrola para o lado contrário e abaixa.
-- **Passo largo no quadro ativo** e a arma **passa do ponto** antes de voltar (3 quadros de recuperação).
-- **O pano atrasa**: capa, cachecol e saia têm `sway` (para trás) e `swirl` (para o lado) próprios por quadro, sempre um tempo depois do tronco.
+### Anatomia
+O corpo não é feito de bolas e tubos soltos. O `rig.solve` resolve um esqueleto de verdade: braços e pernas têm **ossos de comprimento fixo** e dobram por cinemática inversa (`rig.two_bone`), então o cotovelo e o joelho ficam sempre no lugar certo, o braço não estica nem encolhe de um quadro para o outro. Por cima, `tools/art/anatomy.py` põe a carne:
+
+| Peça | Função | O que desenha |
+|---|---|---|
+| Tronco | `torso`, `yoke` | Caixa torácica larga que afina na cintura, bacia, trapézio ligando pescoço e ombros. Enche com `Pose.breath` |
+| Braço | `arm` | Deltoide, braço e antebraço afinando até o punho |
+| Mão | `fist`, `open_hand` | Fechada em volta do cabo (dedos empilhados e polegar) ou solta, com palma, dedos e polegar. `grips` diz se a mão está no cabo |
+| Perna | `leg`, `foot` | Coxa, patela, canela com panturrilha, pé com calcanhar e ponta |
+| Cabeça | `head_frame`, `skull`, `eye`, `nose`, `mouth` | Crânio com maxilar e queixo; olho com branco, pupila e sobrancelha; nariz; boca |
+
+As partes de um mesmo membro são fundidas com `Scene.blended` (união suave do `sdf.py`), como músculo, em vez de se cruzarem. Cada função recebe o material, então serve para pele, pano ou chapa de armadura. Regras do rosto: o olho é sempre um pixel claro ao lado de um escuro; quem usa elmo fechado tem as fendas de visão no lugar dos olhos; nenhum personagem pode ficar sem olhos legíveis no sprite.
+
+A cabeça não acompanha toda a torção dos ombros (`head_frame`): o olhar fica no alvo enquanto o tronco enrola para o golpe.
+
+### Fluidez das animações
+Os golpes são escritos em **batidas**, não em quadros (`hero_poses.beat` e `sample`): 0 a 1 é a antecipação, 1 a 2 o corte, 2 a 3 a recuperação. Dá para mudar a quantidade de quadros de uma fase sem reescrever as poses.
+
+- **Muitos quadros para chegar e para voltar, poucos no corte.** O olho completa o arco entre a antecipação e o golpe; quadro a mais ali só deixa o golpe mole. O que dá fluidez é a entrada lenta, o estalo, e a volta devagar.
+- **A ordem do corpo**: o quadril e o pé da frente puxam, o ombro segue, o punho vem depois e a lâmina por último. Na tabela, isso é o "avanço da lâmina": negativo na antecipação e no meio do corte (a lâmina fica para trás do punho), positivo no fim (ela chicoteia à frente).
+- **Passa do ponto e segura**: depois do corte a arma vai um pouco além (batida 2,25), assenta (2,5) e só então recolhe.
+- **Arcos, não retas**: o primeiro corte desce em diagonal, o segundo volta subindo de revés. Juntos fazem um "X".
+- **O braço livre faz contrapeso**: vai à frente na antecipação e abre para trás no corte.
+- **Parado não é congelado**: os pés ficam no chão, o peito enche (`Pose.breath`), os ombros sobem, e braços, espada e cabeça acompanham cada um com um atraso diferente. É o atraso que dá vida.
+- **O pano atrasa**: capa, cachecol e saia têm `sway` (para trás) e `swirl` (para o lado) próprios, sempre um tempo depois do tronco.
+
+**A arma na mão**: a mão fecha no meio do cabo (`anatomy.fist`), a guarda fica no plano da lâmina e o fio aponta para onde o golpe vai (`Pose.edge`, que vira `Skeleton.edge`): de lado nos cortes, para baixo no golpe pesado e quando a espada só está sendo carregada.
+
+Referências de estudo (só princípios de movimento, nada de arte copiada): os 12 princípios de animação aplicados a jogos, guias de animação de golpes em pixel art e análises de jogos de luta sobre o que faz um golpe parecer fluido. A leitura do combate de Ragnarok, Grand Chase e Elsword foi usada só como referência de ritmo (antecipação curta, estalo, recuperação legível).
 
 ### Efeitos presos aos atores
 | Efeito | Onde | O que faz |
@@ -111,13 +136,16 @@ A folha dos heróis grava no JSON, para cada quadro e direção, onde ficam quat
 
 ## Como fazer
 - **Nova peça de cenário**: escreva uma função em `tools/art/gen_props.py` que monte um `VoxelModel`, registre com `register(...)` e rode o gerador. Depois use o nome no layout do mapa (ver [[Mapa e Cenario]]).
-- **Novo personagem**: copie `gen_husk.py`, escreva as poses (`make_pose`) e a roupa (`dress`), inclua em `build_all.py`. Na cena, o nó `Visual` aponta para a folha em `sheet_path`.
+- **Novo personagem**: copie `gen_husk.py`, escreva as poses (`make_pose`) e a roupa (`dress`) usando as peças de `anatomy.py`, inclua em `build_all.py`. Na cena, o nó `Visual` aponta para a folha em `sheet_path`.
 - **Nova animação**: acrescente em `ANIMATIONS` e trate em `make_pose`. O JSON se atualiza sozinho.
 
 ## Parâmetros ajustáveis
 | Parâmetro | Valor inicial | Observação |
 |-----------|---------------|------------|
 | Escala do personagem | 1,6 (`SCALE`) |
+| Ossos dos heróis | braço 5,7 + 5,5; perna 7,7 + 7,3 (`hero_poses.ARM_BONES`, `LEG_BONES`) | Comprimento fixo; o esqueleto dobra, não estica |
+| Filete das uniões | 0,4 a 0,7 (`Scene.blended`) | Mais alto = formas mais fundidas, menos detalhe |
+| Ladrilho do renderizador | 6 unidades (`sdf.TILE`) | Só afeta a velocidade da geração |
 | Comprimento das pernas | 1,3 (`hero_poses.LEG_SCALE`) | Figura mais alta e esguia; 1,0 volta à proporção atarracada |
 | Contraste | ligado (`DRAMATIC`) | Sombra um tom mais funda e luz um tom mais alta |
 | Vento na capa | 0,9 a 1,0 (`ripple` em `gear.cape`) | Onda que corre pelo pano; a fase vem de `Pose.flutter` | Altura em tela; mexer exige rever pivô e hurtbox |

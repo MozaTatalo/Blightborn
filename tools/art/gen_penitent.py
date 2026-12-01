@@ -12,11 +12,14 @@ from __future__ import annotations
 
 import numpy as np
 
+import anatomy
 from common import ASSETS
 from gear import cape, cloth, cloth_points, ring, tatters
 from hero_poses import ANIMATIONS, FRAME_SIZE, PIVOT, SCALE, SHOULDER, make_pose  # noqa: F401 (lidos pelo sheet.py)
 from rig import Placer, Pose, Skeleton, solve, unit, vec
 from sdf import Scene
+
+UP = vec(0, 0, 1)
 
 RIM_LIGHT = True
 DRAMATIC = True
@@ -36,16 +39,20 @@ def dress(scene: Scene, s: Skeleton, place: Placer, pose: Pose) -> None:
 
 
 def _legs(scene: Scene, s: Skeleton, p: Placer) -> None:
-    for hip, knee, foot in ((s.hip_l, s.knee_l, s.foot_l), (s.hip_r, s.knee_r, s.foot_r)):
-        ankle = foot + vec(0, 0, 1.4)
-        scene.capsule(p(hip), p(knee), 2.1, 1.9, "ivory", -2)
-        scene.capsule(p(knee), p(ankle), 1.7, 1.5, "rags", 0)
-        scene.capsule(p(ankle), p(foot + vec(0, 2.0, 1.1)), 1.6, 1.4, "skin", -2)  # descalça
+    """Pernas enfaixadas e pés descalços, com calcanhar e dedos."""
+    for sign, hip, knee, ankle, sole in ((1.0, s.hip_l, s.knee_l, s.ankle_l, s.foot_l), (-1.0, s.hip_r, s.knee_r, s.ankle_r, s.foot_r)):
+        anatomy.leg(scene, p, hip, knee, ankle, "ivory", "rags", (-2, 0), thigh=(2.1, 1.5), shin=(1.3, 0.85), calf=1.4, cap=0.9,
+                    cap_material="rags", cap_tone=1)
+        toe = anatomy.foot(scene, p, ankle, sole, sign, "skin", -1, length=2.9, width=0.95, pointed=0.9)
+        scene.capsule(p(toe - UP * 0.15 - s.side * 0.6), p(toe - UP * 0.15 + s.side * 0.6), 0.4, 0.4, "skin", 1, priority=True)
 
 
 def _habit(scene: Scene, s: Skeleton, p: Placer, pose: Pose) -> None:
     back = -s.forward
-    scene.capsule(p(s.pelvis + s.spine * 1.0), p(s.chest), 3.8, 4.4, "ivory", -1)
+    anatomy.torso(scene, p, s, "ivory", -1, chest=2.2, waist=1.5, hips=2.0, depth=2.1, breath=pose.breath, belly_tone=-2)
+    waist = s.pelvis + s.spine * 1.0
+    length = max(float(waist[2]) - 1.4, 3.0)
+    scene.slab(p(waist), p(s.pelvis - s.spine * 3.0), p(s.side), 2.0, 2.4, 2.1, "ivory", -2)
     # Saia comprida em três panos, com barra dourada e tiras sujas de sangue.
     waist = s.pelvis + s.spine * 1.0
     length = max(float(waist[2]) - 1.4, 3.0)
@@ -70,32 +77,44 @@ def _habit(scene: Scene, s: Skeleton, p: Placer, pose: Pose) -> None:
     for sign in (1.0, -1.0):
         scene.capsule(p(s.chest + s.side * 3.4 * sign + s.forward * 3.4 + s.spine * 0.6),
                       p(s.pelvis + s.spine * 3.4 - s.side * 3.0 * sign + s.forward * 3.9), 0.85, 0.85, "iron", 3, metal=True)
-    # Murça sobre os ombros e a capa de marfim com forro carmesim.
-    yoke = s.chest + s.spine * 0.8
-    scene.capsule(p(yoke - s.side * 3.9), p(yoke + s.side * 3.9), 3.0, 3.0, "ivory", 0)
+    # Murça sobre os ombros (segue o trapézio) e a capa de marfim com forro carmesim.
+    anatomy.yoke(scene, p, s, "ivory", 0, radius=2.0, neck=1.2, neck_material="skin", neck_tone=-2, breath=pose.breath)
     top = s.neck + back * 2.8 - s.spine * 1.0
     cape(scene, p, top, back, s.side, max(float(top[2]) - 2.4, 4.0), 1.0 + pose.sway, pose.swirl, "ivory", "crimson",
          phase=pose.flutter, ripple=0.9, width=3.8, shade=-1)
 
 
 def _hood(scene: Scene, s: Skeleton, p: Placer) -> None:
-    back = -s.forward
-    scene.sphere(p(s.head), 3.8, "ivory", 0)
-    scene.sphere(p(s.head + back * 1.5 + s.spine * 0.8), 3.3, "ivory", -1)
-    # Capirote: o cone alto, levemente tombado para trás.
-    scene.capsule(p(s.head + s.spine * 1.6), p(s.head + s.spine * 6.5 + back * 0.8), 3.1, 1.8, "ivory", 0)
-    scene.capsule(p(s.head + s.spine * 6.5 + back * 0.8), p(s.head + s.spine * 12.0 + back * 2.6), 1.8, 0.4, "ivory", 1)
-    # Máscara de ferro com a fenda dos olhos e um filete de ouro na testa.
-    scene.sphere(p(s.head + s.forward * 1.8 - s.spine * 0.5), 2.9, "iron", 2, metal=True)
-    slit = s.head + s.forward * 4.0 + s.spine * 0.3
-    scene.capsule(p(slit - s.side * 1.4), p(slit + s.side * 1.4), 0.75, 0.75, "stone_dark", -3)
-    # Duas lágrimas de sangue seco escorrendo da fenda.
+    """Rosto à mostra dentro do capuz: olhos abertos com o branco e a pupila,
+    sobrancelhas, lágrimas de sangue, e a meia-máscara de ferro tapando nariz
+    e boca, com a fresta de respirar. Por cima, o capirote."""
+    f = anatomy.head_frame(s)
+    back = -f.fwd
+    anatomy.skull(scene, p, f, "skin", 0)
     for sign in (1.0, -1.0):
-        tear = s.head + s.forward * 4.4 + s.side * 1.1 * sign - s.spine * 0.5
-        scene.capsule(p(tear), p(tear - s.spine * 1.9 - s.forward * 0.5), 0.5, 0.4, "crimson", 1, priority=True)
-    scene.mark("head", p(s.head))
-    brow = s.head + s.forward * 3.4 + s.spine * 1.9
-    scene.capsule(p(brow - s.side * 1.8), p(brow + s.side * 1.8), 0.7, 0.7, "gold", 1, priority=True, metal=True)
+        at = anatomy.eye(scene, p, f, sign, white="ivory", white_tone=2, iris="stone_dark", iris_tone=-4, brow="rags", brow_tone=-2, size=1.2, height=0.25)
+        # Lágrima de sangue seco escorrendo do olho até a máscara.
+        scene.capsule(p(at - f.up * 0.75 + f.fwd * 0.2 + f.side * 0.5 * sign), p(at - f.up * 1.7 + f.fwd * 0.4 + f.side * 0.75 * sign),
+                      0.24, 0.2, "crimson", 0, emissive=True, priority=True)
+    # Meia-máscara de ferro: do nariz ao queixo, presa por uma tira.
+    with scene.blended(0.4):
+        scene.capsule(p(f.on(1.25, 0, -1.75)), p(f.on(1.5, 0, -2.5)), 1.75, 1.4, "iron", 3, metal=True)
+        scene.capsule(p(f.on(2.3, 0, -1.4)), p(f.on(3.0, 0, -1.8)), 0.9, 0.55, "iron", 4, metal=True)
+    for sign in (1.0, -1.0):
+        slot = f.on(2.85, 0.8 * sign, -2.2)
+        scene.capsule(p(slot + f.up * 0.3), p(slot - f.up * 0.35), 0.24, 0.24, "stone_dark", -4, emissive=True, priority=True)
+    # Capuz: fecha o crânio por trás e desce pelos lados do rosto até os ombros.
+    scene.sphere(p(f.on(-0.9, 0, 0.9)), 3.35, "ivory", 0)
+    for sign in (1.0, -1.0):
+        scene.capsule(p(f.on(0.5, 2.5 * sign, 0.6)), p(f.on(0.9, 2.2 * sign, -3.0)), 1.15, 0.9, "ivory", -1)
+    # Capirote: o cone alto, levemente tombado para trás.
+    scene.capsule(p(f.on(-0.7, 0, 2.2)), p(f.on(-1.4, 0, 6.5)), 2.9, 1.8, "ivory", 0)
+    scene.capsule(p(f.on(-1.4, 0, 6.5)), p(f.on(-3.2, 0, 12.0)), 1.8, 0.4, "ivory", 1)
+    scene.mark("head", p(f.at))
+    # Filete de ouro na borda do capuz, sobre a testa.
+    brow = f.on(2.15, 0, 2.0)
+    scene.capsule(p(brow - f.side * 2.0 - f.fwd * 0.7), p(brow), 0.5, 0.5, "gold", 1, priority=True, metal=True)
+    scene.capsule(p(brow), p(brow + f.side * 2.0 - f.fwd * 0.7), 0.5, 0.5, "gold", 1, priority=True, metal=True)
 
 
 def _halo(scene: Scene, s: Skeleton, p: Placer) -> None:
@@ -116,17 +135,29 @@ def _halo(scene: Scene, s: Skeleton, p: Placer) -> None:
 
 
 def _arms(scene: Scene, s: Skeleton, p: Placer) -> None:
-    for shoulder, elbow, hand in ((s.shoulder_l, s.elbow_l, s.hand_l), (s.shoulder_r, s.elbow_r, s.hand_r)):
-        scene.capsule(p(shoulder), p(elbow), 2.2, 2.4, "ivory", 0)   # manga larga
-        scene.sphere(p(elbow), 2.5, "gold", -1)                      # punho bordado
-        scene.capsule(p(elbow), p(hand), 1.6, 1.4, "crimson", 0)     # faixas de sangue
-        scene.sphere(p(elbow + (hand - elbow) * 0.55), 1.75, "bone", -2)
-        scene.sphere(p(hand), 1.5, "skin", 0)
-    # Ombreira de ferro com cravo no ombro que recebe o golpe.
-    scene.sphere(p(s.shoulder_l + s.spine * 1.2 + s.side * 0.6), 2.9, "iron", 2, metal=True)
-    scene.capsule(p(s.shoulder_l + s.spine * 2.8 + s.side * 0.8), p(s.shoulder_l + s.spine * 5.6 + s.side * 2.4), 1.1, 0.2, "silver", 0, priority=True, metal=True)
-    scene.capsule(p(s.shoulder_l + s.side * 2.6 - s.spine * 1.0 - s.forward * 1.6), p(s.shoulder_l + s.side * 2.6 - s.spine * 1.0 + s.forward * 1.6),
-                  0.9, 0.9, "gold", 0, priority=True, metal=True)
+    """Mangas largas até o cotovelo, antebraços enfaixados de sangue e mãos
+    nuas: fechadas no cabo quando o seguram, soltas quando não."""
+    for sign, shoulder, elbow, hand in ((1.0, s.shoulder_l, s.elbow_l, s.hand_l), (-1.0, s.shoulder_r, s.elbow_r, s.hand_r)):
+        forearm = unit(hand - elbow)
+        wrist = anatomy.arm(scene, p, shoulder, elbow, hand, "ivory", "crimson", (0, 0), upper_r=(1.75, 1.9), lower_r=(1.25, 0.9),
+                            cap=1.85)
+        # Boca da manga, em sino, com o punho bordado a ouro.
+        scene.capsule(p(elbow - forearm * 0.3), p(elbow + forearm * 1.7), 1.9, 2.25, "ivory", -1)
+        scene.capsule(p(elbow + forearm * 1.75), p(elbow + forearm * 1.95), 2.2, 2.2, "gold", -1)
+        scene.capsule(p(wrist - forearm * 1.6), p(wrist - forearm * 1.1), 1.2, 1.15, "bone", -2)   # faixa limpa no meio das de sangue
+        if anatomy.grips(s, hand, 16.0):
+            anatomy.fist(scene, p, hand, s.weapon, forearm, "skin", 0, size=1.0)
+        else:
+            anatomy.open_hand(scene, p, wrist, forearm, s, sign, "skin", 0, size=1.0, curl=0.6)
+    # Espaldar de ferro em duas lâminas, com cravo, no ombro que recebe o golpe.
+    out = s.side
+    for index, tone in enumerate((3, 2)):
+        center = s.shoulder_l + s.spine * (1.5 - 1.3 * index) + out * (0.4 + 1.1 * index)
+        slope = unit(out * 0.75 - s.spine * (0.35 + 0.3 * index))
+        scene.slab(p(center - s.forward * 1.7), p(center + s.forward * 1.7), p(slope), 1.2, 1.2, 0.75, "iron", tone, metal=True)
+    scene.capsule(p(s.shoulder_l + s.spine * 2.4 + s.side * 0.8), p(s.shoulder_l + s.spine * 5.2 + s.side * 2.4), 1.0, 0.2, "silver", 0, priority=True, metal=True)
+    rim = s.shoulder_l + out * 2.6 - s.spine * 1.0
+    scene.capsule(p(rim - s.forward * 1.9), p(rim + s.forward * 1.9), 0.45, 0.45, "gold", 0, priority=True, metal=True)
 
 
 def _maul(scene: Scene, s: Skeleton, p: Placer, pose: Pose) -> None:
