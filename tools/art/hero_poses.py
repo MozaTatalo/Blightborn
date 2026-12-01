@@ -18,9 +18,9 @@ import numpy as np
 
 from rig import Pose, lerp, vec
 
-FRAME_SIZE = (144, 144)
-PIVOT = (72, 110)
-SCALE = 1.6
+FRAME_SIZE = (180, 180)
+PIVOT = (90, 138)
+SCALE = 2.0
 #: Pernas mais compridas que o esqueleto padrão: figura alta e esguia.
 LEG_SCALE = 1.3
 #: Ossos dos heróis: (braço, antebraço) e (coxa, canela), em unidades.
@@ -31,15 +31,15 @@ SHOULDER = 4.8
 
 ANIMATIONS = {
     # Parado: um ciclo de respiração em 2 segundos.
-    "idle": {"frames": 12, "fps": 6, "loop": True},
-    "move": {"frames": 8, "fps": 12, "loop": True},
-    # Golpes: 3 quadros de antecipação, 2 ativos, 4 de recuperação.
-    "attack_1": {"frames": 9, "phases": [3, 2, 4]},
-    "attack_2": {"frames": 9, "phases": [3, 2, 4]},
-    # Golpe pesado: 4 de antecipação, 2 ativos, 4 de recuperação.
-    "attack_3": {"frames": 10, "phases": [4, 2, 4]},
-    "dodge": {"frames": 4, "fps": 18},
-    "hurt": {"frames": 2, "fps": 8},
+    "idle": {"frames": 16, "fps": 8, "loop": True},
+    "move": {"frames": 12, "fps": 18, "loop": True},
+    # Golpes: 4 quadros de antecipação, 3 ativos, 5 de recuperação.
+    "attack_1": {"frames": 12, "phases": [4, 3, 5]},
+    "attack_2": {"frames": 12, "phases": [4, 3, 5]},
+    # Golpe pesado: 5 de antecipação, 3 ativos, 5 de recuperação.
+    "attack_3": {"frames": 13, "phases": [5, 3, 5]},
+    "dodge": {"frames": 6, "fps": 27},
+    "hurt": {"frames": 3, "fps": 12},
     "dead": {"frames": 6, "fps": 9},
 }
 
@@ -82,13 +82,13 @@ def swing_weapon(angle_deg: float, tilt: float = -0.12) -> np.ndarray:
 
 SLASH_KEYS = [  # batida, direção da mão (0 = frente, + = esquerda), torção, inclinação, avanço, agachamento, avanço da lâmina, passo, pé no ar, alcance
     (0.00, -50.0, -10.0, 3.0, 0.0, 0.3, 15.0, 0.00, 0.0, 6.0),
-    (0.50, -85.0, -26.0, -1.0, -0.8, 0.9, -30.0, 0.10, 0.7, 6.2),
-    (1.00, -112.0, -40.0, -6.0, -1.4, 1.5, -50.0, 0.15, 1.4, 6.4),    # enrolado: a lâmina fica para trás do ombro
-    (1.50, -15.0, 6.0, 12.0, 2.0, 2.0, -35.0, 1.00, 0.0, 7.6),        # meio do corte: o punho puxa a lâmina
-    (2.00, 55.0, 34.0, 17.0, 3.0, 2.3, 14.0, 1.00, 0.0, 7.4),         # estendido: a lâmina chicoteia à frente
-    (2.25, 84.0, 42.0, 15.0, 2.8, 2.1, 30.0, 1.00, 0.0, 7.0),         # passa do ponto
-    (2.50, 80.0, 40.0, 12.0, 2.4, 1.8, 26.0, 0.90, 0.0, 6.8),         # segura
-    (2.75, 55.0, 24.0, 7.0, 1.4, 1.0, 12.0, 0.50, 0.0, 6.4),
+    (0.50, -88.0, -28.0, -3.0, -1.0, 1.0, -30.0, 0.10, 0.9, 6.2),
+    (1.00, -116.0, -44.0, -9.0, -1.8, 1.7, -52.0, 0.15, 1.8, 6.4),    # enrolado: peso na perna de trás, lâmina atrás do ombro
+    (1.50, -15.0, 8.0, 16.0, 2.6, 2.8, -38.0, 1.00, 0.0, 7.8),        # meio do corte: o quadril já virou, o punho puxa a lâmina
+    (2.00, 58.0, 38.0, 24.0, 3.8, 3.2, 16.0, 1.00, 0.0, 7.6),         # estendido, fundo na perna da frente: a lâmina chicoteia
+    (2.25, 88.0, 46.0, 22.0, 3.7, 3.0, 32.0, 1.00, 0.0, 7.2),         # passa do ponto
+    (2.50, 84.0, 44.0, 18.0, 3.2, 2.6, 28.0, 0.92, 0.0, 6.9),         # segura
+    (2.75, 58.0, 26.0, 10.0, 1.8, 1.5, 12.0, 0.55, 0.0, 6.4),
     (3.00, 28.0, 8.0, 3.0, 0.4, 0.4, 0.0, 0.15, 0.0, 6.0),
 ]
 #: Altura da mão, caimento da lâmina e quanto o braço estica, por batida: o
@@ -109,8 +109,8 @@ def slash(frame: int, mirror: float) -> Pose:
     height, tilt, stretch = sample(SLASH_PATH[mirror], at)
     pose = Pose(pitch=pitch, twist=twist * mirror, roll=0.035 * aim * mirror)
     pose.pelvis = vec(0.01 * aim * mirror, advance, 12 - crouch)
-    pose.foot_l = vec(2.8, 1.0 + 4.2 * lunge, lift)
-    pose.foot_r = vec(-2.8, -1.2 - 3.2 * lunge, 0)
+    pose.foot_l = vec(2.9, 1.0 + 5.4 * lunge, lift)
+    pose.foot_r = vec(-3.0, -1.2 - 4.4 * lunge, 0)
     # A mão é dada em relação ao tronco (que já torceu); a lâmina, em relação ao chão.
     pose.hand_r = swing_hand((aim - twist) * mirror, reach * stretch, height)
     pose.weapon = swing_weapon((aim + lead) * mirror, tilt)
@@ -120,8 +120,8 @@ def slash(frame: int, mirror: float) -> Pose:
     pose.hand_l = vec(2.4, 0.8 - 0.03 * aim, -6.8 + 0.012 * abs(aim))
     pose.head = vec(0, 0.6 if at > 1.0 else 0.0, 0)
     # A capa fica para trás do giro e alcança o corpo na recuperação.
-    pose.sway, swirl = sample([(0.0, 0.8, 1.0), (0.5, 1.0, 2.0), (1.0, 1.2, 2.6), (1.5, 2.6, 0.5), (2.0, 3.2, -3.0),
-                               (2.25, 3.0, -4.0), (2.5, 2.4, -3.4), (2.75, 1.6, -1.8), (3.0, 0.9, -0.6)], at)
+    pose.sway, swirl = sample([(0.0, 0.8, 1.0), (0.5, 1.0, 2.0), (1.0, 1.2, 2.6), (1.5, 3.4, 0.5), (2.0, 4.6, -3.4),
+                               (2.25, 4.2, -4.6), (2.5, 3.2, -3.8), (2.75, 1.6, -1.8), (3.0, 0.9, -0.6)], at)
     pose.swirl = swirl * mirror
     return pose
 
@@ -130,11 +130,11 @@ HEAVY_KEYS = [  # batida, mão direita, arma, inclinação, avanço, altura da b
     (0.00, vec(-1.0, 3.2, -5.5), vec(-0.30, 0.74, -0.30), 2.0, 0.0, 12.0, 0.2, 0.6),
     (0.33, vec(1.2, 3.0, 0.5), vec(-0.10, 0.50, 0.86), -3.0, -0.2, 12.1, 0.2, 0.5),
     (0.66, vec(2.0, 0.8, 5.6), vec(0.0, -0.30, 0.95), -11.0, -0.8, 12.4, 0.2, 0.3),
-    (1.00, vec(2.0, -1.5, 7.8), vec(0.0, -0.85, 0.52), -20.0, -1.4, 12.7, 0.2, 0.0),   # no alto, na ponta dos pés
+    (1.00, vec(2.0, -1.8, 8.0), vec(0.0, -0.88, 0.47), -24.0, -1.8, 12.8, 0.2, 0.0),   # no alto, na ponta dos pés
     (1.50, vec(2.0, 5.5, 4.2), vec(0.0, 0.50, 0.86), 10.0, 1.8, 10.9, 1.0, 3.0),
-    (2.00, vec(2.0, 8.2, -5.5), vec(0.0, 0.90, -0.44), 34.0, 3.6, 9.2, 1.0, 4.0),      # a arma bate no chão
-    (2.25, vec(2.0, 8.2, -6.6), vec(0.0, 0.80, -0.60), 39.0, 3.7, 8.7, 1.0, 3.4),      # o corpo afunda atrás dela
-    (2.50, vec(2.0, 8.0, -6.3), vec(0.0, 0.82, -0.57), 36.0, 3.6, 8.9, 1.0, 2.8),
+    (2.00, vec(2.0, 8.2, -5.5), vec(0.0, 0.90, -0.44), 38.0, 4.0, 8.5, 1.0, 5.0),      # a arma bate no chão
+    (2.25, vec(2.0, 8.2, -6.6), vec(0.0, 0.80, -0.60), 44.0, 4.1, 7.9, 1.0, 4.2),      # o corpo afunda atrás dela
+    (2.50, vec(2.0, 8.0, -6.3), vec(0.0, 0.82, -0.57), 40.0, 3.9, 8.2, 1.0, 3.2),
     (2.75, vec(1.4, 6.8, -6.0), vec(-0.12, 0.84, -0.50), 24.0, 2.8, 10.0, 0.7, 1.8),
     (3.00, vec(0.2, 4.6, -6.2), vec(-0.28, 0.78, -0.48), 10.0, 1.2, 11.4, 0.2, 0.9),
 ]
@@ -146,8 +146,8 @@ def heavy(frame: int) -> Pose:
     hand, weapon, pitch, advance, height, lunge, sway = sample(HEAVY_KEYS, at)
     pose = Pose(pitch=pitch)
     pose.pelvis = vec(0, advance, height)
-    pose.foot_l = vec(2.8, 1.0 + 4.8 * lunge, 1.2 if 0.9 < at < 1.3 else 0.0)
-    pose.foot_r = vec(-2.8, -1.2 - 3.4 * lunge, 0)
+    pose.foot_l = vec(2.9, 1.0 + 5.8 * lunge, 1.2 if 0.9 < at < 1.3 else 0.0)
+    pose.foot_r = vec(-3.0, -1.2 - 4.4 * lunge, 0)
     pose.hand_r = hand
     pose.weapon = weapon
     # As duas mãos no cabo: a esquerda logo abaixo da direita.
@@ -181,12 +181,12 @@ def make_pose(animation: str, frame: int, two_handed: bool = False) -> Pose:
         pose.swirl = 0.9 * np.sin(phase - 1.8)
     elif animation == "move":
         swing = np.sin(phase)
-        pose.pitch = 14
-        pose.twist = 12 * swing
+        pose.pitch = 17
+        pose.twist = 14 * swing
         pose.roll = 2.0 * np.cos(phase)
         pose.pelvis = vec(0, 0.8, 11.2 + 1.0 * abs(np.cos(phase)))
-        pose.foot_l = vec(2.4, 5.4 * swing, 2.8 * max(0.0, np.cos(phase)))
-        pose.foot_r = vec(-2.4, -5.4 * swing, 2.8 * max(0.0, -np.cos(phase)))
+        pose.foot_l = vec(2.4, 6.4 * swing, 3.4 * max(0.0, np.cos(phase)))
+        pose.foot_r = vec(-2.4, -6.4 * swing, 3.4 * max(0.0, -np.cos(phase)))
         # O braço livre balança contra a perna e dobra na frente.
         pose.hand_l = vec(1.4, 0.5 - 4.2 * swing, -8.6 + 1.6 * max(0.0, -swing))
         pose.hand_r = REST_HAND_R + vec(0, 1.6 * swing, 0.4 + 0.4 * abs(swing))
@@ -205,13 +205,14 @@ def make_pose(animation: str, frame: int, two_handed: bool = False) -> Pose:
             (80, vec(0, 2.0, 5.6), vec(2.4, -4.5, 1.5), vec(-2.4, -1.0, 0.5)),
             (42, vec(0, 1.0, 9.0), vec(2.4, 3.2, 0), vec(-2.4, -3.2, 0)),
         ]
-        pose.pitch, pose.pelvis, pose.foot_l, pose.foot_r = keys[frame]
+        timed = [(float(index), *key) for index, key in enumerate(keys)]
+        pose.pitch, pose.pelvis, pose.foot_l, pose.foot_r = sample(timed, 3.0 * frame / (count - 1))
         pose.hand_l = vec(1.5, -3.0, -6.0)
         pose.hand_r = vec(-2.0, -2.5, -6.5)
         pose.weapon = vec(-0.3, -0.85, -0.2)
         pose.sway = 4.0
     elif animation == "hurt":
-        recoil = 1.0 if frame == 0 else 0.55
+        recoil = 1.0 - 0.5 * frame / max(count - 1, 1)
         pose.pitch = -24 * recoil
         pose.twist = 18 * recoil
         pose.pelvis = vec(0, -1.4 * recoil, 11.4)

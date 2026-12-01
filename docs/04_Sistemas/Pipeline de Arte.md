@@ -54,33 +54,33 @@ Detalhes planos de chão (sangue, ossos, veias da praga, círculo de giz) ficam 
 ### Personagens
 | Item | Valor |
 |---|---|
-| Quadro | heróis 144×144 px; Carcaça 112×112 px; Coletora 112×128 px |
-| Pivô (pés) | heróis (72, 110); Carcaça (56, 82); Coletora (56, 98) |
-| Altura em pé | cerca de 55 px (a Carcaça, corcunda, fica um pouco abaixo) |
+| Quadro | heróis 180×180 px; Carcaça 140×140 px; Coletora 140×160 px |
+| Pivô (pés) | heróis (90, 138); Carcaça (70, 102); Coletora (70, 122) |
+| Altura em pé | cerca de 65 px (a Carcaça, corcunda, fica um pouco abaixo) |
 | Direções | 8, uma por linha: 0 = leste, depois sentido horário (igual a `IsoMath.direction_8`) |
 | Colunas | todos os quadros de todas as animações, em sequência |
 | Arquivos | `<nome>.png` + `<nome>.json` (quadro, pivô, início/quantidade/fps de cada animação, marcadores) |
 
-**Heróis** (`assets/sprites/heroes/wanderer` e `penitent`), 60 quadros por direção. Os dois usam as mesmas poses (`tools/art/hero_poses.py`); cada um tem a própria roupa (`gen_hero.py`, `gen_penitent.py`), o corpo vem de `anatomy.py` e os panos de `gear.py`.
+**Heróis** (`assets/sprites/heroes/wanderer` e `penitent`), 77 quadros por direção. Os dois usam as mesmas poses (`tools/art/hero_poses.py`); cada um tem a própria roupa (`gen_hero.py`, `gen_penitent.py`), o corpo vem de `anatomy.py` e os panos de `gear.py`.
 
 | Animação | Quadros | Tempo |
 |---|---|---|
-| `idle` | 12 | 6 fps, em laço (uma respiração a cada 2 s) |
-| `move` | 8 | 12 fps, em laço |
-| `attack_1`, `attack_2` | 9 | 3 de antecipação, 2 ativos, 4 de recuperação |
-| `attack_3` (pesado) | 10 | 4 de antecipação, 2 ativos, 4 de recuperação |
-| `dodge` | 4 | acompanha a duração da esquiva |
-| `hurt` | 2 | acompanha o atordoamento |
+| `idle` | 16 | 8 fps, em laço (uma respiração a cada 2 s) |
+| `move` | 12 | 18 fps, em laço |
+| `attack_1`, `attack_2` | 12 | 4 de antecipação, 3 ativos, 5 de recuperação |
+| `attack_3` (pesado) | 13 | 5 de antecipação, 3 ativos, 5 de recuperação |
+| `dodge` | 6 | acompanha a duração da esquiva |
+| `hurt` | 3 | acompanha o atordoamento |
 | `dead` | 6 | 9 fps, para no último |
 
-**Carcaça** (`assets/sprites/enemies/husk`), 41 quadros por direção:
+**Carcaça** (`assets/sprites/enemies/husk`), 53 quadros por direção:
 
 | Animação | Quadros | Tempo |
 |---|---|---|
-| `spawn` | 6 | sai do chão em 0,8 s |
-| `idle` | 8 | 5 fps, em laço |
-| `chase` | 8 | 9 fps, em laço |
-| `windup` | 4 | o quadro segue o progresso do aviso |
+| `spawn` | 8 | sai do chão em 0,8 s |
+| `idle` | 12 | 7 fps, em laço |
+| `chase` | 12 | 13 fps, em laço |
+| `windup` | 6 | o quadro segue o progresso do aviso |
 | `strike` | 3 | 20 fps |
 | `recover` | 4 | acompanha a recuperação |
 | `stagger` | 2 | acompanha o atordoamento |
@@ -109,6 +109,7 @@ Os golpes são escritos em **batidas**, não em quadros (`hero_poses.beat` e `sa
 
 - **Muitos quadros para chegar e para voltar, poucos no corte.** O olho completa o arco entre a antecipação e o golpe; quadro a mais ali só deixa o golpe mole. O que dá fluidez é a entrada lenta, o estalo, e a volta devagar.
 - **A ordem do corpo**: o quadril e o pé da frente puxam, o ombro segue, o punho vem depois e a lâmina por último. Na tabela, isso é o "avanço da lâmina": negativo na antecipação e no meio do corte (a lâmina fica para trás do punho), positivo no fim (ela chicoteia à frente).
+- **Peso**: no corte o corpo afunda na perna da frente (passada larga, joelho dobrado, perna de trás esticada) e o tronco deita para dentro do golpe; na antecipação o peso vai todo para a perna de trás.
 - **Passa do ponto e segura**: depois do corte a arma vai um pouco além (batida 2,25), assenta (2,5) e só então recolhe.
 - **Arcos, não retas**: o primeiro corte desce em diagonal, o segundo volta subindo de revés. Juntos fazem um "X".
 - **O braço livre faz contrapeso**: vai à frente na antecipação e abre para trás no corte.
@@ -142,7 +143,7 @@ Referências de estudo (só princípios de movimento, nada de arte copiada): os 
 ## Parâmetros ajustáveis
 | Parâmetro | Valor inicial | Observação |
 |-----------|---------------|------------|
-| Escala do personagem | 1,6 (`SCALE`) |
+| Escala do personagem | 2,0 (`SCALE`) | Subiu de 1,6 para caber mais detalhe; mexer exige rever quadro, pivô e `SWING_CENTER` |
 | Ossos dos heróis | braço 5,7 + 5,5; perna 7,7 + 7,3 (`hero_poses.ARM_BONES`, `LEG_BONES`) | Comprimento fixo; o esqueleto dobra, não estica |
 | Filete das uniões | 0,4 a 0,7 (`Scene.blended`) | Mais alto = formas mais fundidas, menos detalhe |
 | Ladrilho do renderizador | 6 unidades (`sdf.TILE`) | Só afeta a velocidade da geração |

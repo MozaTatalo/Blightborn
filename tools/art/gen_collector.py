@@ -16,16 +16,16 @@ from rig import Placer, Pose, Skeleton, solve, vec
 from sdf import Scene
 
 UP = vec(0, 0, 1)
-FRAME_SIZE = (112, 128)
-PIVOT = (56, 98)
-SCALE = 1.6
+FRAME_SIZE = (140, 160)
+PIVOT = (70, 122)
+SCALE = 2.0
 RIM_LIGHT = True
 DRAMATIC = True
 #: Enquadramento do retrato provisório (gen_portraits.py).
 PORTRAIT = {"scale": 3.8, "offset": (0, -2)}
 
 ANIMATIONS = {
-    "idle": {"frames": 10, "fps": 5, "loop": True},
+    "idle": {"frames": 16, "fps": 8, "loop": True},
 }
 
 
