@@ -55,12 +55,12 @@ O personagem é visto **de lado (perfil), olhando para a direita**. O jogo espel
 
 Consequência do espelho: o personagem troca de mão ao virar (a espada passa da direita para a esquerda, a ombreira muda de lado). É o normal em jogo de visão lateral e ninguém repara em movimento.
 
-No PixelLab: gerar o personagem em vista **side** (de lado) e exportar só a direção **east**.
+No PixelLab: ver [[#Vindo do PixelLab]].
 
 ### Tamanho do quadro e pivô
 | Item | Recomendado | Observação |
 |---|---|---|
-| Quadro | **128×128 px** | Qualquer tamanho serve, desde que igual em todos os quadros do personagem. 64×64 também funciona (personagem fica menor na tela) |
+| Quadro | **o que o PixelLab entregar** (cerca de 92×92 no tamanho 64) | Qualquer tamanho serve, desde que igual em todos os quadros do personagem. Para arte feita à mão, 128×128 |
 | Altura do personagem | cerca de **64 px** dos pés ao topo da cabeça, num quadro de 128 | Sobra espaço para a arma e a capa nos golpes. Num quadro de 64, cerca de 40 px |
 | Posição | pés no **centro horizontal**, na mesma linha em todos os quadros | Em 128×128: pés em (64, 100). Se os pés mudam de lugar entre quadros, o personagem "patina" |
 | Pivô | o pixel dos pés | O montador adivinha (centro, logo acima do último pixel opaco do primeiro quadro de `idle`), mas capa e arma enganam: **confirme no `meta.json`** |
@@ -124,6 +124,46 @@ Padrões quando não há `meta.json`: `idle` 6 fps, `move` 10 fps, `dead` 9 fps;
 ### Retratos
 Rosto de cada personagem para a HUD e os diálogos: `assets/portraits/<nome>.png` (`wanderer`, `penitent`, `husk`, `collector`), **64×64 px**, direto na pasta (não passam pelo montador). Guia em [[Retratos e Dialogos]].
 
+## Vindo do PixelLab
+Caminho curto, sem renomear nem mover arquivo na mão:
+
+```
+python tools/art/import_pixellab.py C:\Users\Tatalo\Downloads\andarilho.zip heroes/wanderer
+```
+
+O importador (`tools/art/import_pixellab.py`) abre o ZIP do personagem, pega só o lado `east`, troca os nomes das animações pelos do jogo, copia os quadros para `art_src/` e já roda o montador. Com `--list` ele só mostra o que há no ZIP.
+
+### Como gerar no PixelLab
+| Ajuste | Valor | Por quê |
+|---|---|---|
+| Ferramenta | **Characters** (create-character) | É a que guarda o personagem com as animações e exporta tudo junto |
+| Vista (view) | **side** | Perfil, igual ao jogo |
+| Direções | o mínimo que a tela deixar (2 ou 4) | O jogo só usa `east`. Ao animar, marque só `east`: cada direção animada gasta créditos |
+| Tamanho (size) | **64** | O personagem fica com uns 64 px de altura. O PixelLab entrega numa tela maior (cerca de 92×92), e o jogo lê esse tamanho sozinho |
+| Exportar | **ZIP com quadros soltos** | Não usar a folha pronta (spritesheet) nem o GIF |
+
+Use o mesmo tamanho para todos os personagens, senão um fica maior que o outro na tela.
+
+### Nomes das animações
+O ZIP vem como `animations/<animação>/<direção>/frame_000.png`. O importador já conhece estes nomes:
+
+| No PixelLab | Vira no jogo |
+|---|---|
+| `breathing-idle`, `idle` | `idle` |
+| `walking`, `walk` | `move` |
+| `running`, `full sprinting` | `run` |
+| `jump`, `jumping` | `jump` |
+| `running-slide`, `roll`, `dash` | `dodge` |
+| `taking-punch`, `hit` | `hurt` |
+| `death`, `dying` | `dead` |
+
+O jeito mais simples para o resto: ao criar a animação no PixelLab, dê a ela o nome do jogo (`attack_1`, `attack_2`, `attack_3`, `dodge`, `hurt`, `dead`). Se o nome vier diferente, diga no comando: `--map "sword slash=attack_1"`.
+
+Os modelos prontos do PixelLab cobrem andar, correr e respirar. Golpes com arma, esquiva, dano e morte são animações por texto (descrever o movimento). Elas saem com 4 a 16 quadros, o que encaixa na tabela de quadros sugeridos abaixo; a quantidade exata não importa.
+
+### Importar aos poucos
+Pode baixar o ZIP de novo a cada animação pronta e rodar o mesmo comando: as animações que já estavam em `art_src/` ficam, as que vieram de novo são trocadas. Enquanto não houver `idle`, o importador usa a pose parada (`rotations/east.png`). `--clean` apaga o que não veio no ZIP.
+
 ## Regras
 - **A jogabilidade manda no tempo.** A arte não define a duração do golpe, só as poses; mudar os números do combate não exige redesenhar.
 - **Mesmo tamanho de quadro e mesmos pés** em todas as animações de um personagem. É a regra que mais dá problema quando quebrada.
@@ -144,10 +184,11 @@ Rosto de cada personagem para a HUD e os diálogos: `assets/portraits/<nome>.png
 - [[Pipeline de Arte]] (formato da folha e do JSON, `ActorSheet`)
 - [[Retratos e Dialogos]]
 - [[Maquina de Estados do Heroi]] (quando cada animação toca)
-- `tools/art/pack_frames.py`
+- `tools/art/pack_frames.py`, `tools/art/import_pixellab.py`
 
 ## Pendências / Questões
-- Limites do PixelLab (tamanho máximo de quadro, quantos quadros por animação, nome da pasta na exportação) precisam ser conferidos na conta do Italo; o montador aceita quadros soltos ou dentro de `east`/`right`/`west`/`left`.
+- O importador do PixelLab foi escrito pela documentação (estrutura do ZIP) e testado com um ZIP de mentira; falta conferir com a primeira exportação de verdade do Italo.
+- O PixelLab tem API e servidor MCP (token da conta, gasta créditos): dá para gerar e baixar sem passar pelo site. Só ligar se o Italo pedir.
 - Os sprites atuais (do gerador próprio) são provisórios: foram feitos para a câmera isométrica e o jogo usa só a pose "olhando para a direita" deles, vista um pouco de cima. Os do PixelLab substituem.
 - Como marcar ponta da arma e fonte de luz em sprites importados, para religar o rastro e o clarão.
 - Decidir se os sprites do gerador próprio ficam como reserva ou saem do repositório.
