@@ -9,11 +9,13 @@ from __future__ import annotations
 
 import numpy as np
 
+import anatomy
 from common import ASSETS
 from gear import cloth, cloth_points, tatters
 from rig import Placer, Pose, Skeleton, solve, vec
 from sdf import Scene
 
+UP = vec(0, 0, 1)
 FRAME_SIZE = (112, 128)
 PIVOT = (56, 98)
 SCALE = 1.6
@@ -23,17 +25,21 @@ DRAMATIC = True
 PORTRAIT = {"scale": 3.8, "offset": (0, -2)}
 
 ANIMATIONS = {
-    "idle": {"frames": 6, "fps": 4, "loop": True},
+    "idle": {"frames": 10, "fps": 5, "loop": True},
 }
 
 
 def make_pose(animation: str, frame: int) -> Pose:
     phase = 2 * np.pi * frame / ANIMATIONS[animation]["frames"]
     breath = np.sin(phase)
-    pose = Pose(pitch=22.0)
-    pose.pelvis = vec(0, 0, 10.6 + 0.25 * breath)
-    pose.hand_l = vec(2.0, 4.5, -3.0 + 0.3 * breath)   # segura o cajado à frente
-    pose.hand_r = vec(-1.0, 1.5, -8.5)
+    late = np.sin(phase - 1.0)
+    # Curvada sob a trouxa: respira fundo, apoiada no cajado, e a mão livre balança de leve.
+    pose = Pose(pitch=22.0 - 1.2 * breath)
+    pose.breath = breath
+    pose.pelvis = vec(0, 0, 10.6 - 0.1 * breath)
+    pose.hand_l = vec(2.0, 4.5, -3.0 + 0.25 * breath)   # segura o cajado à frente
+    pose.hand_r = vec(-1.2 - 0.25 * late, 1.5 + 0.5 * late, -9.2 + 0.3 * late)
+    pose.head = vec(0.15 * late, 0, 0)
     pose.sway = 0.4 + 0.3 * np.sin(phase - 1.0)
     pose.swirl = 0.9 * np.sin(phase - 0.6)             # a lamparina balança no gancho
     pose.flutter = phase
@@ -45,35 +51,55 @@ def dress(scene: Scene, s: Skeleton, place: Placer, pose: Pose) -> None:
     de aba larga e o cajado com a lamparina pendurada."""
     p = place
     back = -s.forward
-    for hip, knee, foot in ((s.hip_l, s.knee_l, s.foot_l), (s.hip_r, s.knee_r, s.foot_r)):
-        scene.capsule(p(hip), p(knee), 2.0, 1.8, "rags", 0)
-        scene.capsule(p(knee), p(foot + vec(0, 0, 1.2)), 1.7, 1.6, "leather", -1)
-        scene.capsule(p(foot + vec(0, 0, 1.2)), p(foot + vec(0, 2.0, 1.0)), 1.6, 1.4, "leather", -2)
+    for sign, hip, knee, ankle, sole in ((1.0, s.hip_l, s.knee_l, s.ankle_l, s.foot_l), (-1.0, s.hip_r, s.knee_r, s.ankle_r, s.foot_r)):
+        anatomy.leg(scene, p, hip, knee, ankle, "rags", "leather", (0, -1), thigh=(2.0, 1.5), shin=(1.45, 1.1), calf=1.4, cap=None)
+        scene.capsule(p(knee - UP * 1.2), p(knee - UP * 1.5), 1.6, 1.6, "leather", 1)       # dobra do cano da bota
+        anatomy.foot(scene, p, ankle, sole, sign, "leather", -2, length=3.0, width=1.05, pointed=0.8)
     _coat(scene, s, p, pose)
     _pack(scene, s, p, pose)
-    # Cabeça enfaixada, cachecol puído e chapéu de aba larga com a copa torta.
-    scene.sphere(p(s.head), 3.3, "bone", 0)
-    scene.sphere(p(s.head + s.forward * 1.5 - s.spine * 0.6), 2.6, "skin", -1)
-    # Uma moeda de ouro costurada sobre o olho esquerdo; o outro olha de dentro das faixas.
-    scene.sphere(p(s.head + s.forward * 3.6 + s.side * 1.2 - s.spine * 0.2), 0.9, "gold", 2, priority=True, metal=True)
-    scene.sphere(p(s.head + s.forward * 3.7 - s.side * 1.2 - s.spine * 0.2), 0.55, "stone_dark", -3, priority=True)
-    scene.mark("head", p(s.head))
-    scene.capsule(p(s.neck - s.side * 1.6 - s.spine * 0.4), p(s.neck + s.side * 1.6 - s.spine * 0.4), 3.2, 3.2, "crimson", 0)
-    scene.ellipsoid(p(s.head + s.spine * 2.3), (7.4, 7.4, 1.1), "midnight", -1)
-    scene.capsule(p(s.head + s.spine * 3.0), p(s.head + s.spine * 7.0 + back * 1.2 + s.side * 0.6), 2.8, 1.5, "midnight", 0)
-    scene.capsule(p(s.head + s.spine * 7.0 + back * 1.2 + s.side * 0.6), p(s.head + s.spine * 9.6 + back * 4.4 + s.side * 2.0), 1.5, 0.4, "midnight", 1)  # ponta torta
-    scene.sphere(p(s.head + s.spine * 3.2 + s.forward * 2.9), 0.9, "gold", 1, priority=True, metal=True)
-    for shoulder, elbow, hand in ((s.shoulder_l, s.elbow_l, s.hand_l), (s.shoulder_r, s.elbow_r, s.hand_r)):
-        scene.capsule(p(shoulder), p(elbow), 2.0, 1.8, "teal", 0)
-        scene.capsule(p(elbow), p(hand), 1.5, 1.4, "teal", -1)
-        scene.sphere(p(hand), 1.4, "bone", -1)   # mãos enfaixadas
+    _head(scene, s, p)
+    for sign, shoulder, elbow, hand in ((1.0, s.shoulder_l, s.elbow_l, s.hand_l), (-1.0, s.shoulder_r, s.elbow_r, s.hand_r)):
+        forearm = (hand - elbow) / max(float(np.linalg.norm(hand - elbow)), 1e-6)
+        wrist = anatomy.arm(scene, p, shoulder, elbow, hand, "teal", "teal", (0, -1), upper_r=(1.75, 1.5), lower_r=(1.5, 1.2), cap=1.9)
+        scene.capsule(p(wrist - forearm * 0.9), p(wrist - forearm * 0.3), 1.45, 1.5, "gold", -1)   # punho do casacão
+        # Mãos enfaixadas: a esquerda fechada no cajado, a direita solta.
+        if sign > 0:
+            anatomy.fist(scene, p, hand, UP, forearm, "bone", -1, size=1.0)
+        else:
+            anatomy.open_hand(scene, p, wrist, forearm, s, sign, "bone", -1, size=1.0, curl=0.7)
     _staff(scene, s, p, pose)
+
+
+def _head(scene: Scene, s: Skeleton, p: Placer) -> None:
+    """Rosto de velha negociante: testa enfaixada, o olho direito bem aberto,
+    a moeda de ouro costurada sobre o esquerdo, nariz comprido e um sorriso
+    torto. O cachecol fica no pescoço e o chapéu de aba larga por cima."""
+    f = anatomy.head_frame(s, level=0.85)
+    anatomy.skull(scene, p, f, "skin", -1)
+    # Faixas na testa e no alto da cabeça.
+    scene.sphere(p(f.on(-0.5, 0, 1.2)), 2.85, "bone", 0)
+    anatomy.eye(scene, p, f, -1.0, white="bone", white_tone=2, brow="rags", brow_tone=-3, size=1.15)
+    coin = f.on(2.6, 1.15, 0.15)
+    scene.sphere(p(coin), 0.85, "gold", 2, emissive=True, priority=True)
+    scene.sphere(p(coin + f.fwd * 0.6), 0.3, "gold", -2, emissive=True, priority=True)     # o furo da moeda
+    anatomy.nose(scene, p, f, "skin", 0, length=1.5)
+    anatomy.mouth(scene, p, f, "gore", -3, width=0.85, height=-1.85, depth=2.5, curve=0.25)
+    scene.mark("head", p(f.at))
+    collar = s.neck - s.spine * 0.9
+    scene.capsule(p(collar - s.side * 1.5), p(collar + s.side * 1.5), 2.3, 2.3, "crimson", 0)
+    scene.capsule(p(collar + s.side * 1.6 + s.forward * 1.6), p(collar + s.side * 2.0 + s.forward * 2.2 - UP * 4.0), 0.9, 0.6, "crimson", -1)
+    # Chapéu empurrado para a nuca, para o rosto aparecer debaixo da aba.
+    scene.ellipsoid(p(f.on(-2.2, 0, 2.9)), (5.8, 5.8, 1.0), "midnight", -1)
+    scene.capsule(p(f.on(-1.6, 0, 3.2)), p(f.on(-3.0, 0.6, 7.0)), 2.7, 1.5, "midnight", 0)
+    scene.capsule(p(f.on(-3.0, 0.6, 7.0)), p(f.on(-6.2, 2.0, 9.4)), 1.5, 0.4, "midnight", 1)  # ponta torta
+    scene.sphere(p(f.on(1.1, 0, 3.7)), 0.9, "gold", 1, priority=True, metal=True)
 
 
 def _coat(scene: Scene, s: Skeleton, p: Placer, pose: Pose) -> None:
     back = -s.forward
-    scene.capsule(p(s.pelvis + s.spine * 1.0), p(s.chest), 3.8, 4.2, "teal", 0)
-    scene.capsule(p(s.pelvis + s.spine * 1.5), p(s.pelvis - s.spine * 3.0 + back * 0.6), 4.0, 4.4, "teal", -1)
+    anatomy.torso(scene, p, s, "teal", 0, chest=2.1, waist=1.7, hips=2.1, depth=2.1, breath=pose.breath, belly_tone=-1)
+    anatomy.yoke(scene, p, s, "teal", 1, radius=1.7, neck=1.2, neck_material="skin", neck_tone=-2, breath=pose.breath)
+    scene.slab(p(s.pelvis + s.spine * 1.5), p(s.pelvis - s.spine * 3.0 + back * 0.6), p(s.side), 2.0, 2.4, 2.1, "teal", -1)
     for offset, scale, tone in ((-3.0, 0.9, 0), (0.0, 1.0, -2), (3.0, 0.82, -1)):
         top = s.pelvis + s.side * offset + back * 1.8
         line = cloth_points(top, back, s.side, (float(top[2]) - 1.6) * scale, 0.5 + pose.sway, offset * 0.3, lift=0.8, steps=3,

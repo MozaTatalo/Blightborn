@@ -14,7 +14,7 @@ status: rascunho
 - **Dificuldade de uso:** alta. Cada golpe é lento e não tem volta.
 
 ## História
-Era a irmã porteira de um convento que recusava os doentes. Numa noite de chuva abriu o portão para uma mãe com uma criança febril. Em uma semana o convento inteiro estava de pé de novo, do jeito errado. Ela fundiu o sino da capela na cabeça de um malho e pôs a máscara de ferro para nunca mais ver o próprio rosto.
+Era a irmã porteira de um convento que recusava os doentes. Numa noite de chuva abriu o portão para uma mãe com uma criança febril. Em uma semana o convento inteiro estava de pé de novo, do jeito errado. Ela fundiu o sino da capela na cabeça de um malho e pôs a meia-máscara de ferro sobre a boca que disse "entrem".
 
 ## Traumas
 Acredita que merece cada golpe que leva. Na jogabilidade isso é o ramo **Penitência** (mais vida, mais tempo de pé depois de apanhar, cura ao fim de cada onda). O ramo **Fé Morta** é o que sobrou da devoção: força bruta e o hábito de recolher as cinzas dos mortos.
@@ -58,7 +58,7 @@ A esquiva (invulnerável, devolve fôlego e mana no tempo certo) é comum às qu
 | *(a definir)* | | | |
 
 ## Direção de arte
-Inquisidora gótica. Capuz alto e pontudo de penitente, máscara de ferro com fenda e duas lágrimas de sangue seco (é o rosto dela; retrato em [[Retratos e Dialogos]]), auréola de ouro com raios e três velas votivas acesas atrás da cabeça, hábito de marfim com barra dourada em tiras sujas de sangue, escapulário carmesim, correntes cruzadas no peito, capa de marfim com forro carmesim, faixas ensanguentadas nos braços, descalça, malho de duas mãos com cintas de ouro, cravo e um turíbulo em brasa pendurado. A única figura clara num mundo escuro. Rastro do golpe cor de brasa. Gerada por `tools/art/gen_penitent.py`; as armas das outras classes (turíbulo, flagelo, círio) vêm de `tools/art/weapons.py` (mesmo esqueleto e poses do Andarilho; ver [[Pipeline de Arte]]).
+Inquisidora gótica. Capuz alto e pontudo de penitente, olhos à mostra com duas lágrimas de sangue seco e meia-máscara de ferro do nariz ao queixo (retrato em [[Retratos e Dialogos]]), auréola de ouro com raios e três velas votivas acesas atrás da cabeça, hábito de marfim com barra dourada em tiras sujas de sangue, escapulário carmesim, correntes cruzadas no peito, capa de marfim com forro carmesim, faixas ensanguentadas nos braços, descalça, malho de duas mãos com cintas de ouro, cravo e um turíbulo em brasa pendurado. A única figura clara num mundo escuro. Rastro do golpe cor de brasa. Gerada por `tools/art/gen_penitent.py`; as armas das outras classes (turíbulo, flagelo, círio) vêm de `tools/art/weapons.py` (mesmo esqueleto e poses do Andarilho; ver [[Pipeline de Arte]]).
 
 ## Relacionados
 - [[Herois - Indice]]

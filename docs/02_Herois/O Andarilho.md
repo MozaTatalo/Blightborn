@@ -58,7 +58,7 @@ A esquiva (invulnerável, devolve fôlego e mana no tempo certo) é comum às qu
 | *(a definir)* | | | |
 
 ## Direção de arte
-Cavaleiro errante gótico. Capuz de ponta caída com o rosto na sombra (barba grisalha e o olho esquerdo cego, branco, cortado por uma cicatriz; retrato em [[Retratos e Dialogos]]), capa longa azul-noite com forro carmesim e gola alta, cachecol vermelho de duas pontas ao vento (a cor que o identifica), armadura de prata gasta com filetes de ouro (peitoral, ombreiras, manoplas, caneleiras), espada longa de guarda dourada com runas de brasa na lâmina, lanterna no cinto. Rastro do golpe frio, cor de aço. Gerado por `tools/art/gen_hero.py`; as armas das outras classes (facas, pá, besta) vêm de `tools/art/weapons.py` (ver [[Pipeline de Arte]]).
+Cavaleiro errante gótico, de armadura de placas completa. Elmo fechado com viseira em bico, duas fendas de visão (na esquerda brilha o olho cego e branco dele), crista de ouro e penacho carmesim; por baixo, barba grisalha e a cicatriz (retrato em [[Retratos e Dialogos]]). Couraça com quilha, espaldares de lâminas com o guarda-pescoço no ombro esquerdo, cotoveleiras e joelheiras com asa, manoplas, escarcelas, grevas e sabatos, tudo em prata gasta com filetes de ouro. Capa longa azul-noite com forro carmesim, cachecol vermelho de duas pontas ao vento (a cor que o identifica), espada longa de guarda dourada com runas de brasa na lâmina, lanterna no cinto. Rastro do golpe frio, cor de aço. Gerado por `tools/art/gen_hero.py`; as armas das outras classes (facas, pá, besta) vêm de `tools/art/weapons.py` (ver [[Pipeline de Arte]]).
 
 ## Relacionados
 - [[Herois - Indice]]

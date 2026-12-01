@@ -1,9 +1,16 @@
 """Animações e poses compartilhadas pelos heróis (Andarilho, Penitente).
 
 Cada herói tem a própria roupa (gen_hero.py, gen_penitent.py), mas o corpo se
-mexe igual. O peso dos golpes vem daqui: antecipação funda (o corpo enrola
-para o lado contrário), passo largo no quadro ativo, a arma passando do ponto
-antes de voltar, e a capa sempre um quadro atrasada.
+mexe igual.
+
+Os golpes são escritos em "batidas", não em quadros: 0 a 1 é a antecipação
+(o corpo enrola para o lado contrário, o pé da frente sai do chão), 1 a 2 é o
+corte (o quadril puxa, o ombro segue, a lâmina vem atrasada e chicoteia no
+fim), 2 a 3 é a recuperação (a arma passa do ponto, segura, e volta devagar).
+``beat`` diz em que batida cai cada quadro, então dá para mudar a quantidade
+de quadros de uma fase sem reescrever as poses. A regra de ouro: muitos
+quadros para chegar na antecipação e para voltar, poucos no corte (o olho
+completa o arco). A capa anda sempre um tempo atrás do corpo.
 """
 from __future__ import annotations
 
@@ -16,17 +23,21 @@ PIVOT = (72, 110)
 SCALE = 1.6
 #: Pernas mais compridas que o esqueleto padrão: figura alta e esguia.
 LEG_SCALE = 1.3
+#: Ossos dos heróis: (braço, antebraço) e (coxa, canela), em unidades.
+ARM_BONES = (5.7, 5.5)
+LEG_BONES = (7.7, 7.3)
 #: Ombros um pouco mais largos que o esqueleto padrão: silhueta de herói.
 SHOULDER = 4.8
 
 ANIMATIONS = {
-    "idle": {"frames": 6, "fps": 5, "loop": True},
+    # Parado: um ciclo de respiração em 2 segundos.
+    "idle": {"frames": 12, "fps": 6, "loop": True},
     "move": {"frames": 8, "fps": 12, "loop": True},
-    # Golpes: 2 quadros de antecipação, 2 ativos, 3 de recuperação.
-    "attack_1": {"frames": 7, "phases": [2, 2, 3]},
-    "attack_2": {"frames": 7, "phases": [2, 2, 3]},
-    # Golpe pesado: 3 de antecipação, 2 ativos, 3 de recuperação.
-    "attack_3": {"frames": 8, "phases": [3, 2, 3]},
+    # Golpes: 3 quadros de antecipação, 2 ativos, 4 de recuperação.
+    "attack_1": {"frames": 9, "phases": [3, 2, 4]},
+    "attack_2": {"frames": 9, "phases": [3, 2, 4]},
+    # Golpe pesado: 4 de antecipação, 2 ativos, 4 de recuperação.
+    "attack_3": {"frames": 10, "phases": [4, 2, 4]},
     "dodge": {"frames": 4, "fps": 18},
     "hurt": {"frames": 2, "fps": 8},
     "dead": {"frames": 6, "fps": 9},
@@ -36,6 +47,26 @@ REST_HAND_R = vec(-2.2, 3.0, -7.6)
 REST_WEAPON = vec(-0.38, 0.74, -0.46)
 STANCE_L = vec(3.0, 1.6, 0)
 STANCE_R = vec(-3.0, -1.6, 0)
+
+
+def beat(animation: str, frame: int) -> float:
+    """Batida do quadro: 0-1 antecipação, 1-2 corte, 2-3 recuperação. O
+    último quadro de cada fase cai na pose-chave dela (1, 2 e 3)."""
+    first = 0
+    for index, count in enumerate(ANIMATIONS[animation]["phases"]):
+        if frame < first + count:
+            return index + (frame - first + 1) / count
+        first += count
+    return 3.0
+
+
+def sample(keys: list[tuple], at: float) -> tuple:
+    """Interpola uma tabela de chaves ``(batida, valor, valor, ...)``."""
+    for before, after in zip(keys, keys[1:]):
+        if at <= after[0]:
+            t = min(max((at - before[0]) / (after[0] - before[0]), 0.0), 1.0)
+            return tuple(lerp(a, b, t) for a, b in zip(before[1:], after[1:]))
+    return tuple(keys[-1][1:])
 
 
 def swing_hand(angle_deg: float, reach: float = 7.0, height: float = -1.5) -> np.ndarray:
@@ -49,75 +80,110 @@ def swing_weapon(angle_deg: float, tilt: float = -0.12) -> np.ndarray:
     return vec(np.sin(angle), np.cos(angle), tilt)
 
 
+SLASH_KEYS = [  # batida, direção da mão (0 = frente, + = esquerda), torção, inclinação, avanço, agachamento, avanço da lâmina, passo, pé no ar, alcance
+    (0.00, -50.0, -10.0, 3.0, 0.0, 0.3, 15.0, 0.00, 0.0, 6.0),
+    (0.50, -85.0, -26.0, -1.0, -0.8, 0.9, -30.0, 0.10, 0.7, 6.2),
+    (1.00, -112.0, -40.0, -6.0, -1.4, 1.5, -50.0, 0.15, 1.4, 6.4),    # enrolado: a lâmina fica para trás do ombro
+    (1.50, -15.0, 6.0, 12.0, 2.0, 2.0, -35.0, 1.00, 0.0, 7.6),        # meio do corte: o punho puxa a lâmina
+    (2.00, 55.0, 34.0, 17.0, 3.0, 2.3, 14.0, 1.00, 0.0, 7.4),         # estendido: a lâmina chicoteia à frente
+    (2.25, 84.0, 42.0, 15.0, 2.8, 2.1, 30.0, 1.00, 0.0, 7.0),         # passa do ponto
+    (2.50, 80.0, 40.0, 12.0, 2.4, 1.8, 26.0, 0.90, 0.0, 6.8),         # segura
+    (2.75, 55.0, 24.0, 7.0, 1.4, 1.0, 12.0, 0.50, 0.0, 6.4),
+    (3.00, 28.0, 8.0, 3.0, 0.4, 0.4, 0.0, 0.15, 0.0, 6.0),
+]
+#: Altura da mão, caimento da lâmina e quanto o braço estica, por batida: o
+#: primeiro corte desce em diagonal, o segundo volta subindo (de revés, com a
+#: mão saindo de junto do ombro oposto). Juntos fazem um "X", como num combo de verdade.
+SLASH_PATH = {
+    1.0: [(0.0, -4.5, -0.30, 1.0), (0.5, -1.0, 0.10, 1.0), (1.0, 2.6, 0.42, 1.0), (1.5, 0.6, 0.12, 1.0), (2.0, -3.0, -0.22, 1.0),
+          (2.25, -4.2, -0.34, 1.0), (2.5, -4.4, -0.34, 1.0), (2.75, -4.8, -0.36, 1.0), (3.0, -5.5, -0.40, 1.0)],
+    -1.0: [(0.0, -5.0, -0.36, 0.75), (0.5, -4.6, -0.40, 0.65), (1.0, -4.2, -0.44, 0.6), (1.5, -2.4, -0.12, 0.9), (2.0, 1.8, 0.24, 1.0),
+           (2.25, 3.0, 0.38, 1.0), (2.5, 2.8, 0.36, 1.0), (2.75, 0.0, 0.05, 1.0), (3.0, -4.5, -0.34, 1.0)],
+}
+
+
 def slash(frame: int, mirror: float) -> Pose:
-    """Corte horizontal. ``mirror`` = 1 vai da direita para a esquerda; -1 volta."""
-    keys = [  # ângulo da mão, torção, inclinação, avanço, agachamento, altura da mão
-        (-105, -24, 2, -0.4, 0.6, -0.5), (-155, -44, -7, -1.2, 1.3, 0.5),
-        (-28, 12, 13, 2.2, 2.0, -1.5), (84, 38, 17, 3.0, 2.2, -2.5),
-        (128, 46, 14, 2.6, 1.9, -3.0), (104, 36, 9, 1.6, 1.2, -3.0), (52, 14, 4, 0.5, 0.5, -4.0),
-    ]
-    angle, twist, pitch, advance, crouch, height = keys[frame]
-    angle, twist = angle * mirror, twist * mirror
-    pose = Pose(pitch=pitch, twist=twist)
-    lunge = 1.0 if 2 <= frame <= 5 else 0.25
-    pose.pelvis = vec(0, advance, 12 - crouch)
-    pose.foot_l = vec(2.8, 1.0 + 4.2 * lunge, 0)
+    """Corte em diagonal. ``mirror`` = 1 desce da direita para a esquerda; -1 volta subindo."""
+    at = beat("attack_1", frame)
+    aim, twist, pitch, advance, crouch, lead, lunge, lift, reach = sample(SLASH_KEYS, at)
+    height, tilt, stretch = sample(SLASH_PATH[mirror], at)
+    pose = Pose(pitch=pitch, twist=twist * mirror, roll=0.035 * aim * mirror)
+    pose.pelvis = vec(0.01 * aim * mirror, advance, 12 - crouch)
+    pose.foot_l = vec(2.8, 1.0 + 4.2 * lunge, lift)
     pose.foot_r = vec(-2.8, -1.2 - 3.2 * lunge, 0)
-    pose.hand_r = swing_hand(angle, height=height)
-    pose.weapon = swing_weapon(angle + twist, -0.06 if frame < 4 else -0.25)
-    pose.hand_l = vec(1.8, -1.0 - mirror * 2.0, -7.0)
-    pose.head = vec(0, 0.6 if frame >= 2 else 0, 0)
+    # A mão é dada em relação ao tronco (que já torceu); a lâmina, em relação ao chão.
+    pose.hand_r = swing_hand((aim - twist) * mirror, reach * stretch, height)
+    pose.weapon = swing_weapon((aim + lead) * mirror, tilt)
+    # O fio vai na frente: perpendicular à lâmina, no plano do corte.
+    pose.edge = np.cross(pose.weapon, vec(0, 0, 1))
+    # O braço livre faz o contrapeso: vai à frente na antecipação, abre para trás no corte.
+    pose.hand_l = vec(2.4, 0.8 - 0.03 * aim, -6.8 + 0.012 * abs(aim))
+    pose.head = vec(0, 0.6 if at > 1.0 else 0.0, 0)
     # A capa fica para trás do giro e alcança o corpo na recuperação.
-    pose.sway = (0.8, 1.2, 2.6, 3.2, 2.4, 1.4, 0.8)[frame]
-    pose.swirl = mirror * (1.5, 2.5, -1.0, -3.5, -4.0, -2.0, -0.6)[frame]
+    pose.sway, swirl = sample([(0.0, 0.8, 1.0), (0.5, 1.0, 2.0), (1.0, 1.2, 2.6), (1.5, 2.6, 0.5), (2.0, 3.2, -3.0),
+                               (2.25, 3.0, -4.0), (2.5, 2.4, -3.4), (2.75, 1.6, -1.8), (3.0, 0.9, -0.6)], at)
+    pose.swirl = swirl * mirror
     return pose
+
+
+HEAVY_KEYS = [  # batida, mão direita, arma, inclinação, avanço, altura da bacia, passo, capa
+    (0.00, vec(-1.0, 3.2, -5.5), vec(-0.30, 0.74, -0.30), 2.0, 0.0, 12.0, 0.2, 0.6),
+    (0.33, vec(1.2, 3.0, 0.5), vec(-0.10, 0.50, 0.86), -3.0, -0.2, 12.1, 0.2, 0.5),
+    (0.66, vec(2.0, 0.8, 5.6), vec(0.0, -0.30, 0.95), -11.0, -0.8, 12.4, 0.2, 0.3),
+    (1.00, vec(2.0, -1.5, 7.8), vec(0.0, -0.85, 0.52), -20.0, -1.4, 12.7, 0.2, 0.0),   # no alto, na ponta dos pés
+    (1.50, vec(2.0, 5.5, 4.2), vec(0.0, 0.50, 0.86), 10.0, 1.8, 10.9, 1.0, 3.0),
+    (2.00, vec(2.0, 8.2, -5.5), vec(0.0, 0.90, -0.44), 34.0, 3.6, 9.2, 1.0, 4.0),      # a arma bate no chão
+    (2.25, vec(2.0, 8.2, -6.6), vec(0.0, 0.80, -0.60), 39.0, 3.7, 8.7, 1.0, 3.4),      # o corpo afunda atrás dela
+    (2.50, vec(2.0, 8.0, -6.3), vec(0.0, 0.82, -0.57), 36.0, 3.6, 8.9, 1.0, 2.8),
+    (2.75, vec(1.4, 6.8, -6.0), vec(-0.12, 0.84, -0.50), 24.0, 2.8, 10.0, 0.7, 1.8),
+    (3.00, vec(0.2, 4.6, -6.2), vec(-0.28, 0.78, -0.48), 10.0, 1.2, 11.4, 0.2, 0.9),
+]
 
 
 def heavy(frame: int) -> Pose:
-    keys = [  # mão direita, arma, inclinação, pelve (y, z)
-        (vec(1.5, 2.0, 3.0), vec(0, -0.2, 1.0), -5, (0.0, 12.0)),
-        (vec(2.0, 0.0, 6.5), vec(0, -0.55, 0.83), -13, (-0.6, 12.5)),
-        (vec(2.0, -1.5, 7.5), vec(0, -0.82, 0.57), -20, (-1.4, 12.6)),
-        (vec(2.0, 5.5, 3.0), vec(0, 0.7, 0.7), 14, (2.0, 10.6)),
-        (vec(2.0, 8.0, -5.5), vec(0, 0.9, -0.44), 34, (3.6, 9.2)),
-        (vec(2.0, 8.0, -6.2), vec(0, 0.82, -0.57), 38, (3.6, 8.8)),
-        (vec(1.6, 7.0, -6.0), vec(-0.1, 0.84, -0.53), 28, (3.0, 9.6)),
-        (vec(0.5, 5.0, -6.0), vec(-0.25, 0.8, -0.5), 13, (1.5, 11.2)),
-    ]
-    hand, weapon, pitch, (advance, height) = keys[frame]
+    """Golpe pesado: a arma sobe por cima da cabeça com as duas mãos e desce reta."""
+    at = beat("attack_3", frame)
+    hand, weapon, pitch, advance, height, lunge, sway = sample(HEAVY_KEYS, at)
     pose = Pose(pitch=pitch)
     pose.pelvis = vec(0, advance, height)
-    lunge = 1.0 if 3 <= frame <= 6 else 0.2
-    pose.foot_l = vec(2.8, 1.0 + 4.8 * lunge, 0)
+    pose.foot_l = vec(2.8, 1.0 + 4.8 * lunge, 1.2 if 0.9 < at < 1.3 else 0.0)
     pose.foot_r = vec(-2.8, -1.2 - 3.4 * lunge, 0)
     pose.hand_r = hand
-    pose.hand_l = hand + vec(-2 * SHOULDER + 1.2, 0.4, -1.0)  # as duas mãos no cabo
     pose.weapon = weapon
-    pose.sway = (0.4, 0.2, 0.0, 3.2, 4.0, 3.0, 1.8, 0.9)[frame]
+    # As duas mãos no cabo: a esquerda logo abaixo da direita.
+    pose.hand_l = hand + vec(-2 * SHOULDER + 0.3, 0, 0) - weapon / np.linalg.norm(weapon) * 2.3
+    pose.edge = np.cross(weapon, vec(1, 0, 0))   # corte de cima para baixo: o fio no plano vertical
+    pose.sway = sway
     return pose
 
 
-def thrust(frame: int, count: int, two_handed: bool) -> Pose:
+THRUST_KEYS = [  # batida, avanço da mão, altura da mão, inclinação, torção, avanço do corpo, agachamento, passo, capa, giro da capa, mira (caimento da arma)
+    (0.00, 3.0, -5.0, 0.0, -10.0, 0.0, 0.3, 0.25, 0.8, 0.4, -0.20),
+    (0.50, 1.6, -3.4, -5.0, -22.0, -0.7, 0.7, 0.25, 0.6, 0.8, -0.06),
+    (1.00, 0.4, -2.4, -9.0, -32.0, -1.3, 1.1, 0.25, 0.4, 1.0, 0.02),     # recolhida junto ao corpo, mirando
+    (1.50, 8.5, -1.6, 10.0, 10.0, 2.0, 1.5, 1.00, 2.6, -0.8, 0.02),
+    (2.00, 10.6, -1.5, 15.0, 18.0, 2.8, 1.8, 1.00, 3.4, -1.6, 0.02),     # estendida: o disparo
+    (2.25, 8.6, -0.8, 6.0, 10.0, 1.8, 1.4, 0.90, 2.8, -1.2, 0.16),       # o coice levanta a ponta
+    (2.50, 7.4, -1.2, 4.0, 6.0, 1.3, 1.1, 0.70, 2.2, -0.9, 0.10),
+    (2.75, 5.6, -2.8, 2.0, -2.0, 0.7, 0.7, 0.45, 1.5, -0.4, -0.04),
+    (3.00, 3.6, -4.6, 0.0, -8.0, 0.2, 0.4, 0.25, 0.9, 0.0, -0.16),
+]
+
+
+def thrust(animation: str, frame: int, two_handed: bool) -> Pose:
     """Estocada / disparo: a arma recua junto ao corpo, aponta e dá o coice."""
-    keys = [  # avanço da mão, altura da mão, inclinação, torção, avanço do corpo, agachamento
-        (2.0, -4.0, -4, -20, -0.6, 0.6), (0.5, -2.5, -8, -30, -1.2, 1.0),
-        (9.5, -1.5, 12, 14, 2.4, 1.6), (10.5, -1.5, 15, 18, 2.8, 1.8),
-        (7.5, -1.0, 4, 8, 1.4, 1.2), (6.0, -2.0, 2, 2, 0.8, 0.8), (4.0, -4.0, 0, -8, 0.3, 0.4),
-    ]
-    # O golpe forte (8 quadros) segura a mira um quadro a mais.
-    index = frame if count == 7 else (0, 1, 1, 2, 3, 4, 5, 6)[frame]
-    reach, height, pitch, twist, advance, crouch = keys[index]
+    at = beat(animation, frame)
+    reach, height, pitch, twist, advance, crouch, lunge, sway, swirl, aim = sample(THRUST_KEYS, at)
     pose = Pose(pitch=pitch, twist=twist)
-    forward = index in (2, 3)
     pose.pelvis = vec(0, advance, 12 - crouch)
-    pose.foot_l = vec(2.8, 1.0 + (4.0 if forward else 1.2), 0)
-    pose.foot_r = vec(-2.8, -1.2 - (3.0 if forward else 1.0), 0)
+    pose.foot_l = vec(2.8, 1.0 + 4.0 * lunge, 0)
+    pose.foot_r = vec(-2.8, -1.2 - 3.0 * lunge, 0)
     pose.hand_r = vec(-1.0, reach, height)
-    pose.weapon = vec(0.0, 1.0, 0.12 if index == 4 else 0.02)
+    pose.weapon = vec(0.0, 1.0, aim)
+    # Duas mãos: a esquerda segura a haste mais atrás. Uma mão: a esquerda apoia por baixo.
     pose.hand_l = (pose.hand_r + vec(-2 * SHOULDER + 2.0, -3.0, -0.6)) if two_handed else vec(-3.5, max(reach - 3.0, 1.0), height - 1.0)
-    pose.head = vec(0, 0.6 if forward else 0, 0)
-    pose.sway = (0.8, 0.4, 2.8, 3.4, 2.2, 1.4, 0.8)[index]
-    pose.swirl = (0.5, 1.0, -1.0, -1.6, -1.0, -0.5, 0.0)[index]
+    pose.head = vec(0, 0.6 if 1.0 < at <= 2.25 else 0.0, 0)
+    pose.sway, pose.swirl = sway, swirl
     return pose
 
 
@@ -129,29 +195,37 @@ def make_pose(animation: str, frame: int, two_handed: bool = False, style: str =
     phase = 2 * np.pi * frame / count
     pose = Pose(hand_r=REST_HAND_R.copy(), weapon=REST_WEAPON.copy(), foot_l=STANCE_L.copy(), foot_r=STANCE_R.copy())
     if animation == "idle":
-        # Guarda baixa, de lado para o inimigo; o peito sobe e a capa respira.
+        # Guarda baixa, de lado para o inimigo. Os pés não saem do chão: o
+        # peito enche, os ombros sobem, e braços, espada e cabeça acompanham
+        # cada um com um pouco de atraso (é o atraso que dá vida).
         breath = np.sin(phase)
         late = np.sin(phase - 0.9)
-        pose.twist = -14
-        pose.pitch = 3
-        pose.pelvis = vec(0, 0, 11.6 + 0.35 * breath)
-        pose.hand_r = REST_HAND_R + vec(0, 0, 0.5 * late)
-        pose.hand_l = vec(1.6, 0.6, -8.6 + 0.4 * late)
+        later = np.sin(phase - 1.7)
+        pose.breath = breath
+        pose.twist = -14 + 1.2 * late
+        pose.pitch = 3 - 1.3 * breath
+        pose.pelvis = vec(0.2 * later, 0, 11.6 - 0.1 * breath)
+        pose.hand_r = REST_HAND_R + vec(-0.25 * late, 0.3 * later, 0.45 * late)
+        pose.weapon = REST_WEAPON + vec(0, 0, 0.05 * later)
+        pose.hand_l = vec(2.6 + 0.3 * late, -0.4 + 0.55 * later, -9.4 + 0.35 * late)
+        pose.head = vec(0, 0.12 * later, 0)
         pose.sway = 1.3 + 0.6 * late     # sempre há vento: a capa nunca fica parada
         pose.swirl = 0.9 * np.sin(phase - 1.8)
     elif animation == "move":
         swing = np.sin(phase)
         pose.pitch = 14
         pose.twist = 12 * swing
+        pose.roll = 2.0 * np.cos(phase)
         pose.pelvis = vec(0, 0.8, 11.2 + 1.0 * abs(np.cos(phase)))
         pose.foot_l = vec(2.4, 5.4 * swing, 2.8 * max(0.0, np.cos(phase)))
         pose.foot_r = vec(-2.4, -5.4 * swing, 2.8 * max(0.0, -np.cos(phase)))
-        pose.hand_l = vec(1.2, 0.5 - 4.0 * swing, -8.4)
-        pose.hand_r = REST_HAND_R + vec(0, 1.6 * swing, 0.4)
+        # O braço livre balança contra a perna e dobra na frente.
+        pose.hand_l = vec(1.4, 0.5 - 4.2 * swing, -8.6 + 1.6 * max(0.0, -swing))
+        pose.hand_r = REST_HAND_R + vec(0, 1.6 * swing, 0.4 + 0.4 * abs(swing))
         pose.sway = 3.0 + 0.9 * np.sin(2 * phase - 0.8)
         pose.swirl = -1.2 * np.sin(phase - 0.8)
     elif style in ("thrust", "staff") and animation.startswith("attack"):
-        pose = thrust(frame, count, two_handed)
+        pose = thrust(animation, frame, two_handed)
     elif animation in ("attack_1", "attack_2"):
         pose = slash(frame, 1.0 if animation == "attack_1" else -1.0)
         if two_handed:
@@ -202,4 +276,5 @@ def make_pose(animation: str, frame: int, two_handed: bool = False, style: str =
         pose.weapon = vec(-0.08, 0.16, 1.0)   # haste em pé, chamas para o alto
     pose.flutter = phase if ANIMATIONS[animation].get("loop") else 1.3 * frame
     pose.pelvis = pose.pelvis * vec(1, 1, LEG_SCALE)
+    pose.arm, pose.leg = ARM_BONES, LEG_BONES
     return pose
