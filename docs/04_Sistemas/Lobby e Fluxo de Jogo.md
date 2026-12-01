@@ -25,7 +25,7 @@ Refúgio --[E na Brecha]--> Arena (ondas) --[Brecha de volta, a cada 3 ondas]-->
 ```
 
 ## O mapa: O Refúgio
-Pátio murado de 10×10 tiles (`RefugeLayout`), montado pelo mesmo sistema da arena (ver [[Mapa e Cenario]]).
+Pátio murado de 896 px de comprimento, visto de lado (`RefugeLayout`), montado pelo mesmo sistema da arena (ver [[Mapa e Cenario]]).
 
 | Região | O que tem | Leitura |
 |---|---|---|
@@ -48,7 +48,7 @@ Pátio murado de 10×10 tiles (`RefugeLayout`), montado pelo mesmo sistema da ar
 | Alcance da Brecha | 30 px | 20–50 | `ArenaGate.reach` |
 | Escurecer / clarear | 0,45 s / 0,6 s | 0,2–1,0 | `SceneFlow.FADE_OUT` / `FADE_IN` |
 | Semente do Refúgio | 2203 | — | `ArenaMap.layout_seed` na cena do lobby |
-| Tamanho do Refúgio | 10×10 tiles | — | `RefugeLayout.LO` / `HI` |
+| Comprimento do Refúgio | 896 px | — | `RefugeLayout.LENGTH` |
 | Escuridão da cena | (0,56 0,56 0,66) | — | `CanvasModulate` do lobby |
 
 ## Notas técnicas

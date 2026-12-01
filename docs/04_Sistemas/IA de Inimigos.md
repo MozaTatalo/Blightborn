@@ -15,14 +15,14 @@ Todo inimigo usa a mesma [[Maquina de Estados do Heroi|máquina de estados gené
 |---|---|---|
 | Spawn | Ergue-se do chão (0,8 s), invulnerável e inofensivo | Chase |
 | Idle | Sem herói vivo, fica parado | Chase |
-| Chase | Persegue; afasta-se dos outros para não empilhar | Attack, Idle |
+| Chase | Persegue pelo chão até ficar ao lado do herói; pula ou desce de andaime atrás dele; afasta-se dos outros para não empilhar | Attack, Idle |
 | Attack | Antecipação (0,55 s) → golpe com investida (0,12 s) → recuperação (0,75 s) | Chase |
 | Stagger | Interrompido e empurrado (0,3 s) | Chase |
 | Dead | Arremessado, tomba, mancha o chão e some | — |
 
 - **Aviso**: na antecipação o corpo recua e avermelha, rosna, e uma marca vermelha cresce no chão onde o golpe vai cair.
 - **Mira trava** 0,2 s antes do golpe: esquivar para o lado no fim do aviso funciona.
-- **Fila de ataque**: no máximo 2 atacam ao mesmo tempo; os outros circulam o herói.
+- **Fila de ataque**: no máximo 2 atacam ao mesmo tempo; os outros recuam um pouco e esperam a vez.
 - **Postura**: durante o próprio ataque só golpe pesado interrompe.
 
 ## Ondas (arena de teste)

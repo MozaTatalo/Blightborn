@@ -42,7 +42,7 @@ Fontes: [Game feel checklist for Godot 4](https://forum.godotengine.org/t/game-f
 | Empurrão por golpe | 80 / 95 / 210 px/s | `AttackData.knockback` | |
 | Custo de fôlego | 8 / 9 / 16; esquiva 22 | `AttackData.stamina_cost`, `Hero.dodge_stamina_cost` | |
 | Regeneração de fôlego | 34/s | `StaminaComponent` | |
-| Tremor máximo | 7 px | `IsoCamera.shake_max_offset` | |
+| Tremor máximo | 7 px | `SideCamera.shake_max_offset` | |
 
 ## Notas técnicas
 - Autoloads: `GameFeel` (hitstop, tremor), `Sfx` (sons por nome), `Vfx` (faíscas, sangue, poeira, números, manchas).

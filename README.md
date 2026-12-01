@@ -7,7 +7,7 @@ status: rascunho
 
 > *O mundo já morreu. Só falta alguém perceber.*
 
-**Blightborn** é um ARPG **100% PvE** (single-player e co-op) com **combate técnico**, em **pixel art isométrica 2:1** de tom **grimdark** (referências: Ragnarok Online, Diablo II). Num mundo devastado por uma praga, heróis pré-definidos — cada um com sua história e seus traumas — lutam sempre em desvantagem, com recursos escassos.
+**Blightborn** é um ARPG **100% PvE** (single-player e co-op) com **combate técnico**, em **pixel art 2D de visão lateral (plataforma)** de tom **grimdark** (referências: Ragnarok Online, Diablo II). Num mundo devastado por uma praga, heróis pré-definidos — cada um com sua história e seus traumas — lutam sempre em desvantagem, com recursos escassos.
 
 ## Status
 

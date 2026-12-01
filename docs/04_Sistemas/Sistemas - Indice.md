@@ -10,6 +10,7 @@ Sistemas de jogo e seu status.
 | Sistema               | Status      | Nota |
 |-----------------------|-------------|------|
 | Arquitetura (Godot 4) | em-progresso | [[Arquitetura do Projeto]] |
+| Visão lateral (plataforma) | em-progresso | [[Visao Lateral]] |
 | Máquina de estados do herói | em-progresso | [[Maquina de Estados do Heroi]] |
 | Classes e habilidades | em-progresso | [[Classes e Habilidades]] |
 | Combate (game feel)   | em-progresso | [[Game Feel e Impacto]] |
@@ -27,13 +28,14 @@ Sistemas de jogo e seu status.
 
 ## Notas
 - [[Arquitetura do Projeto]] — engine, configuração, pastas e princípios de código
-- [[Maquina de Estados do Heroi]] — Idle, Move, Attack (combo), Skill, Dodge, Hurt, Dead
+- [[Visao Lateral]] — câmera de lado, pulo, gravidade, plataformas e controles
+- [[Maquina de Estados do Heroi]] — Idle, Move, Air, Attack (combo), Skill, Dodge, Hurt, Dead
 - [[Classes e Habilidades]] — quatro classes por herói, orçamento de equilíbrio, mana e as quatro habilidades
 - [[Game Feel e Impacto]] — pesquisa, hitstop, tremor, fôlego, sons e atmosfera
 - [[IA de Inimigos]] — estados, aviso de ataque, fila de ataque e ondas
 - [[Pipeline de Arte]] — especificações de sprites e tiles, paleta e como regerar a arte
 - [[Retratos e Dialogos]] — retrato na HUD, caixa de diálogo, onde pôr cada imagem e como é o rosto de cada personagem
-- [[Mapa e Cenario]] — como o mapa é montado, paredes, colisão e navegação
+- [[Mapa e Cenario]] — como o mapa é montado, palco, andaimes, parallax e colisão
 - [[Lobby e Fluxo de Jogo]] — o Refúgio, a Brecha e a ida e volta da arena
 - [[Progressao e Recursos]] — cinzas, talentos, provisões e progresso gravado
 

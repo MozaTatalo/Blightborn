@@ -38,11 +38,12 @@ stateDiagram-v2
 
 | Estado | O que faz | Sai para |
 |--------|-----------|----------|
-| **Idle** | Parado, desacelera | Move, Attack, Skill, Dodge, Hurt |
-| **Move** | Anda em iso 2:1 com aceleração | Idle, Attack, Skill, Dodge, Hurt |
+| **Idle** | Parado no chão, desacelera | Move, Air, Attack, Skill, Dodge, Hurt |
+| **Move** | Anda para os lados com aceleração | Idle, Air, Attack, Skill, Dodge, Hurt |
+| **Air** | No ar (pulo ou queda): controle mais frouxo, pulo curto ao soltar o botão; ver [[Visao Lateral]] | Idle/Move (ao pousar), Attack, Skill, Dodge, Hurt |
 | **Attack** | Golpe em 3 fases: *windup* → *active* → *recovery* | Attack (combo), Skill, Dodge, Idle/Move, Hurt |
 | **Skill** | Habilidade: fila de batidas (golpes curtos com acertos próprios); não cancela | Idle/Move, Hurt (degraus I e II) |
-| **Dodge** | Investida curta com i-frames; tem cooldown | Idle/Move |
+| **Dodge** | Arranco reto para o lado com i-frames, no chão ou no ar; tem cooldown | Idle/Move/Air |
 | **Hurt** | Stagger + knockback; perde o controle | Idle, Dead |
 | **Dead** | Terminal; emite `Hero.died` | — |
 
@@ -64,8 +65,8 @@ stateDiagram-v2
 ## Parâmetros ajustáveis
 | Parâmetro | Valor inicial | Faixa | Observação |
 |-----------|---------------|-------|------------|
-| `move_speed` | 70 px/s (chão) | 50–110 | ~99 px/s na horizontal da tela |
-| `dodge_speed` / `dodge_duration` | 190 / 0,22 s | — | ~42 px no chão |
+| `move_speed` | 70 px/s | 50–110 | Varia por classe |
+| `dodge_speed` / `dodge_duration` | 190 / 0,22 s | — | ~42 px (mais o deslize até parar) |
 | `dodge_cooldown` | 0,45 s | 0,3–1,0 | Esquiva não é spam |
 | `hurt_stun` | 0,25 s | 0,15–0,5 | |
 | Buffer de input | 0,2 s | 0,1–0,3 | `InputBuffer.buffer_window` |

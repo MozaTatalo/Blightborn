@@ -5,6 +5,12 @@ status: em-progresso
 
 # Pipeline de Arte
 
+> [!warning] Visão lateral (2026-12-01)
+> O jogo passou de isométrico para [[Visao Lateral|plataforma em visão lateral]]. O que vale hoje:
+> - **Cenário**: `gen_stage.py` gera o chão em corte, os andaimes, o céu e os fundos de parallax em `assets/stage/`; `gen_props.py` desenha os props **de frente** (`voxel.render_front`), ampliados 2x, com a âncora na linha do chão. O gerador de chão isométrico (`gen_ground.py`) saiu.
+> - **Personagens**: os geradores (`gen_hero.py` etc.) não foram refeitos; as folhas atuais são provisórias e os definitivos vêm do PixelLab, por [[Import de Sprites]].
+> As seções abaixo sobre ladrilho isométrico e 8 direções ficam como histórico até a próxima revisão.
+
 ## Objetivo
 Dar ao jogo pixel art de verdade (personagens e cenário) com um estilo único e coerente, sem depender de desenhar centenas de quadros à mão. Sustenta a direção visual do [[GDD - Visao Geral]]: isométrico 2:1, grimdark, dessaturado.
 
@@ -57,7 +63,7 @@ Detalhes planos de chão (sangue, ossos, veias da praga, círculo de giz) ficam 
 | Quadro | heróis 180×180 px; Carcaça 140×140 px; Coletora 140×160 px |
 | Pivô (pés) | heróis (90, 138); Carcaça (70, 102); Coletora (70, 122) |
 | Altura em pé | cerca de 65 px (a Carcaça, corcunda, fica um pouco abaixo) |
-| Direções | 8, uma por linha: 0 = leste, depois sentido horário (igual a `IsoMath.direction_8`) |
+| Direções | o jogo usa só a primeira linha (olhando para a direita) e espelha; as folhas antigas ainda têm 8 linhas |
 | Colunas | todos os quadros de todas as animações, em sequência |
 | Arquivos | `<nome>.png` + `<nome>.json` (quadro, pivô, início/quantidade/fps de cada animação, marcadores) |
 
@@ -161,7 +167,7 @@ Referências de estudo (só princípios de movimento, nada de arte copiada): os 
 | Tons por face (voxel) | topo 4, esquerda 3, direita 1 | Contraste do cenário |
 
 ## Dependências
-- [[Arquitetura do Projeto]] — viewport 640×360, filtro nearest, `IsoMath`
+- [[Arquitetura do Projeto]] — viewport 640×360, filtro nearest, `SideView`
 - [[Mapa e Cenario]] — quem usa os tiles e props
 - [[Maquina de Estados do Heroi]] e [[IA de Inimigos]] — nomes das animações
 
