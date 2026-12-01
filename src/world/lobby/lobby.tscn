@@ -20,6 +20,8 @@
 [ext_resource type="Script" path="res://src/ui/lobby/talent_menu.gd" id="17_talents"]
 [ext_resource type="Script" path="res://src/ui/lobby/trade_menu.gd" id="18_trade"]
 [ext_resource type="Script" path="res://src/ui/dialogue/dialogue_box.gd" id="19_dialogue"]
+[ext_resource type="Script" path="res://src/ui/hud/skill_bar.gd" id="20_skillbar"]
+[ext_resource type="Script" path="res://src/ui/lobby/class_select_menu.gd" id="21_classes"]
 
 [sub_resource type="ShaderMaterial" id="Material_atmosphere"]
 shader = ExtResource("8_shader")
@@ -111,6 +113,16 @@ grow_vertical = 2
 script = ExtResource("10_bars")
 hero = NodePath("../../Entities/Hero")
 
+[node name="SkillBar" type="Control" parent="HUD" node_paths=PackedStringArray("hero")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("20_skillbar")
+hero = NodePath("../../Entities/Hero")
+
 [node name="LobbyPanel" type="Control" parent="HUD"]
 layout_mode = 3
 anchors_preset = 15
@@ -129,7 +141,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("15_prompt")
 
-[node name="HeroSelectMenu" type="Control" parent="HUD" node_paths=PackedStringArray("hero")]
+[node name="HeroSelectMenu" type="Control" parent="HUD" node_paths=PackedStringArray("hero", "class_menu")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -137,6 +149,17 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("16_heroes")
+hero = NodePath("../../Entities/Hero")
+class_menu = NodePath("../ClassSelectMenu")
+
+[node name="ClassSelectMenu" type="Control" parent="HUD" node_paths=PackedStringArray("hero")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("21_classes")
 hero = NodePath("../../Entities/Hero")
 
 [node name="TalentMenu" type="Control" parent="HUD" node_paths=PackedStringArray("hero")]

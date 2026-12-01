@@ -26,6 +26,8 @@ func _ready() -> void:
 	# Chega de costas para a fogueira, olhando para a Brecha.
 	hero.set_facing(hero.global_position.direction_to(map.marker_position(&"arena_gate")))
 	hero.play_animation(&"idle")
+	# No Refúgio a mana não acaba: é onde se experimenta a classe.
+	hero.mana.infinite = true
 	if camera:
 		camera.global_position = hero.global_position
 

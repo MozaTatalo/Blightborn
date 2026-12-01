@@ -1,17 +1,20 @@
 extends Control
-## Retrato, nome e barras de vida e fôlego do herói (canto superior esquerdo).
+## Retrato, nome e barras de vida, fôlego e mana do herói (canto superior esquerdo).
 ##
 ## O retrato vem de [PortraitCatalog] pelo id do herói e treme junto com as
 ## barras quando ele apanha.
 ##
 ## A vida perdida fica um instante em claro antes de escoar ("barra fantasma"):
-## mostra o tamanho do golpe que acabou de entrar.
+## mostra o tamanho do golpe que acabou de entrar. A mana é cortada em quatro
+## quartos: cada um paga um degrau de habilidade (ver [SkillData]).
 
 const FRAME := Color(0.04, 0.03, 0.03, 0.9)
 const HEALTH := Color(0.62, 0.08, 0.08)
 const HEALTH_GHOST := Color(0.9, 0.82, 0.7)
 const STAMINA := Color(0.62, 0.66, 0.30)
 const STAMINA_EMPTY := Color(0.5, 0.2, 0.15)
+const MANA := Color(0.30, 0.46, 0.82)
+const MANA_FULL := Color(0.62, 0.78, 1.0)
 const GHOST_DELAY := 0.45
 const NAME := Color(0.82, 0.78, 0.70)
 ## Lado do retrato na HUD (metade do tamanho guardado: escala exata).
@@ -21,6 +24,7 @@ const PORTRAIT_GAP := 7.0
 @export var hero: Hero
 @export var health_size: Vector2 = Vector2(110, 7)
 @export var stamina_size: Vector2 = Vector2(84, 4)
+@export var mana_size: Vector2 = Vector2(84, 4)
 
 var _ghost_ratio: float = 1.0
 var _ghost_wait: float = 0.0
@@ -73,9 +77,19 @@ func _draw() -> void:
 	if stamina_ratio <= 0.0:
 		draw_rect(Rect2(stamina_origin, stamina_size), Color(STAMINA_EMPTY, 0.6))
 	draw_rect(Rect2(stamina_origin, Vector2(stamina_size.x * stamina_ratio, stamina_size.y)), STAMINA)
-	var name_at := stamina_origin + Vector2(0, stamina_size.y + 11)
-	draw_string(_font, name_at + Vector2.ONE, hero.data.display_name.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, 200, 8, Color(0, 0, 0, 0.8))
-	draw_string(_font, name_at, hero.data.display_name.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, 200, 8, NAME)
+	var mana_origin := stamina_origin + Vector2(0, stamina_size.y + 3)
+	var mana_ratio := 1.0 if hero.mana.infinite else hero.mana.current / hero.mana.max_mana
+	draw_rect(Rect2(mana_origin - Vector2.ONE, mana_size + Vector2(2, 2)), FRAME)
+	var mana_color := MANA.lerp(MANA_FULL, 0.5 + 0.5 * sin(Time.get_ticks_msec() / 140.0)) if mana_ratio >= 1.0 else MANA
+	draw_rect(Rect2(mana_origin, Vector2(mana_size.x * mana_ratio, mana_size.y)), mana_color)
+	for quarter: int in range(1, 4):
+		var x := mana_origin.x + roundf(mana_size.x * quarter / 4.0)
+		draw_rect(Rect2(x, mana_origin.y, 1, mana_size.y), FRAME)
+
+	var label := "%s · %s" % [hero.data.display_name.to_upper(), hero.hero_class.title.to_upper()]
+	var name_at := mana_origin + Vector2(0, mana_size.y + 11)
+	draw_string(_font, name_at + Vector2.ONE, label, HORIZONTAL_ALIGNMENT_LEFT, 260, 8, Color(0, 0, 0, 0.8))
+	draw_string(_font, name_at, label, HORIZONTAL_ALIGNMENT_LEFT, 260, 8, NAME)
 
 
 func _health_ratio() -> float:

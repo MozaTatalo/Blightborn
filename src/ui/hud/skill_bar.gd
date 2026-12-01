@@ -1,0 +1,107 @@
+extends Control
+## As quatro habilidades da classe, embaixo no centro da tela.
+##
+## Cada casa mostra o degrau (I a IV), a tecla e se há mana para soltar. Ao
+## soltar, o nome da habilidade aparece acima da barra; a suprema (IV) ganha
+## uma entrada com o retrato do herói atravessando a tela.
+
+const FRAME := Color(0.04, 0.03, 0.03, 0.9)
+const BORDER := Color(0.32, 0.27, 0.22)
+const OFF := Color(0.36, 0.34, 0.32)
+const TEXT := Color(0.82, 0.78, 0.70)
+const MANA := Color(0.30, 0.46, 0.82)
+const KEYS: Array[String] = ["1", "2", "3", "4"]
+const SLOT := Vector2(22, 22)
+const GAP := 4.0
+const NAME_TIME := 1.3
+const CUT_IN_TIME := 0.9
+
+@export var hero: Hero
+
+var _font: Font
+## Clarão de cada casa ao soltar (1 -> 0).
+var _pulse: Array[float] = [0.0, 0.0, 0.0, 0.0]
+var _shown: SkillData
+var _name_left: float = 0.0
+var _cut_in_left: float = 0.0
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_font = ThemeDB.fallback_font
+	if hero:
+		hero.skill_started.connect(_on_skill_started)
+
+
+func _process(delta: float) -> void:
+	for index: int in _pulse.size():
+		_pulse[index] = maxf(_pulse[index] - delta * 3.0, 0.0)
+	_name_left = maxf(_name_left - delta, 0.0)
+	_cut_in_left = maxf(_cut_in_left - delta, 0.0)
+	queue_redraw()
+
+
+func _draw() -> void:
+	if hero == null or hero.health.is_dead:
+		return
+	var skills := hero.hero_class.skills
+	var width := SLOT.x * skills.size() + GAP * (skills.size() - 1)
+	var origin := Vector2(roundf((size.x - width) * 0.5), size.y - SLOT.y - 20.0)
+	for index: int in skills.size():
+		_draw_slot(Rect2(origin + Vector2((SLOT.x + GAP) * index, 0), SLOT), skills[index], index)
+	if _name_left > 0.0 and _shown != null:
+		var alpha := minf(_name_left / 0.3, 1.0)
+		var at := Vector2(0, origin.y - 6.0)
+		_text("%s · %s" % [_shown.tier_name(), _shown.title.to_upper()], at, size.x, 8 if _shown.tier < 4 else 16,
+			Color(hero.hero_class.trail_color, alpha))
+	if _cut_in_left > 0.0:
+		_draw_cut_in()
+
+
+func _draw_slot(rect: Rect2, skill: SkillData, index: int) -> void:
+	var ready := hero.mana.can_afford(skill.mana_cost())
+	var accent := hero.hero_class.trail_color
+	draw_rect(rect, FRAME)
+	if ready:
+		draw_rect(rect.grow(-1.0), Color(accent, 0.16 + 0.5 * _pulse[index]))
+	else:
+		# Quanto falta: a casa enche de baixo para cima com a mana que já existe.
+		var ratio := clampf(hero.mana.current / skill.mana_cost(), 0.0, 1.0)
+		var fill := rect.grow(-1.0)
+		fill.position.y += fill.size.y * (1.0 - ratio)
+		fill.size.y *= ratio
+		draw_rect(fill, Color(MANA, 0.35))
+	draw_rect(rect, accent if ready else BORDER, false, 1.0)
+	_text(skill.tier_name(), rect.position + Vector2(0, 13.0), rect.size.x, 8, TEXT if ready else OFF)
+	_text(KEYS[index], rect.position + Vector2(0, 21.0), rect.size.x, 8, Color(TEXT if ready else OFF, 0.6))
+
+
+## Entrada da suprema: faixa escura, retrato deslizando e o nome em cima.
+func _draw_cut_in() -> void:
+	var t := 1.0 - _cut_in_left / CUT_IN_TIME
+	var alpha := clampf(minf(t / 0.12, (1.0 - t) / 0.25), 0.0, 1.0)
+	var accent := hero.hero_class.trail_color
+	var band := Rect2(0, roundf(size.y * 0.60), size.x, 76)
+	draw_rect(band, Color(0.02, 0.01, 0.02, 0.82 * alpha))
+	draw_rect(Rect2(band.position, Vector2(band.size.x, 1)), Color(accent, alpha))
+	draw_rect(Rect2(Vector2(0, band.end.y - 1), Vector2(band.size.x, 1)), Color(accent, alpha))
+	var slide := (1.0 - pow(1.0 - minf(t / 0.2, 1.0), 3.0)) * 150.0 + t * 24.0
+	var portrait := Rect2(Vector2(slide - 40.0, band.position.y + 6.0), Vector2(64, 64))
+	PortraitFrame.draw(self, portrait, hero.data.id, Color(accent, alpha))
+	var text_at := Vector2(portrait.end.x + 16.0, band.position.y + 36.0)
+	draw_string(_font, text_at + Vector2.ONE, _shown.title.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(0, 0, 0, alpha))
+	draw_string(_font, text_at, _shown.title.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(accent, alpha))
+	draw_string(_font, text_at + Vector2(0, 14), _shown.description, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(TEXT, alpha))
+
+
+func _text(text: String, at: Vector2, width: float, font_size: int, color: Color) -> void:
+	draw_string(_font, at + Vector2.ONE, text, HORIZONTAL_ALIGNMENT_CENTER, width, font_size, Color(0, 0, 0, color.a * 0.8))
+	draw_string(_font, at, text, HORIZONTAL_ALIGNMENT_CENTER, width, font_size, color)
+
+
+func _on_skill_started(skill: SkillData) -> void:
+	_shown = skill
+	_name_left = NAME_TIME
+	_pulse[skill.tier - 1] = 1.0
+	if skill.tier >= 4:
+		_cut_in_left = CUT_IN_TIME

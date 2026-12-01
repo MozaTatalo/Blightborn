@@ -16,6 +16,7 @@
 [ext_resource type="Script" path="res://src/world/arena/return_breach.gd" id="13_breach"]
 [ext_resource type="Script" path="res://src/world/arena/run_ledger.gd" id="14_ledger"]
 [ext_resource type="Script" path="res://src/ui/common/interact_prompt.gd" id="15_prompt"]
+[ext_resource type="Script" path="res://src/ui/hud/skill_bar.gd" id="16_skillbar"]
 
 [sub_resource type="ShaderMaterial" id="Material_atmosphere"]
 shader = ExtResource("8_shader")
@@ -96,6 +97,16 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("10_bars")
+hero = NodePath("../../Entities/Hero")
+
+[node name="SkillBar" type="Control" parent="HUD" node_paths=PackedStringArray("hero")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("16_skillbar")
 hero = NodePath("../../Entities/Hero")
 
 [node name="WavePanel" type="Control" parent="HUD" node_paths=PackedStringArray("director")]

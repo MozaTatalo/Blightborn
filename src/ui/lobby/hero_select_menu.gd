@@ -1,6 +1,9 @@
 extends ListMenu
-## Escolha de herói, junto à fogueira. Trocar recarrega o Refúgio com o
-## herói escolhido.
+## Escolha de herói, junto à fogueira. Escolhido o herói, abre a escolha da
+## classe dele ([ClassSelectMenu]); é ela que confirma e recarrega o Refúgio.
+
+## Menu de classe que abre em seguida.
+@export var class_menu: ListMenu
 
 
 func _build() -> void:
@@ -8,18 +11,17 @@ func _build() -> void:
 	subtitle = "só um vai. os outros esperam junto ao fogo"
 	for hero_data: HeroData in HeroRoster.all():
 		var current := hero_data.id == Profile.selected_hero
+		var hero_class := hero_data.find_class(Profile.selected_class(hero_data.id))
 		add_row(hero_data.id,
 			"%s%s  ·  %s" % [hero_data.display_name, "  (aqui)" if current else "", hero_data.epithet],
-			hero_data.style,
-			"vida %d  fôlego %d" % [hero_data.max_health, int(hero_data.max_stamina)])
+			"%s, %s. %s" % [hero_class.title, hero_class.weapon, hero_class.style],
+			"%d classes" % hero_data.classes.size())
 
 
 func _choose(row: Dictionary) -> void:
 	var hero_id: StringName = row["id"]
-	if hero_id == Profile.selected_hero:
-		close()
-		return
-	Profile.select_hero(hero_id)
-	Sfx.play(&"bell", -8.0)
-	close()
-	SceneFlow.go_to_lobby()
+	Sfx.play(&"step", -6.0)
+	await close()
+	if class_menu:
+		class_menu.set(&"hero_id", hero_id)
+		class_menu.open()
