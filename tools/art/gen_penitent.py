@@ -20,6 +20,8 @@ from sdf import Scene
 
 RIM_LIGHT = True
 DRAMATIC = True
+#: Enquadramento do retrato provisório (gen_portraits.py).
+PORTRAIT = {"scale": 3.3, "offset": (0, -6)}
 
 
 def dress(scene: Scene, s: Skeleton, place: Placer, pose: Pose) -> None:
@@ -87,6 +89,11 @@ def _hood(scene: Scene, s: Skeleton, p: Placer) -> None:
     scene.sphere(p(s.head + s.forward * 1.8 - s.spine * 0.5), 2.9, "iron", 2, metal=True)
     slit = s.head + s.forward * 4.0 + s.spine * 0.3
     scene.capsule(p(slit - s.side * 1.4), p(slit + s.side * 1.4), 0.75, 0.75, "stone_dark", -3)
+    # Duas lágrimas de sangue seco escorrendo da fenda.
+    for sign in (1.0, -1.0):
+        tear = s.head + s.forward * 4.4 + s.side * 1.1 * sign - s.spine * 0.5
+        scene.capsule(p(tear), p(tear - s.spine * 1.9 - s.forward * 0.5), 0.5, 0.4, "crimson", 1, priority=True)
+    scene.mark("head", p(s.head))
     brow = s.head + s.forward * 3.4 + s.spine * 1.9
     scene.capsule(p(brow - s.side * 1.8), p(brow + s.side * 1.8), 0.7, 0.7, "gold", 1, priority=True, metal=True)
 
@@ -147,11 +154,16 @@ def _maul(scene: Scene, s: Skeleton, p: Placer, pose: Pose) -> None:
     scene.mark("weapon_tip", p(head + w * 4.5))
 
 
-def frame_scene(animation: str, frame: int, direction: int) -> Scene:
+def build_scene(animation: str, frame: int, place) -> Scene:
+    """Monta o quadro com um posicionador qualquer (o retrato usa um próprio)."""
     pose = make_pose(animation, frame, two_handed=True)
     scene = Scene()
-    dress(scene, solve(pose, shoulder=SHOULDER), Placer(direction), pose)
+    dress(scene, solve(pose, shoulder=SHOULDER), place, pose)
     return scene
+
+
+def frame_scene(animation: str, frame: int, direction: int) -> Scene:
+    return build_scene(animation, frame, Placer(direction))
 
 
 def main(preview_dir=None, only=None):

@@ -19,6 +19,8 @@ PIVOT = (56, 98)
 SCALE = 1.6
 RIM_LIGHT = True
 DRAMATIC = True
+#: Enquadramento do retrato provisório (gen_portraits.py).
+PORTRAIT = {"scale": 3.8, "offset": (0, -2)}
 
 ANIMATIONS = {
     "idle": {"frames": 6, "fps": 4, "loop": True},
@@ -52,6 +54,10 @@ def dress(scene: Scene, s: Skeleton, place: Placer, pose: Pose) -> None:
     # Cabeça enfaixada, cachecol puído e chapéu de aba larga com a copa torta.
     scene.sphere(p(s.head), 3.3, "bone", 0)
     scene.sphere(p(s.head + s.forward * 1.5 - s.spine * 0.6), 2.6, "skin", -1)
+    # Uma moeda de ouro costurada sobre o olho esquerdo; o outro olha de dentro das faixas.
+    scene.sphere(p(s.head + s.forward * 3.6 + s.side * 1.2 - s.spine * 0.2), 0.9, "gold", 2, priority=True, metal=True)
+    scene.sphere(p(s.head + s.forward * 3.7 - s.side * 1.2 - s.spine * 0.2), 0.55, "stone_dark", -3, priority=True)
+    scene.mark("head", p(s.head))
     scene.capsule(p(s.neck - s.side * 1.6 - s.spine * 0.4), p(s.neck + s.side * 1.6 - s.spine * 0.4), 3.2, 3.2, "crimson", 0)
     scene.ellipsoid(p(s.head + s.spine * 2.3), (7.4, 7.4, 1.1), "midnight", -1)
     scene.capsule(p(s.head + s.spine * 3.0), p(s.head + s.spine * 7.0 + back * 1.2 + s.side * 0.6), 2.8, 1.5, "midnight", 0)
@@ -123,11 +129,16 @@ def _staff(scene: Scene, s: Skeleton, p: Placer, pose: Pose) -> None:
     scene.mark("glow", p(lamp))
 
 
-def frame_scene(animation: str, frame: int, direction: int) -> Scene:
+def build_scene(animation: str, frame: int, place) -> Scene:
+    """Monta o quadro com um posicionador qualquer (o retrato usa um próprio)."""
     pose = make_pose(animation, frame)
     scene = Scene()
-    dress(scene, solve(pose), Placer(direction), pose)
+    dress(scene, solve(pose), place, pose)
     return scene
+
+
+def frame_scene(animation: str, frame: int, direction: int) -> Scene:
+    return build_scene(animation, frame, Placer(direction))
 
 
 def main(preview_dir=None, only=None):

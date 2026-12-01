@@ -18,6 +18,8 @@ PIVOT = (56, 82)
 SCALE = 1.6
 RIM_LIGHT = True
 DRAMATIC = True
+#: Enquadramento do retrato provisório (gen_portraits.py).
+PORTRAIT = {"scale": 4.0, "offset": (0, -2), "animation": "idle"}
 #: Quanto os trapos abrem para trás em cada animação.
 SWAY = {"chase": 1.8, "strike": 3.0, "recover": 1.6, "stagger": -1.0, "windup": 0.2}
 
@@ -209,6 +211,7 @@ def _head(scene: Scene, s: Skeleton, p: Placer) -> None:
     for side, length in ((-1.9, 4.6), (0.2, 6.0), (2.1, 4.0)):
         root = s.head + s.spine * 2.6 + s.side * side - s.forward * 0.6
         scene.capsule(p(root), p(root + s.spine * length * 0.8 - s.forward * length * 0.55 + s.side * side * 0.4), 0.95, 0.2, "bone", 2, priority=True)
+    scene.mark("head", p(s.head))
     eyes = s.head + s.forward * 3.1 + s.spine * 0.3
     scene.sphere(p(eyes + s.side * 1.4), 0.95, "eye", 0, emissive=True, priority=True)
     scene.sphere(p(eyes - s.side * 1.4), 0.95, "eye", 0, emissive=True, priority=True)
@@ -244,12 +247,17 @@ def _claws(scene: Scene, s: Skeleton, p: Placer, hand, palm: float, length: floa
 
 
 def frame_scene(animation: str, frame: int, direction: int) -> Scene:
+    return build_scene(animation, frame, Placer(direction))
+
+
+def build_scene(animation: str, frame: int, place) -> Scene:
+    """Monta o quadro com um posicionador qualquer (o retrato usa um próprio)."""
     pose, sink = make_pose(animation, frame)
     pose.pelvis = pose.pelvis - vec(0, 0, sink)
     pose.foot_l = pose.foot_l - vec(0, 0, sink)
     pose.foot_r = pose.foot_r - vec(0, 0, sink)
     scene = Scene(clip_ground=sink > 0)
-    dress(scene, solve(pose, torso=9.0, neck=1.0, head=3.0, shoulder=4.8, hip=2.6), Placer(direction), SWAY.get(animation, 0.5))
+    dress(scene, solve(pose, torso=9.0, neck=1.0, head=3.0, shoulder=4.8, hip=2.6), place, SWAY.get(animation, 0.5))
     return scene
 
 

@@ -19,6 +19,9 @@ from sdf import Scene
 
 RIM_LIGHT = True
 DRAMATIC = True
+#: Enquadramento do retrato provisório (gen_portraits.py): zoom e desvio do
+#: centro, em pixels, a partir da cabeça.
+PORTRAIT = {"scale": 4.4, "offset": (0, 2)}
 
 
 def dress(scene: Scene, s: Skeleton, place: Placer, pose: Pose) -> None:
@@ -93,8 +96,12 @@ def _hood(scene: Scene, s: Skeleton, p: Placer) -> None:
     scene.sphere(p(s.head), 3.7, "midnight", 0)
     scene.sphere(p(s.head + back * 1.6 + s.spine * 0.9), 3.1, "midnight", -1)
     scene.capsule(p(s.head + s.spine * 2.5 + back * 1.4), p(s.head + s.spine * 4.6 + back * 5.0), 1.9, 0.5, "midnight", 1)
-    # O rosto fica na sombra da aba: só o queixo aparece.
+    # O rosto fica na sombra da aba: só aparecem o queixo, a barba grisalha
+    # e o olho esquerdo, cego e branco, cortado por uma cicatriz.
     scene.sphere(p(s.head + s.forward * 1.8 - s.spine * 1.0), 2.5, "skin", -1)
+    scene.sphere(p(s.head + s.forward * 2.3 - s.spine * 2.6), 1.9, "silver", 0)
+    scene.sphere(p(s.head + s.forward * 3.9 + s.side * 1.1 - s.spine * 0.2), 0.6, "silver", 3, emissive=True, priority=True)
+    scene.mark("head", p(s.head))
     brim = s.head + s.forward * 2.4 + s.spine * 2.0
     scene.capsule(p(brim - s.side * 1.8), p(brim + s.side * 1.8), 1.6, 1.6, "midnight", -1)
 
@@ -142,11 +149,16 @@ def _sword(scene: Scene, s: Skeleton, p: Placer) -> None:
     scene.mark("weapon_tip", p(hand + w * 23.5))
 
 
-def frame_scene(animation: str, frame: int, direction: int) -> Scene:
+def build_scene(animation: str, frame: int, place) -> Scene:
+    """Monta o quadro com um posicionador qualquer (o retrato usa um próprio)."""
     pose = make_pose(animation, frame)
     scene = Scene()
-    dress(scene, solve(pose, shoulder=SHOULDER), Placer(direction), pose)
+    dress(scene, solve(pose, shoulder=SHOULDER), place, pose)
     return scene
+
+
+def frame_scene(animation: str, frame: int, direction: int) -> Scene:
+    return build_scene(animation, frame, Placer(direction))
 
 
 def main(preview_dir=None, only=None):
