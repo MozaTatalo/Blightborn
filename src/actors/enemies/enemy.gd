@@ -136,11 +136,17 @@ func play_animation(animation: StringName) -> void:
 func _on_hit_received(source_hitbox: Hitbox) -> void:
 	last_hit_knockback = source_hitbox.knockback
 	last_hit_heavy = source_hitbox.heavy
-	var source := source_hitbox.owner as Node2D
+	var source := source_hitbox.get_attacker() as Node2D
 	last_hit_direction = source.global_position.direction_to(global_position) if source else Vector2.ZERO
+	if source_hitbox.affliction != &"":
+		Affliction.apply(self, health, source_hitbox.affliction)
 
 
-func _on_damaged(amount: int, _source: Node) -> void:
+func _on_damaged(amount: int, source: Node) -> void:
+	if source is Affliction:
+		# Sangramento e queimadura corroem sem interromper nem empurrar.
+		Vfx.damage_number(global_position, amount, (source as Affliction).color())
+		return
 	var chest := global_position + Vector2(0, -12)
 	var heavy := last_hit_heavy
 	Vfx.sparks(chest, last_hit_direction, 8 if heavy else 4)

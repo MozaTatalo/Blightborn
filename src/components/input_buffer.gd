@@ -8,7 +8,7 @@ extends Node
 ## Por quanto tempo (s) um aperto continua válido.
 @export var buffer_window: float = 0.2
 ## Ações acompanhadas.
-@export var tracked_actions: Array[StringName] = [&"attack", &"dodge"]
+@export var tracked_actions: Array[StringName] = [&"attack", &"dodge", &"skill_1", &"skill_2", &"skill_3", &"skill_4"]
 
 var _pressed_at_msec: Dictionary = {}  # StringName -> int
 var _last_press_from_mouse: Dictionary = {}  # StringName -> bool

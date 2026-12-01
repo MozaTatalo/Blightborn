@@ -69,6 +69,28 @@ func ring(at: Vector2, color: Color, radius: float = 22.0) -> void:
 	node.global_position = at
 
 
+## Clarão de habilidade: luz, disco e raios do tamanho da área atingida.
+func flash(at: Vector2, color: Color, radius: float, heavy: bool = false) -> void:
+	var layer := _layer(&"vfx_layer")
+	if layer == null:
+		return
+	var node := SkillBlast.new()
+	node.color = color
+	node.radius = radius
+	node.heavy = heavy
+	layer.add_child(node)
+	node.global_position = at
+
+
+## Estilhaços de luz na cor [param color] (habilidades).
+func shards(at: Vector2, color: Color, count: int = 8) -> void:
+	var burst := _burst(at)
+	if burst == null:
+		return
+	burst.unshaded = true
+	burst.emit(count, color, Vector2.ZERO, PI, Vector2(40, 130), Vector2(30, 90), 240.0, Vector2(0.2, 0.45))
+
+
 ## Número de dano flutuante.
 func damage_number(at: Vector2, amount: int, color: Color, big: bool = false) -> void:
 	var layer := _layer(&"vfx_layer")

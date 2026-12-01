@@ -1,0 +1,102 @@
+class_name StrikeArea
+extends Hitbox
+## Acerto solto no mundo: área de habilidade ou projétil (ver [SkillStrike]).
+##
+## Nasce pelo [method spawn], acerta cada alvo uma vez e some sozinho. Como
+## é um [Hitbox], inimigos e componentes o tratam igual a um golpe comum.
+
+## Tempo (s) que uma área fica ligada.
+const AREA_LIFE := 0.12
+const ENEMY_HURTBOX_MASK := 16
+
+var strike: SkillStrike
+var color: Color = Color.WHITE
+
+var _direction: Vector2 = Vector2.RIGHT
+var _travelled: float = 0.0
+var _life: float = AREA_LIFE
+
+
+## Cria o acerto [param data] de [param from] (o herói), mirado em
+## [param aim] (direção em tela), com o dano já calculado.
+static func spawn(from: Node2D, data: SkillStrike, aim: Vector2, final_damage: int, final_knockback: float,
+		tint: Color) -> StrikeArea:
+	var layer := from.get_tree().get_first_node_in_group(&"vfx_layer")
+	var parent: Node = layer if layer != null else from.get_parent()
+	var area := StrikeArea.new()
+	area.strike = data
+	area.attacker = from
+	area.color = tint
+	area.collision_layer = 0
+	area.collision_mask = ENEMY_HURTBOX_MASK
+	var shape := CollisionShape2D.new()
+	var circle := CircleShape2D.new()
+	circle.radius = data.radius
+	shape.shape = circle
+	area.add_child(shape)
+	area._direction = aim.rotated(deg_to_rad(data.spread)).normalized()
+	parent.add_child(area)
+	# No chão, a frente encolhe na vertical (iso 2:1), como o andar do herói.
+	var ground := Vector2(area._direction.x, area._direction.y * 0.6)
+	match data.shape:
+		SkillStrike.Shape.AROUND:
+			area.global_position = from.global_position
+		_:
+			area.global_position = from.global_position + ground * data.distance
+	area.affliction = data.affliction
+	area.activate(final_damage, final_knockback, data.heavy)
+	area._announce()
+	return area
+
+
+func _ready() -> void:
+	super()
+	var mat := CanvasItemMaterial.new()
+	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	material = mat
+	hit_landed.connect(_on_hit_landed)
+
+
+func _physics_process(delta: float) -> void:
+	if strike.shape == SkillStrike.Shape.BOLT:
+		var step := strike.speed * delta
+		global_position += IsoMath.screen_dir_to_velocity(_direction, step)
+		_travelled += step
+		if _travelled >= strike.reach:
+			queue_free()
+		queue_redraw()
+		return
+	_life -= delta
+	if _life <= 0.0:
+		queue_free()
+
+
+func _draw() -> void:
+	if strike.shape != SkillStrike.Shape.BOLT:
+		return
+	# Projétil: um traço claro com cauda, levantado do chão.
+	var lift := Vector2(0, -14)
+	var tail := -Vector2(_direction.x, _direction.y * 0.6).normalized() * (10.0 + strike.radius)
+	draw_line(lift + tail, lift, Color(color, 0.55), maxf(strike.radius * 0.5, 2.0))
+	draw_line(lift + tail * 0.4, lift, Color(1, 1, 1, 0.9), 1.0)
+	draw_circle(lift, maxf(strike.radius * 0.45, 1.5), Color(color, 0.9))
+
+
+## Efeito de quando o acerto nasce.
+func _announce() -> void:
+	if strike.shape == SkillStrike.Shape.BOLT:
+		return
+	Vfx.flash(global_position, color, strike.radius, strike.heavy)
+	Vfx.shards(global_position + Vector2(0, -6), color, 10 if strike.heavy else 5)
+	if strike.heavy:
+		Vfx.ring(global_position, Color(color, 0.9), strike.radius * 1.25)
+		Vfx.dust(global_position, 6)
+	if strike.affliction == &"burn":
+		Vfx.embers(global_position + Vector2(0, -6), 6)
+
+
+func _on_hit_landed(_hurtbox: Hurtbox) -> void:
+	if strike.shape == SkillStrike.Shape.BOLT and not strike.pierce:
+		Vfx.shards(global_position + Vector2(0, -14), color, 4)
+		queue_free()
