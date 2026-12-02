@@ -22,6 +22,10 @@ var _talents: Dictionary = {}
 var _classes: Dictionary = {}
 ## "herói/classe/habilidade" -> nível (1 a 3)
 var _skill_levels: Dictionary = {}
+## Treino ligado: os níveis de habilidade vêm de [member _practice_levels],
+## trocados de graça no Pátio de Treino. Nada disso vai para o disco.
+var practice: bool = false
+var _practice_levels: Dictionary = {}
 ## provisão -> quantidade
 var _supplies: Dictionary = {}
 
@@ -100,6 +104,9 @@ func buy_talent(hero_id: StringName, talent: TalentData) -> bool:
 
 ## Nível comprado da habilidade [param skill] (1 = como vem).
 func skill_level(hero_id: StringName, class_id: StringName, skill: SkillData) -> int:
+	var key := _skill_key(hero_id, class_id, skill)
+	if practice and _practice_levels.has(key):
+		return clampi(int(_practice_levels[key]), 1, skill.max_level())
 	return clampi(int(_skill_levels.get(_skill_key(hero_id, class_id, skill), 1)), 1, skill.max_level())
 
 
@@ -112,6 +119,12 @@ func buy_skill_level(hero_id: StringName, class_id: StringName, skill: SkillData
 	_skill_levels[_skill_key(hero_id, class_id, skill)] = current + 1
 	_commit()
 	return true
+
+
+## Nível usado só no treino; não gasta cinzas nem é gravado.
+func set_practice_level(hero_id: StringName, class_id: StringName, skill: SkillData, level: int) -> void:
+	_practice_levels[_skill_key(hero_id, class_id, skill)] = clampi(level, 1, skill.max_level())
+	changed.emit()
 
 
 func _skill_key(hero_id: StringName, class_id: StringName, skill: SkillData) -> String:

@@ -26,7 +26,7 @@
 [sub_resource type="ShaderMaterial" id="Material_atmosphere"]
 shader = ExtResource("8_shader")
 
-[node name="Lobby" type="Node2D" node_paths=PackedStringArray("map", "hero", "camera", "campfire", "shrine", "collector", "hero_menu", "talent_menu", "trade_menu", "dialogue")]
+[node name="Lobby" type="Node2D" node_paths=PackedStringArray("map", "hero", "camera", "campfire", "shrine", "collector", "training", "hero_menu", "talent_menu", "trade_menu", "dialogue")]
 script = ExtResource("12_lobby")
 map = NodePath("Map")
 hero = NodePath("Entities/Hero")
@@ -34,6 +34,7 @@ camera = NodePath("Camera")
 campfire = NodePath("CampfirePoint")
 shrine = NodePath("ShrinePoint")
 collector = NodePath("Entities/Collector")
+training = NodePath("TrainingPoint")
 hero_menu = NodePath("HUD/HeroSelectMenu")
 talent_menu = NodePath("HUD/TalentMenu")
 trade_menu = NodePath("HUD/TradeMenu")
@@ -73,6 +74,11 @@ reach = 28.0
 script = ExtResource("13_interact")
 prompt_title = "Ajoelhar diante da santa"
 prompt_detail = "gastar cinzas em votos (talentos)"
+
+[node name="TrainingPoint" type="Area2D" parent="."]
+script = ExtResource("13_interact")
+prompt_title = "Ir ao pátio de treino"
+prompt_detail = "um boneco de palha, sem custo e sem recarga"
 
 [node name="ArenaGate" type="Area2D" parent="." node_paths=PackedStringArray("map")]
 script = ExtResource("6_gate")

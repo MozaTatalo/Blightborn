@@ -102,6 +102,8 @@ var current_attack: AttackData
 ## quem toca o som do passo é o visual, não o relógio do estado de andar.
 ## Segundos em que o visual ainda deixa vultos para trás (avanço de habilidade).
 var afterimage_time: float = 0.0
+## Treino: habilidades não entram em recarga.
+var free_skills: bool = false
 var animated_steps: bool = false
 ## Já premiou a esquiva perfeita nesta esquiva (o estado Dodge zera).
 var perfect_dodge_awarded: bool = false
@@ -298,7 +300,7 @@ func skill_ready(index: int) -> bool:
 ## Começa a contar a recarga da habilidade da casa [param index].
 func start_skill_cooldown(index: int) -> void:
 	var skill := skill_at(index)
-	if skill != null and index < _skill_cooldowns.size():
+	if skill != null and index < _skill_cooldowns.size() and not free_skills:
 		_skill_cooldowns[index] = skill.cooldown()
 
 

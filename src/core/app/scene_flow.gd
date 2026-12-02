@@ -2,12 +2,13 @@ extends CanvasLayer
 ## Autoload [code]SceneFlow[/code]: troca de cena com escurecimento.
 ##
 ## É o único lugar que conhece os caminhos das cenas do jogo. Quem quer mudar
-## de lugar chama [method go_to_lobby] ou [method go_to_arena].
+## de lugar chama [method go_to_lobby], [method go_to_arena] ou [method go_to_training].
 
 signal scene_changed(path: String)
 
 const LOBBY := "res://src/world/lobby/lobby.tscn"
 const ARENA := "res://src/world/test_arena/test_arena.tscn"
+const TRAINING := "res://src/world/training/training.tscn"
 const FADE_OUT := 0.45
 const FADE_IN := 0.6
 
@@ -36,6 +37,10 @@ func go_to_lobby() -> void:
 
 func go_to_arena() -> void:
 	go_to(ARENA)
+
+
+func go_to_training() -> void:
+	go_to(TRAINING)
 
 
 func go_to(path: String) -> void:

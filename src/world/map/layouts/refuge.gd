@@ -13,8 +13,9 @@ extends RefCounted
 ##
 ## Não há inimigos aqui: é onde se experimenta o pulo e a classe. Pontos
 ## nomeados: [code]&"arena_gate"[/code] (em frente à Brecha),
-## [code]&"campfire"[/code], [code]&"shrine"[/code] e
-## [code]&"collector"[/code] (onde a negociante fica).
+## [code]&"campfire"[/code], [code]&"shrine"[/code],
+## [code]&"collector"[/code] (onde a negociante fica) e
+## [code]&"training"[/code] (a passagem para o Pátio de Treino).
 
 const LENGTH := 896.0
 ## Peças do muro do fundo ocupadas pelo arco da Brecha (4 peças).
@@ -98,6 +99,9 @@ static func _supplies(layout: MapLayout) -> void:
 	layout.add_prop(&"barrel", 760, 54.0)
 	layout.add_prop(&"candles", 840, 54.0)
 	layout.add_marker(&"collector", 700)
+	# A passagem para o Pátio de Treino, entre a Brecha e as provisões.
+	layout.add_prop(&"stake_skull", 648)
+	layout.add_marker(&"training", 640)
 
 
 static func _scatter(layout: MapLayout, rng: RandomNumberGenerator) -> void:

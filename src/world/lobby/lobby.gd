@@ -11,6 +11,7 @@ extends Node2D
 @export var campfire: Interactable
 @export var shrine: Interactable
 @export var collector: Node2D
+@export var training: Interactable
 
 @export_group("Menus")
 @export var hero_menu: ListMenu
@@ -32,6 +33,9 @@ func _ready() -> void:
 
 	_place(campfire, &"campfire", hero_menu)
 	_place(shrine, &"shrine", talent_menu)
+	if training:
+		training.global_position = map.marker_position(&"training")
+		training.interacted.connect(SceneFlow.go_to_training)
 	if collector:
 		collector.global_position = map.marker_position(&"collector")
 		(collector.get_node(^"Talk") as Interactable).interacted.connect(_talk_to_collector)
