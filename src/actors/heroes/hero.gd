@@ -53,8 +53,8 @@ const SKILL_ACTIONS: Array[StringName] = [&"skill_1", &"skill_2", &"skill_3", &"
 @export var drop_time: float = 0.25
 
 @export_group("Esquiva")
-@export var dodge_speed: float = 190.0
-@export var dodge_duration: float = 0.22
+@export var dodge_speed: float = 300.0
+@export var dodge_duration: float = 0.28
 @export var dodge_cooldown: float = 0.45
 
 
