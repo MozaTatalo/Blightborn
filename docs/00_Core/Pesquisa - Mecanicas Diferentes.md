@@ -9,7 +9,7 @@ Resumo da pesquisa de mercado de 2026-12-02 sobre mecânicas fora do trivial par
 A versão completa, com as fontes de cada ideia, está no doc
 [Blightborn: mecânicas diferentes](https://claude.ai/artifact/PytWGLjV5aoicv65sbTJiv).
 
-Nada aqui está decidido. São candidatas para o roadmap. Ver também [[Pilares de Design]] e [[Questoes em Aberto]].
+O Italo respondeu ideia por ideia em 2026-12-02. O que foi aprovado está desenvolvido em [[Mundo Vivo Online]]. Ver também [[Pilares de Design]] e [[Questoes em Aberto]].
 
 ## O que o público pede
 
