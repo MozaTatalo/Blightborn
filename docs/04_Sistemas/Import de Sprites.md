@@ -190,6 +190,7 @@ Pode baixar o ZIP de novo a cada animação pronta e rodar o mesmo comando: as a
 
 ## Pendências / Questões
 - O importador foi conferido com um ZIP de verdade (Andarilho, 2026-12-01): `idle` e `attack_1` gerados pela API, quadro de 88×88. Tem também `move` (andar pronto do PixelLab) e `jump` (4 quadros escolhidos de um pulo de 8, sem o pouso). Faltam `attack_2`, `attack_3`, `dodge`, `hurt` e `dead`; sem elas o herói fica na pose anterior.
+- Espada do Andarilho (2026-12-02): a lâmina foi redesenhada maior na pose base (`tools/art/pixellab_base/wanderer_east_112.png`, quadro de 112 px). Toda animação nova dele deve partir dessa imagem (`custom_start_frame` na API), senão volta a espada curta. Os quadros são centralizados num quadro de 144×112, pivô (72, 84).
 - Folha sem marcadores (`weapon_tip`, `glow`) não tem rastro da arma nem luz; o golpe do PixelLab já traz o risco do corte desenhado.
 - O PixelLab tem API e servidor MCP (token da conta, gasta créditos): dá para gerar e baixar sem passar pelo site. Só ligar se o Italo pedir.
 - Os sprites atuais (do gerador próprio) são provisórios: foram feitos para a câmera isométrica e o jogo usa só a pose "olhando para a direita" deles, vista um pouco de cima. Os do PixelLab substituem.

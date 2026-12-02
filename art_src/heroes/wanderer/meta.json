@@ -1,5 +1,5 @@
 {
-	"pivot": [44, 72],
+	"pivot": [72, 84],
 	"animations": {
 		"idle": { "fps": 8 },
 		"move": { "fps": 10 },
