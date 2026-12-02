@@ -6,7 +6,7 @@ extends RefCounted
 ## Ver docs/04_Sistemas/Arquitetura Online.md.
 
 ## Sobe sempre que uma mensagem ou regra de simulação muda.
-const VERSION := 1
+const VERSION := 2
 const PORT := 24565
 const MAX_PLAYERS := 64
 const TICK_RATE := 60
@@ -33,15 +33,36 @@ const ROOM_JOINED := 12
 const PLAYER_JOINED := 13
 const PLAYER_LEFT := 14
 const SNAPSHOT := 15
+## Algo aconteceu na sala (dano, morte, esquiva): um por pacote, confiável.
+const EVENT := 16
 
-## Como o herói chega à sala.
-const ARRIVE_START := 0
-const ARRIVE_FROM_WORLD := 1
+## Tipos de acontecimento ([constant EVENT]).
+const EV_ENEMY_HIT := 1
+const EV_ENEMY_DIED := 2
+const EV_HERO_HIT := 3
+const EV_PERFECT_DODGE := 4
+const EV_STRIKE := 5
+
+## Marcas de um golpe num inimigo ([constant EV_ENEMY_HIT]).
+const HIT_HEAVY := 1
+const HIT_BLEED := 2
+const HIT_BURN := 4
+const HIT_RIGHT := 8
+
+## Folga, em passos, que o servidor dá na fila de entradas de cada jogador.
+const INPUT_CUSHION := 2
+## Teto (passos) da espera para julgar um golpe de inimigo num herói: é
+## quanto atraso o servidor aceita compensar (250 ms).
+const MAX_JUDGE_DELAY := 15
+
+## Animações de inimigo, na ordem em que viajam.
+const ENEMY_ANIMATIONS: Array[StringName] = [&"idle", &"chase", &"spawn", &"windup", &"strike", &"recover", &"stagger", &"dead"]
 
 ## Estados do herói, na ordem em que viajam.
 const HERO_STATES: Array[StringName] = [&"Idle", &"Move", &"Air", &"Attack", &"Skill", &"Dodge", &"Hurt", &"Dead"]
 
 static var _animations: Array[StringName] = []
+static var _strikes: Dictionary[int, Array] = {}
 
 
 ## Todas as animações que um herói pode pedir, em ordem fixa: o retrato
@@ -71,3 +92,20 @@ static func animations() -> Array[StringName]:
 
 static func animation_index(animation: StringName) -> int:
 	return maxi(animations().find(animation), 0)
+
+
+## Todos os acertos próprios (projéteis, áreas) de uma classe, em ordem
+## fixa: o servidor diz só o número e todos desenham o mesmo efeito.
+static func strikes_of(hero_class: ClassData) -> Array:
+	var key := hero_class.get_instance_id()
+	if _strikes.has(key):
+		return _strikes[key]
+	var found: Array = []
+	for attack: AttackData in hero_class.combo + hero_class.combo_finishers:
+		found.append_array(attack.strikes)
+	for skill: SkillData in hero_class.skills:
+		for rank: SkillData in [skill] + skill.ranks:
+			for beat: AttackData in rank.beats:
+				found.append_array(beat.strikes)
+	_strikes[key] = found
+	return found

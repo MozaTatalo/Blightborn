@@ -32,7 +32,7 @@ func _ready() -> void:
 		camera.snap_to_target()
 	# O Refúgio é uma sala do servidor: os outros jogadores aparecem aqui.
 	var from_world := hero.global_position.x > map.to_global(Vector2(map.layout.length * 0.75, 0.0)).x
-	Net.enter_room(&"refuge", hero, NetProtocol.ARRIVE_FROM_WORLD if from_world else NetProtocol.ARRIVE_START)
+	Net.enter_room(WorldAtlas.REFUGE, hero, WorldAtlas.REFUGE_EXIT if from_world else &"")
 
 	_place(campfire, &"campfire", hero_menu, &"campfire")
 	_place(shrine, &"shrine", talent_menu, &"statue")

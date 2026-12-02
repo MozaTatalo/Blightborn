@@ -31,6 +31,7 @@ var _material: ShaderMaterial
 
 
 func _ready() -> void:
+	add_to_group(GameFeel.FREEZE_GROUP)
 	sheet = ActorSheet.load_sheet(sheet_path)
 	body = Sprite2D.new()
 	body.name = "Body"

@@ -250,7 +250,7 @@ Feito em 2026-12-02. O Refúgio agora é uma sala do servidor: os jogadores se v
 
 | O quê | Comando |
 |---|---|
-| Jogar (servidor embutido) | abrir o jogo normalmente |
+| Jogar (servidor só desta máquina) | abrir o jogo normalmente |
 | Só o servidor | `Blightborn.exe --headless -- --server` (porta UDP 24565) |
 | Entrar num servidor | `Blightborn.exe -- --connect=ENDEREÇO` |
 | Cliente de teste que anda sozinho | acrescentar `--net-bot --net-probe=SEGUNDOS` |
@@ -264,6 +264,59 @@ Feito em 2026-12-02. O Refúgio agora é uma sala do servidor: os jogadores se v
 - No Refúgio o servidor ainda não solta projéteis nem áreas de golpe (não há o que acertar lá). Entra na etapa 3.
 - Os bonecos dos outros não mostram rastro de arma nem efeitos de habilidade.
 - O hitstop ainda usa `Engine.time_scale`; some junto com o combate indo para o servidor, na etapa 3.
+
+## Etapa 3 feita: salas do mundo e combate no servidor
+
+Feito em 2026-12-02. As salas do mundo agora são salas do servidor. Os inimigos vivem lá, é lá que se decide quem acertou quem, e o cliente só mostra.
+
+**O servidor virou um processo à parte, sempre**
+- Abrir o jogo sem `--connect` abre o **mesmo executável uma segunda vez, sem tela**, como servidor só desta máquina (`--headless -- --server --local`), e conecta nele. Se já há um de pé (outro jogo aberto no mesmo PC), entra nele. Ele fecha sozinho 20 s depois de o último jogo sair.
+- Motivo: o jogo roda **sempre do mesmo jeito que vai rodar no VPS**. Não existe mais "modo embutido" com regra diferente, e os nós do servidor não dividem grupos, som nem relógio com a cena do jogador.
+- No processo do servidor, `Net.is_server` é verdadeiro: `Sfx` e `GameFeel` ficam calados e ninguém ganha experiência nem mexe em perfil.
+
+**Salas e moradores**
+- `ServerRoom` monta a colisão da sala (`RoomMap` com `collision_only`) e põe de pé os moradores da planta (`RoomLayout.spawns`), com a cena de inimigo de verdade e a IA de sempre.
+- Vários heróis: o inimigo fica com quem notou até perdê-lo e então escolhe o mais perto (`Enemy.has_target`). O limite de atacantes ao mesmo tempo vale por herói. As buscas por grupo enxergam só a própria sala (`Scope`).
+- Inimigo comum que cai volta em 120 s; o chefe, em 300 s. As quedas ficam guardadas no `NetServer`, não na sala: sair e entrar de novo não traz ninguém de volta antes da hora. Isto é provisório até a etapa 6 (região viva).
+- Vida e mana do herói passam de uma sala do mundo para a outra pelo servidor. Voltar ao Refúgio zera.
+
+**Dano e esquiva**
+- Golpe do herói em inimigo: o hitbox do herói oficial acerta o inimigo oficial, no servidor. O cliente recebe o acontecimento e mostra faísca, sangue e número.
+- Golpe de inimigo em herói: quando encosta, o servidor **espera antes de julgar** (`Hurtbox.judge_delay`): a ida e volta do jogador, mais os 100 ms com que ele vê os inimigos, mais a folga da fila, com teto de 250 ms. Na hora de julgar vale o que o herói está fazendo: esquivando, não apanha; andou para longe, o golpe erra; quem bateu morreu no meio tempo, o golpe não vale. É a compensação de atraso medida no protótipo.
+- O cliente não prevê vida nem ganho de mana, só o gasto. A diferença para o servidor é somada ao herói sem refazer passos; se o estado também mudou (apanhou, morreu), aí sim corrige.
+- A pausa de impacto (hitstop) nas salas do servidor é **só visual**: congela o desenho dos atores por até 140 ms, o tempo não para. Treino e arena, que são locais, seguem com a pausa de verdade.
+
+**O que viaja (versão de rede 2)**
+- No retrato, 20 vezes por segundo, cada inimigo ocupa 10 bytes: número do morador, posição, animação, lado, vida e quanto falta para o golpe.
+- Acontecimentos confiáveis: inimigo apanhou, inimigo caiu (com a experiência), herói apanhou, esquiva perfeita, acerto próprio solto (projétil ou área, para os outros desenharem o efeito).
+- O som dos inimigos sai da troca de animação no cliente (aviso rosna, golpe zune): não há pacote só para som.
+- No cliente os inimigos são bonecos (`Enemy.make_puppet`, `RemoteEnemies`), desenhados 100 ms no passado junto com os outros jogadores. Continuam acertáveis só para o golpe do herói local ter som e peso na hora.
+
+**Contra trapaça nesta etapa**
+- Às salas do mundo só se chega andando: o servidor guarda por qual passagem o herói oficial saiu e só aceita a sala do outro lado dela. Ao Refúgio sempre se pode voltar.
+- Trocar a ficha (classe, árvore) fora do Refúgio só vale na sala seguinte.
+- Recompensa: quem está na sala quando o inimigo cai ganha a experiência e as cinzas. Elas ainda são guardadas no cliente; passam para o servidor na etapa 4.
+
+**Como testar**
+
+| O quê | Comando |
+|---|---|
+| Herói que joga sozinho (anda, bate, esquiva) | `-- --net-bot --net-probe=SEGUNDOS` |
+| O mesmo, sem esquivar | `-- --net-bot=tank --net-probe=SEGUNDOS` |
+| Atraso artificial de ida e volta | acrescentar `--net-lag=MS` |
+
+**Testado** (clientes que jogam sozinhos, servidor em outro processo)
+- Um herói limpa a Estrada dos Enforcados (5 inimigos), ganha as cinzas e a mana, atravessa para a Cisterna com a vida que tinha. 1 a 7 correções em 70 s, quase todas nos golpes que levou.
+- Só esquivando, sem bater, por 50 s com dois inimigos em cima: **nenhum golpe levado com 0, 100 e 200 ms de atraso**, e a mana sobe pelas esquivas perfeitas.
+- Sem esquivar e sem bater: apanha, morre, a tela de morte aparece.
+- Dois jogadores na mesma sala (um com 80 ms de atraso): veem um ao outro e os mesmos inimigos, os dois recebem o abate, e passam juntos para a sala seguinte.
+- Custo do servidor: 0,08 ms por passo com um jogador e 5 inimigos, 0,15 ms com dois.
+- Os testes da etapa 1 continuam iguais (traço do herói idêntico ao de antes, 43 conferências de refazer passos sem divergência).
+
+**Limites conhecidos**
+- Os bonecos dos outros jogadores mostram projéteis e áreas, mas ainda não o rastro da arma nem o brilho de conjuração.
+- O sangramento e a queimadura aparecem como número, sem as brasas e o sangue pingando.
+- Quem perde a conexão no meio de uma sala fica nela sem inimigos, jogando local. Reconexão é da etapa 8.
 
 ## Hospedagem
 
@@ -338,7 +391,7 @@ Seguindo estas regras, a IA dos inimigos, as habilidades e as salas novas podem 
 | 0 | **Protótipo de risco** (feito em 2026-12-02) | Ver [[#Resultado do protótipo (etapa 0)]]. | Médio |
 | 1 | **Herói pronto para a rede** (feito em 2026-12-02) | Ver [[#Etapa 1 feita: herói pronto para a rede]]. | Grande |
 | 2 | **Fundação de rede** (feita em 2026-12-02, no Refúgio) | Ver [[#Etapa 2 feita: Refúgio online]]. As salas do mundo entram no servidor junto com os inimigos, na etapa 3. | Grande |
-| 3 | **Inimigos e combate no servidor** | IA no servidor, fantoches, alvo entre vários heróis, dano no servidor, compensação de atraso da esquiva, chefe com vida única. | Grande |
+| 3 | **Inimigos e combate no servidor** (feita em 2026-12-02) | Ver [[#Etapa 3 feita: salas do mundo e combate no servidor]]. | Grande |
 | 4 | **Contas e progresso** | Login pelo Discord e apelido, perfil no servidor, cinzas, poções por saída, regra de morte no Mundo. | Médio |
 | 5 | **Servidor no ar** | VPS, script de publicação, registros, cópia de segurança, bloqueio de versão antiga. | Pequeno |
 | 6 | **Região viva** | Praga, obras, eventos e chefe global no relógio do servidor. | Médio |

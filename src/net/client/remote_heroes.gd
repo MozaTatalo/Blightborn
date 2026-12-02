@@ -36,6 +36,39 @@ func count() -> int:
 	return _puppets.size()
 
 
+## Passo do servidor que está na tela agora (os outros são desenhados no passado).
+func render_tick() -> float:
+	return _render_tick
+
+
+## O herói de outro jogador apanhou: sangue e número em cima dele.
+func show_hit(id: int, amount: int, side: Vector2) -> void:
+	var hero := _hero_of(id)
+	if hero == null:
+		return
+	Vfx.blood(hero.global_position + Vector2(0, -12), side, 8)
+	Vfx.damage_number(hero.global_position, amount, Color(0.95, 0.25, 0.2))
+
+
+## Outro jogador soltou um acerto próprio (projétil, área): só o efeito.
+func show_strike(id: int, index: int, facing_right: bool) -> void:
+	var hero := _hero_of(id)
+	if hero == null:
+		return
+	var strikes := NetProtocol.strikes_of(hero.hero_class)
+	if index >= strikes.size():
+		return
+	StrikeArea.spawn(hero, strikes[index], Vector2.RIGHT if facing_right else Vector2.LEFT, 0, 0.0,
+		hero.hero_class.trail_color, true)
+
+
+func _hero_of(id: int) -> Hero:
+	if not _puppets.has(id):
+		return null
+	var hero: Hero = _puppets[id]["hero"]
+	return hero if is_instance_valid(hero) and hero.visible else null
+
+
 ## Chegou alguém (ou alguém trocou de herói ou classe): monta o boneco.
 func add(info: Dictionary) -> void:
 	if not is_instance_valid(_parent):
@@ -73,13 +106,13 @@ func push(tick: int, others: Dictionary) -> void:
 
 ## Desenha todo mundo como estava no passo [param target] do servidor.
 func render(target: float, delta: float) -> void:
-	if _snapshots.is_empty():
-		return
 	# O relógio do desenho persegue o alvo sem dar tranco.
 	if absf(target - _render_tick) > 10.0:
 		_render_tick = target
 	else:
 		_render_tick += delta * NetProtocol.TICK_RATE + (target - _render_tick) * 0.05
+	if _snapshots.is_empty():
+		return
 	var older: Dictionary = _snapshots[0]
 	var newer: Dictionary = _snapshots[_snapshots.size() - 1]
 	for index: int in range(_snapshots.size() - 1, -1, -1):

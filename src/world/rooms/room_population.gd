@@ -3,11 +3,14 @@ extends Node
 ## Povoa a sala com os moradores do [RoomLayout] que o [code]WorldState[/code]
 ## ainda dá como vivos, e avisa o mundo quando um deles cai.
 ##
-## Não decide nada sozinho: só transforma o estado do mundo em nós. No co-op
-## é este o ponto que passa a obedecer ao servidor (ele manda quem existe;
-## aqui só se instancia).
+## Não decide nada sozinho: só transforma o estado do mundo em nós. Com o
+## jogo ligado a um servidor ([code]Net[/code]), quem existe e quem morreu
+## é ele que diz: aqui só se instanciam os bonecos ([method spawn_puppet])
+## e se entrega a recompensa ([method puppet_died]).
 
 signal boss_fell(title: String)
+
+const GROUP := &"room_population"
 
 ## Tipo de morador -> cena.
 const SCENES: Dictionary[StringName, PackedScene] = {
@@ -29,10 +32,14 @@ var boss_title: String = ""
 
 
 func _ready() -> void:
+	add_to_group(GROUP)
 	if map == null or spawn_parent == null:
 		return
 	if not map.is_node_ready():
 		await map.ready
+	# Online, os moradores são do servidor e chegam pelos retratos da sala.
+	if Net.is_online():
+		return
 	var layout := map.layout
 	var state := WorldState.room_state(layout.id)
 	for spawn: RoomSpawn in layout.spawns:
@@ -57,6 +64,54 @@ func _spawn(layout: RoomLayout, spawn: RoomSpawn) -> void:
 	if spawn.is_boss:
 		boss = enemy
 		boss_title = spawn.title
+
+
+# --- Sala do servidor ---------------------------------------------------------------
+
+## O servidor confirmou a sala. [param boss_left]: segundos até o chefe
+## se erguer de novo (0 = está de pé).
+func go_online(boss_left: float) -> void:
+	var state := WorldState.room_state(map.layout.id)
+	state.boss_defeated_at = -1.0
+	if boss_left > 0.0:
+		state.boss_defeated_at = Time.get_unix_time_from_system() - (WorldState.BOSS_RESPAWN - boss_left)
+
+
+## Monta o boneco do morador de número [param index] da planta.
+func spawn_puppet(index: int) -> Enemy:
+	var layout := map.layout
+	if index >= layout.spawns.size():
+		return null
+	var spawn := layout.spawns[index]
+	var scene: PackedScene = SCENES.get(spawn.kind)
+	if scene == null:
+		return null
+	var enemy := scene.instantiate() as Enemy
+	enemy.name = String(spawn.id)
+	enemy.make_puppet()
+	enemy.position = spawn_parent.to_local(map.to_global(spawn.at))
+	spawn_parent.add_child(enemy)
+	if spawn.is_boss:
+		boss = enemy
+		boss_title = spawn.title
+	return enemy
+
+
+## O servidor avisou que o morador [param index] caiu: cinzas e registro.
+func puppet_died(index: int) -> void:
+	var layout := map.layout
+	if index >= layout.spawns.size():
+		return
+	var spawn := layout.spawns[index]
+	var mult := 1.0 + (hero.stats.value(&"ash_mult") if hero else 0.0)
+	if spawn.is_boss:
+		boss = null
+		WorldState.report_boss_defeated(layout.id)
+		RunRecord.add_ashes(ashes_per_boss * mult)
+		boss_fell.emit(spawn.title)
+	else:
+		WorldState.report_kill(layout.id, spawn.id)
+		RunRecord.add_ashes(ashes_per_kill * mult)
 
 
 func _on_enemy_died(_enemy: Enemy, room_id: StringName, spawn: RoomSpawn) -> void:

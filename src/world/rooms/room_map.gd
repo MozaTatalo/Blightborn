@@ -19,16 +19,26 @@ const VIEW_MARGIN := 16.0
 const VIEW_BELOW := 98.0
 
 var layout: RoomLayout
+## Sala a montar. Vazio = a que o [code]WorldState[/code] aponta.
+var room_id: StringName = &""
+## Só o que se pisa e esbarra, sem cenário (servidor).
+var collision_only: bool = false
 
 var _catalog: PropCatalog
 var _scenery: Node2D
 
 
 func _ready() -> void:
+	if room_id == &"":
+		room_id = WorldState.room_id
+	layout = WorldAtlas.build(WorldAtlas.FIRST_ROOM if room_id == WorldAtlas.REFUGE else room_id)
+	if collision_only:
+		var walls := layout.solids.duplicate()
+		walls.append_array(layout.border_solids())
+		_build_collision(walls)
+		return
 	add_to_group(&"room_map")
 	_catalog = PropCatalog.shared()
-	var room_id := WorldState.room_id
-	layout = WorldAtlas.build(WorldAtlas.FIRST_ROOM if room_id == WorldAtlas.REFUGE else room_id)
 
 	var backdrop := StageBackdrop.new()
 	backdrop.name = "Backdrop"

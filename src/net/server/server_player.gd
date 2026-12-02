@@ -11,6 +11,11 @@ var room: ServerRoom
 var hero: Hero
 ## Conta as entradas em salas: retrato e entrada de uma sala anterior são descartados.
 var room_serial: int = 0
+## Passagem por onde saiu da última sala (vazio = não saiu por nenhuma). É
+## o que autoriza a entrada na sala seguinte: ninguém pula pelo mapa.
+var exit_taken: RoomExit
+## Vida e mana levadas de uma sala do mundo para a outra ({} = começa do zero).
+var carry: Dictionary = {}
 
 ## passo do cliente -> entrada empacotada ([method HeroInput.pack]).
 var inputs: Dictionary[int, int] = {}

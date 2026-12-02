@@ -10,8 +10,15 @@ extends Node
 ##   aplica o que o servidor disse e refaz as entradas seguintes;
 ## - mostra os outros jogadores da sala ([RemoteHeroes]).
 ##
-## Sem servidor ao alcance o jogo segue local, como sempre foi.
-## Com [code]--server[/code] este nó vira só o servidor, sem cena de jogo.
+## - mostra os inimigos, que vivem no servidor ([RemoteEnemies]), e os
+##   efeitos do que acontece com eles.
+##
+## Sem [code]--connect[/code], o jogo abre um servidor só desta máquina em
+## outro processo (o mesmo executável, sem tela) e conecta nele: o jogo
+## roda sempre do mesmo jeito, com o servidor mandando. Sem servidor ao
+## alcance o jogo segue local.
+## Com [code]--server[/code] este nó vira só o servidor, sem cena de jogo
+## ([code]--local[/code]: só aceita esta máquina e fecha quando fica vazio).
 ##
 ## Ver docs/04_Sistemas/Arquitetura Online.md.
 
@@ -23,7 +30,9 @@ enum Status { OFFLINE, CONNECTING, ONLINE }
 const POSITION_TOLERANCE := 1.5
 ## Erro até este tamanho (px) é desfeito aos poucos na tela; acima, pula de vez.
 const SMOOTH_LIMIT := 48.0
-const CONNECT_TIMEOUT := 4.0
+const CONNECT_TIMEOUT := 6.0
+## Tentativas de conexão ao servidor desta máquina (ele leva um instante para subir).
+const LOCAL_RETRIES := 3
 const HISTORY := 180
 ## Estados em que dá para pôr o herói à força quando o servidor discorda.
 const FORCIBLE: Array[StringName] = [&"Idle", &"Move", &"Air", &"Hurt", &"Dead"]
@@ -36,17 +45,28 @@ var reject_reason: String = ""
 ## Correções feitas desde que o jogo abriu (para medir a predição).
 var corrections: int = 0
 var server: NetServer
+## Este processo é o servidor: nada de som, tremor ou progresso de jogador.
+var is_server: bool = false
+## O servidor em uso é o desta máquina.
+var local_server: bool = false
 ## Teste: o herói anda sozinho em vez de ler o teclado.
 var bot: bool = false
+var bot_mode: String = ""
+## Teste: atraso artificial de ida e volta (ms), com [code]--net-lag=MS[/code].
+var fake_lag_msec: int = 0
 
 var _api := SceneMultiplayer.new()
 var _connect_left: float = 0.0
 var _remote := RemoteHeroes.new()
+var _enemies := RemoteEnemies.new()
+var _host: String = ""
+var _port: int = NetProtocol.PORT
+var _retries_left: int = 0
 
 ## Herói e sala em que o jogador está agora (vazio = fora das salas do servidor).
 var _hero: Hero
 var _room_id: StringName = &""
-var _arrival: int = 0
+var _arrival: StringName = &""
 var _room_serial: int = 0
 ## O servidor confirmou a entrada: a partir daqui o herói é dele.
 var _joined: bool = false
@@ -58,41 +78,68 @@ var _server_tick: int = 0
 var _ticks_since_snapshot: int = 0
 var _sent_loadout: String = ""
 var _label: Label
+## Pacotes segurados pelo atraso artificial: [hora de soltar (ms), pacote, confiável].
+var _held_out: Array[Array] = []
+var _held_in: Array[Array] = []
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var options := _arguments()
 	bot = options.has("net-bot")
+	bot_mode = str(options.get("net-bot", ""))
+	fake_lag_msec = int(options.get("net-lag", "0"))
 	if options.has("net-probe"):
 		var probe: Node = (load("res://tools/tests/net_probe.gd") as GDScript).new()
 		add_child(probe)
 		probe.call(&"setup", float(options["net-probe"]))
+		probe.set(&"shots", str(options.get("net-shots", "")))
 	var port := int(options.get("port", str(NetProtocol.PORT)))
 	if options.has("server") or OS.has_feature("dedicated_server"):
-		_run_dedicated(port)
+		_run_dedicated(port, options.has("local"))
 		return
 	add_child(_remote)
+	add_child(_enemies)
 	_build_label()
 	var host := str(options.get("connect", ""))
 	if host == "":
-		# Ninguém indicou servidor: sobe um só desta máquina e conecta nele.
-		server = NetServer.new()
-		add_child(server)
-		if server.start(port, true) != OK:
-			# Porta ocupada: já há outro jogo aberto nesta máquina servindo. Entra nele.
-			server.queue_free()
-			server = null
+		# Ninguém indicou servidor: usa o desta máquina, abrindo um se não houver.
 		host = "127.0.0.1"
+		local_server = true
+		_retries_left = LOCAL_RETRIES
+		if _port_free(port):
+			_launch_local_server(port)
 	_connect_to(host, port)
 	Profile.changed.connect(_on_loadout_changed)
 	HeroProgress.tree_changed.connect(func(_hero_id: StringName) -> void: _on_loadout_changed())
 
 
-func _run_dedicated(port: int) -> void:
+## A porta está livre nesta máquina (ou seja, não há servidor local de pé).
+func _port_free(port: int) -> bool:
+	var probe := PacketPeerUDP.new()
+	var free := probe.bind(port, "127.0.0.1") == OK
+	probe.close()
+	return free
+
+
+## Abre o servidor desta máquina: este mesmo executável, sem tela, em outro
+## processo. Ele fecha sozinho pouco depois de o último jogo sair.
+func _launch_local_server(port: int) -> void:
+	var arguments := PackedStringArray(["--headless"])
+	if not OS.has_feature("template"):
+		arguments.append_array(["--path", ProjectSettings.globalize_path("res://")])
+	arguments.append_array(["--", "--server", "--local", "--port=%d" % port])
+	OS.create_process(OS.get_executable_path(), arguments)
+
+
+func _run_dedicated(port: int, local_only: bool) -> void:
+	is_server = true
+	Sfx.muted = true
+	GameFeel.muted = true
+	AudioServer.set_bus_mute(0, true)
 	server = NetServer.new()
 	add_child(server)
-	var error := server.start(port, false)
+	var error := server.start(port, local_only)
 	if error != OK:
 		push_error("Servidor não subiu na porta %d: %s" % [port, error_string(error)])
 		get_tree().quit(1)
@@ -108,15 +155,18 @@ func _run_dedicated(port: int) -> void:
 
 
 func _connect_to(host: String, port: int) -> void:
+	_host = host
+	_port = port
 	var peer := ENetMultiplayerPeer.new()
 	if peer.create_client(host, port) != OK:
 		return
 	_api.root_path = get_path()
 	_api.multiplayer_peer = peer
-	_api.connected_to_server.connect(_on_connected)
-	_api.server_disconnected.connect(_go_offline)
-	_api.connection_failed.connect(_go_offline)
-	_api.peer_packet.connect(_on_packet)
+	if not _api.peer_packet.is_connected(_on_packet):
+		_api.connected_to_server.connect(_on_connected)
+		_api.server_disconnected.connect(_go_offline)
+		_api.connection_failed.connect(_connection_failed)
+		_api.peer_packet.connect(_on_packet)
 	status = Status.CONNECTING
 	_connect_left = CONNECT_TIMEOUT
 	_refresh_label()
@@ -124,10 +174,10 @@ func _connect_to(host: String, port: int) -> void:
 
 # --- O que as cenas chamam -----------------------------------------------------------
 
-## O herói [param hero] entrou na sala [param room_id] (hoje só o Refúgio).
-## Enquanto o servidor não confirma, e sempre que não há servidor, o herói
-## segue local.
-func enter_room(room_id: StringName, hero: Hero, arrival: int = NetProtocol.ARRIVE_START) -> void:
+## O herói [param hero] entrou na sala [param room_id], chegando pela
+## passagem [param arrival] (vazio = não veio andando). Enquanto o servidor
+## não confirma, e sempre que não há servidor, o herói segue local.
+func enter_room(room_id: StringName, hero: Hero, arrival: StringName = &"") -> void:
 	leave_room()
 	_hero = hero
 	_room_id = room_id
@@ -142,13 +192,13 @@ func enter_room(room_id: StringName, hero: Hero, arrival: int = NetProtocol.ARRI
 func leave_room() -> void:
 	if _hero == null:
 		return
-	if is_instance_valid(_hero):
-		_hero.local_control = true
-		if _hero.tree_exiting.is_connected(leave_room):
-			_hero.tree_exiting.disconnect(leave_room)
+	_release_hero()
+	if is_instance_valid(_hero) and _hero.tree_exiting.is_connected(leave_room):
+		_hero.tree_exiting.disconnect(leave_room)
 	_hero = null
 	_room_id = &""
 	_remote.clear()
+	_enemies.clear()
 	if _joined and status == Status.ONLINE:
 		var buffer := StreamPeerBuffer.new()
 		buffer.put_u8(NetProtocol.LEAVE_ROOM)
@@ -157,9 +207,27 @@ func leave_room() -> void:
 	_refresh_label()
 
 
+## O jogo está ligado a um servidor: as salas e os inimigos são dele.
+func is_online() -> bool:
+	return status == Status.ONLINE
+
+
+## O herói voltou a ser só desta máquina (saiu da sala ou caiu a conexão).
+func _release_hero() -> void:
+	GameFeel.visual_only = false
+	if is_instance_valid(_hero):
+		_hero.local_control = true
+		_hero.gains_mana = true
+
+
 ## Há outros jogadores na sala agora.
 func others_in_room() -> int:
 	return _remote.count()
+
+
+## Inimigos da sala que o servidor está mostrando agora.
+func enemies_in_room() -> int:
+	return _enemies.count()
 
 
 # --- Passo de física -----------------------------------------------------------------
@@ -168,10 +236,11 @@ func _physics_process(delta: float) -> void:
 	if status == Status.OFFLINE or _api.multiplayer_peer == null:
 		return
 	_api.poll()
+	_release_held()
 	if status == Status.CONNECTING:
 		_connect_left -= delta
 		if _connect_left <= 0.0:
-			_go_offline()
+			_connection_failed()
 		return
 	if not _joined or not is_instance_valid(_hero) or not _hero.is_node_ready():
 		return
@@ -196,24 +265,39 @@ func _process(delta: float) -> void:
 	# O desenho do herói volta devagar para cima do corpo depois de uma correção.
 	var visual := _hero.get_node(^"Visual") as Node2D
 	visual.position = visual.position.lerp(Vector2.ZERO, minf(delta * 14.0, 1.0))
-	_remote.render(float(_server_tick + _ticks_since_snapshot - NetProtocol.INTERP_TICKS), delta)
+	var target := float(_server_tick + _ticks_since_snapshot - NetProtocol.INTERP_TICKS)
+	_remote.render(target, delta)
+	_enemies.render(_remote.render_tick())
 
 
+## Teste: joga sozinho. No Refúgio anda para a saída; lá fora vai até o
+## inimigo mais perto, bate e esquiva quando o aviso do golpe está no fim.
+## [code]--net-bot=tank[/code] não esquiva; [code]--net-bot=dodge[/code] não bate.
 func _bot_input() -> HeroInput:
 	var input := HeroInput.new()
-	var phase := (_tick + my_id * 97) % 420
-	if phase < 150:
+	var side := 1.0
+	if _room_id != WorldAtlas.REFUGE:
+		var enemy := _enemies.nearest(_hero.global_position)
+		if enemy == null:
+			side = 1.0 if (_tick / 240) % 2 == 0 else -1.0
+		else:
+			var offset := enemy.global_position - _hero.global_position
+			side = signf(offset.x) if absf(offset.x) > 18.0 else 0.0
+			if bot_mode != "dodge" and bot_mode != "victim" and absf(offset.x) < 30.0 and absf(offset.y) < 30.0 and _tick % 24 < 3:
+				input.buttons |= HeroInput.ATTACK
+			if bot_mode != "tank" and bot_mode != "victim" and enemy.windup_progress > 0.72 and absf(offset.x) < 60.0:
+				input.buttons |= HeroInput.DODGE
+			if offset.y < -30.0 and absf(offset.x) < 60.0 and _tick % 50 < 4:
+				input.buttons |= HeroInput.JUMP
+	# Degrau no caminho: pula.
+	if _hero.is_on_wall() and _tick % 40 < 12:
+		input.buttons |= HeroInput.JUMP
+	if side > 0.0:
 		input.move = 127
 		input.buttons |= HeroInput.RIGHT
-	elif phase > 210 and phase < 360:
+	elif side < 0.0:
 		input.move = -127
 		input.buttons |= HeroInput.LEFT
-	if phase % 70 < 6:
-		input.buttons |= HeroInput.JUMP
-	if phase % 110 > 100:
-		input.buttons |= HeroInput.ATTACK
-	if phase % 190 > 186:
-		input.buttons |= HeroInput.DODGE
 	return input
 
 
@@ -234,8 +318,8 @@ func _send_enter() -> void:
 	var buffer := StreamPeerBuffer.new()
 	buffer.put_u8(NetProtocol.ENTER_ROOM)
 	buffer.put_u8(_room_serial)
-	buffer.put_u8(_arrival)
 	buffer.put_utf8_string(String(_room_id))
+	buffer.put_utf8_string(String(_arrival))
 	_send(buffer, true)
 
 
@@ -268,13 +352,40 @@ func _on_loadout_changed() -> void:
 
 
 func _send(buffer: StreamPeerBuffer, reliable: bool) -> void:
+	if fake_lag_msec > 0:
+		@warning_ignore("integer_division")
+		_held_out.append([Time.get_ticks_msec() + fake_lag_msec / 2, buffer.data_array, reliable])
+		return
+	_send_now(buffer.data_array, reliable)
+
+
+func _send_now(packet: PackedByteArray, reliable: bool) -> void:
 	var mode := MultiplayerPeer.TRANSFER_MODE_RELIABLE if reliable else MultiplayerPeer.TRANSFER_MODE_UNRELIABLE
-	_api.send_bytes(buffer.data_array, 1, mode, 0)
+	_api.send_bytes(packet, 1, mode, 0)
+
+
+## Solta os pacotes que já cumpriram o atraso artificial.
+func _release_held() -> void:
+	var now := Time.get_ticks_msec()
+	while not _held_out.is_empty() and int(_held_out[0][0]) <= now:
+		var held: Array = _held_out.pop_front()
+		if _api.multiplayer_peer != null and status != Status.OFFLINE:
+			_send_now(held[1], held[2])
+	while not _held_in.is_empty() and int(_held_in[0][0]) <= now:
+		_handle_packet((_held_in.pop_front() as Array)[1])
 
 
 # --- Recebimento ---------------------------------------------------------------------
 
 func _on_packet(_peer: int, packet: PackedByteArray) -> void:
+	if fake_lag_msec > 0:
+		@warning_ignore("integer_division")
+		_held_in.append([Time.get_ticks_msec() + fake_lag_msec / 2, packet])
+		return
+	_handle_packet(packet)
+
+
+func _handle_packet(packet: PackedByteArray) -> void:
 	if packet.is_empty():
 		return
 	var buffer := StreamPeerBuffer.new()
@@ -299,6 +410,8 @@ func _on_packet(_peer: int, packet: PackedByteArray) -> void:
 			_remote.remove(buffer.get_u16())
 		NetProtocol.SNAPSHOT:
 			_on_snapshot(buffer)
+		NetProtocol.EVENT:
+			_on_event(buffer)
 	_refresh_label()
 	status_changed.emit()
 
@@ -313,11 +426,14 @@ func _on_room_joined(buffer: StreamPeerBuffer) -> void:
 	_server_tick = 0
 	_ticks_since_snapshot = 0
 	_hero.local_control = false
+	_hero.gains_mana = false
+	GameFeel.visual_only = true
 	var others: Variant = JSON.parse_string(buffer.get_utf8_string())
 	if others is Array:
 		for info: Variant in others:
 			if info is Dictionary:
 				_remote.add(info)
+	_enemies.attach(_hero, _room_id, buffer.get_float() if buffer.get_available_bytes() >= 4 else 0.0)
 
 
 func _on_snapshot(buffer: StreamPeerBuffer) -> void:
@@ -345,18 +461,72 @@ func _on_snapshot(buffer: StreamPeerBuffer) -> void:
 		var at := Vector2(buffer.get_16(), buffer.get_16()) / NetProtocol.POSITION_SCALE
 		others[id] = {"pos": at, "animation": buffer.get_u16(), "serial": buffer.get_u8(), "flags": buffer.get_u8()}
 	_remote.push(tick, others)
+	var enemies := {}
+	if buffer.get_available_bytes() > 0:
+		for index: int in buffer.get_u8():
+			var id := buffer.get_u8()
+			var at := Vector2(buffer.get_16(), buffer.get_16()) / NetProtocol.POSITION_SCALE
+			enemies[id] = {"pos": at, "animation": buffer.get_u8(), "serial": buffer.get_u8(), "flags": buffer.get_u8(),
+				"health": buffer.get_u16(), "windup": buffer.get_u8() / 255.0}
+	_enemies.push(tick, enemies)
 	_reconcile(ack, official)
+
+
+## Algo aconteceu na sala: aqui só se mostra (som, sangue, números) e se
+## guarda a recompensa. Quem decidiu foi o servidor.
+func _on_event(buffer: StreamPeerBuffer) -> void:
+	if not _joined or not is_instance_valid(_hero):
+		return
+	match buffer.get_u8():
+		NetProtocol.EV_ENEMY_HIT:
+			_enemies.show_hit(buffer.get_u8(), buffer.get_u16(), buffer.get_u8())
+		NetProtocol.EV_ENEMY_DIED:
+			var index := buffer.get_u8()
+			HeroProgress.grant_xp(buffer.get_u16())
+			_enemies.show_death(index)
+		NetProtocol.EV_HERO_HIT:
+			var id := buffer.get_u16()
+			var amount := buffer.get_u16()
+			var side := Vector2(buffer.get_8(), 0.0)
+			if id == my_id:
+				_hero.feedback.damaged(amount, side)
+			else:
+				_remote.show_hit(id, amount, side)
+		NetProtocol.EV_PERFECT_DODGE:
+			if buffer.get_u16() == my_id:
+				_hero.feedback.perfect_dodge()
+				_hero.perfect_dodge.emit()
+		NetProtocol.EV_STRIKE:
+			var id := buffer.get_u16()
+			if id != my_id:
+				_remote.show_strike(id, buffer.get_u16(), buffer.get_u8() != 0)
 
 
 ## Confere a predição do passo [param ack] contra o que o servidor diz.
 ## Bateu: nada acontece (é o caso de quase sempre). Não bateu: volta àquele
 ## passo, aceita a palavra do servidor e refaz as entradas seguintes.
+##
+## Vida e mana não são previstas (só o gasto de mana): a diferença para o
+## servidor é somada ao herói e à história, sem refazer nada.
 func _reconcile(ack: int, official: Dictionary) -> void:
 	if not _moments.has(ack):
 		return
 	var predicted: Dictionary = _moments[ack]
+	var health_gap := int(official["health"]) - int(predicted["health"])
+	var mana_gap := float(official["mana"]) - float(predicted["mana"])
+	if health_gap != 0 or absf(mana_gap) > 0.06:
+		for tick: int in range(ack, _tick + 1):
+			if _moments.has(tick):
+				var moment: Dictionary = _moments[tick]
+				moment["health"] = clampi(int(moment["health"]) + health_gap, 0, _hero.health.max_health)
+				moment["mana"] = clampf(float(moment["mana"]) + mana_gap, 0.0, _hero.mana.max_mana)
+		_hero.health.current_health = clampi(_hero.health.current_health + health_gap, 0, _hero.health.max_health)
+		_hero.mana.current = clampf(_hero.mana.current + mana_gap, 0.0, _hero.mana.max_mana)
+		_hero.mana.changed.emit(_hero.mana.current, _hero.mana.max_mana)
+	if int(official["health"]) <= 0:
+		_hero.die_by_server()
 	var same_place := (predicted["position"] as Vector2).distance_to(official["position"]) <= POSITION_TOLERANCE
-	if same_place and predicted["state"] == official["state"] and predicted["health"] == official["health"]:
+	if same_place and predicted["state"] == official["state"]:
 		return
 	corrections += 1
 	var before := _hero.global_position
@@ -368,8 +538,6 @@ func _reconcile(ack: int, official: Dictionary) -> void:
 	_hero.velocity = official["velocity"]
 	_hero.set_facing(official["facing"])
 	_hero.grounded = official["grounded"]
-	_hero.health.current_health = official["health"]
-	_hero.mana.current = official["mana"]
 	_moments[ack] = _hero.save_state()
 	for tick: int in range(ack + 1, _tick + 1):
 		_hero.tick(HeroInput.unpack(_inputs.get(tick, 0)), 1.0 / NetProtocol.TICK_RATE)
@@ -380,12 +548,22 @@ func _reconcile(ack: int, official: Dictionary) -> void:
 		(_hero.get_node(^"Visual") as Node2D).position += error
 
 
+## A conexão não saiu. O servidor desta máquina pode ainda estar subindo:
+## tenta de novo antes de desistir.
+func _connection_failed() -> void:
+	if local_server and _retries_left > 0:
+		_retries_left -= 1
+		_connect_to(_host, _port)
+		return
+	_go_offline()
+
+
 func _go_offline() -> void:
 	status = Status.OFFLINE
 	_joined = false
 	_remote.clear()
-	if is_instance_valid(_hero):
-		_hero.local_control = true
+	_enemies.clear()
+	_release_hero()
 	_api.multiplayer_peer = null
 	_refresh_label()
 	status_changed.emit()
@@ -403,7 +581,7 @@ func _build_label() -> void:
 	_label.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	_label.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_label.position += Vector2(-6.0, 16.0)
+	_label.position += Vector2(-6.0, 40.0)
 	layer.add_child(_label)
 	_refresh_label()
 
@@ -415,7 +593,7 @@ func _refresh_label() -> void:
 		Status.CONNECTING:
 			_label.text = "Conectando..."
 		Status.ONLINE:
-			_label.text = "Online (só nesta máquina)" if server != null else "Online"
+			_label.text = "Online (só nesta máquina)" if local_server else "Online"
 			if _joined:
 				_label.text += " · %d aqui" % (_remote.count() + 1)
 		_:

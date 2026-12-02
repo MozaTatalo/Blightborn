@@ -1,25 +1,47 @@
 class_name ServerRoom
 extends SubViewport
-## Uma sala viva no servidor: o cenário (só a colisão importa) e os heróis
-## oficiais de quem está nela.
+## Uma sala viva no servidor: o chão e as paredes (só a colisão importa),
+## os heróis oficiais de quem está nela e os inimigos de verdade.
 ##
-## Cada sala tem o próprio mundo de física ([member Viewport.world_2d]),
-## então salas diferentes, ou a sala do servidor embutido e a cena que o
-## jogador vê, nunca se esbarram. Nada aqui é desenhado.
+## Cada sala tem o próprio mundo de física ([member Viewport.world_2d]):
+## salas diferentes nunca se esbarram. Nada aqui é desenhado.
+##
+## Quem mora na sala vem do [RoomLayout]. Inimigo comum que cai volta
+## depois de [constant COMMON_RESPAWN]; o chefe, depois de
+## [constant BOSS_RESPAWN]. As quedas ficam guardadas no [NetServer], então
+## sair e entrar de novo não traz ninguém de volta antes da hora.
+
+## Algo aconteceu que todos na sala precisam saber (pacote pronto).
+signal event(packet: PackedByteArray)
 
 const HERO_SCENE := preload("res://src/actors/heroes/hero.tscn")
-## Onde aparece quem chega do mundo, medido da ponta direita para dentro (px).
+## Onde aparece quem chega do mundo ao Refúgio, medido da ponta direita para dentro (px).
 const ARRIVE_INSET := 30.0
+const COMMON_RESPAWN := 120.0
+const BOSS_RESPAWN := 300.0
+## Até que distância (px) de uma passagem a saída ainda conta como por ela.
+const EXIT_SLACK := 72.0
 
 var room_id: StringName
 var players: Dictionary[int, ServerPlayer] = {}
+## Planta da sala (vazio no Refúgio).
+var layout: RoomLayout
+## Moradores de pé (ou tombando): número do morador na planta -> inimigo.
+var enemies: Dictionary[int, Enemy] = {}
+## número do morador -> [animação, contador]: o que os bonecos devem tocar.
+var enemy_animation: Dictionary[int, Vector2i] = {}
+## Quedas desta sala (do [NetServer]): número do morador -> hora (s) em que caiu.
+var fallen: Dictionary = {}
 
-var _map: ArenaMap
+var _map: Node2D
+var _refuge: ArenaMap
 var _entities: Node2D
+var _check_left: float = 0.0
 
 
-func _init(id: StringName) -> void:
+func _init(id: StringName, room_fallen: Dictionary = {}) -> void:
 	room_id = id
+	fallen = room_fallen
 	name = "Room_%s" % id
 	world_2d = World2D.new()
 	render_target_update_mode = SubViewport.UPDATE_DISABLED
@@ -28,29 +50,165 @@ func _init(id: StringName) -> void:
 
 
 func _ready() -> void:
-	_map = ArenaMap.new()
-	_map.layout_id = room_id
-	_map.layout_seed = 2203
-	add_child(_map)
-	_map.remove_from_group(&"arena_map")
+	if room_id == WorldAtlas.REFUGE:
+		_refuge = ArenaMap.new()
+		_refuge.layout_id = room_id
+		_refuge.layout_seed = 2203
+		_map = _refuge
+		add_child(_map)
+		_map.remove_from_group(&"arena_map")
+	else:
+		var map := RoomMap.new()
+		map.room_id = room_id
+		map.collision_only = true
+		_map = map
+		add_child(_map)
+		layout = map.layout
 	_entities = Node2D.new()
 	add_child(_entities)
+	_populate()
 
 
-## Põe o herói de [param player] na sala.
-func add_player(player: ServerPlayer, arrival: int) -> void:
+static func now() -> float:
+	return Time.get_ticks_msec() / 1000.0
+
+
+## Segundos até o chefe desta sala se erguer (0 = de pé ou não há chefe).
+func boss_respawn_left() -> float:
+	if layout == null:
+		return 0.0
+	for index: int in layout.spawns.size():
+		if layout.spawns[index].is_boss and fallen.has(index):
+			return maxf(float(fallen[index]) + BOSS_RESPAWN - now(), 0.0)
+	return 0.0
+
+
+func _physics_process(delta: float) -> void:
+	_check_left -= delta
+	if _check_left <= 0.0:
+		_check_left = 1.0
+		_populate()
+
+
+# --- Moradores -------------------------------------------------------------------
+
+## Põe de pé quem deveria estar: quem nunca caiu e quem já cumpriu a espera.
+func _populate() -> void:
+	if layout == null:
+		return
+	for index: int in layout.spawns.size():
+		if enemies.has(index):
+			continue
+		var spawn := layout.spawns[index]
+		if fallen.has(index):
+			var wait := BOSS_RESPAWN if spawn.is_boss else COMMON_RESPAWN
+			if now() < float(fallen[index]) + wait:
+				continue
+			fallen.erase(index)
+		_spawn_enemy(index, spawn)
+
+
+func _spawn_enemy(index: int, spawn: RoomSpawn) -> void:
+	var scene: PackedScene = RoomPopulation.SCENES.get(spawn.kind)
+	if scene == null:
+		return
+	var enemy := scene.instantiate() as Enemy
+	enemy.name = "Enemy_%d" % index
+	enemy.roam_radius = spawn.roam
+	enemy.position = _map.to_global(spawn.at)
+	enemy.get_node(^"Visual").process_mode = Node.PROCESS_MODE_DISABLED
+	enemy.animation_requested.connect(_on_enemy_animation.bind(index))
+	enemies[index] = enemy
+	enemy_animation[index] = Vector2i(NetProtocol.ENEMY_ANIMATIONS.find(&"spawn"), randi() % 256)
+	_entities.add_child(enemy)
+	enemy.health.damaged.connect(_on_enemy_damaged.bind(index, enemy))
+	enemy.died.connect(_on_enemy_died.bind(index))
+	enemy.tree_exiting.connect(_on_enemy_gone.bind(index, enemy))
+
+
+func _on_enemy_animation(animation: StringName, index: int) -> void:
+	var current: Vector2i = enemy_animation.get(index, Vector2i.ZERO)
+	enemy_animation[index] = Vector2i(maxi(NetProtocol.ENEMY_ANIMATIONS.find(animation), 0), (current.y + 1) % 256)
+
+
+func _on_enemy_damaged(amount: int, source: Node, index: int, enemy: Enemy) -> void:
+	var flags := 0
+	if source is Affliction:
+		flags |= NetProtocol.HIT_BURN if (source as Affliction).kind == &"burn" else NetProtocol.HIT_BLEED
+	else:
+		if enemy.last_hit_heavy:
+			flags |= NetProtocol.HIT_HEAVY
+		if enemy.last_hit_direction.x >= 0.0:
+			flags |= NetProtocol.HIT_RIGHT
+	var buffer := _event(NetProtocol.EV_ENEMY_HIT)
+	buffer.put_u8(index)
+	buffer.put_u16(mini(amount, 65535))
+	buffer.put_u8(flags)
+	buffer.put_u16(_player_id_of(source))
+	event.emit(buffer.data_array)
+
+
+func _on_enemy_died(enemy: Enemy, index: int) -> void:
+	fallen[index] = now()
+	# Cura por abate é de quem deu o último golpe.
+	if is_instance_valid(enemy.last_attacker):
+		enemy.last_attacker.notify_kill()
+	var buffer := _event(NetProtocol.EV_ENEMY_DIED)
+	buffer.put_u8(index)
+	buffer.put_u16(enemy.xp_reward)
+	buffer.put_u16(_player_id_of(enemy.last_attacker))
+	event.emit(buffer.data_array)
+
+
+func _on_enemy_gone(index: int, enemy: Enemy) -> void:
+	if enemies.get(index) == enemy:
+		enemies.erase(index)
+		enemy_animation.erase(index)
+
+
+func _player_id_of(node: Node) -> int:
+	return int(node.get_meta(&"player_id", 0)) if is_instance_valid(node) else 0
+
+
+func _event(kind: int) -> StreamPeerBuffer:
+	var buffer := StreamPeerBuffer.new()
+	buffer.put_u8(NetProtocol.EVENT)
+	buffer.put_u8(kind)
+	return buffer
+
+
+# --- Jogadores -------------------------------------------------------------------
+
+## Põe o herói de [param player] na sala, chegando pela passagem [param exit_id].
+func add_player(player: ServerPlayer, exit_id: StringName) -> void:
 	players[player.id] = player
 	player.room = self
-	var at := _map.to_global(Vector2(_map.layout.hero_start, 0.0))
-	if arrival == NetProtocol.ARRIVE_FROM_WORLD:
-		at = _map.to_global(Vector2(_map.layout.length - ARRIVE_INSET, 0.0))
-	_spawn_hero(player, at)
+	var at := Vector2.ZERO
+	var side := 1.0
+	if _refuge != null:
+		at = _refuge.to_global(Vector2(_refuge.layout.hero_start, 0.0))
+		if exit_id == WorldAtlas.REFUGE_EXIT:
+			at = _refuge.to_global(Vector2(_refuge.layout.length - ARRIVE_INSET, 0.0))
+			side = -1.0
+	else:
+		var entry: RoomExit = layout.exits.get(exit_id)
+		if entry == null:
+			entry = layout.exits.values()[0]
+		at = _map.to_global(entry.arrive)
+		side = entry.arrive_facing
+	_spawn_hero(player, at, side)
 
 
 func remove_player(player: ServerPlayer) -> void:
 	players.erase(player.id)
 	player.room = null
+	player.exit_taken = null
 	if is_instance_valid(player.hero):
+		player.exit_taken = _exit_near(player.hero.global_position)
+		if layout != null and not player.hero.health.is_dead:
+			player.carry = {"health": player.hero.health.current_health, "mana": player.hero.mana.current}
+		else:
+			player.carry = {}
 		player.hero.queue_free()
 	player.hero = null
 
@@ -58,31 +216,92 @@ func remove_player(player: ServerPlayer) -> void:
 ## A ficha do jogador mudou (classe, árvore): refaz o herói no mesmo lugar.
 func respawn_player(player: ServerPlayer) -> void:
 	var at := player.hero.global_position if is_instance_valid(player.hero) else Vector2.ZERO
+	var side := player.hero.facing.x if is_instance_valid(player.hero) else 1.0
 	if is_instance_valid(player.hero):
 		player.hero.queue_free()
-	_spawn_hero(player, at)
+	_spawn_hero(player, at, side)
 
 
-func _spawn_hero(player: ServerPlayer, at: Vector2) -> void:
+## Passagem pela qual quem está em [param at] saiu (ou está saindo) da sala.
+func _exit_near(at: Vector2) -> RoomExit:
+	if _refuge != null:
+		var edge := _refuge.to_global(Vector2(_refuge.layout.length, 0.0)).x
+		return WorldAtlas.refuge_exit() if at.x > edge - EXIT_SLACK * 2.0 else null
+	var point := _map.to_local(at)
+	for offset: Vector2 in [Vector2.ZERO, Vector2(-EXIT_SLACK, 0), Vector2(EXIT_SLACK, 0), Vector2(0, -EXIT_SLACK), Vector2(0, EXIT_SLACK)]:
+		var exit := layout.exit_crossed(point + offset)
+		if exit != null:
+			return exit
+	return null
+
+
+func _spawn_hero(player: ServerPlayer, at: Vector2, side: float) -> void:
 	var hero := HERO_SCENE.instantiate() as Hero
 	hero.loadout = player.loadout
 	hero.local_control = false
-	# Ainda não há o que acertar nas salas do servidor (inimigos vêm na etapa 3).
-	hero.spawns_strikes = false
+	hero.set_meta(&"player_id", player.id)
 	# O servidor não desenha nem faz barulho.
 	hero.get_node(^"Visual").process_mode = Node.PROCESS_MODE_DISABLED
 	hero.animation_requested.connect(_on_animation.bind(player))
 	_entities.add_child(hero)
 	hero.feedback.muted = true
-	hero.remove_from_group(&"hero")
 	hero.global_position = at
-	# No Refúgio a mana não acaba.
-	hero.mana.infinite = true
+	hero.set_facing(Vector2(side, 0.0))
+	if layout == null:
+		# No Refúgio a mana não acaba e não há em quem bater.
+		hero.mana.infinite = true
+		hero.spawns_strikes = false
+		player.carry = {}
+	else:
+		if player.carry.is_empty():
+			hero.mana.gain(hero.stats.value(&"start_mana") * SkillData.TIER_COST[0])
+		else:
+			hero.health.current_health = clampi(int(player.carry["health"]), 1, hero.health.max_health)
+			hero.mana.current = clampf(float(player.carry["mana"]), 0.0, hero.mana.max_mana)
+		hero.hurtbox.judge_delay = _judge_delay.bind(player)
+		hero.health.damaged.connect(_on_hero_damaged.bind(player))
+		hero.perfect_dodge.connect(_on_perfect_dodge.bind(player))
+		hero.strike_released.connect(_on_strike.bind(player))
 	player.hero = hero
 	player.animation = NetProtocol.animation_index(&"idle")
 	player.animation_serial += 1
 
 
+## Quantos passos esperar para julgar um golpe neste jogador: a ida e volta
+## dele, mais o atraso com que ele vê os inimigos, mais a folga da fila.
+func _judge_delay(player: ServerPlayer) -> int:
+	return clampi(roundi(player.rtt_ticks) + NetProtocol.INTERP_TICKS + NetProtocol.INPUT_CUSHION, 0,
+		NetProtocol.MAX_JUDGE_DELAY)
+
+
 func _on_animation(animation: StringName, player: ServerPlayer) -> void:
 	player.animation = NetProtocol.animation_index(animation)
 	player.animation_serial = (player.animation_serial + 1) % 256
+
+
+func _on_hero_damaged(amount: int, source: Node, player: ServerPlayer) -> void:
+	var side := 0
+	if source is Node2D and is_instance_valid(player.hero):
+		side = int(signf(player.hero.global_position.x - (source as Node2D).global_position.x))
+	var buffer := _event(NetProtocol.EV_HERO_HIT)
+	buffer.put_u16(player.id)
+	buffer.put_u16(mini(amount, 65535))
+	buffer.put_8(side)
+	event.emit(buffer.data_array)
+
+
+func _on_perfect_dodge(player: ServerPlayer) -> void:
+	var buffer := _event(NetProtocol.EV_PERFECT_DODGE)
+	buffer.put_u16(player.id)
+	event.emit(buffer.data_array)
+
+
+func _on_strike(strike: SkillStrike, player: ServerPlayer) -> void:
+	var index := NetProtocol.strikes_of(player.hero.hero_class).find(strike)
+	if index < 0:
+		return
+	var buffer := _event(NetProtocol.EV_STRIKE)
+	buffer.put_u16(player.id)
+	buffer.put_u16(index)
+	buffer.put_u8(1 if player.hero.facing.x > 0.0 else 0)
+	event.emit(buffer.data_array)

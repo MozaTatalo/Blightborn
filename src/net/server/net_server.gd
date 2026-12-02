@@ -6,13 +6,14 @@ extends Node
 ## herói oficial de cada jogador na sala em que ele está e manda retratos
 ## 20 vezes por segundo. Roda igual sem tela num VPS ou embutido no cliente.
 ##
-## Etapa 2: só o Refúgio é uma sala do servidor. As salas do mundo, com
-## inimigos, entram na etapa 3 (docs/04_Sistemas/Arquitetura Online.md).
+## O Refúgio e as salas do mundo são salas do servidor ([ServerRoom]): os
+## inimigos vivem aqui, e é aqui que se decide quem acertou quem
+## (docs/04_Sistemas/Arquitetura Online.md).
 
-## Salas que o servidor sabe abrir.
-const ROOMS: Array[StringName] = [&"refuge"]
 ## Folga na fila de entradas antes de começar a usá-las (absorve tremor da rede).
-const INPUT_CUSHION := 2
+const INPUT_CUSHION := NetProtocol.INPUT_CUSHION
+## Servidor só desta máquina: fecha sozinho depois deste tempo (s) sem ninguém.
+const IDLE_QUIT := 20.0
 ## Acima disto a fila é cortada: mandar entradas a mais não acelera ninguém.
 const INPUT_QUEUE_MAX := 8
 const MAX_PACKET := 4096
@@ -27,10 +28,15 @@ var _players: Dictionary[int, ServerPlayer] = {}
 var _peers: Dictionary[int, int] = {}
 var _rooms: Dictionary[StringName, ServerRoom] = {}
 var _next_id: int = 1
+## sala -> quedas dela (ver [member ServerRoom.fallen]); dura mais que a sala.
+var _fallen: Dictionary[StringName, Dictionary] = {}
+var _local_only: bool = false
+var _idle: float = 0.0
 
 
 ## [param local_only]: só aceita conexão da própria máquina (servidor embutido).
 func start(port: int, local_only: bool) -> Error:
+	_local_only = local_only
 	var peer := ENetMultiplayerPeer.new()
 	if local_only:
 		peer.set_bind_ip("127.0.0.1")
@@ -61,6 +67,10 @@ func _physics_process(delta: float) -> void:
 		for room: ServerRoom in _rooms.values():
 			_send_snapshots(room)
 	step_usec = lerpf(step_usec, float(Time.get_ticks_usec() - began), 0.05)
+	if _local_only:
+		_idle = 0.0 if not _api.get_peers().is_empty() else _idle + delta
+		if _idle > IDLE_QUIT:
+			get_tree().quit()
 
 
 # --- Conexões ----------------------------------------------------------------------
@@ -138,19 +148,22 @@ func _on_enter_room(player: ServerPlayer, buffer: StreamPeerBuffer) -> void:
 	if buffer.get_available_bytes() < 2:
 		return
 	var serial := buffer.get_u8()
-	var arrival := buffer.get_u8()
 	var room_id := StringName(buffer.get_utf8_string())
-	if room_id not in ROOMS:
-		return
+	var exit_id := StringName(buffer.get_utf8_string())
 	_leave_room(player)
+	if not _may_enter(player, room_id, exit_id):
+		return
 	if not _rooms.has(room_id):
-		var created := ServerRoom.new(room_id)
+		if not _fallen.has(room_id):
+			_fallen[room_id] = {}
+		var created := ServerRoom.new(room_id, _fallen[room_id])
+		created.event.connect(_broadcast.bind(created))
 		add_child(created)
 		_rooms[room_id] = created
 	var room: ServerRoom = _rooms[room_id]
 	player.room_serial = serial
 	player.reset_inputs()
-	room.add_player(player, arrival)
+	room.add_player(player, exit_id)
 
 	var joined := StreamPeerBuffer.new()
 	joined.put_u8(NetProtocol.ROOM_JOINED)
@@ -160,8 +173,27 @@ func _on_enter_room(player: ServerPlayer, buffer: StreamPeerBuffer) -> void:
 		if other != player:
 			others.append(other.info())
 	joined.put_utf8_string(JSON.stringify(others))
+	joined.put_float(room.boss_respawn_left())
 	_send(player.peer, joined, true)
 	_announce(room, player)
+
+
+## O jogador pode aparecer nesta sala? Ao Refúgio sempre se volta (é para
+## onde vai quem morre). Às salas do mundo só se chega andando: pela
+## passagem que liga a sala de onde ele acabou de sair a esta.
+func _may_enter(player: ServerPlayer, room_id: StringName, exit_id: StringName) -> bool:
+	if room_id == WorldAtlas.REFUGE:
+		return true
+	if room_id not in WorldAtlas.ROOMS:
+		return false
+	var taken := player.exit_taken
+	return taken != null and taken.to_room == room_id and taken.to_exit == exit_id
+
+
+## Manda um acontecimento a todos da sala.
+func _broadcast(packet: PackedByteArray, room: ServerRoom) -> void:
+	for player: ServerPlayer in room.players.values():
+		_api.send_bytes(packet, player.peer, MultiplayerPeer.TRANSFER_MODE_RELIABLE, 0)
 
 
 ## Avisa os outros da sala que [param player] chegou (ou trocou de ficha).
@@ -195,7 +227,9 @@ func _on_loadout(player: ServerPlayer, buffer: StreamPeerBuffer) -> void:
 	if not data is Dictionary:
 		return
 	player.loadout = HeroLoadout.from_dict(data)
-	if player.room != null:
+	# Só no Refúgio o herói é refeito na hora; lá fora vale na próxima sala
+	# (senão trocar de ficha no meio da luta seria uma cura de graça).
+	if player.room != null and player.room.layout == null:
 		player.room.respawn_player(player)
 		_announce(player.room, player)
 
@@ -245,6 +279,21 @@ func _step_player(player: ServerPlayer, delta: float) -> void:
 # --- Retratos ----------------------------------------------------------------------
 
 func _send_snapshots(room: ServerRoom) -> void:
+	# Os inimigos são os mesmos para todos da sala: monta uma vez só.
+	var enemy_part := StreamPeerBuffer.new()
+	enemy_part.put_u8(room.enemies.size())
+	for index: int in room.enemies:
+		var enemy := room.enemies[index]
+		var animation: Vector2i = room.enemy_animation.get(index, Vector2i.ZERO)
+		enemy_part.put_u8(index)
+		enemy_part.put_16(clampi(roundi(enemy.global_position.x * NetProtocol.POSITION_SCALE), -32768, 32767))
+		enemy_part.put_16(clampi(roundi(enemy.global_position.y * NetProtocol.POSITION_SCALE), -32768, 32767))
+		enemy_part.put_u8(animation.x)
+		enemy_part.put_u8(animation.y)
+		enemy_part.put_u8((1 if enemy.facing.x > 0.0 else 0) | (2 if enemy.alerted else 0))
+		enemy_part.put_u16(enemy.health.current_health)
+		enemy_part.put_u8(clampi(roundi(enemy.windup_progress * 255.0), 0, 255))
+	var enemies := enemy_part.data_array
 	for player: ServerPlayer in room.players.values():
 		if not is_instance_valid(player.hero) or not player.hero.is_node_ready():
 			continue
@@ -276,6 +325,7 @@ func _send_snapshots(room: ServerRoom) -> void:
 			buffer.put_u16(other.animation)
 			buffer.put_u8(other.animation_serial)
 			buffer.put_u8(_flags(other.hero) if is_instance_valid(other.hero) else 0)
+		buffer.put_data(enemies)
 		_send(player.peer, buffer, false)
 
 

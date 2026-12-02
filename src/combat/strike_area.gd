@@ -25,9 +25,10 @@ var _life: float = AREA_LIFE
 
 ## Cria o acerto [param data] de [param from] (o herói), mirado em
 ## [param aim] (direção em tela), com o dano já calculado.
+## [param cosmetic]: só o efeito, sem acertar ninguém (golpe de outro jogador).
 static func spawn(from: Node2D, data: SkillStrike, aim: Vector2, final_damage: int, final_knockback: float,
-		tint: Color) -> StrikeArea:
-	var layer := from.get_tree().get_first_node_in_group(&"vfx_layer")
+		tint: Color, cosmetic: bool = false) -> StrikeArea:
+	var layer := Scope.first(from, &"vfx_layer")
 	var parent: Node = layer if layer != null else from.get_parent()
 	var area := StrikeArea.new()
 	area.strike = data
@@ -51,7 +52,7 @@ static func spawn(from: Node2D, data: SkillStrike, aim: Vector2, final_damage: i
 			area.global_position = from.global_position + area._direction * data.distance
 	area.affliction = data.affliction
 	# Acerto sem dano é só cenografia (risco no ar, chamas de enfeite).
-	if data.damage > 0:
+	if data.damage > 0 and not cosmetic:
 		area.activate(final_damage, final_knockback, data.heavy)
 	area._announce()
 	return area

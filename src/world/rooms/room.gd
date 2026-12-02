@@ -35,6 +35,8 @@ func _ready() -> void:
 	_safe_point = hero.global_position
 	WorldState.restore_hero(hero)
 	hero.died.connect(_on_hero_died)
+	# A sala é do servidor: os inimigos e o que acontece com o herói vêm dele.
+	Net.enter_room(layout.id, hero, entry.id)
 	if camera:
 		camera.set_bounds(map.camera_bounds())
 		camera.snap_to_target()

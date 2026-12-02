@@ -8,6 +8,9 @@ extends Node
 const VOICES := 10
 const AMBIENCE_VOLUME_DB := -15.0
 
+## Calado (servidor): ninguém ouve.
+var muted: bool = false
+
 var _library: Dictionary = {}  # StringName -> AudioStream
 var _voices: Array[AudioStreamPlayer] = []
 var _next_voice: int = 0
@@ -30,6 +33,8 @@ func _ready() -> void:
 
 ## Toca o som [param id]. A altura varia um pouco a cada vez para não cansar.
 func play(id: StringName, volume_db: float = 0.0, pitch: float = 1.0) -> void:
+	if muted:
+		return
 	var stream: AudioStream = _library.get(id)
 	if stream == null:
 		push_warning("Sfx: som '%s' não existe." % id)

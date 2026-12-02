@@ -23,6 +23,9 @@ signal perfect_dodge
 ## O herói subiu para [param level] (a HUD anuncia).
 signal leveled_up(level: int)
 signal died
+## Soltou um acerto próprio (projétil, área). O servidor repassa aos outros
+## jogadores, que desenham o mesmo efeito.
+signal strike_released(strike: SkillStrike)
 
 ## Ações de entrada das quatro habilidades, na ordem dos degraus.
 const SKILL_ACTIONS: Array[StringName] = [&"skill_1", &"skill_2", &"skill_3", &"skill_4"]
@@ -96,6 +99,9 @@ var loadout: HeroLoadout
 ## Solta projéteis e áreas de golpe. O servidor desliga onde ainda não
 ## julga acertos; ver docs/04_Sistemas/Arquitetura Online.md.
 var spawns_strikes: bool = true
+## Ganha mana por conta própria. Numa sala do servidor o cliente desliga:
+## lá o gasto é previsto na hora, mas o ganho só vale quando o servidor diz.
+var gains_mana: bool = true
 
 ## Lado para onde o herói está virado: (1, 0) direita ou (-1, 0) esquerda.
 ## Golpes e habilidades saem sempre para esse lado.
@@ -406,6 +412,8 @@ func start_skill_cooldown(index: int) -> void:
 
 ## Um inimigo morreu (avisado por quem controla a luta).
 func notify_kill() -> void:
+	if not gains_mana:
+		return
 	var heal := roundi(stats.value(&"heal_on_kill"))
 	if heal > 0 and not health.is_dead:
 		health.heal(heal)
@@ -460,9 +468,12 @@ func _spawn_strike(attack: AttackData, strike: SkillStrike) -> void:
 	area.hit_landed.connect(_on_strike_landed.bind(area, feeds_mana))
 	if strike.shape == SkillStrike.Shape.BOLT:
 		feedback.bolt_fired()
+	strike_released.emit(strike)
 
 
 func _gain_mana(amount: float) -> void:
+	if not gains_mana:
+		return
 	mana.gain(amount * (1.0 + stats.value(&"mana_gain")))
 
 
@@ -578,6 +589,14 @@ func _on_damaged(amount: int, source: Node) -> void:
 	if unstoppable:
 		return
 	state_machine.transition_to(&"Hurt", {"knockback_dir": knock_dir})
+
+
+## O servidor disse que o herói morreu (cliente numa sala online).
+func die_by_server() -> void:
+	if state_machine.get_current_state_name() == &"Dead":
+		return
+	health.current_health = 0
+	_on_died()
 
 
 func _on_died() -> void:

@@ -64,7 +64,7 @@ signal died(enemy: Enemy)
 ## Experiência que o herói ganha ao matar este inimigo.
 @export var xp_reward: int = 10
 
-@onready var state_machine: StateMachine = $StateMachine
+@onready var state_machine: StateMachine = get_node_or_null(^"StateMachine")
 @onready var health: HealthComponent = $HealthComponent
 @onready var hurtbox: Hurtbox = $Hurtbox
 @onready var hitbox: Hitbox = $Hitbox
@@ -84,12 +84,33 @@ var alerted: bool = false
 ## Onde mora (posição global ao surgir): para onde volta ao desistir.
 var home: Vector2 = Vector2.ZERO
 
+## Boneco: só mostra o que o servidor manda (ver [method make_puppet]).
+var puppet: bool = false
+## Herói que deu o último golpe (quem leva o crédito do abate).
+var last_attacker: Hero
+
 var _target: Hero
 var _jump_left: float = 0.0
 var _drop_left: float = 0.0
 
 
+## Vira boneco de um inimigo que vive no servidor: sem regras, sem corpo,
+## sem vida própria. Continua sendo acertável, só para o golpe do herói
+## local ter som e peso na hora; o dano de verdade vem do servidor.
+## Chame antes de pôr o nó na cena.
+func make_puppet() -> void:
+	puppet = true
+	get_node(^"StateMachine").free()
+	collision_layer = 0
+	collision_mask = 0
+	(get_node(^"Hurtbox") as Hurtbox).health = null
+
+
 func _ready() -> void:
+	if puppet:
+		hurtbox.hit_received.connect(_on_hit_received)
+		hitbox.aim(facing)
+		return
 	add_to_group(&"enemies")
 	strafe_sign = 1.0 if randf() < 0.5 else -1.0
 	hurtbox.hit_received.connect(_on_hit_received)
@@ -103,18 +124,38 @@ func _ready() -> void:
 
 ## [code]true[/code] se existe um herói vivo para perseguir e, tendo
 ## [member aggro_range], se ele já foi notado e ainda não despistou.
+## Com vários heróis na sala, fica com o que notou até perdê-lo e então
+## escolhe o mais perto.
 func has_target() -> bool:
+	if is_instance_valid(_target) and (_target.health.is_dead or not _target.is_inside_tree()):
+		_target = null
+	if is_instance_valid(_target) and aggro_range > 0.0 and not _in_sight(_target, leash_factor):
+		_target = null
 	if not is_instance_valid(_target):
-		_target = get_tree().get_first_node_in_group(&"hero") as Hero
-	if not is_instance_valid(_target) or _target.health.is_dead:
-		alerted = false
-		return false
-	if aggro_range <= 0.0:
-		return true
-	var offset := to_target()
-	var reach := leash_factor if alerted else 1.0
-	alerted = absf(offset.x) <= aggro_range * reach and absf(offset.y) <= aggro_height * reach
+		_target = _nearest_hero()
+	alerted = is_instance_valid(_target)
 	return alerted
+
+
+func _in_sight(hero: Hero, reach: float) -> bool:
+	var offset := hero.global_position - global_position
+	return absf(offset.x) <= aggro_range * reach and absf(offset.y) <= aggro_height * reach
+
+
+func _nearest_hero() -> Hero:
+	var best: Hero = null
+	var best_distance := INF
+	for node: Node in Scope.nodes(self, &"hero"):
+		var hero := node as Hero
+		if hero == null or hero.health.is_dead:
+			continue
+		if aggro_range > 0.0 and not _in_sight(hero, 1.0):
+			continue
+		var distance := global_position.distance_squared_to(hero.global_position)
+		if distance < best_distance:
+			best_distance = distance
+			best = hero
+	return best
 
 
 ## Vetor (em tela) até o alvo. Chame só se [method has_target].
@@ -129,7 +170,7 @@ func target_position() -> Vector2:
 
 ## O alvo está pisando em algum lugar (não no meio de um pulo).
 func target_grounded() -> bool:
-	return _target.is_on_floor()
+	return _target.grounded
 
 
 ## Pula, se estiver no chão e o último pulo já tiver passado.
@@ -150,7 +191,7 @@ func drop_through() -> void:
 ## Empurrão (em tela) para longe de inimigos próximos, para não empilhar.
 func separation() -> Vector2:
 	var push := Vector2.ZERO
-	for node: Node in get_tree().get_nodes_in_group(&"enemies"):
+	for node: Node in Scope.nodes(self, &"enemies"):
 		var other := node as Enemy
 		if other == null or other == self:
 			continue
@@ -161,9 +202,13 @@ func separation() -> Vector2:
 	return push
 
 
-## Há vaga para atacar agora? Limita quantos atacam juntos.
+## Há vaga para atacar agora? Limita quantos atacam juntos o mesmo herói.
 func can_start_attack() -> bool:
-	return get_tree().get_nodes_in_group(&"enemy_attacking").size() < max_simultaneous_attackers
+	var busy := 0
+	for node: Node in Scope.nodes(self, &"enemy_attacking"):
+		if (node as Enemy)._target == _target:
+			busy += 1
+	return busy < max_simultaneous_attackers
 
 
 ## Velocidade para andar para o lado de [param screen_dir], mantendo a queda.
@@ -205,20 +250,33 @@ func _on_hit_received(source_hitbox: Hitbox) -> void:
 	last_hit_heavy = source_hitbox.heavy
 	var source := source_hitbox.get_attacker() as Node2D
 	last_hit_direction = source.global_position.direction_to(global_position) if source else Vector2.ZERO
+	if puppet:
+		return
+	if source is Hero:
+		last_attacker = source as Hero
 	if source_hitbox.affliction != &"":
 		Affliction.apply(self, health, source_hitbox.affliction)
+
+
+## Faíscas, sangue e número de um golpe recebido. [param tint] com alfa
+## zero = golpe comum; senão é dano de um mal (sangramento, queimadura).
+func show_hit(amount: int, direction: Vector2, heavy: bool, tint: Color = Color(0, 0, 0, 0)) -> void:
+	if tint.a > 0.0:
+		Vfx.damage_number(global_position, amount, tint)
+		return
+	var chest := global_position + Vector2(0, -12)
+	Vfx.sparks(chest, direction, 8 if heavy else 4)
+	Vfx.blood(chest, direction, 12 if heavy else 6, blood_color)
+	Vfx.damage_number(global_position, amount, Color(0.93, 0.88, 0.74), heavy)
 
 
 func _on_damaged(amount: int, source: Node) -> void:
 	if source is Affliction:
 		# Sangramento e queimadura corroem sem interromper nem empurrar.
-		Vfx.damage_number(global_position, amount, (source as Affliction).color())
+		show_hit(amount, Vector2.ZERO, false, (source as Affliction).color())
 		return
-	var chest := global_position + Vector2(0, -12)
 	var heavy := last_hit_heavy
-	Vfx.sparks(chest, last_hit_direction, 8 if heavy else 4)
-	Vfx.blood(chest, last_hit_direction, 12 if heavy else 6, blood_color)
-	Vfx.damage_number(global_position, amount, Color(0.93, 0.88, 0.74), heavy)
+	show_hit(amount, last_hit_direction, heavy)
 	if health.is_dead:
 		return
 	var holds_poise := not heavy and (unflinching or (poise_while_attacking \
@@ -229,5 +287,7 @@ func _on_damaged(amount: int, source: Node) -> void:
 
 func _on_died() -> void:
 	state_machine.transition_to(&"Dead")
-	HeroProgress.grant_xp(xp_reward)
+	# No servidor quem ganha a experiência é o cliente, avisado do abate.
+	if not Net.is_server:
+		HeroProgress.grant_xp(xp_reward)
 	died.emit(self)
