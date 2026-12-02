@@ -116,8 +116,10 @@ func _build_collision() -> void:
 	add_child(solid)
 	var length := layout.length
 	_add_box(solid, Rect2(-BORDER, 0.0, length + BORDER * 2.0, BORDER))
-	_add_box(solid, Rect2(-BORDER, -END_HEIGHT, BORDER, END_HEIGHT))
-	_add_box(solid, Rect2(length, -END_HEIGHT, BORDER, END_HEIGHT))
+	if not layout.open_left:
+		_add_box(solid, Rect2(-BORDER, -END_HEIGHT, BORDER, END_HEIGHT))
+	if not layout.open_right:
+		_add_box(solid, Rect2(length, -END_HEIGHT, BORDER, END_HEIGHT))
 
 	var ledges := StaticBody2D.new()
 	ledges.name = "Platforms"
@@ -139,15 +141,17 @@ func _add_box(body: StaticBody2D, rect: Rect2) -> CollisionShape2D:
 	return shape
 
 
-## Muro do fundo, mais as pontas: uma torre empilhada de cada lado.
+## Muro do fundo, mais as pontas: uma torre empilhada de cada lado fechado.
 func _build_walls() -> void:
 	for column: int in layout.walls:
 		_place(layout.walls[column], Vector2((column + 0.5) * MapLayout.BLOCK, 0.0))
 	var storey := _catalog.prop_height(&"tower_0")
 	var half := _catalog.prop_region(&"tower_0").size.x * 0.5
 	for level: int in TOWER_STOREYS:
-		_place(&"tower_%d" % (level % 2), Vector2(-half, -storey * level))
-		_place(&"tower_%d" % ((level + 1) % 2), Vector2(layout.length + half, -storey * level))
+		if not layout.open_left:
+			_place(&"tower_%d" % (level % 2), Vector2(-half, -storey * level))
+		if not layout.open_right:
+			_place(&"tower_%d" % ((level + 1) % 2), Vector2(layout.length + half, -storey * level))
 
 
 func _build_props() -> void:

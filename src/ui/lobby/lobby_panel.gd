@@ -37,7 +37,9 @@ func _draw() -> void:
 		_text("MAIS LONGE  onda %d · %d abates" % [Profile.best_wave, Profile.best_kills],
 			Vector2(right, 24), 300, HORIZONTAL_ALIGNMENT_RIGHT, 8, TEXT_DIM)
 	if RunRecord.has_runs():
-		_text("ÚLTIMA INCURSÃO  onda %d · %d abates · %s" % [RunRecord.last_wave, RunRecord.last_kills, _last_ashes()],
+		# Incursão pelo mundo não tem onda: só a da arena mostra.
+		var wave := "onda %d · " % RunRecord.last_wave if RunRecord.last_wave > 0 else ""
+		_text("ÚLTIMA INCURSÃO  %s%d abates · %s" % [wave, RunRecord.last_kills, _last_ashes()],
 			Vector2(right, 34), 300, HORIZONTAL_ALIGNMENT_RIGHT, 8, TEXT_DIM)
 
 	_text(Controls.hint(false) + "   ·   Esc controles   ·   F11 tela cheia",

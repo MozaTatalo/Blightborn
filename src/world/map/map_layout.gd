@@ -29,6 +29,10 @@ var platforms: Array[Dictionary] = []
 var props: Array[Dictionary] = []
 ## Detalhes rasteiros: { "name": StringName, "x": float, "flip": bool }.
 var decals: Array[Dictionary] = []
+## Pontas sem torre nem barreira: por ali se sai andando para o mundo (quem
+## decide o que acontece é a cena, ver [RefugeBorder]).
+var open_left: bool = false
+var open_right: bool = false
 ## Onde o herói começa (x).
 var hero_start: float = 0.0
 ## Pontos nomeados do mapa, para a cena achar lugares sem números soltos.

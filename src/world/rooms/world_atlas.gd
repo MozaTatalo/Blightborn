@@ -1,0 +1,83 @@
+class_name WorldAtlas
+extends RefCounted
+## O mapa do mundo: quais salas existem e como se ligam.
+##
+## Cada sala é um script em [code]layouts/[/code] que devolve um
+## [RoomLayout]; as ligações estão nas passagens de cada uma (ver
+## [RoomExit]). O Refúgio não é uma sala destas: é a cena do lobby, que
+## participa do mundo pela ponta direita ([constant REFUGE_EXIT]).
+##
+## [codeblock]
+##                          [Adarve]----------.
+##                             |              | (queda, só desce)
+## [Refúgio]--[Estrada]--[Cisterna]--[Nave do Colosso]
+##                             |
+##                         [Ossário]
+## [/codeblock]
+
+const REFUGE := &"refuge"
+## Passagem do Refúgio para o mundo (ponta direita do acampamento).
+const REFUGE_EXIT := &"east"
+## Sala usada quando o jogo abre direto numa sala (editor, teste).
+const FIRST_ROOM := &"hanged_road"
+
+const ROOMS: Array[StringName] = [&"hanged_road", &"dry_cistern", &"ossuary", &"rampart", &"colossus_nave"]
+
+
+static func build(room_id: StringName) -> RoomLayout:
+	var layout: RoomLayout
+	match room_id:
+		&"hanged_road":
+			layout = HangedRoad.build()
+		&"dry_cistern":
+			layout = DryCistern.build()
+		&"ossuary":
+			layout = Ossuary.build()
+		&"rampart":
+			layout = Rampart.build()
+		&"colossus_nave":
+			layout = ColossusNave.build()
+		_:
+			push_error("WorldAtlas: sala desconhecida '%s'" % room_id)
+			layout = HangedRoad.build()
+	return layout
+
+
+## A passagem que o Refúgio oferece para o mundo.
+static func refuge_exit() -> RoomExit:
+	var exit := RoomExit.new()
+	exit.id = REFUGE_EXIT
+	exit.edge = RoomExit.Edge.RIGHT
+	exit.to_room = &"hanged_road"
+	exit.to_exit = &"west"
+	exit.label = "Estrada dos Enforcados"
+	return exit
+
+
+## Confere o mundo inteiro: toda passagem leva a uma passagem que existe e
+## que traz de volta. Devolve a lista de problemas (vazia = tudo certo).
+static func check() -> PackedStringArray:
+	var problems: PackedStringArray = []
+	var layouts: Dictionary[StringName, RoomLayout] = {}
+	for room_id: StringName in ROOMS:
+		layouts[room_id] = build(room_id)
+	for room_id: StringName in ROOMS:
+		var ids := {}
+		for spawn: RoomSpawn in layouts[room_id].spawns:
+			if ids.has(spawn.id):
+				problems.append("%s: morador repetido '%s'" % [room_id, spawn.id])
+			ids[spawn.id] = true
+		for exit: RoomExit in layouts[room_id].exits.values():
+			if exit.to_room == REFUGE:
+				if exit.to_exit != REFUGE_EXIT:
+					problems.append("%s/%s: o Refúgio só tem a passagem '%s'" % [room_id, exit.id, REFUGE_EXIT])
+				continue
+			if not layouts.has(exit.to_room):
+				problems.append("%s/%s: sala '%s' não existe" % [room_id, exit.id, exit.to_room])
+				continue
+			var other: RoomExit = layouts[exit.to_room].exits.get(exit.to_exit)
+			if other == null:
+				problems.append("%s/%s: '%s' não tem a passagem '%s'" % [room_id, exit.id, exit.to_room, exit.to_exit])
+			elif other.to_room != room_id or other.to_exit != exit.id:
+				problems.append("%s/%s: a volta por %s/%s leva a outro lugar" % [room_id, exit.id, exit.to_room, exit.to_exit])
+	return problems

@@ -22,6 +22,7 @@
 [ext_resource type="Script" path="res://src/ui/dialogue/dialogue_box.gd" id="19_dialogue"]
 [ext_resource type="Script" path="res://src/ui/hud/skill_bar.gd" id="20_skillbar"]
 [ext_resource type="Script" path="res://src/ui/lobby/class_select_menu.gd" id="21_classes"]
+[ext_resource type="Script" path="res://src/world/rooms/refuge_border.gd" id="22_border"]
 
 [sub_resource type="ShaderMaterial" id="Material_atmosphere"]
 shader = ExtResource("8_shader")
@@ -83,6 +84,11 @@ prompt_detail = "um boneco de palha, sem custo e sem recarga"
 [node name="ArenaGate" type="Area2D" parent="." node_paths=PackedStringArray("map")]
 script = ExtResource("6_gate")
 map = NodePath("../Map")
+
+[node name="WorldBorder" type="Node2D" parent="." node_paths=PackedStringArray("map", "hero")]
+script = ExtResource("22_border")
+map = NodePath("../Map")
+hero = NodePath("../Entities/Hero")
 
 [node name="VfxLayer" type="Node2D" parent="." groups=["vfx_layer"]]
 z_index = 20

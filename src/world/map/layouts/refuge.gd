@@ -9,7 +9,8 @@ extends RefCounted
 ## - as barracas;
 ## - a fogueira e os sacos de dormir (o pouco de calor que sobrou);
 ## - a Brecha, o arco tomado pela praga no muro do fundo, que leva à arena;
-## - as provisões contadas (com um andaime de vigia), a negociante e o poço.
+## - as provisões contadas (com um andaime de vigia), a negociante e o poço;
+## - a ponta direita, sem torre: a saída para a Estrada dos Enforcados.
 ##
 ## Não há inimigos aqui: é onde se experimenta o pulo e a classe. Pontos
 ## nomeados: [code]&"arena_gate"[/code] (em frente à Brecha),
@@ -35,6 +36,8 @@ static func build(layout_seed: int) -> MapLayout:
 	layout.length = LENGTH
 	layout.floor = &"earth"
 	layout.hero_start = CAMP + 56.0
+	# A ponta direita é aberta: dali sai a estrada para o mundo.
+	layout.open_right = true
 	_back_wall(layout, rng)
 	_gate(layout)
 	_shrine(layout)

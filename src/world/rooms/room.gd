@@ -1,0 +1,61 @@
+extends Node2D
+## Cena de uma sala do mundo. É uma só para todas: a sala montada é a que o
+## [code]WorldState[/code] aponta, e o herói entra pela passagem por onde veio.
+##
+## Aqui fica só o que é do jogador local: pôr o herói na entrada, ajustar a
+## câmera, notar quando ele cruza uma borda e fechar a incursão se ele
+## morre. O que é da sala (quem vive nela) fica com o [RoomPopulation].
+
+@export var map: RoomMap
+@export var hero: Hero
+@export var camera: RoomCamera
+@export var darkness: CanvasModulate
+
+var _leaving: bool = false
+## Último lugar seguro, para devolver o herói se ele sair da sala por onde não há passagem.
+var _safe_point: Vector2
+
+
+func _ready() -> void:
+	if map == null or hero == null:
+		return
+	var layout := map.layout
+	if darkness:
+		darkness.color = layout.darkness
+	# Sala aberta direto (editor, teste): começa uma incursão vazia.
+	if not RunRecord.in_run:
+		RunRecord.begin_run()
+	WorldState.room_id = layout.id
+	var entry: RoomExit = layout.exits.get(WorldState.arrival_exit)
+	if entry == null:
+		entry = layout.exits.values()[0]
+	hero.global_position = map.to_global(entry.arrive)
+	hero.set_facing(Vector2(entry.arrive_facing, 0.0))
+	hero.play_animation(&"idle")
+	_safe_point = hero.global_position
+	WorldState.restore_hero(hero)
+	hero.died.connect(_on_hero_died)
+	if camera:
+		camera.set_bounds(map.camera_bounds())
+		camera.snap_to_target()
+
+
+func _physics_process(_delta: float) -> void:
+	if _leaving or hero == null or hero.health.is_dead:
+		return
+	var layout := map.layout
+	var point := map.to_local(hero.global_position)
+	var exit := layout.exit_crossed(point)
+	if exit != null:
+		_leaving = true
+		WorldState.travel(exit, hero)
+		return
+	# Rede de segurança: fora da sala sem passagem, volta ao último lugar seguro.
+	if not layout.bounds().grow(RoomLayout.DEPTH).has_point(point):
+		hero.global_position = _safe_point
+		hero.velocity = Vector2.ZERO
+
+
+func _on_hero_died() -> void:
+	RunRecord.finish(0, WorldState.kills, false)
+	WorldState.fall()

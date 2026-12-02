@@ -1,0 +1,125 @@
+extends Node
+## Autoload [code]WorldState[/code]: onde o jogador está no mundo e o estado
+## de cada sala (quem morreu, chefe de pé ou caído).
+##
+## É a única fonte de verdade do mundo. As cenas não decidem nada: a sala
+## pergunta aqui quem ainda está vivo antes de povoar e avisa aqui quando
+## alguém morre. Hoje tudo roda na mesma máquina; no co-op este papel passa
+## para o servidor e os métodos [code]report_*[/code] viram pedidos de
+## rede, sem mexer nas salas (ver docs/04_Sistemas/Mundo e Salas.md).
+##
+## Regras de hoje:
+## - inimigos comuns voltam quando o herói descansa no Refúgio ou morre;
+## - o chefe é do mundo, não da incursão: caiu, fica caído por
+##   [constant BOSS_RESPAWN] segundos de relógio, para quem quer que entre.
+
+signal enemy_killed(room_id: StringName, spawn_id: StringName)
+signal boss_defeated(room_id: StringName)
+
+## Tempo (s) até um chefe caído se erguer de novo.
+const BOSS_RESPAWN := 300.0
+
+## Sala em que o jogador está.
+var room_id: StringName = WorldAtlas.REFUGE
+## Passagem por onde ele chegou nela ("" = não veio andando: começo de jogo, morte).
+var arrival_exit: StringName = &""
+## Abates desde que saiu do Refúgio.
+var kills: int = 0
+
+var _rooms: Dictionary[StringName, RoomState] = {}
+## Vida e mana do herói entre uma sala e outra ({} = começa cheio).
+var _carry: Dictionary = {}
+
+
+# --- Viagem ---------------------------------------------------------------------
+
+## Atravessa uma passagem: guarda o estado do herói e troca de sala.
+func travel(exit: RoomExit, hero: Hero) -> void:
+	if SceneFlow.is_busy():
+		return
+	var leaving_refuge := room_id == WorldAtlas.REFUGE
+	room_id = exit.to_room
+	arrival_exit = exit.to_exit
+	if room_id == WorldAtlas.REFUGE:
+		_carry = {}
+		SceneFlow.go_to_lobby(true)
+		return
+	if leaving_refuge:
+		# No Refúgio a mana é de treino: lá fora começa do zero de sempre.
+		_carry = {}
+		kills = 0
+		RunRecord.begin_run()
+	elif hero != null:
+		_carry = {"health": hero.health.current_health, "mana": hero.mana.current}
+	SceneFlow.go_to_room()
+
+
+## O herói chegou ao Refúgio com vida: o mundo lá fora se refaz.
+func rest() -> void:
+	room_id = WorldAtlas.REFUGE
+	_carry = {}
+	for state: RoomState in _rooms.values():
+		state.revive_common()
+
+
+## O herói morreu: volta ao Refúgio sem ter andado até lá.
+func fall() -> void:
+	arrival_exit = &""
+	rest()
+
+
+## Devolve ao herói a vida e a mana com que ele saiu da sala anterior.
+func restore_hero(hero: Hero) -> void:
+	if _carry.is_empty():
+		return
+	hero.health.current_health = clampi(int(_carry["health"]), 1, hero.health.max_health)
+	hero.mana.current = clampf(float(_carry["mana"]), 0.0, hero.mana.max_mana)
+	hero.mana.changed.emit(hero.mana.current, hero.mana.max_mana)
+
+
+# --- Estado das salas -------------------------------------------------------------
+
+func room_state(id: StringName) -> RoomState:
+	if not _rooms.has(id):
+		_rooms[id] = RoomState.new()
+	return _rooms[id]
+
+
+func report_kill(id: StringName, spawn_id: StringName) -> void:
+	room_state(id).dead[spawn_id] = true
+	kills += 1
+	enemy_killed.emit(id, spawn_id)
+
+
+func report_boss_defeated(id: StringName) -> void:
+	room_state(id).boss_defeated_at = Time.get_unix_time_from_system()
+	kills += 1
+	boss_defeated.emit(id)
+
+
+func boss_alive(id: StringName) -> bool:
+	return boss_respawn_left(id) <= 0.0
+
+
+## Segundos até o chefe da sala se erguer de novo (0 = está de pé).
+func boss_respawn_left(id: StringName) -> float:
+	var fell := room_state(id).boss_defeated_at
+	if fell < 0.0:
+		return 0.0
+	return maxf(fell + BOSS_RESPAWN - Time.get_unix_time_from_system(), 0.0)
+
+
+# --- Retrato do mundo (o que um servidor mandaria a quem entra) ---------------------
+
+func snapshot() -> Dictionary:
+	var rooms := {}
+	for id: StringName in _rooms:
+		rooms[String(id)] = _rooms[id].to_dict()
+	return {"rooms": rooms}
+
+
+func apply_snapshot(data: Dictionary) -> void:
+	_rooms.clear()
+	var rooms: Dictionary = data.get("rooms", {})
+	for id: Variant in rooms:
+		_rooms[StringName(str(id))] = RoomState.from_dict(rooms[id])

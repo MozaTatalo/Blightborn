@@ -1,0 +1,124 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/world/rooms/room_map.gd" id="1_map"]
+[ext_resource type="Script" path="res://src/vfx/ground_decals.gd" id="2_decals"]
+[ext_resource type="PackedScene" path="res://src/actors/heroes/hero.tscn" id="3_hero"]
+[ext_resource type="Script" path="res://src/world/rooms/room_population.gd" id="4_population"]
+[ext_resource type="Script" path="res://src/world/rooms/room.gd" id="5_room"]
+[ext_resource type="Script" path="res://src/camera/room_camera.gd" id="7_camera"]
+[ext_resource type="Shader" path="res://assets/shaders/atmosphere.gdshader" id="8_shader"]
+[ext_resource type="Script" path="res://src/world/lighting/atmosphere.gd" id="9_atmosphere"]
+[ext_resource type="Script" path="res://src/ui/hud/hud_bars.gd" id="10_bars"]
+[ext_resource type="Script" path="res://src/ui/hud/room_panel.gd" id="11_panel"]
+[ext_resource type="Script" path="res://src/ui/hud/death_screen.gd" id="12_death"]
+[ext_resource type="Script" path="res://src/world/arena/run_ledger.gd" id="14_ledger"]
+[ext_resource type="Script" path="res://src/ui/common/interact_prompt.gd" id="15_prompt"]
+[ext_resource type="Script" path="res://src/ui/hud/skill_bar.gd" id="16_skillbar"]
+
+[sub_resource type="ShaderMaterial" id="Material_atmosphere"]
+shader = ExtResource("8_shader")
+
+[node name="Room" type="Node2D" node_paths=PackedStringArray("map", "hero", "camera", "darkness")]
+script = ExtResource("5_room")
+map = NodePath("Map")
+hero = NodePath("Entities/Hero")
+camera = NodePath("Camera")
+darkness = NodePath("Darkness")
+
+[node name="Darkness" type="CanvasModulate" parent="."]
+color = Color(0.6, 0.62, 0.72, 1)
+
+[node name="Map" type="Node2D" parent="."]
+script = ExtResource("1_map")
+
+[node name="GroundDecals" type="Node2D" parent="."]
+z_index = -9
+script = ExtResource("2_decals")
+
+[node name="Entities" type="Node2D" parent="."]
+
+[node name="Hero" parent="Entities" instance=ExtResource("3_hero")]
+
+[node name="VfxLayer" type="Node2D" parent="." groups=["vfx_layer"]]
+z_index = 20
+
+[node name="Population" type="Node" parent="." node_paths=PackedStringArray("map", "spawn_parent", "hero")]
+script = ExtResource("4_population")
+map = NodePath("../Map")
+spawn_parent = NodePath("../Entities")
+hero = NodePath("../Entities/Hero")
+
+[node name="RunLedger" type="Node" parent="." node_paths=PackedStringArray("hero")]
+script = ExtResource("14_ledger")
+hero = NodePath("../Entities/Hero")
+
+[node name="Camera" type="Camera2D" parent="." node_paths=PackedStringArray("target")]
+script = ExtResource("7_camera")
+target = NodePath("../Entities/Hero")
+
+[node name="Atmosphere" type="CanvasLayer" parent="."]
+layer = 5
+
+[node name="Fog" type="ColorRect" parent="Atmosphere" node_paths=PackedStringArray("hero", "camera")]
+material = SubResource("Material_atmosphere")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("9_atmosphere")
+hero = NodePath("../../Entities/Hero")
+camera = NodePath("../../Camera")
+
+[node name="HUD" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="Bars" type="Control" parent="HUD" node_paths=PackedStringArray("hero")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("10_bars")
+hero = NodePath("../../Entities/Hero")
+
+[node name="SkillBar" type="Control" parent="HUD" node_paths=PackedStringArray("hero")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("16_skillbar")
+hero = NodePath("../../Entities/Hero")
+
+[node name="RoomPanel" type="Control" parent="HUD" node_paths=PackedStringArray("map", "population")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("11_panel")
+map = NodePath("../../Map")
+population = NodePath("../../Population")
+
+[node name="InteractPrompt" type="Control" parent="HUD"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("15_prompt")
+
+[node name="DeathScreen" type="Control" parent="HUD" node_paths=PackedStringArray("hero")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("12_death")
+hero = NodePath("../../Entities/Hero")
