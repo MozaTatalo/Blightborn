@@ -19,5 +19,8 @@ var roam: float = 60.0
 ## Só aparece durante a Invasão dos Saqueadores.
 var invasion_only: bool = false
 var is_boss: bool = false
+## Chefe global da região: raro, só fica de pé quando a região diz que ele
+## despertou, e a vida dele é uma só para todos (ver [ServerRegion]).
+var global_boss: bool = false
 ## Nome mostrado na barra de vida (só chefe).
 var title: String = ""

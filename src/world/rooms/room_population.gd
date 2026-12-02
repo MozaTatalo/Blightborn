@@ -17,6 +17,7 @@ const SCENES: Dictionary[StringName, PackedScene] = {
 	&"husk": preload("res://src/actors/enemies/husk/husk_roamer.tscn"),
 	&"colossus": preload("res://src/actors/enemies/husk/husk_colossus.tscn"),
 	&"raider": preload("res://src/actors/enemies/raider/raider.tscn"),
+	&"plague_mother": preload("res://src/actors/enemies/husk/plague_mother.tscn"),
 }
 
 @export var map: RoomMap
@@ -45,7 +46,7 @@ func _ready() -> void:
 	var state := WorldState.room_state(layout.id)
 	for spawn: RoomSpawn in layout.spawns:
 		# Os Saqueadores dependem do estado da região: só o servidor os põe de pé.
-		if spawn.kind == RoomSpawn.RAIDER:
+		if spawn.kind == RoomSpawn.RAIDER or spawn.global_boss:
 			continue
 		if spawn.is_boss:
 			if WorldState.boss_alive(layout.id):
@@ -108,7 +109,12 @@ func puppet_died(index: int) -> void:
 	if index >= layout.spawns.size():
 		return
 	var spawn := layout.spawns[index]
-	if spawn.is_boss:
+	if spawn.global_boss:
+		# Não tem hora para se erguer de novo: quem sabe é a região.
+		boss = null
+		WorldState.note_deed(&"boss")
+		boss_fell.emit(spawn.title)
+	elif spawn.is_boss:
 		boss = null
 		WorldState.report_boss_defeated(layout.id)
 		boss_fell.emit(spawn.title)

@@ -92,6 +92,18 @@ Fica no mural da Brecha, abaixo das missões. Quem manda é o servidor.
 - **Recolher para liberar:** o pacote fica esperando, não acumula, e o próximo só começa a contar depois de recolher.
 - Números provisórios: `ServerRegion.SPOIL_HOURS`, `SPOIL_ASHES`, `SPOIL_BANDAGES`.
 
+### Chefe global da região (no jogo)
+**A Mãe das Carcaças** (nome provisório), no Ossário. Raro e quase de fim de jogo. Quem manda é o servidor (`ServerRegion`).
+
+- **Desperta** a cada 8 h de relógio e **fica 45 minutos**. Se ninguém a derruba, vai embora e só volta 8 h depois.
+- **Vida compartilhada:** 4000 de vida, uma só para a região inteira. Todos que estão na sala batem na mesma barra, e o que foi tirado continua tirado mesmo com a sala vazia ou o servidor reiniciado, enquanto ela está desperta.
+- **Aviso para todos:** ao despertar, um aviso aparece para quem está no mundo, e o Refúgio mostra onde ela está, a vida que resta e quanto tempo falta. A Coletora comenta.
+- **Derrubar:** a praga cai 20, e cada um que a feriu e está online recebe 80 cinzas guardadas, além do XP e das cinzas do abate para quem está na sala.
+- Não aparece em missões.
+- **Visual provisório:** o sprite do Colosso, maior e esverdeado, até o Italo fazer o dela.
+- Números provisórios: `ServerRegion.BOSS_GAP`, `BOSS_STAY`, `BOSS_HEALTH`, `BOSS_PLAGUE`, `BOSS_ASHES`; dano e velocidade em `src/actors/enemies/husk/plague_mother.tscn`.
+- Teste: `godot --headless --fixed-fps 60 -s tools/tests/global_boss.gd`. No servidor local, o pedido `{"do":"debug_boss"}` a desperta na hora.
+
 ## Obras da região
 
 Banco de investimento coletivo. Regra (decidido): ativa ao chegar a 100% de contribuição; segue ativa sem prazo enquanto ficar acima de 75%; abaixo disso é destruída e espera 2 h para ser reconstruída. Meta fixa, valores a definir. Exemplos: fogueira avançada, barricada, posto de guerreiros, torre do sino, forja de campanha.

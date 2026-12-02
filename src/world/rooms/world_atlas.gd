@@ -21,6 +21,10 @@ const REFUGE_EXIT := &"east"
 ## Sala usada quando o jogo abre direto numa sala (editor, teste).
 const FIRST_ROOM := &"hanged_road"
 
+## O chefe global da região e a sala em que ele desperta.
+const GLOBAL_BOSS_TITLE := "A Mãe das Carcaças"
+const GLOBAL_BOSS_ROOM := &"ossuary"
+
 const ROOMS: Array[StringName] = [&"hanged_road", &"dry_cistern", &"ossuary", &"rampart", &"colossus_nave"]
 
 

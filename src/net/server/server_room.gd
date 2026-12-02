@@ -104,7 +104,7 @@ func boss_respawn_left() -> float:
 	if layout == null:
 		return 0.0
 	for index: int in layout.spawns.size():
-		if layout.spawns[index].is_boss and fallen.has(index):
+		if layout.spawns[index].is_boss and not layout.spawns[index].global_boss and fallen.has(index):
 			return maxf(float(fallen[index]) + BOSS_RESPAWN - now(), 0.0)
 	return 0.0
 
@@ -123,9 +123,12 @@ func _populate() -> void:
 	if layout == null:
 		return
 	for index: int in layout.spawns.size():
+		var spawn := layout.spawns[index]
+		if spawn.global_boss:
+			_populate_global_boss(index, spawn)
+			continue
 		if enemies.has(index):
 			continue
-		var spawn := layout.spawns[index]
 		var raider := spawn.kind == RoomSpawn.RAIDER
 		if raider and not _raiders_stand(spawn):
 			continue
@@ -139,6 +142,25 @@ func _populate() -> void:
 				continue
 			fallen.erase(index)
 		_spawn_enemy(index, spawn)
+
+
+## O chefe global só fica de pé enquanto a região diz que ele despertou, e
+## com a vida que a região guarda: é uma só, para todos e entre visitas.
+func _populate_global_boss(index: int, spawn: RoomSpawn) -> void:
+	var awake := region != null and not mission and region.boss_awake
+	var standing: Enemy = enemies.get(index)
+	if not awake:
+		# Foi embora (o tempo dele acabou) com gente na sala: some.
+		if is_instance_valid(standing) and not standing.health.is_dead:
+			standing.queue_free()
+		return
+	if standing != null:
+		return
+	_spawn_enemy(index, spawn)
+	var boss: Enemy = enemies.get(index)
+	if boss != null:
+		boss.health.max_health = ServerRegion.BOSS_HEALTH
+		boss.health.current_health = clampi(region.boss_health, 1, ServerRegion.BOSS_HEALTH)
 
 
 ## Os Saqueadores só aparecem no mundo (não em missão), enquanto a praga
@@ -189,10 +211,18 @@ func _on_enemy_damaged(amount: int, source: Node, index: int, enemy: Enemy) -> v
 	buffer.put_u8(flags)
 	buffer.put_u16(_player_id_of(source))
 	event.emit(buffer.data_array)
+	if layout.spawns[index].global_boss and region != null:
+		var hitter: ServerPlayer = players.get(_player_id_of(source))
+		region.boss_hit(hitter.identity if hitter != null else "", amount, enemy.health.current_health)
 
 
 func _on_enemy_died(enemy: Enemy, index: int) -> void:
-	fallen[index] = now()
+	if layout.spawns[index].global_boss:
+		if region != null:
+			var slayer: ServerPlayer = players.get(_player_id_of(enemy.last_attacker))
+			region.boss_killed(slayer.nick if slayer != null else "")
+	else:
+		fallen[index] = now()
 	# Cura por abate é de quem deu o último golpe.
 	if is_instance_valid(enemy.last_attacker):
 		enemy.last_attacker.notify_kill()

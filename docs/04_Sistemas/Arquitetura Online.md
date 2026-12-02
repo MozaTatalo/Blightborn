@@ -333,7 +333,7 @@ Feito em 2026-12-02. O que o jogador guarda (cinzas, nível, árvore, provisões
 **Experiência, cinzas e a regra de morte**
 - Inimigo caiu: quem está na sala ganha a experiência direto na conta, e as cinzas vão para a bolsa da incursão, no servidor.
 - Voltou andando e vivo ao Refúgio: a bolsa é guardada. **Morreu, ou saiu do mundo de qualquer outro jeito (inclusive fechando o jogo): perde o que carregava** desde a última volta ao Refúgio. A vela votiva salva metade. A experiência fica.
-- Eventos de região e missões com Sinal de Socorro rodam no servidor: ver [[Mundo Vivo Online]] e [[Missoes e Sinal de Socorro]]. Versão de rede 11.
+- Eventos de região e missões com Sinal de Socorro rodam no servidor: ver [[Mundo Vivo Online]] e [[Missoes e Sinal de Socorro]]. Versão de rede 12.
 - Ataduras e provisões da incursão saem da conta quando o herói deixa o Refúgio. A atadura é um botão da entrada do herói (`HeroInput.ITEM`), e quem cura é o servidor.
 
 **Quem é quem (provisório)**

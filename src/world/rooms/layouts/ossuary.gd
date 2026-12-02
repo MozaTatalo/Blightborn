@@ -45,6 +45,8 @@ static func build() -> RoomLayout:
 	room.add_spawn(&"ossuary_4", &"husk", 980.0, 0.0, 80.0)
 	room.add_spawn(&"ossuary_5", &"husk", 1225.0, step * 2, 55.0)
 	room.add_spawn(&"ossuary_6", &"husk", 1490.0, 0.0, 70.0)
+	# O chefe global da região dorme aqui embaixo. Quase nunca acorda.
+	room.add_global_boss(&"plague_mother", &"plague_mother", WorldAtlas.GLOBAL_BOSS_TITLE, 800.0)
 
 	room.add_prop(&"statue", 50.0)
 	room.add_prop(&"candles", 90.0)

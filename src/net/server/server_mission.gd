@@ -33,7 +33,7 @@ func total() -> int:
 		return 1
 	var count := 0
 	for spawn: RoomSpawn in room.layout.spawns:
-		if spawn.kind != RoomSpawn.RAIDER:
+		if spawn.kind != RoomSpawn.RAIDER and not spawn.global_boss:
 			count += 1
 	return count
 
@@ -42,7 +42,7 @@ func progress() -> int:
 	if data.goal == MissionData.Goal.CLEAR:
 		return room.fallen.size()
 	for index: int in room.layout.spawns.size():
-		if room.layout.spawns[index].is_boss and room.fallen.has(index):
+		if room.layout.spawns[index].is_boss and not room.layout.spawns[index].global_boss and room.fallen.has(index):
 			return 1
 	return 0
 

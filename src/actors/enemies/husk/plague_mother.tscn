@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://src/actors/enemies/husk/husk_colossus.tscn" id="1_colossus"]
+
+[node name="PlagueMother" instance=ExtResource("1_colossus")]
+move_speed = 48.0
+attack_damage = 34
+attack_windup = 0.7
+attack_recovery = 0.85
+attack_knockback = 260.0
+aggro_range = 420.0
+xp_reward = 400
+
+[node name="Visual" parent="." index="0"]
+modulate = Color(0.72, 1, 0.62, 1)
+scale = Vector2(2.3, 2.3)
+
+[node name="HealthComponent" parent="." index="2"]
+max_health = 4000

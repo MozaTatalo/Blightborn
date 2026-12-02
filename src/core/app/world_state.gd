@@ -20,6 +20,8 @@ signal region_event_started(kind: int)
 signal region_event_ended(kind: int, won: bool)
 ## A missão em curso acabou ([param ashes]: prêmio de quem a cumpriu).
 signal mission_ended(won: bool, ashes: int)
+## O chefe global da região despertou, ou deixou de estar desperto.
+signal global_boss_changed(awake: bool)
 ## O servidor aceitou o abandono da missão: é voltar ao Refúgio.
 signal mission_abandoned
 ## O jogador apertou a tecla de abandonar uma vez: a tela pede o segundo aperto.
@@ -60,6 +62,10 @@ var mission_sos: bool = false
 var mission_helper: bool = false
 ## O mural do Refúgio: [{ "key", "mission", "caller", "players" }].
 var sos_board: Array = []
+## O chefe global da região: desperto, minutos até ir embora e vida que lhe resta (%).
+var global_boss_awake: bool = false
+var global_boss_minutes: int = 0
+var global_boss_health: int = 0
 ## O que o herói acabou de fazer lá fora (morreu, voltou, cumpriu missão...),
 ## para o Refúgio comentar uma vez ("" = nada de novo). Ver [RefugeTalk.DEEDS].
 var last_deed: StringName = &""
@@ -203,6 +209,23 @@ func apply_region_event(kind: int, seconds: int, progress: int, goal: int, last_
 	elif kind == 0 and before != 0 and last_kind == before:
 		note_deed(&"event_won" if last_won else &"event_lost")
 		region_event_ended.emit(before, last_won)
+
+
+func apply_global_boss(awake: bool, minutes: int, health_percent: int) -> void:
+	var before := global_boss_awake
+	global_boss_awake = awake
+	global_boss_minutes = minutes
+	global_boss_health = health_percent
+	if awake != before:
+		global_boss_changed.emit(awake)
+
+
+## O chefe global em uma linha ("" = dorme).
+func global_boss_line() -> String:
+	if not global_boss_awake:
+		return ""
+	return "%s despertou · %s · vida %d%% · vai embora em %d min" % [WorldAtlas.GLOBAL_BOSS_TITLE,
+		WorldAtlas.build(WorldAtlas.GLOBAL_BOSS_ROOM).title, global_boss_health, global_boss_minutes]
 
 
 static func event_title(kind: int) -> String:

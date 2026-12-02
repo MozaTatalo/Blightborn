@@ -33,6 +33,7 @@ func _ready() -> void:
 	WorldState.region_event_ended.connect(_on_region_event_ended)
 	WorldState.mission_ended.connect(_on_mission_ended)
 	WorldState.abandon_asked.connect(_on_abandon_asked)
+	WorldState.global_boss_changed.connect(_on_global_boss_changed)
 	if map:
 		if not map.is_node_ready():
 			await map.ready
@@ -149,6 +150,13 @@ func _mission_line() -> String:
 	else:
 		line += "   ·   %s sinal de socorro" % Controls.key(&"sos")
 	return line + "   ·   %s abandonar" % Controls.key(&"leave_mission")
+
+
+func _on_global_boss_changed(awake: bool) -> void:
+	if awake:
+		_banner("%s DESPERTOU" % WorldAtlas.GLOBAL_BOSS_TITLE.to_upper(),
+			"no %s   ·   a vida dela é uma só, para a região inteira" % WorldAtlas.build(WorldAtlas.GLOBAL_BOSS_ROOM).title, BLOOD)
+		Sfx.play(&"bell", -2.0)
 
 
 func _on_abandon_asked() -> void:

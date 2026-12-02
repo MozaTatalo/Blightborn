@@ -66,6 +66,7 @@ func start(port: int, local_only: bool) -> Error:
 	_accounts.import_local_profile = local_only
 	_region.load_saved()
 	_region.event_ended.connect(_on_region_event_ended)
+	_region.global_boss_fell.connect(_on_global_boss_fell)
 	if discord_api != "":
 		_auth.api = discord_api
 	add_child(_auth)
@@ -749,6 +750,14 @@ func _on_region_event_ended(kind: ServerRegion.Event, won: bool, helpers: Dictio
 			player.touch()
 
 
+## O chefe global caiu: paga quem o feriu e está online, nas cinzas guardadas.
+func _on_global_boss_fell(hitters: Dictionary, _by: String) -> void:
+	for player: ServerPlayer in _players.values():
+		if hitters.has(player.identity):
+			player.state().add_ashes(ServerRegion.BOSS_ASHES)
+			player.touch()
+
+
 ## Pedido do jogador sobre a própria conta. As regras são as do
 ## [AccountState]; pedido que não cabe é ignorado, e a resposta é sempre a
 ## conta como ficou. Só vale no Refúgio (é lá que ficam a santa e a Coletora).
@@ -809,6 +818,9 @@ func _on_request(player: ServerPlayer, buffer: StreamPeerBuffer) -> void:
 			"debug_event":
 				if _local_only:
 					_region.start_event(clampi(int(ask.get("kind", 0)), 0, ServerRegion.Event.size() - 1) as ServerRegion.Event)
+			"debug_boss":
+				if _local_only:
+					_region.wake_boss()
 			"debug_plague":
 				if _local_only:
 					_region.change(clampf(float(ask.get("value", 50.0)), 0.0, 100.0) - _region.plague)
@@ -842,6 +854,10 @@ func _region_packet() -> PackedByteArray:
 	buffer.put_u16(_region.event_goal())
 	buffer.put_u8(_region.last_event)
 	buffer.put_u8(1 if _region.last_event_won else 0)
+	# O chefe global: desperto, minutos até ir embora e quanto de vida lhe resta (%).
+	buffer.put_u8(1 if _region.boss_awake else 0)
+	buffer.put_u16(ceili(_region.boss_left() / 60.0))
+	buffer.put_u8(ceili(100.0 * _region.boss_health / ServerRegion.BOSS_HEALTH) if _region.boss_awake else 0)
 	return buffer.data_array
 
 

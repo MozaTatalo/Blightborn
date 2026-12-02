@@ -26,6 +26,8 @@ enum Band { CONTAINED, DISPUTED, TAKEN }
 enum Lock { NONE, DEFEATED, DOMINATED }
 enum Event { NONE, SURGE, NIGHT, INVASION }
 
+## O chefe global caiu. [param hitters]: identidade -> dano de quem o feriu.
+signal global_boss_fell(hitters: Dictionary, by: String)
 ## O evento acabou. [param helpers]: identidade -> abates de quem ajudou.
 signal event_ended(kind: Event, won: bool, helpers: Dictionary)
 
@@ -39,6 +41,16 @@ const PER_HERO_DEATH := 1.5
 ## praga baixa a praga um pouco; criatura que derruba Saqueador a levanta.
 const PER_FEUD := 0.25
 const PLAGUE := &"plague"
+## Chefe global da região: raro e quase de fim de jogo. Desperta a cada
+## [constant BOSS_GAP] (s), fica [constant BOSS_STAY] (s) e vai embora se
+## ninguém o derrubar. A vida é uma só para todos e fica guardada aqui
+## enquanto ele está desperto, mesmo com a sala vazia.
+const BOSS_GAP := 28800.0
+const BOSS_STAY := 2700.0
+const BOSS_HEALTH := 4000
+## Derrubá-lo muda a praga nisto e paga isto a cada um que o feriu.
+const BOSS_PLAGUE := -20.0
+const BOSS_ASHES := 80
 ## Espólio da região limpa: horas de região limpa para um pacote, e o que vem nele.
 const SPOIL_HOURS := 4.0
 const SPOIL_ASHES := 30
@@ -73,6 +85,14 @@ const EVENT_RISE: Array[float] = [1.0, 4.0, 2.0, 1.0]
 const EVENT_BOSS_WORTH := 5
 
 var plague: float = 50.0
+## O chefe global está desperto, até quando, e a vida que lhe resta.
+var boss_awake: bool = false
+var boss_until: float = 0.0
+var boss_health: int = BOSS_HEALTH
+## identidade -> dano causado nele desde que despertou.
+var boss_hitters: Dictionary = {}
+## Antes desta hora ele não desperta de novo.
+var next_boss_at: float = 0.0
 ## Tempo (s) que a região já passou limpa (praga Contida), somado desde
 ## sempre. É o relógio do espólio: só anda com a região limpa.
 var clean_seconds: float = 0.0
@@ -143,6 +163,7 @@ func advance(seconds: float) -> void:
 		rise *= WorkCatalog.BARRICADE_RISE
 	change(rise)
 	works.advance(seconds, band())
+	_tick_boss()
 	if band() == Band.CONTAINED:
 		clean_seconds += seconds
 		dirty = true
@@ -194,6 +215,59 @@ func hero_fell() -> void:
 func boss_fell(room_id: StringName, by: String) -> void:
 	tombs[String(room_id)] = {"at": _now(), "by": by}
 	dirty = true
+
+
+# --- Chefe global -----------------------------------------------------------------------
+
+## Segundos até ele ir embora (0 = dorme).
+func boss_left() -> float:
+	return maxf(boss_until - _now(), 0.0) if boss_awake else 0.0
+
+
+func wake_boss() -> void:
+	boss_awake = true
+	boss_until = _now() + BOSS_STAY
+	boss_health = BOSS_HEALTH
+	boss_hitters = {}
+	dirty = true
+
+
+## Alguém o feriu: a vida que sobra e quem bateu ficam com a região.
+func boss_hit(identity: String, amount: int, health_now: int) -> void:
+	if not boss_awake:
+		return
+	boss_health = maxi(health_now, 0)
+	if identity != "":
+		boss_hitters[identity] = int(boss_hitters.get(identity, 0)) + amount
+	dirty = true
+
+
+func boss_killed(by: String) -> void:
+	if not boss_awake:
+		return
+	var hitters := boss_hitters
+	_sleep_boss()
+	change(BOSS_PLAGUE)
+	global_boss_fell.emit(hitters, by)
+
+
+func _sleep_boss() -> void:
+	boss_awake = false
+	boss_hitters = {}
+	next_boss_at = _now() + BOSS_GAP
+	dirty = true
+
+
+func _tick_boss() -> void:
+	if boss_awake:
+		if _now() >= boss_until:
+			_sleep_boss()
+	elif next_boss_at <= 0.0:
+		# Servidor novo: o primeiro despertar também espera.
+		next_boss_at = _now() + BOSS_GAP
+		dirty = true
+	elif _now() >= next_boss_at:
+		wake_boss()
 
 
 # --- Espólio da região limpa -----------------------------------------------------------
@@ -276,6 +350,8 @@ func save() -> void:
 		"event": int(event), "event_until": event_until, "event_progress": event_progress,
 		"event_helpers": event_helpers, "next_event_at": next_event_at, "works": works.to_dict(),
 		"clean_seconds": clean_seconds,
+		"boss_awake": boss_awake, "boss_until": boss_until, "boss_health": boss_health,
+		"boss_hitters": boss_hitters, "next_boss_at": next_boss_at,
 	}))
 	dirty = false
 	works.dirty = false
@@ -297,6 +373,11 @@ func load_saved() -> void:
 	event_progress = int(data.get("event_progress", 0))
 	event_helpers = data.get("event_helpers", {}) if data.get("event_helpers") is Dictionary else {}
 	next_event_at = float(data.get("next_event_at", 0.0))
+	boss_awake = bool(data.get("boss_awake", false))
+	boss_until = float(data.get("boss_until", 0.0))
+	boss_health = int(data.get("boss_health", BOSS_HEALTH))
+	boss_hitters = data.get("boss_hitters", {}) if data.get("boss_hitters") is Dictionary else {}
+	next_boss_at = float(data.get("next_boss_at", 0.0))
 	clean_seconds = float(data.get("clean_seconds", 0.0))
 	if data.get("works") is Dictionary:
 		works.load_dict(data["works"])

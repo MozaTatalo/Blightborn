@@ -631,6 +631,7 @@ func _handle_packet(packet: PackedByteArray) -> void:
 			WorldState.plague_lock_minutes = buffer.get_u16()
 			WorldState.apply_region_event(buffer.get_u8(), buffer.get_u16(), buffer.get_u16(), buffer.get_u16(),
 				buffer.get_u8(), buffer.get_u8() == 1)
+			WorldState.apply_global_boss(buffer.get_u8() == 1, buffer.get_u16(), buffer.get_u8())
 	_refresh_label()
 	status_changed.emit()
 
@@ -863,6 +864,7 @@ func _go_offline() -> void:
 	_release_hero()
 	WorldState.plague = -1
 	WorldState.region_event = 0
+	WorldState.global_boss_awake = false
 	WorldState.set_sos_board([])
 	WorldState.set_works([])
 	_api.multiplayer_peer = null
@@ -901,6 +903,8 @@ func _refresh_label() -> void:
 				_label.text += "\n" + WorldState.plague_line()
 			if WorldState.event_line() != "":
 				_label.text += "\n" + WorldState.event_line()
+			if WorldState.global_boss_line() != "":
+				_label.text += "\n" + WorldState.global_boss_line()
 		_:
 			_label.text = reject_reason if reject_reason != "" else "Offline"
 

@@ -76,9 +76,12 @@ func _draw_plague_gauge() -> void:
 		state += "   ·   %s, travada por %d h %02d" % ["vencida" if WorldState.plague_lock == 1 else "dominou a região",
 			WorldState.plague_lock_minutes / 60, WorldState.plague_lock_minutes % 60]
 	_text(state, Vector2(0, origin.y + GAUGE.y + 13.0), size.x, HORIZONTAL_ALIGNMENT_CENTER, 8, color)
+	var below := origin.y + GAUGE.y + 23.0
 	if WorldState.region_event != 0:
-		_text(WorldState.event_line().to_upper(), Vector2(0, origin.y + GAUGE.y + 23.0), size.x,
-			HORIZONTAL_ALIGNMENT_CENTER, 8, BLOOD)
+		_text(WorldState.event_line().to_upper(), Vector2(0, below), size.x, HORIZONTAL_ALIGNMENT_CENTER, 8, BLOOD)
+		below += 10.0
+	if WorldState.global_boss_awake:
+		_text(WorldState.global_boss_line().to_upper(), Vector2(0, below), size.x, HORIZONTAL_ALIGNMENT_CENTER, 8, BLOOD)
 
 
 func _banner_sub() -> String:

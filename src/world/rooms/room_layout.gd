@@ -210,6 +210,13 @@ func add_boss(spawn_id: StringName, kind: StringName, title_text: String, x: flo
 	return spawn
 
 
+## O chefe global da região mora aqui: só aparece quando desperta.
+func add_global_boss(spawn_id: StringName, kind: StringName, title_text: String, x: float, height: float = 0.0) -> RoomSpawn:
+	var spawn := add_boss(spawn_id, kind, title_text, x, height)
+	spawn.global_boss = true
+	return spawn
+
+
 func boss() -> RoomSpawn:
 	for spawn: RoomSpawn in spawns:
 		if spawn.is_boss:

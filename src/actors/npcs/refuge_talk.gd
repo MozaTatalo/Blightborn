@@ -64,6 +64,7 @@ const BANDS := [
 		"Lá fora elas voltam antes de você terminar de limpar a lâmina. Não vá sozinho se puder.",
 	],
 ]
+const GLOBAL_BOSS := "Ela acordou. Lá embaixo, no ossário. Uma vida só, do tamanho de todas as que ela comeu. Sozinho você não tira nem um dente dela."
 const WORK_UP := "E a %s está de pé. Quem diria que essa gente ainda sabia erguer alguma coisa."
 const WORK_DOWN := "A %s caiu. Duas horas até dar para mexer nos destroços. Eu avisei que ninguém ia manter."
 ## Vozes de fundo do acampamento, por faixa da praga (ver [RefugeMurmur]).
@@ -96,6 +97,8 @@ static func region_line() -> String:
 		return DOMINATED
 	if WorldState.plague_lock == ServerRegion.Lock.DEFEATED and WorldState.plague_lock_minutes > 0:
 		return DEFEATED
+	if WorldState.global_boss_awake:
+		return GLOBAL_BOSS
 	if WorldState.region_event != 0:
 		return EVENTS[clampi(WorldState.region_event, 0, 3)]
 	var line: String = (BANDS[clampi(WorldState.plague_band, 0, 2)] as Array).pick_random()
