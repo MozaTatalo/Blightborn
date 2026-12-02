@@ -58,8 +58,8 @@ Tudo é desenhado **de lado, chapado**, na densidade de pixel do jogo (1 px = 1 
 ### Personagens
 | Item | Valor |
 |---|---|
-| Quadro | heróis 180×180 px; Carcaça 140×140 px; Coletora 140×160 px |
-| Pivô (pés) | heróis (90, 138); Carcaça (70, 102); Coletora (70, 122) |
+| Quadro | heróis 180×180 px; Carcaça 84×84 px e Coletora 88×88 px (PixelLab, via `art_src/`) |
+| Pivô (pés) | heróis (90, 138); Carcaça (43, 72); Coletora (44, 74) |
 | Altura em pé | cerca de 65 px (a Carcaça, corcunda, fica um pouco abaixo) |
 | Direções | o jogo usa só a primeira linha (olhando para a direita) e espelha; as folhas antigas ainda têm 8 linhas |
 | Colunas | todos os quadros de todas as animações, em sequência |
