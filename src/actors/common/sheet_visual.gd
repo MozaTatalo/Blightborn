@@ -38,6 +38,7 @@ func _ready() -> void:
 	body.region_enabled = true
 	body.centered = false
 	body.offset = -sheet.pivot
+	body.scale = Vector2.ONE * sheet.scale
 	_material = ShaderMaterial.new()
 	_material.shader = FLASH_SHADER
 	body.material = _material
@@ -52,7 +53,7 @@ func _process(delta: float) -> void:
 	_flash = maxf(_flash - delta / FLASH_TIME, 0.0)
 	_material.set_shader_parameter(&"flash", _flash)
 	squash = squash.lerp(Vector2.ONE, 1.0 - exp(-squash_recovery * delta))
-	body.scale = squash
+	body.scale = squash * sheet.scale
 	queue_redraw()
 	overlay.queue_redraw()
 

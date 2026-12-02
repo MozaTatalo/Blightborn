@@ -121,6 +121,8 @@ Se faltar uma animação, o herói simplesmente não troca de pose naquele momen
 ```
 Padrões quando não há `meta.json`: `idle` 6 fps, `move` 10 fps, `dead` 9 fps; pivô adivinhado; fases divididas em 30/20/50.
 
+`"scale": 2` (opcional, ao lado de `pivot`) amplia o desenho na tela. Personagem de 64 px do PixelLab usa 2: fica com cerca de 100 px de altura, o tamanho dos outros atores, e com o mesmo grão de pixel do cenário.
+
 ### Retratos
 Rosto de cada personagem para a HUD e os diálogos: `assets/portraits/<nome>.png` (`wanderer`, `penitent`, `husk`, `collector`), **64×64 px**, direto na pasta (não passam pelo montador). Guia em [[Retratos e Dialogos]].
 
@@ -187,7 +189,8 @@ Pode baixar o ZIP de novo a cada animação pronta e rodar o mesmo comando: as a
 - `tools/art/pack_frames.py`, `tools/art/import_pixellab.py`
 
 ## Pendências / Questões
-- O importador do PixelLab foi escrito pela documentação (estrutura do ZIP) e testado com um ZIP de mentira; falta conferir com a primeira exportação de verdade do Italo.
+- O importador foi conferido com um ZIP de verdade (Andarilho, 2026-12-01): `idle` e `attack_1` gerados pela API, quadro de 88×88. Faltam `move`, `attack_2`, `attack_3`, `dodge`, `hurt` e `dead`; sem elas o herói fica na pose anterior.
+- Folha sem marcadores (`weapon_tip`, `glow`) não tem rastro da arma nem luz; o golpe do PixelLab já traz o risco do corte desenhado.
 - O PixelLab tem API e servidor MCP (token da conta, gasta créditos): dá para gerar e baixar sem passar pelo site. Só ligar se o Italo pedir.
 - Os sprites atuais (do gerador próprio) são provisórios: foram feitos para a câmera isométrica e o jogo usa só a pose "olhando para a direita" deles, vista um pouco de cima. Os do PixelLab substituem.
 - Como marcar ponta da arma e fonte de luz em sprites importados, para religar o rastro e o clarão.

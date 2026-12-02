@@ -81,11 +81,13 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	# Rastro da esquiva: cópias do quadro, esfriando.
 	for ghost: Dictionary in _ghosts:
-		var at: Vector2 = (ghost["at"] as Vector2) - global_position - sheet.pivot
-		var target := Rect2(at, sheet.frame_size)
+		var pivot := sheet.pivot * sheet.scale
+		var size := sheet.frame_size * sheet.scale
+		var at: Vector2 = (ghost["at"] as Vector2) - global_position - pivot
+		var target := Rect2(at, size)
 		if ghost["left"]:
 			# Largura negativa = quadro espelhado em volta dos pés.
-			target = Rect2(at.x + 2.0 * sheet.pivot.x, at.y, -sheet.frame_size.x, sheet.frame_size.y)
+			target = Rect2(at.x + 2.0 * pivot.x, at.y, -size.x, size.y)
 		draw_texture_rect_region(sheet.texture, target, ghost["region"], Color(GHOST, 0.45 * float(ghost["life"])))
 	draw_shadow(15.0)
 	if _animation == &"dead":
@@ -150,7 +152,8 @@ func _heavy_impact() -> void:
 func _update_aura() -> void:
 	if _aura == null:
 		return
-	_aura.enabled = _animation != &"dead"
+	# Folha sem marcadores (personagem importado) não tem onde acender a luz.
+	_aura.enabled = _animation != &"dead" and sheet.has_marker(&"glow")
 	var frame := _current_frame()
 	if sheet.has_marker(&"glow"):
 		_aura.glow_at = marker_at(&"glow", _animation, frame)

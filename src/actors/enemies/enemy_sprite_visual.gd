@@ -84,7 +84,7 @@ func _draw_overlay(canvas: CanvasItem) -> void:
 	var ratio := float(enemy.health.current_health) / float(enemy.health.max_health)
 	if ratio >= 1.0:
 		return
-	var top := -sheet.pivot.y * 0.72
+	var top := -sheet.pivot.y * sheet.scale * 0.72
 	canvas.draw_rect(Rect2(-10, top, 20, 3), Color(0, 0, 0, 0.8))
 	canvas.draw_rect(Rect2(-9, top + 1, 18.0 * ratio, 1), Color(0.7, 0.12, 0.1))
 

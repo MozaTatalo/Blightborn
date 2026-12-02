@@ -114,8 +114,10 @@ def pack(character: Path) -> None:
     pivot = meta.get("pivot") or _pivot(found.get("idle", found[order[0]])[0])
     out = ASSETS / "sprites" / relative
     save_png(sheet, out.with_suffix(".png"))
-    save_json({"frame": [width, height], "pivot": pivot, "directions": 1, "columns": column, "animations": animations},
-              out.with_suffix(".json"))
+    data = {"frame": [width, height], "pivot": pivot, "directions": 1, "columns": column, "animations": animations}
+    if meta.get("scale", 1) != 1:
+        data["scale"] = meta["scale"]
+    save_json(data, out.with_suffix(".json"))
 
 
 def main(targets: list[str]) -> None:

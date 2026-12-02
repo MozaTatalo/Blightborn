@@ -11,6 +11,9 @@ extends RefCounted
 var texture: Texture2D
 var frame_size: Vector2 = Vector2(64, 64)
 var pivot: Vector2 = Vector2(32, 46)
+## Ampliação do desenho na tela ("scale" no JSON). Sprites pequenos, como os
+## de 64 px do PixelLab, usam 2 para ficar do tamanho do resto do jogo.
+var scale: float = 1.0
 
 var _animations: Dictionary = {}
 ## Pontos nomeados por quadro (ponta da arma, lanterna...): nome ->
@@ -38,6 +41,7 @@ func _init(base_path: String) -> void:
 	var pivot_data: Array = data.get("pivot", [32, 46])
 	frame_size = Vector2(float(size[0]), float(size[1]))
 	pivot = Vector2(float(pivot_data[0]), float(pivot_data[1]))
+	scale = float(data.get("scale", 1.0))
 	_animations = data.get("animations", {})
 	_markers = data.get("markers", {})
 
@@ -87,13 +91,13 @@ func has_marker(marker_name: StringName) -> bool:
 
 
 ## Posição de um marcador num quadro, relativa aos pés do ator (olhando
-## para a direita).
+## para a direita), já na escala da tela.
 func marker(marker_name: StringName, animation: StringName, frame: int) -> Vector2:
 	var grid: Array = _markers.get(String(marker_name), [])
 	if grid.is_empty():
 		return Vector2.ZERO
 	var point: Array = grid[0][_column(animation, frame)]
-	return Vector2(float(point[0]), float(point[1])) - pivot
+	return (Vector2(float(point[0]), float(point[1])) - pivot) * scale
 
 
 ## Falso quando o corpo esconde o ponto de luz naquele quadro (a lanterna do
