@@ -26,7 +26,7 @@ O que **não** levamos: classe posterior mais forte que a anterior (nas referên
 ### Classes
 - Cada herói tem **4 classes**. A primeira é a de origem (a arma com que ele aparece na história).
 - **Todas liberadas desde o início** e trocadas à vontade na fogueira do Refúgio: escolhe o herói, depois a arma. Não se troca no meio da incursão.
-- A classe define: arma (sprite próprio), vida, fôlego, velocidade, custo da esquiva, alcance, combo básico, tipo de dano e as 4 habilidades.
+- A classe define: arma (sprite próprio), vida, velocidade, alcance, combo básico, tipo de dano e as 4 habilidades.
 - **Talentos são do herói**, não da classe: o que foi comprado na Santa vale para as quatro.
 
 ### Orçamento (por que nenhuma é melhor)
@@ -57,7 +57,7 @@ Regras de bolso para ajustar números:
 Sangramento e queimadura não interrompem nem empurram o inimigo.
 
 ### Mana
-- Barra de **100**, cortada em 4 quartos, abaixo do fôlego na HUD.
+- Barra de **100**, cortada em 4 quartos, abaixo da vida na HUD.
 - **Não regenera sozinha.** Enche com: dano do combo básico (0,45 por ponto de dano), esquiva perfeita (+10) e dano recebido (0,3 por ponto).
 - Habilidade **não** devolve mana: ninguém sustenta habilidade com habilidade.
 - Começa a incursão com 25 (um quarto). No Refúgio a mana é infinita, para experimentar a classe.

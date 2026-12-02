@@ -16,8 +16,8 @@ static func build() -> HeroData:
 		TalentData.make(&"edge", "Lâmina", "Fio Cuidado", "+%s%% de dano em todos os golpes", &"damage_mult", 0.08, [8, 14, 22]),
 		TalentData.make(&"finisher", "Lâmina", "Golpe de Misericórdia", "+%s%% de dano no golpe pesado", &"heavy_mult", 0.20, [16, 26], &"edge"),
 		TalentData.make(&"blood_price", "Lâmina", "Preço de Sangue", "Recupera %s de vida a cada abate", &"heal_on_kill", 2.0, [24, 36], &"finisher"),
-		TalentData.make(&"lungs", "Estrada", "Fôlego de Estrada", "+%s de fôlego máximo", &"max_stamina", 12.0, [8, 14, 22]),
-		TalentData.make(&"sidestep", "Estrada", "Passo de Lado", "Esquivar custa %s%% menos fôlego", &"dodge_discount", 0.15, [16, 26], &"lungs"),
-		TalentData.make(&"reflex", "Estrada", "Reflexo de Quem Sobrou", "Esquiva perfeita devolve +%s de fôlego", &"perfect_refund", 15.0, [24, 36], &"sidestep"),
+		TalentData.make(&"lungs", "Estrada", "Couro de Estrada", "+%s de vida máxima", &"max_health", 8.0, [8, 14, 22]),
+		TalentData.make(&"sidestep", "Estrada", "Passo de Lado", "A esquiva recarrega %s%% mais rápido", &"dodge_haste", 0.15, [16, 26], &"lungs"),
+		TalentData.make(&"reflex", "Estrada", "Reflexo de Quem Sobrou", "Esquiva perfeita devolve +%s de mana", &"perfect_mana", 6.0, [24, 36], &"sidestep"),
 	]
 	return hero

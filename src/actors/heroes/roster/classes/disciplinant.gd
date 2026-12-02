@@ -19,19 +19,16 @@ static func build() -> ClassData:
 	c.sheet_path = "res://assets/sprites/heroes/penitent_scourge"
 	c.trail_color = Color(1.0, 0.36, 0.34)
 	c.max_health = 110
-	c.max_stamina = 100.0
-	c.stamina_regen = 34.0
 	c.move_speed = 102.0
-	c.dodge_stamina_cost = 22.0
 	c.reach = 28.0
 	c.hit_radius = 11.0
 	c.affliction = &"bleed"
 	c.ratings = {"dano": 3, "alcance": 4, "ritmo": 4, "defesa": 2, "controle": 2}
 	c.combo = [
-		HeroData.attack(&"lash_1", A1, 6, Vector3(0.10, 0.07, 0.20), 25.0, 7.0, 50.0, 0.03, 0.15),
-		HeroData.attack(&"lash_2", A2, 6, Vector3(0.10, 0.07, 0.20), 25.0, 7.0, 50.0, 0.03, 0.15),
-		HeroData.attack(&"lash_3", A1, 7, Vector3(0.11, 0.07, 0.22), 30.0, 8.0, 60.0, 0.04, 0.18),
-		HeroData.attack(&"lash_4", A3, 14, Vector3(0.20, 0.09, 0.36), 50.0, 14.0, 190.0, 0.10, 0.45, true),
+		HeroData.attack(&"lash_1", A1, 6, Vector3(0.10, 0.07, 0.20), 25.0, 50.0, 0.03, 0.15),
+		HeroData.attack(&"lash_2", A2, 6, Vector3(0.10, 0.07, 0.20), 25.0, 50.0, 0.03, 0.15),
+		HeroData.attack(&"lash_3", A1, 7, Vector3(0.11, 0.07, 0.22), 30.0, 60.0, 0.04, 0.18),
+		HeroData.attack(&"lash_4", A3, 14, Vector3(0.20, 0.09, 0.36), 50.0, 190.0, 0.10, 0.45, true),
 	]
 	c.skills = [
 		SkillKit.skill(&"discipline", 1, "Disciplina", "Uma chicotada reta, três vezes mais longa que o golpe comum.", [

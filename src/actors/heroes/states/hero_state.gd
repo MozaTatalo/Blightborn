@@ -20,13 +20,11 @@ func try_combat_actions() -> bool:
 	return false
 
 
-## Esquiva se houver pedido no buffer, a recarga acabou e há fôlego.
+## Esquiva se houver pedido no buffer e a recarga acabou.
 func try_dodge() -> bool:
 	if not hero.input_buffer.is_buffered(&"dodge") or not hero.can_dodge():
 		return false
 	hero.input_buffer.consume(&"dodge")
-	if not hero.stamina.try_spend(hero.dodge_stamina_cost):
-		return false
 	transition_to(&"Dodge")
 	return true
 
@@ -66,9 +64,7 @@ func try_skill() -> bool:
 	return false
 
 
-## Começa o golpe [param combo_index] do combo, se houver fôlego.
+## Começa o golpe [param combo_index] do combo.
 func try_attack(combo_index: int) -> bool:
-	if not hero.stamina.try_spend(hero.combo[combo_index].stamina_cost):
-		return false
 	transition_to(&"Attack", {"combo_index": combo_index})
 	return true

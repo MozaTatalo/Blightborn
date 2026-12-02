@@ -32,7 +32,7 @@ Sistemas de jogo e seu status.
 - [[Visao Lateral]] — câmera de lado, pulo, gravidade, plataformas e controles
 - [[Maquina de Estados do Heroi]] — Idle, Move, Air, Attack (combo), Skill, Dodge, Hurt, Dead
 - [[Classes e Habilidades]] — quatro classes por herói, orçamento de equilíbrio, mana e as quatro habilidades
-- [[Game Feel e Impacto]] — pesquisa, hitstop, tremor, fôlego, sons e atmosfera
+- [[Game Feel e Impacto]] — pesquisa, hitstop, tremor, sons e atmosfera
 - [[IA de Inimigos]] — estados, aviso de ataque, fila de ataque e ondas
 - [[Pipeline de Arte]] — especificações de sprites e tiles, paleta e como regerar a arte
 - [[Retratos e Dialogos]] — retrato na HUD, caixa de diálogo, onde pôr cada imagem e como é o rosto de cada personagem

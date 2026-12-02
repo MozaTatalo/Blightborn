@@ -19,7 +19,6 @@ extends Resource
 @export var dodge_cancelable: bool = true
 
 @export_group("Custo")
-@export var stamina_cost: float = 10.0
 
 @export_group("Impacto")
 ## Empurrão (px/s no chão) aplicado a quem leva o golpe.

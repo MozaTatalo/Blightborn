@@ -26,7 +26,7 @@ Decisões pendentes. Ao decidir, registre a resposta, a data e mova o item para 
 
 ## Decididas
 - [x] **Estrutura do mundo** — **salas interligadas pelas bordas** a partir do Refúgio, com chefes do mundo e pensadas para o co-op. Pedido por Italo em 2026-12-02. Ver [[Mundo e Salas]].
-- [x] **Recursos de combate** — **fôlego** (golpes e esquiva) e **mana** (habilidades; só enche em combate). Mana pedida por Italo em 2026-12-01. Ver [[Classes e Habilidades]].
+- [x] **Recursos de combate** — ~~fôlego~~ (removido em 2026-12-02) e **mana** (habilidades; só enche em combate). Mana pedida por Italo em 2026-12-01. Ver [[Classes e Habilidades]].
 - [x] **Classes** — cada herói tem **4 classes equiparadas**, de escolha livre, cada uma com arma e 4 habilidades. Pedido por Italo em 2026-12-01. Ver [[Classes e Habilidades]].
 - [x] **Engine** — **Godot 4 (4.4+), GDScript tipado.** Decidido por Italo em 2026-11-30. Motivos e configuração em [[Arquitetura do Projeto]].
 

@@ -12,7 +12,7 @@ status: rascunho
 
 ## Resumo
 - **Papel em combate:** duelista ágil de espada longa (classe General).
-- **Recursos:** fôlego (golpes e esquiva) e mana (habilidades).
+- **Recursos:** mana (habilidades). Não há fôlego: golpes e esquiva são livres, limitados só pelo tempo do golpe e pela recarga da esquiva.
 - **Dificuldade de uso:** média. Pouca vida: vive de não ser atingido.
 
 ## História
@@ -28,9 +28,9 @@ Uma classe só: **General**, de espada longa (decisão de 2026-12-02; Esfolador,
 |--------|------|-------------|-----------|
 | **General** | espada longa | a espada do soldado morto que ele levou da vila | equilíbrio entre golpe e esquiva; combo de 3 |
 
-| Classe | Vida | Fôlego | Velocidade | Esquiva | Combo (dano) |
-|--------|------|--------|------------|---------|--------------|
-| General | 100 | 100 | 70 | 22 | 8 · 10 · 18 |
+| Classe | Vida | Velocidade | Combo (dano) |
+|--------|------|------------|--------------|
+| General | 100 | 70 | 8 · 10 · 18 |
 
 ## Habilidades
 Custo em mana: I = 25, II = 50, III = 75, IV = 100. Recarga depois de usar: I = 3 s, II = 6 s, III = 10 s, IV = 18 s (precisa dos dois: mana e recarga).
@@ -39,11 +39,11 @@ Custo em mana: I = 25, II = 50, III = 75, IV = 100. Recarga depois de usar: I = 
 |--------|---|----|-----|--------------|
 | General | **Corte de Passagem**: avança cortando | **Meia-Lua**: dois giros em volta | **Sete Covas**: seis cortes e um golpe de cima | **Pira da Vila**: a lâmina acende e tudo em volta queima |
 
-A esquiva (invulnerável, devolve fôlego e mana no tempo certo) é comum às quatro.
+A esquiva (invulnerável, devolve mana no tempo certo) é comum às quatro.
 
 ## Árvore de talentos (exclusiva)
 - **Ramo Lâmina:** Fio Cuidado (+8% de dano, 3 níveis) → Golpe de Misericórdia (+20% no golpe pesado, 2) → Preço de Sangue (2 de vida por abate, 2).
-- **Ramo Estrada:** Fôlego de Estrada (+12 de fôlego, 3) → Passo de Lado (esquiva 15% mais barata, 2) → Reflexo de Quem Sobrou (+15 de fôlego na esquiva perfeita, 2).
+- **Ramo Estrada:** Couro de Estrada (+8 de vida, 3) → Passo de Lado (esquiva recarrega 15% mais rápido, 2) → Reflexo de Quem Sobrou (esquiva perfeita devolve +6 de mana, 2).
 
 ## Combos desbloqueáveis
 | Combo | Entrada | Requisito de desbloqueio | Efeito |

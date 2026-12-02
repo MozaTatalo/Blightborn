@@ -28,8 +28,8 @@ Fontes: [Game feel checklist for Godot 4](https://forum.godotengine.org/t/game-f
 
 ## Regras
 - **Quem bate** dispara hitstop, tremor e som. **Quem apanha** dispara clarão, sangue, número de dano e empurrão. Nenhum dos dois conhece o outro.
-- **Fôlego** (ver `StaminaComponent`): atacar e esquivar gastam. Dá para agir com qualquer fôlego acima de zero, mas zerar atrasa a regeneração (1,4 s contra 0,7 s).
-- **Esquiva perfeita**: esquivar de um golpe durante os i-frames devolve 30 de fôlego, com som e anel no chão. A esquiva atravessa inimigos.
+- **Sem fôlego/estamina** (removido em 2026-12-02 a pedido do Italo): golpes e esquiva não gastam nada. O que limita é o tempo de cada golpe e a recarga da esquiva (0,45 s).
+- **Esquiva perfeita**: esquivar de um golpe durante os i-frames devolve mana, com som e anel no chão. A esquiva atravessa inimigos.
 - **Misericórdia**: 0,7 s de invulnerabilidade depois de levar dano, para o cerco não matar em um único erro.
 - **Postura do inimigo**: depois de começar um ataque, golpes leves machucam mas não interrompem; só o golpe pesado (3º do combo) quebra. Ver [[IA de Inimigos]].
 - **O chão guarda a luta**: sangue e restos ficam como manchas permanentes (até 400).
@@ -40,8 +40,6 @@ Fontes: [Game feel checklist for Godot 4](https://forum.godotengine.org/t/game-f
 | Hitstop por golpe | 0,05 / 0,06 / 0,12 s | `AttackData.hitstop` | Acima de 0,15 s começa a travar |
 | Tremor por golpe | 0,2 / 0,25 / 0,55 | `AttackData.shake` | Trauma, não pixels |
 | Empurrão por golpe | 80 / 95 / 210 px/s | `AttackData.knockback` | |
-| Custo de fôlego | 8 / 9 / 16; esquiva 22 | `AttackData.stamina_cost`, `Hero.dodge_stamina_cost` | |
-| Regeneração de fôlego | 34/s | `StaminaComponent` | |
 | Tremor máximo | 7 px | `SideCamera.shake_max_offset` | |
 
 ## Notas técnicas
@@ -52,7 +50,6 @@ Fontes: [Game feel checklist for Godot 4](https://forum.godotengine.org/t/game-f
 - Visuais do herói e do inimigo são animados em código e escutam sinais; sprites reais substituem esses nós sem tocar na lógica (ver [[Arquitetura do Projeto]]).
 
 ## Questões em aberto
-- Fôlego deve também limitar corrida/sprint?
 - Esquiva perfeita merece recompensa maior (contra-ataque)?
 - Fonte pixel própria para a HUD (hoje usa a fonte padrão da engine).
 
