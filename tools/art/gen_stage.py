@@ -9,7 +9,11 @@ Saída em assets/stage/ (+ stage.json com as medidas que o jogo lê):
 - ``sky.png``: céu fixo, do tamanho da tela;
 - ``far.png`` e ``mid.png``: silhuetas que repetem na horizontal (cidade
   morta ao longe, bosque seco mais perto), para o parallax;
-- ``fore.png``: mato e estacas quase pretos, na frente de tudo.
+- ``fore.png``: mato e estacas quase pretos, na frente de tudo;
+- ``block.png``: alvenaria que preenche o terreno maciço das salas (repete
+  nos dois sentidos, já no tom em que o corte do chão termina);
+- ``backwall.png``: parede do fundo das salas fechadas, bem escura (repete
+  nos dois sentidos).
 """
 from __future__ import annotations
 
@@ -288,6 +292,50 @@ def fore(seed: int = 47) -> np.ndarray:
     return _wrapped(width, height, paint)
 
 
+# --- Salas ------------------------------------------------------------------------
+
+def masonry(row_height: int, rows: int, ramp: str, shade: float, seed: int) -> np.ndarray:
+    """Alvenaria chapada que repete nos dois sentidos (PERIOD x row_height * rows)."""
+    height = row_height * rows
+    y, x = np.mgrid[0:height, 0:PERIOD]
+    row = y // row_height
+    slots = PERIOD // (row_height * 3)
+    width = PERIOD // slots
+    shift = (hash2(row, 0, seed) * PERIOD).astype(np.int64)
+    local = (x + shift) % PERIOD
+    stone = local // width
+    in_stone = local - stone * width
+    tone = 3 + np.round((hash2(stone, row, seed + 2) - 0.5) * 2.4).astype(np.int64)
+    worn = fbm(x, y, 22, PERIOD, seed + 3)
+    tone = tone + (worn > 0.62).astype(np.int64) - (worn < 0.36).astype(np.int64)
+    tone = tone + ((in_stone == 1) | (y % row_height == 0)).astype(np.int64)  # aresta iluminada
+    grain = hash2(x, y, seed + 4)
+    tone = tone + (grain > 0.93).astype(np.int64) - (grain < 0.07).astype(np.int64)
+    image = _ramp_image(ramp, tone)
+    joint = (in_stone == 0) | (y % row_height == row_height - 1)
+    image[joint] = RAMPS[ramp][0]
+    # Pedras que faltam: um buraco escuro aqui e ali.
+    missing = hash2(stone, row, seed + 6) < 0.06
+    image[missing & ~joint] = RAMPS[ramp][1]
+    moss = joint & (fbm(x, y, 40, PERIOD, seed + 5) > 0.6) & (hash2(x, y, seed + 8) < 0.6)
+    image[moss] = RAMPS["moss"][2]
+    rgba = np.dstack([image, np.full(image.shape[:2], 255, dtype=np.uint8)])
+    rgba[..., :3] = np.clip(rgba[..., :3] * shade, 0, 255).astype(np.uint8)
+    return rgba
+
+
+def block(seed: int = 61) -> np.ndarray:
+    """Recheio do terreno maciço: continua o corte do chão no tom em que ele acaba."""
+    return masonry(11, 24, "stone", 0.45, seed)
+
+
+def backwall(seed: int = 73) -> np.ndarray:
+    """Parede do fundo das salas fechadas: pedra grande, fria e quase no escuro."""
+    image = masonry(16, 16, "stone_dark", 0.5, seed)
+    image[..., :3] = np.clip(image[..., :3] * np.array([0.82, 0.9, 1.08]), 0, 255).astype(np.uint8)
+    return image
+
+
 def main(preview_dir=None) -> None:
     print("Palco:")
     save_png(floor(0.6, 11), OUT / "floor_stone.png")
@@ -298,6 +346,8 @@ def main(preview_dir=None) -> None:
     save_png(far(), OUT / "far.png")
     save_png(mid(), OUT / "mid.png")
     save_png(fore(), OUT / "fore.png")
+    save_png(block(), OUT / "block.png")
+    save_png(backwall(), OUT / "backwall.png")
     save_json({
         "period": PERIOD,
         "floors": {"stone": "floor_stone.png", "earth": "floor_earth.png"},
