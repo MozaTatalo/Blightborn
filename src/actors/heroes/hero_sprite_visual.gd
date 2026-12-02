@@ -74,7 +74,8 @@ func _process(delta: float) -> void:
 	_update_trail()
 	_update_aura()
 
-	if _animation == &"dodge":
+	hero.afterimage_time = maxf(hero.afterimage_time - delta, 0.0)
+	if _animation == &"dodge" or hero.afterimage_time > 0.0:
 		_ghost_timer -= delta
 		if _ghost_timer <= 0.0:
 			_ghost_timer = GHOST_INTERVAL

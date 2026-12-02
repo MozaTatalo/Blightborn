@@ -100,6 +100,8 @@ var facing: Vector2 = Vector2.RIGHT
 var current_attack: AttackData
 ## A animação em uso marca os passos nos quadros (ver [method ActorSheet.steps]):
 ## quem toca o som do passo é o visual, não o relógio do estado de andar.
+## Segundos em que o visual ainda deixa vultos para trás (avanço de habilidade).
+var afterimage_time: float = 0.0
 var animated_steps: bool = false
 ## Já premiou a esquiva perfeita nesta esquiva (o estado Dodge zera).
 var perfect_dodge_awarded: bool = false

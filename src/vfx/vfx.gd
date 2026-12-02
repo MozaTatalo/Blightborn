@@ -69,15 +69,49 @@ func ring(at: Vector2, color: Color, radius: float = 22.0) -> void:
 	node.global_position = at
 
 
-## Clarão de habilidade: luz, disco e raios do tamanho da área atingida.
-func flash(at: Vector2, color: Color, radius: float, heavy: bool = false) -> void:
+## Efeito de habilidade em visão lateral (ver [SkillFx]). [param kind]:
+## [code]slash[/code], [code]rising[/code], [code]cleave[/code], [code]moon[/code],
+## [code]quake[/code] ou [code]pyre[/code]. [param side] é +1 (direita) ou -1.
+func skill(kind: StringName, at: Vector2, side: float, color: Color, radius: float, distance: float = 0.0,
+		heavy: bool = false) -> void:
+	match kind:
+		&"slash", &"rising":
+			var slash := SlashFx.new()
+			slash.downward = kind == &"slash"
+			_skill_fx(slash, at, side, color, radius, distance, heavy)
+		&"cleave":
+			var cut := SlashFx.new()
+			cut.cleave = true
+			_skill_fx(cut, at, side, color, radius, distance, heavy)
+			var crack := QuakeFx.new()
+			crack.both_sides = false
+			_skill_fx(crack, at, side, color, radius, distance, heavy)
+		&"moon":
+			_skill_fx(MoonFx.new(), at, side, color, radius, distance, heavy)
+		&"quake":
+			_skill_fx(QuakeFx.new(), at, side, color, radius, distance, heavy)
+		&"pyre":
+			_skill_fx(PyreFx.new(), at, side, color, radius, distance, heavy)
+
+
+## Concentração no começo de uma habilidade de degrau [param tier].
+func cast(at: Vector2, color: Color, tier: int) -> void:
+	var node := CastFx.new()
+	node.tier = tier
+	_skill_fx(node, at, 1.0, color, 12.0 + 3.0 * tier, 0.0, tier >= 3)
+
+
+func _skill_fx(node: SkillFx, at: Vector2, side: float, color: Color, radius: float, distance: float,
+		heavy: bool) -> void:
 	var layer := _layer(&"vfx_layer")
 	if layer == null:
+		node.free()
 		return
-	var node := SkillBlast.new()
 	node.color = color
 	node.radius = radius
+	node.distance = distance
 	node.heavy = heavy
+	node.side = side
 	layer.add_child(node)
 	node.global_position = at
 

@@ -126,7 +126,7 @@ As habilidades de cada classe estão na ficha do herói.
 - **Recurso**: `src/components/mana_component.gd`.
 - **Estado**: `src/actors/heroes/states/skill_state.gd`.
 - **Tela**: `src/ui/hud/hud_bars.gd` (barra de mana e nome da classe), `src/ui/hud/skill_bar.gd` (as 4 casas, nome da habilidade e entrada da suprema), `src/ui/lobby/class_select_menu.gd`.
-- **Efeito**: `src/vfx/skill_blast.gd` (luz colorida + disco + raios do tamanho da área).
+- **Efeito**: `src/vfx/skill_fx.gd` e filhos, desenhados à mão para a visão lateral e pedidos por `Vfx.skill()`. Cada acerto escolhe o seu pela forma (`SkillStrike.visual()`): corte (`slash`/`rising`), corte que racha o chão (`cleave`), giro (`moon`), tremor (`quake`) e pira (`pyre`). `SkillKit.look()` troca o efeito de um acerto. O começo da habilidade mostra `Vfx.cast()` e avanços rápidos deixam vultos.
 
 ### Como criar uma classe
 1. Desenhe a arma em `tools/art/weapons.py` e gere a folha (ver [[Pipeline de Arte]]).

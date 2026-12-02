@@ -90,13 +90,17 @@ func _draw() -> void:
 func _announce() -> void:
 	if strike.shape == SkillStrike.Shape.BOLT:
 		return
-	Vfx.flash(global_position, color, strike.radius, strike.heavy)
-	Vfx.shards(global_position + Vector2(0, -6), color, 10 if strike.heavy else 5)
+	# O nó de um acerto à frente nasce deslocado: o efeito volta aos pés do herói.
+	var feet := global_position - _direction * strike.distance if strike.shape == SkillStrike.Shape.FRONT else global_position
+	var side := -1.0 if _direction.x < 0.0 else 1.0
+	var kind := strike.visual()
+	Vfx.skill(kind, feet, side, color, strike.radius, strike.distance if strike.shape == SkillStrike.Shape.FRONT else 0.0, strike.heavy)
+	var burst_at := feet + Vector2(side * strike.distance, -6.0)
+	Vfx.shards(burst_at, color, 10 if strike.heavy else 4)
 	if strike.heavy:
-		Vfx.ring(global_position, Color(color, 0.9), strike.radius * 1.25)
-		Vfx.dust(global_position, 6)
+		Vfx.dust(feet + Vector2(side * strike.distance, 0.0), 6)
 	if strike.affliction == &"burn":
-		Vfx.embers(global_position + Vector2(0, -6), 6)
+		Vfx.embers(burst_at, 10)
 
 
 func _on_hit_landed(_hurtbox: Hurtbox) -> void:

@@ -12,6 +12,8 @@ enum Phase { WINDUP, ACTIVE, RECOVERY }
 
 ## Pausa dramática (s reais) na entrada da suprema.
 const ULTIMATE_FREEZE := 0.32
+## Avanço (px/s) a partir do qual a batida deixa rastro de vultos.
+const AFTERIMAGE_LUNGE := 150.0
 
 var _skill: SkillData
 var _beat_index: int = 0
@@ -30,7 +32,7 @@ func enter(msg: Dictionary = {}) -> void:
 		GameFeel.hitstop(ULTIMATE_FREEZE)
 		GameFeel.shake(0.5)
 	Sfx.play(&"skill_ult" if _skill.tier >= 4 else &"skill_cast", -3.0, 1.3 - 0.12 * _skill.tier)
-	Vfx.ring(hero.global_position, Color(hero.hero_class.trail_color, 0.9), 14.0 + 8.0 * _skill.tier)
+	Vfx.cast(hero.global_position, hero.hero_class.trail_color, _skill.tier)
 	hero.skill_started.emit(_skill)
 	_start_beat(0)
 
@@ -76,6 +78,8 @@ func _start_phase(phase: Phase) -> void:
 		Phase.ACTIVE:
 			_phase_time_left = _beat.active
 			hero.velocity = hero.velocity_toward(hero.facing, _beat.lunge_speed)
+			if _beat.lunge_speed >= AFTERIMAGE_LUNGE:
+				hero.afterimage_time = _beat.active + 0.06
 			hero.release_strikes(_beat)
 			Sfx.play(&"swing_heavy" if _beat.heavy else &"swing", -5.0)
 		Phase.RECOVERY:

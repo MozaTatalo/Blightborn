@@ -30,7 +30,7 @@ static func build() -> ClassData:
 		]),
 		SkillKit.skill(&"half_moon", 2, "Meia-Lua", "Dois giros largos que abrem espaço em volta.", [
 			SkillKit.beat(A2, Vector3(0.14, 0.10, 0.10), 30.0, [SkillKit.around(24, 34.0, 180.0)]),
-			SkillKit.beat(A1, Vector3(0.06, 0.10, 0.26), 30.0, [SkillKit.around(30, 38.0, 240.0, true)], true),
+			SkillKit.beat(A1, Vector3(0.06, 0.10, 0.26), 30.0, [SkillKit.look(SkillKit.around(30, 38.0, 240.0, true), &"moon")], true),
 		]),
 		SkillKit.skill(&"seven_graves", 3, "Sete Covas", "Seis cortes rápidos e um último, de cima para baixo.", _seven_graves()),
 		SkillKit.skill(&"village_pyre", 4, "Pira da Vila", "A lâmina acende com o fogo que queimou a vila. Tudo em volta arde.", [
@@ -44,6 +44,6 @@ static func build() -> ClassData:
 static func _seven_graves() -> Array[AttackData]:
 	var beats: Array[AttackData] = []
 	for index: int in 6:
-		beats.append(SkillKit.beat(A1 if index % 2 == 0 else A2, Vector3(0.05, 0.06, 0.05), 40.0, [SkillKit.front(11, 18.0, 17.0, 40.0)]))
+		beats.append(SkillKit.beat(A1 if index % 2 == 0 else A2, Vector3(0.05, 0.06, 0.05), 40.0, [SkillKit.look(SkillKit.front(11, 18.0, 17.0, 40.0), &"slash" if index % 2 == 0 else &"rising")]))
 	beats.append(SkillKit.beat(A3, Vector3(0.16, 0.10, 0.36), 90.0, [SkillKit.front(36, 20.0, 22.0, 320.0, true)], true))
 	return beats

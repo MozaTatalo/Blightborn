@@ -38,6 +38,12 @@ static func bolt(damage: int, reach: float, spread: float = 0.0, pierce: bool = 
 	return strike
 
 
+## Troca o efeito visual de um acerto (ver [member SkillStrike.fx]).
+static func look(strike: SkillStrike, fx: StringName) -> SkillStrike:
+	strike.fx = fx
+	return strike
+
+
 ## Batida de habilidade (ou golpe básico com acertos próprios). Fases em
 ## segundos: antecipação, ativo, recuperação.
 static func beat(animation: StringName, phases: Vector3, lunge: float, strikes: Array[SkillStrike],

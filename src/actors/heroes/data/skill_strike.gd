@@ -31,6 +31,21 @@ var spread: float = 0.0
 ## BOLT: atravessa os alvos em vez de parar no primeiro.
 var pierce: bool = false
 
+## Efeito visual do acerto (ver [method Vfx.skill]). Vazio = escolhido pela
+## forma: corte na frente, giro em volta, tremor se for pesado, pira se queima.
+var fx: StringName = &""
+
 ## Impacto de quem bate (congelamento e tremor) quando o acerto conecta.
 var hitstop: float = 0.05
 var shake: float = 0.25
+
+
+## Efeito que este acerto mostra quando nasce.
+func visual() -> StringName:
+	if fx != &"":
+		return fx
+	if affliction == &"burn" and shape == Shape.AROUND:
+		return &"pyre"
+	if shape == Shape.AROUND:
+		return &"quake" if heavy else &"moon"
+	return &"cleave" if heavy else &"slash"

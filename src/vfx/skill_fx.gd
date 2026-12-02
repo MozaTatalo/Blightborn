@@ -1,0 +1,124 @@
+class_name SkillFx
+extends Node2D
+## Base dos efeitos de habilidade em visão lateral.
+##
+## Cada efeito é desenhado à mão, sem textura: a tela do jogo é 640x360
+## ampliada, então polígonos sem suavização já saem como pixel art. O nó
+## nasce aos pés de quem solta ([code]y = 0[/code] é o chão), brilha por
+## cima da luz da cena e some sozinho no fim de [member duration].
+##
+## Filhos implementam só o [method _paint]. Para o lado esquerdo o desenho é
+## espelhado: todo efeito é escrito como se o herói olhasse para a direita.
+
+## Cor da classe (rastro da arma).
+var color: Color = Color.WHITE
+## Tamanho da área atingida (px).
+var radius: float = 24.0
+## Distância do centro do acerto até o herói (px).
+var distance: float = 0.0
+## Acerto pesado: efeito mais forte.
+var heavy: bool = false
+## +1 olhando para a direita, -1 para a esquerda.
+var side: float = 1.0
+var duration: float = 0.3
+## Força da luz que o efeito joga na cena (0 = sem luz).
+var light_energy: float = 1.4
+var light_color: Color = Color(0, 0, 0, 0)
+
+var _time: float = 0.0
+var _light: PointLight2D
+var _seed: int = 0
+
+
+func _ready() -> void:
+	var mat := CanvasItemMaterial.new()
+	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	material = mat
+	_seed = randi()
+	if light_energy > 0.0:
+		_light = PointLight2D.new()
+		_light.texture = _glow_texture()
+		_light.color = light_color if light_color.a > 0.0 else color
+		_light.position = Vector2(distance * side, SideView.CHEST.y)
+		var reach := radius * 2.0 + 28.0
+		_light.scale = Vector2.ONE * reach / 32.0
+		add_child(_light)
+
+
+func _process(delta: float) -> void:
+	_time += delta
+	if _time >= duration:
+		queue_free()
+		return
+	if _light:
+		_light.energy = light_energy * pow(1.0 - _time / duration, 1.5)
+	queue_redraw()
+
+
+func _draw() -> void:
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2(side, 1.0))
+	_paint(_time / duration)
+
+
+## Desenha o efeito no instante [param _t] (0 a 1).
+func _paint(_t: float) -> void:
+	pass
+
+
+## Lua crescente: arco de [param from] a [param to] (radianos) que afina nas
+## pontas. [param width] é a espessura no meio. [param squash] achata o arco
+## na vertical (giro visto de lado).
+func crescent(center: Vector2, arc_radius: float, from: float, to: float, width: float, tint: Color,
+		squash: float = 1.0) -> void:
+	if absf(to - from) < 0.02 or width < 0.5:
+		return
+	var steps := maxi(int(absf(to - from) * arc_radius / 3.0), 4)
+	var last_out := Vector2.ZERO
+	var last_in := Vector2.ZERO
+	for index: int in steps + 1:
+		var u := float(index) / steps
+		var dir := Vector2.from_angle(lerpf(from, to, u))
+		dir.y *= squash
+		var thick := maxf(width * sin(PI * u), 0.6)
+		var outer := center + dir * arc_radius
+		var inner := center + dir * (arc_radius - thick)
+		if index > 0:
+			quad(last_out, outer, inner, last_in, tint)
+		last_out = outer
+		last_in = inner
+
+
+## Triângulo cheio. Ao contrário de [method CanvasItem.draw_colored_polygon],
+## não reclama quando os pontos quase se alinham (pontas de arco, chama baixa).
+func tri(a: Vector2, b: Vector2, c: Vector2, tint: Color) -> void:
+	draw_primitive(PackedVector2Array([a, b, c]), PackedColorArray([tint, tint, tint]), PackedVector2Array())
+
+
+func quad(a: Vector2, b: Vector2, c: Vector2, d: Vector2, tint: Color) -> void:
+	tri(a, b, c, tint)
+	tri(a, c, d, tint)
+
+
+## Número estável (0 a 1) para o item [param index]: mesma forma em todo quadro.
+func noise(index: int) -> float:
+	return float(hash(_seed + index * 7919) % 1000) / 1000.0
+
+
+static func ease_out(value: float) -> float:
+	var v := clampf(value, 0.0, 1.0)
+	return 1.0 - pow(1.0 - v, 3.0)
+
+
+static func _glow_texture() -> GradientTexture2D:
+	var gradient := Gradient.new()
+	gradient.set_color(0, Color.WHITE)
+	gradient.set_color(1, Color.BLACK)
+	var texture := GradientTexture2D.new()
+	texture.gradient = gradient
+	texture.width = 64
+	texture.height = 64
+	texture.fill = GradientTexture2D.FILL_RADIAL
+	texture.fill_from = Vector2(0.5, 0.5)
+	texture.fill_to = Vector2(1.0, 0.5)
+	return texture
