@@ -115,3 +115,7 @@ Plataforma 2D em visão lateral: andar para os lados, pular e cair com gravidade
 ## Contorno do que é interativo
 
 Tudo com que o herói interage tem um contorno branco de 1 px, sempre visível, que fica cheio e pulsa quando ele está ao alcance. `Interactable.mark(sprite)` liga o ponto ao sprite que o representa (`InteractOutline`, shader `assets/shaders/silhouette.gdshader`); peça do cenário se acha com `ArenaMap.prop_sprite(nome, posição)`. A Brecha é um bloco inteiro de muro, então desenha o próprio contorno em arco (`ArenaGate._draw`), e a Brecha de volta ganha um aro branco. Ponto interativo novo precisa marcar o seu.
+
+## Controles configuráveis
+
+Esc pausa o jogo em qualquer cena e abre a tela de controles (`PauseLayer` + `ControlsMenu`). Cada ação tem uma tecla, trocada na hora; tecla já usada troca de lugar com a outra ação, e Esc e F11 são do jogo. `KeyBindings` (autoload) aplica no mapa de entrada e grava em `user://controls.json`. As dicas da tela leem o mapa de entrada (`Controls`), então acompanham sozinhas. Ação nova que o jogador deva poder trocar entra em `KeyBindings.ACTIONS`. O `ListMenu` agora rola quando a lista não cabe no painel.

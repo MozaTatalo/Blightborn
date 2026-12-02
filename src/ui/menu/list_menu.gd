@@ -36,6 +36,8 @@ var selected: int = 0
 
 var _font: Font
 var _row_rects: Array[Rect2] = []
+## Primeira linha desenhada: a lista rola quando não cabe no painel.
+var _scroll: int = 0
 
 
 func _ready() -> void:
@@ -164,9 +166,16 @@ func _draw() -> void:
 	draw_line(Vector2(left, panel.position.y + 38.0), Vector2(left + width, panel.position.y + 38.0), BORDER)
 
 	_row_rects.clear()
-	var y := panel.position.y + ROWS_TOP
+	var top := panel.position.y + ROWS_TOP
+	var bottom := panel.end.y - 18.0
+	_scroll_to_selected(bottom - top)
+	var y := top
 	for index: int in rows.size():
 		var row := rows[index]
+		var height := HEADER_HEIGHT if row.get("header", false) else ROW_HEIGHT
+		if index < _scroll or y + height > bottom + 0.5:
+			_row_rects.append(Rect2())
+			continue
 		if row.get("header", false):
 			_row_rects.append(Rect2(left, y, width, HEADER_HEIGHT))
 			_text(str(row["title"]).to_upper(), Vector2(left, y + 10.0), width, HORIZONTAL_ALIGNMENT_LEFT, 8, EMBER.darkened(0.2))
@@ -182,7 +191,35 @@ func _draw() -> void:
 		_text(str(row["detail"]), Vector2(left + 4.0, y + 19.0), width, HORIZONTAL_ALIGNMENT_LEFT, 8, TEXT_OFF if off else TEXT_DIM)
 		_text(str(row["right"]), Vector2(left, y + 10.0), width - 4.0, HORIZONTAL_ALIGNMENT_RIGHT, 8, TEXT_OFF if off else EMBER)
 		y += ROW_HEIGHT
+	# Setas de "tem mais": acima e abaixo da lista.
+	if _scroll > 0:
+		_text("▲", Vector2(left, top - 1.0), width, HORIZONTAL_ALIGNMENT_RIGHT, 8, TEXT_DIM)
+	if _rows_height(_scroll, rows.size() - 1) > bottom - top:
+		_text("▼", Vector2(left, bottom + 8.0), width, HORIZONTAL_ALIGNMENT_RIGHT, 8, TEXT_DIM)
 	_text(footer if footer != "" else _default_footer(), Vector2(left, panel.end.y - 8.0), width, HORIZONTAL_ALIGNMENT_CENTER, 8, TEXT_DIM)
+
+
+## Ajusta [member _scroll] para a linha escolhida caber em [param room] px.
+func _scroll_to_selected(room: float) -> void:
+	_scroll = clampi(_scroll, 0, maxi(rows.size() - 1, 0))
+	if selected < _scroll:
+		_scroll = selected
+		# Leva junto o cabeçalho logo acima, se houver.
+		if _scroll > 0 and rows[_scroll - 1].get("header", false):
+			_scroll -= 1
+	while _scroll < selected and _rows_height(_scroll, selected) > room:
+		_scroll += 1
+	# Sobrou espaço embaixo: puxa a lista de volta.
+	while _scroll > 0 and _rows_height(_scroll - 1, rows.size() - 1) <= room:
+		_scroll -= 1
+
+
+## Altura (px) das linhas de [param from] a [param to], inclusive.
+func _rows_height(from: int, to: int) -> float:
+	var total := 0.0
+	for index: int in range(from, to + 1):
+		total += HEADER_HEIGHT if rows[index].get("header", false) else ROW_HEIGHT
+	return total
 
 
 func _text(text: String, at: Vector2, width: float, align: HorizontalAlignment, font_size: int, color: Color) -> void:

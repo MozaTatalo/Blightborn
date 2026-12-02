@@ -1,8 +1,8 @@
 class_name Controls
 extends RefCounted
-## Nomes das teclas para mostrar na tela, lidos do mapa de entrada do
-## projeto. Trocar uma tecla em Projeto > Mapa de Entrada atualiza as dicas
-## sozinho: nenhuma tela escreve o nome de tecla à mão.
+## Nomes das teclas para mostrar na tela, lidos do mapa de entrada. Trocar
+## uma tecla (no projeto ou pelo jogador, na tela de controles) atualiza as
+## dicas sozinho: nenhuma tela escreve o nome de tecla à mão.
 
 const ARROWS := {KEY_LEFT: "←", KEY_RIGHT: "→", KEY_UP: "↑", KEY_DOWN: "↓"}
 const SKILLS: Array[StringName] = [&"skill_1", &"skill_2", &"skill_3", &"skill_4"]

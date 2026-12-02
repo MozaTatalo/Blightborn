@@ -40,7 +40,7 @@ func _draw() -> void:
 		_text("ÚLTIMA INCURSÃO  onda %d · %d abates · %s" % [RunRecord.last_wave, RunRecord.last_kills, _last_ashes()],
 			Vector2(right, 34), 300, HORIZONTAL_ALIGNMENT_RIGHT, 8, TEXT_DIM)
 
-	_text(Controls.hint(false) + "   ·   F11 tela cheia",
+	_text(Controls.hint(false) + "   ·   Esc controles   ·   F11 tela cheia",
 		Vector2(0, size.y - 10), width, HORIZONTAL_ALIGNMENT_CENTER, 8, Color(TEXT_DIM, 0.8))
 
 
