@@ -37,7 +37,7 @@ Quatro armas, quatro jeitos de lutar, todos liberados e equiparados (regras e or
 | Veladora | 105 | 95 | 60 | 24 | 9 · 9 · 17 (queima) |
 
 ## Habilidades
-Custo em mana: I = 25, II = 50, III = 75, IV = 100.
+Custo em mana: I = 25, II = 50, III = 75, IV = 100. Recarga depois de usar: I = 3 s, II = 6 s, III = 10 s, IV = 18 s (precisa dos dois: mana e recarga).
 
 | Classe | I | II | III | IV (suprema) |
 |--------|---|----|-----|--------------|

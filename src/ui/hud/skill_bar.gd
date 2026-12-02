@@ -1,7 +1,8 @@
 extends Control
 ## As quatro habilidades da classe, embaixo no centro da tela.
 ##
-## Cada casa mostra o degrau (I a IV), a tecla e se há mana para soltar. Ao
+## Cada casa mostra a tecla, se há mana para soltar e, depois de usada, a
+## recarga (casa escurecida com os segundos que faltam). Ao
 ## soltar, o nome da habilidade aparece acima da barra; a suprema (IV) ganha
 ## uma entrada com o retrato do herói atravessando a tela.
 
@@ -58,18 +59,27 @@ func _draw() -> void:
 
 
 func _draw_slot(rect: Rect2, skill: SkillData, index: int) -> void:
-	var ready := hero.mana.can_afford(skill.mana_cost())
+	var cooldown := hero.skill_cooldown_left(index)
+	var ready := hero.skill_ready(index)
 	var accent := hero.hero_class.trail_color
 	draw_rect(rect, FRAME)
 	if ready:
 		draw_rect(rect.grow(-1.0), Color(accent, 0.16 + 0.5 * _pulse[index]))
-	else:
+	elif cooldown <= 0.0:
 		# Quanto falta: a casa enche de baixo para cima com a mana que já existe.
 		var ratio := clampf(hero.mana.current / skill.mana_cost(), 0.0, 1.0)
 		var fill := rect.grow(-1.0)
 		fill.position.y += fill.size.y * (1.0 - ratio)
 		fill.size.y *= ratio
 		draw_rect(fill, Color(MANA, 0.35))
+	if cooldown > 0.0:
+		# Recarregando: sombra que escorre de cima para baixo e os segundos.
+		var shade := rect.grow(-1.0)
+		shade.size.y *= clampf(cooldown / skill.cooldown(), 0.0, 1.0)
+		draw_rect(shade, Color(0, 0, 0, 0.62))
+		draw_rect(rect, BORDER, false, 1.0)
+		_text(str(ceili(cooldown)), rect.position + Vector2(0, 15.0), rect.size.x, 10, TEXT)
+		return
 	draw_rect(rect, accent if ready else BORDER, false, 1.0)
 	_text(Controls.skill_key(index), rect.position + Vector2(0, 17.0), rect.size.x, 8, TEXT if ready else OFF)
 

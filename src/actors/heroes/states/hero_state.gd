@@ -52,14 +52,15 @@ func rest_state() -> StringName:
 	return &"Idle" if hero.get_move_input().is_zero_approx() else &"Move"
 
 
-## Solta a habilidade pedida no buffer, se houver mana para ela.
+## Solta a habilidade pedida no buffer, se ela já recarregou e houver mana.
 func try_skill() -> bool:
 	for index: int in Hero.SKILL_ACTIONS.size():
 		if not hero.input_buffer.consume(Hero.SKILL_ACTIONS[index]):
 			continue
 		var skill := hero.skill_at(index)
-		if skill == null or not hero.mana.try_spend(skill.mana_cost()):
+		if skill == null or hero.skill_cooldown_left(index) > 0.0 or not hero.mana.try_spend(skill.mana_cost()):
 			return false
+		hero.start_skill_cooldown(index)
 		transition_to(&"Skill", {"skill": skill})
 		return true
 	return false

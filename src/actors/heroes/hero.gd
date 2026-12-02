@@ -109,6 +109,8 @@ var unstoppable: bool = false
 var _dodge_cooldown_left: float = 0.0
 ## Lado da corrida em curso (-1, +1) ou 0 se está só andando.
 var _sprint_side: int = 0
+## Recarga (s) que falta para cada habilidade, na ordem das casas.
+var _skill_cooldowns: Array[float] = [0.0, 0.0, 0.0, 0.0]
 var _mercy_left: float = 0.0
 var _coyote_left: float = 0.0
 var _drop_left: float = 0.0
@@ -141,6 +143,8 @@ func _physics_process(delta: float) -> void:
 	if _sprint_side != 0 and signf(get_move_input().x) != float(_sprint_side):
 		_sprint_side = 0
 	_dodge_cooldown_left = maxf(_dodge_cooldown_left - delta, 0.0)
+	for index: int in _skill_cooldowns.size():
+		_skill_cooldowns[index] = maxf(_skill_cooldowns[index] - delta, 0.0)
 	if _drop_left > 0.0:
 		_drop_left -= delta
 		if _drop_left <= 0.0:
@@ -272,6 +276,24 @@ func release_strikes(attack: AttackData) -> void:
 ## Habilidade no espaço [param index] (0 a 3), ou [code]null[/code].
 func skill_at(index: int) -> SkillData:
 	return hero_class.skills[index] if index < hero_class.skills.size() else null
+
+
+## Segundos que faltam para a habilidade da casa [param index] recarregar.
+func skill_cooldown_left(index: int) -> float:
+	return _skill_cooldowns[index] if index < _skill_cooldowns.size() else 0.0
+
+
+## A habilidade da casa [param index] pode sair agora: recarregada e com mana.
+func skill_ready(index: int) -> bool:
+	var skill := skill_at(index)
+	return skill != null and skill_cooldown_left(index) <= 0.0 and mana.can_afford(skill.mana_cost())
+
+
+## Começa a contar a recarga da habilidade da casa [param index].
+func start_skill_cooldown(index: int) -> void:
+	var skill := skill_at(index)
+	if skill != null and index < _skill_cooldowns.size():
+		_skill_cooldowns[index] = skill.cooldown()
 
 
 ## Um inimigo morreu (avisado por quem controla a luta).

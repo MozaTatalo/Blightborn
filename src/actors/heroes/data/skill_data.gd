@@ -10,6 +10,9 @@ extends RefCounted
 
 ## Custo em mana de cada degrau (I, II, III, IV): um quarto da barra por degrau.
 const TIER_COST: Array[float] = [25.0, 50.0, 75.0, 100.0]
+## Tempo de recarga (s) de cada degrau, contado a partir do momento em que a
+## habilidade é solta. Soma-se ao custo em mana: precisa dos dois para sair.
+const TIER_COOLDOWN: Array[float] = [3.0, 6.0, 10.0, 18.0]
 const TIER_NAMES: Array[String] = ["I", "II", "III", "IV"]
 
 var id: StringName
@@ -23,6 +26,10 @@ var beats: Array[AttackData] = []
 
 func mana_cost() -> float:
 	return TIER_COST[tier - 1]
+
+
+func cooldown() -> float:
+	return TIER_COOLDOWN[tier - 1]
 
 
 func tier_name() -> String:
