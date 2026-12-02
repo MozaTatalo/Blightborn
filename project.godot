@@ -76,23 +76,23 @@ interact={
 }
 use_item={
 "deadzone": 0.5,
-"events": [Object(InputEventKey,"device":-1,"physical_keycode":65), Object(InputEventJoypadButton,"device":-1,"button_index":9)]
+"events": [Object(InputEventKey,"device":-1,"physical_keycode":81), Object(InputEventJoypadButton,"device":-1,"button_index":9)]
 }
 skill_1={
 "deadzone": 0.5,
-"events": [Object(InputEventKey,"device":-1,"physical_keycode":81), Object(InputEventJoypadButton,"device":-1,"button_index":10)]
+"events": [Object(InputEventKey,"device":-1,"physical_keycode":65), Object(InputEventJoypadButton,"device":-1,"button_index":10)]
 }
 skill_2={
 "deadzone": 0.5,
-"events": [Object(InputEventKey,"device":-1,"physical_keycode":87), Object(InputEventJoypadMotion,"device":-1,"axis":4,"axis_value":1.0)]
+"events": [Object(InputEventKey,"device":-1,"physical_keycode":83), Object(InputEventJoypadMotion,"device":-1,"axis":4,"axis_value":1.0)]
 }
 skill_3={
 "deadzone": 0.5,
-"events": [Object(InputEventKey,"device":-1,"physical_keycode":69), Object(InputEventJoypadMotion,"device":-1,"axis":5,"axis_value":1.0)]
+"events": [Object(InputEventKey,"device":-1,"physical_keycode":68), Object(InputEventJoypadMotion,"device":-1,"axis":5,"axis_value":1.0)]
 }
 skill_4={
 "deadzone": 0.5,
-"events": [Object(InputEventKey,"device":-1,"physical_keycode":82), Object(InputEventJoypadButton,"device":-1,"button_index":8)]
+"events": [Object(InputEventKey,"device":-1,"physical_keycode":70), Object(InputEventJoypadButton,"device":-1,"button_index":8)]
 }
 
 [layer_names]

@@ -26,8 +26,8 @@ Em 2026-12-01 o Italo trocou a câmera isométrica por **visão lateral com pulo
 | Descer do andaime | seta ↓ (segurando) + pulo | baixo + A |
 | Atacar | Z | X |
 | Esquivar | X ou Shift | B |
-| Habilidades | Q W E R | como antes |
-| Interagir / atadura | C ou Enter / A | Y / Start |
+| Habilidades | A S D F | como antes |
+| Interagir / atadura | C ou Enter / Q | Y / Start |
 
 O jogo **não usa mouse**: nem para atacar, nem nos menus. Nos menus, ↑ ↓ escolhem, Z (ou C) confirma e X (ou Esc) fecha. As dicas na tela leem as teclas do mapa de entrada (`Controls`), então trocar uma tecla em Projeto > Mapa de Entrada atualiza tudo.
 

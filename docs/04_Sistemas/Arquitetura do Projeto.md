@@ -35,8 +35,8 @@ Só teclado e controle, sem mouse. Tabela completa em [[Visao Lateral]].
 | `jump` | seta ↑ / Espaço | A (Xbox) / ✕ |
 | `attack` | Z | X (Xbox) / □ |
 | `dodge` | X / Shift | B (Xbox) / ○ |
-| `skill_1..4` | Q W E R | RB, LT, RT, R3 |
-| `interact` / `use_item` | C ou Enter / A | Y / Start |
+| `skill_1..4` | A S D F | RB, LT, RT, R3 |
+| `interact` / `use_item` | C ou Enter / Q | Y / Start |
 
 ### Camadas de física
 | # | Nome | Quem está |

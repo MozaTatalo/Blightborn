@@ -3,6 +3,7 @@
 	"animations": {
 		"idle": { "fps": 8 },
 		"move": { "fps": 10 },
+		"run": { "fps": 12 },
 		"jump": { "fps": 8 },
 		"attack_1": { "phases": [4, 1, 3] }
 	}

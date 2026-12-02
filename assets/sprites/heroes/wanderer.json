@@ -8,7 +8,7 @@
 		84
 	],
 	"directions": 1,
-	"columns": 28,
+	"columns": 33,
 	"animations": {
 		"idle": {
 			"start": 0,
@@ -22,14 +22,20 @@
 			"fps": 10,
 			"loop": true
 		},
-		"jump": {
+		"run": {
 			"start": 16,
+			"count": 5,
+			"fps": 12,
+			"loop": true
+		},
+		"jump": {
+			"start": 21,
 			"count": 4,
 			"fps": 8,
 			"loop": false
 		},
 		"attack_1": {
-			"start": 20,
+			"start": 25,
 			"count": 8,
 			"fps": 12,
 			"loop": false,
