@@ -2,8 +2,10 @@ class_name SkillFx
 extends Node2D
 ## Base dos efeitos de habilidade em visão lateral.
 ##
-## Cada efeito é desenhado à mão, sem textura: a tela do jogo é 640x360
-## ampliada, então polígonos sem suavização já saem como pixel art. O nó
+## Os cortes são desenhados à mão, sem textura (a tela do jogo é 640x360
+## ampliada, então polígonos sem suavização já saem como pixel art). Fogo,
+## giro, tremor, carga e poeira usam folhas de pixel art animadas quadro a
+## quadro (tools/art/gen_fx.py), pintadas opacas ([method opaque]). O nó
 ## nasce aos pés de quem solta ([code]y = 0[/code] é o chão), brilha por
 ## cima da luz da cena e some sozinho no fim de [member duration].
 ##
@@ -87,6 +89,24 @@ func crescent(center: Vector2, arc_radius: float, from: float, to: float, width:
 			quad(last_out, outer, inner, last_in, tint)
 		last_out = outer
 		last_in = inner
+
+
+## Troca a soma de luz por tinta opaca: é o que os efeitos feitos de folhas
+## de pixel art usam (a soma lavaria o contorno e a paleta).
+func opaque() -> void:
+	(material as CanvasItemMaterial).blend_mode = CanvasItemMaterial.BLEND_MODE_MIX
+
+
+## Desenha o quadro [param frame] de uma folha com [param frames] quadros lado
+## a lado. [param at] é a base ao centro ([param centered] = o meio da imagem).
+func sprite(sheet: Texture2D, frames: int, frame: int, at: Vector2, centered: bool = false, flip: bool = false,
+		tint: Color = Color.WHITE) -> void:
+	var cell := Vector2(sheet.get_width() / float(frames), sheet.get_height())
+	var corner := (at - Vector2(cell.x * 0.5, cell.y * 0.5 if centered else cell.y)).round()
+	var rect := Rect2(corner, cell)
+	if flip:
+		rect = Rect2(corner.x + cell.x, corner.y, -cell.x, cell.y)
+	draw_texture_rect_region(sheet, rect, Rect2(clampi(frame, 0, frames - 1) * cell.x, 0, cell.x, cell.y), tint)
 
 
 ## Triângulo cheio. Ao contrário de [method CanvasItem.draw_colored_polygon],

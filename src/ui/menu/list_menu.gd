@@ -22,6 +22,8 @@ const PANEL_SIZE := Vector2(420, 262)
 const ROW_HEIGHT := 23.0
 const HEADER_HEIGHT := 13.0
 const ROWS_TOP := 44.0
+## Largura de cada coluna de [code]cells[/code] (px).
+const CELL_WIDTH := 58.0
 
 ## Herói que fica parado enquanto o menu está aberto.
 @export var hero: Hero
@@ -30,12 +32,15 @@ var title: String = ""
 var subtitle: String = ""
 var footer: String = ""
 ## Linhas: { "id": Variant, "title": String, "detail": String, "right": String,
-## "disabled": bool, "header": bool }.
+## "disabled": bool, "header": bool } e, opcionais, "cells": Array[String]
+## (colunas fixas à direita) com "cell": int (a coluna marcada).
 var rows: Array[Dictionary] = []
 var selected: int = 0
 
 var _font: Font
 var _row_rects: Array[Rect2] = []
+## Primeira linha desenhada: a lista rola quando não cabe no painel.
+var _scroll: int = 0
 
 
 func _ready() -> void:
@@ -164,9 +169,16 @@ func _draw() -> void:
 	draw_line(Vector2(left, panel.position.y + 38.0), Vector2(left + width, panel.position.y + 38.0), BORDER)
 
 	_row_rects.clear()
-	var y := panel.position.y + ROWS_TOP
+	var top := panel.position.y + ROWS_TOP
+	var bottom := panel.end.y - 18.0
+	_scroll_to_selected(bottom - top)
+	var y := top
 	for index: int in rows.size():
 		var row := rows[index]
+		var height := HEADER_HEIGHT if row.get("header", false) else ROW_HEIGHT
+		if index < _scroll or y + height > bottom + 0.5:
+			_row_rects.append(Rect2())
+			continue
 		if row.get("header", false):
 			_row_rects.append(Rect2(left, y, width, HEADER_HEIGHT))
 			_text(str(row["title"]).to_upper(), Vector2(left, y + 10.0), width, HORIZONTAL_ALIGNMENT_LEFT, 8, EMBER.darkened(0.2))
@@ -181,8 +193,48 @@ func _draw() -> void:
 		_text(str(row["title"]), Vector2(left + 4.0, y + 10.0), width, HORIZONTAL_ALIGNMENT_LEFT, 8, TEXT_OFF if off else TEXT)
 		_text(str(row["detail"]), Vector2(left + 4.0, y + 19.0), width, HORIZONTAL_ALIGNMENT_LEFT, 8, TEXT_OFF if off else TEXT_DIM)
 		_text(str(row["right"]), Vector2(left, y + 10.0), width - 4.0, HORIZONTAL_ALIGNMENT_RIGHT, 8, TEXT_OFF if off else EMBER)
+		_cells(row, left + width, y, index == selected)
 		y += ROW_HEIGHT
+	# Setas de "tem mais": acima e abaixo da lista.
+	if _scroll > 0:
+		_text("▲", Vector2(left, top - 1.0), width, HORIZONTAL_ALIGNMENT_RIGHT, 8, TEXT_DIM)
+	if _rows_height(_scroll, rows.size() - 1) > bottom - top:
+		_text("▼", Vector2(left, bottom + 8.0), width, HORIZONTAL_ALIGNMENT_RIGHT, 8, TEXT_DIM)
 	_text(footer if footer != "" else _default_footer(), Vector2(left, panel.end.y - 8.0), width, HORIZONTAL_ALIGNMENT_CENTER, 8, TEXT_DIM)
+
+
+## Colunas de largura fixa à direita da linha ([code]row["cells"][/code]),
+## com uma moldura na que está marcada em [code]row["cell"][/code].
+func _cells(row: Dictionary, right: float, y: float, current: bool) -> void:
+	var cells: Array = row.get("cells", [])
+	for index: int in cells.size():
+		var x := right - CELL_WIDTH * (cells.size() - index)
+		if current and index == int(row.get("cell", -1)):
+			draw_rect(Rect2(x + 2.0, y + 2.0, CELL_WIDTH - 4.0, ROW_HEIGHT - 6.0), EMBER, false, 1.0)
+		_text(str(cells[index]), Vector2(x, y + 13.0), CELL_WIDTH, HORIZONTAL_ALIGNMENT_CENTER, 8, EMBER)
+
+
+## Ajusta [member _scroll] para a linha escolhida caber em [param room] px.
+func _scroll_to_selected(room: float) -> void:
+	_scroll = clampi(_scroll, 0, maxi(rows.size() - 1, 0))
+	if selected < _scroll:
+		_scroll = selected
+		# Leva junto o cabeçalho logo acima, se houver.
+		if _scroll > 0 and rows[_scroll - 1].get("header", false):
+			_scroll -= 1
+	while _scroll < selected and _rows_height(_scroll, selected) > room:
+		_scroll += 1
+	# Sobrou espaço embaixo: puxa a lista de volta.
+	while _scroll > 0 and _rows_height(_scroll - 1, rows.size() - 1) <= room:
+		_scroll -= 1
+
+
+## Altura (px) das linhas de [param from] a [param to], inclusive.
+func _rows_height(from: int, to: int) -> float:
+	var total := 0.0
+	for index: int in range(from, to + 1):
+		total += HEADER_HEIGHT if rows[index].get("header", false) else ROW_HEIGHT
+	return total
 
 
 func _text(text: String, at: Vector2, width: float, align: HorizontalAlignment, font_size: int, color: Color) -> void:

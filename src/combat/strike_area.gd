@@ -11,6 +11,9 @@ extends Hitbox
 ## Tempo (s) que uma área fica ligada.
 const AREA_LIFE := 0.12
 const ENEMY_HURTBOX_MASK := 16
+## Folha da onda de corte (tools/art/gen_fx.py).
+const WAVE: Texture2D = preload("res://assets/vfx/wave.png")
+const WAVE_FRAMES := 6
 
 var strike: SkillStrike
 var color: Color = Color.WHITE
@@ -57,7 +60,9 @@ static func spawn(from: Node2D, data: SkillStrike, aim: Vector2, final_damage: i
 func _ready() -> void:
 	super()
 	var mat := CanvasItemMaterial.new()
-	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	# A onda é folha de pixel art opaca; o resto brilha somando luz.
+	if strike == null or strike.fx != &"wave":
+		mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
 	material = mat
 	hit_landed.connect(_on_hit_landed)
@@ -82,13 +87,16 @@ func _draw() -> void:
 		return
 	var lift := SideView.CHEST
 	if strike.fx == &"wave":
-		# Onda de corte: uma lua em pé que voa de frente.
-		var facing := _direction.angle()
-		var back := lift - _direction * strike.radius
-		var open := deg_to_rad(68.0)
-		draw_arc(back, strike.radius + 3.0, facing - open, facing + open, 14, Color(color.darkened(0.4), 0.5), 7.0)
-		draw_arc(back, strike.radius + 3.0, facing - open * 0.9, facing + open * 0.9, 14, Color(color, 0.95), 4.0)
-		draw_arc(back, strike.radius + 4.0, facing - open * 0.7, facing + open * 0.7, 12, Color(1, 1, 1, 1.0), 1.5)
+		# Onda de corte: uma lua em pé, em pixel art, que voa de frente.
+		var cell := Vector2(WAVE.get_width() / float(WAVE_FRAMES), WAVE.get_height())
+		var frame := int(_travelled / strike.speed * 14.0) % WAVE_FRAMES
+		var nose := strike.radius + 3.0
+		var region := Rect2(frame * cell.x, 0, cell.x, cell.y)
+		if _direction.x < 0.0:
+			var corner := (lift + Vector2(-nose, -cell.y * 0.5)).round()
+			draw_texture_rect_region(WAVE, Rect2(corner + Vector2(cell.x, 0.0), Vector2(-cell.x, cell.y)), region, color)
+		else:
+			draw_texture_rect_region(WAVE, Rect2((lift + Vector2(nose - cell.x, -cell.y * 0.5)).round(), cell), region, color)
 		return
 	# Projétil: um traço claro com cauda, na altura do corpo.
 	var tail := -_direction * (10.0 + strike.radius)

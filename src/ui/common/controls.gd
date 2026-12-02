@@ -1,8 +1,8 @@
 class_name Controls
 extends RefCounted
-## Nomes das teclas para mostrar na tela, lidos do mapa de entrada do
-## projeto. Trocar uma tecla em Projeto > Mapa de Entrada atualiza as dicas
-## sozinho: nenhuma tela escreve o nome de tecla à mão.
+## Nomes das teclas para mostrar na tela, lidos do mapa de entrada. Trocar
+## uma tecla (no projeto ou pelo jogador, na tela de controles) atualiza as
+## dicas sozinho: nenhuma tela escreve o nome de tecla à mão.
 
 const ARROWS := {KEY_LEFT: "←", KEY_RIGHT: "→", KEY_UP: "↑", KEY_DOWN: "↓"}
 const SKILLS: Array[StringName] = [&"skill_1", &"skill_2", &"skill_3", &"skill_4"]
@@ -14,13 +14,17 @@ static func key(action: StringName) -> String:
 		var pressed := event as InputEventKey
 		if pressed == null:
 			continue
-		var code := pressed.physical_keycode if pressed.physical_keycode != KEY_NONE else pressed.keycode
-		if ARROWS.has(code):
-			return ARROWS[code]
-		if code == KEY_SPACE:
-			return "Espaço"
-		return OS.get_keycode_string(code)
+		return key_name(pressed.physical_keycode if pressed.physical_keycode != KEY_NONE else pressed.keycode)
 	return "?"
+
+
+## Nome de uma tecla para a tela.
+static func key_name(code: Key) -> String:
+	if ARROWS.has(code):
+		return ARROWS[code]
+	if code == KEY_SPACE:
+		return "Espaço"
+	return OS.get_keycode_string(code)
 
 
 ## Tecla da habilidade na casa [param slot] (0 a 3).

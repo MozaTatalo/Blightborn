@@ -93,7 +93,9 @@ func skill(kind: StringName, at: Vector2, side: float, color: Color, radius: flo
 			nodes.append(MoonFx.new())
 		&"fire_moon":
 			color = PyreFx.FLAME
-			nodes.append(MoonFx.new())
+			var blaze_ring := MoonFx.new()
+			blaze_ring.fire = true
+			nodes.append(blaze_ring)
 		&"quake":
 			nodes.append(QuakeFx.new())
 		&"pyre":

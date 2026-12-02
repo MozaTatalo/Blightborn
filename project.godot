@@ -21,6 +21,8 @@ WindowControls="*res://src/core/app/window_controls.gd"
 Profile="*res://src/core/app/profile.gd"
 RunRecord="*res://src/core/app/run_record.gd"
 SceneFlow="*res://src/core/app/scene_flow.gd"
+KeyBindings="*res://src/core/app/key_bindings.gd"
+PauseLayer="*res://src/core/app/pause_layer.gd"
 
 [debug]
 
