@@ -2,24 +2,39 @@ class_name CastFx
 extends SkillFx
 ## Concentração: riscos de luz sobem do chão em volta do herói quando uma
 ## habilidade começa. Quanto maior o degrau, mais riscos e mais altos.
+## Pixel duro: anda em passos de quadro e some encurtando, nunca apagando.
+
+const FPS := 15.0
 
 var tier: int = 1
 
 
 func _init() -> void:
-	duration = 0.36
+	duration = 0.4
 	light_energy = 0.8
 
 
-func _paint(t: float) -> void:
-	var fade := 1.0 - t
+func _ready() -> void:
+	super()
+	opaque()
+
+
+func _paint(_t: float) -> void:
+	var t := floorf(_time * FPS) / FPS / duration
+	var shade := color.darkened(0.45)
 	for index: int in 5 + 3 * tier:
-		var x := (noise(index) - 0.5) * 2.0 * radius
+		var x := roundf((noise(index) - 0.5) * 2.0 * radius)
 		var speed := 30.0 + 50.0 * noise(index + 13) + 12.0 * tier
-		var bottom := -speed * t
-		var length := 4.0 + 8.0 * noise(index + 29) + 2.0 * tier
-		draw_rect(Rect2(roundf(x), roundf(bottom - length), 1.0, roundf(length)), Color(color, 0.85 * fade))
-		draw_rect(Rect2(roundf(x), roundf(bottom - length), 1.0, 1.0), Color(1, 1, 1, fade))
+		var bottom := roundf(-speed * t * duration / 0.36)
+		var length := roundf((5.0 + 8.0 * noise(index + 29) + 2.0 * tier) * (1.0 - t))
+		if length < 1.0:
+			continue
+		var wide := 2.0 if noise(index + 41) > 0.6 else 1.0
+		draw_rect(Rect2(x - 1.0, bottom - length - 1.0, wide + 2.0, length + 2.0), shade)
+		draw_rect(Rect2(x, bottom - length, wide, length), color)
+		draw_rect(Rect2(x, bottom - length, wide, minf(2.0, length)), Color.WHITE)
 	# Linha de luz no chão que fecha em direção aos pés.
-	var half := radius * (1.0 - ease_out(t))
-	draw_rect(Rect2(-half, -1.0, half * 2.0, 1.0), Color(color, 0.8 * fade))
+	var half := roundf(radius * (1.0 - ease_out(t)))
+	if half >= 1.0:
+		draw_rect(Rect2(-half - 1.0, -2.0, half * 2.0 + 2.0, 3.0), shade)
+		draw_rect(Rect2(-half, -1.0, half * 2.0, 1.0), color)

@@ -38,7 +38,7 @@ Tudo é desenhado **de lado, chapado**, na densidade de pixel do jogo (1 px = 1 
 | `props_masonry.py` | Muro modular, torres das pontas, paliçada, colunas, entulho e o arco da Brecha |
 | `props_objects.py` | Santa, altar, velas, covas, árvores, poço, barris, barraca, estacas, forca, braseiro, fogueira e a praga |
 | `gen_props.py` | Monta o atlas `assets/tilesets/props.png` + `props.json` |
-| `gen_fx.py` | Chamas das habilidades em pixel art, quadro a quadro, em quatro tamanhos (`assets/vfx/fire_small/mid/tall/pillar.png`, 8 quadros cada) |
+| `gen_fx.py` | Efeitos das habilidades em pixel art, quadro a quadro, em `assets/vfx`: chamas em quatro tamanhos (`fire_*`), anel do giro em três raios, de lâmina e de fogo (`ring_*`, `ring_fire_*`), poeira (`dust`), lascas de pedra (`shard_*`), estrela da carga (`glint`, `glint_fire`) e onda de corte (`wave`) |
 | `gen_decals.py` | Miudezas do chão em perfil (`decals.png` + `decals.json`) e a chama (`assets/vfx/flame.png`) |
 | `gen_stage.py` | Chão em corte, andaimes, céu, parallax e primeiro plano em `assets/stage/` |
 
