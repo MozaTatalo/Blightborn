@@ -104,7 +104,9 @@ func _start_phase(phase: Phase) -> void:
 			_awaiting_land = _beat.land_strike
 			if not _awaiting_land:
 				hero.release_strikes(_beat)
-			Sfx.play(&"swing_heavy" if _beat.heavy else &"swing", -5.0)
+			# Pose segurada (sem acerto nem movimento) não faz barulho de golpe.
+			if not _beat.strikes.is_empty() or _beat.rise != 0.0:
+				Sfx.play(&"swing_heavy" if _beat.heavy else &"swing", -5.0)
 		Phase.RECOVERY:
 			_phase_time_left = _beat.recovery
 

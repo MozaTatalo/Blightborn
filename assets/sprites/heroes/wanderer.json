@@ -8,7 +8,7 @@
 		98
 	],
 	"directions": 1,
-	"columns": 76,
+	"columns": 113,
 	"animations": {
 		"idle": {
 			"start": 0,
@@ -107,6 +107,62 @@
 				1,
 				5
 			]
+		},
+		"skill_charge": {
+			"start": 76,
+			"count": 8,
+			"fps": 8,
+			"loop": false,
+			"phases": [
+				6,
+				1,
+				1
+			]
+		},
+		"skill_finale": {
+			"start": 84,
+			"count": 7,
+			"fps": 8,
+			"loop": false,
+			"phases": [
+				1,
+				1,
+				5
+			]
+		},
+		"skill_plunge": {
+			"start": 91,
+			"count": 6,
+			"fps": 8,
+			"loop": false,
+			"phases": [
+				1,
+				1,
+				4
+			]
+		},
+		"skill_sheath": {
+			"start": 97,
+			"count": 8,
+			"fps": 8,
+			"loop": false,
+			"phases": [
+				6,
+				1,
+				1
+			]
+		},
+		"skill_spin": {
+			"start": 105,
+			"count": 8,
+			"fps": 8,
+			"loop": false,
+			"phases": [
+				1,
+				5,
+				2
+			]
 		}
-	}
+	},
+	"wrap": 48
 }

@@ -46,6 +46,10 @@ DEFAULTS = {
 ATTACKS = ("attack_1", "attack_2", "attack_3")
 
 
+# Máximo de quadros por linha da folha (placas de vídeo limitam a largura da textura).
+WRAP = 48
+
+
 def _load(folder: Path) -> list[np.ndarray]:
     return [np.array(Image.open(path).convert("RGBA")) for path in sorted(folder.glob("*.png"))]
 
@@ -113,10 +117,21 @@ def pack(character: Path) -> None:
         animations[name] = info
         column += count
     sheet = np.concatenate(strips, axis=1)
+    # Folha comprida demais não cabe numa textura: quebra em linhas de WRAP quadros.
+    wrap = WRAP if column > WRAP else 0
+    if wrap:
+        lines = -(-column // wrap)
+        wrapped = np.zeros((height * lines, width * wrap, sheet.shape[2]), dtype=sheet.dtype)
+        for line in range(lines):
+            piece = sheet[:, line * wrap * width:(line + 1) * wrap * width]
+            wrapped[line * height:(line + 1) * height, :piece.shape[1]] = piece
+        sheet = wrapped
     pivot = meta.get("pivot") or _pivot(found.get("idle", found[order[0]])[0])
     out = ASSETS / "sprites" / relative
     save_png(sheet, out.with_suffix(".png"))
     data = {"frame": [width, height], "pivot": pivot, "directions": 1, "columns": column, "animations": animations}
+    if wrap:
+        data["wrap"] = wrap
     if meta.get("scale", 1) != 1:
         data["scale"] = meta["scale"]
     save_json(data, out.with_suffix(".json"))

@@ -14,6 +14,8 @@ var pivot: Vector2 = Vector2(32, 46)
 ## Ampliação do desenho na tela ("scale" no JSON). Sprites pequenos, como os
 ## de 64 px do PixelLab, usam 2 para ficar do tamanho do resto do jogo.
 var scale: float = 1.0
+## Quadros por linha da textura ("wrap" no JSON); 0 = tudo numa linha só.
+var wrap: int = 0
 
 var _animations: Dictionary = {}
 ## Pontos nomeados por quadro (ponta da arma, lanterna...): nome ->
@@ -42,6 +44,7 @@ func _init(base_path: String) -> void:
 	frame_size = Vector2(float(size[0]), float(size[1]))
 	pivot = Vector2(float(pivot_data[0]), float(pivot_data[1]))
 	scale = float(data.get("scale", 1.0))
+	wrap = int(data.get("wrap", 0))
 	_animations = data.get("animations", {})
 	_markers = data.get("markers", {})
 
@@ -89,7 +92,9 @@ func frame_at_progress(animation: StringName, progress: float) -> int:
 
 ## Recorte do quadro na textura.
 func region(animation: StringName, frame: int) -> Rect2:
-	return Rect2(Vector2(_column(animation, frame), 0) * frame_size, frame_size)
+	var column := _column(animation, frame)
+	var cell := Vector2(column % wrap, column / wrap) if wrap > 0 else Vector2(column, 0)
+	return Rect2(cell * frame_size, frame_size)
 
 
 func has_marker(marker_name: StringName) -> bool:

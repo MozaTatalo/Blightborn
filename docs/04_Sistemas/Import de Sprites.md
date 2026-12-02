@@ -202,3 +202,8 @@ Pode baixar o ZIP de novo a cada animação pronta e rodar o mesmo comando: as a
 - Os sprites atuais (do gerador próprio) são provisórios: foram feitos para a câmera isométrica e o jogo usa só a pose "olhando para a direita" deles, vista um pouco de cima. Os do PixelLab substituem.
 - Como marcar ponta da arma e fonte de luz em sprites importados, para religar o rastro e o clarão.
 - Decidir se os sprites do gerador próprio ficam como reserva ou saem do repositório.
+
+## Folhas grandes e poses de habilidade
+
+- Folha com mais de 48 quadros é quebrada em linhas pelo `pack_frames.py` (campo `wrap` no JSON; `ActorSheet.region` já lê). Evita textura mais larga que o limite da placa de vídeo.
+- O Andarilho tem poses só para habilidades: `skill_spin` (giro completo), `skill_charge` (carga), `skill_sheath` (postura de espera), `skill_plunge` (de joelho, lâmina cravada) e `skill_finale` (espada erguida). Entram como batidas em `roster/classes/errant.gd`.
