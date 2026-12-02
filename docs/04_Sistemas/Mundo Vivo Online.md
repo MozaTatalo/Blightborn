@@ -8,66 +8,68 @@ status: rascunho
 Resumo do design que desenvolve as mecânicas aprovadas pelo Italo em 2026-12-02 a partir da [[Pesquisa - Mecanicas Diferentes]].
 Versão completa: [Blightborn: mundo vivo online (design)](https://claude.ai/artifact/Fz4R6qPDtTa3jBhd3xzuV1).
 
-Decidido pelo Italo: o jogo é só online; existem o Mundo e as Missões predefinidas; missões têm poções contadas e sinal de socorro; cada herói aplica um único elemento e as criaturas têm forte e fraco.
-Números, nomes e tabelas abaixo são propostas ainda não aprovadas.
+Atualizado em 2026-12-02 com a segunda rodada de decisões do Italo. Itens marcados com (decidido) vieram dele; o resto é proposta.
 
 ## Princípio
 
-Tudo que é "do mundo" pertence à região e fica no servidor, nunca ao jogador: praga, eventos, Algozes, chefe global e obras são um estado único que todos leem e alteram.
+- Um servidor só (decidido). O jogo é só online.
+- Tudo que é "do mundo" pertence à região, nunca ao jogador: praga, eventos, chefe global e obras são um estado único.
+- No Mundo as salas são livres: todos que estão na sala se veem e lutam juntos, até cerca de 50 (decidido). Nas Missões só o grupo.
 
 ## Dois modos
 
 - **Mundo:** regiões de salas interligadas, sempre abertas, mudam com o tempo.
-- **Missões:** fases fixas escolhidas no Refúgio, objetivo claro, lore com diálogos e desfechos sempre iguais.
+- **Missões:** fases fixas escolhidas no Refúgio, objetivo claro, lore com diálogos e desfechos sempre iguais. Repetíveis (decidido): é o jeito de enfrentar uma facção que não está aparecendo no Mundo.
+
+## Sair do Refúgio (decidido)
+
+- Número fixo de poções de cura por saída, para Mundo ou Missão. No Refúgio compra mais ou repõe de um estoque.
+- Morrer no Mundo perde os itens e as cinzas coletados desde a última saída. Voltar ao Refúgio salva tudo.
 
 ## Região viva
 
-- **Praga (0 a 100) por região.** Sobe com o tempo e com mortes; desce com abates de criaturas da praga, focos destruídos e eventos vencidos. Tem piso e teto: o jogo nunca para.
+- **Praga (0 a 100) por região.** Sobe com o tempo e com mortes; desce com abates de criaturas da praga, focos destruídos e eventos vencidos.
 - **Faixas:** Contida (saqueadores dominam, recursos abundantes), Disputada (as duas facções em guerra), Tomada (praga mais forte, recursos naturais apodrecem, materiais raros da praga).
+- **Trava de 2 horas (decidido):** praga que domina a região fica 2 h sem poder baixar; praga vencida fica 2 h sem poder voltar.
 - **Ecossistema:** nos mapas centrais, praga e saqueadores se atacam. A praga define a chance de o chefe ser criatura especial da praga ou saqueador especial.
-- **Guerreiros aliados:** região mantida em Contida por um tempo ganha NPCs que limpam as primeiras salas.
-- **Eventos de região:** Noite das Pragas, Invasão dos Saqueadores e outros, com prêmio próprio e peso de sorteio ligado à faixa.
-
-## Algozes
-
-Pertencem à região. Morte de jogador para inimigo comum tem chance de promovê-lo. Ele ronda a zona para todos os grupos, sobe de posto a cada tantas mortes e tem "vidas": cada grupo que vence tira uma, até morrer de vez. Prêmio para quem venceu, bônus de vingança para as vítimas. Absorve a ideia dos Túmulos.
+- **Guerreiros aliados:** região mantida limpa ganha NPCs que limpam as primeiras salas.
+- **Espólio da região limpa (decidido):** o jogador marca o ponto de retorno em uma região (só uma por vez). Quem já concluiu as missões dela recolhe um pacote fixo de recursos a cada X horas com a região limpa. O próximo contador só começa depois de recolher o atual.
+- **Eventos de região:** Surto da Praga (praga muito baixa, decidido), Noite das Pragas, Invasão dos Saqueadores e outros, com prêmio próprio.
 
 ## Chefes
 
-- **Global:** único por região, nasce de tempos em tempos, vida única no servidor, cada grupo luta na sua cópia. Lápide com hora, golpe final e janela do próximo. Prêmio por participação.
+- **Global:** único por região, nasce de tempos em tempos, quase fim de jogo. Enfrentado ao mesmo tempo por todos os jogadores que estiverem na sala (decidido). Lápide com hora, golpe final e janela do próximo. Prêmio por participação.
 - **Tipos:** Desmontável (só alguns), Fortaleza (parado, com períodos invulnerável), Caçador.
 
 ## Missões
 
-- Poções de cura em número fixo por missão.
-- **Sinal de socorro:** aceso dentro da missão, aparece no Quadro de Chamados do Refúgio; quem responde entra na luta em andamento com poções reduzidas e ganha recompensa própria.
+- **Sinal de socorro:** aceso dentro da missão, aparece no Quadro de Chamados do Refúgio. Quem responde fica até o fim da missão e entra com metade das poções; poções são por pessoa (decidido).
 - **Flagelos:** penitências opcionais, só nas missões.
 
 ## Elementos
 
-- Um elemento por herói (Aurélio = Fogo). Proposta inicial: Fogo, Gelo, Raio, Peste.
-- Golpes acumulam marca; elemento diferente em inimigo marcado gera reação.
-- Reações propostas: Estilhaço (Fogo+Gelo), Detonação (Fogo+Raio), Miasma (Fogo+Peste), Paralisia (Gelo+Raio), Necrose (Gelo+Peste), Contágio (Raio+Peste).
-- Roda proposta: Fogo vence Gelo, Gelo vence Raio, Raio vence Peste, Peste vence Fogo.
-- Sozinho: óleo de lâmina dá segundo elemento temporário; inimigos e cenário também marcam.
+- Um elemento por herói (Aurélio = Fogo). Golpes acumulam marca; elemento diferente em inimigo marcado gera reação com status novo.
+- Criaturas têm elemento: fortes contra um, fracas contra outro.
+- **Pendente com o Italo:** lista de elementos (mais de quatro), ordem de quem vence quem e lista de status (inclui sangramento).
+- Sozinho não há item que dê segundo elemento (decidido); só inimigos e cenário aplicam outro elemento.
 - Aparar fica como mecânica de um herói específico.
 
 ## Obras da região
 
-Banco de investimento coletivo: doações batem a meta, a obra vale para todos por 24 a 48 horas e é consumida. Exemplos: fogueira avançada, barricada, posto de guerreiros, torre do sino, forja de campanha.
+Banco de investimento coletivo. Regra (decidido): ativa ao chegar a 100% de contribuição; segue ativa sem prazo enquanto ficar acima de 75%; abaixo disso é destruída e espera 2 h para ser reconstruída. Meta fixa, valores a definir. Exemplos: fogueira avançada, barricada, posto de guerreiros, torre do sino, forja de campanha.
 
 ## Refúgio que reage
 
-Falas por prioridade: últimos minutos do jogador, momento da história, estado da região, conversa de fundo. Substitui a Podridão. Não vale dentro das missões.
+Falas por prioridade: últimos minutos do jogador, momento da história, estado da região, conversa de fundo. Não vale dentro das missões.
 
-## Trauma
+## Fora por enquanto
 
-Pessoal. Gatilho do herói enche uma barra; barra cheia dispara uma Crise de cerca de 60 s, só numérica e de dois gumes. Aliados por perto encurtam (Amparo). Superar crises libera lore e talento. Recomendado deixar para depois das histórias dos heróis.
+- **Algozes:** removidos (decidido). Inimigos comuns são fracos demais para a promoção importar.
+- **Trauma:** adiado (decidido). Desenho guardado no doc completo.
 
-## Perguntas em aberto
+## Pendências
 
-1. Dentro da sala você vê só o seu grupo (proposta) ou desconhecidos ao vivo?
-2. Quantos elementos no lançamento?
-3. Sangramento continua como estado físico fora dos elementos?
-4. Qual o custo pessoal de morrer no Mundo?
-5. Missões podem ser repetidas?
+1. Lista de elementos, ordem e status (com o Italo).
+2. Números: poções por saída, intervalo do espólio, meta de cada obra.
+3. Custo técnico das salas livres com até 50 jogadores: servidor dedicado com autoridade e inimigos sincronizados. Decidir antes de escrever a IA dos inimigos e o mundo interligado.
+4. Custo de morrer numa Missão.
