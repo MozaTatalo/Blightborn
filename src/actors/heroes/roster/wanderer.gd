@@ -1,6 +1,6 @@
 class_name WandererHero
 extends RefCounted
-## O Andarilho: quem é e seus talentos. A arma e os golpes ficam na classe
+## Aurélio Cinza, o Andarilho: quem é e seus talentos. A arma e os golpes ficam na classe
 ## dele (roster/classes/general.gd): General, a única.
 ## Lore em docs/02_Herois/O Andarilho.md.
 
@@ -8,7 +8,7 @@ extends RefCounted
 static func build() -> HeroData:
 	var hero := HeroData.new()
 	hero.id = &"wanderer"
-	hero.display_name = "O Andarilho"
+	hero.display_name = "Aurélio"
 	hero.epithet = "enterrou a própria vila e seguiu andando"
 	hero.glow_color = Color(1.0, 0.58, 0.18)
 	hero.classes = [GeneralClass.build()]

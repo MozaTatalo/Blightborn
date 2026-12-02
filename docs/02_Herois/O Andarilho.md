@@ -5,6 +5,8 @@ status: rascunho
 
 # O Andarilho
 
+**Nome:** Aurélio Cinza (no jogo aparece como "Aurélio"). "O Andarilho" é como o chamam. Nome escolhido em 2026-12-02.
+
 > [!quote] Frase do herói
 > *“Enterrei todos. Não sobrou ninguém para me enterrar.”*
 
