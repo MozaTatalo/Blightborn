@@ -37,6 +37,16 @@ func _initialize() -> void:
 	# Trava: região dominada não recebe evento.
 	region.change(100.0)
 	_check(region.lock == ServerRegion.Lock.DOMINATED and region.fitting_event() == ServerRegion.Event.NONE, "região travada não recebe evento")
+	# Espólio: o relógio só anda com a região limpa.
+	var clean := ServerRegion.new()
+	clean.plague = 50.0
+	clean.advance(3600.0)
+	_check(clean.clean_seconds == 0.0, "região disputada não conta tempo limpo")
+	clean.plague = 5.0
+	clean.next_event_at = Time.get_unix_time_from_system() + 1.0e6
+	clean.advance(3600.0)
+	_check(clean.clean_seconds == 3600.0 and clean.spoil_left(0.0) == 3.0 * 3600.0, "região limpa conta, e faltam 3 h de 4")
+	_check(clean.spoil_left(-4.0 * 3600.0) == 0.0, "quatro horas limpas deixam o espólio pronto")
 	print("eventos de região: %s" % ("OK" if _failed == 0 else "%d FALHAS" % _failed))
 	quit(_failed)
 

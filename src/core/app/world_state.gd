@@ -20,6 +20,10 @@ signal region_event_started(kind: int)
 signal region_event_ended(kind: int, won: bool)
 ## A missão em curso acabou ([param ashes]: prêmio de quem a cumpriu).
 signal mission_ended(won: bool, ashes: int)
+## O servidor aceitou o abandono da missão: é voltar ao Refúgio.
+signal mission_abandoned
+## O jogador apertou a tecla de abandonar uma vez: a tela pede o segundo aperto.
+signal abandon_asked
 ## O mural de Sinais de Socorro mudou.
 signal sos_board_changed
 ## O estado das obras da região mudou.
@@ -56,6 +60,9 @@ var mission_sos: bool = false
 var mission_helper: bool = false
 ## O mural do Refúgio: [{ "key", "mission", "caller", "players" }].
 var sos_board: Array = []
+## O espólio da região limpa, como o servidor o conta: { "eligible",
+## "supporting", "clean", "minutes" } ({} = ainda não chegou).
+var spoil: Dictionary = {}
 ## As obras da região, ditas pelo servidor: [{ "id", "percent", "state"
 ## (ver [ServerWorks.State]), "minutes" (espera para reerguer) }].
 var works: Array = []

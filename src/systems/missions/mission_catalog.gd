@@ -7,6 +7,10 @@ extends RefCounted
 ## ninguém entra andando, ninguém volta depois de cair, e só sai quem
 ## cumpre ou morre. Regras em docs/04_Sistemas/Missoes e Sinal de Socorro.md.
 
+## A região a que as missões pertencem (por enquanto o mundo tem uma só).
+const REGION := &"hanged_vale"
+const REGION_TITLE := "Vale dos Enforcados"
+
 static var _missions: Array[MissionData] = []
 
 

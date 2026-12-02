@@ -6,7 +6,7 @@ extends RefCounted
 ## Ver docs/04_Sistemas/Arquitetura Online.md.
 
 ## Sobe sempre que uma mensagem ou regra de simulação muda.
-const VERSION := 10
+const VERSION := 11
 const PORT := 24565
 const MAX_PLAYERS := 64
 const TICK_RATE := 60
@@ -63,6 +63,10 @@ const AUTH_OK := 20
 const MISSION_GO := 21
 ## A missão acabou: cumprida ou não, e as cinzas do prêmio.
 const MISSION_END := 22
+## Desfechos de [constant MISSION_END]: cumprida sem o jogador, cumprida, abandonada por ele.
+const MISSION_MISSED := 0
+const MISSION_WON := 1
+const MISSION_ABANDONED := 2
 ## O mural do Refúgio: os Sinais de Socorro acesos (JSON).
 const SOS_BOARD := 23
 ## As obras da região: quanto falta, quais estão de pé (JSON).

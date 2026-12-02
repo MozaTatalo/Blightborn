@@ -25,6 +25,11 @@ var progress: Dictionary = {}
 var classes: Dictionary = {}
 ## provisão -> quantidade
 var supplies: Dictionary = {}
+## Região que o jogador apoia ("" = nenhuma; só uma por vez). É dela que
+## ele recolhe o espólio quando está limpa.
+var support_region: String = ""
+## Tempo limpo da região (s, contador dela) em que o espólio atual começou a contar.
+var spoil_mark: float = 0.0
 ## Cinzas que já doou às obras da região, somadas.
 var works_given: int = 0
 ## missão -> quantas vezes foi cumprida
@@ -93,6 +98,14 @@ func return_supply(supply_id: StringName, amount: int) -> void:
 
 
 # --- Missões --------------------------------------------------------------------------
+
+## Já cumpriu ao menos uma vez cada missão da região.
+func cleared_missions() -> bool:
+	for mission: MissionData in MissionCatalog.all():
+		if mission_count(mission.id) <= 0:
+			return false
+	return true
+
 
 func mission_count(mission_id: StringName) -> int:
 	return int(missions.get(String(mission_id), 0))
@@ -237,6 +250,8 @@ func to_dict() -> Dictionary:
 		"supplies": supplies,
 		"missions": missions,
 		"works_given": works_given,
+		"support_region": support_region,
+		"spoil_mark": spoil_mark,
 		"progress": progress,
 	}
 
@@ -248,6 +263,8 @@ func load_dict(data: Dictionary) -> void:
 	best_kills = int(data.get("best_kills", 0))
 	classes = data.get("classes", {}) if data.get("classes") is Dictionary else {}
 	supplies = data.get("supplies", {}) if data.get("supplies") is Dictionary else {}
+	support_region = str(data.get("support_region", ""))
+	spoil_mark = float(data.get("spoil_mark", 0.0))
 	works_given = int(data.get("works_given", 0))
 	missions = data.get("missions", {}) if data.get("missions") is Dictionary else {}
 	progress = data.get("progress", {}) if data.get("progress") is Dictionary else {}

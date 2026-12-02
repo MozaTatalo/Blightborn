@@ -609,6 +609,25 @@ func _finish_mission(mission: ServerMission) -> void:
 	_board_changed()
 
 
+## Abandona a missão com vida: volta ao Refúgio com as ataduras que
+## sobraram, mas sem as cinzas juntadas lá e sem prêmio. A missão segue
+## para quem ficou.
+func _leave_mission(player: ServerPlayer) -> void:
+	var mission := player.mission
+	if mission == null or mission.done or player.room != mission.room:
+		return
+	if not is_instance_valid(player.hero) or player.hero.health.is_dead:
+		return
+	player.carried_ashes = 0.0
+	player.finish_run(true)
+	var end := StreamPeerBuffer.new()
+	end.put_u8(NetProtocol.MISSION_END)
+	end.put_u8(NetProtocol.MISSION_ABANDONED)
+	end.put_utf8_string(String(mission.data.id))
+	end.put_u16(0)
+	_send(player.peer, end, true)
+
+
 func _touch_mission(mission: ServerMission) -> void:
 	for player: ServerPlayer in mission.room.players.values():
 		player.profile_dirty = true
@@ -668,6 +687,41 @@ func _works_changed() -> void:
 		_send_packet(player.peer, packet)
 
 
+# --- Espólio da região limpa -------------------------------------------------------
+
+## O espólio de [param player], como viaja: se já pode apoiar, se apoia,
+## se a região está limpa agora e quantos minutos limpos faltam.
+func _spoil_state(player: ServerPlayer) -> Dictionary:
+	var state := player.state()
+	var supporting := state.support_region == String(MissionCatalog.REGION)
+	return {
+		"eligible": state.cleared_missions(), "supporting": supporting,
+		"clean": _region.band() == ServerRegion.Band.CONTAINED,
+		"minutes": ceili(_region.spoil_left(state.spoil_mark) / 60.0) if supporting else 0,
+	}
+
+
+## Marca a região como a que o jogador apoia (só uma por vez, e só quem
+## já cumpriu todas as missões dela). O relógio do espólio começa agora.
+func _support_region(player: ServerPlayer, region_id: StringName) -> void:
+	var state := player.state()
+	if region_id != MissionCatalog.REGION or not state.cleared_missions() or state.support_region == String(region_id):
+		return
+	state.support_region = String(region_id)
+	state.spoil_mark = _region.clean_seconds
+
+
+## Recolhe o pacote, se está pronto. Só então o próximo começa a contar.
+func _collect_spoil(player: ServerPlayer) -> void:
+	var state := player.state()
+	if state.support_region != String(MissionCatalog.REGION) or _region.spoil_left(state.spoil_mark) > 0.0:
+		return
+	state.add_ashes(ServerRegion.SPOIL_ASHES)
+	state.return_supply(SupplyCatalog.BANDAGE, mini(ServerRegion.SPOIL_BANDAGES,
+		SupplyCatalog.BANDAGE_STOCK - state.supply_count(SupplyCatalog.BANDAGE)))
+	state.spoil_mark = _region.clean_seconds
+
+
 # --- Conta -------------------------------------------------------------------------
 
 ## Um morador caiu: experiência na conta e cinzas na bolsa de quem está na sala.
@@ -707,8 +761,21 @@ func _on_request(player: ServerPlayer, buffer: StreamPeerBuffer) -> void:
 	var hero_id := StringName(str(ask.get("hero", "")))
 	if str(ask.get("do", "")) == "sos_call":
 		_call_sos(player)
+	if str(ask.get("do", "")) == "mission_leave":
+		_leave_mission(player)
 	if player.room == null or player.room.layout == null:
 		match str(ask.get("do", "")):
+			"region_support":
+				_support_region(player, StringName(str(ask.get("id", ""))))
+			"spoil_collect":
+				_collect_spoil(player)
+			"debug_clean":
+				if _local_only:
+					_region.clean_seconds += clampf(float(ask.get("seconds", 0.0)), 0.0, 1.0e6)
+			"debug_missions":
+				if _local_only:
+					for mission: MissionData in MissionCatalog.all():
+						state.complete_mission(mission.id)
 			"work_give":
 				_give_to_work(player, StringName(str(ask.get("id", ""))), int(ask.get("amount", 0)))
 			"mission_start":
@@ -782,7 +849,9 @@ func _send_profile(player: ServerPlayer) -> void:
 	player.profile_dirty = false
 	var buffer := StreamPeerBuffer.new()
 	buffer.put_u8(NetProtocol.PROFILE)
-	buffer.put_utf8_string(JSON.stringify(player.profile_dict()))
+	var profile := player.profile_dict()
+	profile["spoil"] = _spoil_state(player)
+	buffer.put_utf8_string(JSON.stringify(profile))
 	_send(player.peer, buffer, true)
 
 

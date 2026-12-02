@@ -32,6 +32,7 @@ func _ready() -> void:
 	WorldState.region_event_started.connect(_on_region_event_started)
 	WorldState.region_event_ended.connect(_on_region_event_ended)
 	WorldState.mission_ended.connect(_on_mission_ended)
+	WorldState.abandon_asked.connect(_on_abandon_asked)
 	if map:
 		if not map.is_node_ready():
 			await map.ready
@@ -147,7 +148,11 @@ func _mission_line() -> String:
 		line += "   ·   sinal de socorro aceso"
 	else:
 		line += "   ·   %s sinal de socorro" % Controls.key(&"sos")
-	return line
+	return line + "   ·   %s abandonar" % Controls.key(&"leave_mission")
+
+
+func _on_abandon_asked() -> void:
+	_banner("ABANDONAR A MISSÃO?", "aperte %s de novo   ·   você volta com as ataduras, sem as cinzas daqui" % Controls.key(&"leave_mission"), BLOOD)
 
 
 func _on_mission_ended(won: bool, ashes: int) -> void:

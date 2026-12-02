@@ -611,9 +611,13 @@ func _handle_packet(packet: PackedByteArray) -> void:
 			var mission_entry := StringName(buffer.get_utf8_string())
 			WorldState.start_mission(mission_id, mission_room, mission_entry, buffer.get_u8())
 		NetProtocol.MISSION_END:
-			var won := buffer.get_u8() == 1
+			var outcome := buffer.get_u8()
 			buffer.get_utf8_string()
-			WorldState.mission_ended.emit(won, buffer.get_u16())
+			var prize := buffer.get_u16()
+			if outcome == NetProtocol.MISSION_ABANDONED:
+				WorldState.mission_abandoned.emit()
+			else:
+				WorldState.mission_ended.emit(outcome == NetProtocol.MISSION_WON, prize)
 		NetProtocol.WORKS:
 			var works: Variant = JSON.parse_string(buffer.get_utf8_string())
 			WorldState.set_works(works if works is Array else [])
@@ -709,6 +713,8 @@ func _on_profile(buffer: StreamPeerBuffer) -> void:
 	var class_before := Profile.selected_class(hero_before)
 	if data.get("account") is Dictionary:
 		Profile.apply_server(data["account"])
+	if data.get("spoil") is Dictionary:
+		WorldState.spoil = data["spoil"]
 	if data.get("run") is Dictionary:
 		# Voltando a uma incursão que ficou esperando no servidor: ela segue valendo aqui.
 		if _resume_run and bool((data["run"] as Dictionary).get("in_run", false)):

@@ -39,6 +39,10 @@ const PER_HERO_DEATH := 1.5
 ## praga baixa a praga um pouco; criatura que derruba Saqueador a levanta.
 const PER_FEUD := 0.25
 const PLAGUE := &"plague"
+## Espólio da região limpa: horas de região limpa para um pacote, e o que vem nele.
+const SPOIL_HOURS := 4.0
+const SPOIL_ASHES := 30
+const SPOIL_BANDAGES := 2
 const LOCK_SECONDS := 7200.0
 ## Abaixo disto a região está Contida; acima de [constant TAKEN_ABOVE], Tomada.
 const CONTAINED_BELOW := 30.0
@@ -69,6 +73,9 @@ const EVENT_RISE: Array[float] = [1.0, 4.0, 2.0, 1.0]
 const EVENT_BOSS_WORTH := 5
 
 var plague: float = 50.0
+## Tempo (s) que a região já passou limpa (praga Contida), somado desde
+## sempre. É o relógio do espólio: só anda com a região limpa.
+var clean_seconds: float = 0.0
 ## As obras que a região ergue junta (ver [ServerWorks]).
 var works := ServerWorks.new()
 var event: Event = Event.NONE
@@ -136,6 +143,9 @@ func advance(seconds: float) -> void:
 		rise *= WorkCatalog.BARRICADE_RISE
 	change(rise)
 	works.advance(seconds, band())
+	if band() == Band.CONTAINED:
+		clean_seconds += seconds
+		dirty = true
 	_tick_event()
 
 
@@ -184,6 +194,14 @@ func hero_fell() -> void:
 func boss_fell(room_id: StringName, by: String) -> void:
 	tombs[String(room_id)] = {"at": _now(), "by": by}
 	dirty = true
+
+
+# --- Espólio da região limpa -----------------------------------------------------------
+
+## Segundos de região limpa que ainda faltam para o pacote de quem começou
+## a contar em [param mark] (0 = pronto para recolher).
+func spoil_left(mark: float) -> float:
+	return maxf(SPOIL_HOURS * 3600.0 - (clean_seconds - mark), 0.0)
 
 
 # --- Eventos -------------------------------------------------------------------------
@@ -257,6 +275,7 @@ func save() -> void:
 		"plague": plague, "lock": int(lock), "locked_until": locked_until, "tombs": tombs, "saved_at": _now(),
 		"event": int(event), "event_until": event_until, "event_progress": event_progress,
 		"event_helpers": event_helpers, "next_event_at": next_event_at, "works": works.to_dict(),
+		"clean_seconds": clean_seconds,
 	}))
 	dirty = false
 	works.dirty = false
@@ -278,6 +297,7 @@ func load_saved() -> void:
 	event_progress = int(data.get("event_progress", 0))
 	event_helpers = data.get("event_helpers", {}) if data.get("event_helpers") is Dictionary else {}
 	next_event_at = float(data.get("next_event_at", 0.0))
+	clean_seconds = float(data.get("clean_seconds", 0.0))
 	if data.get("works") is Dictionary:
 		works.load_dict(data["works"])
 	# O mundo não parou enquanto o servidor esteve desligado.

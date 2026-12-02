@@ -82,6 +82,16 @@ A segunda facção. Atacam o herói e a praga, e a praga os ataca: cada inimigo 
 - Sozinho não há item que dê segundo elemento (decidido); só inimigos e cenário aplicam outro elemento.
 - Aparar fica como mecânica de um herói específico.
 
+### Espólio da região limpa (no jogo)
+Fica no mural da Brecha, abaixo das missões. Quem manda é o servidor.
+
+- **Quem pode:** quem já cumpriu ao menos uma vez cada missão da região (hoje o mundo tem uma região só, o Vale dos Enforcados).
+- **Apoiar:** o jogador marca a região como a que apoia (só uma por vez). O relógio do espólio começa nessa hora.
+- **Relógio:** só anda com a região limpa (praga Contida, abaixo de 30), mesmo com o jogador fora do jogo. Com a praga acima disso ele para.
+- **Pacote:** a cada 4 h de região limpa, 30 cinzas guardadas e 2 ataduras no estoque.
+- **Recolher para liberar:** o pacote fica esperando, não acumula, e o próximo só começa a contar depois de recolher.
+- Números provisórios: `ServerRegion.SPOIL_HOURS`, `SPOIL_ASHES`, `SPOIL_BANDAGES`.
+
 ## Obras da região
 
 Banco de investimento coletivo. Regra (decidido): ativa ao chegar a 100% de contribuição; segue ativa sem prazo enquanto ficar acima de 75%; abaixo disso é destruída e espera 2 h para ser reconstruída. Meta fixa, valores a definir. Exemplos: fogueira avançada, barricada, posto de guerreiros, torre do sino, forja de campanha.

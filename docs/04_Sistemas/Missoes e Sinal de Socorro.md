@@ -14,6 +14,7 @@ Missões predefinidas, repetíveis, com objetivo e falas fixas. São o jeito de 
 - **Ataduras:** quem começa leva as ataduras contadas de sempre (até 3, tiradas do estoque).
 - **Sinal de Socorro:** em missão, a tecla `V` acende o sinal e a missão aparece no mural de todos. Quem responde entra com **metade das ataduras** (2) e fica até o fim. O grupo tem até 4 pessoas.
 - **Cumprir:** bateu o objetivo, todos de pé guardam o que carregam, recebem o prêmio (cinzas guardadas e experiência) e voltam ao Refúgio em 4 segundos. A conta guarda quantas vezes cada missão foi cumprida.
+- **Abandonar:** a tecla `B` duas vezes (a primeira só pergunta). Volta ao Refúgio com as ataduras que sobraram, mas sem as cinzas juntadas na missão e sem prêmio. A missão segue para quem ficou.
 - **Morrer:** como no mundo. Perde as ataduras e as cinzas carregadas e volta ao Refúgio; a missão segue para quem ficou. Sala vazia, missão desfeita.
 
 ## Missões
@@ -41,12 +42,11 @@ Conteúdo provisório: títulos, falas e prêmios estão em `src/systems/mission
 | `src/ui/lobby/mission_menu.gd` | O mural da Brecha |
 | `src/core/app/world_state.gd` | Missão em curso e mural, no cliente |
 
-- Quem manda é o servidor. Pedidos: `mission_start` e `sos_answer` (só no Refúgio), `sos_call` (só em missão). Pacotes: `MISSION_GO`, `MISSION_END`, `SOS_BOARD`.
+- Quem manda é o servidor. Pedidos: `mission_start` e `sos_answer` (só no Refúgio), `sos_call` e `mission_leave` (só em missão). Pacotes: `MISSION_GO`, `MISSION_END`, `SOS_BOARD`.
 - A sala de missão usa `RoomLayout.sealed`: as passagens viram parede no servidor e no cliente.
 - Teste com dois robôs: `--net-bot=wait --net-ask='{"do":"mission_start","id":"last_rites"};{"do":"sos_call"}'` e, no outro, `--net-ask='{"do":"sos_answer","key":""}'`.
 - A antiga arena de ondas não é mais alcançada pelo jogo: a Brecha agora abre as missões.
 
 ## Em aberto
-- Abandonar a missão sem morrer.
 - Missões com várias salas e falas no meio.
 - Fila de espera quando o grupo está cheio.

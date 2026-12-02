@@ -11,10 +11,14 @@ extends Node2D
 @export var camera: RoomCamera
 @export var darkness: CanvasModulate
 
+## Tempo (s) para apertar a tecla de abandonar de novo e confirmar.
+const ABANDON_CONFIRM := 2.5
 ## Tempo (s) entre cumprir a missão e voltar ao Refúgio.
 const MISSION_LINGER := 4.0
 
 var _leaving: bool = false
+## Até quando (s, relógio do jogo) o segundo aperto confirma o abandono.
+var _abandon_until: float = 0.0
 ## Último lugar seguro, para devolver o herói se ele sair da sala por onde não há passagem.
 var _safe_point: Vector2
 
@@ -39,6 +43,7 @@ func _ready() -> void:
 	WorldState.restore_hero(hero)
 	hero.died.connect(_on_hero_died)
 	WorldState.mission_ended.connect(_on_mission_ended)
+	WorldState.mission_abandoned.connect(_on_mission_abandoned)
 	# A sala é do servidor: os inimigos e o que acontece com o herói vêm dele.
 	Net.enter_room(layout.id, hero, entry.id)
 	if camera:
@@ -67,6 +72,15 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"sos") and WorldState.mission_id != &"" and not WorldState.mission_sos:
 		Net.request({"do": "sos_call"})
 		Sfx.play(&"bell", -4.0)
+	if event.is_action_pressed(&"leave_mission") and WorldState.mission_id != &"" and not _leaving \
+			and hero != null and not hero.health.is_dead:
+		var now := Time.get_ticks_msec() / 1000.0
+		if now <= _abandon_until:
+			Net.request({"do": "mission_leave"})
+		else:
+			# Dois apertos: ninguém abandona sem querer no meio da luta.
+			_abandon_until = now + ABANDON_CONFIRM
+			WorldState.abandon_asked.emit()
 
 
 ## A missão acabou: quem a cumpriu volta ao Refúgio com o que carrega.
@@ -75,6 +89,18 @@ func _on_mission_ended(won: bool, _ashes: int) -> void:
 		return
 	_leaving = true
 	await get_tree().create_timer(MISSION_LINGER).timeout
+	RunRecord.finish(0, WorldState.kills, true)
+	WorldState.arrival_exit = &""
+	WorldState.rest()
+	SceneFlow.go_to_lobby()
+
+
+## O servidor aceitou o abandono: volta já, com as ataduras que sobraram.
+func _on_mission_abandoned() -> void:
+	if _leaving:
+		return
+	_leaving = true
+	RunRecord.carried_ashes = 0
 	RunRecord.finish(0, WorldState.kills, true)
 	WorldState.arrival_exit = &""
 	WorldState.rest()
