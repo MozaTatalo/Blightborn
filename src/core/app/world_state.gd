@@ -15,6 +15,9 @@ extends Node
 
 signal enemy_killed(room_id: StringName, spawn_id: StringName)
 signal boss_defeated(room_id: StringName)
+## Um evento de região começou ou acabou (ver [ServerRegion.Event]).
+signal region_event_started(kind: int)
+signal region_event_ended(kind: int, won: bool)
 
 ## Tempo (s) até um chefe caído se erguer de novo.
 const BOSS_RESPAWN := 300.0
@@ -32,6 +35,12 @@ var plague: int = -1
 var plague_band: int = 1
 var plague_lock: int = 0
 var plague_lock_minutes: int = 0
+## Evento de região em curso (ver [ServerRegion.Event]; 0 = nenhum), segundos
+## que faltam, abates feitos e a meta.
+var region_event: int = 0
+var region_event_seconds: int = 0
+var region_event_progress: int = 0
+var region_event_goal: int = 0
 ## sala -> apelido de quem deu o golpe final no chefe dela.
 var boss_slayers: Dictionary[StringName, String] = {}
 
@@ -84,6 +93,32 @@ func restore_hero(hero: Hero) -> void:
 	hero.health.current_health = clampi(int(_carry["health"]), 1, hero.health.max_health)
 	hero.mana.current = clampf(float(_carry["mana"]), 0.0, hero.mana.max_mana)
 	hero.mana.changed.emit(hero.mana.current, hero.mana.max_mana)
+
+
+## O servidor contou o evento da região. Avisa quando um começa ou acaba.
+func apply_region_event(kind: int, seconds: int, progress: int, goal: int, last_kind: int, last_won: bool) -> void:
+	var before := region_event
+	region_event = kind
+	region_event_seconds = seconds
+	region_event_progress = progress
+	region_event_goal = goal
+	if kind != 0 and before == 0:
+		region_event_started.emit(kind)
+	elif kind == 0 and before != 0 and last_kind == before:
+		region_event_ended.emit(before, last_won)
+
+
+static func event_title(kind: int) -> String:
+	return ["", "Surto da Praga", "Noite das Pragas", "Invasão dos Saqueadores"][clampi(kind, 0, 3)]
+
+
+## O evento em curso em uma linha ("" = nenhum).
+func event_line() -> String:
+	if region_event == 0:
+		return ""
+	@warning_ignore("integer_division")
+	return "%s · %d/%d abates · %d:%02d" % [event_title(region_event), region_event_progress, region_event_goal,
+		region_event_seconds / 60, region_event_seconds % 60]
 
 
 ## A região em uma linha, para a tela ("" = sem servidor).

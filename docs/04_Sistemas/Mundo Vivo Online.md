@@ -36,6 +36,22 @@ Atualizado em 2026-12-02 com a segunda rodada de decisões do Italo. Itens marca
 - **Espólio da região limpa (decidido):** o jogador marca o ponto de retorno em uma região (só uma por vez). Quem já concluiu as missões dela recolhe um pacote fixo de recursos a cada X horas com a região limpa. O próximo contador só começa depois de recolher o atual.
 - **Eventos de região:** Surto da Praga (praga muito baixa, decidido), Noite das Pragas, Invasão dos Saqueadores e outros, com prêmio próprio.
 
+### Eventos de região (no jogo)
+Quem manda é o servidor (`ServerRegion`). A região inteira recebe um evento por vez, com prazo de 10 minutos e meta de abates somada entre todos. Entre o fim de um e o começo do próximo passam 30 minutos. O evento é escolhido pelo estado da praga, e região travada (dominada ou vencida) não recebe evento.
+
+| Evento | Quando | Meta | Durante | Vencer | Perder |
+|---|---|---|---|---|---|
+| Surto da Praga | praga em 15 ou menos | 25 abates | moradores voltam 2,5x mais rápido, cinzas x1,5, praga sobe 4x | praga -5, 15 cinzas | praga +25 |
+| Noite das Pragas | praga em 45 ou mais | 40 abates | moradores voltam ~3x mais rápido, cinzas x2, praga sobe 2x | praga -15, 25 cinzas | praga +10 |
+| Invasão dos Saqueadores | praga entre 15 e 45 | 30 abates | cinzas x1,5 | 20 cinzas | nada |
+
+- Chefe vale 5 abates na meta.
+- O prêmio vai para as cinzas guardadas (não se perde na morte) de quem deu pelo menos um golpe final no evento e está online quando ele acaba.
+- A tela mostra o evento, o relógio e a meta, e avisa quando começa e como termina.
+- A Invasão fica fora da roda até os Saqueadores existirem no mundo (`ServerRegion.INVASION_READY`).
+- Todos os números são provisórios e ficam no topo de `src/net/server/server_region.gd`.
+- Teste das regras: `godot --headless -s tools/tests/region_events.gd`. No servidor local, o pedido `{"do":"debug_event","kind":1..3}` começa um evento na hora.
+
 ## Chefes
 
 - **Global:** único por região, nasce de tempos em tempos, quase fim de jogo. Enfrentado ao mesmo tempo por todos os jogadores que estiverem na sala (decidido). Lápide com hora, golpe final e janela do próximo. Prêmio por participação.

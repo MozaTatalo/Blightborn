@@ -29,6 +29,8 @@ func _ready() -> void:
 	_font = ThemeDB.fallback_font
 	if population:
 		population.boss_fell.connect(_on_boss_fell)
+	WorldState.region_event_started.connect(_on_region_event_started)
+	WorldState.region_event_ended.connect(_on_region_event_ended)
 	if map:
 		if not map.is_node_ready():
 			await map.ready
@@ -57,6 +59,8 @@ func _draw() -> void:
 	_text("ABATES %d" % WorldState.kills, Vector2(width - 108, 24), 100, HORIZONTAL_ALIGNMENT_RIGHT, 8, TEXT_DIM)
 	_text("CINZAS %d" % RunRecord.carried_ashes, Vector2(width - 108, 34), 100, HORIZONTAL_ALIGNMENT_RIGHT, 8, EMBER)
 	_text(_carried_line(), Vector2(8, 34), 300, HORIZONTAL_ALIGNMENT_LEFT, 8, TEXT_DIM)
+	if WorldState.region_event != 0:
+		_text(WorldState.event_line().to_upper(), Vector2(0, 44), width, HORIZONTAL_ALIGNMENT_CENTER, 8, BLOOD)
 
 	var boss := _boss()
 	if boss != null:
@@ -124,6 +128,24 @@ func _carried_line() -> String:
 	for supply_id: StringName in RunRecord.active_supplies:
 		parts.append(SupplyCatalog.find(supply_id).title.to_lower())
 	return "   ·   ".join(parts)
+
+
+func _on_region_event_started(kind: int) -> void:
+	var subs: Array[String] = [
+		"",
+		"ela não aceita perder: abata os que brotam antes que a região volte a apodrecer",
+		"eles saem todos de uma vez: abata o bastante e a praga recua",
+		"os vivos também vêm buscar o que é seu",
+	]
+	_banner(WorldState.event_title(kind).to_upper(), subs[clampi(kind, 0, 3)], BLOOD)
+	Sfx.play(&"bell", -2.0)
+
+
+func _on_region_event_ended(kind: int, won: bool) -> void:
+	if won:
+		_banner("%s: VENCIDO" % WorldState.event_title(kind).to_upper(), "quem ajudou recebe as cinzas no Refúgio", EMBER)
+	else:
+		_banner("%s: PERDIDO" % WorldState.event_title(kind).to_upper(), "a praga avança sobre a região", BLOOD)
 
 
 func _on_boss_fell(title: String) -> void:

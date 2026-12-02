@@ -10,6 +10,13 @@ extends RefCounted
 ## Trava de duas horas: praga que chega a 100 dominou a região e não baixa
 ## por 2 h; praga que chega a 0 foi vencida e não volta por 2 h.
 ##
+## Eventos de região: de tempos em tempos a região inteira recebe um
+## evento com prazo e meta de abates, escolhido pelo estado da praga (Surto
+## da Praga com ela muito baixa, Invasão dos Saqueadores no meio, Noite das
+## Pragas com ela alta). Durante o evento os moradores voltam mais depressa
+## e rendem mais cinzas. Bater a meta no prazo baixa a praga e paga um
+## prêmio a quem ajudou; perder o prazo faz a praga subir.
+##
 ## Guardado em disco e contado pelo relógio de verdade: com o servidor
 ## desligado a praga continua subindo.
 ## Desenho em docs/04_Sistemas/Mundo Vivo Online.md. Os números abaixo são
@@ -17,6 +24,10 @@ extends RefCounted
 
 enum Band { CONTAINED, DISPUTED, TAKEN }
 enum Lock { NONE, DEFEATED, DOMINATED }
+enum Event { NONE, SURGE, NIGHT, INVASION }
+
+## O evento acabou. [param helpers]: identidade -> abates de quem ajudou.
+signal event_ended(kind: Event, won: bool, helpers: Dictionary)
 
 const SAVE_PATH := "user://server/region.json"
 ## Quanto a praga sobe sozinha por minuto (de 0 a 100 em pouco mais de 5 h).
@@ -31,7 +42,40 @@ const TAKEN_ABOVE := 70.0
 ## Multiplicador do tempo de volta dos moradores, por faixa.
 const RESPAWN_FACTOR: Array[float] = [2.0, 1.0, 0.5]
 
+## Duração de um evento e folga entre o fim de um e o começo do próximo (s).
+const EVENT_SECONDS := 600.0
+const EVENT_GAP := 1800.0
+## Praga igual ou abaixo disto chama o Surto; igual ou acima de
+## [constant NIGHT_ABOVE], a Noite das Pragas; no meio, a Invasão.
+const SURGE_BELOW := 15.0
+const NIGHT_ABOVE := 45.0
+## A Invasão só entra na roda quando os Saqueadores existem no mundo.
+const INVASION_READY := false
+## Por evento (na ordem de [enum Event]): meta de abates, quanto a praga
+## muda ao vencer e ao perder, cinzas de prêmio, e os multiplicadores do
+## tempo de volta dos moradores, das cinzas por abate e da subida da praga.
+const EVENT_GOAL: Array[int] = [0, 25, 40, 30]
+const EVENT_WIN: Array[float] = [0.0, -5.0, -15.0, 0.0]
+const EVENT_LOSE: Array[float] = [0.0, 25.0, 10.0, 0.0]
+const EVENT_PRIZE: Array[int] = [0, 15, 25, 20]
+const EVENT_RESPAWN: Array[float] = [1.0, 0.4, 0.35, 1.0]
+const EVENT_ASHES: Array[float] = [1.0, 1.5, 2.0, 1.5]
+const EVENT_RISE: Array[float] = [1.0, 4.0, 2.0, 1.0]
+## Um chefe vale por tantos abates na meta do evento.
+const EVENT_BOSS_WORTH := 5
+
 var plague: float = 50.0
+var event: Event = Event.NONE
+## Hora (relógio do sistema, s) em que o evento em curso acaba.
+var event_until: float = 0.0
+var event_progress: int = 0
+## identidade -> abates no evento em curso.
+var event_helpers: Dictionary = {}
+## Antes desta hora nenhum evento novo começa.
+var next_event_at: float = 0.0
+## O último evento que acabou e como (para o aviso na tela de quem chega).
+var last_event: Event = Event.NONE
+var last_event_won: bool = false
 var lock: Lock = Lock.NONE
 ## Hora (relógio do sistema, s) em que a trava acaba.
 var locked_until: float = 0.0
@@ -47,7 +91,21 @@ func band() -> Band:
 
 
 func respawn_factor() -> float:
-	return RESPAWN_FACTOR[band()]
+	return RESPAWN_FACTOR[band()] * EVENT_RESPAWN[event]
+
+
+## Multiplicador das cinzas por abate (eventos pagam mais).
+func ash_factor() -> float:
+	return EVENT_ASHES[event]
+
+
+func event_goal() -> int:
+	return EVENT_GOAL[event]
+
+
+## Segundos que faltam do evento em curso (0 = nenhum).
+func event_left() -> float:
+	return maxf(event_until - _now(), 0.0) if event != Event.NONE else 0.0
 
 
 ## Segundos que faltam de trava (0 = livre).
@@ -57,7 +115,8 @@ func lock_left() -> float:
 
 ## Passa [param seconds] de relógio: a praga sobe sozinha.
 func advance(seconds: float) -> void:
-	change(RISE_PER_MINUTE * seconds / 60.0)
+	change(RISE_PER_MINUTE * EVENT_RISE[event] * seconds / 60.0)
+	_tick_event()
 
 
 ## Soma [param amount] à praga, respeitando a trava. Chegar a uma ponta
@@ -77,8 +136,18 @@ func change(amount: float) -> void:
 		dirty = true
 
 
-func enemy_fell(is_boss: bool) -> void:
+## Um morador caiu. [param by]: identidade de quem deu o golpe final ("" = ninguém).
+func enemy_fell(is_boss: bool, by: String = "") -> void:
 	change(PER_BOSS if is_boss else PER_KILL)
+	if event == Event.NONE:
+		return
+	var worth := EVENT_BOSS_WORTH if is_boss else 1
+	event_progress += worth
+	if by != "":
+		event_helpers[by] = int(event_helpers.get(by, 0)) + worth
+	dirty = true
+	if event_progress >= event_goal():
+		_end_event(true)
 
 
 func hero_fell() -> void:
@@ -88,6 +157,57 @@ func hero_fell() -> void:
 func boss_fell(room_id: StringName, by: String) -> void:
 	tombs[String(room_id)] = {"at": _now(), "by": by}
 	dirty = true
+
+
+# --- Eventos -------------------------------------------------------------------------
+
+## O evento que cabe ao estado atual da praga ([constant Event.NONE] = nenhum).
+func fitting_event() -> Event:
+	if lock_left() > 0.0:
+		return Event.NONE
+	if plague <= SURGE_BELOW:
+		return Event.SURGE
+	if plague >= NIGHT_ABOVE:
+		return Event.NIGHT
+	return Event.INVASION if INVASION_READY else Event.NONE
+
+
+func start_event(kind: Event) -> void:
+	if kind == Event.NONE:
+		return
+	event = kind
+	event_until = _now() + EVENT_SECONDS
+	event_progress = 0
+	event_helpers = {}
+	dirty = true
+
+
+## Fecha o evento vencido no prazo ou começa o próximo, quando é hora.
+func _tick_event() -> void:
+	if event != Event.NONE:
+		if _now() >= event_until:
+			_end_event(false)
+	elif _now() >= next_event_at:
+		if next_event_at <= 0.0:
+			# Servidor novo: o primeiro evento também espera a folga.
+			next_event_at = _now() + EVENT_GAP
+			dirty = true
+		else:
+			start_event(fitting_event())
+
+
+func _end_event(won: bool) -> void:
+	var kind := event
+	var helpers := event_helpers
+	event = Event.NONE
+	event_helpers = {}
+	event_progress = 0
+	last_event = kind
+	last_event_won = won
+	next_event_at = _now() + EVENT_GAP
+	change(EVENT_WIN[kind] if won else EVENT_LOSE[kind])
+	dirty = true
+	event_ended.emit(kind, won, helpers)
 
 
 func _lock(kind: Lock) -> void:
@@ -108,6 +228,8 @@ func save() -> void:
 		return
 	file.store_string(JSON.stringify({
 		"plague": plague, "lock": int(lock), "locked_until": locked_until, "tombs": tombs, "saved_at": _now(),
+		"event": int(event), "event_until": event_until, "event_progress": event_progress,
+		"event_helpers": event_helpers, "next_event_at": next_event_at,
 	}))
 	dirty = false
 
@@ -123,5 +245,10 @@ func load_saved() -> void:
 	lock = clampi(int(data.get("lock", 0)), 0, 2) as Lock
 	locked_until = float(data.get("locked_until", 0.0))
 	tombs = data.get("tombs", {}) if data.get("tombs") is Dictionary else {}
+	event = clampi(int(data.get("event", 0)), 0, Event.size() - 1) as Event
+	event_until = float(data.get("event_until", 0.0))
+	event_progress = int(data.get("event_progress", 0))
+	event_helpers = data.get("event_helpers", {}) if data.get("event_helpers") is Dictionary else {}
+	next_event_at = float(data.get("next_event_at", 0.0))
 	# O mundo não parou enquanto o servidor esteve desligado.
 	advance(clampf(_now() - float(data.get("saved_at", _now())), 0.0, 86400.0 * 7.0))

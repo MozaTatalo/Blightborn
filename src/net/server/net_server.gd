@@ -62,6 +62,7 @@ func start(port: int, local_only: bool) -> Error:
 	_local_only = local_only
 	_accounts.import_local_profile = local_only
 	_region.load_saved()
+	_region.event_ended.connect(_on_region_event_ended)
 	if discord_api != "":
 		_auth.api = discord_api
 	add_child(_auth)
@@ -475,7 +476,7 @@ func _leave_room(player: ServerPlayer) -> void:
 
 ## Um morador caiu: experiência na conta e cinzas na bolsa de quem está na sala.
 func _reward(xp: int, ashes: float, is_boss: bool, by: int, room: ServerRoom) -> void:
-	_region.enemy_fell(is_boss)
+	_region.enemy_fell(is_boss, _players[by].identity if _players.has(by) else "")
 	if is_boss:
 		_region.boss_fell(room.room_id, _players[by].nick if _players.has(by) else "")
 	for player: ServerPlayer in room.players.values():
@@ -483,8 +484,19 @@ func _reward(xp: int, ashes: float, is_boss: bool, by: int, room: ServerRoom) ->
 		var mult := 1.0
 		if is_instance_valid(player.hero):
 			mult += player.hero.stats.value(&"ash_mult")
-		player.carried_ashes += ashes * mult
+		player.carried_ashes += ashes * mult * _region.ash_factor()
 		player.touch()
+
+
+## Um evento de região acabou. Vencido, paga o prêmio a quem ajudou e está
+## online: direto nas cinzas guardadas, que morte nenhuma leva.
+func _on_region_event_ended(kind: ServerRegion.Event, won: bool, helpers: Dictionary) -> void:
+	if not won:
+		return
+	for player: ServerPlayer in _players.values():
+		if helpers.has(player.identity):
+			player.state().add_ashes(ServerRegion.EVENT_PRIZE[kind])
+			player.touch()
 
 
 ## Pedido do jogador sobre a própria conta. As regras são as do
@@ -523,6 +535,12 @@ func _on_request(player: ServerPlayer, buffer: StreamPeerBuffer) -> void:
 			"debug_ashes":
 				if _local_only:
 					state.add_ashes(clampi(int(ask.get("amount", 0)), 0, 100000))
+			"debug_event":
+				if _local_only:
+					_region.start_event(clampi(int(ask.get("kind", 0)), 0, ServerRegion.Event.size() - 1) as ServerRegion.Event)
+			"debug_plague":
+				if _local_only:
+					_region.change(clampf(float(ask.get("value", 50.0)), 0.0, 100.0) - _region.plague)
 			"debug_reset":
 				if _local_only:
 					state.progress.erase(String(HeroRoster.find(hero_id).id))
@@ -546,6 +564,13 @@ func _region_packet() -> PackedByteArray:
 	buffer.put_u8(_region.lock if _region.lock_left() > 0.0 else ServerRegion.Lock.NONE)
 	# Em minutos: só muda o pacote (e só é reenviado) uma vez por minuto.
 	buffer.put_u16(ceili(_region.lock_left() / 60.0))
+	# O evento em curso (o relógio dele muda o pacote a cada segundo) e o último que acabou.
+	buffer.put_u8(_region.event)
+	buffer.put_u16(ceili(_region.event_left()))
+	buffer.put_u16(mini(_region.event_progress, 65535))
+	buffer.put_u16(_region.event_goal())
+	buffer.put_u8(_region.last_event)
+	buffer.put_u8(1 if _region.last_event_won else 0)
 	return buffer.data_array
 
 
