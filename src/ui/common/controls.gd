@@ -14,13 +14,17 @@ static func key(action: StringName) -> String:
 		var pressed := event as InputEventKey
 		if pressed == null:
 			continue
-		var code := pressed.physical_keycode if pressed.physical_keycode != KEY_NONE else pressed.keycode
-		if ARROWS.has(code):
-			return ARROWS[code]
-		if code == KEY_SPACE:
-			return "Espaço"
-		return OS.get_keycode_string(code)
+		return key_name(pressed.physical_keycode if pressed.physical_keycode != KEY_NONE else pressed.keycode)
 	return "?"
+
+
+## Nome de uma tecla para a tela.
+static func key_name(code: Key) -> String:
+	if ARROWS.has(code):
+		return ARROWS[code]
+	if code == KEY_SPACE:
+		return "Espaço"
+	return OS.get_keycode_string(code)
 
 
 ## Tecla da habilidade na casa [param slot] (0 a 3).
