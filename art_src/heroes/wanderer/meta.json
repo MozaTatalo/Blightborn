@@ -23,6 +23,13 @@
     "jump": {
       "fps": 8
     },
+    "fall": {
+      "fps": 12,
+      "loop": true
+    },
+    "dodge": {
+      "fps": 18
+    },
     "attack_1": {
       "phases": [
         3,

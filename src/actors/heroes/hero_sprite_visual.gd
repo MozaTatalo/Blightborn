@@ -236,6 +236,9 @@ func _body_alpha() -> float:
 
 
 func _on_animation_requested(animation: StringName) -> void:
+	# Folha sem animação de queda: usa a de pulo.
+	if animation == &"fall" and not sheet.has_animation(animation):
+		animation = &"jump"
 	# Folha sem animação de pulo: usa a de andar.
 	if animation == &"jump" and not sheet.has_animation(animation):
 		animation = &"move"

@@ -8,7 +8,7 @@
 		98
 	],
 	"directions": 1,
-	"columns": 113,
+	"columns": 125,
 	"animations": {
 		"idle": {
 			"start": 0,
@@ -74,20 +74,26 @@
 				4
 			]
 		},
-		"hurt": {
+		"dodge": {
 			"start": 49,
+			"count": 4,
+			"fps": 18,
+			"loop": false
+		},
+		"hurt": {
+			"start": 53,
 			"count": 3,
 			"fps": 8,
 			"loop": false
 		},
 		"dead": {
-			"start": 52,
+			"start": 56,
 			"count": 8,
 			"fps": 9,
 			"loop": false
 		},
 		"attack_air": {
-			"start": 60,
+			"start": 64,
 			"count": 8,
 			"fps": 8,
 			"loop": false,
@@ -98,7 +104,7 @@
 			]
 		},
 		"attack_run": {
-			"start": 68,
+			"start": 72,
 			"count": 8,
 			"fps": 8,
 			"loop": false,
@@ -108,8 +114,14 @@
 				5
 			]
 		},
+		"fall": {
+			"start": 80,
+			"count": 8,
+			"fps": 12,
+			"loop": true
+		},
 		"skill_charge": {
-			"start": 76,
+			"start": 88,
 			"count": 8,
 			"fps": 8,
 			"loop": false,
@@ -120,7 +132,7 @@
 			]
 		},
 		"skill_finale": {
-			"start": 84,
+			"start": 96,
 			"count": 7,
 			"fps": 8,
 			"loop": false,
@@ -131,7 +143,7 @@
 			]
 		},
 		"skill_plunge": {
-			"start": 91,
+			"start": 103,
 			"count": 6,
 			"fps": 8,
 			"loop": false,
@@ -142,7 +154,7 @@
 			]
 		},
 		"skill_sheath": {
-			"start": 97,
+			"start": 109,
 			"count": 8,
 			"fps": 8,
 			"loop": false,
@@ -153,7 +165,7 @@
 			]
 		},
 		"skill_spin": {
-			"start": 105,
+			"start": 117,
 			"count": 8,
 			"fps": 8,
 			"loop": false,

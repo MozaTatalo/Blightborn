@@ -102,7 +102,7 @@ static var _strikes: Dictionary[int, Array] = {}
 static func animations() -> Array[StringName]:
 	if not _animations.is_empty():
 		return _animations
-	var names := {&"idle": true, &"move": true, &"run": true, &"jump": true, &"dodge": true,
+	var names := {&"idle": true, &"move": true, &"run": true, &"jump": true, &"fall": true, &"dodge": true,
 		&"hurt": true, &"dead": true, &"attack_air": true, &"attack_run": true}
 	for hero: HeroData in HeroRoster.all():
 		for hero_class: ClassData in hero.classes:
