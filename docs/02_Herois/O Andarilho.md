@@ -9,7 +9,7 @@ status: rascunho
 > *“Enterrei todos. Não sobrou ninguém para me enterrar.”*
 
 ## Resumo
-- **Papel em combate:** depende da classe (ver Classes); de origem, duelista ágil.
+- **Papel em combate:** duelista ágil de espada longa (classe General).
 - **Recursos:** fôlego (golpes e esquiva) e mana (habilidades).
 - **Dificuldade de uso:** média. Pouca vida: vive de não ser atingido.
 
@@ -20,31 +20,22 @@ Era coveiro de uma vila de estrada. Quando a praga chegou, enterrou os vizinhos 
 Não deixa corpo para trás: cada Carcaça derrubada é alguém que ele deveria ter enterrado direito. Na jogabilidade isso aparece no ramo **Lâmina** (terminar rápido, recuperar vida a cada abate) e no hábito de nunca ficar parado (ramo **Estrada**).
 
 ## Classes
-Quatro armas, quatro jeitos de lutar, todos liberados e equiparados (regras e orçamento em [[Classes e Habilidades]]). Cada arma é um pedaço do que ele foi.
+Uma classe só: **General**, de espada longa (decisão de 2026-12-02; Esfolador, Coveiro e Batedor foram removidos). Regras em [[Classes e Habilidades]].
 
 | Classe | Arma | De onde vem | Como joga |
 |--------|------|-------------|-----------|
-| **Errante** | espada longa | a espada do soldado morto que ele levou da vila | equilíbrio entre golpe e esquiva; combo de 3 |
-| **Esfolador** | facas de esfola | o ofício de preparar os corpos antes da cova | combo de 4 cortes muito rápidos, alcance curto, sangramento que acumula |
-| **Coveiro** | pá de cova | a ferramenta com que enterrou todos | golpes largos e lentos, quebra postura, joga longe |
-| **Batedor** | besta de repetição | as noites de vigia na estrada | virotes de longe; o mais frágil, sofre cercado |
+| **General** | espada longa | a espada do soldado morto que ele levou da vila | equilíbrio entre golpe e esquiva; combo de 3 |
 
 | Classe | Vida | Fôlego | Velocidade | Esquiva | Combo (dano) |
 |--------|------|--------|------------|---------|--------------|
-| Errante | 100 | 100 | 70 | 22 | 8 · 10 · 18 |
-| Esfolador | 85 | 110 | 80 | 16 | 4 · 4 · 5 · 10 + sangramento |
-| Coveiro | 120 | 90 | 62 | 26 | 13 · 15 · 30 |
-| Batedor | 80 | 100 | 72 | 20 | 7 · 7 · 13 (atravessa) |
+| General | 100 | 100 | 70 | 22 | 8 · 10 · 18 |
 
 ## Habilidades
 Custo em mana: I = 25, II = 50, III = 75, IV = 100. Recarga depois de usar: I = 3 s, II = 6 s, III = 10 s, IV = 18 s (precisa dos dois: mana e recarga).
 
 | Classe | I | II | III | IV (suprema) |
 |--------|---|----|-----|--------------|
-| Errante | **Corte de Passagem**: avança cortando | **Meia-Lua**: dois giros em volta | **Sete Covas**: seis cortes e um golpe de cima | **Pira da Vila**: a lâmina acende e tudo em volta queima |
-| Esfolador | **Talho Duplo**: dois cortes que sangram | **Passo do Esfolador**: atravessa os inimigos cortando três vezes | **Sangria**: sete facadas e uma funda | **Matadouro**: gira no meio deles, oito cortes em volta |
-| Coveiro | **Pá de Cal**: golpe de lado que arremessa | **Cova Rasa**: tremor em volta | **Sete Palmos**: salta e desce com o peso todo | **Enterro Coletivo**: três pancadas, cada uma mais larga |
-| Batedor | **Virote em Brasa**: virote pesado que incendeia | **Leque**: cinco virotes abertos | **Salva Recuada**: salta para trás atirando quatro vezes | **Chuva de Ferro**: virotes caem numa área à frente |
+| General | **Corte de Passagem**: avança cortando | **Meia-Lua**: dois giros em volta | **Sete Covas**: seis cortes e um golpe de cima | **Pira da Vila**: a lâmina acende e tudo em volta queima |
 
 A esquiva (invulnerável, devolve fôlego e mana no tempo certo) é comum às quatro.
 

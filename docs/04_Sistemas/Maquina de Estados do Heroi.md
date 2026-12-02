@@ -72,7 +72,7 @@ stateDiagram-v2
 | `dodge_cooldown` | 0,45 s | 0,3–1,0 | Esquiva não é spam |
 | `hurt_stun` | 0,25 s | 0,15–0,5 | |
 | Buffer de input | 0,2 s | 0,1–0,3 | `InputBuffer.buffer_window` |
-| Golpe 1 (Errante) | 8 dano · 0,10/0,08/0,22 s | | windup/active/recovery |
+| Golpe 1 (General) | 8 dano · 0,10/0,08/0,22 s | | windup/active/recovery |
 | Golpe 2 | 10 dano · 0,12/0,08/0,26 s | | |
 | Golpe 3 (pesado) | 18 dano · 0,22/0,10/0,40 s | | Não cancela em esquiva |
 

@@ -2,7 +2,7 @@ class_name ClassSelectMenu
 extends ListMenu
 ## Escolha da classe (arma e jeito de lutar) do herói [member hero_id].
 ##
-## As quatro classes estão sempre liberadas e valem o mesmo: a nota de cada
+## As classes do herói estão sempre liberadas e valem o mesmo: a nota de cada
 ## eixo aparece abaixo da lista (a soma é igual), ao lado das quatro
 ## habilidades da classe sob o cursor. Confirmar troca herói e classe e
 ## recarrega o Refúgio.

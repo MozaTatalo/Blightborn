@@ -13,7 +13,7 @@ var epithet: String
 ## Cor da luz que o herói carrega (lanterna, velas) e das brasas dela.
 var glow_color: Color = Color(1.0, 0.6, 0.2)
 
-## As quatro classes (arma + jeito de lutar). Os números de combate moram
+## As classes (uma ou mais; arma + jeito de lutar). Os números de combate moram
 ## nelas (ver [ClassData]); a primeira é a de origem do herói.
 var classes: Array[ClassData] = []
 var talents: Array[TalentData] = []

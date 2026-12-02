@@ -1,6 +1,6 @@
 class_name ClassData
 extends RefCounted
-## Uma das quatro classes de um herói: a arma que ele empunha e como luta
+## Uma classe de um herói: a arma que ele empunha e como luta
 ## com ela. Sem lógica: só dados.
 ##
 ## As classes de um herói valem o mesmo (ver "Orçamento" em

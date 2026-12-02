@@ -1,7 +1,7 @@
 class_name WandererHero
 extends RefCounted
-## O Andarilho: quem é e seus talentos. As armas e os golpes ficam nas quatro
-## classes dele (roster/classes): Errante, Esfolador, Coveiro e Batedor.
+## O Andarilho: quem é e seus talentos. A arma e os golpes ficam na classe
+## dele (roster/classes/general.gd): General, a única.
 ## Lore em docs/02_Herois/O Andarilho.md.
 
 
@@ -11,7 +11,7 @@ static func build() -> HeroData:
 	hero.display_name = "O Andarilho"
 	hero.epithet = "enterrou a própria vila e seguiu andando"
 	hero.glow_color = Color(1.0, 0.58, 0.18)
-	hero.classes = [ErrantClass.build(), FlayerClass.build(), GravediggerClass.build(), ScoutClass.build()]
+	hero.classes = [GeneralClass.build()]
 	hero.talents = [
 		TalentData.make(&"edge", "Lâmina", "Fio Cuidado", "+%s%% de dano em todos os golpes", &"damage_mult", 0.08, [8, 14, 22]),
 		TalentData.make(&"finisher", "Lâmina", "Golpe de Misericórdia", "+%s%% de dano no golpe pesado", &"heavy_mult", 0.20, [16, 26], &"edge"),

@@ -1,7 +1,7 @@
-class_name ErrantClass
+class_name GeneralClass
 extends RefCounted
-## Andarilho · Errante: espada longa. A classe de origem, sem ponto fraco e
-## sem ponto forte: corta, esquiva e emenda.
+## Andarilho · General: espada longa. A única classe dele: corta, esquiva e
+## emenda, com quatro habilidades que sobem de tom.
 ## Desenho e orçamento em docs/04_Sistemas/Classes e Habilidades.md.
 
 const A1 := &"attack_1"
@@ -18,8 +18,8 @@ const FINALE := &"skill_finale"
 
 static func build() -> ClassData:
 	var c := ClassData.new()
-	c.id = &"errant"
-	c.title = "Errante"
+	c.id = &"general"
+	c.title = "General"
 	c.weapon = "espada longa"
 	c.style = "Equilíbrio entre golpe e esquiva. Vive de não ser atingido."
 	c.damage_type = "cortante"

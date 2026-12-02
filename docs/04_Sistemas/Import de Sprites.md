@@ -206,4 +206,4 @@ Pode baixar o ZIP de novo a cada animação pronta e rodar o mesmo comando: as a
 ## Folhas grandes e poses de habilidade
 
 - Folha com mais de 48 quadros é quebrada em linhas pelo `pack_frames.py` (campo `wrap` no JSON; `ActorSheet.region` já lê). Evita textura mais larga que o limite da placa de vídeo.
-- O Andarilho tem poses só para habilidades: `skill_spin` (giro completo), `skill_charge` (carga), `skill_sheath` (postura de espera), `skill_plunge` (de joelho, lâmina cravada) e `skill_finale` (espada erguida). Entram como batidas em `roster/classes/errant.gd`.
+- O Andarilho tem poses só para habilidades: `skill_spin` (giro completo), `skill_charge` (carga), `skill_sheath` (postura de espera), `skill_plunge` (de joelho, lâmina cravada) e `skill_finale` (espada erguida). Entram como batidas em `roster/classes/general.gd`.

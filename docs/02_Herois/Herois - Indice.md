@@ -13,7 +13,7 @@ Heróis pré-definidos (sem criação de personagem). Cada um tem história e tr
 ## Notas
 | Herói | Classes (arma) |
 |---|---|
-| [[O Andarilho]] | Errante (espada longa), Esfolador (facas), Coveiro (pá), Batedor (besta) |
+| [[O Andarilho]] | General (espada longa) |
 | [[A Penitente]] | Carrasca (malho), Turiferária (turíbulo), Disciplinante (flagelo), Veladora (círio) |
 
 Para criar um herói, use [[Template - Heroi]].

@@ -48,10 +48,10 @@ Regras de bolso para ajustar números:
 ### Tipos de dano
 | Tipo | Efeito | Quem usa |
 |------|--------|----------|
-| cortante | nenhum efeito extra; números equilibrados | Errante |
-| contundente | empurrão grande; mais golpes pesados (quebram a postura de quem está atacando) | Coveiro, Carrasca |
-| perfurante | projéteis; os fortes atravessam a fileira | Batedor |
-| sangramento | 1 de dano a cada 0,5 s por 3 s; **acumula até 3 vezes** (premia bater rápido) | Esfolador, Disciplinante |
+| cortante | nenhum efeito extra; números equilibrados | General |
+| contundente | empurrão grande; mais golpes pesados (quebram a postura de quem está atacando) | Carrasca |
+| perfurante | projéteis; os fortes atravessam a fileira | (nenhuma por enquanto) |
+| sangramento | 1 de dano a cada 0,5 s por 3 s; **acumula até 3 vezes** (premia bater rápido) | Disciplinante |
 | fogo | queimadura: 2 de dano a cada 0,5 s por 2 s; **não acumula** (premia espalhar) | Turiferária, Veladora |
 
 Sangramento e queimadura não interrompem nem empurram o inimigo.
@@ -81,10 +81,7 @@ Sangramento e queimadura não interrompem nem empurram o inimigo.
 
 | Classe | Arma | Tipo | Vida | Velocidade | dano/alcance/ritmo/defesa/controle |
 |--------|------|------|------|------------|-----------------------------------|
-| Errante | espada longa | cortante | 100 | 70 | 3 / 3 / 3 / 3 / 3 |
-| Esfolador | facas de esfola | sangramento | 85 | 80 | 4 / 1 / 5 / 2 / 3 |
-| Coveiro | pá de cova | contundente | 120 | 62 | 4 / 3 / 1 / 4 / 3 |
-| Batedor | besta de repetição | perfurante | 80 | 72 | 2 / 5 / 3 / 1 / 4 |
+| General | espada longa | cortante | 100 | 70 | 3 / 3 / 3 / 3 / 3 |
 
 **[[A Penitente]]**
 
@@ -127,8 +124,8 @@ As habilidades de cada classe estão na ficha do herói.
 - **Estado**: `src/actors/heroes/states/skill_state.gd`.
 - **Tela**: `src/ui/hud/hud_bars.gd` (barra de mana e nome da classe), `src/ui/hud/skill_bar.gd` (as 4 casas, nome da habilidade e entrada da suprema), `src/ui/lobby/class_select_menu.gd`.
 - **Efeito**: `src/vfx/skill_fx.gd` e filhos, desenhados à mão para a visão lateral e pedidos por `Vfx.skill()`. Cada acerto escolhe o seu pela forma (`SkillStrike.visual()`): corte (`slash`/`rising`), corte que racha o chão (`cleave`), giro (`moon`), tremor (`quake`) e pira (`pyre`). `SkillKit.look()` troca o efeito de um acerto. O começo da habilidade mostra `Vfx.cast()` e avanços rápidos deixam vultos.
-- **Encenação**: as habilidades sobem de tom com o degrau (I simples e de área curta, II com desfecho, III coreografia de área grande, IV longa e de tela inteira). `SkillKit.stage()` escurece o cenário (`StageDim`) e fecha a câmera (`GameFeel.focus`). Cada batida pode saltar ou mergulhar (`rise`), esperar o chão para acertar (`land_strike`) e carregar durante a antecipação (`charge`), tudo ajustado por `SkillKit.tune()`. Efeitos extras: `scar` (risco que fica no ar e estoura depois), `wave` (onda de corte), `fire_moon`, `eruption` e `inferno`. Acerto com dano 0 é só cenografia. Exemplo completo: `roster/classes/errant.gd`.
-- **Níveis**: cada habilidade sobe até o nível 3 e cada nível é uma encenação mais completa (o 1 e o 2 terminam antes ou têm menos efeito). `SkillKit.ranked([nível1, nível2, nível3])` junta as versões; `SkillData.at_level()` devolve a do nível pedido e `Hero.skill_at()` já entrega a que o jogador comprou. O nível fica em `Profile` (`skill_level`, `buy_skill_level`), por herói e classe, e custa cinzas: 12 e 30 vezes o degrau. Compra-se na santa do Refúgio, página "Habilidades" do menu de votos. A barra mostra uma marca por nível em cada casa. Por enquanto só o Errante tem os três níveis; as outras classes ficam com versão única.
+- **Encenação**: as habilidades sobem de tom com o degrau (I simples e de área curta, II com desfecho, III coreografia de área grande, IV longa e de tela inteira). `SkillKit.stage()` escurece o cenário (`StageDim`) e fecha a câmera (`GameFeel.focus`). Cada batida pode saltar ou mergulhar (`rise`), esperar o chão para acertar (`land_strike`) e carregar durante a antecipação (`charge`), tudo ajustado por `SkillKit.tune()`. Efeitos extras: `scar` (risco que fica no ar e estoura depois), `wave` (onda de corte), `fire_moon`, `eruption` e `inferno`. Acerto com dano 0 é só cenografia. Exemplo completo: `roster/classes/general.gd`.
+- **Níveis**: cada habilidade sobe até o nível 3 e cada nível é uma encenação mais completa (o 1 e o 2 terminam antes ou têm menos efeito). `SkillKit.ranked([nível1, nível2, nível3])` junta as versões; `SkillData.at_level()` devolve a do nível pedido e `Hero.skill_at()` já entrega a que o jogador comprou. O nível fica em `Profile` (`skill_level`, `buy_skill_level`), por herói e classe, e custa cinzas: 12 e 30 vezes o degrau. Compra-se na santa do Refúgio, página "Habilidades" do menu de votos. A barra mostra uma marca por nível em cada casa. Por enquanto só o General (Andarilho) tem os três níveis; as classes da Penitente ficam com versão única.
 - **Pátio de Treino**: cena `src/world/training/training.tscn` (mapa `training_yard`), aberta por um ponto do Refúgio (`SceneFlow.go_to_training`). Tem um boneco que não cai (`TrainingDummy`, mostra a soma do dano da sequência), mana infinita e habilidades sem recarga (`Hero.free_skills`). No quadro de treino (`TrainingMenu`) o nível de cada habilidade começa no máximo e troca de graça; vale só lá dentro (`Profile.practice` e `set_practice_level`, nada vai para o disco).
 
 ### Como criar uma classe

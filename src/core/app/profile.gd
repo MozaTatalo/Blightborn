@@ -206,6 +206,18 @@ func load_from_disk() -> void:
 	_classes = data.get("classes", {}) if data.get("classes") is Dictionary else {}
 	_supplies = data.get("supplies", {}) if data.get("supplies") is Dictionary else {}
 	_skill_levels = data.get("skill_levels", {}) if data.get("skill_levels") is Dictionary else {}
+	_rename_class(&"wanderer", "errant", "general")
+
+
+## Uma classe mudou de id: leva junto a escolha e os níveis já gravados.
+func _rename_class(hero_id: StringName, old_id: String, new_id: String) -> void:
+	if str(_classes.get(String(hero_id), "")) == old_id:
+		_classes[String(hero_id)] = new_id
+	var prefix := "%s/%s/" % [hero_id, old_id]
+	for key: String in _skill_levels.keys():
+		if key.begins_with(prefix):
+			_skill_levels["%s/%s/%s" % [hero_id, new_id, key.trim_prefix(prefix)]] = _skill_levels[key]
+			_skill_levels.erase(key)
 
 
 ## Apaga todo o progresso (debug e testes).
