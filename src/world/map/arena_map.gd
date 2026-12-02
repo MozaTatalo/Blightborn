@@ -27,6 +27,8 @@ var layout: MapLayout
 
 var _catalog: PropCatalog
 var _scenery: Node2D
+## Peças já montadas: { "name": StringName, "node": Node2D }.
+var _placed: Array[Dictionary] = []
 
 
 func _ready() -> void:
@@ -61,6 +63,25 @@ func _ready() -> void:
 ## Devolve o início do herói se o nome não existir.
 func marker_position(marker: StringName) -> Vector2:
 	return to_global(layout.markers.get(marker, Vector2(layout.hero_start, 0.0)))
+
+
+## Sprite da peça [param prop_name] mais perto de [param near] (global), ou
+## [code]null[/code]. Peça que é cena (braseiro, fogueira) devolve a base dela.
+## Serve para marcar com contorno o que é interativo (ver [method Interactable.mark]).
+func prop_sprite(prop_name: StringName, near: Vector2) -> Sprite2D:
+	var best: Node2D = null
+	for entry: Dictionary in _placed:
+		var node: Node2D = entry["node"]
+		if entry["name"] == prop_name and (best == null
+				or absf(node.global_position.x - near.x) < absf(best.global_position.x - near.x)):
+			best = node
+	if best == null or best is Sprite2D:
+		return best as Sprite2D
+	for child: Node in best.get_children():
+		var sprite := child as Sprite2D
+		if sprite != null and sprite.region_enabled:
+			return sprite
+	return null
 
 
 ## Trecho do mundo que a câmera pode mostrar: o palco e os muros das pontas.
@@ -137,8 +158,10 @@ func _build_props() -> void:
 			var node := prop_scenes[prop_name].instantiate() as Node2D
 			node.position = at
 			_scenery.add_child(node)
+			_placed.append({"name": prop_name, "node": node})
 			continue
 		var sprite := _place(prop_name, at)
+		_placed.append({"name": prop_name, "node": sprite})
 		var light := _catalog.prop_light(prop_name)
 		if not light.is_empty():
 			sprite.add_child(_make_light(light))

@@ -31,20 +31,25 @@ func _ready() -> void:
 	if camera:
 		camera.snap_to_target()
 
-	_place(campfire, &"campfire", hero_menu)
-	_place(shrine, &"shrine", talent_menu)
+	_place(campfire, &"campfire", hero_menu, &"campfire")
+	_place(shrine, &"shrine", talent_menu, &"statue")
 	if training:
 		training.global_position = map.marker_position(&"training")
 		training.interacted.connect(SceneFlow.go_to_training)
+		training.mark(map.prop_sprite(&"stake_skull", training.global_position))
 	if collector:
 		collector.global_position = map.marker_position(&"collector")
-		(collector.get_node(^"Talk") as Interactable).interacted.connect(_talk_to_collector)
+		var talk := collector.get_node(^"Talk") as Interactable
+		talk.interacted.connect(_talk_to_collector)
+		talk.mark((collector.get_node(^"Visual") as SheetVisual).body)
 
 
-func _place(point: Interactable, marker: StringName, menu: ListMenu) -> void:
+## Põe o ponto no marcador, liga o menu e contorna a peça [param prop] dali.
+func _place(point: Interactable, marker: StringName, menu: ListMenu, prop: StringName) -> void:
 	if point == null:
 		return
 	point.global_position = map.marker_position(marker)
+	point.mark(map.prop_sprite(prop, point.global_position))
 	if menu:
 		point.interacted.connect(menu.open)
 
