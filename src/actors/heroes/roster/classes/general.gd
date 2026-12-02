@@ -1,0 +1,190 @@
+class_name GeneralClass
+extends RefCounted
+## Andarilho · General: espada longa. A única classe dele: corta, esquiva e
+## emenda, com quatro habilidades que sobem de tom.
+## Desenho e orçamento em docs/04_Sistemas/Classes e Habilidades.md.
+
+const A1 := &"attack_1"
+const A2 := &"attack_2"
+const A3 := &"attack_3"
+const RUN := &"attack_run"
+const AIR := &"attack_air"
+const SPIN := &"skill_spin"
+const CHARGE := &"skill_charge"
+const SHEATH := &"skill_sheath"
+const PLUNGE := &"skill_plunge"
+const FINALE := &"skill_finale"
+
+
+static func build() -> ClassData:
+	var c := ClassData.new()
+	c.id = &"general"
+	c.title = "General"
+	c.weapon = "espada longa"
+	c.style = "Equilíbrio entre golpe e esquiva. Vive de não ser atingido."
+	c.damage_type = "cortante"
+	c.sheet_path = "res://assets/sprites/heroes/wanderer"
+	c.trail_color = Color(0.82, 0.9, 1.0)
+	c.ratings = {"dano": 3, "alcance": 3, "ritmo": 3, "defesa": 3, "controle": 3}
+	c.combo = [
+		HeroData.attack(&"slash_1", A1, 8, Vector3(0.10, 0.08, 0.22), 45.0, 80.0, 0.05, 0.2),
+		HeroData.attack(&"slash_2", A2, 10, Vector3(0.12, 0.08, 0.26), 50.0, 95.0, 0.06, 0.25),
+		HeroData.attack(&"heavy", A3, 18, Vector3(0.22, 0.10, 0.40), 85.0, 210.0, 0.12, 0.55, true),
+	]
+	c.skills = [
+		SkillKit.ranked([_passing_cut(1), _passing_cut(2), _passing_cut(3)]),
+		SkillKit.ranked([_half_moon(1), _half_moon(2), _half_moon(3)]),
+		SkillKit.ranked([_seven_graves(1), _seven_graves(2), _seven_graves(3)]),
+		SkillKit.ranked([_village_pyre(1), _village_pyre(2), _village_pyre(3)]),
+	]
+	return c
+
+
+# As quatro habilidades sobem de tom: a I é um corte seco, a II já tem
+# desfecho, a III é uma coreografia e a IV para a arena para acontecer.
+# Cada uma tem três níveis: o 3 é a encenação completa, o 1 e o 2 terminam
+# antes ou têm menos efeito.
+
+## I · Corte de Passagem. Nível 1: um avanço e um corte. Nível 2: dois
+## cortes. Nível 3: os cortes deixam um X no ar que estoura logo depois.
+static func _passing_cut(level: int) -> SkillData:
+	var strikes: Array[SkillStrike] = [SkillKit.front(14, 16.0, 16.0, 120.0)]
+	if level >= 2:
+		strikes.append(SkillKit.look(SkillKit.front(14, 16.0, 16.0, 120.0, false, &"", 0.09), &"rising"))
+	if level >= 3:
+		strikes.append(SkillKit.look(SkillKit.front(0, 4.0, 24.0, 0.0, false, &"", 0.02), &"scar", 0.50))
+		strikes.append(SkillKit.look(SkillKit.front(0, 22.0, 24.0, 0.0, false, &"", 0.10), &"scar", 0.42))
+		strikes.append(SkillKit.look(SkillKit.front(16, 12.0, 26.0, 160.0, true, &"", 0.50), &"none"))
+	var text: String = [
+		"Avança cortando quem estiver no caminho.",
+		"Avança com dois cortes seguidos.",
+		"Avança com dois cortes que ficam no ar e estouram em seguida.",
+	][level - 1]
+	return SkillKit.skill(&"passing_cut", 1, "Corte de Passagem", text, [
+		SkillKit.beat(RUN, Vector3(0.10, 0.16, 0.24 if level < 3 else 0.42), 250.0, strikes),
+	])
+
+
+## II · Meia-Lua. Nível 1: um giro com dois acertos. Nível 2: mais um corte
+## para cima. Nível 3: ele carrega a lâmina e o corte solta uma onda.
+static func _half_moon(level: int) -> SkillData:
+	var beats: Array[AttackData] = [
+		# Um giro completo do corpo, com dois acertos em volta.
+		SkillKit.beat(SPIN, Vector3(0.08, 0.30, 0.10 if level > 1 else 0.24), 30.0, [
+			SkillKit.around(18, 34.0, 160.0, false, &"", 0.04),
+			SkillKit.look(SkillKit.around(22, 40.0, 200.0, true, &"", 0.18), &"moon"),
+		], true),
+	]
+	if level >= 3:
+		beats.append(_pose(CHARGE, 0.32, &"blade"))
+	if level >= 2:
+		var finish: Array[SkillStrike] = [SkillKit.look(SkillKit.front(16 if level == 2 else 10, 18.0, 20.0, 160.0), &"rising")]
+		if level >= 3:
+			finish.append(SkillKit.look(SkillKit.bolt(24, 190.0, 0.0, true, true, &"", 0.0, 20.0, 340.0), &"wave"))
+		beats.append(SkillKit.beat(A3, Vector3(0.12 if level == 2 else 0.08, 0.10, 0.36), 60.0, finish, true))
+	var text: String = [
+		"Um giro largo que abre espaço em volta.",
+		"Um giro largo e um corte para cima.",
+		"Um giro largo e uma onda de corte que atravessa a fila.",
+	][level - 1]
+	return SkillKit.skill(&"half_moon", 2, "Meia-Lua", text, beats)
+
+
+## III · Sete Covas. Nível 1: entra correndo, três cortes e o corte final.
+## Nível 2: seis cortes que deixam riscos no ar e estouram com o sétimo.
+## Nível 3: o cenário escurece e ele segura a lâmina antes de estourar tudo.
+static func _seven_graves(level: int) -> SkillData:
+	const CUT := Vector3(0.04, 0.05, 0.04)
+	const DRAW := 0.08
+	var hold := 0.50 if level >= 3 else 0.0
+	var cuts := 3 if level == 1 else 6
+	var beats: Array[AttackData] = [
+		SkillKit.beat(RUN, Vector3(0.10, 0.14, 0.08), 260.0, [SkillKit.front(10, 16.0, 16.0, 60.0)]),
+	]
+	var cut_time := CUT.x + CUT.y + CUT.z
+	for index: int in cuts:
+		var strikes: Array[SkillStrike] = [
+			SkillKit.look(SkillKit.front(9, 18.0, 17.0, 20.0), &"slash" if index % 2 == 0 else &"rising"),
+		]
+		if level >= 2:
+			# Cada risco dura até o instante em que o último corte sai.
+			var wait := (cuts - 1 - index) * cut_time + CUT.y + CUT.z + DRAW + ScarFx.BURST
+			if hold > 0.0:
+				wait += hold + POSE_TAIL
+			strikes.append(SkillKit.look(SkillKit.front(0, 16.0 + 11.0 * index, 26.0, 0.0), &"scar", wait))
+		beats.append(SkillKit.beat(A1 if index % 2 == 0 else A2, CUT, 55.0, strikes))
+	if hold > 0.0:
+		beats.append(_pose(SHEATH, hold, &"blade"))
+	var reach := 30.0 if level == 1 else 62.0
+	var finish: Array[SkillStrike] = [SkillKit.front(46, reach * 0.7, reach, 340.0, true)]
+	if level >= 2:
+		finish.append(SkillKit.look(SkillKit.front(12, reach * 0.7, reach, 0.0, false, &"", 0.05), &"none"))
+	if level >= 3:
+		finish.append(SkillKit.look(SkillKit.front(12, reach * 0.7, reach, 0.0, false, &"", 0.10), &"none"))
+	beats.append(SkillKit.beat(A3, Vector3(DRAW if level >= 2 else 0.16, 0.12, 0.50), 70.0, finish, true))
+	var text: String = [
+		"Três cortes rápidos e um último, de cima para baixo.",
+		"Seis riscos que ficam no ar e um sétimo corte que estoura todos.",
+		"Seis riscos no ar; ele segura a lâmina e o sétimo corte estoura todos de uma vez.",
+	][level - 1]
+	return SkillKit.stage(SkillKit.skill(&"seven_graves", 3, "Sete Covas", text, beats), 0.45 if level >= 3 else 0.0)
+
+
+## IV · Pira da Vila. Nível 1: carrega o fogo, salta e crava a lâmina numa
+## coluna de fogo. Nível 2: emenda três giros em chamas cada vez mais
+## largos. Nível 3: segura de novo, ergue a espada e a tela inteira arde.
+static func _village_pyre(level: int) -> SkillData:
+	var beats: Array[AttackData] = [
+		# Carga: o fogo vem até ele.
+		_pose(CHARGE, 0.90 if level >= 3 else 0.60, &"fire"),
+		# Salto e mergulho: ele cai de joelho cravando a lâmina e o chão cospe
+		# uma coluna de fogo.
+		SkillKit.tune(SkillKit.beat(&"jump", Vector3(0.04, 0.34, 0.0), 40.0, []), {&"rise": 440.0}),
+		SkillKit.tune(SkillKit.beat(AIR, Vector3(0.10, 0.10, 0.0), 0.0, []), {&"rise": -620.0, &"land_strike": true}),
+		SkillKit.beat(PLUNGE, Vector3(0.03, 0.08, 0.50 if level > 1 else 0.80), 0.0, [
+			SkillKit.look(SkillKit.around(50 if level > 1 else 80, 52.0, 300.0, true, &"burn"), &"eruption"),
+		], true),
+	]
+	if level >= 2:
+		beats.append_array(_fire_dance())
+	if level >= 3:
+		# Final: segura, puxa o fogo de volta, ergue a espada e solta tudo.
+		beats.append(_pose(CHARGE, 0.70, &"fire"))
+		beats.append(SkillKit.beat(FINALE, Vector3(0.05, 0.14, 1.00), 0.0, [
+			SkillKit.look(SkillKit.around(110, 330.0, 420.0, true, &"burn"), &"inferno"),
+		], true))
+	var text: String = [
+		"Salta e crava a lâmina: uma coluna de fogo sobe do chão.",
+		"Crava a lâmina em fogo e dança três giros em chamas.",
+		"A lâmina acende com o fogo que queimou a vila. A tela inteira arde.",
+	][level - 1]
+	return SkillKit.stage(SkillKit.skill(&"village_pyre", 4, "Pira da Vila", text, beats),
+		[0.5, 0.6, 0.7][level - 1], 1.25 if level >= 3 else 1.0)
+
+
+## Dança da Pira: giro, corte e giro em chamas, cada um mais largo.
+static func _fire_dance() -> Array[AttackData]:
+	return [
+		SkillKit.beat(SPIN, Vector3(0.06, 0.26, 0.06), 40.0, [
+			SkillKit.look(SkillKit.around(26, 48.0, 160.0, false, &"burn", 0.06), &"fire_moon"),
+			SkillKit.look(SkillKit.around(0, 60.0, 0.0, false, &"burn", 0.12), &"pyre"),
+		]),
+		SkillKit.beat(A2, Vector3(0.10, 0.10, 0.16), 40.0, [
+			SkillKit.look(SkillKit.around(30, 58.0, 180.0, false, &"burn"), &"fire_moon"),
+			SkillKit.look(SkillKit.around(0, 84.0, 0.0, false, &"burn", 0.06), &"pyre"),
+		]),
+		SkillKit.beat(SPIN, Vector3(0.06, 0.26, 0.10), 40.0, [
+			SkillKit.look(SkillKit.around(34, 68.0, 220.0, true, &"burn", 0.06), &"fire_moon"),
+			SkillKit.look(SkillKit.around(0, 108.0, 0.0, false, &"burn", 0.12), &"pyre"),
+		], true),
+	]
+
+
+## Segundos que uma pose leva para terminar depois de segurada.
+const POSE_TAIL := 0.04
+
+
+## Batida sem acerto: o herói só segura a pose [param animation] por
+## [param hold] segundos, com o efeito de carga [param charge].
+static func _pose(animation: StringName, hold: float, charge: StringName = &"") -> AttackData:
+	return SkillKit.tune(SkillKit.beat(animation, Vector3(hold, POSE_TAIL * 0.5, POSE_TAIL * 0.5), 0.0, []), {&"charge": charge})

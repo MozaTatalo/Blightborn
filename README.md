@@ -7,7 +7,7 @@ status: rascunho
 
 > *O mundo já morreu. Só falta alguém perceber.*
 
-**Blightborn** é um ARPG **100% PvE** (single-player e co-op) com **combate técnico**, em **pixel art isométrica 2:1** de tom **grimdark** (referências: Ragnarok Online, Diablo II). Num mundo devastado por uma praga, heróis pré-definidos — cada um com sua história e seus traumas — lutam sempre em desvantagem, com recursos escassos.
+**Blightborn** é um ARPG **100% PvE** (single-player e co-op) com **combate técnico**, em **pixel art 2D de visão lateral (plataforma)** de tom **grimdark** (referências: Ragnarok Online, Diablo II). Num mundo devastado por uma praga, heróis pré-definidos — cada um com sua história e seus traumas — lutam sempre em desvantagem, com recursos escassos.
 
 ## Status
 
@@ -17,7 +17,7 @@ status: rascunho
 
 1. Instale o [Godot 4.4+](https://godotengine.org/download) (versão padrão, não .NET).
 2. No Project Manager, **Import** → selecione `project.godot` na raiz do repositório.
-3. **F5** abre a arena de teste: WASD move, J/clique ataca (combo de 3), Espaço esquiva.
+3. **F5** abre a arena de teste: setas movem e pulam, Z ataca (combo de 3), X esquiva, Q W E R são as habilidades.
 
 ### Gerando o executável (Windows)
 

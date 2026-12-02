@@ -50,6 +50,19 @@ class Pose:
     weapon: np.ndarray = field(default_factory=lambda: vec(0, 1, 0))
     #: Balanço da capa/trapos para trás (0 = parada).
     sway: float = 0.0
+    #: Giro lateral da capa (+ = para a esquerda do personagem): o pano atrasa
+    #: em relação ao tronco nos golpes.
+    swirl: float = 0.0
+    #: Fase (radianos) da onda que corre pelo pano: o vento.
+    flutter: float = 0.0
+    #: Comprimento dos ossos (braço, antebraço) e (coxa, canela), se o
+    #: personagem não usa os de ``solve``.
+    arm: tuple | None = None
+    leg: tuple | None = None
+    #: Respiração (-1 = vazio, 1 = peito cheio): enche o tórax e sobe os ombros.
+    breath: float = 0.0
+    #: Para onde aponta o fio da lâmina (local). Sem isso, o fio fica para baixo.
+    edge: np.ndarray | None = None
 
 
 @dataclass
@@ -75,10 +88,46 @@ class Skeleton:
     foot_l: np.ndarray
     foot_r: np.ndarray
     weapon: np.ndarray
+    ankle_l: np.ndarray | None = None
+    ankle_r: np.ndarray | None = None
+    #: Direção do fio da arma (unitária, perpendicular a ``weapon``).
+    edge: np.ndarray | None = None
+
+
+#: Altura do tornozelo acima da sola.
+ANKLE = 1.3
+#: Quanto um membro pode esticar além do comprimento dos ossos antes de a
+#: ponta deixar de alcançar o alvo (poses exageradas de golpe).
+STRETCH = 1.12
+
+
+def two_bone(root: np.ndarray, target: np.ndarray, upper: float, lower: float, pole: np.ndarray,
+             stretch: float = STRETCH) -> tuple[np.ndarray, np.ndarray]:
+    """Cinemática inversa de dois ossos: devolve (junta do meio, ponta).
+
+    Os ossos têm comprimento fixo: se o alvo está perto, a junta dobra para o
+    lado de ``pole``; se está longe demais, o membro estica um pouco e depois
+    a ponta para antes do alvo."""
+    reach = target - root
+    distance = max(float(np.linalg.norm(reach)), 1e-6)
+    direction = reach / distance
+    total = upper + lower
+    scale = min(max(distance / total, 1.0), stretch)
+    upper, lower = upper * scale, lower * scale
+    distance = min(distance, (upper + lower) * 0.999)
+    along = (upper * upper - lower * lower + distance * distance) / (2 * distance)
+    height = np.sqrt(max(upper * upper - along * along, 0.0))
+    side = pole - direction * float(pole @ direction)
+    side = side / max(float(np.linalg.norm(side)), 1e-6)
+    return root + direction * along + side * height, root + direction * distance
 
 
 def solve(pose: Pose, torso: float = 9.5, neck: float = 2.2, head: float = 3.4, shoulder: float = 4.3,
-          hip: float = 2.2, elbow_bend: float = 1.6, knee_bend: float = 1.4) -> Skeleton:
+          hip: float = 2.2, arm: tuple = (5.6, 5.4), leg: tuple = (5.9, 5.5)) -> Skeleton:
+    """Resolve as juntas. Braços e pernas têm ossos de comprimento fixo
+    (``arm`` e ``leg``, ou os da própria pose) e dobram por cinemática inversa."""
+    arm = pose.arm or arm
+    leg = pose.leg or leg
     pitch, roll, twist = np.radians([pose.pitch, pose.roll, pose.twist])
     spine = unit(vec(np.sin(roll), np.sin(pitch) * np.cos(roll), np.cos(pitch) * np.cos(roll)))
     flat_side = vec(np.cos(twist), -np.sin(twist), 0.0)
@@ -90,27 +139,40 @@ def solve(pose: Pose, torso: float = 9.5, neck: float = 2.2, head: float = 3.4, 
     shoulder_l = chest + side * shoulder
     shoulder_r = chest - side * shoulder
 
-    def arm(start: np.ndarray, hand: np.ndarray, sign: float) -> tuple[np.ndarray, np.ndarray]:
+    def solve_arm(start: np.ndarray, hand: np.ndarray, sign: float) -> tuple[np.ndarray, np.ndarray]:
         hand_at = start + side * hand[0] + forward * hand[1] + spine * hand[2]
-        middle = (start + hand_at) / 2
-        bend = unit(-forward * 0.8 - spine * 0.2 + side * sign * 0.5)
-        slack = max(0.0, 1.0 - np.linalg.norm(hand_at - start) / 10.5)
-        return middle + bend * (elbow_bend + 4.0 * slack), hand_at
+        # O cotovelo aponta para trás, para baixo e para fora.
+        return two_bone(start, hand_at, arm[0], arm[1], unit(-forward * 0.8 - spine * 0.35 + side * sign * 0.55))
 
-    elbow_l, hand_l = arm(shoulder_l, pose.hand_l, 1.0)
-    elbow_r, hand_r = arm(shoulder_r, pose.hand_r, -1.0)
+    elbow_l, hand_l = solve_arm(shoulder_l, pose.hand_l, 1.0)
+    elbow_r, hand_r = solve_arm(shoulder_r, pose.hand_r, -1.0)
     flat_side = vec(1, 0, 0)
     hip_l = pose.pelvis + flat_side * hip
     hip_r = pose.pelvis - flat_side * hip
 
-    def leg(hip_at: np.ndarray, foot: np.ndarray) -> np.ndarray:
-        middle = (hip_at + foot) / 2
-        slack = max(0.0, 1.0 - np.linalg.norm(foot - hip_at) / 12.0)
-        return middle + vec(0, 1, 0) * (knee_bend + 5.0 * slack)
+    def solve_leg(hip_at: np.ndarray, foot: np.ndarray, sign: float) -> tuple[np.ndarray, np.ndarray]:
+        # O joelho aponta para a frente e um pouco para fora.
+        return two_bone(hip_at, foot + vec(0, 0, ANKLE), leg[0], leg[1], unit(vec(0.25 * sign, 1.0, 0.15)))
 
+    knee_l, ankle_l = solve_leg(hip_l, pose.foot_l, 1.0)
+    knee_r, ankle_r = solve_leg(hip_r, pose.foot_r, -1.0)
+    weapon = unit(pose.weapon)
     return Skeleton(pose.pelvis, spine, forward, side, chest, neck_at, head_at, shoulder_l, shoulder_r,
-                    elbow_l, elbow_r, hand_l, hand_r, hip_l, hip_r, leg(hip_l, pose.foot_l),
-                    leg(hip_r, pose.foot_r), pose.foot_l, pose.foot_r, unit(pose.weapon))
+                    elbow_l, elbow_r, hand_l, hand_r, hip_l, hip_r, knee_l, knee_r,
+                    ankle_l - vec(0, 0, ANKLE), ankle_r - vec(0, 0, ANKLE), weapon, ankle_l, ankle_r,
+                    blade_edge(weapon, pose.edge))
+
+
+def blade_edge(weapon: np.ndarray, hint: np.ndarray | None = None) -> np.ndarray:
+    """Fio da lâmina: a direção pedida (ou para baixo, como quem carrega a
+    espada), sem a parte que corre ao longo da arma."""
+    for candidate in (hint, vec(0, 0, -1), vec(1, 0, 0)):
+        if candidate is None:
+            continue
+        across = candidate - weapon * float(candidate @ weapon)
+        if float(np.linalg.norm(across)) > 0.25:
+            return unit(across)
+    return vec(0, 1, 0)
 
 
 def direction_basis(direction: int) -> tuple[np.ndarray, np.ndarray]:

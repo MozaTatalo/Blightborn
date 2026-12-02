@@ -1,0 +1,18 @@
+class_name RoomSpawn
+extends RefCounted
+## Um inimigo que mora numa sala: quem é e onde fica. Só dados.
+##
+## O [member id] é fixo e único dentro da sala. É por ele que o estado do
+## mundo ([code]WorldState[/code]) lembra quem já morreu, e é por ele que um
+## servidor vai dizer a todos os jogadores da sala de qual inimigo se trata.
+
+var id: StringName
+## Tipo do inimigo (ver [RoomPopulation.SCENES]).
+var kind: StringName
+## Posição dos pés (coordenadas da sala; y negativo = acima do chão).
+var at: Vector2
+## Quanto ele ronda para cada lado do ponto (px).
+var roam: float = 60.0
+var is_boss: bool = false
+## Nome mostrado na barra de vida (só chefe).
+var title: String = ""

@@ -10,6 +10,8 @@ extends Node
 
 ## [param trauma] de 0 a 1. A câmera soma e deixa decair.
 signal shake_requested(trauma: float)
+## Habilidade grande pede zoom; a câmera escuta.
+signal focus_requested(zoom: float, seconds: float)
 
 ## Escala do tempo durante o hitstop (0 = pausa total; um pouco acima de zero
 ## mantém a cena "viva").
@@ -40,6 +42,11 @@ func hitstop(duration: float) -> void:
 
 ## Pede tremor de câmera. [param trauma]: 0.2 golpe leve, 0.5 golpe pesado,
 ## 0.8+ catástrofe.
+## Fecha a câmera em [param zoom] por [param seconds] e volta sozinha.
+func focus(zoom: float, seconds: float) -> void:
+	focus_requested.emit(zoom, seconds)
+
+
 func shake(trauma: float) -> void:
 	if trauma > 0.0:
 		shake_requested.emit(trauma)

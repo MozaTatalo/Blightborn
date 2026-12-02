@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://src/actors/enemies/husk/husk.tscn" id="1_husk"]
+[ext_resource type="Script" path="res://src/actors/enemies/states/enemy_roam_state.gd" id="2_roam"]
+
+[node name="Husk" instance=ExtResource("1_husk")]
+aggro_range = 150.0
+roam_radius = 60.0
+
+[node name="Idle" parent="StateMachine" index="1"]
+script = ExtResource("2_roam")

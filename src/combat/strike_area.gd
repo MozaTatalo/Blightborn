@@ -1,0 +1,141 @@
+class_name StrikeArea
+extends Hitbox
+## Acerto solto no mundo: área de habilidade ou projétil (ver [SkillStrike]).
+##
+## Nasce pelo [method spawn], acerta cada alvo uma vez e some sozinho. Como
+## é um [Hitbox], inimigos e componentes o tratam igual a um golpe comum.
+##
+## O nó fica aos pés de quem solta; a forma de colisão sobe até a altura do
+## corpo. Projéteis voam em linha reta, sem gravidade.
+
+## Tempo (s) que uma área fica ligada.
+const AREA_LIFE := 0.12
+const ENEMY_HURTBOX_MASK := 16
+## Folha da onda de corte (tools/art/gen_fx.py).
+const WAVE: Texture2D = preload("res://assets/vfx/wave.png")
+const WAVE_FRAMES := 6
+
+var strike: SkillStrike
+var color: Color = Color.WHITE
+
+var _direction: Vector2 = Vector2.RIGHT
+var _travelled: float = 0.0
+var _life: float = AREA_LIFE
+
+
+## Cria o acerto [param data] de [param from] (o herói), mirado em
+## [param aim] (direção em tela), com o dano já calculado.
+static func spawn(from: Node2D, data: SkillStrike, aim: Vector2, final_damage: int, final_knockback: float,
+		tint: Color) -> StrikeArea:
+	var layer := from.get_tree().get_first_node_in_group(&"vfx_layer")
+	var parent: Node = layer if layer != null else from.get_parent()
+	var area := StrikeArea.new()
+	area.strike = data
+	area.attacker = from
+	area.color = tint
+	area.collision_layer = 0
+	area.collision_mask = ENEMY_HURTBOX_MASK
+	var shape := CollisionShape2D.new()
+	var circle := CircleShape2D.new()
+	circle.radius = data.radius
+	shape.shape = circle
+	shape.position = SideView.CHEST
+	area.add_child(shape)
+	# Leques abrem para cima e para baixo da mira.
+	area._direction = aim.rotated(deg_to_rad(data.spread)).normalized()
+	parent.add_child(area)
+	match data.shape:
+		SkillStrike.Shape.AROUND:
+			area.global_position = from.global_position
+		_:
+			area.global_position = from.global_position + area._direction * data.distance
+	area.affliction = data.affliction
+	# Acerto sem dano é só cenografia (risco no ar, chamas de enfeite).
+	if data.damage > 0:
+		area.activate(final_damage, final_knockback, data.heavy)
+	area._announce()
+	return area
+
+
+func _ready() -> void:
+	super()
+	var mat := CanvasItemMaterial.new()
+	# A onda é folha de pixel art opaca; o resto brilha somando luz.
+	if strike == null or strike.fx != &"wave":
+		mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	material = mat
+	hit_landed.connect(_on_hit_landed)
+
+
+func _physics_process(delta: float) -> void:
+	if strike.shape == SkillStrike.Shape.BOLT:
+		var step := strike.speed * delta
+		global_position += _direction * step
+		_travelled += step
+		if _travelled >= strike.reach:
+			queue_free()
+		queue_redraw()
+		return
+	_life -= delta
+	if _life <= 0.0:
+		queue_free()
+
+
+func _draw() -> void:
+	if strike.shape != SkillStrike.Shape.BOLT:
+		return
+	var lift := SideView.CHEST
+	if strike.fx == &"wave":
+		# Onda de corte: uma lua em pé, em pixel art, que voa de frente.
+		var cell := Vector2(WAVE.get_width() / float(WAVE_FRAMES), WAVE.get_height())
+		var frame := int(_travelled / strike.speed * 14.0) % WAVE_FRAMES
+		var nose := strike.radius + 3.0
+		var region := Rect2(frame * cell.x, 0, cell.x, cell.y)
+		if _direction.x < 0.0:
+			var corner := (lift + Vector2(-nose, -cell.y * 0.5)).round()
+			draw_texture_rect_region(WAVE, Rect2(corner + Vector2(cell.x, 0.0), Vector2(-cell.x, cell.y)), region, color)
+		else:
+			draw_texture_rect_region(WAVE, Rect2((lift + Vector2(nose - cell.x, -cell.y * 0.5)).round(), cell), region, color)
+		return
+	# Projétil: um traço claro com cauda, na altura do corpo.
+	var tail := -_direction * (10.0 + strike.radius)
+	draw_line(lift + tail, lift, Color(color, 0.55), maxf(strike.radius * 0.5, 2.0))
+	draw_line(lift + tail * 0.4, lift, Color(1, 1, 1, 0.9), 1.0)
+	draw_circle(lift, maxf(strike.radius * 0.45, 1.5), Color(color, 0.9))
+
+
+## Efeito de quando o acerto nasce.
+func _announce() -> void:
+	if strike.shape == SkillStrike.Shape.BOLT:
+		return
+	# O nó de um acerto à frente nasce deslocado: o efeito volta aos pés do herói.
+	var feet := global_position - _direction * strike.distance if strike.shape == SkillStrike.Shape.FRONT else global_position
+	var side := -1.0 if _direction.x < 0.0 else 1.0
+	var kind := strike.visual()
+	Vfx.skill(kind, feet, side, color, strike.radius, strike.distance if strike.shape == SkillStrike.Shape.FRONT else 0.0,
+		strike.heavy, strike.fx_time)
+	if kind == &"scar" or kind == &"none":
+		return
+	# Os golpes grandes sacodem a tela mesmo sem acertar ninguém.
+	match kind:
+		&"cleave", &"quake":
+			GameFeel.shake(0.45)
+		&"eruption":
+			GameFeel.shake(0.8)
+			GameFeel.hitstop(0.10)
+		&"inferno":
+			GameFeel.shake(1.0)
+			GameFeel.hitstop(0.18)
+	var burst_at := feet + Vector2(side * strike.distance, -6.0)
+	Vfx.shards(burst_at, color, 10 if strike.heavy else 4)
+	if strike.heavy:
+		Vfx.dust(feet + Vector2(side * strike.distance, 0.0), 6)
+	if strike.affliction == &"burn":
+		Vfx.embers(burst_at, 10)
+
+
+func _on_hit_landed(_hurtbox: Hurtbox) -> void:
+	if strike.shape == SkillStrike.Shape.BOLT and not strike.pierce:
+		Vfx.shards(global_position + SideView.CHEST, color, 4)
+		queue_free()

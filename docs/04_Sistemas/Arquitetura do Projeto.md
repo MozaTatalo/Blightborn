@@ -9,7 +9,7 @@ status: em-progresso
 > **Engine: Godot 4 (4.4+), GDScript tipado.** Decidido em 2026-11-30. Ver [[Questoes em Aberto#Decididas]].
 
 ## Por que Godot 4
-- **2D de primeira classe**: `TileMapLayer` com formato isométrico nativo, `y_sort`, pixel snap e escala inteira de viewport.
+- **2D de primeira classe**: `TileMapLayer`, física 2D de plataforma, pixel snap e escala inteira de viewport.
 - **Pixel art**: filtro *nearest* global e snap de transformações/vértices evitam *shimmering*.
 - **Co-op**: API de multiplayer de alto nível (`MultiplayerSpawner`/`Synchronizer`) já embutida.
 - **Licença MIT**, sem royalties; editor leve; GDScript rápido para iterar.
@@ -23,15 +23,20 @@ status: em-progresso
 | Filtro de textura | Nearest | Pixel art nítido |
 | Snap 2D | transformações e vértices | Sem subpixel |
 | Renderer | GL Compatibility | Hardware amplo (inclusive Steam Deck e web) |
-| Tile iso | 64×32 (provisório) | Em `IsoMath.TILE_SIZE`; ver [[Questoes em Aberto]] |
+| Câmera | visão lateral (plataforma) | Ver [[Visao Lateral]] |
 | Física | 60 ticks/s | Timings de combate determinísticos por frame |
 
 ### Input (Project Settings > Input Map)
-| Ação | Teclado/mouse | Controle |
-|------|---------------|----------|
-| `move_*` | WASD / setas | Analógico esquerdo |
-| `attack` | J / clique esquerdo (mira no cursor) | X (Xbox) / □ |
-| `dodge` | Espaço / clique direito | B (Xbox) / ○ |
+Só teclado e controle, sem mouse. Tabela completa em [[Visao Lateral]].
+
+| Ação | Teclado | Controle |
+|------|---------|----------|
+| `move_*` | setas | Analógico esquerdo |
+| `jump` | seta ↑ / Espaço | A (Xbox) / ✕ |
+| `attack` | Z | X (Xbox) / □ |
+| `dodge` | X / Shift | B (Xbox) / ○ |
+| `skill_1..4` | A S D F | RB, LT, RT, R3 |
+| `interact` / `use_item` | C ou Enter / Q | Y / Start |
 
 ### Camadas de física
 | # | Nome | Quem está |
@@ -57,15 +62,15 @@ res://
 │   ├── core/            # Genérico, sem regra de jogo
 │   │   ├── state_machine/   # StateMachine + State
 │   │   ├── feel/            # GameFeel (hitstop, tremor)
-│   │   └── iso/             # IsoMath (projeção 2:1)
+│   │   └── view/            # SideView (regras da visão lateral)
 │   ├── components/      # Peças reutilizáveis: Health, Stamina, Hitbox, Hurtbox, InputBuffer
 │   ├── actors/
 │   │   ├── common/          # ActorSheet e SheetVisual (folhas de sprites)
 │   │   ├── heroes/          # Hero, estados, dados de golpe
 │   │   └── enemies/         # Enemy, estados de IA, cenas (Carcaça)
-│   ├── camera/          # IsoCamera
+│   ├── camera/          # SideCamera
 │   ├── world/           # Arenas, ondas, luz e objetos de cenário
-│   │   └── map/             # MapLayout, ArenaMap, NavGrid (ver Mapa e Cenario)
+│   │   └── map/             # MapLayout, ArenaMap (ver Mapa e Cenario)
 │   ├── audio/           # Sons (placeholder gerado em código)
 │   ├── vfx/             # Partículas, números de dano, manchas
 │   └── ui/              # HUD
@@ -89,15 +94,15 @@ res://
 | `Hurtbox` | Área que recebe golpes; `invulnerable` para i-frames |
 | `Hitbox` | Área ofensiva; ligada só na fase ativa do golpe; acerta cada alvo uma vez |
 | `InputBuffer` | Guarda inputs por ~0,2 s para encadear combos |
-| `IsoMath` | Conversão chão ↔ tela, 8 direções, tile ↔ tela |
-| `IsoCamera` | Segue um alvo com suavização independente de FPS |
+| `SideView` | Lado para onde olhar, velocidade de corrida, camada das plataformas |
+| `SideCamera` | Segue o alvo na horizontal, altura fixa, para nas pontas do palco |
 
-## Movimento isométrico
-A velocidade é calculada **no chão** (cartesiano) e projetada na tela (`IsoMath.screen_dir_to_velocity`). Resultado: "cima" no teclado anda para cima na tela, e a distância real percorrida é igual em todas as direções (na tela a horizontal fica ~1,41× mais rápida que a vertical, como deve ser em 2:1).
+## Movimento
+Plataforma 2D em visão lateral: andar para os lados, pular e cair com gravidade. Todo estado move o corpo por `Hero.step` / `Enemy.step`. Detalhes em [[Visao Lateral]].
 
 ## Próximos passos técnicos
-- [ ] Tileset isométrico real (`TileMapLayer`) e colisão de cenário.
-- [ ] Sprites em 8 direções ligados a `animation_requested`.
+- [ ] Fases com altura de verdade (vários andares) e `TileMapLayer`.
+- [ ] Sprites definitivos (PixelLab), uma direção, ver [[Import de Sprites]].
 - [ ] Primeiro inimigo com IA usando a mesma `StateMachine`.
 - [ ] Desenho do co-op (local/online) antes de crescer o código de input.
 
@@ -106,3 +111,11 @@ A velocidade é calculada **no chão** (cartesiano) e projetada na tela (`IsoMat
 - [[Maquina de Estados do Heroi]]
 - [[GDD - Visao Geral]]
 - [[Questoes em Aberto]]
+
+## Contorno do que é interativo
+
+Tudo com que o herói interage tem um contorno branco de 1 px, sempre visível, que fica cheio e pulsa quando ele está ao alcance. `Interactable.mark(sprite)` liga o ponto ao sprite que o representa (`InteractOutline`, shader `assets/shaders/silhouette.gdshader`); peça do cenário se acha com `ArenaMap.prop_sprite(nome, posição)`. A Brecha é um bloco inteiro de muro, então desenha o próprio contorno em arco (`ArenaGate._draw`), e a Brecha de volta ganha um aro branco. Ponto interativo novo precisa marcar o seu.
+
+## Controles configuráveis
+
+Esc pausa o jogo em qualquer cena e abre a tela de controles (`PauseLayer` + `ControlsMenu`). Cada ação tem duas teclas (principal e alternativa; ← → escolhem qual, Delete esvazia a alternativa), trocadas na hora; tecla já usada troca de lugar com a outra ação, nenhuma ação fica sem tecla, e Esc e F11 são do jogo. `KeyBindings` (autoload) aplica no mapa de entrada e grava em `user://controls.json`. As dicas da tela leem o mapa de entrada (`Controls`), então acompanham sozinhas. Ação nova que o jogador deva poder trocar entra em `KeyBindings.ACTIONS`. O `ListMenu` agora rola quando a lista não cabe no painel.

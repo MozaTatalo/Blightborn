@@ -1,0 +1,50 @@
+class_name ManaComponent
+extends Node
+## Mana: o recurso das habilidades.
+##
+## Não regenera sozinha. Enche batendo com o combo básico, esquivando no
+## tempo certo e (pouco) apanhando: quem quer habilidade tem que se arriscar
+## de perto. A barra tem quatro quartos; a habilidade do degrau N gasta N.
+
+signal changed(current: float, maximum: float)
+## Tentou gastar sem ter o bastante.
+signal denied
+
+@export var max_mana: float = 100.0
+## Mana no começo da incursão.
+@export var starting_mana: float = 25.0
+## Treino (Refúgio): a mana não acaba.
+@export var infinite: bool = false
+
+var current: float
+
+
+func _ready() -> void:
+	current = minf(starting_mana, max_mana)
+
+
+func can_afford(cost: float) -> bool:
+	return infinite or current >= cost
+
+
+## Gasta [param cost]. Retorna [code]false[/code] (e emite [signal denied])
+## se faltar mana: habilidade não sai pela metade.
+func try_spend(cost: float) -> bool:
+	if not can_afford(cost):
+		denied.emit()
+		return false
+	if not infinite:
+		current -= cost
+		changed.emit(current, max_mana)
+	return true
+
+
+func gain(amount: float) -> void:
+	if amount <= 0.0 or current >= max_mana:
+		return
+	current = minf(current + amount, max_mana)
+	changed.emit(current, max_mana)
+
+
+func fill() -> void:
+	gain(max_mana)

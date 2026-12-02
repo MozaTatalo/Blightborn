@@ -38,5 +38,5 @@ func receive_hit(hitbox: Hitbox) -> bool:
 		return false
 	hit_received.emit(hitbox)
 	if health:
-		health.take_damage(hitbox.damage, hitbox.owner)
+		health.take_damage(hitbox.damage, hitbox.get_attacker())
 	return true

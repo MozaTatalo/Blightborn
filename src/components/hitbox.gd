@@ -5,6 +5,9 @@ extends Area2D
 ## Configure a máscara de colisão para as camadas de [Hurtbox] que ela pode
 ## atingir (ex.: herói atinge "enemy_hurtbox"). Cada ativação acerta cada alvo
 ## no máximo uma vez.
+##
+## O hitbox fica na altura do corpo ([constant SideView.CHEST]): dá para
+## escapar de um golpe pulando por cima dele.
 
 ## O golpe valeu (o alvo não estava invulnerável). Quem ataca usa isto para
 ## hitstop, tremor e som.
@@ -18,6 +21,11 @@ var damage: int = 0
 var knockback: float = 0.0
 ## Golpe pesado: quebra a postura de quem está no meio de um ataque.
 var heavy: bool = false
+## Mal deixado no alvo ([code]&"bleed"[/code], [code]&"burn"[/code]) ou vazio.
+var affliction: StringName = &""
+## Quem bate, quando o hitbox não pertence à cena dele (projéteis, áreas de
+## habilidade). Vazio = o [member Node.owner].
+var attacker: Node
 var _already_hit: Array[Hurtbox] = []
 
 
@@ -40,14 +48,19 @@ func deactivate() -> void:
 	set_deferred("monitoring", false)
 
 
-## Posiciona o hitbox na direção (em tela) para onde o dono está virado.
+## Quem responde pelo golpe (origem do empurrão e do dano).
+func get_attacker() -> Node:
+	return attacker if attacker != null else owner
+
+
+## Posiciona o hitbox do lado para onde o dono está virado, na altura do corpo.
 func aim(screen_dir: Vector2) -> void:
-	position = screen_dir.normalized() * reach
+	position = screen_dir.normalized() * reach + SideView.CHEST
 
 
 func _on_area_entered(area: Area2D) -> void:
 	var hurtbox := area as Hurtbox
-	if hurtbox == null or hurtbox.owner == owner or hurtbox in _already_hit:
+	if hurtbox == null or hurtbox.owner == get_attacker() or hurtbox in _already_hit:
 		return
 	_already_hit.append(hurtbox)
 	if hurtbox.receive_hit(self):

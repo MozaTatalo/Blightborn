@@ -1,85 +1,91 @@
 {
-	"cell": 16,
 	"props": {
 		"altar": {
 			"anchor": [
-				27,
-				30
+				33,
+				38
 			],
-			"footprint": [
-				32,
-				16
-			],
-			"height": 21,
+			"height": 38,
 			"kind": "prop",
 			"region": [
-				154,
-				97,
-				54,
-				44
+				336,
+				235,
+				66,
+				38
 			]
 		},
 		"barrel": {
 			"anchor": [
-				12,
-				19
+				11,
+				29
 			],
-			"footprint": [
-				10,
-				10
-			],
-			"height": 14,
+			"height": 29,
 			"kind": "prop",
 			"region": [
-				427,
-				154,
-				24,
-				25
+				32,
+				300,
+				22,
+				29
 			]
 		},
 		"barrel_broken": {
 			"anchor": [
-				12,
-				17
+				11,
+				25
 			],
-			"footprint": [
-				10,
-				10
-			],
-			"height": 12,
+			"height": 25,
 			"kind": "prop",
 			"region": [
-				70,
-				190,
-				24,
-				23
+				156,
+				300,
+				22,
+				25
 			]
 		},
 		"bedroll": {
 			"anchor": [
 				16,
-				10
+				8
 			],
-			"footprint": null,
-			"height": 4,
-			"kind": "flat",
+			"height": 8,
+			"kind": "prop",
 			"region": [
-				376,
-				190,
-				32,
-				18
+				51,
+				331,
+				33,
+				8
 			]
 		},
 		"blight_large": {
 			"anchor": [
-				24,
-				29
+				35,
+				42
 			],
-			"footprint": [
-				16,
-				16
+			"height": 42,
+			"kind": "prop",
+			"light": {
+				"color": [
+					0.7,
+					0.85,
+					0.25
+				],
+				"radius": 118,
+				"energy": 0.9,
+				"height": 18
+			},
+			"region": [
+				165,
+				235,
+				71,
+				42
+			]
+		},
+		"blight_medium": {
+			"anchor": [
+				14,
+				30
 			],
-			"height": 23,
+			"height": 30,
 			"kind": "prop",
 			"light": {
 				"color": [
@@ -88,54 +94,22 @@
 					0.25
 				],
 				"radius": 84,
-				"energy": 0.9,
-				"height": 8
-			},
-			"region": [
-				301,
-				97,
-				46,
-				42
-			]
-		},
-		"blight_medium": {
-			"anchor": [
-				13,
-				20
-			],
-			"footprint": [
-				12,
-				12
-			],
-			"height": 15,
-			"kind": "prop",
-			"light": {
-				"color": [
-					0.7,
-					0.85,
-					0.25
-				],
-				"radius": 60,
 				"energy": 0.75,
-				"height": 8
+				"height": 12
 			},
 			"region": [
-				228,
-				154,
-				34,
+				0,
+				300,
+				31,
 				30
 			]
 		},
 		"blight_small": {
 			"anchor": [
-				12,
-				14
+				9,
+				18
 			],
-			"footprint": [
-				8,
-				8
-			],
-			"height": 10,
+			"height": 18,
 			"kind": "prop",
 			"light": {
 				"color": [
@@ -143,931 +117,665 @@
 					0.85,
 					0.25
 				],
-				"radius": 38,
+				"radius": 54,
 				"energy": 0.55,
-				"height": 8
+				"height": 7
 			},
 			"region": [
-				95,
-				190,
-				26,
-				21
+				229,
+				300,
+				18,
+				18
 			]
 		},
 		"brazier": {
 			"anchor": [
-				11,
-				22
+				13,
+				37
 			],
-			"footprint": [
-				8,
-				8
-			],
-			"height": 16,
+			"height": 37,
 			"kind": "prop",
-			"light": {
-				"color": [
-					1.0,
-					0.6,
-					0.3
-				],
-				"radius": 120,
-				"energy": 1.3,
-				"height": 16
-			},
 			"region": [
-				283,
-				154,
-				22,
-				28
+				403,
+				235,
+				26,
+				37
 			]
 		},
 		"campfire": {
 			"anchor": [
-				17,
-				11
+				20,
+				13
 			],
-			"footprint": [
-				14,
-				14
-			],
-			"height": 5,
+			"height": 13,
 			"kind": "prop",
-			"light": {
-				"color": [
-					1.0,
-					0.6,
-					0.3
-				],
-				"radius": 150,
-				"energy": 1.4,
-				"height": 8
-			},
 			"region": [
-				227,
-				190,
-				34,
-				20
+				409,
+				300,
+				39,
+				13
 			]
 		},
 		"candles": {
 			"anchor": [
 				11,
-				10
+				19
 			],
-			"footprint": null,
-			"height": 8,
-			"kind": "small",
+			"height": 19,
+			"kind": "prop",
 			"light": {
 				"color": [
 					1.0,
 					0.7,
 					0.4
 				],
-				"radius": 42,
+				"radius": 60,
 				"energy": 0.8,
-				"height": 6
+				"height": 10
 			},
 			"region": [
-				431,
-				190,
+				206,
+				300,
 				22,
-				16
+				19
 			]
 		},
 		"crate": {
 			"anchor": [
-				15,
-				18
+				13,
+				23
 			],
-			"footprint": [
-				12,
-				12
-			],
-			"height": 11,
+			"height": 23,
 			"kind": "prop",
 			"region": [
-				396,
-				154,
-				30,
-				26
+				179,
+				300,
+				26,
+				23
 			]
 		},
 		"dead_tree_0": {
 			"anchor": [
-				36,
-				62
+				13,
+				105
 			],
-			"footprint": [
-				7,
-				7
-			],
-			"height": 58,
+			"height": 105,
 			"kind": "prop",
 			"region": [
-				233,
 				0,
-				73,
-				69
+				129,
+				69,
+				105
 			]
 		},
 		"dead_tree_1": {
 			"anchor": [
-				35,
-				82
+				41,
+				124
 			],
-			"footprint": [
-				7,
-				7
-			],
-			"height": 64,
+			"height": 124,
 			"kind": "prop",
 			"region": [
-				124,
+				98,
 				0,
-				73,
-				87
-			]
-		},
-		"dead_tree_2": {
-			"anchor": [
-				14,
-				88
-			],
-			"footprint": [
-				7,
-				7
-			],
-			"height": 70,
-			"kind": "prop",
-			"region": [
-				85,
-				0,
-				38,
-				93
+				97,
+				124
 			]
 		},
 		"gate_arch": {
 			"anchor": [
-				43,
-				74
-			],
-			"footprint": [
 				64,
-				16
+				112
 			],
-			"height": 55,
-			"kind": "prop",
+			"height": 112,
+			"kind": "wall",
 			"light": {
 				"color": [
 					0.7,
 					0.85,
 					0.25
 				],
-				"radius": 96,
-				"energy": 0.9,
-				"height": 20
+				"radius": 150,
+				"energy": 1.0,
+				"height": 44
 			},
 			"region": [
+				283,
 				0,
-				0,
-				84,
-				96
+				128,
+				112
 			]
 		},
 		"gibbet": {
 			"anchor": [
-				9,
-				64
+				30,
+				119
 			],
-			"footprint": [
-				6,
-				6
-			],
-			"height": 61,
+			"height": 119,
 			"kind": "prop",
 			"region": [
-				307,
+				196,
 				0,
-				31,
-				68
+				53,
+				119
 			]
 		},
 		"grave_cross": {
 			"anchor": [
-				10,
-				25
+				13,
+				37
 			],
-			"footprint": [
-				10,
-				5
-			],
-			"height": 22,
+			"height": 37,
 			"kind": "prop",
 			"region": [
-				263,
-				154,
-				19,
-				30
-			]
-		},
-		"grave_mound": {
-			"anchor": [
-				14,
-				10
-			],
-			"footprint": null,
-			"height": 4,
-			"kind": "flat",
-			"region": [
-				454,
-				190,
-				28,
-				16
+				430,
+				235,
+				26,
+				37
 			]
 		},
 		"grave_slab": {
 			"anchor": [
-				10,
-				22
-			],
-			"footprint": [
-				10,
-				5
-			],
-			"height": 19,
-			"kind": "prop",
-			"region": [
-				341,
-				154,
-				19,
-				27
-			]
-		},
-		"grave_tilted": {
-			"anchor": [
-				12,
-				16
-			],
-			"footprint": [
-				10,
-				5
-			],
-			"height": 14,
-			"kind": "prop",
-			"region": [
-				262,
-				190,
-				21,
-				20
-			]
-		},
-		"palisade_u_0": {
-			"anchor": [
-				12,
+				13,
 				29
-			],
-			"footprint": [
-				16,
-				6
-			],
-			"height": 25,
-			"kind": "wall",
-			"region": [
-				464,
-				97,
-				24,
-				35
-			]
-		},
-		"palisade_u_1": {
-			"anchor": [
-				12,
-				27
-			],
-			"footprint": [
-				16,
-				6
-			],
-			"height": 24,
-			"kind": "wall",
-			"region": [
-				130,
-				154,
-				24,
-				33
-			]
-		},
-		"palisade_u_broken": {
-			"anchor": [
-				12,
-				30
-			],
-			"footprint": [
-				16,
-				6
-			],
-			"height": 27,
-			"kind": "wall",
-			"region": [
-				414,
-				97,
-				24,
-				36
-			]
-		},
-		"palisade_v_0": {
-			"anchor": [
-				12,
-				29
-			],
-			"footprint": [
-				6,
-				16
-			],
-			"height": 25,
-			"kind": "wall",
-			"region": [
-				0,
-				154,
-				24,
-				35
-			]
-		},
-		"palisade_v_1": {
-			"anchor": [
-				12,
-				27
-			],
-			"footprint": [
-				6,
-				16
-			],
-			"height": 24,
-			"kind": "wall",
-			"region": [
-				155,
-				154,
-				24,
-				33
-			]
-		},
-		"palisade_v_broken": {
-			"anchor": [
-				12,
-				30
-			],
-			"footprint": [
-				6,
-				16
-			],
-			"height": 27,
-			"kind": "wall",
-			"region": [
-				439,
-				97,
-				24,
-				36
-			]
-		},
-		"pillar": {
-			"anchor": [
-				17,
-				65
-			],
-			"footprint": [
-				12,
-				12
-			],
-			"height": 58,
-			"kind": "prop",
-			"region": [
-				198,
-				0,
-				34,
-				74
-			]
-		},
-		"pillar_broken_0": {
-			"anchor": [
-				17,
-				31
-			],
-			"footprint": [
-				12,
-				12
 			],
 			"height": 29,
 			"kind": "prop",
 			"region": [
-				366,
-				97,
-				34,
-				40
+				55,
+				300,
+				26,
+				29
+			]
+		},
+		"grave_tilted": {
+			"anchor": [
+				13,
+				28
+			],
+			"height": 28,
+			"kind": "prop",
+			"region": [
+				82,
+				300,
+				26,
+				28
+			]
+		},
+		"palisade_u_0": {
+			"anchor": [
+				16,
+				59
+			],
+			"height": 59,
+			"kind": "wall",
+			"region": [
+				132,
+				235,
+				32,
+				59
+			]
+		},
+		"palisade_u_1": {
+			"anchor": [
+				16,
+				62
+			],
+			"height": 62,
+			"kind": "wall",
+			"region": [
+				66,
+				235,
+				32,
+				62
+			]
+		},
+		"palisade_u_broken": {
+			"anchor": [
+				16,
+				61
+			],
+			"height": 61,
+			"kind": "wall",
+			"region": [
+				99,
+				235,
+				32,
+				61
+			]
+		},
+		"pillar": {
+			"anchor": [
+				16,
+				119
+			],
+			"height": 119,
+			"kind": "prop",
+			"region": [
+				250,
+				0,
+				32,
+				119
+			]
+		},
+		"pillar_broken_0": {
+			"anchor": [
+				16,
+				71
+			],
+			"height": 71,
+			"kind": "prop",
+			"region": [
+				317,
+				129,
+				32,
+				71
 			]
 		},
 		"pillar_broken_1": {
 			"anchor": [
-				17,
-				18
+				16,
+				39
 			],
-			"footprint": [
-				12,
-				12
-			],
-			"height": 16,
+			"height": 39,
 			"kind": "prop",
 			"region": [
-				361,
-				154,
-				34,
-				27
-			]
-		},
-		"pillar_fallen": {
-			"anchor": [
-				23,
-				20
-			],
-			"footprint": [
-				36,
-				10
-			],
-			"height": 10,
-			"kind": "prop",
-			"region": [
-				180,
-				154,
-				47,
-				31
+				303,
+				235,
+				32,
+				39
 			]
 		},
 		"rubble_0": {
 			"anchor": [
-				11,
-				11
+				14,
+				13
 			],
-			"footprint": [
-				10,
-				10
-			],
-			"height": 5,
+			"height": 13,
 			"kind": "prop",
 			"region": [
-				409,
-				190,
-				21,
-				18
+				449,
+				300,
+				28,
+				13
 			]
 		},
 		"rubble_1": {
 			"anchor": [
-				15,
-				12
-			],
-			"footprint": [
-				12,
-				12
-			],
-			"height": 7,
-			"kind": "prop",
-			"region": [
-				319,
-				190,
-				31,
-				19
-			]
-		},
-		"rubble_2": {
-			"anchor": [
-				16,
-				12
-			],
-			"footprint": [
-				14,
+				19,
 				14
-			],
-			"height": 5,
-			"kind": "prop",
-			"region": [
-				284,
-				190,
-				34,
-				20
-			]
-		},
-		"skull_pile": {
-			"anchor": [
-				18,
-				16
-			],
-			"footprint": [
-				16,
-				16
 			],
 			"height": 14,
 			"kind": "prop",
 			"region": [
-				452,
-				154,
-				36,
-				25
+				370,
+				300,
+				38,
+				14
+			]
+		},
+		"rubble_2": {
+			"anchor": [
+				25,
+				13
+			],
+			"height": 13,
+			"kind": "prop",
+			"region": [
+				0,
+				331,
+				50,
+				13
+			]
+		},
+		"skull_pile": {
+			"anchor": [
+				22,
+				28
+			],
+			"height": 28,
+			"kind": "prop",
+			"region": [
+				109,
+				300,
+				46,
+				28
 			]
 		},
 		"stake_body": {
 			"anchor": [
-				8,
-				38
+				9,
+				82
 			],
-			"footprint": [
-				5,
-				5
-			],
-			"height": 35,
+			"height": 82,
 			"kind": "prop",
 			"region": [
-				348,
-				97,
-				17,
-				41
+				204,
+				129,
+				19,
+				82
 			]
 		},
 		"stake_skull": {
 			"anchor": [
-				5,
-				36
+				7,
+				70
 			],
-			"footprint": [
-				4,
-				4
-			],
-			"height": 35,
+			"height": 70,
 			"kind": "prop",
 			"region": [
-				401,
-				97,
-				12,
-				39
+				350,
+				129,
+				15,
+				70
 			]
 		},
 		"statue": {
 			"anchor": [
-				19,
-				52
+				17,
+				95
 			],
-			"footprint": [
-				16,
-				16
-			],
-			"height": 50,
+			"height": 95,
 			"kind": "prop",
 			"region": [
-				339,
-				0,
-				38,
-				62
+				70,
+				129,
+				34,
+				95
 			]
 		},
 		"statue_broken": {
 			"anchor": [
-				19,
-				46
+				17,
+				78
 			],
-			"footprint": [
-				16,
-				16
-			],
-			"height": 42,
+			"height": 78,
 			"kind": "prop",
 			"region": [
-				0,
-				97,
-				38,
-				56
+				224,
+				129,
+				34,
+				78
 			]
 		},
 		"stump": {
 			"anchor": [
-				14,
-				12
+				15,
+				15
 			],
-			"footprint": [
-				8,
-				8
-			],
-			"height": 7,
+			"height": 15,
 			"kind": "prop",
 			"region": [
-				351,
-				190,
-				24,
-				19
+				339,
+				300,
+				30,
+				15
 			]
 		},
 		"tent": {
 			"anchor": [
-				28,
-				29
+				49,
+				66
 			],
-			"footprint": [
-				22,
-				26
-			],
-			"height": 20,
+			"height": 66,
 			"kind": "prop",
 			"region": [
-				244,
-				97,
-				56,
-				43
+				366,
+				129,
+				98,
+				66
+			]
+		},
+		"tower_0": {
+			"anchor": [
+				24,
+				128
+			],
+			"height": 128,
+			"kind": "tower",
+			"region": [
+				0,
+				0,
+				48,
+				128
+			]
+		},
+		"tower_1": {
+			"anchor": [
+				24,
+				128
+			],
+			"height": 128,
+			"kind": "tower",
+			"region": [
+				49,
+				0,
+				48,
+				128
 			]
 		},
 		"wall_full_0": {
 			"anchor": [
-				17,
-				50
-			],
-			"footprint": [
 				16,
-				16
+				112
 			],
-			"height": 42,
+			"height": 112,
 			"kind": "wall",
 			"region": [
-				378,
+				412,
 				0,
-				34,
-				60
+				32,
+				112
 			]
 		},
 		"wall_full_1": {
 			"anchor": [
-				17,
-				50
-			],
-			"footprint": [
 				16,
-				16
+				112
 			],
-			"height": 42,
+			"height": 112,
 			"kind": "wall",
 			"region": [
-				413,
+				445,
 				0,
-				34,
-				60
+				32,
+				112
 			]
 		},
 		"wall_full_2": {
 			"anchor": [
-				17,
-				50
-			],
-			"footprint": [
 				16,
-				16
+				112
 			],
-			"height": 42,
+			"height": 112,
 			"kind": "wall",
 			"region": [
-				448,
+				478,
 				0,
-				34,
-				60
+				32,
+				112
 			]
 		},
 		"wall_high_0": {
 			"anchor": [
-				17,
-				38
-			],
-			"footprint": [
 				16,
-				16
+				88
 			],
-			"height": 30,
+			"height": 88,
 			"kind": "wall",
 			"region": [
-				84,
-				97,
-				34,
-				48
+				105,
+				129,
+				32,
+				88
 			]
 		},
 		"wall_high_1": {
 			"anchor": [
-				17,
-				34
-			],
-			"footprint": [
 				16,
-				16
+				88
 			],
-			"height": 31,
+			"height": 88,
 			"kind": "wall",
 			"region": [
-				209,
-				97,
-				34,
-				44
+				138,
+				129,
+				32,
+				88
 			]
 		},
 		"wall_high_2": {
 			"anchor": [
-				17,
-				36
-			],
-			"footprint": [
 				16,
-				16
+				88
 			],
-			"height": 32,
+			"height": 88,
 			"kind": "wall",
 			"region": [
-				119,
-				97,
-				34,
-				46
+				171,
+				129,
+				32,
+				88
 			]
 		},
 		"wall_low_0": {
 			"anchor": [
-				17,
-				18
-			],
-			"footprint": [
 				16,
-				16
+				40
 			],
-			"height": 11,
+			"height": 40,
 			"kind": "wall",
 			"region": [
-				306,
-				154,
-				34,
-				28
+				237,
+				235,
+				32,
+				40
 			]
 		},
 		"wall_low_1": {
 			"anchor": [
-				17,
-				15
-			],
-			"footprint": [
 				16,
-				16
+				40
 			],
-			"height": 10,
+			"height": 40,
 			"kind": "wall",
 			"region": [
-				0,
-				190,
-				34,
-				25
+				270,
+				235,
+				32,
+				40
 			]
 		},
 		"wall_low_2": {
 			"anchor": [
-				17,
-				14
-			],
-			"footprint": [
 				16,
-				16
+				32
 			],
-			"height": 9,
+			"height": 32,
 			"kind": "wall",
 			"region": [
-				35,
-				190,
-				34,
-				24
+				457,
+				235,
+				32,
+				32
 			]
 		},
 		"wall_mid_0": {
 			"anchor": [
-				17,
-				25
-			],
-			"footprint": [
 				16,
-				16
+				64
 			],
-			"height": 21,
+			"height": 64,
 			"kind": "wall",
 			"region": [
-				25,
-				154,
-				34,
-				35
+				465,
+				129,
+				32,
+				64
 			]
 		},
 		"wall_mid_1": {
 			"anchor": [
-				17,
-				24
-			],
-			"footprint": [
 				16,
-				16
+				64
 			],
-			"height": 22,
+			"height": 64,
 			"kind": "wall",
 			"region": [
-				95,
-				154,
-				34,
-				34
+				0,
+				235,
+				32,
+				64
 			]
 		},
 		"wall_mid_2": {
 			"anchor": [
-				17,
-				25
-			],
-			"footprint": [
 				16,
-				16
+				64
 			],
-			"height": 21,
+			"height": 64,
 			"kind": "wall",
 			"region": [
-				60,
-				154,
-				34,
-				35
+				33,
+				235,
+				32,
+				64
 			]
 		},
 		"wall_stub_0": {
 			"anchor": [
-				17,
-				11
-			],
-			"footprint": [
 				16,
 				16
 			],
-			"height": 5,
+			"height": 16,
 			"kind": "wall",
 			"region": [
-				122,
-				190,
-				34,
-				21
+				248,
+				300,
+				32,
+				16
 			]
 		},
 		"wall_stub_1": {
 			"anchor": [
-				17,
-				11
-			],
-			"footprint": [
 				16,
 				16
 			],
-			"height": 3,
+			"height": 16,
 			"kind": "wall",
 			"region": [
-				157,
-				190,
-				34,
-				21
+				281,
+				300,
+				32,
+				16
 			]
 		},
 		"wall_stub_2": {
 			"anchor": [
-				17,
-				11
-			],
-			"footprint": [
-				16,
+				8,
 				16
 			],
-			"height": 5,
+			"height": 16,
 			"kind": "wall",
 			"region": [
-				192,
-				190,
-				34,
-				21
+				314,
+				300,
+				24,
+				16
 			]
 		},
 		"well": {
 			"anchor": [
-				22,
-				43
+				29,
+				76
 			],
-			"footprint": [
-				26,
-				26
-			],
-			"height": 35,
+			"height": 76,
 			"kind": "prop",
 			"region": [
-				39,
-				97,
-				44,
-				54
+				259,
+				129,
+				57,
+				76
 			]
 		}
 	}

@@ -20,7 +20,7 @@ O que sobra de quem a praga levou e não deixou deitar. Lenta, curvada, de olhos
 | 34 | 12 | 46 px/s | 0,55 s | 0,75 s |
 
 ## Notas
-Sprites em 8 direções (ver [[Pipeline de Arte]]): corcunda, braços compridos, olhos acesos e tumores da praga nas costas. Lore e variantes a definir. Regras de IA em [[IA de Inimigos]].
+Sprites feitos no PixelLab no estilo do Aurélio (64 px, de perfil, o jogo espelha; ver [[Import de Sprites]]): cadáver seco e curvado, caveira de olhos acesos, corcunda de tumores roxos com espinhos de osso, braço direito inchado pela praga com garras, mortalha cinza em tiras. Quadros em `art_src/enemies/husk` (idle, chase, windup, strike, recover, stagger, dead, spawn). Lore e variantes a definir. Regras de IA em [[IA de Inimigos]].
 
 ## Relacionados
 - [[Bestiario - Indice]]

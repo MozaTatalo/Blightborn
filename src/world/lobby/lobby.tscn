@@ -6,7 +6,7 @@
 [ext_resource type="PackedScene" path="res://src/world/props/brazier.tscn" id="4_brazier"]
 [ext_resource type="PackedScene" path="res://src/world/props/campfire.tscn" id="5_campfire"]
 [ext_resource type="Script" path="res://src/world/lobby/arena_gate.gd" id="6_gate"]
-[ext_resource type="Script" path="res://src/camera/iso_camera.gd" id="7_camera"]
+[ext_resource type="Script" path="res://src/camera/side_camera.gd" id="7_camera"]
 [ext_resource type="Shader" path="res://assets/shaders/atmosphere.gdshader" id="8_shader"]
 [ext_resource type="Script" path="res://src/world/lighting/atmosphere.gd" id="9_atmosphere"]
 [ext_resource type="Script" path="res://src/ui/hud/hud_bars.gd" id="10_bars"]
@@ -19,11 +19,15 @@
 [ext_resource type="Script" path="res://src/ui/lobby/hero_select_menu.gd" id="16_heroes"]
 [ext_resource type="Script" path="res://src/ui/lobby/talent_menu.gd" id="17_talents"]
 [ext_resource type="Script" path="res://src/ui/lobby/trade_menu.gd" id="18_trade"]
+[ext_resource type="Script" path="res://src/ui/dialogue/dialogue_box.gd" id="19_dialogue"]
+[ext_resource type="Script" path="res://src/ui/hud/skill_bar.gd" id="20_skillbar"]
+[ext_resource type="Script" path="res://src/ui/lobby/class_select_menu.gd" id="21_classes"]
+[ext_resource type="Script" path="res://src/world/rooms/refuge_border.gd" id="22_border"]
 
 [sub_resource type="ShaderMaterial" id="Material_atmosphere"]
 shader = ExtResource("8_shader")
 
-[node name="Lobby" type="Node2D" node_paths=PackedStringArray("map", "hero", "camera", "campfire", "shrine", "collector", "hero_menu", "talent_menu", "trade_menu")]
+[node name="Lobby" type="Node2D" node_paths=PackedStringArray("map", "hero", "camera", "campfire", "shrine", "collector", "training", "hero_menu", "talent_menu", "trade_menu", "dialogue")]
 script = ExtResource("12_lobby")
 map = NodePath("Map")
 hero = NodePath("Entities/Hero")
@@ -31,16 +35,18 @@ camera = NodePath("Camera")
 campfire = NodePath("CampfirePoint")
 shrine = NodePath("ShrinePoint")
 collector = NodePath("Entities/Collector")
+training = NodePath("TrainingPoint")
 hero_menu = NodePath("HUD/HeroSelectMenu")
 talent_menu = NodePath("HUD/TalentMenu")
 trade_menu = NodePath("HUD/TradeMenu")
+dialogue = NodePath("HUD/Dialogue")
 
 [node name="Darkness" type="CanvasModulate" parent="."]
 color = Color(0.56, 0.56, 0.66, 1)
 
-[node name="Map" type="Node2D" parent="." node_paths=PackedStringArray("entities")]
+[node name="Map" type="Node2D" parent="." node_paths=PackedStringArray("start_actor")]
 script = ExtResource("1_map")
-entities = NodePath("../Entities")
+start_actor = NodePath("../Entities/Hero")
 layout_id = &"refuge"
 layout_seed = 2203
 prop_scenes = Dictionary[StringName, PackedScene]({
@@ -53,7 +59,6 @@ z_index = -9
 script = ExtResource("2_decals")
 
 [node name="Entities" type="Node2D" parent="."]
-y_sort_enabled = true
 
 [node name="Hero" parent="Entities" instance=ExtResource("3_hero")]
 
@@ -71,16 +76,27 @@ script = ExtResource("13_interact")
 prompt_title = "Ajoelhar diante da santa"
 prompt_detail = "gastar cinzas em votos (talentos)"
 
+[node name="TrainingPoint" type="Area2D" parent="."]
+script = ExtResource("13_interact")
+prompt_title = "Ir ao pátio de treino"
+prompt_detail = "um boneco de palha, sem custo e sem recarga"
+
 [node name="ArenaGate" type="Area2D" parent="." node_paths=PackedStringArray("map")]
 script = ExtResource("6_gate")
 map = NodePath("../Map")
 
+[node name="WorldBorder" type="Node2D" parent="." node_paths=PackedStringArray("map", "hero")]
+script = ExtResource("22_border")
+map = NodePath("../Map")
+hero = NodePath("../Entities/Hero")
+
 [node name="VfxLayer" type="Node2D" parent="." groups=["vfx_layer"]]
 z_index = 20
 
-[node name="Camera" type="Camera2D" parent="." node_paths=PackedStringArray("target")]
+[node name="Camera" type="Camera2D" parent="." node_paths=PackedStringArray("target", "map")]
 script = ExtResource("7_camera")
 target = NodePath("../Entities/Hero")
+map = NodePath("../Map")
 
 [node name="Atmosphere" type="CanvasLayer" parent="."]
 layer = 5
@@ -109,6 +125,16 @@ grow_vertical = 2
 script = ExtResource("10_bars")
 hero = NodePath("../../Entities/Hero")
 
+[node name="SkillBar" type="Control" parent="HUD" node_paths=PackedStringArray("hero")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("20_skillbar")
+hero = NodePath("../../Entities/Hero")
+
 [node name="LobbyPanel" type="Control" parent="HUD"]
 layout_mode = 3
 anchors_preset = 15
@@ -127,7 +153,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("15_prompt")
 
-[node name="HeroSelectMenu" type="Control" parent="HUD" node_paths=PackedStringArray("hero")]
+[node name="HeroSelectMenu" type="Control" parent="HUD" node_paths=PackedStringArray("hero", "class_menu")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -135,6 +161,17 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("16_heroes")
+hero = NodePath("../../Entities/Hero")
+class_menu = NodePath("../ClassSelectMenu")
+
+[node name="ClassSelectMenu" type="Control" parent="HUD" node_paths=PackedStringArray("hero")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("21_classes")
 hero = NodePath("../../Entities/Hero")
 
 [node name="TalentMenu" type="Control" parent="HUD" node_paths=PackedStringArray("hero")]
@@ -155,4 +192,14 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("18_trade")
+hero = NodePath("../../Entities/Hero")
+
+[node name="Dialogue" type="Control" parent="HUD" node_paths=PackedStringArray("hero")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("19_dialogue")
 hero = NodePath("../../Entities/Hero")

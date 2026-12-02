@@ -1,0 +1,227 @@
+class_name RoomLayout
+extends RefCounted
+## Descrição de uma sala do mundo, sem nenhum nó: só dados.
+##
+## A sala é um retângulo de [member size] px. O x vai de 0 até a largura; o
+## chão de baixo fica em y = 0 e o teto em y = -altura (para cima é
+## negativo, como em todo nó 2D). Para escrever uma sala usa-se sempre a
+## [b]altura acima do chão[/b] (positiva para cima), que os métodos
+## [code]add_*[/code] convertem.
+##
+## Dentro do retângulo:
+## - [b]terreno maciço[/b] ([member solids]): chão, degraus, lajes e pilares;
+## - [b]plataformas[/b]: andaimes de madeira, atravessáveis por baixo;
+## - [b]passagens[/b] ([member exits]): vãos nas bordas que levam às vizinhas;
+## - [b]moradores[/b] ([member spawns]): inimigos com lugar e identidade fixos;
+## - [b]cenário[/b]: parede do fundo, props e miudezas.
+##
+## Quem monta a cena a partir disto é o [RoomMap]. Sala nova = script em
+## [code]layouts/[/code] + uma linha no [WorldAtlas].
+
+## Quanto o terreno continua para baixo do chão e para fora das bordas (px).
+const DEPTH := 96.0
+## Degrau confortável (px): o pulo do herói sobe ~70, então sobra folga.
+const STEP := 46.0
+## Altura livre de uma porta lateral (px).
+const DOOR_HEIGHT := 76.0
+
+var id: StringName
+## Nome da sala, mostrado ao entrar.
+var title: String = ""
+var subtitle: String = ""
+var size: Vector2 = Vector2(1280.0, 720.0)
+## Chão que cobre o terreno (ver assets/stage/stage.json).
+var floor: StringName = &"stone"
+## Sala a céu aberto: sem teto desenhado e com o céu de fundo.
+var open_sky: bool = false
+## Cor da escuridão da sala (CanvasModulate).
+var darkness: Color = Color(0.6, 0.62, 0.72)
+var solids: Array[Rect2] = []
+## Plataformas: x da ponta esquerda, altura acima do chão e largura (px).
+var platforms: Array[Dictionary] = []
+## Trechos cobertos pela parede do fundo.
+var back_walls: Array[Rect2] = []
+## Props: { "name": StringName, "at": Vector2 }.
+var props: Array[Dictionary] = []
+## Miudezas: { "name": StringName, "at": Vector2, "flip": bool }.
+var decals: Array[Dictionary] = []
+var exits: Dictionary[StringName, RoomExit] = {}
+var spawns: Array[RoomSpawn] = []
+
+
+## Retângulo da sala em coordenadas dela.
+func bounds() -> Rect2:
+	return Rect2(0.0, -size.y, size.x, size.y)
+
+
+# --- Terreno -------------------------------------------------------------------
+
+## Chão maciço de [param from_x] a [param to_x], com o topo a [param top] px
+## acima do chão da sala (0 = o próprio chão). Desce até sumir da tela.
+func add_ground(from_x: float, to_x: float, top: float = 0.0) -> void:
+	solids.append(Rect2(from_x, -top, to_x - from_x, top + DEPTH))
+
+
+## Laje solta: topo a [param top] px do chão, com [param thickness] de espessura.
+func add_block(x: float, top: float, width: float, thickness: float = 16.0) -> void:
+	solids.append(Rect2(x, -top, width, thickness))
+
+
+## Andaime de madeira (sobe-se pulando por baixo; baixo + pulo desce).
+func add_platform(x: float, height: float, width: float) -> void:
+	platforms.append({"x": x, "height": height, "width": width})
+
+
+# --- Passagens ------------------------------------------------------------------
+
+## Porta numa lateral, com o piso a [param height] px do chão da sala.
+func add_side_exit(exit_id: StringName, edge: RoomExit.Edge, height: float, to_room: StringName,
+		to_exit: StringName, label: String = "") -> RoomExit:
+	var exit := _exit(exit_id, edge, height, height + DOOR_HEIGHT, to_room, to_exit, label)
+	var inside := 22.0
+	exit.arrive = Vector2(inside if edge == RoomExit.Edge.LEFT else size.x - inside, -height)
+	exit.arrive_facing = 1.0 if edge == RoomExit.Edge.LEFT else -1.0
+	return exit
+
+
+## Vão no teto entre [param from_x] e [param to_x]: sai-se pulando por ele e
+## quem chega por ele vem caindo.
+func add_top_exit(exit_id: StringName, from_x: float, to_x: float, to_room: StringName,
+		to_exit: StringName, label: String = "") -> RoomExit:
+	var exit := _exit(exit_id, RoomExit.Edge.TOP, from_x, to_x, to_room, to_exit, label)
+	exit.arrive = Vector2((from_x + to_x) * 0.5, -size.y + 6.0)
+	return exit
+
+
+## Poço no chão entre [param from_x] e [param to_x] (não ponha chão ali):
+## cai-se por ele, e quem sobe por ele aparece em [param rim_x], na beirada.
+func add_bottom_exit(exit_id: StringName, from_x: float, to_x: float, rim_x: float, to_room: StringName,
+		to_exit: StringName, label: String = "") -> RoomExit:
+	var exit := _exit(exit_id, RoomExit.Edge.BOTTOM, from_x, to_x, to_room, to_exit, label)
+	exit.arrive = Vector2(rim_x, 0.0)
+	exit.arrive_facing = signf(rim_x - (from_x + to_x) * 0.5)
+	return exit
+
+
+func _exit(exit_id: StringName, edge: RoomExit.Edge, from: float, to: float, to_room: StringName,
+		to_exit: StringName, label: String) -> RoomExit:
+	var exit := RoomExit.new()
+	exit.id = exit_id
+	exit.edge = edge
+	exit.from = from
+	exit.to = to
+	exit.to_room = to_room
+	exit.to_exit = to_exit
+	exit.label = label
+	exits[exit_id] = exit
+	return exit
+
+
+## Passagem em que [param point] (coordenadas da sala) já está do lado de
+## fora, ou [code]null[/code].
+func exit_crossed(point: Vector2) -> RoomExit:
+	var height := -point.y
+	for exit: RoomExit in exits.values():
+		match exit.edge:
+			RoomExit.Edge.LEFT:
+				if point.x < -14.0 and height >= exit.from - 8.0 and height <= exit.to + 40.0:
+					return exit
+			RoomExit.Edge.RIGHT:
+				if point.x > size.x + 14.0 and height >= exit.from - 8.0 and height <= exit.to + 40.0:
+					return exit
+			RoomExit.Edge.TOP:
+				if height > size.y + 2.0 and point.x >= exit.from and point.x <= exit.to:
+					return exit
+			RoomExit.Edge.BOTTOM:
+				if height < -36.0 and point.x >= exit.from - 8.0 and point.x <= exit.to + 8.0:
+					return exit
+	return null
+
+
+## Paredes, teto e fundo que fecham a sala, com os vãos das passagens abertos.
+func border_solids() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	var top := -size.y - DEPTH
+	for edge: RoomExit.Edge in [RoomExit.Edge.LEFT, RoomExit.Edge.RIGHT]:
+		var x := -DEPTH if edge == RoomExit.Edge.LEFT else size.x
+		# De cima para baixo, pulando o vão de cada porta desta lateral.
+		var cursor := top
+		var doors: Array[RoomExit] = []
+		for exit: RoomExit in exits.values():
+			if exit.edge == edge:
+				doors.append(exit)
+		doors.sort_custom(func(a: RoomExit, b: RoomExit) -> bool: return a.to > b.to)
+		for door: RoomExit in doors:
+			out.append(Rect2(x, cursor, DEPTH, -door.to - cursor))
+			cursor = -door.from
+		out.append(Rect2(x, cursor, DEPTH, DEPTH - cursor))
+	# Teto, pulando os vãos.
+	var cursor_x := 0.0
+	var gaps: Array[RoomExit] = []
+	for exit: RoomExit in exits.values():
+		if exit.edge == RoomExit.Edge.TOP:
+			gaps.append(exit)
+	gaps.sort_custom(func(a: RoomExit, b: RoomExit) -> bool: return a.from < b.from)
+	for gap: RoomExit in gaps:
+		out.append(Rect2(cursor_x, top, gap.from - cursor_x, DEPTH))
+		cursor_x = gap.to
+	out.append(Rect2(cursor_x, top, size.x - cursor_x, DEPTH))
+	return out
+
+
+# --- Moradores -------------------------------------------------------------------
+
+func add_spawn(spawn_id: StringName, kind: StringName, x: float, height: float = 0.0, roam: float = 60.0) -> RoomSpawn:
+	var spawn := RoomSpawn.new()
+	spawn.id = spawn_id
+	spawn.kind = kind
+	spawn.at = Vector2(x, -height)
+	spawn.roam = roam
+	spawns.append(spawn)
+	return spawn
+
+
+## O chefe da sala: um morador marcado, com nome e barra de vida na tela.
+func add_boss(spawn_id: StringName, kind: StringName, title_text: String, x: float, height: float = 0.0) -> RoomSpawn:
+	var spawn := add_spawn(spawn_id, kind, x, height, 0.0)
+	spawn.is_boss = true
+	spawn.title = title_text
+	return spawn
+
+
+func boss() -> RoomSpawn:
+	for spawn: RoomSpawn in spawns:
+		if spawn.is_boss:
+			return spawn
+	return null
+
+
+# --- Cenário ---------------------------------------------------------------------
+
+## Cobre de parede do fundo o trecho dado (x, altura da base, largura, altura).
+func add_back_wall(x: float, base: float, width: float, height: float) -> void:
+	back_walls.append(Rect2(x, -base - height, width, height))
+
+
+func add_prop(prop_name: StringName, x: float, lift: float = 0.0) -> void:
+	props.append({"name": prop_name, "at": Vector2(x, -lift)})
+
+
+func add_decal(decal_name: StringName, x: float, lift: float = 0.0, flip: bool = false) -> void:
+	decals.append({"name": decal_name, "at": Vector2(x, -lift), "flip": flip})
+
+
+## Espalha [param count] miudezas sorteadas de [param names] num trecho de piso.
+func scatter(rng: RandomNumberGenerator, names: Array[StringName], from_x: float, to_x: float, count: int, lift: float = 0.0) -> void:
+	for i: int in count:
+		add_decal(names[rng.randi_range(0, names.size() - 1)], rng.randf_range(from_x, to_x), lift, rng.randf() < 0.5)
+
+
+## Fileira de muro do fundo (peças de 32 px) entre duas colunas, com a
+## altura sorteada entre os degraus [param low] e [param high] da escada
+## toco/baixo/médio/alto/inteiro (0 a 4).
+func add_wall_row(rng: RandomNumberGenerator, from_column: int, to_column: int, low: float, high: float, lift: float = 0.0) -> void:
+	var ladder: Array[StringName] = [&"wall_stub", &"wall_low", &"wall_mid", &"wall_high", &"wall_full"]
+	for column: int in range(from_column, to_column):
+		var level := clampi(roundi(rng.randf_range(low, high)), 0, ladder.size() - 1)
+		add_prop(StringName("%s_%d" % [ladder[level], rng.randi_range(0, 2)]), (column + 0.5) * 32.0, lift)

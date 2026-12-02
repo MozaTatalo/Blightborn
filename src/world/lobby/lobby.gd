@@ -5,39 +5,60 @@ extends Node2D
 
 @export var map: ArenaMap
 @export var hero: Hero
-@export var camera: Camera2D
+@export var camera: SideCamera
 
 @export_group("Pontos de interação")
 @export var campfire: Interactable
 @export var shrine: Interactable
 @export var collector: Node2D
+@export var training: Interactable
 
 @export_group("Menus")
 @export var hero_menu: ListMenu
 @export var talent_menu: ListMenu
 @export var trade_menu: ListMenu
+@export var dialogue: DialogueBox
 
 
 func _ready() -> void:
 	if map == null or hero == null:
 		return
-	hero.global_position = map.ground_to_global(map.layout.hero_start)
-	# Chega de costas para a fogueira, olhando para a Brecha.
+	# O mapa já pôs o herói no ponto de partida. Chega olhando para a Brecha.
 	hero.set_facing(hero.global_position.direction_to(map.marker_position(&"arena_gate")))
 	hero.play_animation(&"idle")
+	# No Refúgio a mana não acaba: é onde se experimenta a classe.
+	hero.mana.infinite = true
 	if camera:
-		camera.global_position = hero.global_position
+		camera.snap_to_target()
 
-	_place(campfire, &"campfire", hero_menu)
-	_place(shrine, &"shrine", talent_menu)
+	_place(campfire, &"campfire", hero_menu, &"campfire")
+	_place(shrine, &"shrine", talent_menu, &"statue")
+	if training:
+		training.global_position = map.marker_position(&"training")
+		training.interacted.connect(SceneFlow.go_to_training)
+		training.mark(map.prop_sprite(&"stake_skull", training.global_position))
 	if collector:
 		collector.global_position = map.marker_position(&"collector")
-		(collector.get_node(^"Talk") as Interactable).interacted.connect(trade_menu.open)
+		var talk := collector.get_node(^"Talk") as Interactable
+		talk.interacted.connect(_talk_to_collector)
+		talk.mark((collector.get_node(^"Visual") as SheetVisual).body)
 
 
-func _place(point: Interactable, marker: StringName, menu: ListMenu) -> void:
+## Põe o ponto no marcador, liga o menu e contorna a peça [param prop] dali.
+func _place(point: Interactable, marker: StringName, menu: ListMenu, prop: StringName) -> void:
 	if point == null:
 		return
 	point.global_position = map.marker_position(marker)
+	point.mark(map.prop_sprite(prop, point.global_position))
 	if menu:
 		point.interacted.connect(menu.open)
+
+
+## A Coletora fala primeiro; a troca abre quando a conversa acaba.
+func _talk_to_collector() -> void:
+	if dialogue == null:
+		trade_menu.open()
+		return
+	dialogue.play(CollectorTalk.lines(Profile.selected_hero))
+	await dialogue.finished
+	trade_menu.open()

@@ -69,6 +69,106 @@ func ring(at: Vector2, color: Color, radius: float = 22.0) -> void:
 	node.global_position = at
 
 
+## Efeito de habilidade em visão lateral (ver [SkillFx]). [param kind]:
+## [code]slash[/code], [code]rising[/code], [code]cleave[/code], [code]moon[/code],
+## [code]quake[/code], [code]pyre[/code], [code]scar[/code], [code]fire_moon[/code],
+## [code]eruption[/code], [code]inferno[/code] ou [code]none[/code].
+## [param side] é +1 (direita) ou -1. [param time] > 0 troca a duração.
+func skill(kind: StringName, at: Vector2, side: float, color: Color, radius: float, distance: float = 0.0,
+		heavy: bool = false, time: float = 0.0) -> void:
+	var nodes: Array[SkillFx] = []
+	match kind:
+		&"slash", &"rising":
+			var slash := SlashFx.new()
+			slash.downward = kind == &"slash"
+			nodes.append(slash)
+		&"cleave":
+			var cut := SlashFx.new()
+			cut.cleave = true
+			var crack := QuakeFx.new()
+			crack.both_sides = false
+			nodes.append(cut)
+			nodes.append(crack)
+		&"moon":
+			nodes.append(MoonFx.new())
+		&"fire_moon":
+			color = PyreFx.FLAME
+			var blaze_ring := MoonFx.new()
+			blaze_ring.fire = true
+			nodes.append(blaze_ring)
+		&"quake":
+			nodes.append(QuakeFx.new())
+		&"pyre":
+			nodes.append(PyreFx.new())
+		&"scar":
+			nodes.append(ScarFx.new())
+		&"eruption":
+			# Coluna estreita e alta no ponto do impacto, com o chão rachando.
+			var column := PyreFx.new()
+			column.tall = 3.2
+			_skill_fx(column, at, side, color, radius * 0.4, distance, heavy, time)
+			nodes.append(QuakeFx.new())
+		&"inferno":
+			var blaze := PyreFx.new()
+			blaze.tall = 2.3
+			blaze.screen_flash = true
+			blaze.duration = 1.3
+			nodes.append(blaze)
+			nodes.append(QuakeFx.new())
+	for node: SkillFx in nodes:
+		_skill_fx(node, at, side, color, radius, distance, heavy, time)
+
+
+## Fagulhas puxadas para o herói durante [param time] segundos de carga.
+func charge(at: Vector2, color: Color, time: float, radius: float = 46.0) -> void:
+	_skill_fx(ChargeFx.new(), at, 1.0, color, radius, 0.0, false, time)
+
+
+## Escurece o cenário atrás de [param actor] por [param hold] segundos.
+func dim(actor: Node2D, strength: float, hold: float) -> void:
+	var actors := actor.get_parent()
+	if actors == null or actors.get_parent() == null:
+		return
+	var node := StageDim.new()
+	node.strength = strength
+	node.hold = hold
+	actors.get_parent().add_child(node)
+	actors.get_parent().move_child(node, actors.get_index())
+
+
+## Concentração no começo de uma habilidade de degrau [param tier].
+func cast(at: Vector2, color: Color, tier: int) -> void:
+	var node := CastFx.new()
+	node.tier = tier
+	_skill_fx(node, at, 1.0, color, 12.0 + 3.0 * tier, 0.0, tier >= 3)
+
+
+func _skill_fx(node: SkillFx, at: Vector2, side: float, color: Color, radius: float, distance: float,
+		heavy: bool, time: float = 0.0) -> void:
+	var layer := _layer(&"vfx_layer")
+	if layer == null:
+		node.free()
+		return
+	node.color = color
+	node.radius = radius
+	node.distance = distance
+	node.heavy = heavy
+	node.side = side
+	if time > 0.0:
+		node.duration = time
+	layer.add_child(node)
+	node.global_position = at
+
+
+## Estilhaços de luz na cor [param color] (habilidades).
+func shards(at: Vector2, color: Color, count: int = 8) -> void:
+	var burst := _burst(at)
+	if burst == null:
+		return
+	burst.unshaded = true
+	burst.emit(count, color, Vector2.ZERO, PI, Vector2(40, 130), Vector2(30, 90), 240.0, Vector2(0.2, 0.45))
+
+
 ## Número de dano flutuante.
 func damage_number(at: Vector2, amount: int, color: Color, big: bool = false) -> void:
 	var layer := _layer(&"vfx_layer")

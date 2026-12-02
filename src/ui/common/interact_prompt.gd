@@ -37,7 +37,7 @@ func _draw() -> void:
 	if _alpha <= 0.0:
 		return
 	var pulse := 0.75 + 0.25 * sin(_time * 4.0)
-	_text("[E]  " + _title, size.y - 62, 16, Color(_color, _alpha * pulse))
+	_text("[%s]  %s" % [Controls.key(&"interact"), _title], size.y - 62, 16, Color(_color, _alpha * pulse))
 	if _detail != "":
 		_text(_detail, size.y - 50, 8, Color(TEXT_DIM, _alpha))
 

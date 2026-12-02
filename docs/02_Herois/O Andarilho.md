@@ -5,12 +5,14 @@ status: rascunho
 
 # O Andarilho
 
+**Nome:** Aurélio, só isso, sem sobrenome nem título. "O Andarilho" é como o chamam. Nome escolhido em 2026-12-02.
+
 > [!quote] Frase do herói
 > *“Enterrei todos. Não sobrou ninguém para me enterrar.”*
 
 ## Resumo
-- **Papel em combate:** duelista ágil; golpes rápidos e esquiva barata.
-- **Recurso principal:** fôlego.
+- **Papel em combate:** duelista ágil de espada longa (classe General).
+- **Recursos:** mana (habilidades). Não há fôlego: golpes e esquiva são livres, limitados só pelo tempo do golpe e pela recarga da esquiva.
 - **Dificuldade de uso:** média. Pouca vida: vive de não ser atingido.
 
 ## História
@@ -19,19 +21,29 @@ Era coveiro de uma vila de estrada. Quando a praga chegou, enterrou os vizinhos 
 ## Traumas
 Não deixa corpo para trás: cada Carcaça derrubada é alguém que ele deveria ter enterrado direito. Na jogabilidade isso aparece no ramo **Lâmina** (terminar rápido, recuperar vida a cada abate) e no hábito de nunca ficar parado (ramo **Estrada**).
 
-## Estilo de combate
-Espada longa, combo de três golpes (dois cortes e um golpe pesado). Vida 100, fôlego 100, o mais rápido a pé. Esquiva custa pouco e o golpe pesado é o único compromisso longo.
+## Classes
+Uma classe só: **General**, de espada longa (decisão de 2026-12-02; Esfolador, Coveiro e Batedor foram removidos). Regras em [[Classes e Habilidades]].
+
+| Classe | Arma | De onde vem | Como joga |
+|--------|------|-------------|-----------|
+| **General** | espada longa | a espada do soldado morto que ele levou da vila | equilíbrio entre golpe e esquiva; combo de 3 |
+
+| Classe | Vida | Velocidade | Combo (dano) |
+|--------|------|------------|--------------|
+| General | 100 | 70 | 8 · 10 · 18 |
 
 ## Habilidades
-| Habilidade | Tipo | Custo | Recarga | Descrição |
-|------------|------|-------|---------|-----------|
-| Corte | Combo 1 e 2 | 8 / 9 fôlego | — | 8 e 10 de dano, rápidos |
-| Golpe pesado | Combo 3 | 16 fôlego | — | 18 de dano, empurra longe; a esquiva não cancela |
-| Esquiva | Movimento | 22 fôlego | 0,45 s | Invulnerável; no tempo certo devolve fôlego |
+Custo em mana: I = 25, II = 50, III = 75, IV = 100. Recarga depois de usar: I = 3 s, II = 6 s, III = 10 s, IV = 18 s (precisa dos dois: mana e recarga).
+
+| Classe | I | II | III | IV (suprema) |
+|--------|---|----|-----|--------------|
+| General | **Corte de Passagem**: avança cortando | **Meia-Lua**: dois giros em volta | **Sete Covas**: seis cortes e um golpe de cima | **Pira da Vila**: a lâmina acende e tudo em volta queima |
+
+A esquiva (invulnerável, devolve mana no tempo certo) é comum às quatro.
 
 ## Árvore de talentos (exclusiva)
 - **Ramo Lâmina:** Fio Cuidado (+8% de dano, 3 níveis) → Golpe de Misericórdia (+20% no golpe pesado, 2) → Preço de Sangue (2 de vida por abate, 2).
-- **Ramo Estrada:** Fôlego de Estrada (+12 de fôlego, 3) → Passo de Lado (esquiva 15% mais barata, 2) → Reflexo de Quem Sobrou (+15 de fôlego na esquiva perfeita, 2).
+- **Ramo Estrada:** Couro de Estrada (+8 de vida, 3) → Passo de Lado (esquiva recarrega 15% mais rápido, 2) → Reflexo de Quem Sobrou (esquiva perfeita devolve +6 de mana, 2).
 
 ## Combos desbloqueáveis
 | Combo | Entrada | Requisito de desbloqueio | Efeito |
@@ -39,8 +51,9 @@ Espada longa, combo de três golpes (dois cortes e um golpe pesado). Vida 100, f
 | *(a definir)* | | | |
 
 ## Direção de arte
-Encapuzado, manto escuro, cachecol vermelho (a cor que o identifica), espada longa, lanterna no cinto. Gerado por `tools/art/gen_hero.py`.
+Cavaleiro errante gótico, de armadura de placas completa. Elmo fechado com viseira em bico, duas fendas de visão (na esquerda brilha o olho cego e branco dele), crista de ouro e penacho carmesim; por baixo, barba grisalha e a cicatriz (retrato em [[Retratos e Dialogos]]). Couraça com quilha, espaldares de lâminas com o guarda-pescoço no ombro esquerdo, cotoveleiras e joelheiras com asa, manoplas, escarcelas, grevas e sabatos, tudo em prata gasta com filetes de ouro. Capa longa azul-noite com forro carmesim, cachecol vermelho de duas pontas ao vento (a cor que o identifica), espada longa de guarda dourada com runas de brasa na lâmina, lanterna no cinto. Rastro do golpe frio, cor de aço. Gerado por `tools/art/gen_hero.py`; as armas das outras classes (facas, pá, besta) vêm de `tools/art/weapons.py` (ver [[Pipeline de Arte]]).
 
 ## Relacionados
 - [[Herois - Indice]]
+- [[Classes e Habilidades]]
 - [[Progressao e Recursos]]

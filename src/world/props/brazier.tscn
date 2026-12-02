@@ -4,30 +4,26 @@
 [ext_resource type="Script" path="res://src/world/lighting/flicker_light.gd" id="2_light"]
 [ext_resource type="Texture2D" path="res://assets/vfx/flame.png" id="3_flame"]
 
-[sub_resource type="CircleShape2D" id="Shape_base"]
-radius = 5.0
-
 [sub_resource type="CanvasItemMaterial" id="Material_unshaded"]
 light_mode = 1
 
-[node name="Brazier" type="StaticBody2D"]
+[node name="Brazier" type="Node2D"]
 script = ExtResource("1_brazier")
-
-[node name="BaseShape" type="CollisionShape2D" parent="."]
-shape = SubResource("Shape_base")
+ember_height = 50.0
 
 [node name="Flame" type="Sprite2D" parent="."]
 material = SubResource("Material_unshaded")
-position = Vector2(0, -14)
+position = Vector2(0, -33)
+scale = Vector2(2, 2)
 texture = ExtResource("3_flame")
 centered = false
 offset = Vector2(-8, -20)
 hframes = 8
 
 [node name="Fire" type="PointLight2D" parent="."]
-position = Vector2(0, -14)
+position = Vector2(0, -46)
 color = Color(1, 0.6, 0.3, 1)
 energy = 1.3
 script = ExtResource("2_light")
-radius = 120.0
+radius = 190.0
 flicker = 0.18

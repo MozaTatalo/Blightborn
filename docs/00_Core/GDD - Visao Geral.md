@@ -9,7 +9,7 @@ status: rascunho
 > Visão de alto nível do jogo. Cada tópico aqui aponta para uma nota detalhada. Itens marcados como *placeholder* ainda não foram decididos.
 
 ## 1. Conceito em uma frase
-ARPG isométrico grimdark em que heróis quebrados enfrentam um mundo consumido por uma praga, com combate técnico e recursos sempre escassos.
+ARPG grimdark de plataforma em visão lateral em que heróis quebrados enfrentam um mundo consumido por uma praga, com combate técnico e recursos sempre escassos.
 
 ## 2. Ficha técnica
 
@@ -17,7 +17,7 @@ ARPG isométrico grimdark em que heróis quebrados enfrentam um mundo consumido 
 |----------------|-------------------------------------------------------------|
 | Gênero         | Action RPG (ARPG)                                           |
 | Modo           | 100% PvE — single-player e co-op                            |
-| Perspectiva    | Isométrica 2:1                                              |
+| Perspectiva    | Lateral 2D, com pulo e gravidade (ver [[Visao Lateral]])    |
 | Estilo visual  | Pixel art grimdark (ref. Ragnarok Online, Diablo II)        |
 | Tom narrativo  | Adulto, cruel, sem heroísmo fácil                           |
 | Personagens    | Heróis pré-definidos (sem criação de personagem)            |
@@ -57,8 +57,8 @@ Catálogo em [[Bestiario - Indice]]; modelo em [[Template - Criatura]].
 Visão geral e status de cada sistema em [[Sistemas - Indice]].
 
 ## 10. Direção de arte
-- Pixel art em projeção isométrica 2:1.
-- Resolução interna 640×360 com escala inteira; tile 64×32 provisório (ver [[Arquitetura do Projeto]]).
+- Pixel art em visão lateral (personagens de perfil).
+- Resolução interna 640×360 com escala inteira (ver [[Arquitetura do Projeto]]).
 - Paleta e linguagem visual grimdark — *placeholder* (paleta, resolução de sprite e tile a definir; ver [[Questoes em Aberto]]).
 
 ## 11. Escopo e produção

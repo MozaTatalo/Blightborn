@@ -1,0 +1,144 @@
+class_name RoomMap
+extends Node2D
+## Monta uma sala na cena a partir de um [RoomLayout]: fundo, parede do
+## fundo, cenário, terreno, colisão e as setas das passagens.
+##
+## É o par do [ArenaMap] para salas com altura. Nada aqui conhece uma sala
+## específica: a sala montada é a que o [code]WorldState[/code] aponta.
+
+const BACKWALL := preload("res://assets/stage/backwall.png")
+const PLATFORM_THICKNESS := 6.0
+## Cenas usadas no lugar do sprite simples, por nome de peça.
+const PROP_SCENES: Dictionary[StringName, PackedScene] = {
+	&"brazier": preload("res://src/world/props/brazier.tscn"),
+	&"campfire": preload("res://src/world/props/campfire.tscn"),
+}
+## Quanto de parede aparece além da borda da sala (px).
+const VIEW_MARGIN := 16.0
+## Quanto de chão aparece abaixo do piso de baixo (o mesmo do Refúgio).
+const VIEW_BELOW := 98.0
+
+var layout: RoomLayout
+
+var _catalog: PropCatalog
+var _scenery: Node2D
+
+
+func _ready() -> void:
+	add_to_group(&"room_map")
+	_catalog = PropCatalog.shared()
+	var room_id := WorldState.room_id
+	layout = WorldAtlas.build(WorldAtlas.FIRST_ROOM if room_id == WorldAtlas.REFUGE else room_id)
+
+	var backdrop := StageBackdrop.new()
+	backdrop.name = "Backdrop"
+	add_child(backdrop)
+	var back := Node2D.new()
+	back.name = "BackWall"
+	back.z_index = -14
+	back.draw.connect(_paint_back_wall.bind(back))
+	add_child(back)
+	_scenery = Node2D.new()
+	_scenery.name = "Scenery"
+	_scenery.z_index = -12
+	add_child(_scenery)
+
+	var solids := layout.solids.duplicate()
+	var borders := layout.border_solids()
+	var terrain := RoomTerrain.new()
+	terrain.name = "Terrain"
+	terrain.z_index = -10
+	add_child(terrain)
+	var drawn: Array[Rect2] = solids.duplicate()
+	for border: Rect2 in borders:
+		# A céu aberto o teto é só uma barreira: não se desenha.
+		if not (layout.open_sky and border.end.y <= -layout.size.y):
+			drawn.append(border)
+	terrain.setup(layout, _catalog, drawn)
+
+	solids.append_array(borders)
+	_build_collision(solids)
+	_build_props()
+	var signs := RoomExitSigns.new()
+	signs.name = "ExitSigns"
+	signs.z_index = -8
+	add_child(signs)
+	signs.setup(layout)
+
+
+## Trecho do mundo que a câmera pode mostrar.
+func camera_bounds() -> Rect2:
+	var top := -layout.size.y - (0.0 if layout.open_sky else VIEW_MARGIN)
+	return Rect2(global_position + Vector2(-VIEW_MARGIN, top),
+		Vector2(layout.size.x + VIEW_MARGIN * 2.0, VIEW_BELOW - top))
+
+
+func _build_collision(solids: Array[Rect2]) -> void:
+	var solid_body := StaticBody2D.new()
+	solid_body.name = "Solid"
+	add_child(solid_body)
+	for rect: Rect2 in solids:
+		_add_box(solid_body, rect)
+	var ledges := StaticBody2D.new()
+	ledges.name = "Platforms"
+	ledges.collision_layer = SideView.PLATFORM_LAYER
+	ledges.collision_mask = 0
+	add_child(ledges)
+	for platform: Dictionary in layout.platforms:
+		var box := _add_box(ledges, Rect2(float(platform["x"]), -float(platform["height"]), float(platform["width"]), PLATFORM_THICKNESS))
+		box.one_way_collision = true
+
+
+func _add_box(body: StaticBody2D, rect: Rect2) -> CollisionShape2D:
+	var shape := CollisionShape2D.new()
+	var box := RectangleShape2D.new()
+	box.size = rect.size
+	shape.shape = box
+	shape.position = rect.get_center()
+	body.add_child(shape)
+	return shape
+
+
+func _build_props() -> void:
+	for prop: Dictionary in layout.props:
+		var prop_name: StringName = prop["name"]
+		var at: Vector2 = prop["at"]
+		if PROP_SCENES.has(prop_name):
+			var node := PROP_SCENES[prop_name].instantiate() as Node2D
+			node.position = at
+			_scenery.add_child(node)
+			continue
+		var sprite := _catalog.make_sprite(prop_name)
+		sprite.position = at.round()
+		_scenery.add_child(sprite)
+		var light := _catalog.prop_light(prop_name)
+		if not light.is_empty():
+			sprite.add_child(_make_light(light))
+
+
+func _make_light(data: Dictionary) -> FlickerLight:
+	var light := FlickerLight.new()
+	var color: Array = data.get("color", [1.0, 1.0, 1.0])
+	light.color = Color(float(color[0]), float(color[1]), float(color[2]))
+	light.energy = float(data.get("energy", 1.0))
+	light.radius = float(data.get("radius", 60.0))
+	light.flicker = 0.12
+	light.position = Vector2(0.0, -float(data.get("height", 0.0)))
+	return light
+
+
+func _paint_back_wall(canvas: Node2D) -> void:
+	var size := Vector2(BACKWALL.get_size())
+	for rect: Rect2 in layout.back_walls:
+		var y := floorf(rect.position.y / size.y) * size.y
+		while y < rect.end.y:
+			var top := maxf(y, rect.position.y)
+			var bottom := minf(y + size.y, rect.end.y)
+			var x := floorf(rect.position.x / size.x) * size.x
+			while x < rect.end.x:
+				var left := maxf(x, rect.position.x)
+				var right := minf(x + size.x, rect.end.x)
+				canvas.draw_texture_rect_region(BACKWALL, Rect2(left, top, right - left, bottom - top),
+					Rect2(left - x, top - y, right - left, bottom - top))
+				x += size.x
+			y += size.y

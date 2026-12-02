@@ -1,19 +1,19 @@
 {
 	"frame": [
-		64,
-		64
+		88,
+		88
 	],
 	"pivot": [
-		32,
-		46
+		44,
+		74
 	],
-	"directions": 8,
-	"columns": 4,
+	"directions": 1,
+	"columns": 8,
 	"animations": {
 		"idle": {
 			"start": 0,
-			"count": 4,
-			"fps": 3,
+			"count": 8,
+			"fps": 5,
 			"loop": true
 		}
 	}

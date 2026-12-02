@@ -1,0 +1,54 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://src/actors/enemies/husk/husk.tscn" id="1_husk"]
+[ext_resource type="Script" path="res://src/actors/enemies/states/enemy_roam_state.gd" id="2_roam"]
+
+[sub_resource type="RectangleShape2D" id="Shape_body"]
+size = Vector2(22, 72)
+
+[sub_resource type="RectangleShape2D" id="Shape_hurtbox"]
+size = Vector2(34, 80)
+
+[sub_resource type="CircleShape2D" id="Shape_hitbox"]
+radius = 24.0
+
+[node name="Colossus" instance=ExtResource("1_husk")]
+move_speed = 40.0
+jump_speed = 0.0
+separation_radius = 0.0
+attack_range = 46.0
+height_tolerance = 44.0
+attack_damage = 24
+attack_windup = 0.8
+attack_active = 0.16
+attack_recovery = 1.0
+attack_lunge = 190.0
+attack_knockback = 220.0
+aggro_range = 300.0
+aggro_height = 200.0
+leash_factor = 4.0
+unflinching = true
+
+[node name="Visual" parent="." index="0"]
+modulate = Color(1, 0.82, 0.86, 1)
+scale = Vector2(1.9, 1.9)
+
+[node name="BodyShape" parent="." index="1"]
+position = Vector2(0, -36)
+shape = SubResource("Shape_body")
+
+[node name="HealthComponent" parent="." index="2"]
+max_health = 520
+
+[node name="Shape" parent="Hurtbox" index="0"]
+position = Vector2(0, -42)
+shape = SubResource("Shape_hurtbox")
+
+[node name="Hitbox" parent="." index="4"]
+reach = 30.0
+
+[node name="Shape" parent="Hitbox" index="0"]
+shape = SubResource("Shape_hitbox")
+
+[node name="Idle" parent="StateMachine" index="1"]
+script = ExtResource("2_roam")

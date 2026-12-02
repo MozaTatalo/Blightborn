@@ -58,6 +58,9 @@ func _build_library() -> void:
 	_add(&"enemy_death", s.mix(s.growl(0.7, 70.0, 0.6, 0.9), s.noise(0.3, 1800.0, 300.0, 0.5, false)))
 	_add(&"spawn", s.mix(s.noise(0.5, 150.0, 600.0, 0.8, true), s.tone(0.5, 50.0, 70.0, 2.0, 0.4)))
 	_add(&"hero_death", s.mix(s.tone(1.4, 95.0, 28.0, 2.5, 0.8, true), s.bell(1.4, 98.0, 0.6)))
+	_add(&"bolt", s.mix(s.noise(0.12, 2400.0, 5200.0, 0.5, true), s.tone(0.1, 520.0, 260.0, 6.0, 0.25)))
+	_add(&"skill_cast", s.mix(s.tone(0.32, 330.0, 660.0, 5.0, 0.35), s.noise(0.3, 600.0, 3000.0, 0.45, true)))
+	_add(&"skill_ult", s.mix(s.bell(1.2, 196.0, 0.7), s.mix(s.tone(0.6, 110.0, 440.0, 3.0, 0.5), s.noise(0.5, 300.0, 2400.0, 0.6, true))))
 	_add(&"bell", s.bell(2.4, 147.0, 0.9))
 
 

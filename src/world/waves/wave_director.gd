@@ -17,11 +17,11 @@ signal retreat_closed
 enum Phase { WAITING, SPAWNING, FIGHTING, STOPPED }
 
 @export var enemy_scene: PackedScene
-## Onde os inimigos entram (o nó com Y-sort dos atores).
+## Onde os inimigos entram (o nó dos atores).
 @export var spawn_parent: Node2D
 @export var hero: Hero
 ## Mapa da arena. Com ele os inimigos só surgem em chão livre e alcançável;
-## sem ele vale o quadrado de [member spawn_half_tiles].
+## sem ele vale [member spawn_half_width] em volta da origem.
 @export var map: ArenaMap
 
 @export_group("Ritmo")
@@ -44,10 +44,13 @@ enum Phase { WAITING, SPAWNING, FIGHTING, STOPPED }
 @export var health_per_tier: float = 0.25
 
 @export_group("Área")
-## Meio-lado da área de surgimento, em tiles a partir do centro.
-@export var spawn_half_tiles: float = 5.0
+## Meia-largura (px) da área de surgimento quando não há mapa.
+@export var spawn_half_width: float = 260.0
 ## Distância mínima (px em tela) do herói para surgir.
-@export var min_hero_distance: float = 90.0
+@export var min_hero_distance: float = 110.0
+## Distância máxima (px em tela) do herói para surgir: perto o bastante para
+## aparecer na tela ou logo fora dela.
+@export var max_hero_distance: float = 330.0
 
 var wave: int = 0
 var kills: int = 0
@@ -140,12 +143,10 @@ func _spawn_enemy() -> void:
 func _pick_spawn_position() -> Vector2:
 	if map:
 		var avoid := hero.global_position if hero else Vector2.ZERO
-		return spawn_parent.to_local(map.random_spawn_point(avoid, min_hero_distance))
-	var half := spawn_half_tiles * IsoMath.TILE_SIZE.y  # 1 tile = 32 px no chão
+		return spawn_parent.to_local(map.random_spawn_point(avoid, min_hero_distance, max_hero_distance))
 	var best := Vector2.ZERO
 	for attempt: int in 12:
-		var ground := Vector2(randf_range(-half, half), randf_range(-half, half))
-		best = IsoMath.cart_to_iso(ground)
+		best = Vector2(randf_range(-spawn_half_width, spawn_half_width), 0.0)
 		if hero == null or best.distance_to(hero.global_position) >= min_hero_distance:
 			break
 	return best

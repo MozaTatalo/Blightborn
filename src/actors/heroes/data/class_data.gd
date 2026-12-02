@@ -1,0 +1,41 @@
+class_name ClassData
+extends RefCounted
+## Uma classe de um herói: a arma que ele empunha e como luta
+## com ela. Sem lógica: só dados.
+##
+## As classes de um herói valem o mesmo (ver "Orçamento" em
+## docs/04_Sistemas/Classes e Habilidades.md): o que uma ganha num eixo,
+## paga em outro. O jogador troca de classe livremente no Refúgio.
+
+var id: StringName
+var title: String
+## Nome da arma, para o jogador.
+var weapon: String
+## Como joga, em uma frase.
+var style: String
+## Tipo de dano principal (texto para o jogador).
+var damage_type: String
+## Folha de sprites desta classe (herói com a arma), sem extensão.
+var sheet_path: String
+## Cor do rastro da arma e dos efeitos das habilidades.
+var trail_color: Color = Color(1.0, 0.93, 0.75)
+
+var max_health: int = 100
+var move_speed: float = 105.0
+## Alcance do golpe corpo a corpo (distância do hitbox ao corpo).
+var reach: float = 16.0
+## Raio do hitbox corpo a corpo.
+var hit_radius: float = 13.0
+## Luta de longe: os golpes disparam projéteis e a arma não deixa rastro.
+var ranged: bool = false
+## Mal que os golpes básicos deixam no alvo (vazio = nenhum).
+var affliction: StringName = &""
+
+## Notas de 1 a 5 por eixo, para o jogador comparar. A soma é igual em
+## todas as classes: dano, alcance, ritmo, defesa, controle.
+var ratings: Dictionary[String, int] = {}
+
+var combo: Array[AttackData] = []
+## Sempre quatro, do degrau I ao IV.
+var skills: Array[SkillData] = []
+

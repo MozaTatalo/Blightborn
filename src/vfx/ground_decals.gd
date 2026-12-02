@@ -3,6 +3,9 @@ extends Node2D
 ## Manchas permanentes no chão (sangue, restos). A arena guarda a memória da
 ## luta. Mantém no máximo [member max_stains]; as mais antigas somem.
 
+## A mancha é vista de lado: quase um risco sobre o piso.
+const SQUASH := Vector2(1.0, 0.22)
+
 @export var max_stains: int = 400
 
 var _positions: PackedVector2Array = []
@@ -27,5 +30,5 @@ func add_stain(at: Vector2, radius: float, color: Color) -> void:
 
 func _draw() -> void:
 	for i: int in _positions.size():
-		draw_set_transform(_positions[i].round(), 0.0, Vector2(1.0, 0.5))
+		draw_set_transform(_positions[i].round(), 0.0, SQUASH)
 		draw_circle(Vector2.ZERO, _radii[i], _colors[i])

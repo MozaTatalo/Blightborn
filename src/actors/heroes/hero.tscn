@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://src/actors/heroes/states/air_state.gd" id="19_air"]
 [ext_resource type="Script" path="res://src/actors/heroes/hero.gd" id="1_hero"]
 [ext_resource type="Script" path="res://src/actors/heroes/data/attack_data.gd" id="2_attack"]
 [ext_resource type="Script" path="res://src/core/state_machine/state_machine.gd" id="3_fsm"]
@@ -13,9 +14,11 @@
 [ext_resource type="Script" path="res://src/components/hurtbox.gd" id="11_hurtbox"]
 [ext_resource type="Script" path="res://src/components/hitbox.gd" id="12_hitbox"]
 [ext_resource type="Script" path="res://src/components/input_buffer.gd" id="13_buffer"]
+[ext_resource type="Script" path="res://src/components/double_tap.gd" id="16_tap"]
 [ext_resource type="Script" path="res://src/actors/heroes/hero_sprite_visual.gd" id="14_visual"]
-[ext_resource type="Script" path="res://src/components/stamina_component.gd" id="15_stamina"]
 [ext_resource type="Script" path="res://src/world/lighting/flicker_light.gd" id="16_light"]
+[ext_resource type="Script" path="res://src/components/mana_component.gd" id="17_mana"]
+[ext_resource type="Script" path="res://src/actors/heroes/states/skill_state.gd" id="18_skill"]
 
 [sub_resource type="Resource" id="Attack_slash_1"]
 script = ExtResource("2_attack")
@@ -26,7 +29,6 @@ windup = 0.1
 active = 0.08
 recovery = 0.22
 lunge_speed = 45.0
-stamina_cost = 8.0
 knockback = 80.0
 hitstop = 0.05
 shake = 0.2
@@ -40,7 +42,6 @@ windup = 0.12
 active = 0.08
 recovery = 0.26
 lunge_speed = 50.0
-stamina_cost = 9.0
 knockback = 95.0
 hitstop = 0.06
 shake = 0.25
@@ -55,25 +56,23 @@ active = 0.1
 recovery = 0.4
 lunge_speed = 85.0
 dodge_cancelable = false
-stamina_cost = 16.0
 knockback = 210.0
 hitstop = 0.12
 shake = 0.55
 heavy = true
 
-[sub_resource type="CircleShape2D" id="Shape_body"]
-radius = 5.0
+[sub_resource type="RectangleShape2D" id="Shape_body"]
+size = Vector2(12, 40)
 
 [sub_resource type="RectangleShape2D" id="Shape_hurtbox"]
-size = Vector2(10, 24)
+size = Vector2(14, 46)
 
 [sub_resource type="CircleShape2D" id="Shape_hitbox"]
 radius = 13.0
 
 [node name="Hero" type="CharacterBody2D"]
 collision_layer = 2
-collision_mask = 5
-motion_mode = 1
+collision_mask = 33
 script = ExtResource("1_hero")
 combo = Array[ExtResource("2_attack")]([SubResource("Attack_slash_1"), SubResource("Attack_slash_2"), SubResource("Attack_heavy")])
 
@@ -82,16 +81,17 @@ script = ExtResource("14_visual")
 sheet_path = "res://assets/sprites/heroes/wanderer"
 
 [node name="BodyShape" type="CollisionShape2D" parent="."]
+position = Vector2(0, -20)
 shape = SubResource("Shape_body")
 
 [node name="HealthComponent" type="Node" parent="."]
 script = ExtResource("10_health")
 
-[node name="StaminaComponent" type="Node" parent="."]
-script = ExtResource("15_stamina")
+[node name="ManaComponent" type="Node" parent="."]
+script = ExtResource("17_mana")
 
 [node name="Lantern" type="PointLight2D" parent="."]
-position = Vector2(0, -10)
+position = Vector2(0, -28)
 color = Color(1, 0.82, 0.6, 1)
 energy = 1.35
 script = ExtResource("16_light")
@@ -104,7 +104,7 @@ script = ExtResource("11_hurtbox")
 health = NodePath("../HealthComponent")
 
 [node name="Shape" type="CollisionShape2D" parent="Hurtbox"]
-position = Vector2(0, -12)
+position = Vector2(0, -24)
 shape = SubResource("Shape_hurtbox")
 
 [node name="Hitbox" type="Area2D" parent="."]
@@ -119,6 +119,9 @@ shape = SubResource("Shape_hitbox")
 [node name="InputBuffer" type="Node" parent="."]
 script = ExtResource("13_buffer")
 
+[node name="DoubleTap" type="Node" parent="."]
+script = ExtResource("16_tap")
+
 [node name="StateMachine" type="Node" parent="." node_paths=PackedStringArray("initial_state")]
 script = ExtResource("3_fsm")
 initial_state = NodePath("Idle")
@@ -129,8 +132,14 @@ script = ExtResource("4_idle")
 [node name="Move" type="Node" parent="StateMachine"]
 script = ExtResource("5_move")
 
+[node name="Air" type="Node" parent="StateMachine"]
+script = ExtResource("19_air")
+
 [node name="Attack" type="Node" parent="StateMachine"]
 script = ExtResource("6_attack")
+
+[node name="Skill" type="Node" parent="StateMachine"]
+script = ExtResource("18_skill")
 
 [node name="Dodge" type="Node" parent="StateMachine"]
 script = ExtResource("7_dodge")

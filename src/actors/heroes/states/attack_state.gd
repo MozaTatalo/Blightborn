@@ -5,26 +5,48 @@ extends HeroState
 ##   recuperação ele encadeia o próximo golpe do combo.
 ## - Esquiva só cancela a recuperação (e só se o golpe permitir): atacar é um
 ##   compromisso, como pede o pilar de combate técnico.
+## - Habilidade também só entra na recuperação, mas cancela qualquer golpe:
+##   é assim que o combo emenda numa habilidade.
+## - Golpe com acertos próprios ([member AttackData.strikes], classes à
+##   distância) dispara os acertos em vez de ligar o hitbox.
 ##
 ## msg: { "combo_index": int }
 
 enum Phase { WINDUP, ACTIVE, RECOVERY }
 
+## Quanto a investida acelera sobre a velocidade da corrida durante o corte:
+## é o que faz o golpe correndo atravessar mais chão.
+const DASH_BOOST := 1.5
+
 var _attack: AttackData
 var _combo_index: int = 0
 var _phase: Phase = Phase.WINDUP
 var _phase_time_left: float = 0.0
+## O golpe começou no ar (pular e bater).
+var _airborne: bool = false
+## O golpe saiu no meio da corrida (investida).
+var _dashing: bool = false
 
 
 func enter(msg: Dictionary = {}) -> void:
 	_combo_index = int(msg.get("combo_index", 0))
 	_attack = hero.combo[_combo_index]
 
-	# Mira no início de cada golpe: cursor (clique) ou direção do movimento.
+	# Mira no início de cada golpe: o lado do movimento pedido.
 	hero.set_facing(hero.get_attack_aim())
-	hero.velocity = Vector2.ZERO
+	# No ar o golpe leva o embalo do pulo e usa a animação de golpe aéreo.
+	_airborne = not hero.is_on_floor()
+	# Correndo, o primeiro golpe vira a investida: não freia e usa "attack_run".
+	_dashing = not _airborne and _combo_index == 0 and hero.is_sprinting()
+	if not _airborne and not _dashing:
+		hero.velocity.x = 0.0
 	hero.current_attack = _attack
-	hero.play_animation(_attack.animation)
+	var animation := _attack.animation
+	if _airborne:
+		animation = &"attack_air"
+	elif _dashing:
+		animation = &"attack_run"
+	hero.play_animation(animation)
 	hero.attack_started.emit(_attack)
 	_start_phase(Phase.WINDUP)
 
@@ -38,19 +60,31 @@ func physics_update(delta: float) -> void:
 
 	match _phase:
 		Phase.WINDUP:
-			hero.apply_friction(delta)
+			_drift(delta)
 			if _phase_time_left <= 0.0:
 				_start_phase(Phase.ACTIVE)
 		Phase.ACTIVE:
-			hero.move_and_slide()
+			hero.step(delta)
 			if _phase_time_left <= 0.0:
 				_start_phase(Phase.RECOVERY)
 		Phase.RECOVERY:
-			hero.apply_friction(delta)
+			_drift(delta)
+			if try_skill():
+				return
 			if _attack.dodge_cancelable and try_dodge():
 				return
 			if _phase_time_left <= 0.0:
 				_finish()
+
+
+## Fora da fase ativa: no chão o herói freia; no ar segue o arco do pulo.
+func _drift(delta: float) -> void:
+	if _airborne and not hero.is_on_floor():
+		hero.step(delta)
+	elif _dashing and _phase == Phase.WINDUP:
+		hero.step(delta)  # a investida chega no golpe com o embalo da corrida
+	else:
+		hero.apply_friction(delta)
 
 
 func _start_phase(phase: Phase) -> void:
@@ -60,8 +94,15 @@ func _start_phase(phase: Phase) -> void:
 			_phase_time_left = _attack.windup
 		Phase.ACTIVE:
 			_phase_time_left = _attack.active
-			hero.velocity = hero.velocity_toward(hero.facing, _attack.lunge_speed)
-			hero.hitbox.activate(hero.attack_damage(_attack), hero.attack_knockback(_attack), _attack.heavy)
+			if _dashing:
+				hero.velocity = hero.velocity_toward(hero.facing, hero.move_speed * hero.sprint_multiplier * DASH_BOOST)
+			elif not (_airborne and not hero.is_on_floor()):
+				hero.velocity = hero.velocity_toward(hero.facing, _attack.lunge_speed)
+			if _attack.strikes.is_empty():
+				hero.hitbox.affliction = hero.hero_class.affliction
+				hero.hitbox.activate(hero.attack_damage(_attack), hero.attack_knockback(_attack), _attack.heavy)
+			else:
+				hero.release_strikes(_attack)
 			Sfx.play(&"swing_heavy" if _attack.heavy else &"swing", -5.0)
 		Phase.RECOVERY:
 			_phase_time_left = _attack.recovery
@@ -69,11 +110,9 @@ func _start_phase(phase: Phase) -> void:
 
 
 func _finish() -> void:
-	var next_index := _combo_index + 1
+	# A investida termina na guarda: o toque seguinte abre o combo do começo.
+	var next_index := 0 if _dashing else _combo_index + 1
 	if next_index < hero.combo.size() and hero.input_buffer.consume(&"attack") \
 			and try_attack(next_index):
 		return
-	if hero.get_move_input().is_zero_approx():
-		transition_to(&"Idle")
-	else:
-		transition_to(&"Move")
+	transition_to(rest_state())

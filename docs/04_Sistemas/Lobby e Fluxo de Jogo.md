@@ -12,6 +12,7 @@ Dar ao jogador um lugar seguro antes do combate. O jogo deixa de abrir direto na
 - **O jogo começa no Refúgio.** Cena principal: `src/world/lobby/lobby.tscn`.
 - **Não há inimigos no Refúgio.** O herói pode andar, atacar e esquivar à vontade (serve de treino).
 - **A Brecha leva à arena.** Perto do arco no muro do fundo aparece o convite; a ação `interact` (E, Enter ou Y no controle) começa a incursão. Nada acontece por encostar: entrar é sempre uma escolha.
+- **A ponta direita leva ao mundo.** Sem torre daquele lado: quem passa da beirada sai andando para a Estrada dos Enforcados, e quem volta por ali guarda as cinzas. Ver [[Mundo e Salas]].
 - **Dá para sair vivo.** A cada 3 ondas a Brecha de volta abre no círculo de giz por 14 s. Interagir encerra a incursão e leva as cinzas para o Refúgio; ficar é apostar tudo de novo.
 - **Morrer devolve ao Refúgio.** A tela de morte mostra onda, abates e as cinzas perdidas; no ataque, o herói volta ao Refúgio com a vida cheia.
 - **No Refúgio se prepara a próxima incursão**, em três pontos de interação: a **fogueira** (escolher o herói), a **santa** (talentos) e a **Coletora** (provisões). Ver [[Progressao e Recursos]].
@@ -25,7 +26,7 @@ Refúgio --[E na Brecha]--> Arena (ondas) --[Brecha de volta, a cada 3 ondas]-->
 ```
 
 ## O mapa: O Refúgio
-Pátio murado de 10×10 tiles (`RefugeLayout`), montado pelo mesmo sistema da arena (ver [[Mapa e Cenario]]).
+Pátio murado de 896 px de comprimento, visto de lado (`RefugeLayout`), montado pelo mesmo sistema da arena (ver [[Mapa e Cenario]]).
 
 | Região | O que tem | Leitura |
 |---|---|---|
@@ -48,7 +49,7 @@ Pátio murado de 10×10 tiles (`RefugeLayout`), montado pelo mesmo sistema da ar
 | Alcance da Brecha | 30 px | 20–50 | `ArenaGate.reach` |
 | Escurecer / clarear | 0,45 s / 0,6 s | 0,2–1,0 | `SceneFlow.FADE_OUT` / `FADE_IN` |
 | Semente do Refúgio | 2203 | — | `ArenaMap.layout_seed` na cena do lobby |
-| Tamanho do Refúgio | 10×10 tiles | — | `RefugeLayout.LO` / `HI` |
+| Comprimento do Refúgio | 896 px | — | `RefugeLayout.LENGTH` |
 | Escuridão da cena | (0,56 0,56 0,66) | — | `CanvasModulate` do lobby |
 
 ## Notas técnicas
@@ -61,7 +62,7 @@ Pátio murado de 10×10 tiles (`RefugeLayout`), montado pelo mesmo sistema da ar
 | `src/world/lobby/arena_gate.gd` | `ArenaGate` (um `Interactable`): começa a incursão e chama `SceneFlow.go_to_arena()` |
 | `src/world/arena/return_breach.gd` | `ReturnBreach` (um `Interactable`): a saída da arena |
 | `src/ui/common/interact_prompt.gd` | Convite na tela do ponto em foco (Refúgio e arena) |
-| `src/ui/menu/list_menu.gd` | `ListMenu`: base dos menus de lista (teclado, mouse e controle) |
+| `src/ui/menu/list_menu.gd` | `ListMenu`: base dos menus de lista (teclado e controle) |
 | `src/ui/lobby/*_menu.gd` | Escolha de herói, talentos e troca |
 | `src/actors/npcs/` | A Coletora (cena, visual que olha para o herói) |
 | `src/ui/lobby/lobby_panel.gd` | HUD do Refúgio (nome do lugar, herói, cinzas, incursões, controles) |

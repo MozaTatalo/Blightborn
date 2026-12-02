@@ -10,7 +10,9 @@ Sistemas de jogo e seu status.
 | Sistema               | Status      | Nota |
 |-----------------------|-------------|------|
 | Arquitetura (Godot 4) | em-progresso | [[Arquitetura do Projeto]] |
+| Visão lateral (plataforma) | em-progresso | [[Visao Lateral]] |
 | Máquina de estados do herói | em-progresso | [[Maquina de Estados do Heroi]] |
+| Classes e habilidades | em-progresso | [[Classes e Habilidades]] |
 | Combate (game feel)   | em-progresso | [[Game Feel e Impacto]] |
 | Talentos e combos     | em-progresso | [[Progressao e Recursos]] (talentos; combos não iniciado) |
 | Progressão do herói   | em-progresso | [[Progressao e Recursos]] |
@@ -19,17 +21,24 @@ Sistemas de jogo e seu status.
 | IA de inimigos        | em-progresso | [[IA de Inimigos]] |
 | Online (rede e servidor) | rascunho | [[Arquitetura Online]] |
 | Arte (pixel art gerada) | em-progresso | [[Pipeline de Arte]] |
+| Retratos e diálogos | em-progresso | [[Retratos e Dialogos]] |
+| Import de sprites | em-progresso | [[Import de Sprites]] |
 | Mapa e cenário        | em-progresso | [[Mapa e Cenario]] |
 | Lobby e fluxo de jogo | em-progresso | [[Lobby e Fluxo de Jogo]] |
+| Mundo e salas         | em-progresso | [[Mundo e Salas]] |
 
 ## Notas
 - [[Arquitetura do Projeto]] — engine, configuração, pastas e princípios de código
-- [[Maquina de Estados do Heroi]] — Idle, Move, Attack (combo), Dodge, Hurt, Dead
-- [[Game Feel e Impacto]] — pesquisa, hitstop, tremor, fôlego, sons e atmosfera
+- [[Visao Lateral]] — câmera de lado, pulo, gravidade, plataformas e controles
+- [[Maquina de Estados do Heroi]] — Idle, Move, Air, Attack (combo), Skill, Dodge, Hurt, Dead
+- [[Classes e Habilidades]] — quatro classes por herói, orçamento de equilíbrio, mana e as quatro habilidades
+- [[Game Feel e Impacto]] — pesquisa, hitstop, tremor, sons e atmosfera
 - [[IA de Inimigos]] — estados, aviso de ataque, fila de ataque e ondas
 - [[Pipeline de Arte]] — especificações de sprites e tiles, paleta e como regerar a arte
-- [[Mapa e Cenario]] — como o mapa é montado, paredes, colisão e navegação
+- [[Retratos e Dialogos]] — retrato na HUD, caixa de diálogo, onde pôr cada imagem e como é o rosto de cada personagem
+- [[Mapa e Cenario]] — como o mapa é montado, palco, andaimes, parallax e colisão
 - [[Lobby e Fluxo de Jogo]] — o Refúgio, a Brecha e a ida e volta da arena
+- [[Mundo e Salas]] — salas interligadas pelas bordas, moradores, chefe do mundo e o preparo para o co-op
 - [[Progressao e Recursos]] — cinzas, talentos, provisões e progresso gravado
 - [[Arquitetura Online]] — servidor dedicado, sincronização das salas, hospedagem e plano de etapas
 

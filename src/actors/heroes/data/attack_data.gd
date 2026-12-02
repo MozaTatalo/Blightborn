@@ -19,7 +19,6 @@ extends Resource
 @export var dodge_cancelable: bool = true
 
 @export_group("Custo")
-@export var stamina_cost: float = 10.0
 
 @export_group("Impacto")
 ## Empurrão (px/s no chão) aplicado a quem leva o golpe.
@@ -30,6 +29,20 @@ extends Resource
 @export_range(0.0, 1.0, 0.05) var shake: float = 0.2
 ## Golpe pesado: som e rastro mais fortes.
 @export var heavy: bool = false
+
+@export_group("Encenação de habilidade")
+## Impulso vertical (px/s) no começo da fase ativa: positivo salta, negativo
+## mergulha.
+@export var rise: float = 0.0
+## A fase ativa espera o herói tocar o chão e só então solta os acertos.
+@export var land_strike: bool = false
+## Efeito de carga durante a antecipação: [code]&"blade"[/code] (cor da
+## classe), [code]&"fire"[/code] ou vazio.
+@export var charge: StringName = &""
+
+## Acertos próprios (projéteis, áreas). Vazio = usa o hitbox corpo a corpo do
+## herói. Habilidades e classes à distância preenchem (ver [SkillKit]).
+var strikes: Array[SkillStrike] = []
 
 
 func total_duration() -> float:

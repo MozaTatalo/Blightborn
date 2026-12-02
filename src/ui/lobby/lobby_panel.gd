@@ -28,9 +28,8 @@ func _draw() -> void:
 		_text("O REFÚGIO", Vector2(0, 84), width, HORIZONTAL_ALIGNMENT_CENTER, 16, Color(EMBER, alpha))
 		_text(_banner_sub(), Vector2(0, 98), width, HORIZONTAL_ALIGNMENT_CENTER, 8, Color(TEXT_DIM, alpha))
 
-	var hero_data := HeroRoster.find(Profile.selected_hero)
-	_text(hero_data.display_name.to_upper(), Vector2(8, 34), 300, HORIZONTAL_ALIGNMENT_LEFT, 8, TEXT)
-	_text(_supplies_line(), Vector2(8, 44), 300, HORIZONTAL_ALIGNMENT_LEFT, 8, TEXT_DIM)
+	# Retrato, nome e barras ficam com o HudBars; aqui só o alforje, logo abaixo.
+	_text(_supplies_line(), Vector2(9, 54), 300, HORIZONTAL_ALIGNMENT_LEFT, 8, TEXT_DIM)
 
 	var right := width - 308.0
 	_text("CINZAS %d" % Profile.ashes, Vector2(right, 14), 300, HORIZONTAL_ALIGNMENT_RIGHT, 8, EMBER)
@@ -38,10 +37,12 @@ func _draw() -> void:
 		_text("MAIS LONGE  onda %d · %d abates" % [Profile.best_wave, Profile.best_kills],
 			Vector2(right, 24), 300, HORIZONTAL_ALIGNMENT_RIGHT, 8, TEXT_DIM)
 	if RunRecord.has_runs():
-		_text("ÚLTIMA INCURSÃO  onda %d · %d abates · %s" % [RunRecord.last_wave, RunRecord.last_kills, _last_ashes()],
+		# Incursão pelo mundo não tem onda: só a da arena mostra.
+		var wave := "onda %d · " % RunRecord.last_wave if RunRecord.last_wave > 0 else ""
+		_text("ÚLTIMA INCURSÃO  %s%d abates · %s" % [wave, RunRecord.last_kills, _last_ashes()],
 			Vector2(right, 34), 300, HORIZONTAL_ALIGNMENT_RIGHT, 8, TEXT_DIM)
 
-	_text("WASD mover   ·   E interagir   ·   Clique / J atacar   ·   Espaço esquivar   ·   F11 tela cheia",
+	_text(Controls.hint(false) + "   ·   Esc controles   ·   F11 tela cheia",
 		Vector2(0, size.y - 10), width, HORIZONTAL_ALIGNMENT_CENTER, 8, Color(TEXT_DIM, 0.8))
 
 

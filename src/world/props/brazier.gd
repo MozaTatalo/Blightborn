@@ -1,5 +1,5 @@
 class_name Brazier
-extends StaticBody2D
+extends Node2D
 ## Fogo fixo do cenário (braseiro, fogueira): base do atlas de props, chama
 ## animada e brasas de vez em quando. A cena define a base e a altura da chama.
 

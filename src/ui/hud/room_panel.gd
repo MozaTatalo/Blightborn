@@ -1,0 +1,128 @@
+extends Control
+## Informações da sala: nome dela ao entrar, cinzas carregadas (canto
+## superior direito), barra de vida do chefe e avisos grandes no centro.
+
+const TEXT := Color(0.82, 0.78, 0.70)
+const TEXT_DIM := Color(0.55, 0.52, 0.48)
+const BLOOD := Color(0.70, 0.12, 0.10)
+const EMBER := Color(0.85, 0.52, 0.22)
+const FRAME := Color(0.04, 0.03, 0.03, 0.9)
+const BANNER_TIME := 3.2
+const HINT_TIME := 10.0
+const BOSS_BAR := Vector2(260.0, 6.0)
+
+@export var map: RoomMap
+@export var population: RoomPopulation
+
+var _banner_text: String = ""
+var _banner_sub: String = ""
+var _banner_left: float = 0.0
+var _banner_color: Color = TEXT
+var _hint_left: float = 0.0
+## Fração de vida mostrada (escoa atrás da real, como a do herói).
+var _boss_ghost: float = 1.0
+var _font: Font
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_font = ThemeDB.fallback_font
+	if population:
+		population.boss_fell.connect(_on_boss_fell)
+	if map:
+		if not map.is_node_ready():
+			await map.ready
+		_banner(map.layout.title.to_upper(), map.layout.subtitle, TEXT)
+		# A dica dos controles só na primeira sala depois do Refúgio.
+		if WorldState.kills == 0 and map.layout.exits.values().any(_leads_to_refuge):
+			_hint_left = HINT_TIME
+
+
+func _leads_to_refuge(exit: RoomExit) -> bool:
+	return exit.to_room == WorldAtlas.REFUGE
+
+
+func _process(delta: float) -> void:
+	_banner_left = maxf(_banner_left - delta, 0.0)
+	_hint_left = maxf(_hint_left - delta, 0.0)
+	if _boss() != null:
+		_boss_ghost = maxf(_boss_ghost - delta * 0.4, _boss_ratio())
+	queue_redraw()
+
+
+func _draw() -> void:
+	var width := size.x
+	if map and map.layout:
+		_text(map.layout.title.to_upper(), Vector2(width - 208, 14), 200, HORIZONTAL_ALIGNMENT_RIGHT, 8, TEXT)
+	_text("ABATES %d" % WorldState.kills, Vector2(width - 108, 24), 100, HORIZONTAL_ALIGNMENT_RIGHT, 8, TEXT_DIM)
+	_text("CINZAS %d" % RunRecord.carried_ashes, Vector2(width - 108, 34), 100, HORIZONTAL_ALIGNMENT_RIGHT, 8, EMBER)
+	_text(_carried_line(), Vector2(8, 34), 300, HORIZONTAL_ALIGNMENT_LEFT, 8, TEXT_DIM)
+
+	var boss := _boss()
+	if boss != null:
+		# A barra aparece quando a luta começa: ele notou alguém ou já apanhou.
+		if boss.alerted or _boss_ratio() < 1.0:
+			_draw_boss_bar()
+	elif map and map.layout and map.layout.boss() != null:
+		var left := WorldState.boss_respawn_left(map.layout.id)
+		if left > 0.0:
+			@warning_ignore("integer_division")
+			_text("%s se ergue de novo em %d:%02d" % [map.layout.boss().title, int(left) / 60, int(left) % 60],
+				Vector2(0, 14), width, HORIZONTAL_ALIGNMENT_CENTER, 8, TEXT_DIM)
+
+	if _banner_left > 0.0:
+		var alpha := clampf(_banner_left / 0.8, 0.0, 1.0) * clampf((BANNER_TIME - _banner_left) / 0.3, 0.0, 1.0)
+		_text(_banner_text, Vector2(0, 84), width, HORIZONTAL_ALIGNMENT_CENTER, 16, Color(_banner_color, alpha))
+		_text(_banner_sub, Vector2(0, 98), width, HORIZONTAL_ALIGNMENT_CENTER, 8, Color(TEXT_DIM, alpha))
+
+	if _hint_left > 0.0:
+		_text(
+			Controls.hint(true) + "   ·   Esc controles",
+			Vector2(0, size.y - 10), width, HORIZONTAL_ALIGNMENT_CENTER, 8,
+			Color(TEXT_DIM, clampf(_hint_left / 2.0, 0.0, 1.0)),
+		)
+
+
+func _draw_boss_bar() -> void:
+	var origin := Vector2((size.x - BOSS_BAR.x) * 0.5, size.y - 62.0)
+	_text(population.boss_title.to_upper(), origin + Vector2(0, -4), BOSS_BAR.x, HORIZONTAL_ALIGNMENT_CENTER, 8, TEXT)
+	draw_rect(Rect2(origin - Vector2.ONE, BOSS_BAR + Vector2(2, 2)), FRAME)
+	draw_rect(Rect2(origin, Vector2(BOSS_BAR.x * _boss_ghost, BOSS_BAR.y)), Color(0.9, 0.82, 0.7))
+	draw_rect(Rect2(origin, Vector2(BOSS_BAR.x * _boss_ratio(), BOSS_BAR.y)), BLOOD)
+
+
+## O chefe da sala, se estiver de pé.
+func _boss() -> Enemy:
+	return population.boss if population and is_instance_valid(population.boss) else null
+
+
+func _boss_ratio() -> float:
+	var boss := _boss()
+	return float(boss.health.current_health) / float(boss.health.max_health)
+
+
+func _banner(text: String, sub: String, color: Color) -> void:
+	_banner_text = text
+	_banner_sub = sub
+	_banner_color = color
+	_banner_left = BANNER_TIME
+
+
+func _text(text: String, at: Vector2, width: float, align: HorizontalAlignment, font_size: int, color: Color) -> void:
+	draw_string(_font, at + Vector2.ONE, text, align, width, font_size, Color(0, 0, 0, color.a * 0.8))
+	draw_string(_font, at, text, align, width, font_size, color)
+
+
+## O que o herói trouxe para a incursão, em uma linha.
+func _carried_line() -> String:
+	var parts: PackedStringArray = []
+	if RunRecord.bandages > 0:
+		parts.append("%s atadura x%d" % [Controls.key(&"use_item"), RunRecord.bandages])
+	for supply_id: StringName in RunRecord.active_supplies:
+		parts.append(SupplyCatalog.find(supply_id).title.to_lower())
+	return "   ·   ".join(parts)
+
+
+func _on_boss_fell(title: String) -> void:
+	_banner("%s CAIU" % title.to_upper(), "por enquanto: o que a praga ergue, ela ergue de novo", EMBER)
+	Sfx.play(&"bell", -2.0)

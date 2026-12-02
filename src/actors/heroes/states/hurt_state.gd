@@ -19,4 +19,4 @@ func physics_update(delta: float) -> void:
 	_time_left -= delta
 	hero.apply_friction(delta)
 	if _time_left <= 0.0:
-		transition_to(&"Idle")
+		transition_to(rest_state())
