@@ -9,7 +9,7 @@ func _build() -> void:
 	var hero_data := HeroRoster.find(Profile.selected_hero)
 	var hero_class := hero_data.find_class(Profile.selected_class(hero_data.id))
 	title = "TREINO  ·  %s" % hero_class.title.to_upper()
-	subtitle = "aqui nada custa: sem mana, sem recarga, nível à escolha"
+	subtitle = "aqui nada custa: sem mana, sem recarga, tudo no nível máximo"
 	add_header("Confirmar troca o nível da habilidade")
 	for skill: SkillData in hero_class.skills:
 		var level := Profile.skill_level(hero_data.id, hero_class.id, skill)

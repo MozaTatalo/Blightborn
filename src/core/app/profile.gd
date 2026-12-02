@@ -105,8 +105,9 @@ func buy_talent(hero_id: StringName, talent: TalentData) -> bool:
 ## Nível comprado da habilidade [param skill] (1 = como vem).
 func skill_level(hero_id: StringName, class_id: StringName, skill: SkillData) -> int:
 	var key := _skill_key(hero_id, class_id, skill)
-	if practice and _practice_levels.has(key):
-		return clampi(int(_practice_levels[key]), 1, skill.max_level())
+	if practice:
+		# No treino tudo começa no nível máximo: é lá que se vê o golpe completo.
+		return clampi(int(_practice_levels.get(key, skill.max_level())), 1, skill.max_level())
 	return clampi(int(_skill_levels.get(_skill_key(hero_id, class_id, skill), 1)), 1, skill.max_level())
 
 
