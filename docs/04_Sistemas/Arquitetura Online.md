@@ -259,11 +259,11 @@ A etapa 0 vem antes de qualquer trabalho caro: se a esquiva com o servidor manda
 ## Decisões para o Italo
 
 1. ~~Modelo de autoridade.~~ **Decidido em 2026-12-02: servidor manda em tudo.**
-2. **Hospedagem.** Recomendo PC do Italo no protótipo e Hostinger KVM 2 em São Paulo quando abrir. Confirmar se os jogadores são mesmo do Brasil.
+2. **Hospedagem.** Jogadores do Brasil (**decidido em 2026-12-02**), então o servidor fica em São Paulo. Falta só contratar na hora certa: recomendo PC do Italo no protótipo e Hostinger KVM 2 em São Paulo quando abrir.
 3. ~~Login.~~ **Decidido em 2026-12-02: pelo Discord, jogador escolhe só o apelido.**
-4. **Refúgio.** Compartilhado (os jogadores se veem no lobby, bom para o Quadro de Chamados) ou cada um no seu? Recomendo compartilhado: é só mais uma sala, sem inimigos.
+4. ~~Refúgio.~~ **Decidido em 2026-12-02: compartilhado.** É mais uma sala, sem inimigos; os jogadores se veem no lobby.
 5. **Sala cheia.** Recomendo abrir uma segunda camada da sala em vez de fila de espera.
-6. **Ordem do trabalho.** Recomendo fazer a etapa 0 agora e deixar a IA dos inimigos seguir em paralelo, respeitando as cinco regras acima.
+6. ~~Ordem do trabalho.~~ **Decidido em 2026-12-02: começar já pelo protótipo (etapa 0).** A IA dos inimigos segue em paralelo, respeitando as cinco regras acima.
 
 ## Questões em aberto (design, não bloqueiam)
 
