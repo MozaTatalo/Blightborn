@@ -351,6 +351,23 @@ Feito em 2026-12-02. O que o jogador guarda (cinzas, nível, árvore, provisões
 - Login pelo Discord (precisa do Client ID do aplicativo).
 - Poções com número fixo por saída e a metade para quem responde um chamado: entram com as missões (etapa 7).
 
+## Etapa 5 preparada: publicar o servidor
+
+Feito em 2026-12-02. Tudo que não depende de contratar a máquina está pronto e testado.
+
+- Preset de exportação **"Linux Server"** (`export_presets.cfg`): servidor dedicado, sem imagens nem som, um arquivo só (~73 MB). Testado: o executável exportado roda sem tela e um cliente joga uma sala inteira conectado nele.
+- `tools/server/install.sh`: prepara um VPS Ubuntu ou Debian. Cria o usuário `blightborn`, instala o executável em `/opt/blightborn`, registra o serviço (`blightborn.service`, reinicia sozinho se cair), abre a porta UDP 24565 e agenda a cópia de segurança. Rodar de novo publica uma versão nova sem tocar nas contas.
+- `tools/server/backup.sh`: cópia diária das contas em `/var/backups/blightborn`, guarda 14 dias.
+- Versão antiga do jogo já é recusada pelo servidor (`NetProtocol.VERSION`).
+
+**Passo a passo quando o VPS existir**
+1. Exportar: `godot --headless --export-release "Linux Server" exports/server/blightborn-server.x86_64`.
+2. Copiar para o VPS o executável e os três arquivos de `tools/server`.
+3. No VPS: `sudo bash install.sh`.
+4. Os jogadores abrem o jogo com `-- --connect=ENDEREÇO`. Quando houver domínio, o endereço entra fixo no jogo e esse parâmetro some.
+
+**Falta, e depende do Italo:** contratar o VPS em São Paulo e o domínio (ver [[#Hospedagem]]).
+
 ## Hospedagem
 
 O que importa: **data center em São Paulo** (ping de 10 a 60 ms para o Brasil), porta UDP liberada, 2 núcleos, 2 GB ou mais de memória e tráfego incluso generoso.
@@ -426,7 +443,7 @@ Seguindo estas regras, a IA dos inimigos, as habilidades e as salas novas podem 
 | 2 | **Fundação de rede** (feita em 2026-12-02, no Refúgio) | Ver [[#Etapa 2 feita: Refúgio online]]. As salas do mundo entram no servidor junto com os inimigos, na etapa 3. | Grande |
 | 3 | **Inimigos e combate no servidor** (feita em 2026-12-02) | Ver [[#Etapa 3 feita: salas do mundo e combate no servidor]]. | Grande |
 | 4 | **Contas e progresso** (primeira parte feita em 2026-12-02) | Ver [[#Etapa 4, primeira parte: conta e progresso no servidor]]. Falta o login pelo Discord. | Médio |
-| 5 | **Servidor no ar** | VPS, script de publicação, registros, cópia de segurança, bloqueio de versão antiga. | Pequeno |
+| 5 | **Servidor no ar** (preparada em 2026-12-02) | Ver [[#Etapa 5 preparada: publicar o servidor]]. Falta contratar o VPS e o domínio. | Pequeno |
 | 6 | **Região viva** | Praga, obras, eventos e chefe global no relógio do servidor. | Médio |
 | 7 | **Missões** | Instâncias privadas, grupo, sinal de socorro e Quadro de Chamados. | Médio |
 | 8 | **Endurecimento** | Reconexão, teste de carga com 50, efeitos reduzidos, registros e alertas contra robôs. | Médio |
