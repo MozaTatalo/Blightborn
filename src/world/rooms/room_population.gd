@@ -16,6 +16,7 @@ const GROUP := &"room_population"
 const SCENES: Dictionary[StringName, PackedScene] = {
 	&"husk": preload("res://src/actors/enemies/husk/husk_roamer.tscn"),
 	&"colossus": preload("res://src/actors/enemies/husk/husk_colossus.tscn"),
+	&"raider": preload("res://src/actors/enemies/raider/raider.tscn"),
 }
 
 @export var map: RoomMap
@@ -43,6 +44,9 @@ func _ready() -> void:
 	var layout := map.layout
 	var state := WorldState.room_state(layout.id)
 	for spawn: RoomSpawn in layout.spawns:
+		# Os Saqueadores dependem do estado da região: só o servidor os põe de pé.
+		if spawn.kind == RoomSpawn.RAIDER:
+			continue
 		if spawn.is_boss:
 			if WorldState.boss_alive(layout.id):
 				_spawn(layout, spawn)

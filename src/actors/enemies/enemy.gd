@@ -10,6 +10,13 @@ extends CharacterBody2D
 signal animation_requested(animation: StringName)
 signal died(enemy: Enemy)
 
+## Camada de física "enemy_hurtbox".
+const ENEMY_HURTBOX_LAYER := 16
+
+## Facção: quem é de facções diferentes se ataca (a praga e os Saqueadores
+## brigam entre si), e todos atacam o herói.
+@export var faction: StringName = &"plague"
+
 @export_group("Movimento")
 @export var move_speed: float = 46.0
 @export var acceleration: float = 420.0
@@ -89,7 +96,8 @@ var puppet: bool = false
 ## Herói que deu o último golpe (quem leva o crédito do abate).
 var last_attacker: Hero
 
-var _target: Hero
+## Quem persegue: um herói ou um inimigo de outra facção.
+var _target: CharacterBody2D
 var _jump_left: float = 0.0
 var _drop_left: float = 0.0
 
@@ -116,45 +124,56 @@ func _ready() -> void:
 	hurtbox.hit_received.connect(_on_hit_received)
 	health.damaged.connect(_on_damaged)
 	health.died.connect(_on_died)
+	# O golpe também alcança inimigos; o [Hitbox] poupa os da mesma facção.
+	hitbox.collision_mask |= ENEMY_HURTBOX_LAYER
 	hitbox.aim(facing)
 	home = global_position
 
 
 # --- Ajudantes usados pelos estados -----------------------------------------
 
-## [code]true[/code] se existe um herói vivo para perseguir e, tendo
-## [member aggro_range], se ele já foi notado e ainda não despistou.
-## Com vários heróis na sala, fica com o que notou até perdê-lo e então
-## escolhe o mais perto.
+## [code]true[/code] se existe um alvo vivo para perseguir (herói ou inimigo
+## de outra facção) e, tendo [member aggro_range], se ele já foi notado e
+## ainda não despistou. Com vários na sala, fica com o que notou até
+## perdê-lo e então escolhe o mais perto.
 func has_target() -> bool:
-	if is_instance_valid(_target) and (_target.health.is_dead or not _target.is_inside_tree()):
+	if is_instance_valid(_target) and (_is_dead(_target) or not _target.is_inside_tree()):
 		_target = null
 	if is_instance_valid(_target) and aggro_range > 0.0 and not _in_sight(_target, leash_factor):
 		_target = null
 	if not is_instance_valid(_target):
-		_target = _nearest_hero()
+		_target = _nearest_target()
 	alerted = is_instance_valid(_target)
 	return alerted
 
 
-func _in_sight(hero: Hero, reach: float) -> bool:
-	var offset := hero.global_position - global_position
+func _in_sight(body: Node2D, reach: float) -> bool:
+	var offset := body.global_position - global_position
 	return absf(offset.x) <= aggro_range * reach and absf(offset.y) <= aggro_height * reach
 
 
-func _nearest_hero() -> Hero:
-	var best: Hero = null
+static func _is_dead(body: Node) -> bool:
+	return (body.get(&"health") as HealthComponent).is_dead
+
+
+func _nearest_target() -> CharacterBody2D:
+	var best: CharacterBody2D = null
 	var best_distance := INF
-	for node: Node in Scope.nodes(self, &"hero"):
-		var hero := node as Hero
-		if hero == null or hero.health.is_dead:
+	var candidates: Array[Node] = []
+	candidates.append_array(Scope.nodes(self, &"hero"))
+	for node: Node in Scope.nodes(self, &"enemies"):
+		if node is Enemy and (node as Enemy).faction != faction:
+			candidates.append(node)
+	for node: Node in candidates:
+		var body := node as CharacterBody2D
+		if body == null or _is_dead(body):
 			continue
-		if aggro_range > 0.0 and not _in_sight(hero, 1.0):
+		if aggro_range > 0.0 and not _in_sight(body, 1.0):
 			continue
-		var distance := global_position.distance_squared_to(hero.global_position)
+		var distance := global_position.distance_squared_to(body.global_position)
 		if distance < best_distance:
 			best_distance = distance
-			best = hero
+			best = body
 	return best
 
 
@@ -170,7 +189,7 @@ func target_position() -> Vector2:
 
 ## O alvo está pisando em algum lugar (não no meio de um pulo).
 func target_grounded() -> bool:
-	return _target.grounded
+	return (_target as Hero).grounded if _target is Hero else _target.is_on_floor()
 
 
 ## Pula, se estiver no chão e o último pulo já tiver passado.

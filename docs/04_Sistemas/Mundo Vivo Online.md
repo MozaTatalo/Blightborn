@@ -48,8 +48,19 @@ Quem manda é o servidor (`ServerRegion`). A região inteira recebe um evento po
 - Chefe vale 5 abates na meta.
 - O prêmio vai para as cinzas guardadas (não se perde na morte) de quem deu pelo menos um golpe final no evento e está online quando ele acaba.
 - A tela mostra o evento, o relógio e a meta, e avisa quando começa e como termina.
-- A Invasão fica fora da roda até os Saqueadores existirem no mundo (`ServerRegion.INVASION_READY`).
+- Na Invasão só abate de Saqueador conta para a meta; nos outros dois, só o de criatura da praga.
 - Todos os números são provisórios e ficam no topo de `src/net/server/server_region.gd`.
+### Saqueadores (no jogo)
+A segunda facção. Atacam o herói e a praga, e a praga os ataca: cada inimigo persegue o alvo mais perto que não seja da própria facção (`Enemy.faction`), e golpes não ferem a mesma facção.
+
+- **Onde vivem:** nas salas centrais (Cisterna Seca e Adarve). Não aparecem em missões.
+- **Estado da região:** com a praga Tomada (acima de 70) eles somem; Contida ou Disputada, ficam de pé. Na Invasão dos Saqueadores vêm os reforços, inclusive na Estrada dos Enforcados, e voltam ~3x mais rápido.
+- **Briga sem herói:** quem cai pela mão da outra facção não dá cinzas nem XP a ninguém. Saqueador derrubando criatura baixa a praga em 0,25; criatura derrubando Saqueador a levanta em 0,25.
+- **Abater um Saqueador** dá cinzas e XP, mas não baixa a praga.
+- **Números:** 42 de vida, 9 de dano, mais rápido e com aviso mais curto que a carcaça (`src/actors/enemies/raider/raider.tscn`).
+- **Visual provisório:** usa o sprite da carcaça tingido de vermelho até o Italo fazer o sprite próprio.
+- Teste: `godot --headless --fixed-fps 60 -s tools/tests/faction_feud.gd`.
+
 - Teste das regras: `godot --headless -s tools/tests/region_events.gd`. No servidor local, o pedido `{"do":"debug_event","kind":1..3}` começa um evento na hora.
 
 ## Chefes

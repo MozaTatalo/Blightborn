@@ -45,6 +45,8 @@ static func build() -> RoomLayout:
 	room.add_spawn(&"rampart_3", &"husk", 970.0, 0.0, 80.0)
 	room.add_spawn(&"rampart_4", &"husk", 1160.0, step, 60.0)
 	room.add_spawn(&"rampart_5", &"husk", 1390.0, 0.0, 60.0)
+	room.add_raider(&"rampart_raider_1", 820.0)
+	room.add_raider(&"rampart_raider_2", 1280.0, 0.0, 80.0, true)
 
 	# O parapeito: baixo e falhado.
 	room.add_wall_row(rng, 0, 6, 1.0, 2.6)

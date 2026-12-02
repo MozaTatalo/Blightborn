@@ -416,6 +416,7 @@ func _on_enter_room(player: ServerPlayer, buffer: StreamPeerBuffer) -> void:
 		created.hero_fell.connect(_region.hero_fell)
 		created.event.connect(_broadcast.bind(created))
 		created.enemy_fell.connect(_reward.bind(created))
+		created.feud_kill.connect(_region.feud_kill)
 		add_child(created)
 		_rooms[room_id] = created
 	var room: ServerRoom = _rooms[room_id]
@@ -566,7 +567,7 @@ func _call_sos(player: ServerPlayer) -> void:
 
 ## Um morador da missão caiu: experiência e cinzas como no mundo (a praga
 ## da região não muda: a missão é uma lembrança, não o mundo de agora).
-func _mission_reward(xp: int, ashes: float, _is_boss: bool, _by: int, mission: ServerMission) -> void:
+func _mission_reward(xp: int, ashes: float, _is_boss: bool, _by: int, _faction: StringName, mission: ServerMission) -> void:
 	for player: ServerPlayer in mission.room.players.values():
 		player.state().add_xp(player.loadout.hero_id, xp)
 		var mult := 1.0
@@ -636,8 +637,8 @@ func _board_changed() -> void:
 # --- Conta -------------------------------------------------------------------------
 
 ## Um morador caiu: experiência na conta e cinzas na bolsa de quem está na sala.
-func _reward(xp: int, ashes: float, is_boss: bool, by: int, room: ServerRoom) -> void:
-	_region.enemy_fell(is_boss, _players[by].identity if _players.has(by) else "")
+func _reward(xp: int, ashes: float, is_boss: bool, by: int, faction: StringName, room: ServerRoom) -> void:
+	_region.enemy_fell(is_boss, _players[by].identity if _players.has(by) else "", faction)
 	if is_boss:
 		_region.boss_fell(room.room_id, _players[by].nick if _players.has(by) else "")
 	for player: ServerPlayer in room.players.values():

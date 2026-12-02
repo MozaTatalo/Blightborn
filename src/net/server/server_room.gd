@@ -14,7 +14,9 @@ extends SubViewport
 ## Algo aconteceu que todos na sala precisam saber (pacote pronto).
 signal event(packet: PackedByteArray)
 ## Um morador caiu: quem está na sala ganha a experiência e as cinzas.
-signal enemy_fell(xp: int, ashes: float, is_boss: bool, by: int)
+signal enemy_fell(xp: int, ashes: float, is_boss: bool, by: int, faction: StringName)
+## Um morador caiu pela mão de outra facção, sem herói no meio.
+signal feud_kill(victim_faction: StringName)
 ## Um herói morreu nesta sala.
 signal hero_fell
 
@@ -25,6 +27,8 @@ const COMMON_RESPAWN := 120.0
 const BOSS_RESPAWN := 300.0
 ## Até que distância (px) de uma passagem a saída ainda conta como por ela.
 const EXIT_SLACK := 72.0
+## Na Invasão os Saqueadores voltam neste múltiplo do tempo comum.
+const INVASION_RESPAWN := 0.35
 const ASHES_PER_KILL := 1.0
 const ASHES_PER_BOSS := 30.0
 
@@ -122,14 +126,29 @@ func _populate() -> void:
 		if enemies.has(index):
 			continue
 		var spawn := layout.spawns[index]
+		var raider := spawn.kind == RoomSpawn.RAIDER
+		if raider and not _raiders_stand(spawn):
+			continue
 		if fallen.has(index):
 			if mission:
 				continue
 			var wait := BOSS_RESPAWN if spawn.is_boss else COMMON_RESPAWN * (region.respawn_factor() if region != null else 1.0)
+			if raider and region.event == ServerRegion.Event.INVASION:
+				wait = COMMON_RESPAWN * INVASION_RESPAWN
 			if now() < float(fallen[index]) + wait:
 				continue
 			fallen.erase(index)
 		_spawn_enemy(index, spawn)
+
+
+## Os Saqueadores só aparecem no mundo (não em missão), enquanto a praga
+## não tomou a região; na Invasão vêm todos, inclusive os de reforço.
+func _raiders_stand(spawn: RoomSpawn) -> bool:
+	if region == null or mission:
+		return false
+	if region.event == ServerRegion.Event.INVASION:
+		return true
+	return not spawn.invasion_only and region.band() != ServerRegion.Band.TAKEN
 
 
 func _spawn_enemy(index: int, spawn: RoomSpawn) -> void:
@@ -183,7 +202,12 @@ func _on_enemy_died(enemy: Enemy, index: int) -> void:
 	buffer.put_u16(_player_id_of(enemy.last_attacker))
 	event.emit(buffer.data_array)
 	var is_boss := layout.spawns[index].is_boss
-	enemy_fell.emit(enemy.xp_reward, ASHES_PER_BOSS if is_boss else ASHES_PER_KILL, is_boss, _player_id_of(enemy.last_attacker))
+	# Sem herói no golpe ninguém leva nada: foi briga de facções.
+	if not is_instance_valid(enemy.last_attacker):
+		feud_kill.emit(enemy.faction)
+		return
+	enemy_fell.emit(enemy.xp_reward, ASHES_PER_BOSS if is_boss else ASHES_PER_KILL, is_boss,
+		_player_id_of(enemy.last_attacker), enemy.faction)
 
 
 ## O jogador apertou o botão da atadura: cura, se houver uma e fizer falta.

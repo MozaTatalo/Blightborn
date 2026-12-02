@@ -67,6 +67,10 @@ static func build() -> RoomLayout:
 	room.add_spawn(&"cistern_slab_10", &"husk", 910.0, step * 10, 70.0)
 	room.add_spawn(&"cistern_slab_12", &"husk", 420.0, step * 12, 70.0)
 	room.add_spawn(&"cistern_slab_16", &"husk", 750.0, step * 16, 55.0)
+	# Saqueadores: a cisterna é passagem, e eles disputam o chão com a praga.
+	room.add_raider(&"cistern_raider_1", 620.0)
+	room.add_raider(&"cistern_raider_2", 1140.0)
+	room.add_raider(&"cistern_raider_3", 150.0, 0.0, 80.0, true)
 
 	room.add_prop(&"brazier", 60.0)
 	room.add_prop(&"pillar", 210.0)

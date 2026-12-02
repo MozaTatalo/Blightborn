@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://src/actors/enemies/husk/husk_roamer.tscn" id="1_roamer"]
+
+[node name="Raider" instance=ExtResource("1_roamer")]
+faction = &"raider"
+move_speed = 62.0
+attack_damage = 9
+attack_windup = 0.42
+attack_recovery = 0.6
+aggro_range = 190.0
+roam_radius = 80.0
+blood_color = Color(0.45, 0.06, 0.05, 1)
+xp_reward = 14
+
+[node name="Visual" parent="." index="0"]
+modulate = Color(1.0, 0.62, 0.5, 1)
+
+[node name="HealthComponent" parent="." index="2"]
+max_health = 42

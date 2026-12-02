@@ -35,6 +35,10 @@ const RISE_PER_MINUTE := 0.3
 const PER_KILL := -0.5
 const PER_BOSS := -10.0
 const PER_HERO_DEATH := 1.5
+## Briga de facções sem herói no meio: Saqueador que derruba criatura da
+## praga baixa a praga um pouco; criatura que derruba Saqueador a levanta.
+const PER_FEUD := 0.25
+const PLAGUE := &"plague"
 const LOCK_SECONDS := 7200.0
 ## Abaixo disto a região está Contida; acima de [constant TAKEN_ABOVE], Tomada.
 const CONTAINED_BELOW := 30.0
@@ -49,8 +53,8 @@ const EVENT_GAP := 1800.0
 ## [constant NIGHT_ABOVE], a Noite das Pragas; no meio, a Invasão.
 const SURGE_BELOW := 15.0
 const NIGHT_ABOVE := 45.0
-## A Invasão só entra na roda quando os Saqueadores existem no mundo.
-const INVASION_READY := false
+## A Invasão está na roda (os Saqueadores existem no mundo).
+const INVASION_READY := true
 ## Por evento (na ordem de [enum Event]): meta de abates, quanto a praga
 ## muda ao vencer e ao perder, cinzas de prêmio, e os multiplicadores do
 ## tempo de volta dos moradores, das cinzas por abate e da subida da praga.
@@ -137,9 +141,12 @@ func change(amount: float) -> void:
 
 
 ## Um morador caiu. [param by]: identidade de quem deu o golpe final ("" = ninguém).
-func enemy_fell(is_boss: bool, by: String = "") -> void:
-	change(PER_BOSS if is_boss else PER_KILL)
-	if event == Event.NONE:
+## [param faction]: de que lado ele era. Só criatura da praga baixa a
+## praga; na Invasão só Saqueador conta para a meta, nos outros eventos só a praga.
+func enemy_fell(is_boss: bool, by: String = "", faction: StringName = PLAGUE) -> void:
+	if faction == PLAGUE:
+		change(PER_BOSS if is_boss else PER_KILL)
+	if event == Event.NONE or (event == Event.INVASION) != (faction != PLAGUE):
 		return
 	var worth := EVENT_BOSS_WORTH if is_boss else 1
 	event_progress += worth
@@ -148,6 +155,10 @@ func enemy_fell(is_boss: bool, by: String = "") -> void:
 	dirty = true
 	if event_progress >= event_goal():
 		_end_event(true)
+
+
+func feud_kill(victim_faction: StringName) -> void:
+	change(-PER_FEUD if victim_faction == PLAGUE else PER_FEUD)
 
 
 func hero_fell() -> void:

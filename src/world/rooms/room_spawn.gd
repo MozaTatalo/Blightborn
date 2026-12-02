@@ -6,6 +6,9 @@ extends RefCounted
 ## mundo ([code]WorldState[/code]) lembra quem já morreu, e é por ele que um
 ## servidor vai dizer a todos os jogadores da sala de qual inimigo se trata.
 
+## Tipo dos Saqueadores: a outra facção, que briga com a praga.
+const RAIDER := &"raider"
+
 var id: StringName
 ## Tipo do inimigo (ver [RoomPopulation.SCENES]).
 var kind: StringName
@@ -13,6 +16,8 @@ var kind: StringName
 var at: Vector2
 ## Quanto ele ronda para cada lado do ponto (px).
 var roam: float = 60.0
+## Só aparece durante a Invasão dos Saqueadores.
+var invasion_only: bool = false
 var is_boss: bool = false
 ## Nome mostrado na barra de vida (só chefe).
 var title: String = ""

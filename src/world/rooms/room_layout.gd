@@ -194,6 +194,14 @@ func add_spawn(spawn_id: StringName, kind: StringName, x: float, height: float =
 	return spawn
 
 
+## Um Saqueador: só fica de pé enquanto a região não está Tomada pela
+## praga. [param invasion_only]: só durante a Invasão dos Saqueadores.
+func add_raider(spawn_id: StringName, x: float, height: float = 0.0, roam: float = 80.0, invasion_only: bool = false) -> RoomSpawn:
+	var spawn := add_spawn(spawn_id, RoomSpawn.RAIDER, x, height, roam)
+	spawn.invasion_only = invasion_only
+	return spawn
+
+
 ## O chefe da sala: um morador marcado, com nome e barra de vida na tela.
 func add_boss(spawn_id: StringName, kind: StringName, title_text: String, x: float, height: float = 0.0) -> RoomSpawn:
 	var spawn := add_spawn(spawn_id, kind, x, height, 0.0)

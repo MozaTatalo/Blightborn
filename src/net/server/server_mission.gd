@@ -27,8 +27,15 @@ static func helper_bandages() -> int:
 	return ceili(SupplyCatalog.BANDAGE_CARRY / 2.0)
 
 
+## Na missão só há a praga: os Saqueadores da planta não contam.
 func total() -> int:
-	return 1 if data.goal == MissionData.Goal.BOSS else room.layout.spawns.size()
+	if data.goal == MissionData.Goal.BOSS:
+		return 1
+	var count := 0
+	for spawn: RoomSpawn in room.layout.spawns:
+		if spawn.kind != RoomSpawn.RAIDER:
+			count += 1
+	return count
 
 
 func progress() -> int:

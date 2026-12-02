@@ -44,6 +44,9 @@ static func build() -> RoomLayout:
 	room.add_spawn(&"road_3", &"husk", 1210.0, 0.0, 70.0)
 	room.add_spawn(&"road_4", &"husk", 1520.0, 44.0, 60.0)
 	room.add_spawn(&"road_5", &"husk", 1770.0, 0.0, 70.0)
+	# Na Invasão eles chegam até a porta do Refúgio.
+	room.add_raider(&"road_raider_1", 700.0, 0.0, 80.0, true)
+	room.add_raider(&"road_raider_2", 1400.0, 0.0, 80.0, true)
 
 	# O que sobrou do muro da estrada, cada vez mais roído.
 	room.add_wall_row(rng, 0, 8, 3.0, 4.4)

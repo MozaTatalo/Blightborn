@@ -83,6 +83,11 @@ func _on_area_entered(area: Area2D) -> void:
 	var hurtbox := area as Hurtbox
 	if hurtbox == null or hurtbox.owner == get_attacker() or hurtbox in _already_hit:
 		return
+	# Inimigos da mesma facção não se ferem.
+	var striker := get_attacker() as Enemy
+	var struck := hurtbox.owner as Enemy
+	if striker != null and struck != null and striker.faction == struck.faction:
+		return
 	_already_hit.append(hurtbox)
 	if hurtbox.receive_hit(self):
 		hit_landed.emit(hurtbox)
