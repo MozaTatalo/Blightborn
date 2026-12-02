@@ -40,6 +40,15 @@ func _ready() -> void:
 		training.global_position = map.marker_position(&"training")
 		training.interacted.connect(SceneFlow.go_to_training)
 		training.mark(map.prop_sprite(&"stake_skull", training.global_position))
+	var gate := get_node_or_null(^"ArenaGate") as ArenaGate
+	if gate and trade_menu:
+		var missions := MissionMenu.new()
+		missions.name = "MissionMenu"
+		missions.hero = hero
+		missions.dialogue = dialogue
+		trade_menu.add_sibling(missions)
+		missions.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		gate.interacted.connect(missions.open)
 	if collector:
 		collector.global_position = map.marker_position(&"collector")
 		var talk := collector.get_node(^"Talk") as Interactable

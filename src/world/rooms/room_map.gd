@@ -23,6 +23,8 @@ var layout: RoomLayout
 var room_id: StringName = &""
 ## Só o que se pisa e esbarra, sem cenário (servidor).
 var collision_only: bool = false
+## Sala de missão: passagens fechadas (ver [member RoomLayout.sealed]).
+var sealed: bool = false
 
 var _catalog: PropCatalog
 var _scenery: Node2D
@@ -31,7 +33,8 @@ var _scenery: Node2D
 func _ready() -> void:
 	if room_id == &"":
 		room_id = WorldState.room_id
-	layout = WorldAtlas.build(WorldAtlas.FIRST_ROOM if room_id == WorldAtlas.REFUGE else room_id)
+		sealed = WorldState.mission_id != &""
+	layout = WorldAtlas.build(WorldAtlas.FIRST_ROOM if room_id == WorldAtlas.REFUGE else room_id, sealed)
 	if collision_only:
 		var walls := layout.solids.duplicate()
 		walls.append_array(layout.border_solids())
@@ -73,7 +76,8 @@ func _ready() -> void:
 	signs.name = "ExitSigns"
 	signs.z_index = -8
 	add_child(signs)
-	signs.setup(layout)
+	if not sealed:
+		signs.setup(layout)
 
 
 ## Trecho do mundo que a câmera pode mostrar.

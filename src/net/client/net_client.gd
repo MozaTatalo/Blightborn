@@ -325,13 +325,17 @@ func _process(delta: float) -> void:
 
 ## Teste: joga sozinho. No Refúgio anda para a saída; lá fora vai até o
 ## inimigo mais perto, bate e esquiva quando o aviso do golpe está no fim.
-## [code]--net-bot=tank[/code] não esquiva; [code]--net-bot=dodge[/code] não bate.
+## [code]--net-bot=tank[/code] não esquiva; [code]--net-bot=dodge[/code] não bate;
+## [code]--net-bot=wait[/code] não sai do Refúgio por conta própria (missões).
 func _bot_input() -> HeroInput:
 	var input := HeroInput.new()
 	var side := 1.0
 	if bot_mode == "return" and (WorldState.kills >= 2 or RunRecord.runs > 0):
 		# Já matou dois: volta andando ao Refúgio com o que juntou e fica lá.
 		side = -1.0 if _room_id != WorldAtlas.REFUGE else 0.0
+	elif bot_mode == "wait" and _room_id == WorldAtlas.REFUGE:
+		# Fica no Refúgio: só sai chamado para uma missão.
+		side = 0.0
 	elif _room_id != WorldAtlas.REFUGE:
 		var enemy := _enemies.nearest(_hero.global_position)
 		if enemy == null:
@@ -601,6 +605,18 @@ func _handle_packet(packet: PackedByteArray) -> void:
 			_on_event(buffer)
 		NetProtocol.PROFILE:
 			_on_profile(buffer)
+		NetProtocol.MISSION_GO:
+			var mission_id := StringName(buffer.get_utf8_string())
+			var mission_room := StringName(buffer.get_utf8_string())
+			var mission_entry := StringName(buffer.get_utf8_string())
+			WorldState.start_mission(mission_id, mission_room, mission_entry, buffer.get_u8())
+		NetProtocol.MISSION_END:
+			var won := buffer.get_u8() == 1
+			buffer.get_utf8_string()
+			WorldState.mission_ended.emit(won, buffer.get_u16())
+		NetProtocol.SOS_BOARD:
+			var board: Variant = JSON.parse_string(buffer.get_utf8_string())
+			WorldState.set_sos_board(board if board is Array else [])
 		NetProtocol.REGION:
 			WorldState.plague = buffer.get_u8()
 			WorldState.plague_band = buffer.get_u8()
@@ -696,6 +712,8 @@ func _on_profile(buffer: StreamPeerBuffer) -> void:
 			RunRecord.in_run = true
 		_resume_run = false
 		RunRecord.apply_server(data["run"])
+		if (data["run"] as Dictionary).get("mission") is Dictionary:
+			WorldState.apply_mission((data["run"] as Dictionary)["mission"])
 	# A conta do servidor tem outro herói ou outra classe que a desta máquina:
 	# o herói que está na tela foi montado com a ficha errada. Monta de novo.
 	var differs := Profile.selected_hero != hero_before or Profile.selected_class(Profile.selected_hero) != class_before
@@ -836,6 +854,7 @@ func _go_offline() -> void:
 	_release_hero()
 	WorldState.plague = -1
 	WorldState.region_event = 0
+	WorldState.set_sos_board([])
 	_api.multiplayer_peer = null
 	_refresh_label()
 	status_changed.emit()

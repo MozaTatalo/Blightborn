@@ -25,6 +25,7 @@ const ACTIONS: Array[Dictionary] = [
 	{"action": &"skill_4", "label": "Habilidade IV"},
 	{"action": &"use_item", "label": "Atadura"},
 	{"action": &"interact", "label": "Interagir"},
+	{"action": &"sos", "label": "Sinal de Socorro (em missão)"},
 ]
 ## Teclas que o jogo guarda para si: não podem ser de nenhuma ação.
 const RESERVED: Array[Key] = [KEY_ESCAPE, KEY_F11]

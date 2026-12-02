@@ -29,6 +29,10 @@ const ASHES_PER_KILL := 1.0
 const ASHES_PER_BOSS := 30.0
 
 var room_id: StringName
+## Nome com que o [NetServer] guarda esta sala (o da planta, ou o da missão).
+var key: StringName
+## Sala de missão: só do grupo, passagens fechadas, e quem cai não volta.
+var mission: bool = false
 var players: Dictionary[int, ServerPlayer] = {}
 ## Planta da sala (vazio no Refúgio).
 var layout: RoomLayout
@@ -49,6 +53,7 @@ var _check_left: float = 0.0
 
 func _init(id: StringName, room_fallen: Dictionary = {}) -> void:
 	room_id = id
+	key = id
 	fallen = room_fallen
 	name = "Room_%s" % id
 	world_2d = World2D.new()
@@ -69,6 +74,7 @@ func _ready() -> void:
 		var map := RoomMap.new()
 		map.room_id = room_id
 		map.collision_only = true
+		map.sealed = mission
 		_map = map
 		add_child(_map)
 		layout = map.layout
@@ -117,6 +123,8 @@ func _populate() -> void:
 			continue
 		var spawn := layout.spawns[index]
 		if fallen.has(index):
+			if mission:
+				continue
 			var wait := BOSS_RESPAWN if spawn.is_boss else COMMON_RESPAWN * (region.respawn_factor() if region != null else 1.0)
 			if now() < float(fallen[index]) + wait:
 				continue
@@ -228,7 +236,7 @@ func add_player(player: ServerPlayer, exit_id: StringName) -> void:
 		var entry: RoomExit = layout.exits.get(exit_id)
 		if entry == null:
 			entry = layout.exits.values()[0]
-		at = _map.to_global(entry.arrive)
+		at = _map.to_global(layout.arrival_point(entry))
 		side = entry.arrive_facing
 	_spawn_hero(player, at, side)
 
@@ -261,6 +269,8 @@ func _exit_near(at: Vector2) -> RoomExit:
 	if _refuge != null:
 		var edge := _refuge.to_global(Vector2(_refuge.layout.length, 0.0)).x
 		return WorldAtlas.refuge_exit() if at.x > edge - EXIT_SLACK * 2.0 else null
+	if mission:
+		return null
 	var point := _map.to_local(at)
 	for offset: Vector2 in [Vector2.ZERO, Vector2(-EXIT_SLACK, 0), Vector2(EXIT_SLACK, 0), Vector2(0, -EXIT_SLACK), Vector2(0, EXIT_SLACK)]:
 		var exit := layout.exit_crossed(point + offset)

@@ -6,7 +6,7 @@ extends RefCounted
 ## Ver docs/04_Sistemas/Arquitetura Online.md.
 
 ## Sobe sempre que uma mensagem ou regra de simulação muda.
-const VERSION := 7
+const VERSION := 8
 const PORT := 24565
 const MAX_PLAYERS := 64
 const TICK_RATE := 60
@@ -58,6 +58,13 @@ const REGION := 18
 const AUTH_NEEDED := 19
 ## Login aceito: a sessão que o jogo guarda para não pedir de novo.
 const AUTH_OK := 20
+## O servidor chama o jogador para uma missão: missão, sala, passagem de
+## chegada e quantas ataduras leva.
+const MISSION_GO := 21
+## A missão acabou: cumprida ou não, e as cinzas do prêmio.
+const MISSION_END := 22
+## O mural do Refúgio: os Sinais de Socorro acesos (JSON).
+const SOS_BOARD := 23
 
 ## Tipos de acontecimento ([constant EVENT]).
 const EV_ENEMY_HIT := 1

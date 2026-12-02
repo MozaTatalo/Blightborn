@@ -18,6 +18,10 @@ signal boss_defeated(room_id: StringName)
 ## Um evento de região começou ou acabou (ver [ServerRegion.Event]).
 signal region_event_started(kind: int)
 signal region_event_ended(kind: int, won: bool)
+## A missão em curso acabou ([param ashes]: prêmio de quem a cumpriu).
+signal mission_ended(won: bool, ashes: int)
+## O mural de Sinais de Socorro mudou.
+signal sos_board_changed
 
 ## Tempo (s) até um chefe caído se erguer de novo.
 const BOSS_RESPAWN := 300.0
@@ -41,6 +45,15 @@ var region_event: int = 0
 var region_event_seconds: int = 0
 var region_event_progress: int = 0
 var region_event_goal: int = 0
+## Missão em que o herói está ("" = nenhuma), como o servidor a conta:
+## progresso, meta, Sinal de Socorro aceso e se ele entrou respondendo a um.
+var mission_id: StringName = &""
+var mission_progress: int = 0
+var mission_total: int = 0
+var mission_sos: bool = false
+var mission_helper: bool = false
+## O mural do Refúgio: [{ "key", "mission", "caller", "players" }].
+var sos_board: Array = []
 ## sala -> apelido de quem deu o golpe final no chefe dela.
 var boss_slayers: Dictionary[StringName, String] = {}
 
@@ -72,9 +85,47 @@ func travel(exit: RoomExit, hero: Hero) -> void:
 	SceneFlow.go_to_room()
 
 
+## O servidor chamou para uma missão: sai do Refúgio direto para a sala dela.
+func start_mission(id: StringName, room: StringName, entry: StringName, bandages: int) -> void:
+	if SceneFlow.is_busy() or room_id != WorldAtlas.REFUGE:
+		return
+	mission_id = id
+	mission_progress = 0
+	mission_total = 0
+	mission_sos = false
+	room_id = room
+	arrival_exit = entry
+	_carry = {}
+	kills = 0
+	RunRecord.begin_run(bandages)
+	SceneFlow.go_to_room()
+
+
+## A missão como o servidor a conta ({} = fora de missão).
+func apply_mission(data: Dictionary) -> void:
+	if data.is_empty():
+		return
+	mission_id = StringName(str(data.get("id", mission_id)))
+	mission_progress = int(data.get("progress", 0))
+	mission_total = int(data.get("total", 0))
+	mission_sos = bool(data.get("sos", false))
+	mission_helper = bool(data.get("helper", false))
+
+
+## A missão em curso, ou [code]null[/code].
+func mission() -> MissionData:
+	return MissionCatalog.find(mission_id) if mission_id != &"" else null
+
+
+func set_sos_board(entries: Array) -> void:
+	sos_board = entries
+	sos_board_changed.emit()
+
+
 ## O herói chegou ao Refúgio com vida: o mundo lá fora se refaz.
 func rest() -> void:
 	room_id = WorldAtlas.REFUGE
+	mission_id = &""
 	_carry = {}
 	for state: RoomState in _rooms.values():
 		state.revive_common()

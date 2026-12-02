@@ -83,6 +83,10 @@ use_item={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,"device":-1,"physical_keycode":81), Object(InputEventJoypadButton,"device":-1,"button_index":9)]
 }
+sos={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"device":-1,"physical_keycode":86)]
+}
 skill_1={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,"device":-1,"physical_keycode":65), Object(InputEventJoypadButton,"device":-1,"button_index":10)]

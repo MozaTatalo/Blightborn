@@ -24,7 +24,8 @@ const FIRST_ROOM := &"hanged_road"
 const ROOMS: Array[StringName] = [&"hanged_road", &"dry_cistern", &"ossuary", &"rampart", &"colossus_nave"]
 
 
-static func build(room_id: StringName) -> RoomLayout:
+## [param sealed]: sala de missão, com as passagens fechadas.
+static func build(room_id: StringName, sealed: bool = false) -> RoomLayout:
 	var layout: RoomLayout
 	match room_id:
 		&"hanged_road":
@@ -40,6 +41,7 @@ static func build(room_id: StringName) -> RoomLayout:
 		_:
 			push_error("WorldAtlas: sala desconhecida '%s'" % room_id)
 			layout = HangedRoad.build()
+	layout.sealed = sealed
 	return layout
 
 

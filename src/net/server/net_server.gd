@@ -44,6 +44,9 @@ var _fallen: Dictionary[StringName, Dictionary] = {}
 var _local_only: bool = false
 var _accounts := ServerAccounts.new()
 var _region := ServerRegion.new()
+## Missões em andamento: nome da sala da missão -> missão.
+var _missions: Dictionary[StringName, ServerMission] = {}
+var _mission_serial: int = 0
 ## O último estado da região mandado aos jogadores (só manda quando muda).
 var _region_sent: PackedByteArray = []
 ## Identidades conectadas agora (uma conta, uma conexão).
@@ -105,6 +108,7 @@ func _physics_process(delta: float) -> void:
 	if tick % 60 == 0:
 		_expire_ghosts()
 		_expire_pending()
+		_expire_missions()
 		_region.advance(1.0)
 		var packet := _region_packet()
 		if packet != _region_sent:
@@ -360,6 +364,7 @@ func _welcome(player: ServerPlayer) -> void:
 	_send(player.peer, welcome, true)
 	_send_profile(player)
 	_send_packet(player.peer, _region_packet())
+	_send_packet(player.peer, _board_packet())
 
 
 func _clean_nick(raw: String, id: int) -> String:
@@ -384,6 +389,13 @@ func _on_enter_room(player: ServerPlayer, buffer: StreamPeerBuffer) -> void:
 		_send_joined(player, player.room)
 		return
 	_leave_room(player)
+	var called: ServerMission = _missions.get(player.pending_mission)
+	var as_helper := player.pending_helper
+	player.pending_mission = &""
+	player.pending_helper = false
+	if called != null and called.open() and room_id == called.data.room and not player.in_run:
+		_enter_mission(player, called, as_helper, serial)
+		return
 	if not _may_enter(player, room_id, exit_id):
 		return
 	if room_id == WorldAtlas.REFUGE:
@@ -468,8 +480,157 @@ func _leave_room(player: ServerPlayer) -> void:
 		_send(other.peer, message, true)
 	# Sala vazia sai da memória; o que precisa durar mora no estado da região.
 	if room.players.is_empty():
-		_rooms.erase(room.room_id)
+		_rooms.erase(room.key)
 		room.queue_free()
+		if _missions.erase(room.key):
+			_board_changed()
+	elif room.mission:
+		_board_changed()
+
+
+# --- Missões -----------------------------------------------------------------------
+
+## Abre uma missão para [param player] e o chama para ela. Só do Refúgio.
+func _start_mission(player: ServerPlayer, mission_id: StringName) -> void:
+	var data := MissionCatalog.find(mission_id)
+	if data == null or player.in_run:
+		return
+	_mission_serial += 1
+	var mission := ServerMission.new()
+	mission.key = StringName("mission_%d" % _mission_serial)
+	mission.data = data
+	mission.created_at = ServerRoom.now()
+	var room := ServerRoom.new(data.room)
+	room.key = mission.key
+	room.mission = true
+	room.name = "Room_%s" % mission.key
+	room.event.connect(_broadcast.bind(room))
+	room.enemy_fell.connect(_mission_reward.bind(mission))
+	mission.room = room
+	add_child(room)
+	_rooms[mission.key] = room
+	_missions[mission.key] = mission
+	_call_to_mission(player, mission, false)
+
+
+## Responde a um Sinal de Socorro ([param key] vazio = o primeiro aceso).
+func _answer_sos(player: ServerPlayer, key: StringName) -> void:
+	if player.in_run:
+		return
+	for mission: ServerMission in _missions.values():
+		if mission.sos and mission.open() and (key == &"" or mission.key == key):
+			_call_to_mission(player, mission, true)
+			return
+
+
+## Diz ao jogo de [param player] para ir à sala da missão; ele chega pelo
+## pedido de entrada de sempre.
+func _call_to_mission(player: ServerPlayer, mission: ServerMission, helper: bool) -> void:
+	player.pending_mission = mission.key
+	player.pending_helper = helper
+	var go := StreamPeerBuffer.new()
+	go.put_u8(NetProtocol.MISSION_GO)
+	go.put_utf8_string(String(mission.data.id))
+	go.put_utf8_string(String(mission.data.room))
+	go.put_utf8_string(String(mission.data.entry))
+	go.put_u8(ServerMission.helper_bandages() if helper else SupplyCatalog.BANDAGE_CARRY)
+	_send(player.peer, go, true)
+
+
+func _enter_mission(player: ServerPlayer, mission: ServerMission, helper: bool, serial: int) -> void:
+	player.begin_run(ServerMission.helper_bandages() if helper else SupplyCatalog.BANDAGE_CARRY)
+	player.mission = mission
+	player.helper = helper
+	player.loadout = HeroLoadout.from_account(player.state())
+	player.loadout.supplies = player.run_supplies.duplicate()
+	player.carry = {}
+	player.room_serial = serial
+	player.reset_inputs()
+	mission.room.add_player(player, mission.data.entry)
+	_send_joined(player, mission.room)
+	_announce(mission.room, player)
+	_touch_mission(mission)
+	_board_changed()
+
+
+## O grupo acende o Sinal de Socorro: a missão vai para o mural do Refúgio.
+func _call_sos(player: ServerPlayer) -> void:
+	var mission := player.mission
+	if mission == null or mission.done or mission.sos or player.room != mission.room:
+		return
+	mission.sos = true
+	mission.caller = player.nick
+	_touch_mission(mission)
+	_board_changed()
+
+
+## Um morador da missão caiu: experiência e cinzas como no mundo (a praga
+## da região não muda: a missão é uma lembrança, não o mundo de agora).
+func _mission_reward(xp: int, ashes: float, _is_boss: bool, _by: int, mission: ServerMission) -> void:
+	for player: ServerPlayer in mission.room.players.values():
+		player.state().add_xp(player.loadout.hero_id, xp)
+		var mult := 1.0
+		if is_instance_valid(player.hero):
+			mult += player.hero.stats.value(&"ash_mult")
+		player.carried_ashes += ashes * mult
+		player.touch()
+	if not mission.done and mission.complete():
+		_finish_mission(mission)
+
+
+## Missão cumprida: quem está de pé guarda o que carrega, recebe o prêmio
+## e é mandado de volta ao Refúgio.
+func _finish_mission(mission: ServerMission) -> void:
+	mission.done = true
+	mission.sos = false
+	for player: ServerPlayer in mission.room.players.values():
+		var alive := is_instance_valid(player.hero) and not player.hero.health.is_dead
+		if alive:
+			player.state().add_ashes(mission.data.ashes)
+			player.state().add_xp(player.loadout.hero_id, mission.data.xp)
+			player.state().complete_mission(mission.data.id)
+			player.finish_run(true)
+		var end := StreamPeerBuffer.new()
+		end.put_u8(NetProtocol.MISSION_END)
+		end.put_u8(1 if alive else 0)
+		end.put_utf8_string(String(mission.data.id))
+		end.put_u16(mission.data.ashes if alive else 0)
+		_send(player.peer, end, true)
+	_board_changed()
+
+
+func _touch_mission(mission: ServerMission) -> void:
+	for player: ServerPlayer in mission.room.players.values():
+		player.profile_dirty = true
+
+
+## Missão criada em que ninguém chegou (o jogo fechou no caminho) é desfeita.
+func _expire_missions() -> void:
+	for key: StringName in _missions.keys():
+		var mission := _missions[key]
+		if mission.room.players.is_empty() and ServerRoom.now() - mission.created_at > ServerMission.EMPTY_PATIENCE:
+			_missions.erase(key)
+			_rooms.erase(key)
+			mission.room.queue_free()
+			_board_changed()
+
+
+## O mural: os Sinais de Socorro acesos com lugar no grupo.
+func _board_packet() -> PackedByteArray:
+	var entries: Array[Dictionary] = []
+	for mission: ServerMission in _missions.values():
+		if mission.sos and mission.open():
+			entries.append(mission.board_entry())
+	var buffer := StreamPeerBuffer.new()
+	buffer.put_u8(NetProtocol.SOS_BOARD)
+	buffer.put_utf8_string(JSON.stringify(entries))
+	return buffer.data_array
+
+
+func _board_changed() -> void:
+	var packet := _board_packet()
+	for player: ServerPlayer in _players.values():
+		_send_packet(player.peer, packet)
 
 
 # --- Conta -------------------------------------------------------------------------
@@ -509,8 +670,14 @@ func _on_request(player: ServerPlayer, buffer: StreamPeerBuffer) -> void:
 	var ask: Dictionary = parsed
 	var state := player.state()
 	var hero_id := StringName(str(ask.get("hero", "")))
+	if str(ask.get("do", "")) == "sos_call":
+		_call_sos(player)
 	if player.room == null or player.room.layout == null:
 		match str(ask.get("do", "")):
+			"mission_start":
+				_start_mission(player, StringName(str(ask.get("id", ""))))
+			"sos_answer":
+				_answer_sos(player, StringName(str(ask.get("key", ""))))
 			"hero":
 				state.select_hero(hero_id)
 			"class":

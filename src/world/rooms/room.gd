@@ -11,6 +11,9 @@ extends Node2D
 @export var camera: RoomCamera
 @export var darkness: CanvasModulate
 
+## Tempo (s) entre cumprir a missão e voltar ao Refúgio.
+const MISSION_LINGER := 4.0
+
 var _leaving: bool = false
 ## Último lugar seguro, para devolver o herói se ele sair da sala por onde não há passagem.
 var _safe_point: Vector2
@@ -29,12 +32,13 @@ func _ready() -> void:
 	var entry: RoomExit = layout.exits.get(WorldState.arrival_exit)
 	if entry == null:
 		entry = layout.exits.values()[0]
-	hero.global_position = map.to_global(entry.arrive)
+	hero.global_position = map.to_global(layout.arrival_point(entry))
 	hero.set_facing(Vector2(entry.arrive_facing, 0.0))
 	hero.play_animation(&"idle")
 	_safe_point = hero.global_position
 	WorldState.restore_hero(hero)
 	hero.died.connect(_on_hero_died)
+	WorldState.mission_ended.connect(_on_mission_ended)
 	# A sala é do servidor: os inimigos e o que acontece com o herói vêm dele.
 	Net.enter_room(layout.id, hero, entry.id)
 	if camera:
@@ -56,6 +60,25 @@ func _physics_process(_delta: float) -> void:
 	if not layout.bounds().grow(RoomLayout.DEPTH).has_point(point):
 		hero.global_position = _safe_point
 		hero.velocity = Vector2.ZERO
+
+
+## Em missão, a tecla do Sinal de Socorro chama quem está no Refúgio.
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"sos") and WorldState.mission_id != &"" and not WorldState.mission_sos:
+		Net.request({"do": "sos_call"})
+		Sfx.play(&"bell", -4.0)
+
+
+## A missão acabou: quem a cumpriu volta ao Refúgio com o que carrega.
+func _on_mission_ended(won: bool, _ashes: int) -> void:
+	if not won or _leaving:
+		return
+	_leaving = true
+	await get_tree().create_timer(MISSION_LINGER).timeout
+	RunRecord.finish(0, WorldState.kills, true)
+	WorldState.arrival_exit = &""
+	WorldState.rest()
+	SceneFlow.go_to_lobby()
 
 
 func _on_hero_died() -> void:

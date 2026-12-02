@@ -46,6 +46,8 @@ var props: Array[Dictionary] = []
 ## Miudezas: { "name": StringName, "at": Vector2, "flip": bool }.
 var decals: Array[Dictionary] = []
 var exits: Dictionary[StringName, RoomExit] = {}
+## Sala fechada (missão): as passagens viram parede e ninguém sai por elas.
+var sealed: bool = false
 var spawns: Array[RoomSpawn] = []
 
 
@@ -117,9 +119,19 @@ func _exit(exit_id: StringName, edge: RoomExit.Edge, from: float, to: float, to_
 	return exit
 
 
+## Onde aparece quem chega por [param exit]. Em sala fechada o vão do teto
+## é parede: quem chegaria por ele aparece um pouco abaixo e cai.
+func arrival_point(exit: RoomExit) -> Vector2:
+	if sealed and exit.edge == RoomExit.Edge.TOP:
+		return exit.arrive + Vector2(0.0, 48.0)
+	return exit.arrive
+
+
 ## Passagem em que [param point] (coordenadas da sala) já está do lado de
 ## fora, ou [code]null[/code].
 func exit_crossed(point: Vector2) -> RoomExit:
+	if sealed:
+		return null
 	var height := -point.y
 	for exit: RoomExit in exits.values():
 		match exit.edge:
@@ -142,12 +154,13 @@ func exit_crossed(point: Vector2) -> RoomExit:
 func border_solids() -> Array[Rect2]:
 	var out: Array[Rect2] = []
 	var top := -size.y - DEPTH
+	var open: Array = [] if sealed else exits.values()
 	for edge: RoomExit.Edge in [RoomExit.Edge.LEFT, RoomExit.Edge.RIGHT]:
 		var x := -DEPTH if edge == RoomExit.Edge.LEFT else size.x
 		# De cima para baixo, pulando o vão de cada porta desta lateral.
 		var cursor := top
 		var doors: Array[RoomExit] = []
-		for exit: RoomExit in exits.values():
+		for exit: RoomExit in open:
 			if exit.edge == edge:
 				doors.append(exit)
 		doors.sort_custom(func(a: RoomExit, b: RoomExit) -> bool: return a.to > b.to)
@@ -158,7 +171,7 @@ func border_solids() -> Array[Rect2]:
 	# Teto, pulando os vãos.
 	var cursor_x := 0.0
 	var gaps: Array[RoomExit] = []
-	for exit: RoomExit in exits.values():
+	for exit: RoomExit in open:
 		if exit.edge == RoomExit.Edge.TOP:
 			gaps.append(exit)
 	gaps.sort_custom(func(a: RoomExit, b: RoomExit) -> bool: return a.from < b.from)

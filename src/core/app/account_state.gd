@@ -25,6 +25,8 @@ var progress: Dictionary = {}
 var classes: Dictionary = {}
 ## provisão -> quantidade
 var supplies: Dictionary = {}
+## missão -> quantas vezes foi cumprida
+var missions: Dictionary = {}
 
 
 # --- Cinzas -----------------------------------------------------------------------
@@ -82,6 +84,16 @@ func take_supply(supply_id: StringName, amount: int) -> int:
 func return_supply(supply_id: StringName, amount: int) -> void:
 	if amount > 0:
 		supplies[String(supply_id)] = supply_count(supply_id) + amount
+
+
+# --- Missões --------------------------------------------------------------------------
+
+func mission_count(mission_id: StringName) -> int:
+	return int(missions.get(String(mission_id), 0))
+
+
+func complete_mission(mission_id: StringName) -> void:
+	missions[String(mission_id)] = mission_count(mission_id) + 1
 
 
 # --- Nível e XP -----------------------------------------------------------------------
@@ -217,6 +229,7 @@ func to_dict() -> Dictionary:
 		"best_kills": best_kills,
 		"classes": classes,
 		"supplies": supplies,
+		"missions": missions,
 		"progress": progress,
 	}
 
@@ -228,6 +241,7 @@ func load_dict(data: Dictionary) -> void:
 	best_kills = int(data.get("best_kills", 0))
 	classes = data.get("classes", {}) if data.get("classes") is Dictionary else {}
 	supplies = data.get("supplies", {}) if data.get("supplies") is Dictionary else {}
+	missions = data.get("missions", {}) if data.get("missions") is Dictionary else {}
 	progress = data.get("progress", {}) if data.get("progress") is Dictionary else {}
 	if str(classes.get("wanderer", "")) == "errant":
 		classes["wanderer"] = "general"

@@ -15,6 +15,13 @@ var in_run: bool = false
 var carried_ashes: float = 0.0
 var bandages: int = 0
 var run_supplies: Array[StringName] = []
+## Missão em que está (vazio = no mundo ou no Refúgio) e se entrou
+## respondendo a um Sinal de Socorro.
+var mission: ServerMission
+var helper: bool = false
+## Missão para a qual foi chamado e ainda não chegou ("" = nenhuma).
+var pending_mission: StringName = &""
+var pending_helper: bool = false
 ## A conta ou a incursão mudou: o cliente precisa saber.
 var profile_dirty: bool = true
 ## O botão da atadura estava apertado no passo anterior.
@@ -91,6 +98,8 @@ func finish_run(survived: bool) -> void:
 	if not in_run:
 		return
 	in_run = false
+	mission = null
+	helper = false
 	var kept := 0
 	if survived:
 		kept = floori(carried_ashes)
@@ -112,5 +121,8 @@ func profile_dict() -> Dictionary:
 	return {
 		"nick": nick,
 		"account": state().to_dict(),
-		"run": {"in_run": in_run, "carried": floori(carried_ashes), "bandages": bandages, "supplies": supplies},
+		"run": {
+			"in_run": in_run, "carried": floori(carried_ashes), "bandages": bandages, "supplies": supplies,
+			"mission": mission.state(helper) if mission != null else {},
+		},
 	}

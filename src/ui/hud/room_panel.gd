@@ -31,10 +31,15 @@ func _ready() -> void:
 		population.boss_fell.connect(_on_boss_fell)
 	WorldState.region_event_started.connect(_on_region_event_started)
 	WorldState.region_event_ended.connect(_on_region_event_ended)
+	WorldState.mission_ended.connect(_on_mission_ended)
 	if map:
 		if not map.is_node_ready():
 			await map.ready
-		_banner(map.layout.title.to_upper(), map.layout.subtitle, TEXT)
+		var mission := WorldState.mission()
+		if mission != null:
+			_banner(mission.title.to_upper(), mission.objective, EMBER)
+		else:
+			_banner(map.layout.title.to_upper(), map.layout.subtitle, TEXT)
 		# A dica dos controles só na primeira sala depois do Refúgio.
 		if WorldState.kills == 0 and map.layout.exits.values().any(_leads_to_refuge):
 			_hint_left = HINT_TIME
@@ -59,7 +64,9 @@ func _draw() -> void:
 	_text("ABATES %d" % WorldState.kills, Vector2(width - 108, 24), 100, HORIZONTAL_ALIGNMENT_RIGHT, 8, TEXT_DIM)
 	_text("CINZAS %d" % RunRecord.carried_ashes, Vector2(width - 108, 34), 100, HORIZONTAL_ALIGNMENT_RIGHT, 8, EMBER)
 	_text(_carried_line(), Vector2(8, 34), 300, HORIZONTAL_ALIGNMENT_LEFT, 8, TEXT_DIM)
-	if WorldState.region_event != 0:
+	if WorldState.mission() != null:
+		_text(_mission_line(), Vector2(8, 44), 400, HORIZONTAL_ALIGNMENT_LEFT, 8, EMBER)
+	elif WorldState.region_event != 0:
 		_text(WorldState.event_line().to_upper(), Vector2(0, 44), width, HORIZONTAL_ALIGNMENT_CENTER, 8, BLOOD)
 
 	var boss := _boss()
@@ -128,6 +135,27 @@ func _carried_line() -> String:
 	for supply_id: StringName in RunRecord.active_supplies:
 		parts.append(SupplyCatalog.find(supply_id).title.to_lower())
 	return "   ·   ".join(parts)
+
+
+## A missão em uma linha: objetivo, progresso e o Sinal de Socorro.
+func _mission_line() -> String:
+	var mission := WorldState.mission()
+	var line := "MISSÃO · %s" % mission.objective
+	if WorldState.mission_total > 1:
+		line += " · %d/%d" % [WorldState.mission_progress, WorldState.mission_total]
+	if WorldState.mission_sos:
+		line += "   ·   sinal de socorro aceso"
+	else:
+		line += "   ·   %s sinal de socorro" % Controls.key(&"sos")
+	return line
+
+
+func _on_mission_ended(won: bool, ashes: int) -> void:
+	if won:
+		_banner("MISSÃO CUMPRIDA", "+%d cinzas guardadas   ·   de volta ao Refúgio" % ashes, EMBER)
+		Sfx.play(&"bell", -2.0)
+	else:
+		_banner("MISSÃO CUMPRIDA SEM VOCÊ", "os mortos não recebem", BLOOD)
 
 
 func _on_region_event_started(kind: int) -> void:

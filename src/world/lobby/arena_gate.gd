@@ -1,9 +1,10 @@
 class_name ArenaGate
 extends Interactable
-## A Brecha: passagem do Refúgio para a arena.
+## A Brecha: por onde se vai às missões e se responde a Sinais de Socorro.
 ##
-## Fica no ponto [code]&"arena_gate"[/code] do mapa. Interagir começa a
-## incursão: o [code]RunRecord[/code] separa o que vai junto e a cena troca.
+## Fica no ponto [code]&"arena_gate"[/code] do mapa. Interagir abre o mural
+## ([MissionMenu], ligado pela cena do Refúgio); quem leva o herói para a
+## missão é o servidor.
 
 @export var map: ArenaMap
 @export var marker: StringName = &"arena_gate"
@@ -17,8 +18,8 @@ var _time: float = 0.0
 
 
 func _ready() -> void:
-	prompt_title = "Atravessar a Brecha"
-	prompt_detail = "do outro lado, as carcaças não param de se erguer"
+	prompt_title = "Olhar a Brecha"
+	prompt_detail = "missões e sinais de socorro"
 	prompt_color = Color(0.74, 0.84, 0.36)
 	super()
 	if map:
@@ -28,7 +29,6 @@ func _ready() -> void:
 	var mat := CanvasItemMaterial.new()
 	mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
 	material = mat
-	interacted.connect(_cross)
 
 
 func _process(delta: float) -> void:
@@ -52,9 +52,3 @@ func _draw() -> void:
 		points.append(Vector2(0.0, -ARCH_SIDE) + Vector2.from_angle(angle) * ARCH_HALF)
 	points.append(Vector2(ARCH_HALF, 0.0))
 	draw_polyline(points, Color(1, 1, 1, alpha), 1.0)
-
-
-func _cross() -> void:
-	Sfx.play(&"bell", -6.0)
-	RunRecord.begin_run()
-	SceneFlow.go_to_arena()
