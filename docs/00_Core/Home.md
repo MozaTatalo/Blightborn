@@ -11,6 +11,7 @@ Mapa de conteúdo (MOC) do vault. Ponto de partida de toda a documentação.
 - [[GDD - Visao Geral|GDD — Visão Geral]]
 - [[Pilares de Design]]
 - [[Questoes em Aberto|Questões em Aberto]]
+- [[Pesquisa - Mecanicas Diferentes|Pesquisa — Mecânicas Diferentes]]
 - [[Convencoes de Documentacao|Convenções de Documentação]]
 
 ## Seções

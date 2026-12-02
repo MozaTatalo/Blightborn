@@ -1,0 +1,75 @@
+---
+tags: [blightborn, sistemas, online]
+status: rascunho
+---
+
+# Mundo Vivo Online
+
+Resumo do design que desenvolve as mecânicas aprovadas pelo Italo em 2026-12-02 a partir da [[Pesquisa - Mecanicas Diferentes]].
+Versão completa: [Blightborn: mundo vivo online (design)](https://claude.ai/artifact/Fz4R6qPDtTa3jBhd3xzuV1).
+
+Atualizado em 2026-12-02 com a segunda rodada de decisões do Italo. Itens marcados com (decidido) vieram dele; o resto é proposta.
+
+## Princípio
+
+- Um servidor só (decidido). O jogo é só online.
+- Tudo que é "do mundo" pertence à região, nunca ao jogador: praga, eventos, chefe global e obras são um estado único.
+- No Mundo as salas são livres: todos que estão na sala se veem e lutam juntos, até cerca de 50 (decidido). Nas Missões só o grupo.
+
+## Dois modos
+
+- **Mundo:** regiões de salas interligadas, sempre abertas, mudam com o tempo.
+- **Missões:** fases fixas escolhidas no Refúgio, objetivo claro, lore com diálogos e desfechos sempre iguais. Repetíveis (decidido): é o jeito de enfrentar uma facção que não está aparecendo no Mundo.
+
+## Sair do Refúgio (decidido)
+
+- Número fixo de poções de cura por saída, para Mundo ou Missão. No Refúgio compra mais ou repõe de um estoque.
+- Morrer no Mundo perde os itens e as cinzas coletados desde a última saída. Voltar ao Refúgio salva tudo.
+
+## Região viva
+
+- **Praga (0 a 100) por região.** Sobe com o tempo e com mortes; desce com abates de criaturas da praga, focos destruídos e eventos vencidos.
+- **Faixas:** Contida (saqueadores dominam, recursos abundantes), Disputada (as duas facções em guerra), Tomada (praga mais forte, recursos naturais apodrecem, materiais raros da praga).
+- **Trava de 2 horas (decidido):** praga que domina a região fica 2 h sem poder baixar; praga vencida fica 2 h sem poder voltar.
+- **Ecossistema:** nos mapas centrais, praga e saqueadores se atacam. A praga define a chance de o chefe ser criatura especial da praga ou saqueador especial.
+- **Guerreiros aliados:** região mantida limpa ganha NPCs que limpam as primeiras salas.
+- **Espólio da região limpa (decidido):** o jogador marca o ponto de retorno em uma região (só uma por vez). Quem já concluiu as missões dela recolhe um pacote fixo de recursos a cada X horas com a região limpa. O próximo contador só começa depois de recolher o atual.
+- **Eventos de região:** Surto da Praga (praga muito baixa, decidido), Noite das Pragas, Invasão dos Saqueadores e outros, com prêmio próprio.
+
+## Chefes
+
+- **Global:** único por região, nasce de tempos em tempos, quase fim de jogo. Enfrentado ao mesmo tempo por todos os jogadores que estiverem na sala (decidido). Lápide com hora, golpe final e janela do próximo. Prêmio por participação.
+- **Tipos:** Desmontável (só alguns), Fortaleza (parado, com períodos invulnerável), Caçador.
+
+## Missões
+
+- **Sinal de socorro:** aceso dentro da missão, aparece no Quadro de Chamados do Refúgio. Quem responde fica até o fim da missão e entra com metade das poções; poções são por pessoa (decidido).
+- **Flagelos:** penitências opcionais, só nas missões.
+
+## Elementos
+
+- Um elemento por herói (Aurélio = Fogo). Golpes acumulam marca; elemento diferente em inimigo marcado gera reação com status novo.
+- Criaturas têm elemento: fortes contra um, fracas contra outro.
+- **Pendente com o Italo:** lista de elementos (mais de quatro), ordem de quem vence quem e lista de status (inclui sangramento).
+- Sozinho não há item que dê segundo elemento (decidido); só inimigos e cenário aplicam outro elemento.
+- Aparar fica como mecânica de um herói específico.
+
+## Obras da região
+
+Banco de investimento coletivo. Regra (decidido): ativa ao chegar a 100% de contribuição; segue ativa sem prazo enquanto ficar acima de 75%; abaixo disso é destruída e espera 2 h para ser reconstruída. Meta fixa, valores a definir. Exemplos: fogueira avançada, barricada, posto de guerreiros, torre do sino, forja de campanha.
+
+## Refúgio que reage
+
+Falas por prioridade: últimos minutos do jogador, momento da história, estado da região, conversa de fundo. Não vale dentro das missões.
+
+## Fora por enquanto
+
+- **Algozes:** removidos (decidido). Inimigos comuns são fracos demais para a promoção importar.
+- **Trauma:** adiado (decidido). Desenho guardado no doc completo.
+
+## Pendências
+
+1. Lista de elementos, ordem e status (com o Italo).
+2. Números: poções por saída, intervalo do espólio, meta de cada obra.
+3. Custo técnico das salas livres com até 50 jogadores: servidor dedicado com autoridade e inimigos sincronizados. Decidir antes de escrever a IA dos inimigos e o mundo interligado.
+4. Custo de morrer numa Missão.
