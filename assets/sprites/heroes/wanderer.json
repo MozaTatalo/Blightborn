@@ -8,7 +8,7 @@
 		98
 	],
 	"directions": 1,
-	"columns": 65,
+	"columns": 68,
 	"animations": {
 		"idle": {
 			"start": 0,
@@ -74,8 +74,14 @@
 				4
 			]
 		},
-		"attack_air": {
+		"hurt": {
 			"start": 49,
+			"count": 3,
+			"fps": 8,
+			"loop": false
+		},
+		"attack_air": {
+			"start": 52,
 			"count": 8,
 			"fps": 8,
 			"loop": false,
@@ -86,7 +92,7 @@
 			]
 		},
 		"attack_run": {
-			"start": 57,
+			"start": 60,
 			"count": 8,
 			"fps": 8,
 			"loop": false,
