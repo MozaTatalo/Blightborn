@@ -20,6 +20,8 @@ signal attack_started(attack: AttackData)
 signal skill_started(skill: SkillData)
 ## Esquivou de um golpe no tempo certo.
 signal perfect_dodge
+## O herói subiu para [param level] (a HUD anuncia).
+signal leveled_up(level: int)
 signal died
 
 ## Ações de entrada das quatro habilidades, na ordem dos degraus.
@@ -116,7 +118,12 @@ var _sprint_side: int = 0
 ## Recarga (s) que falta para cada habilidade, na ordem das casas.
 var _skill_cooldowns: Array[float] = [0.0, 0.0, 0.0, 0.0]
 var _mercy_left: float = 0.0
+## Números da cena antes dos bônus (esquiva perfeita, piedade, esquiva, mana),
+## para poder reaplicar a árvore sem somar duas vezes.
+var _tuning: Array[float] = []
 var _coyote_left: float = 0.0
+## Pulos no ar que ainda restam (nó Pulo Duplo); volta ao tocar o chão.
+var _air_jumps_left: int = 0
 var _drop_left: float = 0.0
 
 
@@ -126,6 +133,7 @@ func _enter_tree() -> void:
 		data = HeroRoster.find(Profile.selected_hero)
 	if hero_class == null:
 		hero_class = data.find_class(Profile.selected_class(data.id))
+	_tuning = [perfect_dodge_refund, hurt_mercy, dodge_speed, perfect_dodge_mana]
 	stats = HeroStats.compute(data)
 	_apply_data()
 
@@ -140,6 +148,10 @@ func _ready() -> void:
 	mana.denied.connect(func() -> void: Sfx.play(&"deny", -6.0))
 	hitbox.aim(facing)
 	double_tap.tapped.connect(func(side: int) -> void: _sprint_side = side)
+	HeroProgress.leveled_up.connect(_on_leveled_up)
+	HeroProgress.tree_changed.connect(_on_tree_changed)
+	if RunRecord.in_run:
+		mana.gain(stats.value(&"start_mana") * SkillData.TIER_COST[0])
 
 
 func _physics_process(delta: float) -> void:
@@ -190,6 +202,8 @@ func step(delta: float, with_gravity: bool = true) -> void:
 		velocity.y = minf(velocity.y + gravity * delta, max_fall_speed)
 	move_and_slide()
 	_coyote_left = coyote_time if is_on_floor() else maxf(_coyote_left - delta, 0.0)
+	if is_on_floor():
+		_air_jumps_left = roundi(stats.value(&"double_jump"))
 
 
 ## Desacelera para os lados até parar e move.
@@ -207,15 +221,20 @@ func run(delta: float) -> void:
 	step(delta)
 
 
-## Dá para pular agora? No chão, ou logo depois de sair de uma beirada.
+## Dá para pular agora? No chão, logo depois de sair de uma beirada ou, com
+## o Pulo Duplo, uma vez no ar.
 func can_jump() -> bool:
-	return is_on_floor() or _coyote_left > 0.0
+	return is_on_floor() or _coyote_left > 0.0 or _air_jumps_left > 0
 
 
 func jump() -> void:
+	var from_air := not is_on_floor() and _coyote_left <= 0.0
+	if from_air:
+		_air_jumps_left -= 1
+		Vfx.ring(global_position, Color(0.8, 0.85, 0.9, 0.7), 12.0)
 	velocity.y = -jump_speed
 	_coyote_left = 0.0
-	Sfx.play(&"dodge", -10.0, 1.3)
+	Sfx.play(&"dodge", -10.0, 1.5 if from_air else 1.3)
 	Vfx.dust(global_position, 3)
 
 
@@ -251,12 +270,13 @@ func is_in_mercy() -> bool:
 
 
 func start_dodge_cooldown() -> void:
-	_dodge_cooldown_left = dodge_cooldown
+	_dodge_cooldown_left = dodge_cooldown * (1.0 - stats.value(&"dodge_haste"))
 
 
-## Dano do golpe com os bônus do herói.
-func attack_damage(attack: AttackData) -> int:
-	var mult := 1.0 + stats.value(&"damage_mult")
+## Dano do golpe com os bônus do herói. [param bonus_stat] é a chave do
+## bônus do jeito como o golpe saiu (correndo, no ar), se houver.
+func attack_damage(attack: AttackData, bonus_stat: StringName = &"") -> int:
+	var mult := 1.0 + stats.value(&"damage_mult") + stats.value(bonus_stat)
 	if attack.heavy:
 		mult += stats.value(&"heavy_mult")
 	return roundi(attack.damage * mult)
@@ -301,7 +321,7 @@ func skill_ready(index: int) -> bool:
 func start_skill_cooldown(index: int) -> void:
 	var skill := skill_at(index)
 	if skill != null and index < _skill_cooldowns.size() and not free_skills:
-		_skill_cooldowns[index] = skill.cooldown()
+		_skill_cooldowns[index] = skill.cooldown() * (1.0 - stats.value(&"cooldown_discount"))
 
 
 ## Um inimigo morreu (avisado por quem controla a luta).
@@ -314,11 +334,13 @@ func notify_kill() -> void:
 ## Passa a ficha e os bônus para os nós da cena.
 func _apply_data() -> void:
 	var c := hero_class
-	combo = c.combo
+	combo = _build_combo(c)
 	move_speed = c.move_speed
 	dodge_stamina_cost = c.dodge_stamina_cost * (1.0 - stats.value(&"dodge_discount"))
-	perfect_dodge_refund += stats.value(&"perfect_refund")
-	hurt_mercy += stats.value(&"mercy")
+	perfect_dodge_refund = _tuning[0] + stats.value(&"perfect_refund")
+	hurt_mercy = _tuning[1] + stats.value(&"mercy")
+	dodge_speed = _tuning[2] * (1.0 + stats.value(&"dodge_reach"))
+	perfect_dodge_mana = _tuning[3] + stats.value(&"perfect_mana")
 	(get_node(^"Visual") as SheetVisual).sheet_path = c.sheet_path
 	(get_node(^"HealthComponent") as HealthComponent).max_health = c.max_health + roundi(stats.value(&"max_health"))
 	var stamina_node := get_node(^"StaminaComponent") as StaminaComponent
@@ -331,10 +353,31 @@ func _apply_data() -> void:
 	hit_shape.shape = circle
 
 
+## O combo da classe com os nós da árvore: o giro final (se liberado) e os
+## golpes mais rápidos. Copia os golpes; a ficha da classe não muda.
+func _build_combo(source: ClassData) -> Array[AttackData]:
+	var attacks: Array[AttackData] = []
+	attacks.append_array(source.combo)
+	if stats.value(&"combo_finisher") > 0.0:
+		attacks.append_array(source.combo_finishers)
+	var pace := 1.0 - stats.value(&"attack_speed")
+	if is_equal_approx(pace, 1.0):
+		return attacks
+	for index: int in attacks.size():
+		var quick := attacks[index].duplicate() as AttackData
+		quick.strikes = attacks[index].strikes
+		quick.windup *= pace
+		quick.recovery *= pace
+		attacks[index] = quick
+	return attacks
+
+
 func _spawn_strike(attack: AttackData, strike: SkillStrike) -> void:
 	if health.is_dead:
 		return
 	var mult := 1.0 + stats.value(&"damage_mult") + (stats.value(&"heavy_mult") if strike.heavy else 0.0)
+	if attack not in combo:
+		mult += stats.value(&"skill_mult")
 	var area := StrikeArea.spawn(self, strike, facing, roundi(strike.damage * mult),
 		strike.knockback * (1.0 + stats.value(&"knockback_mult")), hero_class.trail_color)
 	# Só o combo básico enche a mana; habilidade não se paga sozinha.
@@ -344,7 +387,30 @@ func _spawn_strike(attack: AttackData, strike: SkillStrike) -> void:
 		Sfx.play(&"bolt", -5.0)
 
 
+func _gain_mana(amount: float) -> void:
+	mana.gain(amount * (1.0 + stats.value(&"mana_gain")))
+
+
 # --- Reações a componentes --------------------------------------------------
+
+## A árvore mudou com o herói em cena (na santa): os bônus valem na hora.
+func _on_tree_changed(hero_id: StringName) -> void:
+	if hero_id != data.id or health.is_dead:
+		return
+	var missing := health.max_health - health.current_health
+	stats = HeroStats.compute(data)
+	_apply_data()
+	health.current_health = maxi(health.max_health - missing, 1)
+
+
+func _on_leveled_up(hero_id: StringName, level: int) -> void:
+	if hero_id != data.id or health.is_dead:
+		return
+	Sfx.play(&"bell", -4.0, 1.25)
+	Vfx.ring(global_position + Vector2(0, -14), data.glow_color, 40.0)
+	Vfx.embers(global_position + Vector2(0, -14), 14)
+	leveled_up.emit(level)
+
 
 func _on_hit_landed(_hurtbox: Hurtbox) -> void:
 	if current_attack == null:
@@ -352,7 +418,7 @@ func _on_hit_landed(_hurtbox: Hurtbox) -> void:
 	GameFeel.hitstop(current_attack.hitstop)
 	GameFeel.shake(current_attack.shake)
 	Sfx.play(&"hit_heavy" if current_attack.heavy else &"hit")
-	mana.gain(hitbox.damage * mana_per_damage)
+	_gain_mana(hitbox.damage * mana_per_damage)
 
 
 func _on_strike_landed(_hurtbox: Hurtbox, area: StrikeArea, feeds_mana: bool) -> void:
@@ -360,7 +426,7 @@ func _on_strike_landed(_hurtbox: Hurtbox, area: StrikeArea, feeds_mana: bool) ->
 	GameFeel.shake(area.strike.shake)
 	Sfx.play(&"hit_heavy" if area.strike.heavy else &"hit")
 	if feeds_mana:
-		mana.gain(area.damage * mana_per_damage)
+		_gain_mana(area.damage * mana_per_damage)
 
 
 func _on_hit_evaded(_hitbox: Hitbox) -> void:
@@ -368,7 +434,7 @@ func _on_hit_evaded(_hitbox: Hitbox) -> void:
 		return
 	perfect_dodge_awarded = true
 	stamina.restore(perfect_dodge_refund)
-	mana.gain(perfect_dodge_mana)
+	_gain_mana(perfect_dodge_mana)
 	GameFeel.hitstop(0.07)
 	Sfx.play(&"evade", -4.0)
 	Vfx.ring(global_position, Color(0.75, 0.9, 1.0), 26.0)
@@ -386,7 +452,7 @@ func _on_damaged(amount: int, source: Node) -> void:
 	Vfx.damage_number(global_position, amount, Color(0.95, 0.25, 0.2), true)
 	if health.is_dead:
 		return  # _on_died cuida do resto.
-	mana.gain(amount * mana_per_damage_taken)
+	_gain_mana(amount * mana_per_damage_taken)
 	_mercy_left = hurt_mercy
 	hurtbox.set_invulnerable(&"mercy", true)
 	if unstoppable:

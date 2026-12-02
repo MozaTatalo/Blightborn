@@ -14,8 +14,8 @@ Sistemas de jogo e seu status.
 | Máquina de estados do herói | em-progresso | [[Maquina de Estados do Heroi]] |
 | Classes e habilidades | em-progresso | [[Classes e Habilidades]] |
 | Combate (game feel)   | em-progresso | [[Game Feel e Impacto]] |
-| Talentos e combos     | em-progresso | [[Progressao e Recursos]] (talentos; combos não iniciado) |
-| Progressão do herói   | em-progresso | [[Progressao e Recursos]] |
+| Níveis, árvore e combos | em-progresso | [[Niveis e Arvore de Habilidades]] |
+| Progressão do herói   | em-progresso | [[Niveis e Arvore de Habilidades]], [[Progressao e Recursos]] |
 | Recursos e escassez   | em-progresso | [[Progressao e Recursos]] |
 | Loot e itens          | não iniciado | —   |
 | IA de inimigos        | em-progresso | [[IA de Inimigos]] |
@@ -37,7 +37,8 @@ Sistemas de jogo e seu status.
 - [[Retratos e Dialogos]] — retrato na HUD, caixa de diálogo, onde pôr cada imagem e como é o rosto de cada personagem
 - [[Mapa e Cenario]] — como o mapa é montado, palco, andaimes, parallax e colisão
 - [[Lobby e Fluxo de Jogo]] — o Refúgio, a Brecha e a ida e volta da arena
-- [[Progressao e Recursos]] — cinzas, talentos, provisões e progresso gravado
+- [[Niveis e Arvore de Habilidades]] — XP, nível 1 a 80, pontos e a árvore do herói (habilidades, combo, passivas)
+- [[Progressao e Recursos]] — cinzas, provisões e progresso gravado
 
 Para documentar um sistema, use [[Template - Sistema]].
 

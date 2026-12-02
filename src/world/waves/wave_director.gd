@@ -134,6 +134,8 @@ func _spawn_enemy() -> void:
 	var tier := (wave - 1) / waves_per_tier
 	var enemy_health := enemy.get_node(^"HealthComponent") as HealthComponent
 	enemy_health.max_health = int(enemy_health.max_health * (1.0 + health_per_tier * tier))
+	# Mais resistente, vale mais experiência na mesma proporção.
+	enemy.xp_reward = roundi(enemy.xp_reward * (1.0 + health_per_tier * tier))
 	enemy.died.connect(_on_enemy_died)
 	enemy.position = _pick_spawn_position()
 	spawn_parent.add_child(enemy)

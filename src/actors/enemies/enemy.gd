@@ -47,6 +47,10 @@ signal died(enemy: Enemy)
 @export var poise_while_attacking: bool = true
 @export var blood_color: Color = Color(0.20, 0.24, 0.08)
 
+@export_group("Recompensa")
+## Experiência que o herói ganha ao matar este inimigo.
+@export var xp_reward: int = 10
+
 @onready var state_machine: StateMachine = $StateMachine
 @onready var health: HealthComponent = $HealthComponent
 @onready var hurtbox: Hurtbox = $Hurtbox
@@ -198,4 +202,5 @@ func _on_damaged(amount: int, source: Node) -> void:
 
 func _on_died() -> void:
 	state_machine.transition_to(&"Dead")
+	HeroProgress.grant_xp(xp_reward)
 	died.emit(self)

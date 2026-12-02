@@ -17,7 +17,7 @@
 [ext_resource type="PackedScene" path="res://src/actors/npcs/collector.tscn" id="14_collector"]
 [ext_resource type="Script" path="res://src/ui/common/interact_prompt.gd" id="15_prompt"]
 [ext_resource type="Script" path="res://src/ui/lobby/hero_select_menu.gd" id="16_heroes"]
-[ext_resource type="Script" path="res://src/ui/lobby/talent_menu.gd" id="17_talents"]
+[ext_resource type="Script" path="res://src/ui/lobby/tree_menu.gd" id="17_talents"]
 [ext_resource type="Script" path="res://src/ui/lobby/trade_menu.gd" id="18_trade"]
 [ext_resource type="Script" path="res://src/ui/dialogue/dialogue_box.gd" id="19_dialogue"]
 [ext_resource type="Script" path="res://src/ui/hud/skill_bar.gd" id="20_skillbar"]
@@ -73,7 +73,7 @@ reach = 28.0
 [node name="ShrinePoint" type="Area2D" parent="."]
 script = ExtResource("13_interact")
 prompt_title = "Ajoelhar diante da santa"
-prompt_detail = "gastar cinzas em votos (talentos)"
+prompt_detail = "gastar pontos e cinzas na árvore do herói"
 
 [node name="TrainingPoint" type="Area2D" parent="."]
 script = ExtResource("13_interact")

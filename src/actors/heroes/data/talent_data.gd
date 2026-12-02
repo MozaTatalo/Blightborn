@@ -1,28 +1,47 @@
 class_name TalentData
 extends RefCounted
-## Um talento da árvore de um herói. Sem lógica: só dados.
+## Um nó da árvore de um herói. Sem lógica: só dados.
 ##
-## O efeito é uma soma em [HeroStats]: cada nível comprado soma
-## [member amount] na chave [member stat].
+## Cada grau pede um nível mínimo do herói, custa pontos de árvore (ganhos
+## por nível) e é pago em cinzas. O efeito é uma soma em [HeroStats]: cada grau soma
+## [member amount] na chave [member stat]. Nó de habilidade ([member skill])
+## não soma nada: cada grau é um nível a mais da habilidade.
+## Desenho em docs/04_Sistemas/Niveis e Arvore de Habilidades.md.
+
+## Ramo onde ficam os nós das habilidades da classe.
+const SKILL_BRANCH := "Habilidades"
+## Nível mínimo do herói para cada grau, por degrau da habilidade (I a IV).
+const SKILL_LEVELS: Array[Array] = [[5, 30], [10, 40], [15, 50], [20, 60]]
+## Pontos de cada grau, por degrau da habilidade.
+const SKILL_COSTS: Array[Array] = [[1, 2], [1, 2], [2, 3], [2, 3]]
+
+## Cinzas de um grau: (ASH_BASE + nível mínimo) × pontos do grau.
+const ASH_BASE := 8
 
 var id: StringName
 var title: String
-## Texto para o jogador; "%s" vira o valor por nível.
+## Texto para o jogador; "%s" vira o valor por grau.
 var description: String
-## Ramo da árvore (só para agrupar na tela).
+## Ramo da árvore (uma coluna na tela).
 var branch: String
-## Chave de [HeroStats] que o talento altera.
+## Chave de [HeroStats] que o nó altera.
 var stat: StringName
-## Quanto soma por nível.
+## Quanto soma por grau.
 var amount: float
-## Preço em cinzas de cada nível (o tamanho define o nível máximo).
+## Pontos de cada grau (o tamanho define quantos graus o nó tem).
 var costs: Array[int] = []
-## Talento que precisa ter ao menos 1 nível antes deste (vazio = nenhum).
+## Nível mínimo do herói para cada grau.
+var levels: Array[int] = []
+## Nó que precisa ter ao menos 1 grau antes deste (vazio = nenhum).
 var requires: StringName = &""
+## Habilidade que este nó evolui (só nos nós do ramo Habilidades).
+var skill: SkillData
 
 
+## Nó de passiva: [param ranks] graus iguais, a partir do nível [param level].
 static func make(talent_id: StringName, talent_branch: String, talent_title: String, talent_description: String,
-		talent_stat: StringName, talent_amount: float, talent_costs: Array[int], talent_requires: StringName = &"") -> TalentData:
+		talent_stat: StringName, talent_amount: float, ranks: int, level: int,
+		talent_requires: StringName = &"", cost: int = 1) -> TalentData:
 	var talent := TalentData.new()
 	talent.id = talent_id
 	talent.branch = talent_branch
@@ -30,10 +49,64 @@ static func make(talent_id: StringName, talent_branch: String, talent_title: Str
 	talent.description = talent_description
 	talent.stat = talent_stat
 	talent.amount = talent_amount
-	talent.costs = talent_costs
 	talent.requires = talent_requires
+	for rank: int in ranks:
+		talent.costs.append(cost)
+		talent.levels.append(level)
 	return talent
+
+
+## Nó que evolui a habilidade [param for_skill_data] da classe [param class_id]:
+## um grau por nível além do primeiro.
+static func for_skill(class_id: StringName, for_skill_data: SkillData) -> TalentData:
+	var talent := TalentData.new()
+	talent.id = skill_node_id(class_id, for_skill_data.id)
+	talent.branch = SKILL_BRANCH
+	talent.title = "%s · %s" % [for_skill_data.tier_name(), for_skill_data.title]
+	talent.skill = for_skill_data
+	var tier := clampi(for_skill_data.tier, 1, SKILL_LEVELS.size()) - 1
+	for rank: int in for_skill_data.max_level() - 1:
+		var slot := mini(rank, SKILL_LEVELS[tier].size() - 1)
+		talent.costs.append(int(SKILL_COSTS[tier][slot]))
+		talent.levels.append(int(SKILL_LEVELS[tier][slot]))
+	return talent
+
+
+static func skill_node_id(class_id: StringName, skill_id: StringName) -> StringName:
+	return StringName("skill/%s/%s" % [class_id, skill_id])
 
 
 func max_rank() -> int:
 	return costs.size()
+
+
+## Pontos para o grau seguinte a [param rank]; -1 se já está completo.
+func cost_after(rank: int) -> int:
+	return costs[rank] if rank < max_rank() else -1
+
+
+## Cinzas para o grau seguinte a [param rank]; -1 se já está completo.
+func ash_cost_after(rank: int) -> int:
+	return (ASH_BASE + levels[rank]) * costs[rank] if rank < max_rank() else -1
+
+
+## Nível do herói para o grau seguinte a [param rank]; 0 se já está completo.
+func level_after(rank: int) -> int:
+	return levels[rank] if rank < max_rank() else 0
+
+
+## O que o jogador lê sobre o nó quando tem [param rank] graus.
+func text(rank: int) -> String:
+	if skill != null:
+		# Mostra o que o próximo nível da habilidade faz.
+		return skill.at_level(mini(rank + 2, skill.max_level())).description
+	return description % amount_text() if description.contains("%s") else description
+
+
+## Valor por grau como o jogador lê (frações viram porcentagem).
+func amount_text() -> String:
+	if description.contains("%%"):
+		return str(roundi(amount * 100.0))
+	if is_equal_approx(amount, roundf(amount)):
+		return str(roundi(amount))
+	return ("%.2f" % amount).replace(".", ",")

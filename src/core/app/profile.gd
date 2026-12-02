@@ -1,8 +1,8 @@
 extends Node
 ## Autoload [code]Profile[/code]: tudo que o jogador guarda entre sessões.
 ##
-## Herói escolhido, classe em uso de cada herói, cinzas guardadas, talentos
-## comprados (por herói), nível de cada habilidade,
+## Herói escolhido, classe em uso de cada herói, cinzas guardadas, nível e
+## árvore de cada herói (quem mexe neles é o [code]HeroProgress[/code]),
 ## provisões no alforje e a incursão que foi mais longe. Grava em
 ## [code]user://profile.json[/code] a cada mudança.
 
@@ -16,12 +16,15 @@ var ashes: int = 0
 var best_wave: int = 0
 var best_kills: int = 0
 
-## herói -> { talento -> nível }
-var _talents: Dictionary = {}
+## Cinzas devolvidas por grau de talento ou de habilidade comprado antes de
+## existir nível (ver [method _refund_old_purchases]).
+const OLD_PURCHASE_REFUND := 15
+
+## herói -> { "level", "xp", "ranks": { nó -> grau } }. Lido e escrito pelo
+## [code]HeroProgress[/code]; aqui só mora e vai para o disco.
+var progress: Dictionary = {}
 ## herói -> classe em uso
 var _classes: Dictionary = {}
-## "herói/classe/habilidade" -> nível (1 a 3)
-var _skill_levels: Dictionary = {}
 ## Treino ligado: os níveis de habilidade vêm de [member _practice_levels],
 ## trocados de graça no Pátio de Treino. Nada disso vai para o disco.
 var practice: bool = false
@@ -56,7 +59,7 @@ func spend(cost: int) -> bool:
 	return true
 
 
-# --- Herói e talentos ---------------------------------------------------------------
+# --- Herói e classe -------------------------------------------------------------------
 
 func select_hero(hero_id: StringName) -> void:
 	selected_hero = hero_id
@@ -73,56 +76,20 @@ func select_class(hero_id: StringName, class_id: StringName) -> void:
 	_commit()
 
 
-func talent_rank(hero_id: StringName, talent_id: StringName) -> int:
-	return int((_talents.get(String(hero_id), {}) as Dictionary).get(String(talent_id), 0))
-
-
-## Preço do próximo nível, ou -1 se já está no máximo.
-func talent_cost(hero_id: StringName, talent: TalentData) -> int:
-	var rank := talent_rank(hero_id, talent.id)
-	return talent.costs[rank] if rank < talent.max_rank() else -1
-
-
-## O talento exigido antes deste já tem ao menos um nível.
-func talent_unlocked(hero_id: StringName, talent: TalentData) -> bool:
-	return talent.requires == &"" or talent_rank(hero_id, talent.requires) > 0
-
-
-## Compra um nível do talento. Retorna [code]false[/code] se não puder.
-func buy_talent(hero_id: StringName, talent: TalentData) -> bool:
-	var cost := talent_cost(hero_id, talent)
-	if cost < 0 or not talent_unlocked(hero_id, talent) or not spend(cost):
-		return false
-	var owned: Dictionary = _talents.get(String(hero_id), {})
-	owned[String(talent.id)] = talent_rank(hero_id, talent.id) + 1
-	_talents[String(hero_id)] = owned
-	_commit()
-	return true
-
-
 # --- Níveis de habilidade -----------------------------------------------------------
 
-## Nível comprado da habilidade [param skill] (1 = como vem).
+## Nível da habilidade [param skill] (1 = como vem). Vem dos graus do nó dela
+## na árvore do herói (ver [code]HeroProgress[/code]).
 func skill_level(hero_id: StringName, class_id: StringName, skill: SkillData) -> int:
-	var key := _skill_key(hero_id, class_id, skill)
 	if practice:
 		# No treino tudo começa no nível máximo: é lá que se vê o golpe completo.
+		var key := _skill_key(hero_id, class_id, skill)
 		return clampi(int(_practice_levels.get(key, skill.max_level())), 1, skill.max_level())
-	return clampi(int(_skill_levels.get(_skill_key(hero_id, class_id, skill), 1)), 1, skill.max_level())
+	var rank := HeroProgress.rank(hero_id, TalentData.skill_node_id(class_id, skill.id))
+	return clampi(1 + rank, 1, skill.max_level())
 
 
-## Sobe um nível da habilidade pagando em cinzas. Retorna [code]false[/code] se não puder.
-func buy_skill_level(hero_id: StringName, class_id: StringName, skill: SkillData) -> bool:
-	var current := skill_level(hero_id, class_id, skill)
-	var cost := skill.level_cost(current)
-	if cost < 0 or not spend(cost):
-		return false
-	_skill_levels[_skill_key(hero_id, class_id, skill)] = current + 1
-	_commit()
-	return true
-
-
-## Nível usado só no treino; não gasta cinzas nem é gravado.
+## Nível usado só no treino; não gasta nada nem é gravado.
 func set_practice_level(hero_id: StringName, class_id: StringName, skill: SkillData, level: int) -> void:
 	_practice_levels[_skill_key(hero_id, class_id, skill)] = clampi(level, 1, skill.max_level())
 	changed.emit()
@@ -178,15 +145,14 @@ func save_to_disk() -> void:
 		push_warning("Profile: não consegui gravar %s" % SAVE_PATH)
 		return
 	file.store_string(JSON.stringify({
-		"version": 1,
+		"version": 2,
 		"selected_hero": String(selected_hero),
 		"ashes": ashes,
 		"best_wave": best_wave,
 		"best_kills": best_kills,
-		"talents": _talents,
 		"classes": _classes,
 		"supplies": _supplies,
-		"skill_levels": _skill_levels,
+		"progress": progress,
 	}, "\t"))
 
 
@@ -202,22 +168,29 @@ func load_from_disk() -> void:
 	ashes = int(data.get("ashes", 0))
 	best_wave = int(data.get("best_wave", 0))
 	best_kills = int(data.get("best_kills", 0))
-	_talents = data.get("talents", {}) if data.get("talents") is Dictionary else {}
 	_classes = data.get("classes", {}) if data.get("classes") is Dictionary else {}
 	_supplies = data.get("supplies", {}) if data.get("supplies") is Dictionary else {}
-	_skill_levels = data.get("skill_levels", {}) if data.get("skill_levels") is Dictionary else {}
-	_rename_class(&"wanderer", "errant", "general")
+	progress = data.get("progress", {}) if data.get("progress") is Dictionary else {}
+	if str(_classes.get("wanderer", "")) == "errant":
+		_classes["wanderer"] = "general"
+	_refund_old_purchases(data)
 
 
-## Uma classe mudou de id: leva junto a escolha e os níveis já gravados.
-func _rename_class(hero_id: StringName, old_id: String, new_id: String) -> void:
-	if str(_classes.get(String(hero_id), "")) == old_id:
-		_classes[String(hero_id)] = new_id
-	var prefix := "%s/%s/" % [hero_id, old_id]
-	for key: String in _skill_levels.keys():
-		if key.begins_with(prefix):
-			_skill_levels["%s/%s/%s" % [hero_id, new_id, key.trim_prefix(prefix)]] = _skill_levels[key]
-			_skill_levels.erase(key)
+## Perfil de antes dos níveis: talentos e níveis de habilidade eram comprados
+## com cinzas. Devolve as cinzas, porque agora os dois vêm da árvore.
+func _refund_old_purchases(data: Dictionary) -> void:
+	var grades := 0
+	if data.get("talents") is Dictionary:
+		for owned: Variant in (data["talents"] as Dictionary).values():
+			if owned is Dictionary:
+				for rank: Variant in (owned as Dictionary).values():
+					grades += int(rank)
+	if data.get("skill_levels") is Dictionary:
+		for level: Variant in (data["skill_levels"] as Dictionary).values():
+			grades += maxi(int(level) - 1, 0)
+	if grades > 0:
+		ashes += grades * OLD_PURCHASE_REFUND
+		save_to_disk()
 
 
 ## Apaga todo o progresso (debug e testes).
@@ -226,10 +199,14 @@ func wipe() -> void:
 	ashes = 0
 	best_wave = 0
 	best_kills = 0
-	_talents = {}
 	_classes = {}
 	_supplies = {}
-	_skill_levels = {}
+	progress = {}
+	_commit()
+
+
+## Grava e avisa quem escuta (para quem altera [member progress] por fora).
+func commit() -> void:
 	_commit()
 
 

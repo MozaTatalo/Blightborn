@@ -39,6 +39,9 @@ var affliction: StringName = &""
 var ratings: Dictionary[String, int] = {}
 
 var combo: Array[AttackData] = []
+## Golpes que entram no fim do combo quando o herói pega o nó que os libera
+## (chave [code]combo_finisher[/code] de [HeroStats]).
+var combo_finishers: Array[AttackData] = []
 ## Sempre quatro, do degrau I ao IV.
 var skills: Array[SkillData] = []
 

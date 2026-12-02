@@ -1,6 +1,6 @@
 class_name WandererHero
 extends RefCounted
-## Aurélio, o Andarilho: quem é e seus talentos. A arma e os golpes ficam na classe
+## Aurélio, o Andarilho: quem é e os nós da árvore dele. A arma e os golpes ficam na classe
 ## dele (roster/classes/general.gd): General, a única.
 ## Lore em docs/02_Herois/O Andarilho.md.
 
@@ -13,11 +13,25 @@ static func build() -> HeroData:
 	hero.glow_color = Color(1.0, 0.58, 0.18)
 	hero.classes = [GeneralClass.build()]
 	hero.talents = [
-		TalentData.make(&"edge", "Lâmina", "Fio Cuidado", "+%s%% de dano em todos os golpes", &"damage_mult", 0.08, [8, 14, 22]),
-		TalentData.make(&"finisher", "Lâmina", "Golpe de Misericórdia", "+%s%% de dano no golpe pesado", &"heavy_mult", 0.20, [16, 26], &"edge"),
-		TalentData.make(&"blood_price", "Lâmina", "Preço de Sangue", "Recupera %s de vida a cada abate", &"heal_on_kill", 2.0, [24, 36], &"finisher"),
-		TalentData.make(&"lungs", "Estrada", "Fôlego de Estrada", "+%s de fôlego máximo", &"max_stamina", 12.0, [8, 14, 22]),
-		TalentData.make(&"sidestep", "Estrada", "Passo de Lado", "Esquivar custa %s%% menos fôlego", &"dodge_discount", 0.15, [16, 26], &"lungs"),
-		TalentData.make(&"reflex", "Estrada", "Reflexo de Quem Sobrou", "Esquiva perfeita devolve +%s de fôlego", &"perfect_refund", 15.0, [24, 36], &"sidestep"),
+		# Lâmina: o combo do Z.
+		TalentData.make(&"edge", "Lâmina", "Fio Cuidado", "+%s%% de dano em todos os golpes", &"damage_mult", 0.06, 5, 2),
+		TalentData.make(&"quick_hands", "Lâmina", "Mãos Rápidas", "Golpes do combo %s%% mais rápidos", &"attack_speed", 0.05, 3, 4),
+		TalentData.make(&"long_charge", "Lâmina", "Investida Longa", "+%s%% de dano no golpe correndo", &"dash_mult", 0.25, 2, 6),
+		TalentData.make(&"fourth_blow", "Lâmina", "Quarto Golpe", "O combo ganha um giro final depois do golpe pesado", &"combo_finisher", 1.0, 1, 8, &"edge", 2),
+		TalentData.make(&"falling_blade", "Lâmina", "Queda de Lâmina", "+%s%% de dano no golpe no ar", &"air_mult", 0.25, 2, 10),
+		TalentData.make(&"finisher", "Lâmina", "Golpe de Misericórdia", "+%s%% de dano nos golpes pesados", &"heavy_mult", 0.15, 3, 12, &"fourth_blow"),
+		# Estrada: movimento e sobrevivência.
+		TalentData.make(&"hide", "Estrada", "Couro Curtido", "+%s de vida máxima", &"max_health", 10.0, 5, 2),
+		TalentData.make(&"sidestep", "Estrada", "Passo de Lado", "A esquiva recarrega %s%% mais rápido", &"dodge_haste", 0.12, 3, 2),
+		TalentData.make(&"long_step", "Estrada", "Passo Largo", "A esquiva vai %s%% mais longe", &"dodge_reach", 0.10, 2, 4),
+		TalentData.make(&"stubborn", "Estrada", "Teimosia", "+%s s sem levar dano depois de apanhar", &"mercy", 0.2, 2, 6),
+		TalentData.make(&"double_jump", "Estrada", "Pulo Duplo", "Um segundo pulo no ar", &"double_jump", 1.0, 1, 8, &"", 2),
+		TalentData.make(&"blood_price", "Estrada", "Preço de Sangue", "Recupera %s de vida a cada abate", &"heal_on_kill", 2.0, 2, 10, &"hide"),
+		TalentData.make(&"reflex", "Estrada", "Reflexo de Quem Sobrou", "Esquiva perfeita rende +%s de mana", &"perfect_mana", 10.0, 2, 12, &"sidestep"),
+		# Brasa: mana e habilidades.
+		TalentData.make(&"kept_ember", "Brasa", "Brasa Guardada", "+%s%% de mana ganha", &"mana_gain", 0.10, 3, 3),
+		TalentData.make(&"steady_hand", "Brasa", "Mão Firme", "+%s%% de dano nas habilidades", &"skill_mult", 0.06, 5, 5),
+		TalentData.make(&"short_rest", "Brasa", "Recarga Curta", "Habilidades recarregam %s%% mais rápido", &"cooldown_discount", 0.06, 3, 9, &"kept_ember"),
+		TalentData.make(&"first_ember", "Brasa", "Primeira Brasa", "Começa a incursão com mais um quarto de mana", &"start_mana", 1.0, 1, 14),
 	]
 	return hero

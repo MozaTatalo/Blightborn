@@ -41,9 +41,8 @@ Custo em mana: I = 25, II = 50, III = 75, IV = 100. Recarga depois de usar: I = 
 
 A esquiva (invulnerável, devolve fôlego e mana no tempo certo) é comum às quatro.
 
-## Árvore de talentos (exclusiva)
-- **Ramo Lâmina:** Fio Cuidado (+8% de dano, 3 níveis) → Golpe de Misericórdia (+20% no golpe pesado, 2) → Preço de Sangue (2 de vida por abate, 2).
-- **Ramo Estrada:** Fôlego de Estrada (+12 de fôlego, 3) → Passo de Lado (esquiva 15% mais barata, 2) → Reflexo de Quem Sobrou (+15 de fôlego na esquiva perfeita, 2).
+## Árvore (exclusiva)
+Os nós da árvore dele (habilidades, combo e passivas), com níveis e preços, estão em [[Niveis e Arvore de Habilidades]]. A lista vale o que está em `src/actors/heroes/roster/`.
 
 ## Combos desbloqueáveis
 | Combo | Entrada | Requisito de desbloqueio | Efeito |
