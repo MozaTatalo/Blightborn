@@ -32,6 +32,9 @@ var _next_id: int = 1
 var _fallen: Dictionary[StringName, Dictionary] = {}
 var _local_only: bool = false
 var _accounts := ServerAccounts.new()
+var _region := ServerRegion.new()
+## O último estado da região mandado aos jogadores (só manda quando muda).
+var _region_sent: PackedByteArray = []
 ## Identidades conectadas agora (uma conta, uma conexão).
 var _online: Dictionary[String, bool] = {}
 var _idle: float = 0.0
@@ -41,6 +44,7 @@ var _idle: float = 0.0
 func start(port: int, local_only: bool) -> Error:
 	_local_only = local_only
 	_accounts.import_local_profile = local_only
+	_region.load_saved()
 	var peer := ENetMultiplayerPeer.new()
 	if local_only:
 		peer.set_bind_ip("127.0.0.1")
@@ -74,8 +78,17 @@ func _physics_process(delta: float) -> void:
 		for player: ServerPlayer in _players.values():
 			if player.profile_dirty:
 				_send_profile(player)
+	if tick % 60 == 0:
+		_region.advance(1.0)
+		var packet := _region_packet()
+		if packet != _region_sent:
+			_region_sent = packet
+			for player: ServerPlayer in _players.values():
+				_api.send_bytes(packet, player.peer, MultiplayerPeer.TRANSFER_MODE_RELIABLE, 0)
 	if tick % 300 == 0:
 		_accounts.flush()
+		if _region.dirty:
+			_region.save()
 	step_usec = lerpf(step_usec, float(Time.get_ticks_usec() - began), 0.05)
 	if _local_only:
 		_idle = 0.0 if not _api.get_peers().is_empty() else _idle + delta
@@ -159,6 +172,7 @@ func _on_hello(peer: int, buffer: StreamPeerBuffer) -> void:
 	welcome.put_u8(1 if str(player.account["nick"]) != "" else 0)
 	_send(peer, welcome, true)
 	_send_profile(player)
+	_api.send_bytes(_region_packet(), peer, MultiplayerPeer.TRANSFER_MODE_RELIABLE, 0)
 
 
 func _clean_nick(raw: String, id: int) -> String:
@@ -191,6 +205,8 @@ func _on_enter_room(player: ServerPlayer, buffer: StreamPeerBuffer) -> void:
 		if not _fallen.has(room_id):
 			_fallen[room_id] = {}
 		var created := ServerRoom.new(room_id, _fallen[room_id])
+		created.region = _region
+		created.hero_fell.connect(_region.hero_fell)
 		created.event.connect(_broadcast.bind(created))
 		created.enemy_fell.connect(_reward.bind(created))
 		add_child(created)
@@ -208,7 +224,7 @@ func _on_enter_room(player: ServerPlayer, buffer: StreamPeerBuffer) -> void:
 		if other != player:
 			others.append(other.info())
 	joined.put_utf8_string(JSON.stringify(others))
-	joined.put_float(room.boss_respawn_left())
+	joined.put_utf8_string(JSON.stringify(room.info()))
 	_send(player.peer, joined, true)
 	_announce(room, player)
 
@@ -260,7 +276,10 @@ func _leave_room(player: ServerPlayer) -> void:
 # --- Conta -------------------------------------------------------------------------
 
 ## Um morador caiu: experiência na conta e cinzas na bolsa de quem está na sala.
-func _reward(xp: int, ashes: float, room: ServerRoom) -> void:
+func _reward(xp: int, ashes: float, is_boss: bool, by: int, room: ServerRoom) -> void:
+	_region.enemy_fell(is_boss)
+	if is_boss:
+		_region.boss_fell(room.room_id, _players[by].nick if _players.has(by) else "")
 	for player: ServerPlayer in room.players.values():
 		player.state().add_xp(player.loadout.hero_id, xp)
 		var mult := 1.0
@@ -318,6 +337,18 @@ func _on_request(player: ServerPlayer, buffer: StreamPeerBuffer) -> void:
 		if player.room != null:
 			player.room.respawn_player(player)
 			_announce(player.room, player)
+
+
+## O estado da região como viaja: praga, faixa, tipo de trava e quanto falta dela.
+func _region_packet() -> PackedByteArray:
+	var buffer := StreamPeerBuffer.new()
+	buffer.put_u8(NetProtocol.REGION)
+	buffer.put_u8(roundi(_region.plague))
+	buffer.put_u8(_region.band())
+	buffer.put_u8(_region.lock if _region.lock_left() > 0.0 else ServerRegion.Lock.NONE)
+	# Em minutos: só muda o pacote (e só é reenviado) uma vez por minuto.
+	buffer.put_u16(ceili(_region.lock_left() / 60.0))
+	return buffer.data_array
 
 
 func _send_profile(player: ServerPlayer) -> void:

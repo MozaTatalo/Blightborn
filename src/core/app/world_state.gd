@@ -26,6 +26,15 @@ var arrival_exit: StringName = &""
 ## Abates desde que saiu do Refúgio.
 var kills: int = 0
 
+## Estado da região, dito pelo servidor (-1 = ainda não chegou ou offline).
+## Praga de 0 a 100, faixa (ver [ServerRegion.Band]), tipo de trava e minutos dela.
+var plague: int = -1
+var plague_band: int = 1
+var plague_lock: int = 0
+var plague_lock_minutes: int = 0
+## sala -> apelido de quem deu o golpe final no chefe dela.
+var boss_slayers: Dictionary[StringName, String] = {}
+
 var _rooms: Dictionary[StringName, RoomState] = {}
 ## Vida e mana do herói entre uma sala e outra ({} = começa cheio).
 var _carry: Dictionary = {}
@@ -75,6 +84,17 @@ func restore_hero(hero: Hero) -> void:
 	hero.health.current_health = clampi(int(_carry["health"]), 1, hero.health.max_health)
 	hero.mana.current = clampf(float(_carry["mana"]), 0.0, hero.mana.max_mana)
 	hero.mana.changed.emit(hero.mana.current, hero.mana.max_mana)
+
+
+## A região em uma linha, para a tela ("" = sem servidor).
+func plague_line() -> String:
+	if plague < 0:
+		return ""
+	var line := "Praga %d · %s" % [plague, ["Contida", "Disputada", "Tomada"][clampi(plague_band, 0, 2)]]
+	if plague_lock != 0 and plague_lock_minutes > 0:
+		@warning_ignore("integer_division")
+		line += " · %s por %d h %02d" % ["vencida" if plague_lock == 1 else "dominou", plague_lock_minutes / 60, plague_lock_minutes % 60]
+	return line
 
 
 # --- Estado das salas -------------------------------------------------------------

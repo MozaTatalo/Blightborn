@@ -6,7 +6,7 @@ extends RefCounted
 ## Ver docs/04_Sistemas/Arquitetura Online.md.
 
 ## Sobe sempre que uma mensagem ou regra de simulação muda.
-const VERSION := 3
+const VERSION := 4
 const PORT := 24565
 const MAX_PLAYERS := 64
 const TICK_RATE := 60
@@ -38,6 +38,8 @@ const SNAPSHOT := 15
 const EVENT := 16
 ## A conta e a incursão do jogador, como o servidor as tem (JSON).
 const PROFILE := 17
+## O estado da região (praga, faixa, trava).
+const REGION := 18
 
 ## Tipos de acontecimento ([constant EVENT]).
 const EV_ENEMY_HIT := 1

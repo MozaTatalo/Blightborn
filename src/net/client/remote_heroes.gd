@@ -68,6 +68,10 @@ func position_of(id: int) -> Vector2:
 	return hero.global_position if hero != null else Vector2.INF
 
 
+func nick_of(id: int) -> String:
+	return str(_puppets[id]["nick"]) if _puppets.has(id) else ""
+
+
 func _hero_of(id: int) -> Hero:
 	if not _puppets.has(id):
 		return null
@@ -91,7 +95,7 @@ func add(info: Dictionary) -> void:
 	hero.remove_from_group(&"hero")
 	hero.hurtbox.set_deferred("monitorable", false)
 	hero.add_child(_name_tag(str(info.get("nick", ""))))
-	_puppets[id] = {"hero": hero, "animation": -1, "serial": -1}
+	_puppets[id] = {"hero": hero, "animation": -1, "serial": -1, "nick": str(info.get("nick", ""))}
 
 
 func remove(id: int) -> void:

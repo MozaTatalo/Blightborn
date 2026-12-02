@@ -368,6 +368,34 @@ Feito em 2026-12-02. Tudo que não depende de contratar a máquina está pronto 
 
 **Falta, e depende do Italo:** contratar o VPS em São Paulo e o domínio (ver [[#Hospedagem]]).
 
+## Etapa 6, primeira parte: a praga da região
+
+Feito em 2026-12-02. A região tem um estado que é de todos e que o servidor guarda: a praga. É a base onde as obras, os eventos e o chefe global vão se apoiar. Desenho em [[Mundo Vivo Online]].
+
+**Como funciona** (`src/net/server/server_region.gd`)
+- A praga vai de 0 a 100. Sobe sozinha com o tempo e quando um herói morre; desce a cada inimigo abatido e bastante quando o chefe cai.
+- Faixas: **Contida** (abaixo de 30), **Disputada**, **Tomada** (acima de 70).
+- Trava de 2 horas, como o Italo decidiu: praga que chega a 100 não baixa por 2 h; praga que chega a 0 não volta por 2 h.
+- É contada pelo relógio de verdade e guardada em disco: com o servidor desligado ela continua subindo.
+- **Já muda o mundo:** os inimigos comuns voltam em 240 s com a região Contida, 120 s Disputada e 60 s Tomada.
+- Todo jogador vê a praga e a faixa no canto da tela. O servidor só reenvia quando o número muda.
+- Lápide do chefe: quem entra na sala com o chefe caído vê em quanto tempo ele volta e de quem foi o golpe final.
+
+**Números provisórios, para o Italo ajustar**
+
+| O quê | Valor de hoje |
+|---|---|
+| Subida sozinha | 0,3 por minuto (de 0 a 100 em cerca de 5 h e meia) |
+| Inimigo comum abatido | -0,5 |
+| Chefe abatido | -10 |
+| Herói morto | +1,5 |
+| Limites das faixas | 30 e 70 |
+
+**Falta nesta etapa** (depende de conteúdo e de números do Italo)
+- Faixa mudando quem aparece nas salas (saqueadores contra a praga) e a força dos inimigos.
+- Obras da região, eventos (Surto da Praga e os outros), espólio da região limpa, guerreiros aliados.
+- Chefe global com janela de nascimento própria. Hoje o Colosso já é um só para todos e volta em 5 minutos.
+
 ## Hospedagem
 
 O que importa: **data center em São Paulo** (ping de 10 a 60 ms para o Brasil), porta UDP liberada, 2 núcleos, 2 GB ou mais de memória e tráfego incluso generoso.
@@ -444,7 +472,7 @@ Seguindo estas regras, a IA dos inimigos, as habilidades e as salas novas podem 
 | 3 | **Inimigos e combate no servidor** (feita em 2026-12-02) | Ver [[#Etapa 3 feita: salas do mundo e combate no servidor]]. | Grande |
 | 4 | **Contas e progresso** (primeira parte feita em 2026-12-02) | Ver [[#Etapa 4, primeira parte: conta e progresso no servidor]]. Falta o login pelo Discord. | Médio |
 | 5 | **Servidor no ar** (preparada em 2026-12-02) | Ver [[#Etapa 5 preparada: publicar o servidor]]. Falta contratar o VPS e o domínio. | Pequeno |
-| 6 | **Região viva** | Praga, obras, eventos e chefe global no relógio do servidor. | Médio |
+| 6 | **Região viva** (primeira parte feita em 2026-12-02) | Ver [[#Etapa 6, primeira parte: a praga da região]]. Faltam obras, eventos e facções. | Médio |
 | 7 | **Missões** | Instâncias privadas, grupo, sinal de socorro e Quadro de Chamados. | Médio |
 | 8 | **Endurecimento** | Reconexão, teste de carga com 50, efeitos reduzidos, registros e alertas contra robôs. | Médio |
 

@@ -69,6 +69,9 @@ func _draw() -> void:
 			@warning_ignore("integer_division")
 			_text("%s se ergue de novo em %d:%02d" % [map.layout.boss().title, int(left) / 60, int(left) % 60],
 				Vector2(0, 14), width, HORIZONTAL_ALIGNMENT_CENTER, 8, TEXT_DIM)
+			var slayer: String = WorldState.boss_slayers.get(map.layout.id, "")
+			if slayer != "":
+				_text("golpe final de %s" % slayer, Vector2(0, 24), width, HORIZONTAL_ALIGNMENT_CENTER, 8, TEXT_DIM)
 
 	if _banner_left > 0.0:
 		var alpha := clampf(_banner_left / 0.8, 0.0, 1.0) * clampf((BANNER_TIME - _banner_left) / 0.3, 0.0, 1.0)

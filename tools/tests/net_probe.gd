@@ -26,12 +26,12 @@ func _process(delta: float) -> void:
 	if _elapsed >= _next:
 		_next += 2.0
 		var hero := get_tree().get_first_node_in_group(&"hero") as Node2D
-		print("SONDA t=%.0f status=%d id=%d sala=%s correcoes=%d outros=%d inimigos=%d heroi=%s vida=%s mana=%s abates=%d cinzas=%s guardadas=%d nivel=%d xp=%d ataduras=%d" % [
+		print("SONDA t=%.0f status=%d id=%d sala=%s correcoes=%d outros=%d inimigos=%d heroi=%s vida=%s mana=%s abates=%d cinzas=%s guardadas=%d nivel=%d xp=%d ataduras=%d regiao=[%s]" % [
 			_elapsed, Net.status, Net.my_id, WorldState.room_id, Net.corrections, Net.others_in_room(),
 			Net.enemies_in_room(), hero.global_position.round() if hero else Vector2.ZERO,
 			hero.get(&"health").current_health if hero else 0, roundi(hero.get(&"mana").current) if hero else 0,
 			WorldState.kills, RunRecord.carried_ashes, Profile.ashes, HeroProgress.level(Profile.selected_hero),
-			HeroProgress.xp(Profile.selected_hero), RunRecord.bandages,
+			HeroProgress.xp(Profile.selected_hero), RunRecord.bandages, WorldState.plague_line(),
 		])
 		if not asks.is_empty():
 			var ask: Variant = JSON.parse_string(asks[0])

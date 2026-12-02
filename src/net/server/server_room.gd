@@ -14,7 +14,9 @@ extends SubViewport
 ## Algo aconteceu que todos na sala precisam saber (pacote pronto).
 signal event(packet: PackedByteArray)
 ## Um morador caiu: quem está na sala ganha a experiência e as cinzas.
-signal enemy_fell(xp: int, ashes: float)
+signal enemy_fell(xp: int, ashes: float, is_boss: bool, by: int)
+## Um herói morreu nesta sala.
+signal hero_fell
 
 const HERO_SCENE := preload("res://src/actors/heroes/hero.tscn")
 ## Onde aparece quem chega do mundo ao Refúgio, medido da ponta direita para dentro (px).
@@ -36,6 +38,8 @@ var enemies: Dictionary[int, Enemy] = {}
 var enemy_animation: Dictionary[int, Vector2i] = {}
 ## Quedas desta sala (do [NetServer]): número do morador -> hora (s) em que caiu.
 var fallen: Dictionary = {}
+## O estado da região (do [NetServer]): a praga muda em quanto tempo os moradores voltam.
+var region: ServerRegion
 
 var _map: Node2D
 var _refuge: ArenaMap
@@ -77,6 +81,14 @@ static func now() -> float:
 	return Time.get_ticks_msec() / 1000.0
 
 
+## O que quem entra precisa saber da sala além de quem está nela.
+func info() -> Dictionary:
+	var data := {"boss_left": boss_respawn_left()}
+	if region != null and region.tombs.has(String(room_id)):
+		data["boss_by"] = str(region.tombs[String(room_id)].get("by", ""))
+	return data
+
+
 ## Segundos até o chefe desta sala se erguer (0 = de pé ou não há chefe).
 func boss_respawn_left() -> float:
 	if layout == null:
@@ -105,7 +117,7 @@ func _populate() -> void:
 			continue
 		var spawn := layout.spawns[index]
 		if fallen.has(index):
-			var wait := BOSS_RESPAWN if spawn.is_boss else COMMON_RESPAWN
+			var wait := BOSS_RESPAWN if spawn.is_boss else COMMON_RESPAWN * (region.respawn_factor() if region != null else 1.0)
 			if now() < float(fallen[index]) + wait:
 				continue
 			fallen.erase(index)
@@ -162,7 +174,8 @@ func _on_enemy_died(enemy: Enemy, index: int) -> void:
 	buffer.put_u16(enemy.xp_reward)
 	buffer.put_u16(_player_id_of(enemy.last_attacker))
 	event.emit(buffer.data_array)
-	enemy_fell.emit(enemy.xp_reward, ASHES_PER_BOSS if layout.spawns[index].is_boss else ASHES_PER_KILL)
+	var is_boss := layout.spawns[index].is_boss
+	enemy_fell.emit(enemy.xp_reward, ASHES_PER_BOSS if is_boss else ASHES_PER_KILL, is_boss, _player_id_of(enemy.last_attacker))
 
 
 ## O jogador apertou o botão da atadura: cura, se houver uma e fizer falta.
@@ -282,6 +295,7 @@ func _spawn_hero(player: ServerPlayer, at: Vector2, side: float) -> void:
 		hero.hurtbox.judge_delay = _judge_delay.bind(player)
 		hero.health.damaged.connect(_on_hero_damaged.bind(player))
 		hero.perfect_dodge.connect(_on_perfect_dodge.bind(player))
+		hero.died.connect(func() -> void: hero_fell.emit())
 		hero.strike_released.connect(_on_strike.bind(player))
 	player.hero = hero
 	player.animation = NetProtocol.animation_index(&"idle")

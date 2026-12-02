@@ -442,6 +442,11 @@ func _handle_packet(packet: PackedByteArray) -> void:
 			_on_event(buffer)
 		NetProtocol.PROFILE:
 			_on_profile(buffer)
+		NetProtocol.REGION:
+			WorldState.plague = buffer.get_u8()
+			WorldState.plague_band = buffer.get_u8()
+			WorldState.plague_lock = buffer.get_u8()
+			WorldState.plague_lock_minutes = buffer.get_u16()
 	_refresh_label()
 	status_changed.emit()
 
@@ -466,7 +471,10 @@ func _on_room_joined(buffer: StreamPeerBuffer) -> void:
 		for info: Variant in others:
 			if info is Dictionary:
 				_remote.add(info)
-	_enemies.attach(_hero, _room_id, buffer.get_float() if buffer.get_available_bytes() >= 4 else 0.0)
+	var room: Variant = JSON.parse_string(buffer.get_utf8_string())
+	var room_info: Dictionary = room if room is Dictionary else {}
+	WorldState.boss_slayers[_room_id] = str(room_info.get("boss_by", ""))
+	_enemies.attach(_hero, _room_id, float(room_info.get("boss_left", 0.0)))
 	if _needs_nick and _room_id == WorldAtlas.REFUGE and not bot:
 		_needs_nick = false
 		var prompt := NickPrompt.new()
@@ -540,7 +548,11 @@ func _on_event(buffer: StreamPeerBuffer) -> void:
 		NetProtocol.EV_ENEMY_HIT:
 			_enemies.show_hit(buffer.get_u8(), buffer.get_u16(), buffer.get_u8())
 		NetProtocol.EV_ENEMY_DIED:
-			_enemies.show_death(buffer.get_u8())
+			var index := buffer.get_u8()
+			buffer.get_u16()
+			var by := buffer.get_u16()
+			WorldState.boss_slayers[_room_id] = nick if by == my_id else _remote.nick_of(by)
+			_enemies.show_death(index)
 		NetProtocol.EV_HERO_HIT:
 			var id := buffer.get_u16()
 			var amount := buffer.get_u16()
@@ -629,6 +641,7 @@ func _go_offline() -> void:
 	_remote.clear()
 	_enemies.clear()
 	_release_hero()
+	WorldState.plague = -1
 	_api.multiplayer_peer = null
 	_refresh_label()
 	status_changed.emit()
@@ -661,6 +674,8 @@ func _refresh_label() -> void:
 			_label.text = "Online (só nesta máquina)" if local_server else "Online"
 			if _joined:
 				_label.text += " · %d aqui" % (_remote.count() + 1)
+			if WorldState.plague_line() != "":
+				_label.text += "\n" + WorldState.plague_line()
 		_:
 			_label.text = reject_reason if reject_reason != "" else "Offline"
 
