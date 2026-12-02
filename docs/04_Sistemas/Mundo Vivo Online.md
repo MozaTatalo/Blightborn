@@ -48,6 +48,7 @@ Quem manda é o servidor (`ServerRegion`). A região inteira recebe um evento po
 - Chefe vale 5 abates na meta.
 - O prêmio vai para as cinzas guardadas (não se perde na morte) de quem deu pelo menos um golpe final no evento e está online quando ele acaba.
 - A tela mostra o evento, o relógio e a meta, e avisa quando começa e como termina.
+- No Refúgio, o medidor da praga fica no alto da tela: barra de 0 a 100 com as marcas das faixas (30 e 70), o estado (Contida, Disputada, Tomada), a trava de 2 h quando houver e o evento em curso (`lobby_panel.gd`).
 - Na Invasão só abate de Saqueador conta para a meta; nos outros dois, só o de criatura da praga.
 - Todos os números são provisórios e ficam no topo de `src/net/server/server_region.gd`.
 ### Saqueadores (no jogo)
