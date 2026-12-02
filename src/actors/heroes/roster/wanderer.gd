@@ -1,6 +1,6 @@
 class_name WandererHero
 extends RefCounted
-## Aurélio Cinza, o Andarilho: quem é e seus talentos. A arma e os golpes ficam na classe
+## Aurélio, o Andarilho: quem é e seus talentos. A arma e os golpes ficam na classe
 ## dele (roster/classes/general.gd): General, a única.
 ## Lore em docs/02_Herois/O Andarilho.md.
 

@@ -13,7 +13,7 @@ Heróis pré-definidos (sem criação de personagem). Cada um tem história e tr
 ## Notas
 | Herói | Classes (arma) |
 |---|---|
-| [[O Andarilho]] (Aurélio Cinza) | General (espada longa) |
+| [[O Andarilho]] (Aurélio) | General (espada longa) |
 | [[A Penitente]] | Carrasca (malho), Turiferária (turíbulo), Disciplinante (flagelo), Veladora (círio) |
 
 Para criar um herói, use [[Template - Heroi]].
