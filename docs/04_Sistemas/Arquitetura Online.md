@@ -8,16 +8,16 @@ status: rascunho
 Estudo pedido pelo Italo em 2026-12-02: como colocar o Blightborn online, com salas livres de até 50 jogadores, de um jeito viável e barato. Complementa [[Mundo Vivo Online]] (o design) e [[Mundo e Salas]] (as salas que já existem offline).
 
 > [!info] Status
-> Tudo aqui é **proposta** até o Italo aprovar. As decisões que dependem dele estão em [[#Decisões para o Italo]].
+> **Decidido pelo Italo em 2026-12-02:** o servidor manda em tudo (inclusive no herói), o login é pelo Discord com o jogador escolhendo só o apelido, e tudo deve nascer pensado contra trapaça. O resto é proposta até ele aprovar. As decisões que faltam estão em [[#Decisões para o Italo]].
 
 ## Resumo em 6 linhas
 
 1. **Um servidor dedicado**, que é o próprio jogo em Godot rodando sem tela, num VPS Linux em São Paulo.
 2. **O servidor é dono do mundo**: inimigos, vida de todo mundo, dano, drops, cinzas, praga, obras, chefe global.
-3. **Cada jogador é dono só do movimento do próprio herói**, e o servidor confere se o que ele manda é plausível. É isso que mantém o combate responsivo sem um netcode caríssimo.
+3. **O servidor manda também no herói** (decidido). O cliente só envia os botões apertados; para o herói não parecer atrasado, o cliente **prevê** o movimento na hora e corrige quando o servidor discorda.
 4. **Só as salas com gente dentro são simuladas.** Missão é a mesma coisa que uma sala do Mundo, só que privada do grupo.
 5. **Custo:** R$ 0 enquanto for protótipo (servidor no PC do Italo) e por volta de **R$ 45 a R$ 80 por mês** quando abrir para os ~25 jogadores.
-6. **Antes de construir tudo, um protótipo de risco:** uma sala com 50 heróis falsos para medir banda e CPU de verdade.
+6. **Antes de construir tudo, um protótipo de risco:** o herói previsto com atraso de rede falso (para sentir o combate) e uma sala com 50 heróis falsos (para medir banda e CPU).
 
 ## O que foi pedido
 
@@ -28,13 +28,18 @@ Estudo pedido pelo Italo em 2026-12-02: como colocar o Blightborn online, com sa
 
 ## Modelos de rede considerados
 
-| Modelo | Como funciona | Problema para o Blightborn |
+| Modelo | Como funciona | Para o Blightborn |
 |---|---|---|
 | **Um jogador hospeda (P2P / host)** | O PC de um jogador é o servidor da sala. | Não existe "mundo único": o estado da região sumiria quando o host sai. Descartado. |
-| **Servidor dono de tudo, com predição** | O servidor simula até o herói; o cliente "adivinha" e corrige. | É o mais seguro contra trapaça, mas a Godot não traz predição nem rollback prontos. Em combate de plataforma com esquiva no tempo certo, é o caminho mais caro e arriscado de todos (2 a 3 vezes mais trabalho). |
-| **Servidor dono do mundo, cliente dono do próprio herói** (recomendado) | O servidor simula inimigos e guarda tudo que tem valor. O cliente move o próprio herói na hora e avisa o servidor. | Um trapaceiro conseguiria se mover rápido demais ou "não levar" um golpe. Dá para limitar com checagens. Como o jogo é 100% PvE, o estrago é pequeno. |
+| **Servidor dono do mundo, cliente dono do próprio herói** | O servidor simula inimigos e guarda o que tem valor. O cliente move o próprio herói e avisa. | Mais barato e responsivo, mas um trapaceiro mexeria no próprio movimento e em "não levar" golpes. Era a minha recomendação; não foi a escolhida. |
+| **Servidor manda em tudo, com predição** (escolhido) | O servidor simula até o herói. O cliente manda só os botões, prevê o resultado e corrige. | O mais seguro: o cliente não decide nada. Custa mais trabalho (a Godot não traz predição pronta) e a esquiva precisa de cuidado para não parecer atrasada. |
 
-**Recomendação: o terceiro.** É o modelo usado pela maioria dos jogos de ação cooperativos. O herói responde no mesmo quadro em que o jogador aperta o botão, a esquiva é decidida na tela de quem esquiva, e tudo que importa de verdade (vida dos inimigos, drops, cinzas, praga) continua fora do alcance do cliente.
+**Decisão do Italo (2026-12-02): servidor manda em tudo.** Faz sentido para um jogo só online, com mundo compartilhado, economia de cinzas e obras coletivas: nada do que um jogador faz na própria máquina vale sem o servidor concordar.
+
+O preço dessa escolha, sem enfeite:
+- As etapas 1 e 2 ficam maiores (ver [[#Plano de etapas]]).
+- O código do herói precisa ser reorganizado para poder ser "rebobinado e refeito" (ver [[#O que muda no código atual]]).
+- A sensação da esquiva vira o maior risco do projeto online, e é o que o protótipo testa primeiro.
 
 ## Visão geral
 
@@ -73,9 +78,12 @@ flowchart LR
 
 ### Heróis
 
-- **O meu herói:** roda no meu PC exatamente como hoje (entrada, estados, física). 20 vezes por segundo manda posição, velocidade, lado, estado e animação. Golpes e habilidades vão como eventos ("comecei o golpe 2 do combo").
-- **Os heróis dos outros:** são "fantoches". Não têm entrada nem máquina de estados, só recebem os dados e desenham com um atraso de ~100 ms para o movimento ficar liso (interpolação).
-- **O servidor confere:** velocidade máxima, se está dentro da sala, recarga e mana das habilidades. O cliente nunca manda número de dano, só "qual golpe"; o dano sai da tabela do servidor.
+- **O servidor simula todos os heróis**, com o mesmo código de estados e física que roda no cliente.
+- **O cliente manda só a entrada**: direção e botões de cada quadro de física, numerados. Nunca posição, nunca dano.
+- **Predição:** o cliente roda o próprio herói na hora com a mesma entrada, sem esperar a resposta. O herói responde no mesmo quadro, como hoje.
+- **Correção:** o servidor devolve o estado oficial e o número da última entrada que processou. Se bater com o que o cliente previu, nada acontece. Se não bater (levou um golpe que não viu, foi empurrado), o cliente volta ao estado oficial e refaz as entradas que ainda não foram confirmadas. Bem feito, isso é invisível quase sempre.
+- **Os heróis dos outros** são fantoches: desenhados com ~100 ms de atraso para o movimento ficar liso (interpolação).
+- **Ferramenta:** existe um addon gratuito para Godot, o **netfox**, que já traz predição, correção e interpolação em GDScript. O protótipo decide entre usar o netfox ou escrever a nossa versão enxuta.
 
 ### Inimigos
 
@@ -86,13 +94,21 @@ flowchart LR
 
 ### Dano
 
-| Quem bate em quem | Quem detecta | Quem decide |
-|---|---|---|
-| **Herói no inimigo** | O cliente de quem bateu (o hitbox dele encostou no fantoche). Mostra faísca e hitstop na hora. | O servidor confere (inimigo vivo, golpe válido para o herói, distância plausível, ritmo plausível), calcula o dano e avisa todos. |
-| **Inimigo no herói** | O cliente do herói atingido testa o golpe contra o próprio herói, com a própria esquiva. | O servidor aplica o dano da tabela dele. Quem esquivou na própria tela, esquivou. |
-| **Morte, drops, cinzas** | | Só o servidor. |
+**Tudo é decidido no servidor.** Os hitboxes de heróis e inimigos existem lá e é lá que encostam.
 
-- **Chefe global com uma vida só:** sai de graça nesse modelo, porque a vida do chefe já mora no servidor.
+| Situação | No servidor | Na tela do jogador |
+|---|---|---|
+| **Herói bate no inimigo** | O hitbox do herói simulado encosta no inimigo. Dano, empurrão e morte saem daí. | O golpe sai na hora (predição). Faísca e hitstop podem ser previstos; o número de dano e a vida só mudam com a confirmação (dezenas de ms depois). |
+| **Inimigo bate no herói** | O servidor testa o golpe contra o herói, olhando se ele estava esquivando. | O aviso do ataque chega como evento com hora marcada, para todos verem a antecipação juntos. |
+| **Morte, drops, cinzas** | Só o servidor. | |
+
+**O cuidado com a esquiva.** O jogador vê o inimigo com atraso (rede + interpolação) e a esquiva dele ainda viaja até o servidor. Somando, dá uns 130 a 160 ms de desvantagem com ping de 30 a 60 ms. Sem tratamento, o jogador "esquiva na tela e leva o golpe mesmo assim". Três remédios, usados juntos:
+
+1. **Compensação de atraso a favor de quem esquiva:** ao julgar o golpe, o servidor considera o que o jogador estava vendo naquele instante, com um teto (por exemplo 200 ms) para não virar brecha.
+2. **Antecipação longa:** os 0,55 s de aviso que já são regra do jogo cobrem bem esse atraso. Golpe de inimigo sem aviso claro fica proibido.
+3. **Janela da esquiva perfeita um pouco maior** do que seria offline.
+
+- **Chefe global com uma vida só:** sai de graça, a vida do chefe já mora no servidor.
 - **Elementos e reações:** as marcas ficam no inimigo, no servidor. Dois heróis de elementos diferentes batendo no mesmo inimigo geram a reação lá.
 
 ### Estado da região
@@ -101,9 +117,44 @@ Praga, obras, eventos, relógio do chefe global e travas de 2 horas rodam num re
 
 ### Contas e progresso
 
-- Hoje o progresso fica em `user://profile.json` no PC do jogador. Online, isso **precisa ir para o servidor**, senão qualquer um edita o arquivo.
+- Hoje o progresso fica em `user://profile.json` no PC do jogador. Online, isso **vai para o servidor**: o cliente não guarda nada que valha.
 - Começo simples: um arquivo por conta no servidor, gravado de forma segura e com cópia diária, atrás de uma interface (`Storage`). Trocar por SQLite ou Postgres quando passar de algumas centenas de contas não muda o resto do código.
-- Login: ver [[#Decisões para o Italo]].
+
+### Login pelo Discord (decidido)
+
+O jogador entra com a conta do Discord e escolhe só o **apelido** dentro do jogo.
+
+1. O jogo abre o navegador na tela de autorização do Discord, pedindo só a permissão `identify` (id e nome; nada de e-mail, amigos ou servidores).
+2. O Discord devolve o jogador para um endereço **do nosso servidor** (não do jogo), que troca o código pela identidade. A chave secreta do aplicativo Discord fica só no servidor, nunca dentro do `.exe`.
+3. O servidor entrega ao jogo um passe de sessão. O jogo guarda esse passe para não pedir login toda vez.
+4. No primeiro acesso o jogador escolhe o apelido. O servidor confere: único, tamanho e caracteres permitidos, filtro de palavrão.
+
+- **A conta é o id do Discord**, que nunca muda. Uma conta do jogo por conta do Discord, uma sessão por vez.
+- **Banir** vira banir o id do Discord, o que é bem mais difícil de contornar do que uma chave anônima.
+- **O que isso exige:** o Italo cria o aplicativo no portal de desenvolvedores do Discord (grátis); um serviço web pequeno ao lado do servidor do jogo para o passo 2; e um **domínio com HTTPS** (~R$ 40 por ano), que deixa de ser opcional.
+- No protótipo local não há login: o servidor embutido aceita um jogador de teste. Esse atalho não existe no servidor de verdade.
+
+## Contra trapaça
+
+Pedido do Italo: tudo já nasce pensado para evitar trapaça. A base é a decisão de autoridade: **o cliente só manda botões apertados**. Ele não consegue dizer onde está, quanto dano deu nem o que ganhou.
+
+| Trapaça | Por que não funciona, ou como é contida |
+|---|---|
+| Andar rápido, teleportar, atravessar parede | Posição é calculada no servidor. |
+| Dano alterado, golpe sem recarga, mana infinita | Dano, recarga e mana são do servidor. |
+| Não morrer, não levar golpe | Vida e acertos são do servidor. |
+| Duplicar item, editar cinzas, editar o save | Não existe save no cliente. Toda compra e todo ganho é uma operação do servidor, registrada. |
+| Mandar entradas mais rápido para "acelerar o tempo" | O servidor consome uma entrada por jogador por passo, com fila curta. O excesso é descartado. |
+| Fingir atraso para abusar da compensação da esquiva | A compensação tem teto (por exemplo 200 ms). Acima disso o jogador joga com o atraso que tem. |
+| Abrir o jogo e ler o que está escondido | A Godot é fácil de abrir, então o cliente é tratado como público: nenhum segredo dentro dele, e o servidor só manda o que o jogador pode ver (a sala em que está; nada de tabela de drop, sorteio futuro ou outras salas). |
+| Pacote malformado para derrubar o servidor | Todo pacote tem tamanho e valores conferidos; cliente de versão errada é recusado; limite de conexões e de mensagens por jogador. |
+| Robô ou macro jogando sozinho | É o que nenhuma arquitetura elimina. Contenção: registro de ritmo de ganho por conta, alerta em padrões fora do humano e banimento pelo Discord. |
+| Ficar parado para ganhar prêmio coletivo | Regra de design: prêmio de chefe global, evento e obra exige contribuição mínima. |
+
+Regras de implementação que saem disso:
+- O servidor nunca confia em número vindo do cliente, só em intenção ("apertei tal botão", "quero comprar tal coisa").
+- Toda operação de valor (cinzas, itens, obras) é atômica e fica em registro, para investigar e desfazer.
+- Sem programa anti-trapaça instalado na máquina do jogador: com o servidor mandando em tudo, não é necessário.
 
 ## Dá para ter 50 na sala?
 
@@ -116,9 +167,10 @@ Conta aproximada (o protótipo de risco confirma):
 
 - Base da conta: ~12 bytes por personagem, 20 retratos por segundo, um pacote por cliente.
 - **Banda:** cabe com folga nos planos de VPS, que incluem de 1 a 8 TB por mês.
-- **CPU:** 50 fantoches de herói e algumas dezenas de inimigos 2D por sala é leve para a Godot. Como só salas com gente são simuladas, 25 jogadores espalhados custam menos ainda.
+- **CPU:** o servidor agora simula também os heróis (estados, física e hitboxes). 50 heróis e algumas dezenas de inimigos 2D por sala ainda é leve para a Godot, mas é o número que o protótipo precisa confirmar. Como só salas com gente são simuladas, 25 jogadores espalhados custam bem menos.
+- **Envio do cliente:** só os botões, 60 vezes por segundo, com as últimas entradas repetidas para aguentar perda de pacote. Coisa de 2 a 4 KB/s.
 - **O risco real não é o servidor, é a tela:** 50 heróis soltando habilidades com efeitos quadro a quadro na mesma sala. Vai precisar reduzir os efeitos dos outros jogadores (menos partículas, sem tremor de câmera, sem hitstop alheio).
-- **Recomendação técnica:** montar os retratos à mão (um pacote compacto por sala) em vez de usar um `MultiplayerSynchronizer` por personagem. O nó pronto da Godot é ótimo para protótipo, mas manda um pacote por personagem e não tem interpolação.
+- **Recomendação técnica:** retratos compactos (um pacote por sala) em vez de um `MultiplayerSynchronizer` por personagem. O nó pronto da Godot manda um pacote por personagem e não tem predição nem interpolação.
 
 ## Hospedagem
 
@@ -142,7 +194,7 @@ Preços consultados em 2026-12-02 em comparadores e páginas dos provedores; mud
 2. **Primeiro teste com amigos pela internet:** um mês de Akamai ou Vultr em São Paulo, pago por hora (US$ 7 a 17), para medir de verdade sem compromisso.
 3. **Quando abrir para os ~25:** Hostinger KVM 2 em São Paulo, no contrato longo. É mais máquina do que o jogo precisa nessa fase, pelo menor preço.
 
-Extras baratos: um domínio (~R$ 40 por ano) para o endereço do servidor não mudar, e cópia diária das contas para fora do VPS.
+Extras: um **domínio com HTTPS** (~R$ 40 por ano), obrigatório por causa do login do Discord e para o endereço do servidor não mudar, e cópia diária das contas para fora do VPS.
 
 ## Como escalar depois
 
@@ -161,51 +213,57 @@ Base: o mundo de salas do PR #13 (`src/world/rooms`, `WorldState`).
 
 | Onde | Hoje | Passa a ser |
 |---|---|---|
-| `WorldState` (autoload) | Única fonte de verdade, na máquina do jogador. Já tem `report_kill`, `snapshot`, `apply_snapshot`. | No cliente vira espelho do que o servidor manda. A lógica vai para o servidor. Os `report_*` viram pedidos de rede, como o código já previa. |
-| `room.gd` | Troca de cena local ao cruzar a borda. | Pede a viagem ao servidor e monta a sala com o retrato recebido. |
+| `Hero` e estados | Leem o teclado direto (`Input`), usam `InputBuffer` e `DoubleTap` ligados ao teclado. | Recebem um pacote de entrada (direção e botões do quadro). O mesmo pacote vem do teclado no cliente e da rede no servidor. **É a mudança mais importante.** |
+| `Hero` (estado) | Estado espalhado em variáveis e temporizadores. | Precisa saber **salvar e restaurar** tudo que afeta o jogo (posição, velocidade, estado atual, tempos, recargas, mana) para a correção funcionar. |
+| `Hero` (dados) | Lê herói, classe e níveis direto do `Profile`. | Recebe esses dados de fora (o servidor monta o herói de qualquer jogador). Novo `RemoteHero` (fantoche) para os outros. |
+| `WorldState` (autoload) | Única fonte de verdade, na máquina do jogador. Já tem `report_kill`, `snapshot`, `apply_snapshot`. | No cliente vira espelho do que o servidor manda. A lógica vai para o servidor. |
+| `room.gd` | Troca de cena local ao cruzar a borda. | O servidor nota que o herói cruzou a borda e muda ele de instância; o cliente monta a sala com o retrato recebido. |
 | `Enemy` | Pensa e desenha no mesmo nó. Mira `get_first_node_in_group("hero")`. Usa grupos globais (`enemies`, `enemy_attacking`). | Divide em simulação (só servidor) e fantoche (cliente). Alvo escolhido entre os heróis da sala. Listas por sala, não grupos globais. |
-| `Hero` | Lê herói, classe e níveis direto do `Profile`. | Recebe esses dados de fora, para dar para montar o herói dos outros. Novo `RemoteHero` (fantoche). |
-| `Hitbox` / `Hurtbox` | Aplica o dano na hora. | Detecta local e pede ao servidor. A vida vem do servidor. |
-| `GameFeel` (hitstop) | Usa `Engine.time_scale`, que congela o jogo inteiro. | Congela só a animação de quem bateu e de quem apanhou. O mundo online não pode parar. |
+| `Hitbox` / `Hurtbox` | Aplicam o dano na hora, no cliente. | Só valem no servidor. No cliente servem, no máximo, para prever a faísca. |
+| `GameFeel` (hitstop) | Usa `Engine.time_scale`, que congela o jogo inteiro. | Efeito só visual, em quem bateu e em quem apanhou. O tempo da simulação nunca para. |
 | `PauseLayer` | Esc pausa a árvore toda. | Esc abre o menu, mas o mundo continua (fora do Refúgio o herói fica vulnerável). |
 | `Profile` | Grava em disco local. | Espelho do que o servidor guarda. Comprar talento ou provisão vira pedido ao servidor. |
-| Sorteios (`randf`) na IA | Em qualquer lugar. | Só no servidor. Sorteio puramente visual continua local. |
-| Efeitos (`Vfx`, `Sfx`) | Sempre no máximo. | Versão reduzida para ações dos outros jogadores. |
+| Sorteios (`randf`) | Em qualquer lugar. | Lógica de jogo sorteia só no servidor. Sorteio puramente visual continua local. |
+| Efeitos (`Vfx`, `Sfx`) | Disparados de dentro da lógica, sempre no máximo. | Disparados por eventos, para não repetirem quando o cliente refaz entradas. Versão reduzida para ações dos outros jogadores. |
 
-O que **não** muda: a máquina de estados do herói local, os dados (`AttackData`, `SkillData`, classes), os layouts das salas, a câmera, a HUD, os menus do Refúgio e toda a arte.
+O que **não** muda: o desenho geral da máquina de estados, os dados (`AttackData`, `SkillData`, classes), os layouts das salas, a câmera, a HUD, os menus do Refúgio e toda a arte. Os números de movimento e combate continuam os mesmos.
 
 ### Regras para o código novo a partir de agora
 
-Seguindo estas quatro regras, a IA dos inimigos e as salas novas podem continuar sendo feitas sem esperar a rede:
+Seguindo estas regras, a IA dos inimigos, as habilidades e as salas novas podem continuar sendo feitas sem esperar a rede:
 
-1. Inimigo nunca lê entrada do jogador, `Profile` nem a câmera.
+1. Lógica de herói e de inimigo nunca lê teclado, `Profile` nem câmera. Recebe a entrada e os dados de fora.
 2. Inimigo nunca procura "o herói": pede o alvo a uma função que recebe a lista de heróis da sala.
-3. Lógica de jogo (quem morre, quanto de dano, o que dropa) fica separada do desenho e do som.
-4. Nada de `Engine.time_scale` nem pausa da árvore em código novo.
+3. Todo tempo de jogo (recarga, duração de golpe, invulnerabilidade) é contado no passo de física, com `delta`. Nada de `create_timer`, `Tween` ou `await` decidindo regra de jogo.
+4. Lógica de jogo (quem morre, quanto de dano, o que dropa) fica separada do desenho e do som, que só reagem a eventos.
+5. Nada de `Engine.time_scale` nem pausa da árvore em código novo.
 
 ## Plano de etapas
 
 | # | Etapa | Entrega | Tamanho |
 |---|---|---|---|
-| 0 | **Protótipo de risco** | Servidor sem tela + 2 clientes se vendo numa sala, mais 50 heróis falsos. Mede banda, CPU e como fica a tela. | Pequeno |
-| 1 | **Fundação de rede** | Conectar, checar versão, instâncias de sala, trocar de sala, heróis dos outros como fantoches. Servidor local embutido no `.exe`. | Médio |
-| 2 | **Inimigos e combate no servidor** | IA no servidor, fantoches, alvo entre vários heróis, dano conferido, chefe com vida única. | Grande |
-| 3 | **Contas e progresso** | Login, perfil no servidor, cinzas, poções por saída, regra de morte no Mundo. | Médio |
-| 4 | **Servidor no ar** | VPS, script de publicação, registros, cópia de segurança, bloqueio de versão antiga. | Pequeno |
-| 5 | **Região viva** | Praga, obras, eventos e chefe global no relógio do servidor. | Médio |
-| 6 | **Missões** | Instâncias privadas, grupo, sinal de socorro e Quadro de Chamados. | Médio |
-| 7 | **Endurecimento** | Checagens contra trapaça, reconexão, teste de carga com 50, efeitos reduzidos. | Médio |
+| 0 | **Protótipo de risco** | (a) Herói mandado pelo servidor, com predição e atraso de rede falso de 50, 100 e 150 ms, para sentir andar, pular, bater e esquivar. (b) Sala com 50 heróis falsos para medir banda, CPU e a tela. Decide netfox ou versão própria. | Médio |
+| 1 | **Herói pronto para a rede** | Entrada em pacote, estado que salva e restaura, tempos no passo de física, efeitos por evento. Ainda offline: o jogo deve ficar igual ao de hoje. | Grande |
+| 2 | **Fundação de rede** | Conectar, checar versão, instâncias de sala, trocar de sala, predição e correção do herói, heróis dos outros como fantoches. Servidor local embutido no `.exe`. | Grande |
+| 3 | **Inimigos e combate no servidor** | IA no servidor, fantoches, alvo entre vários heróis, dano no servidor, compensação de atraso da esquiva, chefe com vida única. | Grande |
+| 4 | **Contas e progresso** | Login pelo Discord e apelido, perfil no servidor, cinzas, poções por saída, regra de morte no Mundo. | Médio |
+| 5 | **Servidor no ar** | VPS, script de publicação, registros, cópia de segurança, bloqueio de versão antiga. | Pequeno |
+| 6 | **Região viva** | Praga, obras, eventos e chefe global no relógio do servidor. | Médio |
+| 7 | **Missões** | Instâncias privadas, grupo, sinal de socorro e Quadro de Chamados. | Médio |
+| 8 | **Endurecimento** | Reconexão, teste de carga com 50, efeitos reduzidos, registros e alertas contra robôs. | Médio |
 
-A etapa 0 vem antes de qualquer decisão cara: se a sala de 50 não ficar boa, descobre-se em dias, não em meses.
+As defesas contra trapaça não são uma etapa: entram em cada etapa junto com o que ela constrói.
+
+A etapa 0 vem antes de qualquer trabalho caro: se a esquiva com o servidor mandando não ficar boa, ou se a sala de 50 pesar, descobre-se em dias, não em meses. A etapa 1 não depende de rede e já melhora o código, então nada dela se perde.
 
 ## Decisões para o Italo
 
-1. **Modelo de autoridade.** Recomendo "servidor dono do mundo, cliente dono do próprio herói". A alternativa (servidor dono de tudo) é mais segura contra trapaça, mas custa 2 a 3 vezes mais trabalho e deixa o combate menos responsivo.
+1. ~~Modelo de autoridade.~~ **Decidido em 2026-12-02: servidor manda em tudo.**
 2. **Hospedagem.** Recomendo PC do Italo no protótipo e Hostinger KVM 2 em São Paulo quando abrir. Confirmar se os jogadores são mesmo do Brasil.
-3. **Login.** Recomendo começar com uma chave gerada no primeiro uso mais um apelido (zero atrito para os testes) e trocar por login da Steam se o jogo for para lá. A alternativa é e-mail e senha próprios desde já.
+3. ~~Login.~~ **Decidido em 2026-12-02: pelo Discord, jogador escolhe só o apelido.**
 4. **Refúgio.** Compartilhado (os jogadores se veem no lobby, bom para o Quadro de Chamados) ou cada um no seu? Recomendo compartilhado: é só mais uma sala, sem inimigos.
 5. **Sala cheia.** Recomendo abrir uma segunda camada da sala em vez de fila de espera.
-6. **Ordem do trabalho.** Recomendo fazer a etapa 0 agora e deixar a IA dos inimigos seguir em paralelo, respeitando as quatro regras acima.
+6. **Ordem do trabalho.** Recomendo fazer a etapa 0 agora e deixar a IA dos inimigos seguir em paralelo, respeitando as cinco regras acima.
 
 ## Questões em aberto (design, não bloqueiam)
 
@@ -217,6 +275,8 @@ A etapa 0 vem antes de qualquer decisão cara: se a sala de 50 não ficar boa, d
 
 - [Godot: exportar para servidor dedicado](https://docs.godotengine.org/en/4.4/tutorials/export/exporting_for_dedicated_servers.html)
 - [Godot: mudanças de multijogador na 4.0 (replicação)](https://godotengine.org/article/multiplayer-changes-godot-4-0-report-4)
+- [Discord: OAuth2](https://discord.com/developers/docs/topics/oauth2)
+- [netfox: predição, correção e interpolação para Godot](https://github.com/foxssake/netfox)
 - [Akamai Cloud: preços em São Paulo](https://www.akamai.com/pt/cloud/pricing/sao-paulo)
 - [AWS Lightsail: franquia de transferência](https://docs.aws.amazon.com/lightsail/latest/userguide/amazon-lightsail-faq-data-transfer-allowance.html)
 - [Oracle Cloud: recursos sempre grátis](https://docs.oracle.com/iaas/Content/FreeTier/resourceref.htm)
