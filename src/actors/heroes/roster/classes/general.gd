@@ -31,6 +31,13 @@ static func build() -> ClassData:
 		HeroData.attack(&"slash_2", A2, 10, Vector3(0.12, 0.08, 0.26), 50.0, 95.0, 0.06, 0.25),
 		HeroData.attack(&"heavy", A3, 18, Vector3(0.22, 0.10, 0.40), 85.0, 210.0, 0.12, 0.55, true),
 	]
+	# Nó "Quarto Golpe": depois do golpe pesado, um giro que varre em volta.
+	var spin := SkillKit.shot(&"spin", SPIN, Vector3(0.08, 0.28, 0.30), [
+		SkillKit.around(10, 30.0, 120.0, false, &"", 0.04),
+		SkillKit.look(SkillKit.around(14, 36.0, 230.0, true, &"", 0.16), &"moon"),
+	], true)
+	spin.lunge_speed = 30.0
+	c.combo_finishers = [spin]
 	c.skills = [
 		SkillKit.ranked([_passing_cut(1), _passing_cut(2), _passing_cut(3)]),
 		SkillKit.ranked([_half_moon(1), _half_moon(2), _half_moon(3)]),

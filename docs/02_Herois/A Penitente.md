@@ -48,9 +48,8 @@ Custo em mana: I = 25, II = 50, III = 75, IV = 100. Recarga depois de usar: I = 
 
 A esquiva (invulnerável, devolve mana no tempo certo) é comum às quatro.
 
-## Árvore de talentos (exclusiva)
-- **Ramo Penitência:** Cicatrizes (+12 de vida, 3 níveis) → Suportar (+0,25 s de invulnerabilidade depois de apanhar, 2) → Mortificação (+6 de cura por onda limpa, 2).
-- **Ramo Fé Morta:** Peso do Malho (+10% de dano, 3) → Quebrar (+25% de empurrão, 2) → Dízimo das Cinzas (+15% de cinzas, 2).
+## Árvore (exclusiva)
+Os nós da árvore dela (habilidades, combo e passivas), com níveis e preços, estão em [[Niveis e Arvore de Habilidades]]. A lista vale o que está em `src/actors/heroes/roster/`.
 
 ## Combos desbloqueáveis
 | Combo | Entrada | Requisito de desbloqueio | Efeito |

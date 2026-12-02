@@ -100,7 +100,8 @@ func _start_phase(phase: Phase) -> void:
 				hero.velocity = hero.velocity_toward(hero.facing, _attack.lunge_speed)
 			if _attack.strikes.is_empty():
 				hero.hitbox.affliction = hero.hero_class.affliction
-				hero.hitbox.activate(hero.attack_damage(_attack), hero.attack_knockback(_attack), _attack.heavy)
+				var bonus := &"air_mult" if _airborne else (&"dash_mult" if _dashing else &"")
+				hero.hitbox.activate(hero.attack_damage(_attack, bonus), hero.attack_knockback(_attack), _attack.heavy)
 			else:
 				hero.release_strikes(_attack)
 			Sfx.play(&"swing_heavy" if _attack.heavy else &"swing", -5.0)

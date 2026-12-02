@@ -6,7 +6,7 @@ status: em-progresso
 # Progressão e Recursos
 
 ## Objetivo
-Dar motivo para voltar à arena e peso para a decisão de sair dela. Uma única moeda, as **cinzas**, liga tudo: ganha-se lutando, só fica com quem volta vivo, e gasta-se no Refúgio em talentos (permanentes) e provisões (uma incursão). Sustenta os pilares de escassez e desvantagem do [[Pilares de Design]]: nada é dado, e morrer custa.
+Dar motivo para voltar à arena e peso para a decisão de sair dela. Uma única moeda, as **cinzas**, liga tudo: ganha-se lutando, só fica com quem volta vivo, e gasta-se no Refúgio nos nós da árvore (permanentes) e em provisões (uma incursão). Sustenta os pilares de escassez e desvantagem do [[Pilares de Design]]: nada é dado, e morrer custa.
 
 ## Regras
 ### Cinzas
@@ -17,11 +17,7 @@ Dar motivo para voltar à arena e peso para a decisão de sair dela. Uma única 
 - Referência de ritmo: sair na onda 3 rende 15 cinzas; na onda 6, 48.
 
 ### Talentos
-- Cada herói tem a própria árvore: 2 ramos de 3 talentos, com 2 ou 3 níveis cada.
-- Comprados com cinzas aos pés da santa. São permanentes e valem só para aquele herói.
-- O segundo e o terceiro talento de um ramo exigem ao menos um nível do anterior.
-- Preços por nível: 8 / 14 / 22 (primeiro), 16 / 26 (segundo), 24 / 36 (terceiro).
-- As árvores estão em [[O Andarilho]] e [[A Penitente]].
+Substituídos pela árvore de [[Niveis e Arvore de Habilidades]]: o herói ganha nível matando, cada nível dá um ponto, e cada grau de um nó custa pontos e cinzas. As cinzas continuam sendo a moeda; o nível só decide o que já pode ser comprado.
 
 ### Provisões (a Coletora)
 | Provisão | Preço | Limite | Efeito |
@@ -33,7 +29,7 @@ Dar motivo para voltar à arena e peso para a decisão de sair dela. Uma única 
 Óleo e vela são gastos ao atravessar a Brecha, usando ou não.
 
 ### Progresso gravado
-Herói escolhido, cinzas, talentos, provisões e o recorde ficam em `user://profile.json` (no Windows: `%APPDATA%\Godot\app_userdata\Blightborn`). Grava a cada mudança.
+Herói escolhido, cinzas, nível e árvore de cada herói, provisões e o recorde ficam em `user://profile.json` (no Windows: `%APPDATA%\Godot\app_userdata\Blightborn`). Grava a cada mudança.
 
 ## Interações com outros sistemas
 - [[Lobby e Fluxo de Jogo]] — onde se gasta (fogueira, santa, Coletora) e por onde se sai e volta.
@@ -63,14 +59,14 @@ Herói escolhido, cinzas, talentos, provisões e o recorde ficam em `user://prof
 | `src/world/arena/run_ledger.gd` | Converte abates e ondas em cinzas; aplica a atadura |
 | `src/world/arena/return_breach.gd` | A Brecha de volta |
 
-Um talento é só `{ chave, valor por nível }`. Efeito novo = chave nova em `HeroStats` + um lugar que a leia. Chaves hoje: `max_health`, `max_stamina`, `damage_mult`, `heavy_mult`, `knockback_mult`, `dodge_discount`, `perfect_refund`, `heal_on_kill`, `wave_heal`, `mercy`, `ash_mult`.
+Um nó da árvore é só `{ chave, valor por grau }`. Efeito novo = chave nova em `HeroStats` + um lugar que a leia. A lista de chaves está no cabeçalho de `hero_stats.gd`.
 
 ## Questões em aberto
-- Talentos que mudam o combo (golpes novos, habilidades ativas) em vez de só números.
 - Mais de uma moeda? Hoje as cinzas pagam tudo, o que força escolher entre ficar forte e ir preparado.
 - A Coletora deveria ter estoque limitado por visita?
 - Balanceamento dos preços depois de jogar de verdade.
 
 ## Relacionados
 - [[Sistemas - Indice]]
+- [[Niveis e Arvore de Habilidades]]
 - [[Lobby e Fluxo de Jogo]]

@@ -15,7 +15,7 @@ Dar ao jogador um lugar seguro antes do combate. O jogo deixa de abrir direto na
 - **A ponta direita leva ao mundo.** Sem torre daquele lado: quem passa da beirada sai andando para a Estrada dos Enforcados, e quem volta por ali guarda as cinzas. Ver [[Mundo e Salas]].
 - **Dá para sair vivo.** A cada 3 ondas a Brecha de volta abre no círculo de giz por 14 s. Interagir encerra a incursão e leva as cinzas para o Refúgio; ficar é apostar tudo de novo.
 - **Morrer devolve ao Refúgio.** A tela de morte mostra onda, abates e as cinzas perdidas; no ataque, o herói volta ao Refúgio com a vida cheia.
-- **No Refúgio se prepara a próxima incursão**, em três pontos de interação: a **fogueira** (escolher o herói), a **santa** (talentos) e a **Coletora** (provisões). Ver [[Progressao e Recursos]].
+- **No Refúgio se prepara a próxima incursão**, em três pontos de interação: a **fogueira** (escolher o herói), a **santa** (a árvore do herói, ver [[Niveis e Arvore de Habilidades]]) e a **Coletora** (provisões, ver [[Progressao e Recursos]]).
 - **O Refúgio lembra.** A HUD mostra as cinzas guardadas, a última incursão e a que foi mais longe. Tudo fica gravado em disco.
 - **Menus param o herói, não o mundo.** Com um menu aberto o herói não anda nem ataca, mas o fogo continua queimando.
 - **Toda troca de lugar escurece a tela** (0,45 s para sair, 0,6 s para entrar).
@@ -63,7 +63,7 @@ Pátio murado de 896 px de comprimento, visto de lado (`RefugeLayout`), montado 
 | `src/world/arena/return_breach.gd` | `ReturnBreach` (um `Interactable`): a saída da arena |
 | `src/ui/common/interact_prompt.gd` | Convite na tela do ponto em foco (Refúgio e arena) |
 | `src/ui/menu/list_menu.gd` | `ListMenu`: base dos menus de lista (teclado e controle) |
-| `src/ui/lobby/*_menu.gd` | Escolha de herói, talentos e troca |
+| `src/ui/lobby/*_menu.gd` | Escolha de herói, árvore e troca |
 | `src/actors/npcs/` | A Coletora (cena, visual que olha para o herói) |
 | `src/ui/lobby/lobby_panel.gd` | HUD do Refúgio (nome do lugar, herói, cinzas, incursões, controles) |
 | `src/world/map/layouts/refuge.gd` | O layout do Refúgio |

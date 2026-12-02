@@ -16,7 +16,40 @@ var glow_color: Color = Color(1.0, 0.6, 0.2)
 ## As classes (uma ou mais; arma + jeito de lutar). Os números de combate moram
 ## nelas (ver [ClassData]); a primeira é a de origem do herói.
 var classes: Array[ClassData] = []
+## Nós da árvore que são do herói (passivas e combo). Os nós das habilidades
+## vêm da classe: ver [method tree].
 var talents: Array[TalentData] = []
+var _skill_nodes: Dictionary[StringName, Array] = {}
+
+
+## A árvore do herói jogando com [param hero_class]: os nós das quatro
+## habilidades dela e depois os do herói.
+func tree(hero_class: ClassData) -> Array[TalentData]:
+	var nodes: Array[TalentData] = []
+	nodes.append_array(_nodes_of(hero_class))
+	nodes.append_array(talents)
+	return nodes
+
+
+## Todos os nós do herói, de todas as classes (para somar pontos gastos).
+func all_nodes() -> Array[TalentData]:
+	var nodes: Array[TalentData] = []
+	for hero_class: ClassData in classes:
+		nodes.append_array(_nodes_of(hero_class))
+	nodes.append_array(talents)
+	return nodes
+
+
+func _nodes_of(hero_class: ClassData) -> Array[TalentData]:
+	if not _skill_nodes.has(hero_class.id):
+		var nodes: Array[TalentData] = []
+		for skill: SkillData in hero_class.skills:
+			if skill.max_level() > 1:
+				nodes.append(TalentData.for_skill(hero_class.id, skill))
+		_skill_nodes[hero_class.id] = nodes
+	var cached: Array[TalentData] = []
+	cached.assign(_skill_nodes[hero_class.id])
+	return cached
 
 
 func find_talent(talent_id: StringName) -> TalentData:
