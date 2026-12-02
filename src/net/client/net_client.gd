@@ -614,6 +614,9 @@ func _handle_packet(packet: PackedByteArray) -> void:
 			var won := buffer.get_u8() == 1
 			buffer.get_utf8_string()
 			WorldState.mission_ended.emit(won, buffer.get_u16())
+		NetProtocol.WORKS:
+			var works: Variant = JSON.parse_string(buffer.get_utf8_string())
+			WorldState.set_works(works if works is Array else [])
 		NetProtocol.SOS_BOARD:
 			var board: Variant = JSON.parse_string(buffer.get_utf8_string())
 			WorldState.set_sos_board(board if board is Array else [])
@@ -855,6 +858,7 @@ func _go_offline() -> void:
 	WorldState.plague = -1
 	WorldState.region_event = 0
 	WorldState.set_sos_board([])
+	WorldState.set_works([])
 	_api.multiplayer_peer = null
 	_refresh_label()
 	status_changed.emit()

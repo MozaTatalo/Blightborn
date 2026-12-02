@@ -49,6 +49,21 @@ func _ready() -> void:
 		trade_menu.add_sibling(missions)
 		missions.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		gate.interacted.connect(missions.open)
+	if trade_menu and map.layout.markers.has(&"works"):
+		var works_menu := WorksMenu.new()
+		works_menu.name = "WorksMenu"
+		works_menu.hero = hero
+		trade_menu.add_sibling(works_menu)
+		works_menu.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		var site := Interactable.new()
+		site.name = "WorksPoint"
+		site.prompt_title = "Ver as obras da região"
+		site.prompt_detail = "o que todos erguem juntos, com cinzas guardadas"
+		site.prompt_color = Color(0.85, 0.52, 0.22)
+		add_child(site)
+		site.global_position = map.marker_position(&"works")
+		site.mark(map.prop_sprite(&"crate", site.global_position))
+		site.interacted.connect(works_menu.open)
 	if collector:
 		collector.global_position = map.marker_position(&"collector")
 		var talk := collector.get_node(^"Talk") as Interactable

@@ -23,8 +23,8 @@ var created_at: float = 0.0
 
 
 ## Ataduras de quem responde ao sinal: metade, arredondada para cima.
-static func helper_bandages() -> int:
-	return ceili(SupplyCatalog.BANDAGE_CARRY / 2.0)
+static func helper_bandages(carry: int = SupplyCatalog.BANDAGE_CARRY) -> int:
+	return ceili(carry / 2.0)
 
 
 ## Na missão só há a praga: os Saqueadores da planta não contam.

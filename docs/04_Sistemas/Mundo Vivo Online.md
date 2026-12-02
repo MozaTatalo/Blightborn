@@ -86,6 +86,20 @@ A segunda facção. Atacam o herói e a praga, e a praga os ataca: cada inimigo 
 
 Banco de investimento coletivo. Regra (decidido): ativa ao chegar a 100% de contribuição; segue ativa sem prazo enquanto ficar acima de 75%; abaixo disso é destruída e espera 2 h para ser reconstruída. Meta fixa, valores a definir. Exemplos: fogueira avançada, barricada, posto de guerreiros, torre do sino, forja de campanha.
 
+### Obras (no jogo)
+No Refúgio, o canteiro (caixote ao lado da fogueira) abre a lista. Cada confirmação doa 10 cinzas guardadas; a conta lembra quanto cada um já doou. Quem manda é o servidor (`ServerWorks`).
+
+| Obra | Meta | Enquanto de pé |
+|---|---|---|
+| Fogueira Avançada | 150 cinzas | todos saem do Refúgio com +1 atadura (4 em vez de 3; quem responde a um sinal leva metade disso) |
+| Barricada | 250 cinzas | a praga sobe 25% mais devagar |
+| Torre do Sino | 200 cinzas | eventos vencidos pagam 50% a mais |
+
+- **Ativa** ao chegar a 100% da meta. **Segue de pé** enquanto estiver em 75% ou mais. **Abaixo de 75% é destruída**, zera e espera 2 h para aceitar cinzas de novo.
+- Obra de pé se desgasta por hora: 2,5% da meta com a praga Contida, 5% Disputada, 10% Tomada. Doar mantém (até 100%). Obra em construção não se desgasta.
+- Metas, efeitos e desgaste são provisórios: `src/systems/works/work_catalog.gd` e `ServerWorks.DECAY_PER_HOUR`.
+- Teste das regras: `godot --headless -s tools/tests/region_works.gd`.
+
 ## Refúgio que reage
 
 Falas por prioridade: últimos minutos do jogador, momento da história, estado da região, conversa de fundo. Não vale dentro das missões.

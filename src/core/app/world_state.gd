@@ -22,6 +22,8 @@ signal region_event_ended(kind: int, won: bool)
 signal mission_ended(won: bool, ashes: int)
 ## O mural de Sinais de Socorro mudou.
 signal sos_board_changed
+## O estado das obras da região mudou.
+signal works_changed
 
 ## Tempo (s) até um chefe caído se erguer de novo.
 const BOSS_RESPAWN := 300.0
@@ -54,6 +56,9 @@ var mission_sos: bool = false
 var mission_helper: bool = false
 ## O mural do Refúgio: [{ "key", "mission", "caller", "players" }].
 var sos_board: Array = []
+## As obras da região, ditas pelo servidor: [{ "id", "percent", "state"
+## (ver [ServerWorks.State]), "minutes" (espera para reerguer) }].
+var works: Array = []
 ## sala -> apelido de quem deu o golpe final no chefe dela.
 var boss_slayers: Dictionary[StringName, String] = {}
 
@@ -79,7 +84,7 @@ func travel(exit: RoomExit, hero: Hero) -> void:
 		# No Refúgio a mana é de treino: lá fora começa do zero de sempre.
 		_carry = {}
 		kills = 0
-		RunRecord.begin_run()
+		RunRecord.begin_run(bandage_carry())
 	elif hero != null:
 		_carry = {"health": hero.health.current_health, "mana": hero.mana.current}
 	SceneFlow.go_to_room()
@@ -115,6 +120,24 @@ func apply_mission(data: Dictionary) -> void:
 ## A missão em curso, ou [code]null[/code].
 func mission() -> MissionData:
 	return MissionCatalog.find(mission_id) if mission_id != &"" else null
+
+
+func set_works(entries: Array) -> void:
+	works = entries
+	works_changed.emit()
+
+
+## A obra [param work_id] está de pé.
+func work_active(work_id: StringName) -> bool:
+	for entry: Variant in works:
+		if str(entry.get("id", "")) == String(work_id):
+			return int(entry.get("state", 0)) == ServerWorks.State.ACTIVE
+	return false
+
+
+## Ataduras que cada pessoa leva ao sair do Refúgio agora.
+func bandage_carry() -> int:
+	return SupplyCatalog.BANDAGE_CARRY + (WorkCatalog.FIRE_BANDAGES if work_active(WorkCatalog.FORWARD_FIRE) else 0)
 
 
 func set_sos_board(entries: Array) -> void:

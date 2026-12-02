@@ -131,7 +131,7 @@ func _text(text: String, at: Vector2, width: float, align: HorizontalAlignment, 
 func _carried_line() -> String:
 	var parts: PackedStringArray = []
 	if RunRecord.bandages > 0:
-		parts.append("%s atadura %d/%d" % [Controls.key(&"use_item"), RunRecord.bandages, SupplyCatalog.BANDAGE_CARRY])
+		parts.append("%s atadura %d/%d" % [Controls.key(&"use_item"), RunRecord.bandages, maxi(WorldState.bandage_carry(), RunRecord.bandages)])
 	for supply_id: StringName in RunRecord.active_supplies:
 		parts.append(SupplyCatalog.find(supply_id).title.to_lower())
 	return "   ·   ".join(parts)

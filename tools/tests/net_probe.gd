@@ -43,7 +43,13 @@ func _process(delta: float) -> void:
 			var ask: Variant = JSON.parse_string(asks[0])
 			asks.remove_at(0)
 			if ask is Dictionary:
-				Net.request(ask)
+				if ask.has("open"):
+					# Teste de tela: abre o menu com este nome na cena.
+					var menu := get_tree().current_scene.find_child(str(ask["open"]), true, false)
+					if menu != null:
+						menu.call(&"open")
+				else:
+					Net.request(ask)
 		if shots != "":
 			get_viewport().get_texture().get_image().save_png("%s/t%02d.png" % [shots, int(_elapsed)])
 		var near: Node2D = Net.get(&"_enemies").nearest(hero.global_position) if hero else null

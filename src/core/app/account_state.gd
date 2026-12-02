@@ -25,6 +25,8 @@ var progress: Dictionary = {}
 var classes: Dictionary = {}
 ## provisão -> quantidade
 var supplies: Dictionary = {}
+## Cinzas que já doou às obras da região, somadas.
+var works_given: int = 0
 ## missão -> quantas vezes foi cumprida
 var missions: Dictionary = {}
 
@@ -34,6 +36,10 @@ var missions: Dictionary = {}
 func add_ashes(amount: int) -> void:
 	if amount > 0:
 		ashes += amount
+
+
+func give_to_works(amount: int) -> void:
+	works_given += maxi(amount, 0)
 
 
 func spend(cost: int) -> bool:
@@ -230,6 +236,7 @@ func to_dict() -> Dictionary:
 		"classes": classes,
 		"supplies": supplies,
 		"missions": missions,
+		"works_given": works_given,
 		"progress": progress,
 	}
 
@@ -241,6 +248,7 @@ func load_dict(data: Dictionary) -> void:
 	best_kills = int(data.get("best_kills", 0))
 	classes = data.get("classes", {}) if data.get("classes") is Dictionary else {}
 	supplies = data.get("supplies", {}) if data.get("supplies") is Dictionary else {}
+	works_given = int(data.get("works_given", 0))
 	missions = data.get("missions", {}) if data.get("missions") is Dictionary else {}
 	progress = data.get("progress", {}) if data.get("progress") is Dictionary else {}
 	if str(classes.get("wanderer", "")) == "errant":

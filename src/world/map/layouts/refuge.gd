@@ -90,6 +90,10 @@ static func _camp(layout: MapLayout) -> void:
 	layout.add_prop(&"bedroll", CAMP + 40)
 	layout.add_prop(&"campfire", CAMP)
 	layout.add_marker(&"campfire", CAMP)
+	# O canteiro das obras da região: o que todos erguem juntos.
+	layout.add_prop(&"crate", 510)
+	layout.add_prop(&"barrel", 536)
+	layout.add_marker(&"works", 520)
 
 
 ## O que resta para comer e beber: pouco, e contado.

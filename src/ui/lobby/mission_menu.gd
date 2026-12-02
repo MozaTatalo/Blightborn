@@ -18,9 +18,9 @@ func _ready() -> void:
 func _build() -> void:
 	title = "A BRECHA"
 	subtitle = "você atravessa com %d ataduras   ·   quem morre lá perde o que carrega" % mini(
-		Profile.supply_count(SupplyCatalog.BANDAGE), SupplyCatalog.BANDAGE_CARRY)
+		Profile.supply_count(SupplyCatalog.BANDAGE), WorldState.bandage_carry())
 	if not WorldState.sos_board.is_empty():
-		add_header("SINAIS DE SOCORRO   ·   quem responde leva %d ataduras e fica até o fim" % ServerMission.helper_bandages())
+		add_header("SINAIS DE SOCORRO   ·   quem responde leva %d ataduras e fica até o fim" % ServerMission.helper_bandages(WorldState.bandage_carry()))
 		for entry: Variant in WorldState.sos_board:
 			var mission := MissionCatalog.find(StringName(str(entry.get("mission", ""))))
 			if mission == null:

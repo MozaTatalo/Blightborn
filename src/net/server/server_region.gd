@@ -69,6 +69,8 @@ const EVENT_RISE: Array[float] = [1.0, 4.0, 2.0, 1.0]
 const EVENT_BOSS_WORTH := 5
 
 var plague: float = 50.0
+## As obras que a região ergue junta (ver [ServerWorks]).
+var works := ServerWorks.new()
 var event: Event = Event.NONE
 ## Hora (relógio do sistema, s) em que o evento em curso acaba.
 var event_until: float = 0.0
@@ -98,6 +100,16 @@ func respawn_factor() -> float:
 	return RESPAWN_FACTOR[band()] * EVENT_RESPAWN[event]
 
 
+## Cinzas de prêmio de um evento vencido (a Torre do Sino paga mais).
+func event_prize(kind: Event) -> int:
+	return roundi(EVENT_PRIZE[kind] * (WorkCatalog.BELL_PRIZE if works.is_active(WorkCatalog.BELL_TOWER) else 1.0))
+
+
+## Ataduras que cada pessoa leva ao sair do Refúgio (a Fogueira Avançada dá mais).
+func bandage_carry() -> int:
+	return SupplyCatalog.BANDAGE_CARRY + (WorkCatalog.FIRE_BANDAGES if works.is_active(WorkCatalog.FORWARD_FIRE) else 0)
+
+
 ## Multiplicador das cinzas por abate (eventos pagam mais).
 func ash_factor() -> float:
 	return EVENT_ASHES[event]
@@ -119,7 +131,11 @@ func lock_left() -> float:
 
 ## Passa [param seconds] de relógio: a praga sobe sozinha.
 func advance(seconds: float) -> void:
-	change(RISE_PER_MINUTE * EVENT_RISE[event] * seconds / 60.0)
+	var rise := RISE_PER_MINUTE * EVENT_RISE[event] * seconds / 60.0
+	if works.is_active(WorkCatalog.BARRICADE):
+		rise *= WorkCatalog.BARRICADE_RISE
+	change(rise)
+	works.advance(seconds, band())
 	_tick_event()
 
 
@@ -240,9 +256,10 @@ func save() -> void:
 	file.store_string(JSON.stringify({
 		"plague": plague, "lock": int(lock), "locked_until": locked_until, "tombs": tombs, "saved_at": _now(),
 		"event": int(event), "event_until": event_until, "event_progress": event_progress,
-		"event_helpers": event_helpers, "next_event_at": next_event_at,
+		"event_helpers": event_helpers, "next_event_at": next_event_at, "works": works.to_dict(),
 	}))
 	dirty = false
+	works.dirty = false
 
 
 func load_saved() -> void:
@@ -261,5 +278,7 @@ func load_saved() -> void:
 	event_progress = int(data.get("event_progress", 0))
 	event_helpers = data.get("event_helpers", {}) if data.get("event_helpers") is Dictionary else {}
 	next_event_at = float(data.get("next_event_at", 0.0))
+	if data.get("works") is Dictionary:
+		works.load_dict(data["works"])
 	# O mundo não parou enquanto o servidor esteve desligado.
 	advance(clampf(_now() - float(data.get("saved_at", _now())), 0.0, 86400.0 * 7.0))

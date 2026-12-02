@@ -6,7 +6,7 @@ extends RefCounted
 ## Ver docs/04_Sistemas/Arquitetura Online.md.
 
 ## Sobe sempre que uma mensagem ou regra de simulação muda.
-const VERSION := 9
+const VERSION := 10
 const PORT := 24565
 const MAX_PLAYERS := 64
 const TICK_RATE := 60
@@ -65,6 +65,8 @@ const MISSION_GO := 21
 const MISSION_END := 22
 ## O mural do Refúgio: os Sinais de Socorro acesos (JSON).
 const SOS_BOARD := 23
+## As obras da região: quanto falta, quais estão de pé (JSON).
+const WORKS := 24
 
 ## Tipos de acontecimento ([constant EVENT]).
 const EV_ENEMY_HIT := 1

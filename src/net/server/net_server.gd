@@ -115,10 +115,12 @@ func _physics_process(delta: float) -> void:
 			_region_sent = packet
 			for player: ServerPlayer in _players.values():
 				_send_packet(player.peer, packet)
+	if tick % 60 == 0 and _region.works.changed:
+		_works_changed()
 	if tick % 300 == 0:
 		_accounts.flush()
 		_auth.save()
-		if _region.dirty:
+		if _region.dirty or _region.works.dirty:
 			_region.save()
 	step_usec = lerpf(step_usec, float(Time.get_ticks_usec() - began), 0.05)
 	if quit_when_empty:
@@ -365,6 +367,7 @@ func _welcome(player: ServerPlayer) -> void:
 	_send_profile(player)
 	_send_packet(player.peer, _region_packet())
 	_send_packet(player.peer, _board_packet())
+	_send_packet(player.peer, _works_packet())
 
 
 func _clean_nick(raw: String, id: int) -> String:
@@ -405,7 +408,7 @@ func _on_enter_room(player: ServerPlayer, buffer: StreamPeerBuffer) -> void:
 		player.finish_run(walked_in)
 		player.loadout = HeroLoadout.from_account(player.state())
 	elif not player.in_run:
-		player.begin_run()
+		player.begin_run(_region.bandage_carry())
 		player.loadout = HeroLoadout.from_account(player.state())
 		player.loadout.supplies = player.run_supplies.duplicate()
 	if not _rooms.has(room_id):
@@ -534,12 +537,18 @@ func _call_to_mission(player: ServerPlayer, mission: ServerMission, helper: bool
 	go.put_utf8_string(String(mission.data.id))
 	go.put_utf8_string(String(mission.data.room))
 	go.put_utf8_string(String(mission.data.entry))
-	go.put_u8(ServerMission.helper_bandages() if helper else SupplyCatalog.BANDAGE_CARRY)
+	go.put_u8(_bandages_for(helper))
 	_send(player.peer, go, true)
 
 
+## Ataduras de quem sai agora: as contadas da região, ou metade para quem
+## responde a um Sinal de Socorro.
+func _bandages_for(helper: bool) -> int:
+	return ServerMission.helper_bandages(_region.bandage_carry()) if helper else _region.bandage_carry()
+
+
 func _enter_mission(player: ServerPlayer, mission: ServerMission, helper: bool, serial: int) -> void:
-	player.begin_run(ServerMission.helper_bandages() if helper else SupplyCatalog.BANDAGE_CARRY)
+	player.begin_run(_bandages_for(helper))
 	player.mission = mission
 	player.helper = helper
 	player.loadout = HeroLoadout.from_account(player.state())
@@ -634,6 +643,31 @@ func _board_changed() -> void:
 		_send_packet(player.peer, packet)
 
 
+# --- Obras -------------------------------------------------------------------------
+
+## Doa cinzas guardadas a uma obra da região. Só do Refúgio.
+func _give_to_work(player: ServerPlayer, work_id: StringName, amount: int) -> void:
+	var wanted := mini(amount, player.state().ashes)
+	var accepted := _region.works.give(work_id, wanted)
+	if accepted > 0 and player.state().spend(accepted):
+		player.state().give_to_works(accepted)
+		_works_changed()
+
+
+func _works_packet() -> PackedByteArray:
+	var buffer := StreamPeerBuffer.new()
+	buffer.put_u8(NetProtocol.WORKS)
+	buffer.put_utf8_string(JSON.stringify(_region.works.summary()))
+	return buffer.data_array
+
+
+func _works_changed() -> void:
+	_region.works.changed = false
+	var packet := _works_packet()
+	for player: ServerPlayer in _players.values():
+		_send_packet(player.peer, packet)
+
+
 # --- Conta -------------------------------------------------------------------------
 
 ## Um morador caiu: experiência na conta e cinzas na bolsa de quem está na sala.
@@ -657,7 +691,7 @@ func _on_region_event_ended(kind: ServerRegion.Event, won: bool, helpers: Dictio
 		return
 	for player: ServerPlayer in _players.values():
 		if helpers.has(player.identity):
-			player.state().add_ashes(ServerRegion.EVENT_PRIZE[kind])
+			player.state().add_ashes(_region.event_prize(kind))
 			player.touch()
 
 
@@ -675,6 +709,8 @@ func _on_request(player: ServerPlayer, buffer: StreamPeerBuffer) -> void:
 		_call_sos(player)
 	if player.room == null or player.room.layout == null:
 		match str(ask.get("do", "")):
+			"work_give":
+				_give_to_work(player, StringName(str(ask.get("id", ""))), int(ask.get("amount", 0)))
 			"mission_start":
 				_start_mission(player, StringName(str(ask.get("id", ""))))
 			"sos_answer":
