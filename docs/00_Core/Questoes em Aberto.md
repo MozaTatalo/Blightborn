@@ -26,7 +26,7 @@ Decisões pendentes. Ao decidir, registre a resposta, a data e mova o item para 
 - [ ] **Nome do recurso das habilidades** — "mana" ou algo do mundo (praga, fé)?
 
 ## Decididas
-- [x] **Recursos de combate** — **fôlego** (golpes e esquiva) e **mana** (habilidades; só enche em combate). Mana pedida por Italo em 2026-12-01. Ver [[Classes e Habilidades]].
+- [x] **Recursos de combate** — ~~fôlego~~ (removido em 2026-12-02) e **mana** (habilidades; só enche em combate). Mana pedida por Italo em 2026-12-01. Ver [[Classes e Habilidades]].
 - [x] **Classes** — cada herói tem **4 classes equiparadas**, de escolha livre, cada uma com arma e 4 habilidades. Pedido por Italo em 2026-12-01. Ver [[Classes e Habilidades]].
 - [x] **Engine** — **Godot 4 (4.4+), GDScript tipado.** Decidido por Italo em 2026-11-30. Motivos e configuração em [[Arquitetura do Projeto]].
 

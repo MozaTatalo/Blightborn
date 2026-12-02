@@ -3,8 +3,8 @@ extends RefCounted
 ## Bônus somados de um herói: talentos comprados + provisões da incursão.
 ##
 ## Chaves conhecidas (todas somam; as "_mult" e "_discount" são frações):
-## max_health, max_stamina, damage_mult, heavy_mult, knockback_mult,
-## dodge_discount, perfect_refund, heal_on_kill, wave_heal, mercy, ash_mult.
+## max_health, damage_mult, heavy_mult, knockback_mult,
+## dodge_haste, perfect_mana, heal_on_kill, wave_heal, mercy, ash_mult.
 ## Quem usa pergunta por [method value]; chave ausente vale 0.
 
 var _values: Dictionary[StringName, float] = {}

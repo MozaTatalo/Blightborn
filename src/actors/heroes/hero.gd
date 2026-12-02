@@ -52,9 +52,6 @@ const SKILL_ACTIONS: Array[StringName] = [&"skill_1", &"skill_2", &"skill_3", &"
 @export var dodge_duration: float = 0.22
 @export var dodge_cooldown: float = 0.45
 
-@export var dodge_stamina_cost: float = 22.0
-## Fôlego devolvido ao esquivar de um golpe no tempo certo.
-@export var perfect_dodge_refund: float = 30.0
 
 @export_group("Dano recebido")
 ## Duração do stagger ao levar dano.
@@ -80,7 +77,6 @@ const SKILL_ACTIONS: Array[StringName] = [&"skill_1", &"skill_2", &"skill_3", &"
 @onready var hitbox: Hitbox = $Hitbox
 @onready var input_buffer: InputBuffer = $InputBuffer
 @onready var double_tap: DoubleTap = $DoubleTap
-@onready var stamina: StaminaComponent = $StaminaComponent
 @onready var mana: ManaComponent = $ManaComponent
 
 ## Ficha do herói (quem é, classes, talentos). Sem ficha definida, usa o
@@ -136,7 +132,6 @@ func _ready() -> void:
 	health.died.connect(_on_died)
 	hitbox.hit_landed.connect(_on_hit_landed)
 	hurtbox.hit_evaded.connect(_on_hit_evaded)
-	stamina.denied.connect(func() -> void: Sfx.play(&"deny", -6.0))
 	mana.denied.connect(func() -> void: Sfx.play(&"deny", -6.0))
 	hitbox.aim(facing)
 	double_tap.tapped.connect(func(side: int) -> void: _sprint_side = side)
@@ -316,14 +311,11 @@ func _apply_data() -> void:
 	var c := hero_class
 	combo = c.combo
 	move_speed = c.move_speed
-	dodge_stamina_cost = c.dodge_stamina_cost * (1.0 - stats.value(&"dodge_discount"))
-	perfect_dodge_refund += stats.value(&"perfect_refund")
+	dodge_cooldown *= 1.0 - stats.value(&"dodge_haste")
+	perfect_dodge_mana += stats.value(&"perfect_mana")
 	hurt_mercy += stats.value(&"mercy")
 	(get_node(^"Visual") as SheetVisual).sheet_path = c.sheet_path
 	(get_node(^"HealthComponent") as HealthComponent).max_health = c.max_health + roundi(stats.value(&"max_health"))
-	var stamina_node := get_node(^"StaminaComponent") as StaminaComponent
-	stamina_node.max_stamina = c.max_stamina + stats.value(&"max_stamina")
-	stamina_node.regen_per_second = c.stamina_regen
 	(get_node(^"Hitbox") as Hitbox).reach = c.reach
 	var hit_shape := get_node(^"Hitbox/Shape") as CollisionShape2D
 	var circle := CircleShape2D.new()
@@ -367,7 +359,6 @@ func _on_hit_evaded(_hitbox: Hitbox) -> void:
 	if perfect_dodge_awarded or state_machine.get_current_state_name() != &"Dodge":
 		return
 	perfect_dodge_awarded = true
-	stamina.restore(perfect_dodge_refund)
 	mana.gain(perfect_dodge_mana)
 	GameFeel.hitstop(0.07)
 	Sfx.play(&"evade", -4.0)
