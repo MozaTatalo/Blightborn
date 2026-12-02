@@ -47,7 +47,9 @@ static func spawn(from: Node2D, data: SkillStrike, aim: Vector2, final_damage: i
 		_:
 			area.global_position = from.global_position + area._direction * data.distance
 	area.affliction = data.affliction
-	area.activate(final_damage, final_knockback, data.heavy)
+	# Acerto sem dano é só cenografia (risco no ar, chamas de enfeite).
+	if data.damage > 0:
+		area.activate(final_damage, final_knockback, data.heavy)
 	area._announce()
 	return area
 
@@ -78,8 +80,17 @@ func _physics_process(delta: float) -> void:
 func _draw() -> void:
 	if strike.shape != SkillStrike.Shape.BOLT:
 		return
-	# Projétil: um traço claro com cauda, na altura do corpo.
 	var lift := SideView.CHEST
+	if strike.fx == &"wave":
+		# Onda de corte: uma lua em pé que voa de frente.
+		var facing := _direction.angle()
+		var back := lift - _direction * strike.radius
+		var open := deg_to_rad(68.0)
+		draw_arc(back, strike.radius + 3.0, facing - open, facing + open, 14, Color(color.darkened(0.4), 0.5), 7.0)
+		draw_arc(back, strike.radius + 3.0, facing - open * 0.9, facing + open * 0.9, 14, Color(color, 0.95), 4.0)
+		draw_arc(back, strike.radius + 4.0, facing - open * 0.7, facing + open * 0.7, 12, Color(1, 1, 1, 1.0), 1.5)
+		return
+	# Projétil: um traço claro com cauda, na altura do corpo.
 	var tail := -_direction * (10.0 + strike.radius)
 	draw_line(lift + tail, lift, Color(color, 0.55), maxf(strike.radius * 0.5, 2.0))
 	draw_line(lift + tail * 0.4, lift, Color(1, 1, 1, 0.9), 1.0)
@@ -94,7 +105,20 @@ func _announce() -> void:
 	var feet := global_position - _direction * strike.distance if strike.shape == SkillStrike.Shape.FRONT else global_position
 	var side := -1.0 if _direction.x < 0.0 else 1.0
 	var kind := strike.visual()
-	Vfx.skill(kind, feet, side, color, strike.radius, strike.distance if strike.shape == SkillStrike.Shape.FRONT else 0.0, strike.heavy)
+	Vfx.skill(kind, feet, side, color, strike.radius, strike.distance if strike.shape == SkillStrike.Shape.FRONT else 0.0,
+		strike.heavy, strike.fx_time)
+	if kind == &"scar" or kind == &"none":
+		return
+	# Os golpes grandes sacodem a tela mesmo sem acertar ninguém.
+	match kind:
+		&"cleave", &"quake":
+			GameFeel.shake(0.45)
+		&"eruption":
+			GameFeel.shake(0.8)
+			GameFeel.hitstop(0.10)
+		&"inferno":
+			GameFeel.shake(1.0)
+			GameFeel.hitstop(0.18)
 	var burst_at := feet + Vector2(side * strike.distance, -6.0)
 	Vfx.shards(burst_at, color, 10 if strike.heavy else 4)
 	if strike.heavy:

@@ -71,27 +71,67 @@ func ring(at: Vector2, color: Color, radius: float = 22.0) -> void:
 
 ## Efeito de habilidade em visão lateral (ver [SkillFx]). [param kind]:
 ## [code]slash[/code], [code]rising[/code], [code]cleave[/code], [code]moon[/code],
-## [code]quake[/code] ou [code]pyre[/code]. [param side] é +1 (direita) ou -1.
+## [code]quake[/code], [code]pyre[/code], [code]scar[/code], [code]fire_moon[/code],
+## [code]eruption[/code], [code]inferno[/code] ou [code]none[/code].
+## [param side] é +1 (direita) ou -1. [param time] > 0 troca a duração.
 func skill(kind: StringName, at: Vector2, side: float, color: Color, radius: float, distance: float = 0.0,
-		heavy: bool = false) -> void:
+		heavy: bool = false, time: float = 0.0) -> void:
+	var nodes: Array[SkillFx] = []
 	match kind:
 		&"slash", &"rising":
 			var slash := SlashFx.new()
 			slash.downward = kind == &"slash"
-			_skill_fx(slash, at, side, color, radius, distance, heavy)
+			nodes.append(slash)
 		&"cleave":
 			var cut := SlashFx.new()
 			cut.cleave = true
-			_skill_fx(cut, at, side, color, radius, distance, heavy)
 			var crack := QuakeFx.new()
 			crack.both_sides = false
-			_skill_fx(crack, at, side, color, radius, distance, heavy)
+			nodes.append(cut)
+			nodes.append(crack)
 		&"moon":
-			_skill_fx(MoonFx.new(), at, side, color, radius, distance, heavy)
+			nodes.append(MoonFx.new())
+		&"fire_moon":
+			color = PyreFx.FLAME
+			nodes.append(MoonFx.new())
 		&"quake":
-			_skill_fx(QuakeFx.new(), at, side, color, radius, distance, heavy)
+			nodes.append(QuakeFx.new())
 		&"pyre":
-			_skill_fx(PyreFx.new(), at, side, color, radius, distance, heavy)
+			nodes.append(PyreFx.new())
+		&"scar":
+			nodes.append(ScarFx.new())
+		&"eruption":
+			# Coluna estreita e alta no ponto do impacto, com o chão rachando.
+			var column := PyreFx.new()
+			column.tall = 3.2
+			_skill_fx(column, at, side, color, radius * 0.4, distance, heavy, time)
+			nodes.append(QuakeFx.new())
+		&"inferno":
+			var blaze := PyreFx.new()
+			blaze.tall = 2.3
+			blaze.screen_flash = true
+			blaze.duration = 1.3
+			nodes.append(blaze)
+			nodes.append(QuakeFx.new())
+	for node: SkillFx in nodes:
+		_skill_fx(node, at, side, color, radius, distance, heavy, time)
+
+
+## Fagulhas puxadas para o herói durante [param time] segundos de carga.
+func charge(at: Vector2, color: Color, time: float, radius: float = 46.0) -> void:
+	_skill_fx(ChargeFx.new(), at, 1.0, color, radius, 0.0, false, time)
+
+
+## Escurece o cenário atrás de [param actor] por [param hold] segundos.
+func dim(actor: Node2D, strength: float, hold: float) -> void:
+	var actors := actor.get_parent()
+	if actors == null or actors.get_parent() == null:
+		return
+	var node := StageDim.new()
+	node.strength = strength
+	node.hold = hold
+	actors.get_parent().add_child(node)
+	actors.get_parent().move_child(node, actors.get_index())
 
 
 ## Concentração no começo de uma habilidade de degrau [param tier].
@@ -102,7 +142,7 @@ func cast(at: Vector2, color: Color, tier: int) -> void:
 
 
 func _skill_fx(node: SkillFx, at: Vector2, side: float, color: Color, radius: float, distance: float,
-		heavy: bool) -> void:
+		heavy: bool, time: float = 0.0) -> void:
 	var layer := _layer(&"vfx_layer")
 	if layer == null:
 		node.free()
@@ -112,6 +152,8 @@ func _skill_fx(node: SkillFx, at: Vector2, side: float, color: Color, radius: fl
 	node.distance = distance
 	node.heavy = heavy
 	node.side = side
+	if time > 0.0:
+		node.duration = time
 	layer.add_child(node)
 	node.global_position = at
 

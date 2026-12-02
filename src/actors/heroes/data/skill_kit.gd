@@ -39,9 +39,25 @@ static func bolt(damage: int, reach: float, spread: float = 0.0, pierce: bool = 
 
 
 ## Troca o efeito visual de um acerto (ver [member SkillStrike.fx]).
-static func look(strike: SkillStrike, fx: StringName) -> SkillStrike:
+static func look(strike: SkillStrike, fx: StringName, fx_time: float = 0.0) -> SkillStrike:
 	strike.fx = fx
+	strike.fx_time = fx_time
 	return strike
+
+
+## Ajusta campos extras de uma batida (ver [AttackData]): [code]rise[/code],
+## [code]land_strike[/code], [code]charge[/code]...
+static func tune(data: AttackData, fields: Dictionary) -> AttackData:
+	for field: StringName in fields:
+		data.set(field, fields[field])
+	return data
+
+
+## Encenação da habilidade: quanto o cenário escurece e quanto a câmera fecha.
+static func stage(data: SkillData, dim: float, zoom: float = 1.0) -> SkillData:
+	data.dim = dim
+	data.zoom = zoom
+	return data
 
 
 ## Batida de habilidade (ou golpe básico com acertos próprios). Fases em

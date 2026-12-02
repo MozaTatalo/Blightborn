@@ -127,6 +127,7 @@ As habilidades de cada classe estão na ficha do herói.
 - **Estado**: `src/actors/heroes/states/skill_state.gd`.
 - **Tela**: `src/ui/hud/hud_bars.gd` (barra de mana e nome da classe), `src/ui/hud/skill_bar.gd` (as 4 casas, nome da habilidade e entrada da suprema), `src/ui/lobby/class_select_menu.gd`.
 - **Efeito**: `src/vfx/skill_fx.gd` e filhos, desenhados à mão para a visão lateral e pedidos por `Vfx.skill()`. Cada acerto escolhe o seu pela forma (`SkillStrike.visual()`): corte (`slash`/`rising`), corte que racha o chão (`cleave`), giro (`moon`), tremor (`quake`) e pira (`pyre`). `SkillKit.look()` troca o efeito de um acerto. O começo da habilidade mostra `Vfx.cast()` e avanços rápidos deixam vultos.
+- **Encenação**: as habilidades sobem de tom com o degrau (I simples e de área curta, II com desfecho, III coreografia de área grande, IV longa e de tela inteira). `SkillKit.stage()` escurece o cenário (`StageDim`) e fecha a câmera (`GameFeel.focus`). Cada batida pode saltar ou mergulhar (`rise`), esperar o chão para acertar (`land_strike`) e carregar durante a antecipação (`charge`), tudo ajustado por `SkillKit.tune()`. Efeitos extras: `scar` (risco que fica no ar e estoura depois), `wave` (onda de corte), `fire_moon`, `eruption` e `inferno`. Acerto com dano 0 é só cenografia. Exemplo completo: `roster/classes/errant.gd`.
 
 ### Como criar uma classe
 1. Desenhe a arma em `tools/art/weapons.py` e gere a folha (ver [[Pipeline de Arte]]).

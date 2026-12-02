@@ -31,6 +31,16 @@ extends Resource
 ## Golpe pesado: som e rastro mais fortes.
 @export var heavy: bool = false
 
+@export_group("Encenação de habilidade")
+## Impulso vertical (px/s) no começo da fase ativa: positivo salta, negativo
+## mergulha.
+@export var rise: float = 0.0
+## A fase ativa espera o herói tocar o chão e só então solta os acertos.
+@export var land_strike: bool = false
+## Efeito de carga durante a antecipação: [code]&"blade"[/code] (cor da
+## classe), [code]&"fire"[/code] ou vazio.
+@export var charge: StringName = &""
+
 ## Acertos próprios (projéteis, áreas). Vazio = usa o hitbox corpo a corpo do
 ## herói. Habilidades e classes à distância preenchem (ver [SkillKit]).
 var strikes: Array[SkillStrike] = []

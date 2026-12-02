@@ -34,6 +34,8 @@ var pierce: bool = false
 ## Efeito visual do acerto (ver [method Vfx.skill]). Vazio = escolhido pela
 ## forma: corte na frente, giro em volta, tremor se for pesado, pira se queima.
 var fx: StringName = &""
+## Duração (s) do efeito; 0 = a que o efeito já tem.
+var fx_time: float = 0.0
 
 ## Impacto de quem bate (congelamento e tremor) quando o acerto conecta.
 var hitstop: float = 0.05

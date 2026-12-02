@@ -22,6 +22,10 @@ var description: String
 ## Degrau de força: 1 (fraca), 2 (média), 3 (forte), 4 (suprema).
 var tier: int = 1
 var beats: Array[AttackData] = []
+## Quanto o cenário escurece enquanto a habilidade dura (0 = nada, 1 = breu).
+var dim: float = 0.0
+## Zoom da câmera durante a habilidade (1 = normal).
+var zoom: float = 1.0
 
 
 func mana_cost() -> float:
