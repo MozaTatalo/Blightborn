@@ -9,8 +9,8 @@ extends Interactable
 @export var marker: StringName = &"arena_gate"
 
 ## Meia largura (px) do arco de pedra e altura das colunas até o começo da curva.
-const ARCH_HALF := 40.0
-const ARCH_SIDE := 53.0
+const ARCH_HALF := 43.0
+const ARCH_SIDE := 55.0
 
 var _spore_left: float = 0.0
 var _time: float = 0.0
@@ -45,7 +45,7 @@ func _process(delta: float) -> void:
 ## Contorno branco do arco: a peça do muro é um bloco inteiro, então o sinal
 ## de "dá para interagir" é desenhado aqui, seguindo só a pedra do arco.
 func _draw() -> void:
-	var alpha := 0.8 + 0.2 * sin(_time * 6.0) if focused else 0.6
+	var alpha := 0.85 + 0.15 * sin(_time * 6.0) if focused else 0.85
 	var points := PackedVector2Array([Vector2(-ARCH_HALF, 0.0), Vector2(-ARCH_HALF, -ARCH_SIDE)])
 	for step: int in 25:
 		var angle := PI + PI * float(step) / 24.0
