@@ -17,7 +17,7 @@ Sistemas de jogo e seu status.
 | Recursos e escassez   | em-progresso | [[Progressao e Recursos]] |
 | Loot e itens          | não iniciado | —   |
 | IA de inimigos        | em-progresso | [[IA de Inimigos]] |
-| Co-op                 | não iniciado | —   |
+| Online (rede e servidor) | rascunho | [[Arquitetura Online]] |
 | Arte (pixel art gerada) | em-progresso | [[Pipeline de Arte]] |
 | Mapa e cenário        | em-progresso | [[Mapa e Cenario]] |
 | Lobby e fluxo de jogo | em-progresso | [[Lobby e Fluxo de Jogo]] |
@@ -31,6 +31,7 @@ Sistemas de jogo e seu status.
 - [[Mapa e Cenario]] — como o mapa é montado, paredes, colisão e navegação
 - [[Lobby e Fluxo de Jogo]] — o Refúgio, a Brecha e a ida e volta da arena
 - [[Progressao e Recursos]] — cinzas, talentos, provisões e progresso gravado
+- [[Arquitetura Online]] — servidor dedicado, sincronização das salas, hospedagem e plano de etapas
 
 Para documentar um sistema, use [[Template - Sistema]].
 
