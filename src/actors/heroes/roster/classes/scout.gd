@@ -16,7 +16,7 @@ static func build() -> ClassData:
 	c.weapon = "besta de repetição"
 	c.style = "Virotes de longe. Mantém distância ou morre."
 	c.damage_type = "perfurante"
-	c.sheet_path = "res://assets/sprites/heroes/wanderer_crossbow"
+	c.sheet_path = "res://assets/sprites/heroes/wanderer"
 	c.trail_color = Color(1.0, 0.7, 0.35)
 	c.max_health = 80
 	c.move_speed = 72.0

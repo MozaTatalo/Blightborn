@@ -89,7 +89,6 @@ func _draw() -> void:
 			# Largura negativa = quadro espelhado em volta dos pés.
 			target = Rect2(at.x + 2.0 * pivot.x, at.y, -size.x, size.y)
 		draw_texture_rect_region(sheet.texture, target, ghost["region"], Color(GHOST, 0.45 * float(ghost["life"])))
-	draw_shadow(15.0)
 	if _animation == &"dead":
 		return
 	# Indicador discreto de para onde o golpe vai sair.

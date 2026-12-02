@@ -16,7 +16,7 @@ static func build() -> ClassData:
 	c.weapon = "facas de esfola"
 	c.style = "Quatro cortes curtos e muito rápidos. Cada um abre um sangramento."
 	c.damage_type = "sangramento"
-	c.sheet_path = "res://assets/sprites/heroes/wanderer_daggers"
+	c.sheet_path = "res://assets/sprites/heroes/wanderer"
 	c.trail_color = Color(1.0, 0.42, 0.4)
 	c.max_health = 85
 	c.max_stamina = 110.0

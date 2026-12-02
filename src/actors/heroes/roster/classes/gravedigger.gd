@@ -16,7 +16,7 @@ static func build() -> ClassData:
 	c.weapon = "pá de cova"
 	c.style = "Golpes largos e lentos que derrubam. Errar custa caro."
 	c.damage_type = "contundente"
-	c.sheet_path = "res://assets/sprites/heroes/wanderer_shovel"
+	c.sheet_path = "res://assets/sprites/heroes/wanderer"
 	c.trail_color = Color(0.92, 0.8, 0.58)
 	c.max_health = 120
 	c.max_stamina = 90.0
