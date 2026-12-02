@@ -1,0 +1,23 @@
+{
+  "pivot": [
+    43,
+    72
+  ],
+  "animations": {
+    "idle": {
+      "fps": 7
+    },
+    "chase": {
+      "fps": 9
+    },
+    "spawn": {
+      "fps": 10
+    },
+    "dead": {
+      "fps": 10
+    },
+    "strike": {
+      "fps": 20
+    }
+  }
+}

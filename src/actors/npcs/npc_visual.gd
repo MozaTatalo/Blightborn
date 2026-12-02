@@ -36,6 +36,3 @@ func _process(delta: float) -> void:
 		_glow.glow_at = marker_at(&"glow", &"idle", frame)
 		_glow.lit = sheet.marker_lit(&"glow", &"idle", frame)
 
-
-func _draw() -> void:
-	draw_shadow(14.0)
