@@ -71,7 +71,6 @@ static func beat(animation: StringName, phases: Vector3, lunge: float, strikes: 
 	data.active = phases.y
 	data.recovery = phases.z
 	data.lunge_speed = lunge
-	data.stamina_cost = 0.0
 	data.heavy = heavy
 	data.dodge_cancelable = false
 	data.strikes = strikes
@@ -82,11 +81,10 @@ static func beat(animation: StringName, phases: Vector3, lunge: float, strikes: 
 
 
 ## Golpe básico de classe à distância: um [AttackData] que dispara acertos.
-static func shot(attack_id: StringName, animation: StringName, phases: Vector3, stamina_cost: float,
+static func shot(attack_id: StringName, animation: StringName, phases: Vector3,
 		strikes: Array[SkillStrike], heavy: bool = false) -> AttackData:
 	var data := beat(animation, phases, 0.0, strikes, heavy)
 	data.id = attack_id
-	data.stamina_cost = stamina_cost
 	data.dodge_cancelable = not heavy
 	return data
 

@@ -19,17 +19,14 @@ static func build() -> ClassData:
 	c.sheet_path = "res://assets/sprites/heroes/penitent"
 	c.trail_color = Color(1.0, 0.5, 0.28)
 	c.max_health = 135
-	c.max_stamina = 90.0
-	c.stamina_regen = 28.0
 	c.move_speed = 90.0
-	c.dodge_stamina_cost = 28.0
 	c.reach = 19.0
 	c.hit_radius = 15.0
 	c.ratings = {"dano": 5, "alcance": 2, "ritmo": 1, "defesa": 5, "controle": 2}
 	c.combo = [
-		HeroData.attack(&"crush_1", A1, 14, Vector3(0.18, 0.09, 0.32), 35.0, 13.0, 150.0, 0.08, 0.35),
-		HeroData.attack(&"crush_2", A2, 16, Vector3(0.20, 0.09, 0.36), 40.0, 14.0, 170.0, 0.09, 0.4),
-		HeroData.attack(&"slam", A3, 30, Vector3(0.34, 0.12, 0.50), 70.0, 22.0, 300.0, 0.15, 0.7, true),
+		HeroData.attack(&"crush_1", A1, 14, Vector3(0.18, 0.09, 0.32), 35.0, 150.0, 0.08, 0.35),
+		HeroData.attack(&"crush_2", A2, 16, Vector3(0.20, 0.09, 0.36), 40.0, 170.0, 0.09, 0.4),
+		HeroData.attack(&"slam", A3, 30, Vector3(0.34, 0.12, 0.50), 70.0, 300.0, 0.15, 0.7, true),
 	]
 	c.skills = [
 		SkillKit.skill(&"sentence", 1, "Sentença", "O malho desce de uma vez só.", [

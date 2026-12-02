@@ -3,8 +3,8 @@ extends RefCounted
 ## Bônus somados de um herói: nós da árvore + provisões da incursão.
 ##
 ## Chaves conhecidas (todas somam; as "_mult" e "_discount" são frações):
-## max_health, max_stamina, damage_mult, heavy_mult, knockback_mult,
-## dodge_discount, perfect_refund, heal_on_kill, wave_heal, mercy, ash_mult,
+## max_health, damage_mult, heavy_mult, knockback_mult,
+## heal_on_kill, wave_heal, mercy, ash_mult,
 ## attack_speed (golpes do combo mais rápidos), dash_mult e air_mult (dano do
 ## golpe correndo e do golpe no ar), skill_mult (dano das habilidades),
 ## dodge_haste (recarga da esquiva), dodge_reach, perfect_mana,

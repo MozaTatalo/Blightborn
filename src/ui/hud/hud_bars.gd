@@ -1,5 +1,5 @@
 extends Control
-## Retrato, nome, nível e barras de vida, fôlego, mana e experiência do herói
+## Retrato, nome, nível e barras de vida, mana e experiência do herói
 ## (canto superior esquerdo). Também anuncia o nível novo no meio da tela.
 ##
 ## O retrato vem de [PortraitCatalog] pelo id do herói e treme junto com as
@@ -12,8 +12,6 @@ extends Control
 const FRAME := Color(0.04, 0.03, 0.03, 0.9)
 const HEALTH := Color(0.62, 0.08, 0.08)
 const HEALTH_GHOST := Color(0.9, 0.82, 0.7)
-const STAMINA := Color(0.62, 0.66, 0.30)
-const STAMINA_EMPTY := Color(0.5, 0.2, 0.15)
 const MANA := Color(0.30, 0.46, 0.82)
 const MANA_FULL := Color(0.62, 0.78, 1.0)
 const XP := Color(0.80, 0.66, 0.30)
@@ -27,7 +25,6 @@ const PORTRAIT_GAP := 7.0
 
 @export var hero: Hero
 @export var health_size: Vector2 = Vector2(110, 7)
-@export var stamina_size: Vector2 = Vector2(84, 4)
 @export var mana_size: Vector2 = Vector2(84, 4)
 @export var xp_size: Vector2 = Vector2(84, 2)
 
@@ -80,13 +77,7 @@ func _draw() -> void:
 	draw_rect(Rect2(origin, Vector2(health_size.x * ratio, health_size.y)), health_color)
 	draw_rect(Rect2(origin, Vector2(health_size.x * ratio, 1)), health_color.lightened(0.3))
 
-	var stamina_origin := origin + Vector2(0, health_size.y + 3)
-	var stamina_ratio := hero.stamina.current / hero.stamina.max_stamina
-	draw_rect(Rect2(stamina_origin - Vector2.ONE, stamina_size + Vector2(2, 2)), FRAME)
-	if stamina_ratio <= 0.0:
-		draw_rect(Rect2(stamina_origin, stamina_size), Color(STAMINA_EMPTY, 0.6))
-	draw_rect(Rect2(stamina_origin, Vector2(stamina_size.x * stamina_ratio, stamina_size.y)), STAMINA)
-	var mana_origin := stamina_origin + Vector2(0, stamina_size.y + 3)
+	var mana_origin := origin + Vector2(0, health_size.y + 3)
 	var mana_ratio := 1.0 if hero.mana.infinite else hero.mana.current / hero.mana.max_mana
 	draw_rect(Rect2(mana_origin - Vector2.ONE, mana_size + Vector2(2, 2)), FRAME)
 	var mana_color := MANA.lerp(MANA_FULL, 0.5 + 0.5 * sin(Time.get_ticks_msec() / 140.0)) if mana_ratio >= 1.0 else MANA

@@ -19,18 +19,15 @@ static func build() -> ClassData:
 	c.sheet_path = "res://assets/sprites/heroes/penitent_censer"
 	c.trail_color = Color(1.0, 0.62, 0.22)
 	c.max_health = 120
-	c.max_stamina = 95.0
-	c.stamina_regen = 30.0
 	c.move_speed = 93.0
-	c.dodge_stamina_cost = 26.0
 	c.reach = 22.0
 	c.hit_radius = 18.0
 	c.affliction = &"burn"
 	c.ratings = {"dano": 3, "alcance": 3, "ritmo": 2, "defesa": 4, "controle": 3}
 	c.combo = [
-		HeroData.attack(&"swing_1", A1, 10, Vector3(0.16, 0.10, 0.30), 30.0, 11.0, 110.0, 0.06, 0.25),
-		HeroData.attack(&"swing_2", A2, 11, Vector3(0.18, 0.10, 0.32), 30.0, 12.0, 120.0, 0.06, 0.3),
-		HeroData.attack(&"censer_drop", A3, 20, Vector3(0.30, 0.12, 0.46), 55.0, 18.0, 240.0, 0.12, 0.55, true),
+		HeroData.attack(&"swing_1", A1, 10, Vector3(0.16, 0.10, 0.30), 30.0, 110.0, 0.06, 0.25),
+		HeroData.attack(&"swing_2", A2, 11, Vector3(0.18, 0.10, 0.32), 30.0, 120.0, 0.06, 0.3),
+		HeroData.attack(&"censer_drop", A3, 20, Vector3(0.30, 0.12, 0.46), 55.0, 240.0, 0.12, 0.55, true),
 	]
 	c.skills = [
 		SkillKit.skill(&"bitter_incense", 1, "Incenso Amargo", "Um giro de brasa que põe fogo em quem está perto.", [

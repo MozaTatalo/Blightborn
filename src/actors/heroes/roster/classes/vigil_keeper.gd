@@ -19,16 +19,13 @@ static func build() -> ClassData:
 	c.sheet_path = "res://assets/sprites/heroes/penitent_candle"
 	c.trail_color = Color(1.0, 0.8, 0.4)
 	c.max_health = 105
-	c.max_stamina = 95.0
-	c.stamina_regen = 30.0
 	c.move_speed = 90.0
-	c.dodge_stamina_cost = 24.0
 	c.ranged = true
 	c.ratings = {"dano": 3, "alcance": 5, "ritmo": 2, "defesa": 2, "controle": 3}
 	c.combo = [
-		SkillKit.shot(&"flame_1", A1, Vector3(0.18, 0.06, 0.30), 10.0, [SkillKit.bolt(9, 140.0, 0.0, false, false, &"", 0.0, 7.0, 260.0)]),
-		SkillKit.shot(&"flame_2", A2, Vector3(0.18, 0.06, 0.30), 10.0, [SkillKit.bolt(9, 140.0, 0.0, false, false, &"", 0.0, 7.0, 260.0)]),
-		SkillKit.shot(&"flame_3", A3, Vector3(0.32, 0.07, 0.46), 16.0, [SkillKit.bolt(17, 150.0, 0.0, false, true, &"burn", 0.0, 9.0, 260.0)], true),
+		SkillKit.shot(&"flame_1", A1, Vector3(0.18, 0.06, 0.30), [SkillKit.bolt(9, 140.0, 0.0, false, false, &"", 0.0, 7.0, 260.0)]),
+		SkillKit.shot(&"flame_2", A2, Vector3(0.18, 0.06, 0.30), [SkillKit.bolt(9, 140.0, 0.0, false, false, &"", 0.0, 7.0, 260.0)]),
+		SkillKit.shot(&"flame_3", A3, Vector3(0.32, 0.07, 0.46), [SkillKit.bolt(17, 150.0, 0.0, false, true, &"burn", 0.0, 9.0, 260.0)], true),
 	]
 	c.skills = [
 		SkillKit.skill(&"votive_flame", 1, "Chama Votiva", "Uma chama grande que queima o primeiro que tocar.", [

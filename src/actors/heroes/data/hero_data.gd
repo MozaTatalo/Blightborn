@@ -69,7 +69,7 @@ func find_class(class_id: StringName) -> ClassData:
 
 ## Monta um golpe do combo. Fases em segundos.
 static func attack(attack_id: StringName, animation: StringName, damage: int, phases: Vector3, lunge: float,
-		stamina_cost: float, knockback: float, hitstop: float, shake: float, heavy: bool = false) -> AttackData:
+		knockback: float, hitstop: float, shake: float, heavy: bool = false) -> AttackData:
 	var data := AttackData.new()
 	data.id = attack_id
 	data.animation = animation
@@ -78,7 +78,6 @@ static func attack(attack_id: StringName, animation: StringName, damage: int, ph
 	data.active = phases.y
 	data.recovery = phases.z
 	data.lunge_speed = lunge
-	data.stamina_cost = stamina_cost
 	data.knockback = knockback
 	data.hitstop = hitstop
 	data.shake = shake

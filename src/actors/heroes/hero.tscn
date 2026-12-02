@@ -16,7 +16,6 @@
 [ext_resource type="Script" path="res://src/components/input_buffer.gd" id="13_buffer"]
 [ext_resource type="Script" path="res://src/components/double_tap.gd" id="16_tap"]
 [ext_resource type="Script" path="res://src/actors/heroes/hero_sprite_visual.gd" id="14_visual"]
-[ext_resource type="Script" path="res://src/components/stamina_component.gd" id="15_stamina"]
 [ext_resource type="Script" path="res://src/world/lighting/flicker_light.gd" id="16_light"]
 [ext_resource type="Script" path="res://src/components/mana_component.gd" id="17_mana"]
 [ext_resource type="Script" path="res://src/actors/heroes/states/skill_state.gd" id="18_skill"]
@@ -30,7 +29,6 @@ windup = 0.1
 active = 0.08
 recovery = 0.22
 lunge_speed = 45.0
-stamina_cost = 8.0
 knockback = 80.0
 hitstop = 0.05
 shake = 0.2
@@ -44,7 +42,6 @@ windup = 0.12
 active = 0.08
 recovery = 0.26
 lunge_speed = 50.0
-stamina_cost = 9.0
 knockback = 95.0
 hitstop = 0.06
 shake = 0.25
@@ -59,7 +56,6 @@ active = 0.1
 recovery = 0.4
 lunge_speed = 85.0
 dodge_cancelable = false
-stamina_cost = 16.0
 knockback = 210.0
 hitstop = 0.12
 shake = 0.55
@@ -90,9 +86,6 @@ shape = SubResource("Shape_body")
 
 [node name="HealthComponent" type="Node" parent="."]
 script = ExtResource("10_health")
-
-[node name="StaminaComponent" type="Node" parent="."]
-script = ExtResource("15_stamina")
 
 [node name="ManaComponent" type="Node" parent="."]
 script = ExtResource("17_mana")

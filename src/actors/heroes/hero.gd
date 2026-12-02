@@ -54,9 +54,6 @@ const SKILL_ACTIONS: Array[StringName] = [&"skill_1", &"skill_2", &"skill_3", &"
 @export var dodge_duration: float = 0.22
 @export var dodge_cooldown: float = 0.45
 
-@export var dodge_stamina_cost: float = 22.0
-## Fôlego devolvido ao esquivar de um golpe no tempo certo.
-@export var perfect_dodge_refund: float = 30.0
 
 @export_group("Dano recebido")
 ## Duração do stagger ao levar dano.
@@ -82,7 +79,6 @@ const SKILL_ACTIONS: Array[StringName] = [&"skill_1", &"skill_2", &"skill_3", &"
 @onready var hitbox: Hitbox = $Hitbox
 @onready var input_buffer: InputBuffer = $InputBuffer
 @onready var double_tap: DoubleTap = $DoubleTap
-@onready var stamina: StaminaComponent = $StaminaComponent
 @onready var mana: ManaComponent = $ManaComponent
 
 ## Ficha do herói (quem é, classes, talentos). Sem ficha definida, usa o
@@ -118,7 +114,7 @@ var _sprint_side: int = 0
 ## Recarga (s) que falta para cada habilidade, na ordem das casas.
 var _skill_cooldowns: Array[float] = [0.0, 0.0, 0.0, 0.0]
 var _mercy_left: float = 0.0
-## Números da cena antes dos bônus (esquiva perfeita, piedade, esquiva, mana),
+## Números da cena antes dos bônus (piedade, esquiva, mana da esquiva perfeita),
 ## para poder reaplicar a árvore sem somar duas vezes.
 var _tuning: Array[float] = []
 var _coyote_left: float = 0.0
@@ -133,7 +129,7 @@ func _enter_tree() -> void:
 		data = HeroRoster.find(Profile.selected_hero)
 	if hero_class == null:
 		hero_class = data.find_class(Profile.selected_class(data.id))
-	_tuning = [perfect_dodge_refund, hurt_mercy, dodge_speed, perfect_dodge_mana]
+	_tuning = [hurt_mercy, dodge_speed, perfect_dodge_mana]
 	stats = HeroStats.compute(data)
 	_apply_data()
 
@@ -144,7 +140,6 @@ func _ready() -> void:
 	health.died.connect(_on_died)
 	hitbox.hit_landed.connect(_on_hit_landed)
 	hurtbox.hit_evaded.connect(_on_hit_evaded)
-	stamina.denied.connect(func() -> void: Sfx.play(&"deny", -6.0))
 	mana.denied.connect(func() -> void: Sfx.play(&"deny", -6.0))
 	hitbox.aim(facing)
 	double_tap.tapped.connect(func(side: int) -> void: _sprint_side = side)
@@ -336,16 +331,11 @@ func _apply_data() -> void:
 	var c := hero_class
 	combo = _build_combo(c)
 	move_speed = c.move_speed
-	dodge_stamina_cost = c.dodge_stamina_cost * (1.0 - stats.value(&"dodge_discount"))
-	perfect_dodge_refund = _tuning[0] + stats.value(&"perfect_refund")
-	hurt_mercy = _tuning[1] + stats.value(&"mercy")
-	dodge_speed = _tuning[2] * (1.0 + stats.value(&"dodge_reach"))
-	perfect_dodge_mana = _tuning[3] + stats.value(&"perfect_mana")
+	hurt_mercy = _tuning[0] + stats.value(&"mercy")
+	dodge_speed = _tuning[1] * (1.0 + stats.value(&"dodge_reach"))
+	perfect_dodge_mana = _tuning[2] + stats.value(&"perfect_mana")
 	(get_node(^"Visual") as SheetVisual).sheet_path = c.sheet_path
 	(get_node(^"HealthComponent") as HealthComponent).max_health = c.max_health + roundi(stats.value(&"max_health"))
-	var stamina_node := get_node(^"StaminaComponent") as StaminaComponent
-	stamina_node.max_stamina = c.max_stamina + stats.value(&"max_stamina")
-	stamina_node.regen_per_second = c.stamina_regen
 	(get_node(^"Hitbox") as Hitbox).reach = c.reach
 	var hit_shape := get_node(^"Hitbox/Shape") as CollisionShape2D
 	var circle := CircleShape2D.new()
@@ -433,7 +423,6 @@ func _on_hit_evaded(_hitbox: Hitbox) -> void:
 	if perfect_dodge_awarded or state_machine.get_current_state_name() != &"Dodge":
 		return
 	perfect_dodge_awarded = true
-	stamina.restore(perfect_dodge_refund)
 	_gain_mana(perfect_dodge_mana)
 	GameFeel.hitstop(0.07)
 	Sfx.play(&"evade", -4.0)

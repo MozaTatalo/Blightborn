@@ -27,12 +27,12 @@ static func build() -> ClassData:
 	c.trail_color = Color(0.82, 0.9, 1.0)
 	c.ratings = {"dano": 3, "alcance": 3, "ritmo": 3, "defesa": 3, "controle": 3}
 	c.combo = [
-		HeroData.attack(&"slash_1", A1, 8, Vector3(0.10, 0.08, 0.22), 45.0, 8.0, 80.0, 0.05, 0.2),
-		HeroData.attack(&"slash_2", A2, 10, Vector3(0.12, 0.08, 0.26), 50.0, 9.0, 95.0, 0.06, 0.25),
-		HeroData.attack(&"heavy", A3, 18, Vector3(0.22, 0.10, 0.40), 85.0, 16.0, 210.0, 0.12, 0.55, true),
+		HeroData.attack(&"slash_1", A1, 8, Vector3(0.10, 0.08, 0.22), 45.0, 80.0, 0.05, 0.2),
+		HeroData.attack(&"slash_2", A2, 10, Vector3(0.12, 0.08, 0.26), 50.0, 95.0, 0.06, 0.25),
+		HeroData.attack(&"heavy", A3, 18, Vector3(0.22, 0.10, 0.40), 85.0, 210.0, 0.12, 0.55, true),
 	]
 	# Nó "Quarto Golpe": depois do golpe pesado, um giro que varre em volta.
-	var spin := SkillKit.shot(&"spin", SPIN, Vector3(0.08, 0.28, 0.30), 14.0, [
+	var spin := SkillKit.shot(&"spin", SPIN, Vector3(0.08, 0.28, 0.30), [
 		SkillKit.around(10, 30.0, 120.0, false, &"", 0.04),
 		SkillKit.look(SkillKit.around(14, 36.0, 230.0, true, &"", 0.16), &"moon"),
 	], true)

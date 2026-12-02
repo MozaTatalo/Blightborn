@@ -29,12 +29,12 @@ Quatro armas, quatro jeitos de lutar, todos liberados e equiparados (regras e or
 | **Disciplinante** | flagelo de ganchos | a disciplina com que se castigava | a mais rápida; alcance longo e fino, sangramento, pouca defesa |
 | **Veladora** | círio processional | a vela das procissões dos mortos | chamas votivas de longe, lentas e fortes; ruim de perto |
 
-| Classe | Vida | Fôlego | Velocidade | Esquiva | Combo (dano) |
-|--------|------|--------|------------|---------|--------------|
-| Carrasca | 135 | 90 | 60 | 28 | 14 · 16 · 30 |
-| Turiferária | 120 | 95 | 62 | 26 | 10 · 11 · 20 + queimadura |
-| Disciplinante | 110 | 100 | 68 | 22 | 6 · 6 · 7 · 14 + sangramento |
-| Veladora | 105 | 95 | 60 | 24 | 9 · 9 · 17 (queima) |
+| Classe | Vida | Velocidade | Combo (dano) |
+|--------|------|------------|--------------|
+| Carrasca | 135 | 60 | 14 · 16 · 30 |
+| Turiferária | 120 | 62 | 10 · 11 · 20 + queimadura |
+| Disciplinante | 110 | 68 | 6 · 6 · 7 · 14 + sangramento |
+| Veladora | 105 | 60 | 9 · 9 · 17 (queima) |
 
 ## Habilidades
 Custo em mana: I = 25, II = 50, III = 75, IV = 100. Recarga depois de usar: I = 3 s, II = 6 s, III = 10 s, IV = 18 s (precisa dos dois: mana e recarga).
@@ -46,7 +46,7 @@ Custo em mana: I = 25, II = 50, III = 75, IV = 100. Recarga depois de usar: I = 
 | Disciplinante | **Disciplina**: chicotada reta e longa | **Três Nós**: leque de três tiras e um estalo | **Via Dolorosa**: atravessa a fileira açoitando | **Paixão**: oito açoites em roda e um último |
 | Veladora | **Chama Votiva**: chama grande que queima | **Círculo de Velas**: anel de fogo que empurra todos | **Procissão**: três chamas lentas que atravessam | **Vigília dos Mortos**: fogo para todos os lados |
 
-A esquiva (invulnerável, devolve fôlego e mana no tempo certo) é comum às quatro.
+A esquiva (invulnerável, devolve mana no tempo certo) é comum às quatro.
 
 ## Árvore (exclusiva)
 Os nós da árvore dela (habilidades, combo e passivas), com níveis e preços, estão em [[Niveis e Arvore de Habilidades]]. A lista vale o que está em `src/actors/heroes/roster/`.

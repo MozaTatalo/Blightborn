@@ -21,10 +21,7 @@ var sheet_path: String
 var trail_color: Color = Color(1.0, 0.93, 0.75)
 
 var max_health: int = 100
-var max_stamina: float = 100.0
-var stamina_regen: float = 34.0
 var move_speed: float = 105.0
-var dodge_stamina_cost: float = 22.0
 ## Alcance do golpe corpo a corpo (distância do hitbox ao corpo).
 var reach: float = 16.0
 ## Raio do hitbox corpo a corpo.
