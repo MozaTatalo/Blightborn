@@ -25,6 +25,8 @@ const MODAL_GROUP := &"modal_menu"
 var focused: bool = false
 
 var _hero_inside: bool = false
+## Contornos brancos dos sprites que representam este ponto no cenário.
+var _outlines: Array[InteractOutline] = []
 
 
 func _ready() -> void:
@@ -48,6 +50,9 @@ func _process(_delta: float) -> void:
 	if now != focused:
 		focused = now
 		focus_changed.emit(focused)
+	for outline: InteractOutline in _outlines:
+		outline.visible = enabled
+		outline.strong = focused
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -61,3 +66,10 @@ func _on_body_changed() -> void:
 	for body: Node2D in get_overlapping_bodies():
 		if body is Hero:
 			_hero_inside = true
+
+
+## Dá contorno branco a [param sprite], a peça do cenário (ou o personagem)
+## com que se interage aqui. Todo ponto interativo deve marcar o seu.
+func mark(sprite: Sprite2D) -> void:
+	if sprite != null:
+		_outlines.append(InteractOutline.attach(sprite))

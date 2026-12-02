@@ -67,6 +67,8 @@ func _draw() -> void:
 		for arc: int in 3:
 			var from := start + arc * TAU / 3.0
 			draw_arc(Vector2.ZERO, radius, from, from + 1.3, 10, Color(GLOW, (0.85 - ring * 0.2) * _open), 2.0)
+	# Aro branco: o mesmo sinal de "dá para interagir" das outras peças.
+	draw_arc(Vector2.ZERO, 27.0 * _open, 0.0, TAU, 28, Color(1, 1, 1, (1.0 if focused else 0.6) * _open), 1.0)
 	draw_set_transform(Vector2.ZERO)
 
 

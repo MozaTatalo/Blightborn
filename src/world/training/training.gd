@@ -27,8 +27,10 @@ func _ready() -> void:
 	if exit_point:
 		exit_point.global_position = map.marker_position(&"exit")
 		exit_point.interacted.connect(SceneFlow.go_to_lobby)
+		exit_point.mark(map.prop_sprite(&"brazier", exit_point.global_position))
 	if board_point:
 		board_point.global_position = map.marker_position(&"board")
+		board_point.mark(map.prop_sprite(&"crate", board_point.global_position))
 		if menu:
 			board_point.interacted.connect(menu.open)
 	if camera:
