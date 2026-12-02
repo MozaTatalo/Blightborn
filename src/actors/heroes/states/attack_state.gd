@@ -14,6 +14,10 @@ extends HeroState
 
 enum Phase { WINDUP, ACTIVE, RECOVERY }
 
+## Quanto a investida acelera sobre a velocidade da corrida durante o corte:
+## é o que faz o golpe correndo atravessar mais chão.
+const DASH_BOOST := 1.5
+
 var _attack: AttackData
 var _combo_index: int = 0
 var _phase: Phase = Phase.WINDUP
@@ -91,7 +95,7 @@ func _start_phase(phase: Phase) -> void:
 		Phase.ACTIVE:
 			_phase_time_left = _attack.active
 			if _dashing:
-				hero.velocity = hero.velocity_toward(hero.facing, hero.move_speed * hero.sprint_multiplier)
+				hero.velocity = hero.velocity_toward(hero.facing, hero.move_speed * hero.sprint_multiplier * DASH_BOOST)
 			elif not (_airborne and not hero.is_on_floor()):
 				hero.velocity = hero.velocity_toward(hero.facing, _attack.lunge_speed)
 			if _attack.strikes.is_empty():
