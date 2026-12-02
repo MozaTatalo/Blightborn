@@ -93,8 +93,10 @@ func _draw() -> void:
 		var at: Vector2 = (ghost["at"] as Vector2) - global_position - pivot
 		var target := Rect2(at, size)
 		if ghost["left"]:
-			# Largura negativa = quadro espelhado em volta dos pés.
-			target = Rect2(at.x + 2.0 * pivot.x, at.y, -size.x, size.y)
+			# Largura negativa só espelha o quadro: o canto continua sendo o
+			# de cima à esquerda, então ele é o do quadro já espelhado em
+			# volta dos pés.
+			target = Rect2(at.x + 2.0 * pivot.x - size.x, at.y, -size.x, size.y)
 		draw_texture_rect_region(sheet.texture, target, ghost["region"], Color(GHOST, 0.45 * float(ghost["life"])))
 	if _animation == &"dead":
 		return

@@ -91,7 +91,7 @@ func _flame(column: Array, t: float) -> void:
 	var flip := noise(index + 5) > 0.5
 	var rect := Rect2(x - size.x * 0.5, -size.y, size.x, size.y)
 	if flip:
-		rect = Rect2(rect.position.x + size.x, rect.position.y, -size.x, size.y)
+		rect = Rect2(rect.position.x, rect.position.y, -size.x, size.y)
 	draw_texture_rect_region(sheet, rect, Rect2(frame * size.x, 0, size.x, size.y),
 			BACK_TINT if back else Color.WHITE)
 
