@@ -11,6 +11,8 @@ Group=blightborn
 WorkingDirectory=/opt/blightborn
 # As contas ficam em /var/lib/blightborn/.local/share/godot/app_userdata/Blightborn/server
 Environment=HOME=/var/lib/blightborn
+# O segredo do aplicativo do Discord (BLIGHTBORN_DISCORD_SECRET=...), se houver.
+EnvironmentFile=-/etc/blightborn/discord.env
 ExecStart=/opt/blightborn/blightborn-server.x86_64 --headless -- --port=24565
 Restart=always
 RestartSec=3

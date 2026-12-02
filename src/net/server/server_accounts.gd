@@ -46,6 +46,18 @@ func open(identity: String) -> Dictionary:
 	return account
 
 
+## Passa a conta de [param from] para [param to], se [param to] ainda não
+## tem conta e [param from] tem (a chave da máquina virando conta do Discord).
+func adopt(from: String, to: String) -> void:
+	var source := _path(from.sha256_text().left(24))
+	var target := _path(to.sha256_text().left(24))
+	if _loaded.has(from):
+		_save(_loaded[from])
+	if _loaded.has(to) or FileAccess.file_exists(target) or not FileAccess.file_exists(source):
+		return
+	DirAccess.copy_absolute(source, target)
+
+
 ## Grava as contas que mudaram.
 func flush() -> void:
 	for account: Dictionary in _loaded.values():

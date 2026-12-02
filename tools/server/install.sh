@@ -16,6 +16,13 @@ if ! id blightborn >/dev/null 2>&1; then
 	useradd --system --home-dir /var/lib/blightborn --create-home --shell /usr/sbin/nologin blightborn
 fi
 mkdir -p /opt/blightborn /var/lib/blightborn /var/backups/blightborn
+# O segredo do aplicativo do Discord fica aqui, fora do executável e do repositório.
+mkdir -p /etc/blightborn
+if [ ! -f /etc/blightborn/discord.env ]; then
+	echo "# BLIGHTBORN_DISCORD_SECRET=cole_aqui_o_client_secret" > /etc/blightborn/discord.env
+fi
+chown root:blightborn /etc/blightborn/discord.env
+chmod 640 /etc/blightborn/discord.env
 chown -R blightborn:blightborn /var/lib/blightborn /var/backups/blightborn
 
 install -m 755 "$HERE/blightborn-server.x86_64" /opt/blightborn/blightborn-server.x86_64.new
@@ -38,4 +45,5 @@ sleep 2
 systemctl --no-pager --lines=5 status blightborn || true
 echo
 echo "Pronto. Os jogadores entram com:  Blightborn.exe -- --connect=ENDERECO_DO_VPS"
+echo "Login do Discord: ponha o Client Secret em /etc/blightborn/discord.env e rode systemctl restart blightborn."
 echo "Registros:  journalctl -u blightborn -f"

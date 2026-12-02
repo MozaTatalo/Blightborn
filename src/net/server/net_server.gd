@@ -17,6 +17,17 @@ const IDLE_QUIT := 20.0
 ## Acima disto a fila é cortada: mandar entradas a mais não acelera ninguém.
 const INPUT_QUEUE_MAX := 8
 const MAX_PACKET := 4096
+## Quanto tempo (s) uma conexão pode ficar sem dizer quem é (o jogador está no navegador).
+const LOGIN_PATIENCE := 360.0
+## Tentativas de login por conexão.
+const LOGIN_TRIES := 5
+
+## Só aceita conexão desta máquina (o endereço em que ouve). Vazio = de qualquer lugar.
+var bind_ip: String = ""
+## Fecha sozinho depois de [constant IDLE_QUIT] sem ninguém (servidor aberto pelo próprio jogo).
+var quit_when_empty: bool = false
+## Outro endereço para a API do Discord (testes).
+var discord_api: String = ""
 
 var tick: int = 0
 ## Média do custo de um passo do servidor (microssegundos).
@@ -38,16 +49,28 @@ var _region_sent: PackedByteArray = []
 ## Identidades conectadas agora (uma conta, uma conexão).
 var _online: Dictionary[String, bool] = {}
 var _idle: float = 0.0
+var _auth := ServerAuth.new()
+## Conexões que ainda não disseram quem são: conexão -> { since, tries, busy, key }.
+var _pending: Dictionary[int, Dictionary] = {}
 
 
-## [param local_only]: só aceita conexão da própria máquina (servidor embutido).
+## [param local_only]: servidor de desenvolvimento, só desta máquina. Além
+## do login pelo Discord aceita a chave da máquina (robôs de teste), herda o
+## progresso antigo e libera os atalhos do Pátio de Treino. O servidor de
+## verdade só aceita Discord.
 func start(port: int, local_only: bool) -> Error:
 	_local_only = local_only
 	_accounts.import_local_profile = local_only
 	_region.load_saved()
+	if discord_api != "":
+		_auth.api = discord_api
+	add_child(_auth)
 	var peer := ENetMultiplayerPeer.new()
 	if local_only:
-		peer.set_bind_ip("127.0.0.1")
+		bind_ip = "127.0.0.1"
+		quit_when_empty = true
+	if bind_ip != "":
+		peer.set_bind_ip(bind_ip)
 	var error := peer.create_server(port, NetProtocol.MAX_PLAYERS)
 	if error != OK:
 		return error
@@ -80,6 +103,7 @@ func _physics_process(delta: float) -> void:
 				_send_profile(player)
 	if tick % 60 == 0:
 		_expire_ghosts()
+		_expire_pending()
 		_region.advance(1.0)
 		var packet := _region_packet()
 		if packet != _region_sent:
@@ -88,10 +112,11 @@ func _physics_process(delta: float) -> void:
 				_send_packet(player.peer, packet)
 	if tick % 300 == 0:
 		_accounts.flush()
+		_auth.save()
 		if _region.dirty:
 			_region.save()
 	step_usec = lerpf(step_usec, float(Time.get_ticks_usec() - began), 0.05)
-	if _local_only:
+	if quit_when_empty:
 		_idle = 0.0 if not _api.get_peers().is_empty() else _idle + delta
 		if _idle > IDLE_QUIT:
 			get_tree().quit()
@@ -100,6 +125,7 @@ func _physics_process(delta: float) -> void:
 # --- Conexões ----------------------------------------------------------------------
 
 func _on_peer_disconnected(peer: int) -> void:
+	_pending.erase(peer)
 	if not _peers.has(peer):
 		return
 	var player: ServerPlayer = _players[_peers[peer]]
@@ -148,6 +174,9 @@ func _on_packet(peer: int, packet: PackedByteArray) -> void:
 	if kind == NetProtocol.HELLO:
 		_on_hello(peer, buffer)
 		return
+	if kind == NetProtocol.LOGIN:
+		_on_login(peer, buffer)
+		return
 	if not _peers.has(peer):
 		return
 	var player: ServerPlayer = _players[_peers[peer]]
@@ -176,10 +205,98 @@ func _on_hello(peer: int, buffer: StreamPeerBuffer) -> void:
 	if not data is Dictionary:
 		return
 	var hello: Dictionary = data
-	# Quem é: a chave secreta da máquina do jogador. Sem chave, visitante.
 	var key := str(hello.get("key", ""))
-	var known := "device:" + key if key.length() >= 16 and key.length() <= 128 else ""
-	var back := _ghost_of(known) if known != "" else null
+	if key.length() < 16 or key.length() > 128:
+		key = ""
+	# Quem é: a sessão que o servidor deu depois de um login pelo Discord.
+	var identity := _auth.identity_of(str(hello.get("session", "")))
+	# Servidor de desenvolvimento: os robôs de teste entram pela chave da máquina.
+	if identity == "" and _local_only and key != "" and bool(hello.get("device", false)):
+		identity = "device:" + key
+	if identity == "":
+		_pending[peer] = {"since": ServerRoom.now(), "tries": 0, "busy": false, "key": key}
+		_ask_login(peer, "")
+		return
+	_admit(peer, identity)
+
+
+func _ask_login(peer: int, reason: String) -> void:
+	var buffer := StreamPeerBuffer.new()
+	buffer.put_u8(NetProtocol.AUTH_NEEDED)
+	buffer.put_utf8_string(reason)
+	_send(peer, buffer, true)
+
+
+## O jogador voltou do navegador com o código do Discord: o servidor confere
+## com o Discord de quem é e, dando certo, entrega uma sessão e deixa entrar.
+func _on_login(peer: int, buffer: StreamPeerBuffer) -> void:
+	if not _pending.has(peer) or _peers.has(peer):
+		return
+	var waiting := _pending[peer]
+	if waiting["busy"]:
+		return
+	waiting["tries"] = int(waiting["tries"]) + 1
+	if int(waiting["tries"]) > LOGIN_TRIES:
+		_refuse(peer, "Tentativas demais. Abra o jogo de novo.")
+		return
+	var parsed: Variant = JSON.parse_string(buffer.get_utf8_string())
+	if not parsed is Dictionary:
+		return
+	waiting["busy"] = true
+	_auth.exchange(str((parsed as Dictionary).get("code", "")), str((parsed as Dictionary).get("verifier", "")),
+		_on_login_checked.bind(peer))
+
+
+func _on_login_checked(identity: String, reason: String, peer: int) -> void:
+	# Pode ter ido embora enquanto o Discord respondia.
+	if not _pending.has(peer):
+		return
+	_pending[peer]["busy"] = false
+	if identity == "":
+		_ask_login(peer, reason)
+		return
+	if _auth.is_banned(identity):
+		_refuse(peer, "Esta conta está suspensa.")
+		return
+	# Servidor de desenvolvimento: o progresso que estava na chave da máquina
+	# passa para a conta do Discord na primeira vez.
+	var key := str(_pending[peer]["key"])
+	if _local_only and key != "":
+		_accounts.adopt("device:" + key, identity)
+	var ok := StreamPeerBuffer.new()
+	ok.put_u8(NetProtocol.AUTH_OK)
+	ok.put_utf8_string(_auth.create_session(identity))
+	_send(peer, ok, true)
+	_admit(peer, identity)
+
+
+## Recusa a conexão com um motivo e a derruba.
+func _refuse(peer: int, reason: String) -> void:
+	var reject := StreamPeerBuffer.new()
+	reject.put_u8(NetProtocol.REJECT)
+	reject.put_utf8_string(reason)
+	_send(peer, reject, true)
+	_pending.erase(peer)
+	(_api.multiplayer_peer as ENetMultiplayerPeer).disconnect_peer(peer)
+
+
+## Quem ficou tempo demais sem dizer quem é sai.
+func _expire_pending() -> void:
+	for peer: int in _pending.keys():
+		if ServerRoom.now() - float(_pending[peer]["since"]) > LOGIN_PATIENCE:
+			_refuse(peer, "O login demorou demais.")
+
+
+## A conexão [param peer] é de [param identity]: entra no jogo.
+func _admit(peer: int, identity: String) -> void:
+	_pending.erase(peer)
+	if _auth.is_banned(identity):
+		_refuse(peer, "Esta conta está suspensa.")
+		return
+	var back := _ghost_of(identity)
+	if back == null and not _local_only:
+		# Uma conta, uma conexão: quem entra por último fica, a outra cai.
+		back = _take_over(identity)
 	if back != null:
 		# Voltou a tempo: é o mesmo jogador, com o herói onde ficou.
 		back.peer = peer
@@ -193,8 +310,9 @@ func _on_hello(peer: int, buffer: StreamPeerBuffer) -> void:
 	player.id = _next_id
 	_next_id += 1
 	player.peer = peer
-	player.identity = known if known != "" else "guest:%d" % player.id
-	# Segunda janela com a mesma chave (dois jogos no mesmo PC): outra conta.
+	player.identity = identity
+	# Servidor de desenvolvimento: segunda janela com a mesma conta vira outra
+	# conta, para dar para testar dois jogadores num PC só.
 	while _online.has(player.identity):
 		player.identity += "+"
 	_online[player.identity] = true
@@ -205,6 +323,29 @@ func _on_hello(peer: int, buffer: StreamPeerBuffer) -> void:
 	_players[player.id] = player
 	_peers[peer] = player.id
 	_welcome(player)
+
+
+## A conta [param identity] já está conectada: derruba a conexão antiga. Se
+## o herói estava no mundo, devolve o jogador para a conexão nova retomar;
+## senão, tira-o de vez e devolve [code]null[/code].
+func _take_over(identity: String) -> ServerPlayer:
+	for player: ServerPlayer in _players.values():
+		if player.identity != identity or player.peer == 0:
+			continue
+		var old := player.peer
+		var reject := StreamPeerBuffer.new()
+		reject.put_u8(NetProtocol.REJECT)
+		reject.put_utf8_string("Sua conta entrou em outro lugar.")
+		_send(old, reject, true)
+		_peers.erase(old)
+		player.peer = 0
+		(_api.multiplayer_peer as ENetMultiplayerPeer).disconnect_peer(old)
+		if player.in_run and player.room != null:
+			player.reset_inputs()
+			return player
+		_drop(player)
+		return null
+	return null
 
 
 func _welcome(player: ServerPlayer) -> void:

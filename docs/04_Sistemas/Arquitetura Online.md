@@ -125,14 +125,15 @@ Praga, obras, eventos, relógio do chefe global e travas de 2 horas rodam num re
 O jogador entra com a conta do Discord e escolhe só o **apelido** dentro do jogo.
 
 1. O jogo abre o navegador na tela de autorização do Discord, pedindo só a permissão `identify` (id e nome; nada de e-mail, amigos ou servidores).
-2. O Discord devolve o jogador para um endereço **do nosso servidor** (não do jogo), que troca o código pela identidade. A chave secreta do aplicativo Discord fica só no servidor, nunca dentro do `.exe`.
-3. O servidor entrega ao jogo um passe de sessão. O jogo guarda esse passe para não pedir login toda vez.
-4. No primeiro acesso o jogador escolhe o apelido. O servidor confere: único, tamanho e caracteres permitidos, filtro de palavrão.
+2. O Discord devolve o jogador para um endereço **da própria máquina dele** (`http://127.0.0.1:24566/callback`), onde o jogo está ouvindo. O que chega é um código de uso único.
+3. O jogo manda o código ao servidor, e é **o servidor** que o troca com o Discord e pergunta de quem é. O jogo nunca diz "eu sou fulano".
+4. O servidor entrega ao jogo um passe de sessão. O jogo guarda esse passe para não pedir login toda vez.
+5. No primeiro acesso o jogador escolhe o apelido.
 
-- **A conta é o id do Discord**, que nunca muda. Uma conta do jogo por conta do Discord, uma sessão por vez.
+- **A conta é o id do Discord**, que nunca muda. Uma conta do jogo por conta do Discord, uma conexão por vez.
 - **Banir** vira banir o id do Discord, o que é bem mais difícil de contornar do que uma chave anônima.
-- **O que isso exige:** o Italo cria o aplicativo no portal de desenvolvedores do Discord (grátis); um serviço web pequeno ao lado do servidor do jogo para o passo 2; e um **domínio com HTTPS** (~R$ 40 por ano), que deixa de ser opcional.
-- No protótipo local não há login: o servidor embutido aceita um jogador de teste. Esse atalho não existe no servidor de verdade.
+- Como o jogo é um executável baixado, a volta do navegador é para a máquina do jogador. Com isso **não é preciso serviço web nem domínio com HTTPS** para o login (o domínio continua útil só para o endereço do servidor não mudar).
+- Está feito: ver [[#Login pelo Discord feito (fim da etapa 4)]].
 
 ## Contra trapaça
 
@@ -347,7 +348,6 @@ Feito em 2026-12-02. O que o jogador guarda (cinzas, nível, árvore, provisões
 - Com menu ou diálogo aberto no Refúgio, o herói online segue na física (antes dava erro no console).
 
 **Falta nesta etapa**
-- Login pelo Discord (precisa do Client ID do aplicativo).
 - Poções com número fixo por saída e a metade para quem responde um chamado: entram com as missões (etapa 7).
 
 ## Etapa 5 preparada: publicar o servidor
@@ -363,7 +363,8 @@ Feito em 2026-12-02. Tudo que não depende de contratar a máquina está pronto 
 1. Exportar: `godot --headless --export-release "Linux Server" exports/server/blightborn-server.x86_64`.
 2. Copiar para o VPS o executável e os três arquivos de `tools/server`.
 3. No VPS: `sudo bash install.sh`.
-4. Os jogadores abrem o jogo com `-- --connect=ENDEREÇO`. Quando houver domínio, o endereço entra fixo no jogo e esse parâmetro some.
+4. Pôr o endereço do VPS em `NetProtocol.DEFAULT_HOST` e exportar o jogo: o `.exe` que o jogador baixa já abre ligado no servidor. Até lá, `-- --connect=ENDEREÇO`.
+5. Pôr o Client Secret do Discord em `/etc/blightborn/discord.env` e reiniciar o serviço.
 
 **Falta, e depende do Italo:** contratar o VPS em São Paulo e o domínio (ver [[#Hospedagem]]).
 
@@ -395,12 +396,47 @@ Feito em 2026-12-02. A região tem um estado que é de todos e que o servidor gu
 - Obras da região, eventos (Surto da Praga e os outros), espólio da região limpa, guerreiros aliados.
 - Chefe global com janela de nascimento própria. Hoje o Colosso já é um só para todos e volta em 5 minutos.
 
+## Login pelo Discord feito (fim da etapa 4)
+
+Feito em 2026-12-02, com o aplicativo que o Italo criou (id `1577706076806062171`, em `NetProtocol.DISCORD_CLIENT_ID`). O id é público; a "chave pública" que o portal mostra não é usada (serve para bots).
+
+**Como ficou**
+- `DiscordLogin` (jogo): abre o navegador, ouve a volta em `127.0.0.1:24566` e confere o `state`. Usa PKCE: o código só vale junto de um verificador que nasceu naquele jogo.
+- `LoginPrompt`: a tela "Entrar com Discord". Aparece só quando o servidor não reconhece o jogador.
+- `ServerAuth` (servidor): troca o código com o Discord, pergunta o id e descarta o passe do Discord. Cria a **sessão**: um número aleatório que o jogo guarda em `user://account.json` (uma por servidor). O servidor guarda só o resumo (sha256), vale 30 dias sem uso, até 3 máquinas por conta.
+- Mensagens novas: `LOGIN` (jogo manda o código), `AUTH_NEEDED` (servidor pede login, com o motivo se recusou) e `AUTH_OK` (a sessão). Versão de rede 6.
+- **Uma conta, uma conexão:** entrou de outro lugar, a conexão antiga cai com o aviso "Sua conta entrou em outro lugar". Se o herói estava no Mundo, a conexão nova assume ele onde está.
+- **Suspensão:** uma id do Discord por linha em `user://server/banned.txt`.
+- Quem conecta e não se identifica em 6 minutos é derrubado; 5 tentativas de login por conexão.
+
+**O segredo do aplicativo**
+- Com segredo (recomendado no VPS): vai em `/etc/blightborn/discord.env` (`BLIGHTBORN_DISCORD_SECRET=...`), lido só pelo serviço. Nunca no chat, no repositório ou no `.exe`.
+- Sem segredo: o servidor troca o código só com o PKCE, e o aplicativo precisa estar como **Public Client** no portal. É o jeito de testar no PC sem guardar segredo nenhum.
+
+**Servidor de desenvolvimento** (o que o jogo abre sozinho, `--local`)
+- Também pede o login do Discord. Na primeira vez, o progresso que estava na chave da máquina passa para a conta do Discord.
+- Só ele aceita a chave da máquina (robôs de teste e `--no-login`), deixa abrir duas janelas com a mesma conta e libera os atalhos do Pátio de Treino. Nada disso existe no servidor de verdade.
+
+**O que o Italo precisa fazer no portal** (uma vez): em OAuth2, adicionar o redirect `http://127.0.0.1:24566/callback` e ligar "Public Client".
+
+**Testado** com um Discord de mentira (`tools/tests/fake_discord.py`, porque o ambiente de teste não alcança o discord.com): login completo com a volta do navegador, `state` errado recusado, código inventado recusado, sessão guardada entra sem navegador, sessão falsa volta para a tela de login, chave da máquina recusada no servidor de verdade, mesma conta duas vezes derruba a primeira. **Falta o teste com o Discord de verdade**, que só dá para fazer no PC do Italo.
+
+**Ainda aberto:** o tráfego do jogo não é cifrado. A sessão passa em claro, então alguém na mesma rede do jogador poderia copiá-la. O ENet aceita DTLS; entra junto com o VPS.
+
+## Simular o VPS no PC
+
+Decidido pelo Italo em 2026-12-02: o VPS será da Hostinger, mas só depois. Até lá, o servidor roda no PC **do mesmo jeito que rodaria lá**.
+
+- `Simular VPS.bat` abre o servidor de verdade (sem `--local`: só Discord, sem atalhos, sem herdar progresso) e o jogo ligado nele com a rede de quem joga do Brasil num servidor em São Paulo: `--net-lag=40 --net-jitter=10 --net-loss=1` (40 ms de ida e volta, 10 ms de variação, 1% de perda).
+- Opções novas do servidor: `--bind=127.0.0.1` (não abre a porta para fora, evita o aviso do firewall) e `--quit-when-empty` (fecha sozinho quando o jogo sai).
+- No contêiner de teste roda o executável Linux, que é o mesmo arquivo que vai para a Hostinger.
+
 ## Queda de conexão e teste de carga (parte da etapa 8)
 
 Feito em 2026-12-02.
 
 **Tolerância para reconectar (decidido pelo Italo em 2026-12-02)**
-- A conexão caiu com o herói no Mundo: o servidor **segura o herói na sala por 60 segundos** (`NetProtocol.RECONNECT_GRACE`), parado e podendo apanhar.
+- A conexão caiu com o herói no Mundo: o servidor **segura o herói na sala por 3 minutos** (`NetProtocol.RECONNECT_GRACE`), parado e podendo apanhar.
 - O jogo tenta voltar sozinho nesse tempo, mostrando "Reconectando...", com o herói parado na tela. Voltou: retoma na mesma sala, com a vida, a mana e as cinzas que tinha.
 - Fechou o jogo e abriu de novo a tempo: o jogo abre direto na sala onde o herói ficou esperando.
 - Passou do prazo, ou o herói morreu enquanto esperava: conta como não ter voltado e perde o que carregava.
@@ -433,7 +469,7 @@ Preços consultados em 2026-12-02 em comparadores e páginas dos provedores; mud
 2. **Primeiro teste com amigos pela internet:** um mês de Akamai ou Vultr em São Paulo, pago por hora (US$ 7 a 17), para medir de verdade sem compromisso.
 3. **Quando abrir para os ~25:** Hostinger KVM 2 em São Paulo, no contrato longo. É mais máquina do que o jogo precisa nessa fase, pelo menor preço.
 
-Extras: um **domínio com HTTPS** (~R$ 40 por ano), obrigatório por causa do login do Discord e para o endereço do servidor não mudar, e cópia diária das contas para fora do VPS.
+Extras: um **domínio** (~R$ 40 por ano), opcional, para o endereço do servidor não mudar (o login do Discord não precisa dele), e cópia diária das contas para fora do VPS.
 
 ## Como escalar depois
 
@@ -485,7 +521,7 @@ Seguindo estas regras, a IA dos inimigos, as habilidades e as salas novas podem 
 | 1 | **Herói pronto para a rede** (feito em 2026-12-02) | Ver [[#Etapa 1 feita: herói pronto para a rede]]. | Grande |
 | 2 | **Fundação de rede** (feita em 2026-12-02, no Refúgio) | Ver [[#Etapa 2 feita: Refúgio online]]. As salas do mundo entram no servidor junto com os inimigos, na etapa 3. | Grande |
 | 3 | **Inimigos e combate no servidor** (feita em 2026-12-02) | Ver [[#Etapa 3 feita: salas do mundo e combate no servidor]]. | Grande |
-| 4 | **Contas e progresso** (primeira parte feita em 2026-12-02) | Ver [[#Etapa 4, primeira parte: conta e progresso no servidor]]. Falta o login pelo Discord. | Médio |
+| 4 | **Contas e progresso** (primeira parte feita em 2026-12-02) | Ver [[#Etapa 4, primeira parte: conta e progresso no servidor]]. Login pelo Discord feito: ver [[#Login pelo Discord feito (fim da etapa 4)]]. Falta só testar com o Discord de verdade. | Médio |
 | 5 | **Servidor no ar** (preparada em 2026-12-02) | Ver [[#Etapa 5 preparada: publicar o servidor]]. Falta contratar o VPS e o domínio. | Pequeno |
 | 6 | **Região viva** (primeira parte feita em 2026-12-02) | Ver [[#Etapa 6, primeira parte: a praga da região]]. Faltam obras, eventos e facções. | Médio |
 | 7 | **Missões** | Instâncias privadas, grupo, sinal de socorro e Quadro de Chamados. | Médio |
@@ -501,8 +537,8 @@ A etapa 0 vem antes de qualquer trabalho caro: se a esquiva com o servidor manda
 2. **Hospedagem.** Jogadores do Brasil (**decidido em 2026-12-02**), então o servidor fica em São Paulo. Falta só contratar na hora certa: recomendo PC do Italo no protótipo e Hostinger KVM 2 em São Paulo quando abrir.
 3. ~~Login.~~ **Decidido em 2026-12-02: pelo Discord, jogador escolhe só o apelido.**
 4. ~~Refúgio.~~ **Decidido em 2026-12-02: compartilhado.** É mais uma sala, sem inimigos; os jogadores se veem no lobby.
-5. **Aplicativo no Discord.** Criar em discord.com/developers/applications e passar o Client ID. O segredo (Client Secret) não vai para o chat nem para o repositório: fica só no servidor.
-6. ~~Queda de conexão no Mundo.~~ **Decidido em 2026-12-02: tolerância para reconectar.** Feita com 60 s (ver [[#Queda de conexão e teste de carga (parte da etapa 8)]]).
+5. ~~Aplicativo no Discord.~~ **Criado pelo Italo em 2026-12-02.** Falta no portal: adicionar o redirect `http://127.0.0.1:24566/callback` e ligar "Public Client". O segredo (Client Secret) não vai para o chat nem para o repositório: fica só no servidor.
+6. ~~Queda de conexão no Mundo.~~ **Decidido em 2026-12-02: tolerância para reconectar.** Feita, com **3 minutos** a pedido do Italo (ver [[#Queda de conexão e teste de carga (parte da etapa 8)]]).
 7. **Sala cheia.** Recomendo abrir uma segunda camada da sala em vez de fila de espera.
 8. ~~Ordem do trabalho.~~ **Decidido em 2026-12-02: começar já pelo protótipo (etapa 0).** A IA dos inimigos segue em paralelo, respeitando as cinco regras acima.
 

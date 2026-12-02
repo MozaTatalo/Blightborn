@@ -55,6 +55,13 @@ var bot: bool = false
 var bot_mode: String = ""
 ## Teste: atraso artificial de ida e volta (ms), com [code]--net-lag=MS[/code].
 var fake_lag_msec: int = 0
+## Teste: variação do atraso (ms) e perda de pacotes não confiáveis (0 a 1),
+## com [code]--net-jitter=MS[/code] e [code]--net-loss=PORCENTO[/code].
+var fake_jitter_msec: int = 0
+var fake_loss: float = 0.0
+## Entra pela chave desta máquina em vez do Discord (robôs de teste e
+## [code]--no-login[/code]). Só o servidor de desenvolvimento aceita.
+var device_login: bool = false
 
 var _api := SceneMultiplayer.new()
 var _connect_left: float = 0.0
@@ -89,6 +96,16 @@ var _label: Label
 ## Pacotes segurados pelo atraso artificial: [hora de soltar (ms), pacote, confiável].
 var _held_out: Array[Array] = []
 var _held_in: Array[Array] = []
+## O servidor está esperando o login: a conexão fica aberta sem prazo.
+var _awaiting_login: bool = false
+var _discord := DiscordLogin.new()
+var _login_prompt: LoginPrompt
+## Teste: código de login pronto, sem navegador ([code]--discord-code=CÓDIGO[/code]).
+var _test_code: String = ""
+## Teste com código pronto: não lê nem guarda sessão.
+var _test_login: bool = false
+## Teste: endereço de um Discord de mentira, repassado ao servidor desta máquina.
+var _discord_api: String = ""
 
 
 func _ready() -> void:
@@ -97,6 +114,12 @@ func _ready() -> void:
 	bot = options.has("net-bot")
 	bot_mode = str(options.get("net-bot", ""))
 	fake_lag_msec = int(options.get("net-lag", "0"))
+	fake_jitter_msec = int(options.get("net-jitter", "0"))
+	fake_loss = float(options.get("net-loss", "0")) / 100.0
+	_test_code = str(options.get("discord-code", ""))
+	_test_login = _test_code != ""
+	_discord_api = str(options.get("discord-api", ""))
+	device_login = (bot and _test_code == "") or options.has("no-login")
 	if options.has("net-probe"):
 		var probe: Node = (load("res://tools/tests/net_probe.gd") as GDScript).new()
 		add_child(probe)
@@ -107,12 +130,16 @@ func _ready() -> void:
 			probe.set(&"asks", str(options["net-ask"]).split(";", false))
 	var port := int(options.get("port", str(NetProtocol.PORT)))
 	if options.has("server") or OS.has_feature("dedicated_server"):
-		_run_dedicated(port, options.has("local"))
+		_run_dedicated(port, options)
 		return
+	_discord.print_only = options.has("discord-print")
+	_discord.finished.connect(_on_discord_code)
+	_discord.failed.connect(_on_discord_failed)
+	add_child(_discord)
 	add_child(_remote)
 	add_child(_enemies)
 	_build_label()
-	var host := str(options.get("connect", ""))
+	var host := str(options.get("connect", NetProtocol.DEFAULT_HOST))
 	if host == "":
 		# Ninguém indicou servidor: usa o desta máquina, abrindo um se não houver.
 		host = "127.0.0.1"
@@ -138,15 +165,21 @@ func _launch_local_server(port: int) -> void:
 	if not OS.has_feature("template"):
 		arguments.append_array(["--path", ProjectSettings.globalize_path("res://")])
 	arguments.append_array(["--", "--server", "--local", "--port=%d" % port])
+	if _discord_api != "":
+		arguments.append("--discord-api=" + _discord_api)
 	OS.create_process(OS.get_executable_path(), arguments)
 
 
-func _run_dedicated(port: int, local_only: bool) -> void:
+func _run_dedicated(port: int, options: Dictionary) -> void:
+	var local_only := options.has("local")
 	is_server = true
 	Sfx.muted = true
 	GameFeel.muted = true
 	AudioServer.set_bus_mute(0, true)
 	server = NetServer.new()
+	server.bind_ip = str(options.get("bind", ""))
+	server.quit_when_empty = options.has("quit-when-empty")
+	server.discord_api = str(options.get("discord-api", ""))
 	add_child(server)
 	var error := server.start(port, local_only)
 	if error != OK:
@@ -252,7 +285,8 @@ func _physics_process(delta: float) -> void:
 	_api.poll()
 	_release_held()
 	if status == Status.CONNECTING:
-		_connect_left -= delta
+		if not _awaiting_login:
+			_connect_left -= delta
 		if _connect_left <= 0.0:
 			_connection_failed()
 		return
@@ -326,23 +360,113 @@ func _on_connected() -> void:
 	var buffer := StreamPeerBuffer.new()
 	buffer.put_u8(NetProtocol.HELLO)
 	buffer.put_u16(NetProtocol.VERSION)
-	buffer.put_utf8_string(JSON.stringify({"nick": nick, "key": _account_key()}))
+	buffer.put_utf8_string(JSON.stringify({"session": _session(), "key": _account_key(), "device": device_login}))
 	_send(buffer, true)
 
 
-## A chave secreta desta máquina: é por ela que o servidor acha a conta do
-## jogador. Gerada uma vez e guardada em [constant KEY_PATH]. Sai de cena
-## quando o login pelo Discord entrar.
-func _account_key() -> String:
+## O que esta máquina guarda sobre a conta ([constant KEY_PATH]).
+func _account_file() -> Dictionary:
 	if FileAccess.file_exists(KEY_PATH):
 		var saved: Variant = JSON.parse_string(FileAccess.get_file_as_string(KEY_PATH))
-		if saved is Dictionary and str((saved as Dictionary).get("key", "")).length() >= 16:
-			return str(saved["key"])
-	var key := Crypto.new().generate_random_bytes(24).hex_encode()
+		if saved is Dictionary:
+			return saved
+	return {}
+
+
+func _save_account_file(data: Dictionary) -> void:
 	var file := FileAccess.open(KEY_PATH, FileAccess.WRITE)
 	if file != null:
-		file.store_string(JSON.stringify({"key": key}))
-	return key
+		file.store_string(JSON.stringify(data))
+
+
+## A chave secreta desta máquina, gerada uma vez. No servidor de
+## desenvolvimento é a identidade dos robôs de teste, e é por ela que o
+## progresso de antes do login passa para a conta do Discord.
+func _account_key() -> String:
+	var data := _account_file()
+	if str(data.get("key", "")).length() >= 16:
+		return str(data["key"])
+	data["key"] = Crypto.new().generate_random_bytes(24).hex_encode()
+	_save_account_file(data)
+	return str(data["key"])
+
+
+## A sessão que este servidor deu no último login (vazio = nunca entrou nele).
+func _session() -> String:
+	if device_login or _test_login:
+		return ""
+	var sessions: Variant = _account_file().get("sessions")
+	return str((sessions as Dictionary).get("%s:%d" % [_host, _port], "")) if sessions is Dictionary else ""
+
+
+func _save_session(session: String) -> void:
+	if _test_login:
+		return
+	var data := _account_file()
+	var sessions: Dictionary = data["sessions"] if data.get("sessions") is Dictionary else {}
+	sessions["%s:%d" % [_host, _port]] = session
+	data["sessions"] = sessions
+	_save_account_file(data)
+
+
+# --- Login pelo Discord ------------------------------------------------------------
+
+## O servidor não sabe quem é o jogador: mostra a tela de login.
+func _on_auth_needed(reason: String) -> void:
+	_awaiting_login = true
+	if _test_code != "":
+		# Teste: usa o código uma vez; se o servidor recusar, desiste.
+		var code := _test_code
+		_test_code = ""
+		if reason == "":
+			_on_discord_code(code, "v".repeat(64))
+		else:
+			reject_reason = reason
+			_go_offline()
+		return
+	if device_login or bot:
+		reject_reason = reason if reason != "" else "Este servidor só aceita login pelo Discord."
+		_go_offline()
+		return
+	if _login_prompt == null:
+		_login_prompt = LoginPrompt.new()
+		_login_prompt.login_pressed.connect(_start_login)
+		add_child(_login_prompt)
+	if reason != "":
+		_login_prompt.show_status(reason, false)
+	elif _discord.print_only:
+		_start_login()
+
+
+func _start_login() -> void:
+	if _discord.is_waiting() or _login_prompt == null:
+		return
+	_login_prompt.show_status("O navegador abriu. Autorize o Blightborn no Discord e volte para cá.", true)
+	_discord.start()
+
+
+func _on_discord_code(code: String, verifier: String) -> void:
+	if status != Status.CONNECTING or not _awaiting_login:
+		return
+	if _login_prompt != null:
+		_login_prompt.show_status("Conferindo com o Discord...", true)
+	var buffer := StreamPeerBuffer.new()
+	buffer.put_u8(NetProtocol.LOGIN)
+	buffer.put_utf8_string(JSON.stringify({"code": code, "verifier": verifier}))
+	_send(buffer, true)
+
+
+func _on_discord_failed(reason: String) -> void:
+	if _login_prompt != null:
+		_login_prompt.show_status(reason, false)
+
+
+func _close_login() -> void:
+	_awaiting_login = false
+	_discord.cancel()
+	if _login_prompt != null:
+		_login_prompt.queue_free()
+		_login_prompt = null
 
 
 ## Pede ao servidor uma mudança na conta (comprar um nó, trocar de classe).
@@ -384,11 +508,20 @@ func _send_input() -> void:
 
 
 func _send(buffer: StreamPeerBuffer, reliable: bool) -> void:
+	if not reliable and fake_loss > 0.0 and randf() < fake_loss:
+		return
 	if fake_lag_msec > 0:
-		@warning_ignore("integer_division")
-		_held_out.append([Time.get_ticks_msec() + fake_lag_msec / 2, buffer.data_array, reliable])
+		_held_out.append([_release_time(_held_out), buffer.data_array, reliable])
 		return
 	_send_now(buffer.data_array, reliable)
+
+
+## Hora (ms) de soltar um pacote segurado: metade do atraso de ida e volta,
+## mais a variação. Nunca antes do anterior da fila, para a ordem se manter.
+func _release_time(queue: Array[Array]) -> int:
+	@warning_ignore("integer_division")
+	var at := Time.get_ticks_msec() + fake_lag_msec / 2 + randi_range(0, fake_jitter_msec)
+	return at if queue.is_empty() else maxi(at, int(queue.back()[0]))
 
 
 func _send_now(packet: PackedByteArray, reliable: bool) -> void:
@@ -410,9 +543,11 @@ func _release_held() -> void:
 # --- Recebimento ---------------------------------------------------------------------
 
 func _on_packet(_peer: int, packet: PackedByteArray) -> void:
+	# O retrato é o único pacote não confiável que chega: é o que pode se perder.
+	if fake_loss > 0.0 and not packet.is_empty() and packet[0] == NetProtocol.SNAPSHOT and randf() < fake_loss:
+		return
 	if fake_lag_msec > 0:
-		@warning_ignore("integer_division")
-		_held_in.append([Time.get_ticks_msec() + fake_lag_msec / 2, packet])
+		_held_in.append([_release_time(_held_in), packet])
 		return
 	_handle_packet(packet)
 
@@ -430,6 +565,7 @@ func _handle_packet(packet: PackedByteArray) -> void:
 			var waiting_in := StringName(buffer.get_utf8_string()) if buffer.get_available_bytes() > 0 else &""
 			status = Status.ONLINE
 			_reconnect_until = 0
+			_close_login()
 			if waiting_in != &"" and waiting_in != _room_id:
 				# O herói ficou esperando numa sala do mundo (o jogo fechou e
 				# abriu de novo a tempo): volta para ela.
@@ -442,6 +578,10 @@ func _handle_packet(packet: PackedByteArray) -> void:
 		NetProtocol.REJECT:
 			reject_reason = buffer.get_utf8_string()
 			_go_offline()
+		NetProtocol.AUTH_NEEDED:
+			_on_auth_needed(buffer.get_utf8_string())
+		NetProtocol.AUTH_OK:
+			_save_session(buffer.get_utf8_string())
 		NetProtocol.ROOM_JOINED:
 			_on_room_joined(buffer)
 		NetProtocol.PLAYER_JOINED:
@@ -647,6 +787,8 @@ func _reconcile(ack: int, official: Dictionary) -> void:
 ## sala por [constant NetProtocol.RECONNECT_GRACE] segundos: o jogo tenta
 ## voltar sozinho nesse tempo, com o herói parado na tela.
 func _lost_connection() -> void:
+	if status == Status.OFFLINE:
+		return
 	if not _joined:
 		_go_offline()
 		return
@@ -680,6 +822,7 @@ func _connection_failed() -> void:
 
 func _go_offline() -> void:
 	status = Status.OFFLINE
+	_close_login()
 	_joined = false
 	_remote.clear()
 	_enemies.clear()
@@ -712,7 +855,7 @@ func _refresh_label() -> void:
 		return
 	match status:
 		Status.CONNECTING:
-			_label.text = "Reconectando..." if _reconnect_until > 0 else "Conectando..."
+			_label.text = "Reconectando..." if _reconnect_until > 0 else ("" if _awaiting_login else "Conectando...")
 		Status.ONLINE:
 			_label.text = "Online (só nesta máquina)" if local_server else "Online"
 			if _joined:

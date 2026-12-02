@@ -6,7 +6,7 @@ extends RefCounted
 ## Ver docs/04_Sistemas/Arquitetura Online.md.
 
 ## Sobe sempre que uma mensagem ou regra de simulação muda.
-const VERSION := 5
+const VERSION := 6
 const PORT := 24565
 const MAX_PLAYERS := 64
 const TICK_RATE := 60
@@ -21,7 +21,16 @@ const POSITION_SCALE := 8.0
 const MAX_NICK := 16
 ## Quanto tempo (s) o servidor segura o herói na sala depois de a conexão
 ## cair, e o jogo fica tentando voltar.
-const RECONNECT_GRACE := 60.0
+const RECONNECT_GRACE := 180.0
+
+## O aplicativo do jogo no Discord (login). O id é público; o segredo do
+## aplicativo, quando usado, existe só no servidor.
+const DISCORD_CLIENT_ID := "1577706076806062171"
+## Para onde o Discord devolve o jogador depois de autorizar: o próprio
+## jogo, ouvindo nesta máquina. Precisa estar igual no portal do Discord.
+const DISCORD_REDIRECT := "http://127.0.0.1:24566/callback"
+## Endereço do servidor oficial (vazio enquanto não há VPS: usa o desta máquina).
+const DEFAULT_HOST := ""
 
 ## Cliente -> servidor.
 const HELLO := 1
@@ -30,6 +39,8 @@ const ENTER_ROOM := 3
 const LEAVE_ROOM := 4
 ## Pedido sobre a conta (comprar nó, trocar de classe...), em JSON.
 const REQUEST := 6
+## O código que o Discord deu ao jogador, para o servidor conferir (JSON).
+const LOGIN := 7
 ## Servidor -> cliente.
 const WELCOME := 10
 const REJECT := 11
@@ -43,6 +54,10 @@ const EVENT := 16
 const PROFILE := 17
 ## O estado da região (praga, faixa, trava).
 const REGION := 18
+## O servidor não sabe quem é o jogador: precisa do login (texto = motivo, se houver).
+const AUTH_NEEDED := 19
+## Login aceito: a sessão que o jogo guarda para não pedir de novo.
+const AUTH_OK := 20
 
 ## Tipos de acontecimento ([constant EVENT]).
 const EV_ENEMY_HIT := 1
