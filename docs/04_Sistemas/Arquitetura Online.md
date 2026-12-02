@@ -172,6 +172,44 @@ Conta aproximada (o protótipo de risco confirma):
 - **O risco real não é o servidor, é a tela:** 50 heróis soltando habilidades com efeitos quadro a quadro na mesma sala. Vai precisar reduzir os efeitos dos outros jogadores (menos partículas, sem tremor de câmera, sem hitstop alheio).
 - **Recomendação técnica:** retratos compactos (um pacote por sala) em vez de um `MultiplayerSynchronizer` por personagem. O nó pronto da Godot manda um pacote por personagem e não tem predição nem interpolação.
 
+## Resultado do protótipo (etapa 0)
+
+Feito em 2026-12-02, em `prototypes/netcode` (projeto Godot separado do jogo, com os números de movimento do herói de verdade). Servidor que manda em tudo, cliente que só envia botões, predição e correção, compensação de atraso da esquiva, 30 inimigos e até 50 heróis na sala. Medido no modo sem tela, numa máquina de nuvem comum.
+
+**Servidor com 50 heróis e 30 inimigos na sala**
+
+| Medida | Resultado | Folga |
+|---|---|---|
+| Custo de um passo do servidor | ~0,5 ms | O limite é 16,6 ms: usa uns 3% de um núcleo. |
+| Envio para cada jogador | 15,0 KB/s | Era a estimativa (20 KB/s). |
+| Envio total com 50 jogadores de verdade | ~750 KB/s (6 Mbps) | Cabe em qualquer VPS da tabela. |
+
+**Predição do herói**
+
+- Com 100 ms de atraso e 5% de pacotes perdidos: 1 correção em 25 s, de 1,8 pixel. Na prática o herói responde como offline.
+- Correção só acontece quando o servidor sabe de algo que o cliente não previu (levar um golpe, morrer).
+
+**Esquiva** (jogador automático que esquiva 3 passos antes de o golpe aparecer na tela dele; 60 s, um atacante por vez)
+
+| Atraso de ida e volta | Golpes levados COM compensação | SEM compensação |
+|---|---|---|
+| 0 ms | 2 | 39 |
+| 50 ms | 0 | 41 |
+| 100 ms | 1 | 43 |
+| 150 ms | 15 | 33 |
+| 250 ms | 34 | 31 |
+
+O que isso mostra:
+- **Sem compensação, servidor mandando em tudo é injogável**, mesmo com atraso zero: só o atraso de desenho dos inimigos (100 ms) já faz a esquiva certa na tela virar golpe levado.
+- **Com compensação, até 100 ms fica como offline.** É a faixa esperada para jogadores do Brasil num servidor em São Paulo (10 a 60 ms).
+- **Acima do teto (200 ms no total) volta a falhar.** Com 150 ms já falha em parte. Subir o teto para 250 ms cobriria quem joga com 150 ms, ao custo de uma brecha um pouco maior. Fica como ajuste.
+
+**Conclusões**
+1. A arquitetura escolhida é viável: banda e CPU sobram para 50 na sala.
+2. A compensação de atraso da esquiva é **obrigatória**, não opcional.
+3. O que tornou a predição simples foi ter as regras do herói como função pura (estado + botões), com tempos em passos. É exatamente o que a etapa 1 precisa fazer no herói do jogo. O herói de hoje usa `CharacterBody2D` e lê o teclado direto; a decisão entre reescrever as regras nesse formato ou usar o netfox por cima do `CharacterBody2D` fica para o começo da etapa 1.
+4. O protótipo não mede o peso na tela de 50 heróis com a arte e os efeitos de verdade. Isso só dá para medir dentro do jogo.
+
 ## Hospedagem
 
 O que importa: **data center em São Paulo** (ping de 10 a 60 ms para o Brasil), porta UDP liberada, 2 núcleos, 2 GB ou mais de memória e tráfego incluso generoso.
@@ -242,7 +280,7 @@ Seguindo estas regras, a IA dos inimigos, as habilidades e as salas novas podem 
 
 | # | Etapa | Entrega | Tamanho |
 |---|---|---|---|
-| 0 | **Protótipo de risco** | (a) Herói mandado pelo servidor, com predição e atraso de rede falso de 50, 100 e 150 ms, para sentir andar, pular, bater e esquivar. (b) Sala com 50 heróis falsos para medir banda, CPU e a tela. Decide netfox ou versão própria. | Médio |
+| 0 | **Protótipo de risco** (feito em 2026-12-02) | Ver [[#Resultado do protótipo (etapa 0)]]. | Médio |
 | 1 | **Herói pronto para a rede** | Entrada em pacote, estado que salva e restaura, tempos no passo de física, efeitos por evento. Ainda offline: o jogo deve ficar igual ao de hoje. | Grande |
 | 2 | **Fundação de rede** | Conectar, checar versão, instâncias de sala, trocar de sala, predição e correção do herói, heróis dos outros como fantoches. Servidor local embutido no `.exe`. | Grande |
 | 3 | **Inimigos e combate no servidor** | IA no servidor, fantoches, alvo entre vários heróis, dano no servidor, compensação de atraso da esquiva, chefe com vida única. | Grande |
