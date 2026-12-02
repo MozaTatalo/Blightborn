@@ -14,6 +14,8 @@ var class_id: StringName = &""
 var ranks: Dictionary[StringName, int] = {}
 ## habilidade -> nível
 var skill_levels: Dictionary[StringName, int] = {}
+## Provisões gastas na incursão em curso (valem como bônus).
+var supplies: Array[StringName] = []
 
 
 ## A ficha do herói escolhido nesta máquina, como está agora.
@@ -32,6 +34,23 @@ static func local() -> HeroLoadout:
 	return loadout
 
 
+## A ficha do herói escolhido na conta [param account] (servidor).
+static func from_account(account: AccountState) -> HeroLoadout:
+	var loadout := HeroLoadout.new()
+	var data := HeroRoster.find(account.selected_hero)
+	var hero_class := data.find_class(account.selected_class(data.id))
+	loadout.hero_id = data.id
+	loadout.class_id = hero_class.id
+	for talent: TalentData in data.talents:
+		var owned := account.rank(data.id, talent.id)
+		if owned > 0:
+			loadout.ranks[talent.id] = owned
+	for skill: SkillData in hero_class.skills:
+		var owned := account.rank(data.id, TalentData.skill_node_id(hero_class.id, skill.id))
+		loadout.skill_levels[skill.id] = clampi(1 + owned, 1, skill.max_level())
+	return loadout
+
+
 func rank(node_id: StringName) -> int:
 	return ranks.get(node_id, 0)
 
@@ -47,7 +66,11 @@ func to_dict() -> Dictionary:
 	var level_data := {}
 	for id: StringName in skill_levels:
 		level_data[String(id)] = skill_levels[id]
-	return {"hero": String(hero_id), "class": String(class_id), "ranks": rank_data, "skills": level_data}
+	var supply_data: Array[String] = []
+	for id: StringName in supplies:
+		supply_data.append(String(id))
+	return {"hero": String(hero_id), "class": String(class_id), "ranks": rank_data, "skills": level_data,
+		"supplies": supply_data}
 
 
 ## Monta a ficha a partir do que veio da rede. Nada aqui é confiável:
@@ -66,4 +89,9 @@ static func from_dict(data: Dictionary) -> HeroLoadout:
 	if level_data is Dictionary:
 		for key: Variant in (level_data as Dictionary).keys().slice(0, 16):
 			loadout.skill_levels[StringName(str(key))] = clampi(int(level_data[key]), 1, 3)
+	var supply_data: Variant = data.get("supplies")
+	if supply_data is Array:
+		for id: Variant in (supply_data as Array).slice(0, 8):
+			if SupplyCatalog.find(StringName(str(id))) != null:
+				loadout.supplies.append(StringName(str(id)))
 	return loadout

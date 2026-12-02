@@ -33,6 +33,7 @@ const SMOOTH_LIMIT := 48.0
 const CONNECT_TIMEOUT := 6.0
 ## Tentativas de conexão ao servidor desta máquina (ele leva um instante para subir).
 const LOCAL_RETRIES := 3
+const KEY_PATH := "user://account.json"
 const HISTORY := 180
 ## Estados em que dá para pôr o herói à força quando o servidor discorda.
 const FORCIBLE: Array[StringName] = [&"Idle", &"Move", &"Air", &"Hurt", &"Dead"]
@@ -76,7 +77,10 @@ var _inputs: Dictionary[int, int] = {}
 var _moments: Dictionary[int, Dictionary] = {}
 var _server_tick: int = 0
 var _ticks_since_snapshot: int = 0
-var _sent_loadout: String = ""
+## A conta do servidor já chegou alguma vez nesta sessão.
+var _got_profile: bool = false
+## A conta ainda não tem apelido: pergunta quando o herói estiver no Refúgio.
+var _needs_nick: bool = false
 var _label: Label
 ## Pacotes segurados pelo atraso artificial: [hora de soltar (ms), pacote, confiável].
 var _held_out: Array[Array] = []
@@ -94,6 +98,8 @@ func _ready() -> void:
 		add_child(probe)
 		probe.call(&"setup", float(options["net-probe"]))
 		probe.set(&"shots", str(options.get("net-shots", "")))
+		if options.has("net-ask"):
+			probe.set(&"asks", str(options["net-ask"]).split(";", false))
 	var port := int(options.get("port", str(NetProtocol.PORT)))
 	if options.has("server") or OS.has_feature("dedicated_server"):
 		_run_dedicated(port, options.has("local"))
@@ -110,8 +116,6 @@ func _ready() -> void:
 		if _port_free(port):
 			_launch_local_server(port)
 	_connect_to(host, port)
-	Profile.changed.connect(_on_loadout_changed)
-	HeroProgress.tree_changed.connect(func(_hero_id: StringName) -> void: _on_loadout_changed())
 
 
 ## A porta está livre nesta máquina (ou seja, não há servidor local de pé).
@@ -220,6 +224,11 @@ func _release_hero() -> void:
 		_hero.gains_mana = true
 
 
+## O herói do jogador está numa sala do servidor (ele não manda mais em nada).
+func in_server_room() -> bool:
+	return _joined
+
+
 ## Há outros jogadores na sala agora.
 func others_in_room() -> int:
 	return _remote.count()
@@ -276,7 +285,10 @@ func _process(delta: float) -> void:
 func _bot_input() -> HeroInput:
 	var input := HeroInput.new()
 	var side := 1.0
-	if _room_id != WorldAtlas.REFUGE:
+	if bot_mode == "return" and (WorldState.kills >= 2 or RunRecord.runs > 0):
+		# Já matou dois: volta andando ao Refúgio com o que juntou e fica lá.
+		side = -1.0 if _room_id != WorldAtlas.REFUGE else 0.0
+	elif _room_id != WorldAtlas.REFUGE:
 		var enemy := _enemies.nearest(_hero.global_position)
 		if enemy == null:
 			side = 1.0 if (_tick / 240) % 2 == 0 else -1.0
@@ -289,6 +301,8 @@ func _bot_input() -> HeroInput:
 				input.buttons |= HeroInput.DODGE
 			if offset.y < -30.0 and absf(offset.x) < 60.0 and _tick % 50 < 4:
 				input.buttons |= HeroInput.JUMP
+	if RunRecord.bandages > 0 and _hero.health.current_health < _hero.health.max_health - 30 and _tick % 30 < 2:
+		input.buttons |= HeroInput.ITEM
 	# Degrau no caminho: pula.
 	if _hero.is_on_wall() and _tick % 40 < 12:
 		input.buttons |= HeroInput.JUMP
@@ -307,8 +321,34 @@ func _on_connected() -> void:
 	var buffer := StreamPeerBuffer.new()
 	buffer.put_u8(NetProtocol.HELLO)
 	buffer.put_u16(NetProtocol.VERSION)
-	_sent_loadout = JSON.stringify(HeroLoadout.local().to_dict())
-	buffer.put_utf8_string(JSON.stringify({"nick": nick, "loadout": HeroLoadout.local().to_dict()}))
+	buffer.put_utf8_string(JSON.stringify({"nick": nick, "key": _account_key()}))
+	_send(buffer, true)
+
+
+## A chave secreta desta máquina: é por ela que o servidor acha a conta do
+## jogador. Gerada uma vez e guardada em [constant KEY_PATH]. Sai de cena
+## quando o login pelo Discord entrar.
+func _account_key() -> String:
+	if FileAccess.file_exists(KEY_PATH):
+		var saved: Variant = JSON.parse_string(FileAccess.get_file_as_string(KEY_PATH))
+		if saved is Dictionary and str((saved as Dictionary).get("key", "")).length() >= 16:
+			return str(saved["key"])
+	var key := Crypto.new().generate_random_bytes(24).hex_encode()
+	var file := FileAccess.open(KEY_PATH, FileAccess.WRITE)
+	if file != null:
+		file.store_string(JSON.stringify({"key": key}))
+	return key
+
+
+## Pede ao servidor uma mudança na conta (comprar um nó, trocar de classe).
+## Quem chama já aplicou a mudança no espelho local; a resposta do servidor
+## é a conta como ficou, e vence. Sem servidor, não faz nada.
+func request(ask: Dictionary) -> void:
+	if status != Status.ONLINE:
+		return
+	var buffer := StreamPeerBuffer.new()
+	buffer.put_u8(NetProtocol.REQUEST)
+	buffer.put_utf8_string(JSON.stringify(ask))
 	_send(buffer, true)
 
 
@@ -336,19 +376,6 @@ func _send_input() -> void:
 		buffer.put_u8(packed >> 16)
 		buffer.put_u16(packed & 0xFFFF)
 	_send(buffer, false)
-
-
-func _on_loadout_changed() -> void:
-	if status != Status.ONLINE:
-		return
-	var current := JSON.stringify(HeroLoadout.local().to_dict())
-	if current == _sent_loadout:
-		return
-	_sent_loadout = current
-	var buffer := StreamPeerBuffer.new()
-	buffer.put_u8(NetProtocol.LOADOUT)
-	buffer.put_utf8_string(current)
-	_send(buffer, true)
 
 
 func _send(buffer: StreamPeerBuffer, reliable: bool) -> void:
@@ -394,6 +421,7 @@ func _handle_packet(packet: PackedByteArray) -> void:
 		NetProtocol.WELCOME:
 			my_id = buffer.get_u16()
 			nick = buffer.get_utf8_string()
+			_needs_nick = buffer.get_available_bytes() > 0 and buffer.get_u8() == 0
 			status = Status.ONLINE
 			if _hero != null:
 				_send_enter()
@@ -412,6 +440,8 @@ func _handle_packet(packet: PackedByteArray) -> void:
 			_on_snapshot(buffer)
 		NetProtocol.EVENT:
 			_on_event(buffer)
+		NetProtocol.PROFILE:
+			_on_profile(buffer)
 	_refresh_label()
 	status_changed.emit()
 
@@ -426,6 +456,9 @@ func _on_room_joined(buffer: StreamPeerBuffer) -> void:
 	_server_tick = 0
 	_ticks_since_snapshot = 0
 	_hero.local_control = false
+	# Com menu ou diálogo aberto o herói é desligado, mas online ele segue
+	# existindo no mundo: o corpo continua na física.
+	_hero.disable_mode = CollisionObject2D.DISABLE_MODE_KEEP_ACTIVE
 	_hero.gains_mana = false
 	GameFeel.visual_only = true
 	var others: Variant = JSON.parse_string(buffer.get_utf8_string())
@@ -434,6 +467,11 @@ func _on_room_joined(buffer: StreamPeerBuffer) -> void:
 			if info is Dictionary:
 				_remote.add(info)
 	_enemies.attach(_hero, _room_id, buffer.get_float() if buffer.get_available_bytes() >= 4 else 0.0)
+	if _needs_nick and _room_id == WorldAtlas.REFUGE and not bot:
+		_needs_nick = false
+		var prompt := NickPrompt.new()
+		prompt.chosen.connect(func(wanted: String) -> void: request({"do": "nick", "nick": wanted}))
+		add_child(prompt)
 
 
 func _on_snapshot(buffer: StreamPeerBuffer) -> void:
@@ -472,6 +510,27 @@ func _on_snapshot(buffer: StreamPeerBuffer) -> void:
 	_reconcile(ack, official)
 
 
+## A conta e a incursão como o servidor as tem: passam a valer aqui.
+func _on_profile(buffer: StreamPeerBuffer) -> void:
+	var parsed: Variant = JSON.parse_string(buffer.get_utf8_string())
+	if not parsed is Dictionary:
+		return
+	var data: Dictionary = parsed
+	nick = str(data.get("nick", nick))
+	var hero_before := Profile.selected_hero
+	var class_before := Profile.selected_class(hero_before)
+	if data.get("account") is Dictionary:
+		Profile.apply_server(data["account"])
+	if data.get("run") is Dictionary:
+		RunRecord.apply_server(data["run"])
+	# A conta do servidor tem outro herói ou outra classe que a desta máquina:
+	# o herói que está na tela foi montado com a ficha errada. Monta de novo.
+	var differs := Profile.selected_hero != hero_before or Profile.selected_class(Profile.selected_hero) != class_before
+	if not _got_profile and differs and _room_id == WorldAtlas.REFUGE:
+		SceneFlow.go_to_lobby()
+	_got_profile = true
+
+
 ## Algo aconteceu na sala: aqui só se mostra (som, sangue, números) e se
 ## guarda a recompensa. Quem decidiu foi o servidor.
 func _on_event(buffer: StreamPeerBuffer) -> void:
@@ -481,9 +540,7 @@ func _on_event(buffer: StreamPeerBuffer) -> void:
 		NetProtocol.EV_ENEMY_HIT:
 			_enemies.show_hit(buffer.get_u8(), buffer.get_u16(), buffer.get_u8())
 		NetProtocol.EV_ENEMY_DIED:
-			var index := buffer.get_u8()
-			HeroProgress.grant_xp(buffer.get_u16())
-			_enemies.show_death(index)
+			_enemies.show_death(buffer.get_u8())
 		NetProtocol.EV_HERO_HIT:
 			var id := buffer.get_u16()
 			var amount := buffer.get_u16()
@@ -500,6 +557,14 @@ func _on_event(buffer: StreamPeerBuffer) -> void:
 			var id := buffer.get_u16()
 			if id != my_id:
 				_remote.show_strike(id, buffer.get_u16(), buffer.get_u8() != 0)
+		NetProtocol.EV_HEAL:
+			var id := buffer.get_u16()
+			var amount := buffer.get_u16()
+			var at := _hero.global_position if id == my_id else _remote.position_of(id)
+			if at != Vector2.INF:
+				Sfx.play(&"evade", -6.0)
+				Vfx.ring(at, Color(0.85, 0.8, 0.7), 20.0)
+				Vfx.damage_number(at, amount, Color(0.6, 0.85, 0.5))
 
 
 ## Confere a predição do passo [param ack] contra o que o servidor diz.

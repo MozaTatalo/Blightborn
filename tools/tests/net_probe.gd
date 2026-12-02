@@ -8,6 +8,8 @@ var _next: float = 2.0
 var _elapsed: float = 0.0
 ## Pasta onde guardar uma captura da tela a cada relato ("" = não guarda).
 var shots: String = ""
+## Pedidos à conta (JSON, separados por ";"), mandados um por relato.
+var asks: PackedStringArray = []
 
 
 func _ready() -> void:
@@ -24,12 +26,18 @@ func _process(delta: float) -> void:
 	if _elapsed >= _next:
 		_next += 2.0
 		var hero := get_tree().get_first_node_in_group(&"hero") as Node2D
-		print("SONDA t=%.0f status=%d id=%d sala=%s correcoes=%d outros=%d inimigos=%d heroi=%s vida=%s mana=%s abates=%d cinzas=%s" % [
+		print("SONDA t=%.0f status=%d id=%d sala=%s correcoes=%d outros=%d inimigos=%d heroi=%s vida=%s mana=%s abates=%d cinzas=%s guardadas=%d nivel=%d xp=%d ataduras=%d" % [
 			_elapsed, Net.status, Net.my_id, WorldState.room_id, Net.corrections, Net.others_in_room(),
 			Net.enemies_in_room(), hero.global_position.round() if hero else Vector2.ZERO,
 			hero.get(&"health").current_health if hero else 0, roundi(hero.get(&"mana").current) if hero else 0,
-			WorldState.kills, RunRecord.carried_ashes,
+			WorldState.kills, RunRecord.carried_ashes, Profile.ashes, HeroProgress.level(Profile.selected_hero),
+			HeroProgress.xp(Profile.selected_hero), RunRecord.bandages,
 		])
+		if not asks.is_empty():
+			var ask: Variant = JSON.parse_string(asks[0])
+			asks.remove_at(0)
+			if ask is Dictionary:
+				Net.request(ask)
 		if shots != "":
 			get_viewport().get_texture().get_image().save_png("%s/t%02d.png" % [shots, int(_elapsed)])
 		var near: Node2D = Net.get(&"_enemies").nearest(hero.global_position) if hero else null

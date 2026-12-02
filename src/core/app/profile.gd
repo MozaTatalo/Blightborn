@@ -10,27 +10,39 @@ signal changed
 
 const SAVE_PATH := "user://profile.json"
 
-var selected_hero: StringName = &"wanderer"
-## Cinzas guardadas no Refúgio (a moeda do jogo).
-var ashes: int = 0
-var best_wave: int = 0
-var best_kills: int = 0
-
 ## Cinzas devolvidas por grau de talento ou de habilidade comprado antes de
 ## existir nível (ver [method _refund_old_purchases]).
 const OLD_PURCHASE_REFUND := 15
 
+## Os números e as regras ([AccountState]). Online é o espelho da conta
+## que mora no servidor: muda na hora aqui, e a resposta dele vence.
+var state := AccountState.new()
+## A conta do servidor já chegou nesta sessão: daqui em diante o que está
+## em [member state] é dele, e o arquivo local não é mais tocado.
+var remote: bool = false
+
+var selected_hero: StringName:
+	get:
+		return state.selected_hero
+## Cinzas guardadas no Refúgio (a moeda do jogo).
+var ashes: int:
+	get:
+		return state.ashes
+var best_wave: int:
+	get:
+		return state.best_wave
+var best_kills: int:
+	get:
+		return state.best_kills
 ## herói -> { "level", "xp", "ranks": { nó -> grau } }. Lido e escrito pelo
 ## [code]HeroProgress[/code]; aqui só mora e vai para o disco.
-var progress: Dictionary = {}
-## herói -> classe em uso
-var _classes: Dictionary = {}
+var progress: Dictionary:
+	get:
+		return state.progress
 ## Treino ligado: os níveis de habilidade vêm de [member _practice_levels],
 ## trocados de graça no Pátio de Treino. Nada disso vai para o disco.
 var practice: bool = false
 var _practice_levels: Dictionary = {}
-## provisão -> quantidade
-var _supplies: Dictionary = {}
 
 
 func _ready() -> void:
@@ -42,7 +54,7 @@ func _ready() -> void:
 func add_ashes(amount: int) -> void:
 	if amount <= 0:
 		return
-	ashes += amount
+	state.add_ashes(amount)
 	_commit()
 
 
@@ -52,9 +64,8 @@ func can_afford(cost: int) -> bool:
 
 ## Gasta cinzas. Retorna [code]false[/code] se não houver o bastante.
 func spend(cost: int) -> bool:
-	if cost > ashes:
+	if not state.spend(cost):
 		return false
-	ashes -= cost
 	_commit()
 	return true
 
@@ -62,17 +73,19 @@ func spend(cost: int) -> bool:
 # --- Herói e classe -------------------------------------------------------------------
 
 func select_hero(hero_id: StringName) -> void:
-	selected_hero = hero_id
+	state.select_hero(hero_id)
+	Net.request({"do": "hero", "hero": String(hero_id)})
 	_commit()
 
 
 ## Classe em uso de [param hero_id] (vazio = a de origem do herói).
 func selected_class(hero_id: StringName) -> StringName:
-	return StringName(str(_classes.get(String(hero_id), "")))
+	return state.selected_class(hero_id)
 
 
 func select_class(hero_id: StringName, class_id: StringName) -> void:
-	_classes[String(hero_id)] = String(class_id)
+	state.select_class(hero_id, class_id)
+	Net.request({"do": "class", "hero": String(hero_id), "class": String(class_id)})
 	_commit()
 
 
@@ -102,29 +115,28 @@ func _skill_key(hero_id: StringName, class_id: StringName, skill: SkillData) -> 
 # --- Provisões ----------------------------------------------------------------------
 
 func supply_count(supply_id: StringName) -> int:
-	return int(_supplies.get(String(supply_id), 0))
+	return state.supply_count(supply_id)
 
 
 func buy_supply(supply: SupplyData) -> bool:
-	if supply_count(supply.id) >= supply.max_count or not spend(supply.cost):
+	if not state.buy_supply(supply):
 		return false
-	_supplies[String(supply.id)] = supply_count(supply.id) + 1
+	Net.request({"do": "supply", "id": String(supply.id)})
 	_commit()
 	return true
 
 
 ## Tira [param amount] unidades do alforje (até zerar). Devolve quantas saíram.
 func take_supply(supply_id: StringName, amount: int) -> int:
-	var taken := mini(amount, supply_count(supply_id))
+	var taken := state.take_supply(supply_id, amount)
 	if taken > 0:
-		_supplies[String(supply_id)] = supply_count(supply_id) - taken
 		_commit()
 	return taken
 
 
 func return_supply(supply_id: StringName, amount: int) -> void:
 	if amount > 0:
-		_supplies[String(supply_id)] = supply_count(supply_id) + amount
+		state.return_supply(supply_id, amount)
 		_commit()
 
 
@@ -132,53 +144,72 @@ func return_supply(supply_id: StringName, amount: int) -> void:
 
 func report_run(wave: int, kills: int) -> void:
 	if wave > best_wave or (wave == best_wave and kills > best_kills):
-		best_wave = wave
-		best_kills = kills
+		state.best_wave = wave
+		state.best_kills = kills
 		_commit()
+
+
+# --- Servidor -------------------------------------------------------------------------
+
+## A conta como o servidor a tem agora: passa a valer aqui, sem discussão.
+func apply_server(data: Dictionary) -> void:
+	var hero := selected_hero
+	var level_before := state.level(hero)
+	var ranks_before := JSON.stringify(state.entry(hero).get("ranks", {}))
+	remote = true
+	state.load_dict(data)
+	changed.emit()
+	HeroProgress.xp_changed.emit(selected_hero)
+	if selected_hero == hero and state.level(hero) > level_before:
+		HeroProgress.leveled_up.emit(hero, state.level(hero))
+	if selected_hero != hero or JSON.stringify(state.entry(hero).get("ranks", {})) != ranks_before:
+		HeroProgress.tree_changed.emit(selected_hero)
 
 
 # --- Disco --------------------------------------------------------------------------
 
 func save_to_disk() -> void:
+	# Online a conta mora no servidor; o arquivo local fica como estava.
+	if remote or Net.is_server:
+		return
 	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if file == null:
 		push_warning("Profile: não consegui gravar %s" % SAVE_PATH)
 		return
-	file.store_string(JSON.stringify({
-		"version": 2,
-		"selected_hero": String(selected_hero),
-		"ashes": ashes,
-		"best_wave": best_wave,
-		"best_kills": best_kills,
-		"classes": _classes,
-		"supplies": _supplies,
-		"progress": progress,
-	}, "\t"))
+	file.store_string(JSON.stringify(state.to_dict(), "\t"))
 
 
 func load_from_disk() -> void:
-	if not FileAccess.file_exists(SAVE_PATH):
+	var data := read_disk()
+	if data.is_empty():
 		return
+	state.load_dict(data)
+	if data.has("refunded"):
+		save_to_disk()
+
+
+## O perfil gravado nesta máquina, já com as cinzas antigas devolvidas
+## ({} = não há). O servidor desta máquina usa isto para a primeira conta.
+static func read_disk() -> Dictionary:
+	if not FileAccess.file_exists(SAVE_PATH):
+		return {}
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(SAVE_PATH))
 	if not (parsed is Dictionary):
 		push_warning("Profile: arquivo de progresso ilegível; começando do zero.")
-		return
+		return {}
 	var data: Dictionary = parsed
-	selected_hero = StringName(str(data.get("selected_hero", "wanderer")))
-	ashes = int(data.get("ashes", 0))
-	best_wave = int(data.get("best_wave", 0))
-	best_kills = int(data.get("best_kills", 0))
-	_classes = data.get("classes", {}) if data.get("classes") is Dictionary else {}
-	_supplies = data.get("supplies", {}) if data.get("supplies") is Dictionary else {}
-	progress = data.get("progress", {}) if data.get("progress") is Dictionary else {}
-	if str(_classes.get("wanderer", "")) == "errant":
-		_classes["wanderer"] = "general"
-	_refund_old_purchases(data)
+	var refund := _refund_old_purchases(data)
+	if refund > 0:
+		data["ashes"] = int(data.get("ashes", 0)) + refund
+		data["refunded"] = true
+	data.erase("talents")
+	data.erase("skill_levels")
+	return data
 
 
 ## Perfil de antes dos níveis: talentos e níveis de habilidade eram comprados
-## com cinzas. Devolve as cinzas, porque agora os dois vêm da árvore.
-func _refund_old_purchases(data: Dictionary) -> void:
+## com cinzas. Devolve quantas cinzas voltam, porque agora os dois vêm da árvore.
+static func _refund_old_purchases(data: Dictionary) -> int:
 	var grades := 0
 	if data.get("talents") is Dictionary:
 		for owned: Variant in (data["talents"] as Dictionary).values():
@@ -188,20 +219,12 @@ func _refund_old_purchases(data: Dictionary) -> void:
 	if data.get("skill_levels") is Dictionary:
 		for level: Variant in (data["skill_levels"] as Dictionary).values():
 			grades += maxi(int(level) - 1, 0)
-	if grades > 0:
-		ashes += grades * OLD_PURCHASE_REFUND
-		save_to_disk()
+	return grades * OLD_PURCHASE_REFUND
 
 
 ## Apaga todo o progresso (debug e testes).
 func wipe() -> void:
-	selected_hero = &"wanderer"
-	ashes = 0
-	best_wave = 0
-	best_kills = 0
-	_classes = {}
-	_supplies = {}
-	progress = {}
+	state = AccountState.new()
 	_commit()
 
 

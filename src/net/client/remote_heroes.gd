@@ -62,6 +62,12 @@ func show_strike(id: int, index: int, facing_right: bool) -> void:
 		hero.hero_class.trail_color, true)
 
 
+## Onde o herói do jogador [param id] está na tela ([constant Vector2.INF] = não está).
+func position_of(id: int) -> Vector2:
+	var hero := _hero_of(id)
+	return hero.global_position if hero != null else Vector2.INF
+
+
 func _hero_of(id: int) -> Hero:
 	if not _puppets.has(id):
 		return null

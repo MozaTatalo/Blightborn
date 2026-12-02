@@ -168,7 +168,7 @@ func _draw_column(column: int, at: Vector2, width: float) -> void:
 		draw_rect(rect, EMBER if current else tone.darkened(0.45), false, 1.0)
 		_text(node.title, rect.position + Vector2(5.0, 9.0), rect.size.x - 8.0, HORIZONTAL_ALIGNMENT_LEFT, 8, tone)
 		_text(_status(node, owned, blocker), rect.position + Vector2(5.0, 18.0), rect.size.x - 8.0, HORIZONTAL_ALIGNMENT_LEFT, 8,
-			GOOD if blocker == HeroProgress.Blocker.NONE else TEXT_OFF)
+			GOOD if blocker == AccountState.Blocker.NONE else TEXT_OFF)
 		_pips(Vector2(rect.end.x - 4.0, rect.position.y + 15.0), owned, node.max_rank())
 
 
@@ -206,46 +206,46 @@ func _draw_detail(at: Vector2, width: float) -> void:
 	var blocker := HeroProgress.blocker(_hero_data.id, node)
 	_text("%s   (grau %d de %d)" % [node.title, owned, node.max_rank()], at, width, HORIZONTAL_ALIGNMENT_LEFT, 8, TEXT)
 	_text(node.text(owned), at + Vector2(0, 11), width, HORIZONTAL_ALIGNMENT_LEFT, 8, TEXT_DIM)
-	if blocker == HeroProgress.Blocker.COMPLETE:
+	if blocker == AccountState.Blocker.COMPLETE:
 		_text("Completo.", at + Vector2(0, 24), width, HORIZONTAL_ALIGNMENT_LEFT, 8, EMBER)
 		return
 	var price := "Próximo grau: nível %d  ·  %d ponto%s  ·  %d cinzas" % [node.level_after(owned), node.cost_after(owned),
 		"" if node.cost_after(owned) == 1 else "s", node.ash_cost_after(owned)]
 	_text(price, at + Vector2(0, 24), width, HORIZONTAL_ALIGNMENT_LEFT, 8, EMBER)
 	_text(_reason(node, blocker), at + Vector2(0, 24), width, HORIZONTAL_ALIGNMENT_RIGHT, 8,
-		GOOD if blocker == HeroProgress.Blocker.NONE else TEXT_DIM)
+		GOOD if blocker == AccountState.Blocker.NONE else TEXT_DIM)
 
 
 ## Cor do nó: completo, com grau, disponível ou trancado.
-func _tone(owned: int, blocker: HeroProgress.Blocker) -> Color:
-	if blocker == HeroProgress.Blocker.COMPLETE:
+func _tone(owned: int, blocker: AccountState.Blocker) -> Color:
+	if blocker == AccountState.Blocker.COMPLETE:
 		return EMBER
-	if blocker == HeroProgress.Blocker.NONE or owned > 0:
+	if blocker == AccountState.Blocker.NONE or owned > 0:
 		return TEXT
 	return TEXT_OFF
 
 
 ## Segunda linha do nó: o que falta, em poucas letras.
-func _status(node: TalentData, owned: int, blocker: HeroProgress.Blocker) -> String:
+func _status(node: TalentData, owned: int, blocker: AccountState.Blocker) -> String:
 	match blocker:
-		HeroProgress.Blocker.COMPLETE:
+		AccountState.Blocker.COMPLETE:
 			return "completo"
-		HeroProgress.Blocker.LEVEL:
+		AccountState.Blocker.LEVEL:
 			return "nível %d" % node.level_after(owned)
-		HeroProgress.Blocker.REQUIRES:
+		AccountState.Blocker.REQUIRES:
 			return "trancado"
 	return "%d pt · %d cinzas" % [node.cost_after(owned), node.ash_cost_after(owned)]
 
 
-func _reason(node: TalentData, blocker: HeroProgress.Blocker) -> String:
+func _reason(node: TalentData, blocker: AccountState.Blocker) -> String:
 	match blocker:
-		HeroProgress.Blocker.LEVEL:
+		AccountState.Blocker.LEVEL:
 			return "falta nível"
-		HeroProgress.Blocker.REQUIRES:
+		AccountState.Blocker.REQUIRES:
 			return "exige %s" % _hero_data.find_talent(node.requires).title
-		HeroProgress.Blocker.POINTS:
+		AccountState.Blocker.POINTS:
 			return "faltam pontos"
-		HeroProgress.Blocker.ASHES:
+		AccountState.Blocker.ASHES:
 			return "faltam cinzas"
 	return "%s para pegar" % Controls.key(&"attack")
 

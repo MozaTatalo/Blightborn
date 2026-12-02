@@ -318,6 +318,39 @@ Feito em 2026-12-02. As salas do mundo agora são salas do servidor. Os inimigos
 - O sangramento e a queimadura aparecem como número, sem as brasas e o sangue pingando.
 - Quem perde a conexão no meio de uma sala fica nela sem inimigos, jogando local. Reconexão é da etapa 8.
 
+## Etapa 4, primeira parte: conta e progresso no servidor
+
+Feito em 2026-12-02. O que o jogador guarda (cinzas, nível, árvore, provisões, herói e classe) agora mora no servidor. Falta só trocar a identificação provisória pelo login do Discord, que depende de o Italo criar o aplicativo lá.
+
+**Como funciona**
+- `AccountState` (`src/core/app/account_state.gd`): os números da conta e **todas as regras** para mexer neles (comprar nó, refazer a árvore, comprar provisão, somar experiência). Sem nós, sem sinais, sem disco. O mesmo código roda no servidor (a conta de verdade) e no cliente (o espelho que as telas leem).
+- `Profile` e `HeroProgress` continuam sendo o que as telas chamam, mas viraram uma casca sobre o `AccountState`. Nenhuma tela mudou.
+- Online, toda mudança é um **pedido** (`Net.request`): o cliente aplica na hora no espelho, para a tela responder sem esperar, e manda o pedido. O servidor aplica com as mesmas regras na conta de verdade e devolve a conta como ficou. **A do servidor sempre vence.** Pedido impossível (sem cinzas, sem nível) simplesmente não acontece lá, e o espelho volta ao que era.
+- `ServerAccounts` (`src/net/server/server_accounts.gd`): uma conta por arquivo em `user://server/accounts`, gravada de 5 em 5 segundos e na saída, com troca de arquivo para não corromper.
+- Pedidos só valem no Refúgio (é onde ficam a santa e a Coletora).
+- A ficha do herói oficial sai da conta (`HeroLoadout.from_account`). **O servidor não confia mais em nada que o cliente diga sobre o próprio herói.**
+
+**Experiência, cinzas e a regra de morte**
+- Inimigo caiu: quem está na sala ganha a experiência direto na conta, e as cinzas vão para a bolsa da incursão, no servidor.
+- Voltou andando e vivo ao Refúgio: a bolsa é guardada. **Morreu, ou saiu do mundo de qualquer outro jeito (inclusive fechando o jogo): perde o que carregava** desde a última volta ao Refúgio. A vela votiva salva metade. A experiência fica.
+- Ataduras e provisões da incursão saem da conta quando o herói deixa o Refúgio. A atadura é um botão da entrada do herói (`HeroInput.ITEM`), e quem cura é o servidor.
+
+**Quem é quem (provisório)**
+- O jogo gera uma chave secreta na primeira vez e guarda em `user://account.json`. O servidor acha a conta por ela (`device:CHAVE`). Com o Discord, a identidade passa a ser `discord:ID`, e nada mais muda no servidor.
+- Apelido: na primeira entrada o jogo pergunta ("Como você quer ser chamado?") e o servidor guarda na conta.
+- No servidor da própria máquina, a primeira conta **herda o progresso que o jogador já tinha** (`user://profile.json`). Online, o arquivo local não é mais tocado.
+- Os atalhos do Pátio de Treino (subir nível, ganhar cinzas) só funcionam no servidor da própria máquina.
+
+**Testado**
+- Conta criada com o progresso antigo; abate sobe a experiência e o nível no servidor; voltar andando guarda as cinzas; o arquivo da conta confere.
+- Comprar nó da árvore e atadura pelo pedido: cinzas descontadas no servidor, atadura levada para a incursão, usada (cura feita pelo servidor) e gasta.
+- Dois jogos no mesmo PC: cada um com a própria conta.
+- Com menu ou diálogo aberto no Refúgio, o herói online segue na física (antes dava erro no console).
+
+**Falta nesta etapa**
+- Login pelo Discord (precisa do Client ID do aplicativo).
+- Poções com número fixo por saída e a metade para quem responde um chamado: entram com as missões (etapa 7).
+
 ## Hospedagem
 
 O que importa: **data center em São Paulo** (ping de 10 a 60 ms para o Brasil), porta UDP liberada, 2 núcleos, 2 GB ou mais de memória e tráfego incluso generoso.
@@ -392,7 +425,7 @@ Seguindo estas regras, a IA dos inimigos, as habilidades e as salas novas podem 
 | 1 | **Herói pronto para a rede** (feito em 2026-12-02) | Ver [[#Etapa 1 feita: herói pronto para a rede]]. | Grande |
 | 2 | **Fundação de rede** (feita em 2026-12-02, no Refúgio) | Ver [[#Etapa 2 feita: Refúgio online]]. As salas do mundo entram no servidor junto com os inimigos, na etapa 3. | Grande |
 | 3 | **Inimigos e combate no servidor** (feita em 2026-12-02) | Ver [[#Etapa 3 feita: salas do mundo e combate no servidor]]. | Grande |
-| 4 | **Contas e progresso** | Login pelo Discord e apelido, perfil no servidor, cinzas, poções por saída, regra de morte no Mundo. | Médio |
+| 4 | **Contas e progresso** (primeira parte feita em 2026-12-02) | Ver [[#Etapa 4, primeira parte: conta e progresso no servidor]]. Falta o login pelo Discord. | Médio |
 | 5 | **Servidor no ar** | VPS, script de publicação, registros, cópia de segurança, bloqueio de versão antiga. | Pequeno |
 | 6 | **Região viva** | Praga, obras, eventos e chefe global no relógio do servidor. | Médio |
 | 7 | **Missões** | Instâncias privadas, grupo, sinal de socorro e Quadro de Chamados. | Médio |
@@ -408,14 +441,15 @@ A etapa 0 vem antes de qualquer trabalho caro: se a esquiva com o servidor manda
 2. **Hospedagem.** Jogadores do Brasil (**decidido em 2026-12-02**), então o servidor fica em São Paulo. Falta só contratar na hora certa: recomendo PC do Italo no protótipo e Hostinger KVM 2 em São Paulo quando abrir.
 3. ~~Login.~~ **Decidido em 2026-12-02: pelo Discord, jogador escolhe só o apelido.**
 4. ~~Refúgio.~~ **Decidido em 2026-12-02: compartilhado.** É mais uma sala, sem inimigos; os jogadores se veem no lobby.
-5. **Sala cheia.** Recomendo abrir uma segunda camada da sala em vez de fila de espera.
-6. ~~Ordem do trabalho.~~ **Decidido em 2026-12-02: começar já pelo protótipo (etapa 0).** A IA dos inimigos segue em paralelo, respeitando as cinco regras acima.
+5. **Aplicativo no Discord.** Criar em discord.com/developers/applications e passar o Client ID. O segredo (Client Secret) não vai para o chat nem para o repositório: fica só no servidor.
+6. **Queda de conexão no Mundo.** Hoje conta como não ter voltado (perde o que carregava), para ninguém fugir da morte fechando o jogo. Se preferir uma tolerância (ex.: 60 s para reconectar), entra na etapa 8.
+7. **Sala cheia.** Recomendo abrir uma segunda camada da sala em vez de fila de espera.
+8. ~~Ordem do trabalho.~~ **Decidido em 2026-12-02: começar já pelo protótipo (etapa 0).** A IA dos inimigos segue em paralelo, respeitando as cinco regras acima.
 
 ## Questões em aberto (design, não bloqueiam)
 
 - A vida e a quantidade de inimigos crescem com o número de jogadores na sala?
 - Com 50 na sala, de quem é o drop do inimigo comum? Sugestão: drop individual para quem causou dano.
-- Jogador que cai da conexão no meio do Mundo: conta como morte ou volta ao Refúgio com o que tinha?
 
 ## Fontes
 

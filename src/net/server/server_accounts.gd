@@ -1,0 +1,79 @@
+class_name ServerAccounts
+extends RefCounted
+## As contas dos jogadores, guardadas no servidor.
+##
+## Cada conta é um arquivo em [code]user://server/accounts[/code] com o
+## apelido e o [AccountState] (cinzas, níveis, árvore, provisões). O cliente
+## nunca manda esses números: ele pede ("comprar este nó") e o servidor
+## decide com as mesmas regras.
+##
+## Quem é quem: a conta é achada por uma identidade em texto. Hoje é
+## [code]device:CHAVE[/code], uma chave secreta que o jogo gera e guarda na
+## máquina do jogador. Com o login pelo Discord passa a ser
+## [code]discord:ID[/code], sem mudar mais nada aqui.
+
+const FOLDER := "user://server/accounts"
+
+## Servidor só desta máquina: a primeira conta herda o progresso que o
+## jogador já tinha no jogo offline.
+var import_local_profile: bool = false
+
+## identidade -> conta carregada
+var _loaded: Dictionary[String, Dictionary] = {}
+
+
+## A conta da [param identity], criada se não existir:
+## { "id": String, "nick": String, "state": AccountState, "dirty": bool }.
+func open(identity: String) -> Dictionary:
+	if _loaded.has(identity):
+		return _loaded[identity]
+	var id := identity.sha256_text().left(24)
+	var account := {"id": id, "nick": "", "state": AccountState.new(), "dirty": false}
+	var path := _path(id)
+	if FileAccess.file_exists(path):
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+		if parsed is Dictionary:
+			account["nick"] = str((parsed as Dictionary).get("nick", ""))
+			var saved: Variant = (parsed as Dictionary).get("state")
+			if saved is Dictionary:
+				(account["state"] as AccountState).load_dict(saved)
+	elif import_local_profile:
+		var old := Profile.read_disk()
+		if not old.is_empty():
+			(account["state"] as AccountState).load_dict(old)
+		account["dirty"] = true
+	_loaded[identity] = account
+	return account
+
+
+## Grava as contas que mudaram.
+func flush() -> void:
+	for account: Dictionary in _loaded.values():
+		if account["dirty"]:
+			_save(account)
+
+
+## O jogador saiu: grava e tira da memória.
+func close(identity: String) -> void:
+	if not _loaded.has(identity):
+		return
+	_save(_loaded[identity])
+	_loaded.erase(identity)
+
+
+func _save(account: Dictionary) -> void:
+	DirAccess.make_dir_recursive_absolute(FOLDER)
+	# Grava ao lado e troca: um corte de energia no meio não estraga a conta.
+	var path := _path(account["id"])
+	var file := FileAccess.open(path + ".tmp", FileAccess.WRITE)
+	if file == null:
+		push_error("ServerAccounts: não consegui gravar %s" % path)
+		return
+	file.store_string(JSON.stringify({"nick": account["nick"], "state": (account["state"] as AccountState).to_dict()}))
+	file.close()
+	DirAccess.rename_absolute(path + ".tmp", path)
+	account["dirty"] = false
+
+
+func _path(id: String) -> String:
+	return "%s/%s.json" % [FOLDER, id]

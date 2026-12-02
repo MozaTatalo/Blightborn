@@ -13,6 +13,8 @@ extends SubViewport
 
 ## Algo aconteceu que todos na sala precisam saber (pacote pronto).
 signal event(packet: PackedByteArray)
+## Um morador caiu: quem está na sala ganha a experiência e as cinzas.
+signal enemy_fell(xp: int, ashes: float)
 
 const HERO_SCENE := preload("res://src/actors/heroes/hero.tscn")
 ## Onde aparece quem chega do mundo ao Refúgio, medido da ponta direita para dentro (px).
@@ -21,6 +23,8 @@ const COMMON_RESPAWN := 120.0
 const BOSS_RESPAWN := 300.0
 ## Até que distância (px) de uma passagem a saída ainda conta como por ela.
 const EXIT_SLACK := 72.0
+const ASHES_PER_KILL := 1.0
+const ASHES_PER_BOSS := 30.0
 
 var room_id: StringName
 var players: Dictionary[int, ServerPlayer] = {}
@@ -157,6 +161,23 @@ func _on_enemy_died(enemy: Enemy, index: int) -> void:
 	buffer.put_u8(index)
 	buffer.put_u16(enemy.xp_reward)
 	buffer.put_u16(_player_id_of(enemy.last_attacker))
+	event.emit(buffer.data_array)
+	enemy_fell.emit(enemy.xp_reward, ASHES_PER_BOSS if layout.spawns[index].is_boss else ASHES_PER_KILL)
+
+
+## O jogador apertou o botão da atadura: cura, se houver uma e fizer falta.
+func use_bandage(player: ServerPlayer) -> void:
+	var hero := player.hero
+	if layout == null or player.bandages <= 0 or not is_instance_valid(hero) or hero.health.is_dead:
+		return
+	if hero.health.current_health >= hero.health.max_health:
+		return
+	player.bandages -= 1
+	player.profile_dirty = true
+	hero.health.heal(SupplyCatalog.BANDAGE_HEAL)
+	var buffer := _event(NetProtocol.EV_HEAL)
+	buffer.put_u16(player.id)
+	buffer.put_u16(SupplyCatalog.BANDAGE_HEAL)
 	event.emit(buffer.data_array)
 
 

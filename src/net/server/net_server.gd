@@ -31,12 +31,16 @@ var _next_id: int = 1
 ## sala -> quedas dela (ver [member ServerRoom.fallen]); dura mais que a sala.
 var _fallen: Dictionary[StringName, Dictionary] = {}
 var _local_only: bool = false
+var _accounts := ServerAccounts.new()
+## Identidades conectadas agora (uma conta, uma conexão).
+var _online: Dictionary[String, bool] = {}
 var _idle: float = 0.0
 
 
 ## [param local_only]: só aceita conexão da própria máquina (servidor embutido).
 func start(port: int, local_only: bool) -> Error:
 	_local_only = local_only
+	_accounts.import_local_profile = local_only
 	var peer := ENetMultiplayerPeer.new()
 	if local_only:
 		peer.set_bind_ip("127.0.0.1")
@@ -66,6 +70,12 @@ func _physics_process(delta: float) -> void:
 	if tick % NetProtocol.SNAPSHOT_EVERY == 0:
 		for room: ServerRoom in _rooms.values():
 			_send_snapshots(room)
+	if tick % 15 == 0:
+		for player: ServerPlayer in _players.values():
+			if player.profile_dirty:
+				_send_profile(player)
+	if tick % 300 == 0:
+		_accounts.flush()
 	step_usec = lerpf(step_usec, float(Time.get_ticks_usec() - began), 0.05)
 	if _local_only:
 		_idle = 0.0 if not _api.get_peers().is_empty() else _idle + delta
@@ -80,6 +90,10 @@ func _on_peer_disconnected(peer: int) -> void:
 		return
 	var player: ServerPlayer = _players[_peers[peer]]
 	_leave_room(player)
+	# Cair no meio do mundo conta como não ter voltado: o que carregava se perde.
+	player.finish_run(false)
+	_accounts.close(player.identity)
+	_online.erase(player.identity)
 	_players.erase(player.id)
 	_peers.erase(peer)
 
@@ -103,8 +117,8 @@ func _on_packet(peer: int, packet: PackedByteArray) -> void:
 			_on_enter_room(player, buffer)
 		NetProtocol.LEAVE_ROOM:
 			_leave_room(player)
-		NetProtocol.LOADOUT:
-			_on_loadout(player, buffer)
+		NetProtocol.REQUEST:
+			_on_request(player, buffer)
 
 
 func _on_hello(peer: int, buffer: StreamPeerBuffer) -> void:
@@ -120,21 +134,31 @@ func _on_hello(peer: int, buffer: StreamPeerBuffer) -> void:
 	var data: Variant = JSON.parse_string(buffer.get_utf8_string())
 	if not data is Dictionary:
 		return
+	var hello: Dictionary = data
 	var player := ServerPlayer.new()
 	player.id = _next_id
 	_next_id += 1
 	player.peer = peer
-	player.nick = _clean_nick(str((data as Dictionary).get("nick", "")), player.id)
-	var loadout: Variant = (data as Dictionary).get("loadout")
-	if loadout is Dictionary:
-		player.loadout = HeroLoadout.from_dict(loadout)
+	# Quem é: a chave secreta da máquina do jogador. Sem chave, visitante.
+	var key := str(hello.get("key", ""))
+	player.identity = "device:" + key if key.length() >= 16 and key.length() <= 128 else "guest:%d" % player.id
+	# Segunda janela com a mesma chave (dois jogos no mesmo PC): outra conta.
+	while _online.has(player.identity):
+		player.identity += "+"
+	_online[player.identity] = true
+	player.account = _accounts.open(player.identity)
+	# Sem apelido escolhido ainda, aparece com um provisório.
+	player.nick = _clean_nick(str(player.account["nick"]), player.id)
+	player.loadout = HeroLoadout.from_account(player.state())
 	_players[player.id] = player
 	_peers[peer] = player.id
 	var welcome := StreamPeerBuffer.new()
 	welcome.put_u8(NetProtocol.WELCOME)
 	welcome.put_u16(player.id)
 	welcome.put_utf8_string(player.nick)
+	welcome.put_u8(1 if str(player.account["nick"]) != "" else 0)
 	_send(peer, welcome, true)
+	_send_profile(player)
 
 
 func _clean_nick(raw: String, id: int) -> String:
@@ -153,11 +177,22 @@ func _on_enter_room(player: ServerPlayer, buffer: StreamPeerBuffer) -> void:
 	_leave_room(player)
 	if not _may_enter(player, room_id, exit_id):
 		return
+	if room_id == WorldAtlas.REFUGE:
+		# Chegou andando e vivo: guarda o que trouxe. De outro jeito, perde.
+		var walked_in := player.exit_taken != null and player.exit_taken.to_room == WorldAtlas.REFUGE \
+			and not player.carry.is_empty()
+		player.finish_run(walked_in)
+		player.loadout = HeroLoadout.from_account(player.state())
+	elif not player.in_run:
+		player.begin_run()
+		player.loadout = HeroLoadout.from_account(player.state())
+		player.loadout.supplies = player.run_supplies.duplicate()
 	if not _rooms.has(room_id):
 		if not _fallen.has(room_id):
 			_fallen[room_id] = {}
 		var created := ServerRoom.new(room_id, _fallen[room_id])
 		created.event.connect(_broadcast.bind(created))
+		created.enemy_fell.connect(_reward.bind(created))
 		add_child(created)
 		_rooms[room_id] = created
 	var room: ServerRoom = _rooms[room_id]
@@ -222,16 +257,75 @@ func _leave_room(player: ServerPlayer) -> void:
 		room.queue_free()
 
 
-func _on_loadout(player: ServerPlayer, buffer: StreamPeerBuffer) -> void:
-	var data: Variant = JSON.parse_string(buffer.get_utf8_string())
-	if not data is Dictionary:
+# --- Conta -------------------------------------------------------------------------
+
+## Um morador caiu: experiência na conta e cinzas na bolsa de quem está na sala.
+func _reward(xp: int, ashes: float, room: ServerRoom) -> void:
+	for player: ServerPlayer in room.players.values():
+		player.state().add_xp(player.loadout.hero_id, xp)
+		var mult := 1.0
+		if is_instance_valid(player.hero):
+			mult += player.hero.stats.value(&"ash_mult")
+		player.carried_ashes += ashes * mult
+		player.touch()
+
+
+## Pedido do jogador sobre a própria conta. As regras são as do
+## [AccountState]; pedido que não cabe é ignorado, e a resposta é sempre a
+## conta como ficou. Só vale no Refúgio (é lá que ficam a santa e a Coletora).
+func _on_request(player: ServerPlayer, buffer: StreamPeerBuffer) -> void:
+	var parsed: Variant = JSON.parse_string(buffer.get_utf8_string())
+	if not parsed is Dictionary:
 		return
-	player.loadout = HeroLoadout.from_dict(data)
-	# Só no Refúgio o herói é refeito na hora; lá fora vale na próxima sala
-	# (senão trocar de ficha no meio da luta seria uma cura de graça).
-	if player.room != null and player.room.layout == null:
-		player.room.respawn_player(player)
-		_announce(player.room, player)
+	var ask: Dictionary = parsed
+	var state := player.state()
+	var hero_id := StringName(str(ask.get("hero", "")))
+	if player.room == null or player.room.layout == null:
+		match str(ask.get("do", "")):
+			"hero":
+				state.select_hero(hero_id)
+			"class":
+				state.select_class(hero_id, StringName(str(ask.get("class", ""))))
+			"buy":
+				state.buy(HeroRoster.find(hero_id).id, AccountState.find_node(hero_id, StringName(str(ask.get("node", "")))))
+			"respec":
+				state.respec(HeroRoster.find(hero_id).id)
+			"supply":
+				state.buy_supply(SupplyCatalog.find(StringName(str(ask.get("id", "")))))
+			"nick":
+				var wanted := _clean_nick(str(ask.get("nick", "")), 0)
+				if wanted != _clean_nick("", 0):
+					player.nick = wanted
+					player.account["nick"] = wanted
+					if player.room != null:
+						_announce(player.room, player)
+			# Atalhos do Pátio de Treino: só no servidor da própria máquina.
+			"debug_level":
+				if _local_only:
+					state.set_level(HeroRoster.find(hero_id).id, int(ask.get("level", 1)))
+			"debug_ashes":
+				if _local_only:
+					state.add_ashes(clampi(int(ask.get("amount", 0)), 0, 100000))
+			"debug_reset":
+				if _local_only:
+					state.progress.erase(String(HeroRoster.find(hero_id).id))
+	player.touch()
+	_send_profile(player)
+	# A ficha mudou (herói, classe, árvore): refaz o herói oficial no Refúgio.
+	var fresh := HeroLoadout.from_account(state)
+	if JSON.stringify(fresh.to_dict()) != JSON.stringify(player.loadout.to_dict()) and not player.in_run:
+		player.loadout = fresh
+		if player.room != null:
+			player.room.respawn_player(player)
+			_announce(player.room, player)
+
+
+func _send_profile(player: ServerPlayer) -> void:
+	player.profile_dirty = false
+	var buffer := StreamPeerBuffer.new()
+	buffer.put_u8(NetProtocol.PROFILE)
+	buffer.put_utf8_string(JSON.stringify(player.profile_dict()))
+	_send(player.peer, buffer, true)
 
 
 # --- Entrada e simulação -----------------------------------------------------------
@@ -273,7 +367,11 @@ func _step_player(player: ServerPlayer, delta: float) -> void:
 		player.inputs.erase(player.next_tick)
 		player.ack = player.next_tick
 		player.next_tick += 1
-	player.hero.tick(HeroInput.unpack(player.last_input), delta)
+	var input := HeroInput.unpack(player.last_input)
+	if input.held(HeroInput.ITEM) and not player.item_held:
+		player.room.use_bandage(player)
+	player.item_held = input.held(HeroInput.ITEM)
+	player.hero.tick(input, delta)
 
 
 # --- Retratos ----------------------------------------------------------------------

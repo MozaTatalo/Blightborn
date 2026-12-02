@@ -1,0 +1,233 @@
+class_name AccountState
+extends RefCounted
+## O que um jogador guarda entre sessões, e as regras para mexer nisso.
+##
+## Herói escolhido, classe de cada herói, cinzas, nível e árvore de cada
+## herói, provisões. Só dados e contas, nada de nós, sinais ou disco: o
+## mesmo código roda no servidor (a conta de verdade, uma por jogador) e no
+## cliente (o espelho que as telas leem, [code]Profile[/code] e
+## [code]HeroProgress[/code]). Online, o cliente aplica o pedido na hora e o
+## servidor responde com a conta como ela ficou; a dele sempre vence.
+
+## Por que um nó não pode ser comprado agora (ver [method blocker]).
+enum Blocker { NONE, COMPLETE, LEVEL, REQUIRES, POINTS, ASHES }
+
+## Fração das cinzas gastas na árvore que volta ao refazê-la.
+const RESPEC_REFUND := 0.5
+
+var selected_hero: StringName = &"wanderer"
+var ashes: int = 0
+var best_wave: int = 0
+var best_kills: int = 0
+## herói -> { "level", "xp", "ranks": { nó -> grau } }
+var progress: Dictionary = {}
+## herói -> classe em uso
+var classes: Dictionary = {}
+## provisão -> quantidade
+var supplies: Dictionary = {}
+
+
+# --- Cinzas -----------------------------------------------------------------------
+
+func add_ashes(amount: int) -> void:
+	if amount > 0:
+		ashes += amount
+
+
+func spend(cost: int) -> bool:
+	if cost < 0 or cost > ashes:
+		return false
+	ashes -= cost
+	return true
+
+
+# --- Herói e classe -----------------------------------------------------------------
+
+## Escolhe o herói, se ele existir.
+func select_hero(hero_id: StringName) -> void:
+	selected_hero = HeroRoster.find(hero_id).id
+
+
+## Classe em uso de [param hero_id] (vazio = a de origem do herói).
+func selected_class(hero_id: StringName) -> StringName:
+	return StringName(str(classes.get(String(hero_id), "")))
+
+
+func select_class(hero_id: StringName, class_id: StringName) -> void:
+	var hero := HeroRoster.find(hero_id)
+	classes[String(hero.id)] = String(hero.find_class(class_id).id)
+
+
+# --- Provisões -----------------------------------------------------------------------
+
+func supply_count(supply_id: StringName) -> int:
+	return int(supplies.get(String(supply_id), 0))
+
+
+func buy_supply(supply: SupplyData) -> bool:
+	if supply == null or supply_count(supply.id) >= supply.max_count or not spend(supply.cost):
+		return false
+	supplies[String(supply.id)] = supply_count(supply.id) + 1
+	return true
+
+
+## Tira [param amount] unidades (até zerar). Devolve quantas saíram.
+func take_supply(supply_id: StringName, amount: int) -> int:
+	var taken := mini(amount, supply_count(supply_id))
+	if taken > 0:
+		supplies[String(supply_id)] = supply_count(supply_id) - taken
+	return taken
+
+
+func return_supply(supply_id: StringName, amount: int) -> void:
+	if amount > 0:
+		supplies[String(supply_id)] = supply_count(supply_id) + amount
+
+
+# --- Nível e XP -----------------------------------------------------------------------
+
+func level(hero_id: StringName) -> int:
+	return clampi(int(entry(hero_id).get("level", 1)), 1, LevelCurve.MAX_LEVEL)
+
+
+## XP já juntado dentro do nível atual.
+func xp(hero_id: StringName) -> int:
+	return int(entry(hero_id).get("xp", 0))
+
+
+## Soma XP e sobe quantos níveis couberem. Devolve os níveis alcançados.
+func add_xp(hero_id: StringName, amount: int) -> Array[int]:
+	var gained: Array[int] = []
+	var current := level(hero_id)
+	if amount <= 0 or current >= LevelCurve.MAX_LEVEL:
+		return gained
+	var data := entry(hero_id)
+	var pool := xp(hero_id) + amount
+	while current < LevelCurve.MAX_LEVEL and pool >= LevelCurve.xp_to_next(current):
+		pool -= LevelCurve.xp_to_next(current)
+		current += 1
+		gained.append(current)
+	data["level"] = current
+	data["xp"] = pool if current < LevelCurve.MAX_LEVEL else 0
+	progress[String(hero_id)] = data
+	return gained
+
+
+func set_level(hero_id: StringName, new_level: int) -> void:
+	var data := entry(hero_id)
+	data["level"] = clampi(new_level, 1, LevelCurve.MAX_LEVEL)
+	data["xp"] = 0
+	progress[String(hero_id)] = data
+
+
+# --- Árvore ---------------------------------------------------------------------------
+
+## Graus que o herói tem no nó [param node_id].
+func rank(hero_id: StringName, node_id: StringName) -> int:
+	var ranks: Variant = entry(hero_id).get("ranks", {})
+	return int((ranks as Dictionary).get(String(node_id), 0)) if ranks is Dictionary else 0
+
+
+func points_spent(hero_id: StringName) -> int:
+	var spent := 0
+	for node: TalentData in HeroRoster.find(hero_id).all_nodes():
+		for owned: int in mini(rank(hero_id, node.id), node.max_rank()):
+			spent += node.costs[owned]
+	return spent
+
+
+## Cinzas já pagas pelos graus que o herói tem.
+func ashes_spent(hero_id: StringName) -> int:
+	var spent := 0
+	for node: TalentData in HeroRoster.find(hero_id).all_nodes():
+		for owned: int in mini(rank(hero_id, node.id), node.max_rank()):
+			spent += node.ash_cost_after(owned)
+	return spent
+
+
+func respec_refund(hero_id: StringName) -> int:
+	return floori(ashes_spent(hero_id) * RESPEC_REFUND)
+
+
+func points_free(hero_id: StringName) -> int:
+	return LevelCurve.points_at(level(hero_id)) - points_spent(hero_id)
+
+
+## O que impede comprar o próximo grau de [param node] ([constant Blocker.NONE] = pode).
+func blocker(hero_id: StringName, node: TalentData) -> Blocker:
+	var owned := rank(hero_id, node.id)
+	if owned >= node.max_rank():
+		return Blocker.COMPLETE
+	if node.requires != &"" and rank(hero_id, node.requires) <= 0:
+		return Blocker.REQUIRES
+	if level(hero_id) < node.level_after(owned):
+		return Blocker.LEVEL
+	if points_free(hero_id) < node.cost_after(owned):
+		return Blocker.POINTS
+	if ashes < node.ash_cost_after(owned):
+		return Blocker.ASHES
+	return Blocker.NONE
+
+
+## Compra um grau do nó. Retorna [code]false[/code] se não puder.
+func buy(hero_id: StringName, node: TalentData) -> bool:
+	if node == null or blocker(hero_id, node) != Blocker.NONE or not spend(node.ash_cost_after(rank(hero_id, node.id))):
+		return false
+	var data := entry(hero_id)
+	var ranks: Dictionary = data.get("ranks", {})
+	ranks[String(node.id)] = rank(hero_id, node.id) + 1
+	data["ranks"] = ranks
+	progress[String(hero_id)] = data
+	return true
+
+
+## Refaz a árvore: todos os pontos voltam, e parte das cinzas pagas também.
+func respec(hero_id: StringName) -> bool:
+	if points_spent(hero_id) <= 0:
+		return false
+	var refund := respec_refund(hero_id)
+	var data := entry(hero_id)
+	data["ranks"] = {}
+	progress[String(hero_id)] = data
+	add_ashes(refund)
+	return true
+
+
+## O nó [param node_id] da árvore de [param hero_id], ou [code]null[/code].
+static func find_node(hero_id: StringName, node_id: StringName) -> TalentData:
+	for node: TalentData in HeroRoster.find(hero_id).all_nodes():
+		if node.id == node_id:
+			return node
+	return null
+
+
+func entry(hero_id: StringName) -> Dictionary:
+	var data: Variant = progress.get(String(hero_id))
+	return data if data is Dictionary else {}
+
+
+# --- Dicionário (disco e rede) -------------------------------------------------------
+
+func to_dict() -> Dictionary:
+	return {
+		"version": 2,
+		"selected_hero": String(selected_hero),
+		"ashes": ashes,
+		"best_wave": best_wave,
+		"best_kills": best_kills,
+		"classes": classes,
+		"supplies": supplies,
+		"progress": progress,
+	}
+
+
+func load_dict(data: Dictionary) -> void:
+	selected_hero = StringName(str(data.get("selected_hero", "wanderer")))
+	ashes = maxi(int(data.get("ashes", 0)), 0)
+	best_wave = int(data.get("best_wave", 0))
+	best_kills = int(data.get("best_kills", 0))
+	classes = data.get("classes", {}) if data.get("classes") is Dictionary else {}
+	supplies = data.get("supplies", {}) if data.get("supplies") is Dictionary else {}
+	progress = data.get("progress", {}) if data.get("progress") is Dictionary else {}
+	if str(classes.get("wanderer", "")) == "errant":
+		classes["wanderer"] = "general"

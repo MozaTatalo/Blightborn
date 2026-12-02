@@ -23,7 +23,9 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"use_item"):
+	# Numa sala do servidor a atadura vai junto com a entrada do herói, e é
+	# ele quem cura.
+	if event.is_action_pressed(&"use_item") and not Net.in_server_room():
 		_use_bandage()
 
 

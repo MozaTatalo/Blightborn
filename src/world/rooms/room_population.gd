@@ -97,21 +97,19 @@ func spawn_puppet(index: int) -> Enemy:
 	return enemy
 
 
-## O servidor avisou que o morador [param index] caiu: cinzas e registro.
+## O servidor avisou que o morador [param index] caiu. A experiência e as
+## cinzas quem dá é ele; aqui fica o registro e o aviso do chefe.
 func puppet_died(index: int) -> void:
 	var layout := map.layout
 	if index >= layout.spawns.size():
 		return
 	var spawn := layout.spawns[index]
-	var mult := 1.0 + (hero.stats.value(&"ash_mult") if hero else 0.0)
 	if spawn.is_boss:
 		boss = null
 		WorldState.report_boss_defeated(layout.id)
-		RunRecord.add_ashes(ashes_per_boss * mult)
 		boss_fell.emit(spawn.title)
 	else:
 		WorldState.report_kill(layout.id, spawn.id)
-		RunRecord.add_ashes(ashes_per_kill * mult)
 
 
 func _on_enemy_died(_enemy: Enemy, room_id: StringName, spawn: RoomSpawn) -> void:

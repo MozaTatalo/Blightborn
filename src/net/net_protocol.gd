@@ -6,7 +6,7 @@ extends RefCounted
 ## Ver docs/04_Sistemas/Arquitetura Online.md.
 
 ## Sobe sempre que uma mensagem ou regra de simulação muda.
-const VERSION := 2
+const VERSION := 3
 const PORT := 24565
 const MAX_PLAYERS := 64
 const TICK_RATE := 60
@@ -25,7 +25,8 @@ const HELLO := 1
 const INPUT := 2
 const ENTER_ROOM := 3
 const LEAVE_ROOM := 4
-const LOADOUT := 5
+## Pedido sobre a conta (comprar nó, trocar de classe...), em JSON.
+const REQUEST := 6
 ## Servidor -> cliente.
 const WELCOME := 10
 const REJECT := 11
@@ -35,6 +36,8 @@ const PLAYER_LEFT := 14
 const SNAPSHOT := 15
 ## Algo aconteceu na sala (dano, morte, esquiva): um por pacote, confiável.
 const EVENT := 16
+## A conta e a incursão do jogador, como o servidor as tem (JSON).
+const PROFILE := 17
 
 ## Tipos de acontecimento ([constant EVENT]).
 const EV_ENEMY_HIT := 1
@@ -42,6 +45,7 @@ const EV_ENEMY_DIED := 2
 const EV_HERO_HIT := 3
 const EV_PERFECT_DODGE := 4
 const EV_STRIKE := 5
+const EV_HEAL := 6
 
 ## Marcas de um golpe num inimigo ([constant EV_ENEMY_HIT]).
 const HIT_HEAVY := 1

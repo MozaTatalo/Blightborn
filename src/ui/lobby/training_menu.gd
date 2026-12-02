@@ -41,6 +41,7 @@ func _choose(row: Dictionary) -> void:
 			HeroProgress.set_level(hero_data.id, HeroProgress.level(hero_data.id) + LEVEL_STEP)
 		ASHES:
 			Profile.add_ashes(ASHES_STEP)
+			Net.request({"do": "debug_ashes", "amount": ASHES_STEP})
 		LEVEL_RESET:
 			HeroProgress.reset(hero_data.id)
 	if String(row["id"]).begins_with("test:"):

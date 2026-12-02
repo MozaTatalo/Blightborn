@@ -93,5 +93,14 @@ func finish(wave: int, kills: int, survived: bool) -> void:
 	carried_changed.emit()
 
 
+## A incursão como o servidor a tem (cinzas carregadas, ataduras): vale a dele.
+func apply_server(run: Dictionary) -> void:
+	if not in_run or not bool(run.get("in_run", false)):
+		return
+	carried_ashes = int(run.get("carried", carried_ashes))
+	bandages = int(run.get("bandages", bandages))
+	carried_changed.emit()
+
+
 func has_runs() -> bool:
 	return runs > 0

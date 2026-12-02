@@ -20,6 +20,8 @@ const SKILL_4 := 128
 ## Direcional como botão (para os dois toques da corrida); a intensidade vai em [member move].
 const LEFT := 256
 const RIGHT := 512
+## Usar a provisão de mão (atadura). Quem trata é o dono da incursão, não o herói.
+const ITEM := 1024
 
 ## Botões que valem pelo aperto (entram no [InputBuffer]), com a ação do mapa de teclas.
 const PRESS_ACTIONS: Dictionary[StringName, int] = {
@@ -27,7 +29,7 @@ const PRESS_ACTIONS: Dictionary[StringName, int] = {
 	&"skill_1": SKILL_1, &"skill_2": SKILL_2, &"skill_3": SKILL_3, &"skill_4": SKILL_4,
 }
 const HELD_ACTIONS: Dictionary[StringName, int] = {
-	&"move_down": DOWN, &"move_left": LEFT, &"move_right": RIGHT,
+	&"move_down": DOWN, &"move_left": LEFT, &"move_right": RIGHT, &"use_item": ITEM,
 }
 
 const _MOVE_STEPS := 127.0
@@ -55,7 +57,7 @@ func pack() -> int:
 static func unpack(packed: int) -> HeroInput:
 	var input := HeroInput.new()
 	input.move = clampi(((packed >> 16) & 0xFF) - 128, -127, 127)
-	input.buttons = packed & 0x3FF
+	input.buttons = packed & 0x7FF
 	return input
 
 

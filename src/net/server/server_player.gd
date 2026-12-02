@@ -5,7 +5,20 @@ extends RefCounted
 var id: int = 0
 var peer: int = 0
 var nick: String = ""
+## Quem é este jogador para o [ServerAccounts] e a conta dele.
+var identity: String = ""
+var account: Dictionary = {}
 var loadout := HeroLoadout.new()
+## Incursão em curso (fora do Refúgio): cinzas ainda não guardadas,
+## ataduras e provisões levadas. Quem morre perde o que carrega.
+var in_run: bool = false
+var carried_ashes: float = 0.0
+var bandages: int = 0
+var run_supplies: Array[StringName] = []
+## A conta ou a incursão mudou: o cliente precisa saber.
+var profile_dirty: bool = true
+## O botão da atadura estava apertado no passo anterior.
+var item_held: bool = false
 var room: ServerRoom
 ## O herói oficial deste jogador, simulado no servidor.
 var hero: Hero
@@ -42,3 +55,56 @@ func reset_inputs() -> void:
 
 func info() -> Dictionary:
 	return {"id": id, "nick": nick, "hero": String(loadout.hero_id), "class": String(loadout.class_id)}
+
+
+func state() -> AccountState:
+	return account["state"]
+
+
+## Algo na conta mudou: grava depois e avisa o cliente.
+func touch() -> void:
+	account["dirty"] = true
+	profile_dirty = true
+
+
+## Sai do Refúgio para o mundo: separa o que vai junto.
+func begin_run() -> void:
+	in_run = true
+	carried_ashes = 0.0
+	run_supplies.clear()
+	for supply: SupplyData in SupplyCatalog.all():
+		if supply.kind == SupplyData.Kind.RUN_BUFF and state().take_supply(supply.id, 1) > 0:
+			run_supplies.append(supply.id)
+	bandages = state().take_supply(SupplyCatalog.BANDAGE, 99)
+	touch()
+
+
+## Fecha a incursão. [param survived]: voltou andando ao Refúgio (guarda
+## tudo) ou não (perde as cinzas e as ataduras; a vela votiva salva uma parte).
+func finish_run(survived: bool) -> void:
+	if not in_run:
+		return
+	in_run = false
+	var kept := 0
+	if survived:
+		kept = floori(carried_ashes)
+		state().return_supply(SupplyCatalog.BANDAGE, bandages)
+	elif SupplyCatalog.VOTIVE_CANDLE in run_supplies:
+		kept = floori(floori(carried_ashes) * SupplyCatalog.CANDLE_KEEP)
+	state().add_ashes(kept)
+	carried_ashes = 0.0
+	bandages = 0
+	run_supplies.clear()
+	touch()
+
+
+## A conta e a incursão, como viajam para o cliente.
+func profile_dict() -> Dictionary:
+	var supplies: Array[String] = []
+	for id: StringName in run_supplies:
+		supplies.append(String(id))
+	return {
+		"nick": nick,
+		"account": state().to_dict(),
+		"run": {"in_run": in_run, "carried": floori(carried_ashes), "bandages": bandages, "supplies": supplies},
+	}
