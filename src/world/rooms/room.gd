@@ -88,6 +88,7 @@ func _on_mission_ended(won: bool, _ashes: int) -> void:
 	if not won or _leaving:
 		return
 	_leaving = true
+	WorldState.note_deed(&"sos_helped" if WorldState.mission_helper else &"mission_won")
 	await get_tree().create_timer(MISSION_LINGER).timeout
 	RunRecord.finish(0, WorldState.kills, true)
 	WorldState.arrival_exit = &""
@@ -100,6 +101,7 @@ func _on_mission_abandoned() -> void:
 	if _leaving:
 		return
 	_leaving = true
+	WorldState.note_deed(&"mission_abandoned")
 	RunRecord.carried_ashes = 0
 	RunRecord.finish(0, WorldState.kills, true)
 	WorldState.arrival_exit = &""
@@ -108,5 +110,6 @@ func _on_mission_abandoned() -> void:
 
 
 func _on_hero_died() -> void:
+	WorldState.note_deed(&"died")
 	RunRecord.finish(0, WorldState.kills, false)
 	WorldState.fall()

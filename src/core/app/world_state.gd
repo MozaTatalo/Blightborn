@@ -60,6 +60,9 @@ var mission_sos: bool = false
 var mission_helper: bool = false
 ## O mural do Refúgio: [{ "key", "mission", "caller", "players" }].
 var sos_board: Array = []
+## O que o herói acabou de fazer lá fora (morreu, voltou, cumpriu missão...),
+## para o Refúgio comentar uma vez ("" = nada de novo). Ver [RefugeTalk.DEEDS].
+var last_deed: StringName = &""
 ## O espólio da região limpa, como o servidor o conta: { "eligible",
 ## "supporting", "clean", "minutes" } ({} = ainda não chegou).
 var spoil: Dictionary = {}
@@ -129,6 +132,18 @@ func mission() -> MissionData:
 	return MissionCatalog.find(mission_id) if mission_id != &"" else null
 
 
+## Anota o que o herói acabou de fazer (o mais recente fica).
+func note_deed(deed: StringName) -> void:
+	last_deed = deed
+
+
+## Entrega o último feito e o esquece: o Refúgio comenta uma vez só.
+func take_deed() -> StringName:
+	var deed := last_deed
+	last_deed = &""
+	return deed
+
+
 func set_works(entries: Array) -> void:
 	works = entries
 	works_changed.emit()
@@ -186,6 +201,7 @@ func apply_region_event(kind: int, seconds: int, progress: int, goal: int, last_
 	if kind != 0 and before == 0:
 		region_event_started.emit(kind)
 	elif kind == 0 and before != 0 and last_kind == before:
+		note_deed(&"event_won" if last_won else &"event_lost")
 		region_event_ended.emit(before, last_won)
 
 
@@ -229,6 +245,7 @@ func report_kill(id: StringName, spawn_id: StringName) -> void:
 
 func report_boss_defeated(id: StringName) -> void:
 	room_state(id).boss_defeated_at = Time.get_unix_time_from_system()
+	note_deed(&"boss")
 	kills += 1
 	boss_defeated.emit(id)
 

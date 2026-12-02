@@ -114,6 +114,13 @@ No Refúgio, o canteiro (caixote ao lado da fogueira) abre a lista. Cada confirm
 
 Falas por prioridade: últimos minutos do jogador, momento da história, estado da região, conversa de fundo. Não vale dentro das missões.
 
+### No jogo
+- **A Coletora reage.** Antes da troca ela comenta, nesta ordem: o que o herói acabou de fazer (morreu, voltou andando, cumpriu missão, respondeu a um sinal, abandonou, derrubou chefe, evento vencido ou perdido), uma vez só; depois o estado da região (praga dominou ou foi vencida, evento em curso, faixa da praga, obra que ficou de pé ou caiu). Sem notícia, a frase de sempre.
+- **Vozes do acampamento.** De tempos em tempos uma frase curta sobe da fogueira, das tendas ou das provisões. O que se ouve muda com a faixa da praga e com o evento em curso.
+- **A chegada.** A linha sob "O REFÚGIO" fala da região quando há trava ou evento.
+- Os fatos vêm do servidor (praga, eventos, obras, fim de missão); as falas são só texto, em `src/actors/npcs/refuge_talk.gd`, para o Italo reescrever. "Momento da história" ainda não existe.
+- Só a Coletora fala: ainda não há outros NPCs no Refúgio.
+
 ## Fora por enquanto
 
 - **Algozes:** removidos (decidido). Inimigos comuns são fracos demais para a promoção importar.

@@ -2,8 +2,9 @@ class_name CollectorTalk
 extends RefCounted
 ## Falas da Coletora quando o herói a procura no Refúgio.
 ##
-## Na primeira conversa de cada sessão ela se apresenta e o herói responde;
-## depois é só uma frase antes da troca.
+## Na primeira conversa de cada sessão ela se apresenta e o herói responde.
+## Depois ela reage: ao que o herói acabou de fazer e ao estado da região
+## ([RefugeTalk]); sem notícia nenhuma, é só uma frase antes da troca.
 
 const FIRST := "Cinzas. É só o que ainda vale alguma coisa. Traga as dos seus mortos e eu lhe dou o que os meus deixaram."
 const GREETINGS: Array[String] = [
@@ -22,9 +23,16 @@ static var _met: bool = false
 
 static func lines(hero_id: StringName) -> Array[Dictionary]:
 	if _met:
-		return [DialogueBox.line(&"collector", GREETINGS.pick_random())]
+		var said: Array[Dictionary] = []
+		for text: String in RefugeTalk.lines():
+			said.append(DialogueBox.line(&"collector", text))
+		if said.is_empty():
+			said.append(DialogueBox.line(&"collector", GREETINGS.pick_random()))
+		return said
 	_met = true
 	var result: Array[Dictionary] = [DialogueBox.line(&"collector", FIRST)]
 	if REPLIES.has(hero_id):
 		result.append(DialogueBox.line(hero_id, REPLIES[hero_id]))
+	for text: String in RefugeTalk.lines():
+		result.append(DialogueBox.line(&"collector", text))
 	return result

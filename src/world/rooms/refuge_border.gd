@@ -22,6 +22,7 @@ func _ready() -> void:
 		return
 	var walked_in := WorldState.arrival_exit == WorldAtlas.REFUGE_EXIT
 	if RunRecord.in_run and walked_in:
+		WorldState.note_deed(&"returned")
 		RunRecord.finish(0, WorldState.kills, true)
 	WorldState.rest()
 	WorldState.arrival_exit = &""

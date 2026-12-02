@@ -82,6 +82,13 @@ func _draw_plague_gauge() -> void:
 
 
 func _banner_sub() -> String:
+	# O estado da região fala mais alto que a última incursão.
+	if WorldState.plague_lock == ServerRegion.Lock.DOMINATED and WorldState.plague_lock_minutes > 0:
+		return "a praga dominou a região. o fogo é o que sobrou"
+	if WorldState.plague_lock == ServerRegion.Lock.DEFEATED and WorldState.plague_lock_minutes > 0:
+		return "a praga foi vencida. ninguém aqui sabe o que fazer com isso"
+	if WorldState.region_event != 0:
+		return "%s lá fora. o acampamento não dorme" % WorldState.event_title(WorldState.region_event).to_lower()
 	if not RunRecord.has_runs():
 		return "o fogo ainda resiste"
 	if RunRecord.last_survived:

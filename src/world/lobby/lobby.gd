@@ -64,6 +64,14 @@ func _ready() -> void:
 		site.global_position = map.marker_position(&"works")
 		site.mark(map.prop_sprite(&"crate", site.global_position))
 		site.interacted.connect(works_menu.open)
+	# As vozes de fundo do acampamento, que mudam com o estado da região.
+	var murmur := RefugeMurmur.new()
+	murmur.name = "Murmur"
+	add_child(murmur)
+	for marker: StringName in [&"campfire", &"collector"]:
+		murmur.spots.append(map.marker_position(marker))
+	# As tendas (ver o layout do Refúgio), longe da borda da tela.
+	murmur.spots.append(map.to_global(Vector2(206.0, 0.0)))
 	if collector:
 		collector.global_position = map.marker_position(&"collector")
 		var talk := collector.get_node(^"Talk") as Interactable
