@@ -12,6 +12,7 @@ Dar ao jogador um lugar seguro antes do combate. O jogo deixa de abrir direto na
 - **O jogo começa no Refúgio.** Cena principal: `src/world/lobby/lobby.tscn`.
 - **Não há inimigos no Refúgio.** O herói pode andar, atacar e esquivar à vontade (serve de treino).
 - **A Brecha leva à arena.** Perto do arco no muro do fundo aparece o convite; a ação `interact` (E, Enter ou Y no controle) começa a incursão. Nada acontece por encostar: entrar é sempre uma escolha.
+- **A ponta direita leva ao mundo.** Sem torre daquele lado: quem passa da beirada sai andando para a Estrada dos Enforcados, e quem volta por ali guarda as cinzas. Ver [[Mundo e Salas]].
 - **Dá para sair vivo.** A cada 3 ondas a Brecha de volta abre no círculo de giz por 14 s. Interagir encerra a incursão e leva as cinzas para o Refúgio; ficar é apostar tudo de novo.
 - **Morrer devolve ao Refúgio.** A tela de morte mostra onda, abates e as cinzas perdidas; no ataque, o herói volta ao Refúgio com a vida cheia.
 - **No Refúgio se prepara a próxima incursão**, em três pontos de interação: a **fogueira** (escolher o herói), a **santa** (talentos) e a **Coletora** (provisões). Ver [[Progressao e Recursos]].

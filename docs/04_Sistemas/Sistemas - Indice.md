@@ -19,12 +19,13 @@ Sistemas de jogo e seu status.
 | Recursos e escassez   | em-progresso | [[Progressao e Recursos]] |
 | Loot e itens          | não iniciado | —   |
 | IA de inimigos        | em-progresso | [[IA de Inimigos]] |
-| Co-op                 | não iniciado | —   |
+| Co-op                 | não iniciado | estrutura do mundo já preparada: [[Mundo e Salas]] |
 | Arte (pixel art gerada) | em-progresso | [[Pipeline de Arte]] |
 | Retratos e diálogos | em-progresso | [[Retratos e Dialogos]] |
 | Import de sprites | em-progresso | [[Import de Sprites]] |
 | Mapa e cenário        | em-progresso | [[Mapa e Cenario]] |
 | Lobby e fluxo de jogo | em-progresso | [[Lobby e Fluxo de Jogo]] |
+| Mundo e salas         | em-progresso | [[Mundo e Salas]] |
 
 ## Notas
 - [[Arquitetura do Projeto]] — engine, configuração, pastas e princípios de código
@@ -37,6 +38,7 @@ Sistemas de jogo e seu status.
 - [[Retratos e Dialogos]] — retrato na HUD, caixa de diálogo, onde pôr cada imagem e como é o rosto de cada personagem
 - [[Mapa e Cenario]] — como o mapa é montado, palco, andaimes, parallax e colisão
 - [[Lobby e Fluxo de Jogo]] — o Refúgio, a Brecha e a ida e volta da arena
+- [[Mundo e Salas]] — salas interligadas pelas bordas, moradores, chefe do mundo e o preparo para o co-op
 - [[Progressao e Recursos]] — cinzas, talentos, provisões e progresso gravado
 
 Para documentar um sistema, use [[Template - Sistema]].

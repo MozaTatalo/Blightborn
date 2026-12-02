@@ -28,6 +28,14 @@ Todo inimigo usa a mesma [[Maquina de Estados do Heroi|máquina de estados gené
 ## Ondas (arena de teste)
 `WaveDirector`: onda 1 com 2 inimigos, +1 por onda (máx. 12), um surge a cada 0,5 s longe do herói. Limpar a onda cura 10 de vida e dá 4 s de descanso. A cada 3 ondas os inimigos ganham +25% de vida.
 
+## Nas salas do mundo
+Nas salas de [[Mundo e Salas]] o inimigo não sabe sempre onde o herói está:
+- **Ronda** (`enemy_roam_state.gd`, no lugar do Idle): anda devagar em volta de onde mora, para, vira; não cai de beirada.
+- **Percepção** (`aggro_range`, `aggro_height`): só persegue quem entra no alcance. Com `aggro_range` = 0 (arena) vale o comportamento antigo.
+- **Desistência** (`leash_factor`): larga quem se afasta e volta para casa.
+- **Degrau:** esbarrou numa parede baixa durante a perseguição, pula.
+- **Chefe** (`unflinching`): golpe leve machuca mas nunca interrompe; só golpe pesado quebra.
+
 ## Parâmetros ajustáveis
 Todos exportados em `Enemy` (`src/actors/enemies/enemy.gd`) e `WaveDirector` (`src/world/waves/wave_director.gd`).
 
