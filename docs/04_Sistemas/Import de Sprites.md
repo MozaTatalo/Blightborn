@@ -125,6 +125,8 @@ Padrões quando não há `meta.json`: `idle` 6 fps, `move` 10 fps, `dead` 9 fps;
 
 `attack_air` (opcional, com `phases`) é o golpe dado no meio do pulo; sem ela o herói usa `attack_1` no ar.
 
+`attack_run` (opcional, com `phases`) é a investida: o golpe dado correndo, que mantém o embalo. Sem ela o herói usa `attack_1`.
+
 `"scale": 2` (opcional, ao lado de `pivot`) amplia o desenho na tela. Personagem de 64 px do PixelLab usa 2: fica com cerca de 100 px de altura, o tamanho dos outros atores, e com o mesmo grão de pixel do cenário.
 
 ### Retratos

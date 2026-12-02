@@ -244,7 +244,7 @@ func _on_animation_requested(animation: StringName) -> void:
 		animation = &"move"
 		_time_scale = RUN_FALLBACK_SPEED
 	# Folha sem golpe no ar: usa o primeiro golpe do chão.
-	if animation == &"attack_air" and not sheet.has_animation(animation):
+	if (animation == &"attack_air" or animation == &"attack_run") and not sheet.has_animation(animation):
 		animation = &"attack_1"
 	if not sheet.has_animation(animation):
 		return
