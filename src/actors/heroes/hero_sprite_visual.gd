@@ -17,7 +17,6 @@ const RUN_FALLBACK_SPEED := 1.5
 const SWING_CENTER := Vector2(0.0, -40.0)
 const TRAIL_SUBSTEPS := 3
 const GHOST := Color(0.55, 0.68, 0.80)
-const AIM := Color(0.75, 0.15, 0.12, 0.55)
 const GHOST_INTERVAL := 0.035
 const GHOST_LIFE := 0.25
 
@@ -98,16 +97,6 @@ func _draw() -> void:
 			# volta dos pés.
 			target = Rect2(at.x + 2.0 * pivot.x - size.x, at.y, -size.x, size.y)
 		draw_texture_rect_region(sheet.texture, target, ghost["region"], Color(GHOST, 0.45 * float(ghost["life"])))
-	if _animation == &"dead":
-		return
-	# Indicador discreto de para onde o golpe vai sair.
-	var dir := hero.facing
-	var ground_dir := dir
-	var ground_side := Vector2(0.0, 0.5)
-	draw_colored_polygon(
-		PackedVector2Array([ground_dir * 21.0, ground_dir * 17.0 + ground_side * 3.0, ground_dir * 17.0 - ground_side * 3.0]),
-		AIM,
-	)
 
 
 # --- Efeitos presos ao corpo ---------------------------------------------------
