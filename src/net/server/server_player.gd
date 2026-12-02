@@ -72,15 +72,16 @@ func touch() -> void:
 	profile_dirty = true
 
 
-## Sai do Refúgio para o mundo: separa o que vai junto.
-func begin_run() -> void:
+## Sai do Refúgio (mundo ou missão): separa o que vai junto. As ataduras
+## são contadas por pessoa: até [param bandage_limit], o resto fica no estoque.
+func begin_run(bandage_limit: int = SupplyCatalog.BANDAGE_CARRY) -> void:
 	in_run = true
 	carried_ashes = 0.0
 	run_supplies.clear()
 	for supply: SupplyData in SupplyCatalog.all():
 		if supply.kind == SupplyData.Kind.RUN_BUFF and state().take_supply(supply.id, 1) > 0:
 			run_supplies.append(supply.id)
-	bandages = state().take_supply(SupplyCatalog.BANDAGE, 99)
+	bandages = state().take_supply(SupplyCatalog.BANDAGE, bandage_limit)
 	touch()
 
 

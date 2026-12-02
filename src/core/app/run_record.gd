@@ -26,12 +26,15 @@ var last_survived: bool = false
 ## Cinzas que chegaram ao Refúgio na última incursão.
 var last_ashes_kept: int = 0
 var last_ashes_lost: int = 0
+## Ataduras que ficaram para trás na última incursão (só quem morre perde).
+var last_bandages_lost: int = 0
 
 var _ash_fraction: float = 0.0
 
 
-## Começa uma incursão: tira do alforje o que vai junto.
-func begin_run() -> void:
+## Começa uma incursão: tira do estoque o que vai junto (ataduras contadas
+## por pessoa, até [param bandage_limit]).
+func begin_run(bandage_limit: int = SupplyCatalog.BANDAGE_CARRY) -> void:
 	in_run = true
 	carried_ashes = 0
 	_ash_fraction = 0.0
@@ -39,7 +42,7 @@ func begin_run() -> void:
 	for supply: SupplyData in SupplyCatalog.all():
 		if supply.kind == SupplyData.Kind.RUN_BUFF and Profile.take_supply(supply.id, 1) > 0:
 			active_supplies.append(supply.id)
-	bandages = Profile.take_supply(SupplyCatalog.BANDAGE, 99)
+	bandages = Profile.take_supply(SupplyCatalog.BANDAGE, bandage_limit)
 	carried_changed.emit()
 
 
@@ -84,6 +87,7 @@ func finish(wave: int, kills: int, survived: bool) -> void:
 	else:
 		last_ashes_kept = 0
 	last_ashes_lost = carried_ashes - last_ashes_kept
+	last_bandages_lost = 0 if survived else bandages
 	Profile.add_ashes(last_ashes_kept)
 	Profile.report_run(wave, kills)
 	carried_ashes = 0

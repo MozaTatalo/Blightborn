@@ -60,14 +60,14 @@ func _last_ashes() -> String:
 	return "%d cinzas perdidas" % RunRecord.last_ashes_lost
 
 
-## O que há no alforje, em uma linha.
+## O que há no estoque do Refúgio, em uma linha.
 func _supplies_line() -> String:
 	var parts: PackedStringArray = []
 	for supply: SupplyData in SupplyCatalog.all():
 		var count := Profile.supply_count(supply.id)
 		if count > 0:
 			parts.append("%s x%d" % [supply.title, count] if supply.max_count > 1 else supply.title)
-	return "alforje: " + ", ".join(parts) if not parts.is_empty() else ""
+	return "estoque: %s   ·   leva %d ataduras por saída" % [", ".join(parts), SupplyCatalog.BANDAGE_CARRY] if not parts.is_empty() else ""
 
 
 func _text(text: String, at: Vector2, width: float, align: HorizontalAlignment, font_size: int, color: Color) -> void:

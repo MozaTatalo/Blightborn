@@ -22,11 +22,12 @@ Substituídos pela árvore de [[Niveis e Arvore de Habilidades]]: o herói ganha
 ### Provisões (a Coletora)
 | Provisão | Preço | Limite | Efeito |
 |---|---|---|---|
-| Atadura | 6 | 3 | Na arena, `Q` recupera 35 de vida. As que sobram voltam se você sair vivo; perdidas na morte |
-| Óleo de Lâmina | 10 | 1 | +20% de dano na próxima incursão |
-| Vela Votiva | 8 | 1 | Se morrer na próxima incursão, metade das cinzas volta |
+| Atadura | 6 | 12 no estoque | `Q` recupera 35 de vida. Cada pessoa sai do Refúgio com no máximo 3 |
+| Vela Votiva | 8 | 1 | Se morrer na próxima saída, metade das cinzas volta |
 
-Óleo e vela são gastos ao atravessar a Brecha, usando ou não.
+**Poções contadas.** O que se compra fica no estoque do Refúgio, a salvo. Ao sair (mundo ou missão), cada pessoa leva um número fixo de ataduras (`SupplyCatalog.BANDAGE_CARRY`, 3); o resto continua guardado. Quem volta vivo devolve as que sobraram ao estoque. Quem morre perde as ataduras e as cinzas que carregava desde a última volta ao Refúgio. Online a conta é do servidor (`ServerPlayer.begin_run` e `finish_run`); cair a conexão não é fuga: o herói fica na sala por 3 minutos.
+
+A vela é gasta ao sair, usando ou não. O Óleo de Lâmina saiu do jogo: dano extra vem de elemento e de árvore, não de frasco.
 
 ### Progresso gravado
 Herói escolhido, cinzas, nível e árvore de cada herói, provisões e o recorde ficam em `user://profile.json` (no Windows: `%APPDATA%\Godot\app_userdata\Blightborn`). Grava a cada mudança.
@@ -44,6 +45,8 @@ Herói escolhido, cinzas, nível e árvore de cada herói, provisões e o record
 | Brecha de volta a cada | 3 ondas | 2–5 | `WaveDirector.retreat_every` |
 | Tempo da Brecha aberta | 14 s | 8–20 | `WaveDirector.retreat_time` |
 | Cura da atadura | 35 | 20–50 | `SupplyCatalog.BANDAGE_HEAL` |
+| Ataduras levadas por saída | 3 | 2–5 | `SupplyCatalog.BANDAGE_CARRY` |
+| Ataduras no estoque | 12 | 6–20 | `SupplyCatalog.BANDAGE_STOCK` |
 | Fração salva pela vela | 0,5 | 0,25–0,75 | `SupplyCatalog.CANDLE_KEEP` |
 | Preços | ver tabelas | — | `roster/*.gd` e `supply_catalog.gd` |
 

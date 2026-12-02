@@ -54,11 +54,14 @@ func _draw() -> void:
 
 
 func _ashes_line() -> String:
+	var parts: PackedStringArray = []
 	if RunRecord.last_ashes_kept > 0:
-		return "a vela votiva salvou %d cinzas   ·   %d ficaram" % [RunRecord.last_ashes_kept, RunRecord.last_ashes_lost]
+		parts.append("a vela votiva salvou %d cinzas" % RunRecord.last_ashes_kept)
 	if RunRecord.last_ashes_lost > 0:
-		return "%d cinzas ficaram com os mortos" % RunRecord.last_ashes_lost
-	return ""
+		parts.append("%d cinzas ficaram com os mortos" % RunRecord.last_ashes_lost)
+	if RunRecord.last_bandages_lost > 0:
+		parts.append("%d ataduras perdidas" % RunRecord.last_bandages_lost)
+	return "   ·   ".join(parts)
 
 
 func _center(text: String, y: float, font_size: int, color: Color) -> void:
