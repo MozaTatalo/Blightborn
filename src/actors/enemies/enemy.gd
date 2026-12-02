@@ -39,8 +39,21 @@ signal died(enemy: Enemy)
 ## Quantos inimigos podem atacar ao mesmo tempo (os outros cercam e esperam).
 @export var max_simultaneous_attackers: int = 2
 
+@export_group("Percepção")
+## Distância (px) em que nota o herói. 0 = sempre sabe onde ele está (arena
+## de ondas); nas salas do mundo cada um vigia o seu canto.
+@export var aggro_range: float = 0.0
+## Diferença de altura (px) em que ainda nota o herói.
+@export var aggro_height: float = 84.0
+## Desiste da perseguição quando o herói passa deste múltiplo das distâncias acima.
+@export var leash_factor: float = 2.4
+## Quanto ronda para cada lado de onde mora enquanto não nota ninguém (px).
+@export var roam_radius: float = 0.0
+
 @export_group("Dano recebido")
 @export var stagger_time: float = 0.3
+## Nunca é interrompido por golpe leve, nem fora do ataque (chefes).
+@export var unflinching: bool = false
 ## Postura: depois de começar um ataque, golpes leves machucam mas não o
 ## interrompem; só golpe pesado quebra. Obriga o jogador a ler o aviso e
 ## esquivar em vez de esmagar o botão.
@@ -62,6 +75,10 @@ var last_hit_knockback: float = 0.0
 var last_hit_heavy: bool = false
 ## Lado para o qual circula o alvo enquanto espera a vez (+1 ou -1).
 var strafe_sign: float = 1.0
+## Já notou o herói e está atrás dele (só importa com [member aggro_range]).
+var alerted: bool = false
+## Onde mora (posição global ao surgir): para onde volta ao desistir.
+var home: Vector2 = Vector2.ZERO
 
 var _target: Hero
 var _jump_left: float = 0.0
@@ -75,15 +92,25 @@ func _ready() -> void:
 	health.damaged.connect(_on_damaged)
 	health.died.connect(_on_died)
 	hitbox.aim(facing)
+	home = global_position
 
 
 # --- Ajudantes usados pelos estados -----------------------------------------
 
-## [code]true[/code] se existe um herói vivo para perseguir.
+## [code]true[/code] se existe um herói vivo para perseguir e, tendo
+## [member aggro_range], se ele já foi notado e ainda não despistou.
 func has_target() -> bool:
 	if not is_instance_valid(_target):
 		_target = get_tree().get_first_node_in_group(&"hero") as Hero
-	return is_instance_valid(_target) and not _target.health.is_dead
+	if not is_instance_valid(_target) or _target.health.is_dead:
+		alerted = false
+		return false
+	if aggro_range <= 0.0:
+		return true
+	var offset := to_target()
+	var reach := leash_factor if alerted else 1.0
+	alerted = absf(offset.x) <= aggro_range * reach and absf(offset.y) <= aggro_height * reach
+	return alerted
 
 
 ## Vetor (em tela) até o alvo. Chame só se [method has_target].
@@ -190,8 +217,8 @@ func _on_damaged(amount: int, source: Node) -> void:
 	Vfx.damage_number(global_position, amount, Color(0.93, 0.88, 0.74), heavy)
 	if health.is_dead:
 		return
-	var holds_poise := poise_while_attacking and not heavy \
-		and state_machine.get_current_state_name() == &"Attack"
+	var holds_poise := not heavy and (unflinching or (poise_while_attacking \
+		and state_machine.get_current_state_name() == &"Attack"))
 	if not holds_poise:
 		state_machine.transition_to(&"Stagger")
 

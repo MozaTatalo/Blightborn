@@ -4,7 +4,8 @@ extends EnemyState
 ## pouco e espera a vez em vez de ficar colado.
 ##
 ## Plataformas: se o herói está pisando num lugar mais alto e ele já chegou
-## perto, pula; se o herói está mais baixo, desce pela plataforma.
+## perto, pula; se o herói está mais baixo, desce pela plataforma. Se esbarra
+## num degrau, pula também.
 
 ## Faixa do tempo de reação (s) ao chegar no alcance.
 const REACTION_TIME := Vector2(0.1, 0.45)
@@ -44,6 +45,9 @@ func physics_update(delta: float) -> void:
 			enemy.try_jump()
 		elif enemy.is_on_floor():
 			enemy.drop_through()
+	# Degrau no caminho (salas com terreno): pula para não ficar empurrando a parede.
+	if enemy.is_on_wall() and enemy.is_on_floor():
+		enemy.try_jump()
 
 	# Onde quer ficar: colado ao lado do herói (com vaga) ou mais longe (esperando).
 	var side := signf(to_target.x) if absf(to_target.x) > 1.0 else enemy.strafe_sign
