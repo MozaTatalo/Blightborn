@@ -414,8 +414,9 @@ Feito em 2026-12-02, com o aplicativo que o Italo criou (id `1577706076806062171
 - Sem segredo: o servidor troca o código só com o PKCE, e o aplicativo precisa estar como **Public Client** no portal. É o jeito de testar no PC sem guardar segredo nenhum.
 
 **Servidor de desenvolvimento** (o que o jogo abre sozinho, `--local`)
-- Também pede o login do Discord. Na primeira vez, o progresso que estava na chave da máquina passa para a conta do Discord.
-- Só ele aceita a chave da máquina (robôs de teste e `--no-login`), deixa abrir duas janelas com a mesma conta e libera os atalhos do Pátio de Treino. Nada disso existe no servidor de verdade.
+- **Abre direto, sem login** (decidido pelo Italo em 2026-12-02: ele segue testando o jogo pelo `.exe` do jeito prático e valida o online depois). O jogo entra pela chave da máquina.
+- Com `-- --discord` ele pede o login do Discord também aqui, para testar a tela. Na primeira vez, o progresso que estava na chave da máquina passa para a conta do Discord.
+- Só ele aceita a chave da máquina, deixa abrir duas janelas com a mesma conta e libera os atalhos do Pátio de Treino. Nada disso existe no servidor de verdade.
 
 **O que o Italo precisa fazer no portal** (uma vez): em OAuth2, adicionar o redirect `http://127.0.0.1:24566/callback` e ligar "Public Client".
 

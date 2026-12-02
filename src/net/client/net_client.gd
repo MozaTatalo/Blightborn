@@ -144,6 +144,11 @@ func _ready() -> void:
 		# Ninguém indicou servidor: usa o desta máquina, abrindo um se não houver.
 		host = "127.0.0.1"
 		local_server = true
+		# No servidor desta máquina o jogo abre direto, sem login: é o jeito
+		# prático de testar. O login só é pedido num servidor de verdade (ou
+		# aqui, com --discord, para testar a tela).
+		if not options.has("discord") and not _test_login:
+			device_login = true
 		_retries_left = LOCAL_RETRIES
 		if _port_free(port):
 			_launch_local_server(port)
