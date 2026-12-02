@@ -79,12 +79,13 @@ func _physics_process(delta: float) -> void:
 			if player.profile_dirty:
 				_send_profile(player)
 	if tick % 60 == 0:
+		_expire_ghosts()
 		_region.advance(1.0)
 		var packet := _region_packet()
 		if packet != _region_sent:
 			_region_sent = packet
 			for player: ServerPlayer in _players.values():
-				_api.send_bytes(packet, player.peer, MultiplayerPeer.TRANSFER_MODE_RELIABLE, 0)
+				_send_packet(player.peer, packet)
 	if tick % 300 == 0:
 		_accounts.flush()
 		if _region.dirty:
@@ -102,13 +103,40 @@ func _on_peer_disconnected(peer: int) -> void:
 	if not _peers.has(peer):
 		return
 	var player: ServerPlayer = _players[_peers[peer]]
+	_peers.erase(peer)
+	player.peer = 0
+	# Caiu no meio do mundo: o herói fica na sala, parado e podendo apanhar,
+	# por um tempo. Voltando a tempo, o jogador retoma de onde estava; fechar
+	# o jogo não é um jeito de fugir da morte.
+	if player.in_run and player.room != null:
+		player.ghost_until = ServerRoom.now() + NetProtocol.RECONNECT_GRACE
+		player.reset_inputs()
+		return
+	_drop(player)
+
+
+## O jogador foi embora de vez: sai da sala, perde o que carregava e a conta é gravada.
+func _drop(player: ServerPlayer) -> void:
 	_leave_room(player)
-	# Cair no meio do mundo conta como não ter voltado: o que carregava se perde.
 	player.finish_run(false)
 	_accounts.close(player.identity)
 	_online.erase(player.identity)
 	_players.erase(player.id)
-	_peers.erase(peer)
+
+
+## Quem caiu e não voltou a tempo vai embora de vez.
+func _expire_ghosts() -> void:
+	for player: ServerPlayer in _players.values():
+		if player.peer == 0 and ServerRoom.now() >= player.ghost_until:
+			_drop(player)
+
+
+## O jogador desta identidade que caiu e ainda está sendo segurado, ou [code]null[/code].
+func _ghost_of(identity: String) -> ServerPlayer:
+	for player: ServerPlayer in _players.values():
+		if player.peer == 0 and player.identity == identity:
+			return player
+	return null
 
 
 func _on_packet(peer: int, packet: PackedByteArray) -> void:
@@ -148,13 +176,24 @@ func _on_hello(peer: int, buffer: StreamPeerBuffer) -> void:
 	if not data is Dictionary:
 		return
 	var hello: Dictionary = data
+	# Quem é: a chave secreta da máquina do jogador. Sem chave, visitante.
+	var key := str(hello.get("key", ""))
+	var known := "device:" + key if key.length() >= 16 and key.length() <= 128 else ""
+	var back := _ghost_of(known) if known != "" else null
+	if back != null:
+		# Voltou a tempo: é o mesmo jogador, com o herói onde ficou.
+		back.peer = peer
+		back.ghost_until = 0.0
+		back.resuming = true
+		back.profile_dirty = true
+		_peers[peer] = back.id
+		_welcome(back)
+		return
 	var player := ServerPlayer.new()
 	player.id = _next_id
 	_next_id += 1
 	player.peer = peer
-	# Quem é: a chave secreta da máquina do jogador. Sem chave, visitante.
-	var key := str(hello.get("key", ""))
-	player.identity = "device:" + key if key.length() >= 16 and key.length() <= 128 else "guest:%d" % player.id
+	player.identity = known if known != "" else "guest:%d" % player.id
 	# Segunda janela com a mesma chave (dois jogos no mesmo PC): outra conta.
 	while _online.has(player.identity):
 		player.identity += "+"
@@ -165,14 +204,20 @@ func _on_hello(peer: int, buffer: StreamPeerBuffer) -> void:
 	player.loadout = HeroLoadout.from_account(player.state())
 	_players[player.id] = player
 	_peers[peer] = player.id
+	_welcome(player)
+
+
+func _welcome(player: ServerPlayer) -> void:
 	var welcome := StreamPeerBuffer.new()
 	welcome.put_u8(NetProtocol.WELCOME)
 	welcome.put_u16(player.id)
 	welcome.put_utf8_string(player.nick)
 	welcome.put_u8(1 if str(player.account["nick"]) != "" else 0)
-	_send(peer, welcome, true)
+	# Sala em que o herói dele está esperando (vazio = nenhuma).
+	welcome.put_utf8_string(String(player.room.room_id) if player.resuming and player.room != null else "")
+	_send(player.peer, welcome, true)
 	_send_profile(player)
-	_api.send_bytes(_region_packet(), peer, MultiplayerPeer.TRANSFER_MODE_RELIABLE, 0)
+	_send_packet(player.peer, _region_packet())
 
 
 func _clean_nick(raw: String, id: int) -> String:
@@ -188,6 +233,14 @@ func _on_enter_room(player: ServerPlayer, buffer: StreamPeerBuffer) -> void:
 	var serial := buffer.get_u8()
 	var room_id := StringName(buffer.get_utf8_string())
 	var exit_id := StringName(buffer.get_utf8_string())
+	var resumed := player.resuming and player.room != null and player.room.room_id == room_id
+	player.resuming = false
+	if resumed:
+		# Reconectou na mesma sala: o herói segue onde está, do jeito que está.
+		player.room_serial = serial
+		player.reset_inputs()
+		_send_joined(player, player.room)
+		return
 	_leave_room(player)
 	if not _may_enter(player, room_id, exit_id):
 		return
@@ -216,9 +269,14 @@ func _on_enter_room(player: ServerPlayer, buffer: StreamPeerBuffer) -> void:
 	player.reset_inputs()
 	room.add_player(player, exit_id)
 
+	_send_joined(player, room)
+	_announce(room, player)
+
+
+func _send_joined(player: ServerPlayer, room: ServerRoom) -> void:
 	var joined := StreamPeerBuffer.new()
 	joined.put_u8(NetProtocol.ROOM_JOINED)
-	joined.put_u8(serial)
+	joined.put_u8(player.room_serial)
 	var others: Array[Dictionary] = []
 	for other: ServerPlayer in room.players.values():
 		if other != player:
@@ -226,7 +284,6 @@ func _on_enter_room(player: ServerPlayer, buffer: StreamPeerBuffer) -> void:
 	joined.put_utf8_string(JSON.stringify(others))
 	joined.put_utf8_string(JSON.stringify(room.info()))
 	_send(player.peer, joined, true)
-	_announce(room, player)
 
 
 ## O jogador pode aparecer nesta sala? Ao Refúgio sempre se volta (é para
@@ -244,7 +301,7 @@ func _may_enter(player: ServerPlayer, room_id: StringName, exit_id: StringName) 
 ## Manda um acontecimento a todos da sala.
 func _broadcast(packet: PackedByteArray, room: ServerRoom) -> void:
 	for player: ServerPlayer in room.players.values():
-		_api.send_bytes(packet, player.peer, MultiplayerPeer.TRANSFER_MODE_RELIABLE, 0)
+		_send_packet(player.peer, packet)
 
 
 ## Avisa os outros da sala que [param player] chegou (ou trocou de ficha).
@@ -383,6 +440,10 @@ func _on_input(player: ServerPlayer, buffer: StreamPeerBuffer) -> void:
 ## passo, na ordem; entrada que falta repete a anterior, entrada demais é
 ## descartada. É o que impede "acelerar o tempo" mandando pacotes a mais.
 func _step_player(player: ServerPlayer, delta: float) -> void:
+	# Sem conexão (segurado na sala): o herói fica parado, mas o tempo dele corre.
+	if player.peer == 0:
+		player.hero.tick(HeroInput.new(), delta)
+		return
 	if player.next_tick < 0:
 		if player.inputs.size() < INPUT_CUSHION:
 			return
@@ -462,7 +523,16 @@ func _flags(hero: Hero) -> int:
 	return (1 if hero.facing.x > 0.0 else 0) | (2 if hero.grounded else 0)
 
 
+## Pacote pronto, confiável. Jogador sem conexão (segurado na sala) não recebe nada.
+func _send_packet(peer: int, packet: PackedByteArray) -> void:
+	if peer > 0:
+		_api.send_bytes(packet, peer, MultiplayerPeer.TRANSFER_MODE_RELIABLE, 0)
+
+
 func _send(peer: int, buffer: StreamPeerBuffer, reliable: bool) -> void:
+	# Conexão 0 seria "para todos": jogador segurado na sala não tem conexão.
+	if peer <= 0:
+		return
 	var mode := MultiplayerPeer.TRANSFER_MODE_RELIABLE if reliable else MultiplayerPeer.TRANSFER_MODE_UNRELIABLE
 	_api.send_bytes(buffer.data_array, peer, mode, 0)
 

@@ -10,6 +10,8 @@ var _elapsed: float = 0.0
 var shots: String = ""
 ## Pedidos à conta (JSON, separados por ";"), mandados um por relato.
 var asks: PackedStringArray = []
+## Derruba a conexão de propósito neste instante (s); 0 = não derruba.
+var drop_at: float = 0.0
 
 
 func _ready() -> void:
@@ -23,6 +25,10 @@ func setup(seconds: float) -> void:
 
 func _process(delta: float) -> void:
 	_elapsed += delta
+	if drop_at > 0.0 and _elapsed >= drop_at:
+		drop_at = 0.0
+		print("SONDA derrubando a conexao")
+		Net.drop_connection()
 	if _elapsed >= _next:
 		_next += 2.0
 		var hero := get_tree().get_first_node_in_group(&"hero") as Node2D

@@ -81,6 +81,10 @@ var _ticks_since_snapshot: int = 0
 var _got_profile: bool = false
 ## A conta ainda não tem apelido: pergunta quando o herói estiver no Refúgio.
 var _needs_nick: bool = false
+## Hora (ms) até a qual o jogo segue tentando voltar ao servidor (0 = não está tentando).
+var _reconnect_until: int = 0
+## O jogo abriu com uma incursão esperando no servidor: retoma em vez de começar outra.
+var _resume_run: bool = false
 var _label: Label
 ## Pacotes segurados pelo atraso artificial: [hora de soltar (ms), pacote, confiável].
 var _held_out: Array[Array] = []
@@ -98,6 +102,7 @@ func _ready() -> void:
 		add_child(probe)
 		probe.call(&"setup", float(options["net-probe"]))
 		probe.set(&"shots", str(options.get("net-shots", "")))
+		probe.set(&"drop_at", float(options.get("net-drop", "0")))
 		if options.has("net-ask"):
 			probe.set(&"asks", str(options["net-ask"]).split(";", false))
 	var port := int(options.get("port", str(NetProtocol.PORT)))
@@ -168,7 +173,7 @@ func _connect_to(host: String, port: int) -> void:
 	_api.multiplayer_peer = peer
 	if not _api.peer_packet.is_connected(_on_packet):
 		_api.connected_to_server.connect(_on_connected)
-		_api.server_disconnected.connect(_go_offline)
+		_api.server_disconnected.connect(_lost_connection)
 		_api.connection_failed.connect(_connection_failed)
 		_api.peer_packet.connect(_on_packet)
 	status = Status.CONNECTING
@@ -422,8 +427,17 @@ func _handle_packet(packet: PackedByteArray) -> void:
 			my_id = buffer.get_u16()
 			nick = buffer.get_utf8_string()
 			_needs_nick = buffer.get_available_bytes() > 0 and buffer.get_u8() == 0
+			var waiting_in := StringName(buffer.get_utf8_string()) if buffer.get_available_bytes() > 0 else &""
 			status = Status.ONLINE
-			if _hero != null:
+			_reconnect_until = 0
+			if waiting_in != &"" and waiting_in != _room_id:
+				# O herói ficou esperando numa sala do mundo (o jogo fechou e
+				# abriu de novo a tempo): volta para ela.
+				_resume_run = true
+				WorldState.room_id = waiting_in
+				WorldState.arrival_exit = &""
+				SceneFlow.go_to_room()
+			elif _hero != null:
 				_send_enter()
 		NetProtocol.REJECT:
 			reject_reason = buffer.get_utf8_string()
@@ -530,6 +544,10 @@ func _on_profile(buffer: StreamPeerBuffer) -> void:
 	if data.get("account") is Dictionary:
 		Profile.apply_server(data["account"])
 	if data.get("run") is Dictionary:
+		# Voltando a uma incursão que ficou esperando no servidor: ela segue valendo aqui.
+		if _resume_run and bool((data["run"] as Dictionary).get("in_run", false)):
+			RunRecord.in_run = true
+		_resume_run = false
 		RunRecord.apply_server(data["run"])
 	# A conta do servidor tem outro herói ou outra classe que a desta máquina:
 	# o herói que está na tela foi montado com a ficha errada. Monta de novo.
@@ -625,9 +643,34 @@ func _reconcile(ack: int, official: Dictionary) -> void:
 		(_hero.get_node(^"Visual") as Node2D).position += error
 
 
-## A conexão não saiu. O servidor desta máquina pode ainda estar subindo:
-## tenta de novo antes de desistir.
+## A conexão caiu com o jogo em andamento. O servidor segura o herói na
+## sala por [constant NetProtocol.RECONNECT_GRACE] segundos: o jogo tenta
+## voltar sozinho nesse tempo, com o herói parado na tela.
+func _lost_connection() -> void:
+	if not _joined:
+		_go_offline()
+		return
+	_joined = false
+	_remote.clear()
+	_enemies.clear()
+	_reconnect_until = Time.get_ticks_msec() + int(NetProtocol.RECONNECT_GRACE * 1000.0)
+	_connect_to(_host, _port)
+
+
+## Solta a conexão de propósito (teste de queda).
+func drop_connection() -> void:
+	if _api.multiplayer_peer != null:
+		_api.multiplayer_peer.close()
+	_lost_connection()
+
+
+## A conexão não saiu. O servidor desta máquina pode ainda estar subindo, e
+## depois de uma queda o jogo insiste até o prazo: tenta de novo antes de desistir.
 func _connection_failed() -> void:
+	if _reconnect_until > 0 and Time.get_ticks_msec() < _reconnect_until:
+		_connect_to(_host, _port)
+		return
+	_reconnect_until = 0
 	if local_server and _retries_left > 0:
 		_retries_left -= 1
 		_connect_to(_host, _port)
@@ -669,7 +712,7 @@ func _refresh_label() -> void:
 		return
 	match status:
 		Status.CONNECTING:
-			_label.text = "Conectando..."
+			_label.text = "Reconectando..." if _reconnect_until > 0 else "Conectando..."
 		Status.ONLINE:
 			_label.text = "Online (só nesta máquina)" if local_server else "Online"
 			if _joined:

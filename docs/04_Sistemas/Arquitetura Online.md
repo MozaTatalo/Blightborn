@@ -316,7 +316,6 @@ Feito em 2026-12-02. As salas do mundo agora são salas do servidor. Os inimigos
 **Limites conhecidos**
 - Os bonecos dos outros jogadores mostram projéteis e áreas, mas ainda não o rastro da arma nem o brilho de conjuração.
 - O sangramento e a queimadura aparecem como número, sem as brasas e o sangue pingando.
-- Quem perde a conexão no meio de uma sala fica nela sem inimigos, jogando local. Reconexão é da etapa 8.
 
 ## Etapa 4, primeira parte: conta e progresso no servidor
 
@@ -395,6 +394,22 @@ Feito em 2026-12-02. A região tem um estado que é de todos e que o servidor gu
 - Faixa mudando quem aparece nas salas (saqueadores contra a praga) e a força dos inimigos.
 - Obras da região, eventos (Surto da Praga e os outros), espólio da região limpa, guerreiros aliados.
 - Chefe global com janela de nascimento própria. Hoje o Colosso já é um só para todos e volta em 5 minutos.
+
+## Queda de conexão e teste de carga (parte da etapa 8)
+
+Feito em 2026-12-02.
+
+**Tolerância para reconectar (decidido pelo Italo em 2026-12-02)**
+- A conexão caiu com o herói no Mundo: o servidor **segura o herói na sala por 60 segundos** (`NetProtocol.RECONNECT_GRACE`), parado e podendo apanhar.
+- O jogo tenta voltar sozinho nesse tempo, mostrando "Reconectando...", com o herói parado na tela. Voltou: retoma na mesma sala, com a vida, a mana e as cinzas que tinha.
+- Fechou o jogo e abriu de novo a tempo: o jogo abre direto na sala onde o herói ficou esperando.
+- Passou do prazo, ou o herói morreu enquanto esperava: conta como não ter voltado e perde o que carregava.
+- Por que o herói fica vulnerável: se sumisse da sala, puxar o cabo seria um jeito de fugir da morte.
+- No Refúgio não há o que segurar: quem cai lá só entra de novo.
+
+**Testado:** queda no meio da luta e volta em 2 s com tudo mantido; fechar e abrir dentro do prazo volta para a mesma sala com as cinzas; depois do prazo, volta ao Refúgio sem elas.
+
+**Teste de carga:** um servidor com 16 jogadores automáticos (atrasos de 10 a 160 ms), a maioria na mesma sala lutando: **0,9 ms por passo** do servidor, de um orçamento de 16,7 ms. Bate com a medida do protótipo e deixa folga para os 50 por sala. Falta repetir com 50 de verdade num VPS.
 
 ## Hospedagem
 
@@ -487,7 +502,7 @@ A etapa 0 vem antes de qualquer trabalho caro: se a esquiva com o servidor manda
 3. ~~Login.~~ **Decidido em 2026-12-02: pelo Discord, jogador escolhe só o apelido.**
 4. ~~Refúgio.~~ **Decidido em 2026-12-02: compartilhado.** É mais uma sala, sem inimigos; os jogadores se veem no lobby.
 5. **Aplicativo no Discord.** Criar em discord.com/developers/applications e passar o Client ID. O segredo (Client Secret) não vai para o chat nem para o repositório: fica só no servidor.
-6. **Queda de conexão no Mundo.** Hoje conta como não ter voltado (perde o que carregava), para ninguém fugir da morte fechando o jogo. Se preferir uma tolerância (ex.: 60 s para reconectar), entra na etapa 8.
+6. ~~Queda de conexão no Mundo.~~ **Decidido em 2026-12-02: tolerância para reconectar.** Feita com 60 s (ver [[#Queda de conexão e teste de carga (parte da etapa 8)]]).
 7. **Sala cheia.** Recomendo abrir uma segunda camada da sala em vez de fila de espera.
 8. ~~Ordem do trabalho.~~ **Decidido em 2026-12-02: começar já pelo protótipo (etapa 0).** A IA dos inimigos segue em paralelo, respeitando as cinco regras acima.
 

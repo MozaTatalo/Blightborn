@@ -99,6 +99,10 @@ func apply_server(run: Dictionary) -> void:
 		return
 	carried_ashes = int(run.get("carried", carried_ashes))
 	bandages = int(run.get("bandages", bandages))
+	if run.get("supplies") is Array:
+		active_supplies.clear()
+		for id: Variant in run["supplies"]:
+			active_supplies.append(StringName(str(id)))
 	carried_changed.emit()
 
 

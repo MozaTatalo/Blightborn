@@ -19,6 +19,11 @@ var run_supplies: Array[StringName] = []
 var profile_dirty: bool = true
 ## O botão da atadura estava apertado no passo anterior.
 var item_held: bool = false
+## A conexão caiu no meio do mundo: o herói fica na sala, parado e
+## vulnerável, até esta hora (s, relógio do servidor). 0 = conectado.
+var ghost_until: float = 0.0
+## Acabou de reconectar: a próxima entrada na mesma sala retoma o herói onde está.
+var resuming: bool = false
 var room: ServerRoom
 ## O herói oficial deste jogador, simulado no servidor.
 var hero: Hero

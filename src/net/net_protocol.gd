@@ -6,7 +6,7 @@ extends RefCounted
 ## Ver docs/04_Sistemas/Arquitetura Online.md.
 
 ## Sobe sempre que uma mensagem ou regra de simulação muda.
-const VERSION := 4
+const VERSION := 5
 const PORT := 24565
 const MAX_PLAYERS := 64
 const TICK_RATE := 60
@@ -19,6 +19,9 @@ const INPUT_REDUNDANCY := 4
 ## Posições dos outros viajam em 1/8 de pixel dentro de 16 bits.
 const POSITION_SCALE := 8.0
 const MAX_NICK := 16
+## Quanto tempo (s) o servidor segura o herói na sala depois de a conexão
+## cair, e o jogo fica tentando voltar.
+const RECONNECT_GRACE := 60.0
 
 ## Cliente -> servidor.
 const HELLO := 1
