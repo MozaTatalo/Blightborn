@@ -17,11 +17,15 @@ var _values: Dictionary[StringName, float] = {}
 
 ## Bônus do herói [param data] com os nós da árvore dele e, se houver uma
 ## incursão em andamento, as provisões gastas nela.
-static func compute(data: HeroData) -> HeroStats:
+##
+## Com [param loadout] (herói de outro jogador), os nós vêm da ficha dele e
+## as provisões desta máquina não entram.
+static func compute(data: HeroData, loadout: HeroLoadout = null) -> HeroStats:
 	var stats := HeroStats.new()
 	for talent: TalentData in data.talents:
-		stats.add(talent.stat, talent.amount * HeroProgress.rank(data.id, talent.id))
-	if RunRecord.in_run:
+		var rank := loadout.rank(talent.id) if loadout != null else HeroProgress.rank(data.id, talent.id)
+		stats.add(talent.stat, talent.amount * rank)
+	if loadout == null and RunRecord.in_run:
 		for supply_id: StringName in RunRecord.active_supplies:
 			var supply := SupplyCatalog.find(supply_id)
 			if supply != null and supply.stat != &"":

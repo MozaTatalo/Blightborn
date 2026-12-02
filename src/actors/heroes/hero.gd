@@ -89,6 +89,13 @@ var data: HeroData
 var hero_class: ClassData
 ## Bônus de talentos e provisões (ver [HeroStats]).
 var stats: HeroStats
+## Ficha fechada de um herói que não é o desta máquina (servidor, outros
+## jogadores). Vazia = o herói do jogador local, lido ao vivo do
+## [code]Profile[/code]. Defina antes de pôr o herói na cena.
+var loadout: HeroLoadout
+## Solta projéteis e áreas de golpe. O servidor desliga onde ainda não
+## julga acertos; ver docs/04_Sistemas/Arquitetura Online.md.
+var spawns_strikes: bool = true
 
 ## Lado para onde o herói está virado: (1, 0) direita ou (-1, 0) esquerda.
 ## Golpes e habilidades saem sempre para esse lado.
@@ -150,12 +157,15 @@ func _enter_tree() -> void:
 	if feedback == null:
 		feedback = HeroFeedback.new(self)
 	# Antes dos filhos ficarem prontos: eles leem estes números no _ready.
+	if loadout != null:
+		data = HeroRoster.find(loadout.hero_id)
+		hero_class = data.find_class(loadout.class_id)
 	if data == null:
 		data = HeroRoster.find(Profile.selected_hero)
 	if hero_class == null:
 		hero_class = data.find_class(Profile.selected_class(data.id))
 	_tuning = [hurt_mercy, dodge_speed, perfect_dodge_mana]
-	stats = HeroStats.compute(data)
+	stats = HeroStats.compute(data, loadout)
 	_apply_data()
 
 
@@ -169,6 +179,8 @@ func _ready() -> void:
 	state_machine.manual_physics = true
 	hitbox.aim(facing)
 	double_tap.tapped.connect(func(side: int) -> void: _sprint_side = side)
+	if loadout != null:
+		return
 	HeroProgress.leveled_up.connect(_on_leveled_up)
 	HeroProgress.tree_changed.connect(_on_tree_changed)
 	if RunRecord.in_run:
@@ -369,6 +381,8 @@ func skill_at(index: int) -> SkillData:
 	if index >= hero_class.skills.size():
 		return null
 	var skill := hero_class.skills[index]
+	if loadout != null:
+		return skill.at_level(loadout.skill_level(skill))
 	return skill.at_level(Profile.skill_level(data.id, hero_class.id, skill))
 
 
@@ -434,7 +448,7 @@ func _build_combo(source: ClassData) -> Array[AttackData]:
 
 
 func _spawn_strike(attack: AttackData, strike: SkillStrike) -> void:
-	if health.is_dead or replaying:
+	if health.is_dead or replaying or not spawns_strikes:
 		return
 	var mult := 1.0 + stats.value(&"damage_mult") + (stats.value(&"heavy_mult") if strike.heavy else 0.0)
 	if attack not in combo:

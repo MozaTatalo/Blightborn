@@ -230,7 +230,40 @@ Testes (em `tools/tests`, rodam sem tela):
 | `hero_replay.gd` | A cada 23 quadros volta 15 passos, refaz as entradas e confere o momento. | 43 conferências, 0 divergências. |
 | `smoke_room.gd` | Meio minuto de combate numa sala com inimigos, atrás de erro de script. | Sem erros. |
 
-Ficou para a etapa 2: tirar do herói as leituras de `Profile` (para montar o herói de outro jogador) e trocar o hitstop por `Engine.time_scale` por um efeito só visual.
+Ficou para depois: trocar o hitstop por `Engine.time_scale` por um efeito só visual (etapa 3).
+
+## Etapa 2 feita: Refúgio online
+
+Feito em 2026-12-02. O Refúgio agora é uma sala do servidor: os jogadores se veem lá, e o herói de cada um é mandado pelo servidor, com predição e correção. As salas do mundo, com inimigos, continuam locais até a etapa 3 (levar só o herói para o servidor sem os inimigos quebraria o combate).
+
+**Como funciona**
+- `Net` (autoload, `src/net/client/net_client.gd`): ao abrir, o jogo conecta num servidor. Sem `--connect=ENDEREÇO`, sobe um servidor embutido só desta máquina. Se a porta já está ocupada por outro jogo aberto, entra nele: **abrir o jogo duas vezes no mesmo PC já mostra os dois heróis**.
+- `NetServer` (`src/net/server`): recebe só `HeroInput`, simula o herói oficial de cada jogador numa `ServerRoom` e manda retratos 20 vezes por segundo. Cada sala tem o próprio mundo de física, então a sala do servidor embutido não esbarra na cena que o jogador vê.
+- Predição: o cliente roda o herói na hora e guarda o momento de cada passo. Quando o retrato chega, confere o passo que o servidor confirmou; se discordar, volta a ele, aceita a posição, a vida e o estado do servidor e refaz as entradas seguintes. O desenho desliza de volta em vez de pular.
+- Outros jogadores (`RemoteHeroes`): bonecos sem colisão nem regra, desenhados 100 ms no passado, com o apelido em cima.
+- `HeroLoadout`: a ficha (herói, classe, árvore, níveis de habilidade) viaja ao entrar e quando muda. O servidor limita os valores, mas ainda confia neles; isso acaba na etapa 4, quando o progresso passa a morar no servidor.
+- Versão: o servidor recusa cliente com `NetProtocol.VERSION` diferente.
+- Sem servidor ao alcance, o jogo segue local como antes. O canto de cima mostra "Online" e quantos estão na sala.
+- Com menu, diálogo ou pausa aberta, o herói online continua existindo (parado): o mundo não para.
+
+**Como rodar**
+
+| O quê | Comando |
+|---|---|
+| Jogar (servidor embutido) | abrir o jogo normalmente |
+| Só o servidor | `Blightborn.exe --headless -- --server` (porta UDP 24565) |
+| Entrar num servidor | `Blightborn.exe -- --connect=ENDEREÇO` |
+| Cliente de teste que anda sozinho | acrescentar `--net-bot --net-probe=SEGUNDOS` |
+
+**Testado**
+- Servidor sem tela + dois clientes de teste: um vê o outro entrar, andar, atacar e sair. 0 a 3 correções em 10 s (as do começo, enquanto a conexão assenta).
+- Custo do servidor com dois heróis: 0,19 ms por passo.
+- Os três testes da etapa 1 continuam passando (o comportamento offline não mudou).
+
+**Limites conhecidos, por desenho desta etapa**
+- No Refúgio o servidor ainda não solta projéteis nem áreas de golpe (não há o que acertar lá). Entra na etapa 3.
+- Os bonecos dos outros não mostram rastro de arma nem efeitos de habilidade.
+- O hitstop ainda usa `Engine.time_scale`; some junto com o combate indo para o servidor, na etapa 3.
 
 ## Hospedagem
 
@@ -304,7 +337,7 @@ Seguindo estas regras, a IA dos inimigos, as habilidades e as salas novas podem 
 |---|---|---|---|
 | 0 | **Protótipo de risco** (feito em 2026-12-02) | Ver [[#Resultado do protótipo (etapa 0)]]. | Médio |
 | 1 | **Herói pronto para a rede** (feito em 2026-12-02) | Ver [[#Etapa 1 feita: herói pronto para a rede]]. | Grande |
-| 2 | **Fundação de rede** | Conectar, checar versão, instâncias de sala, trocar de sala, predição e correção do herói, heróis dos outros como fantoches. Servidor local embutido no `.exe`. | Grande |
+| 2 | **Fundação de rede** (feita em 2026-12-02, no Refúgio) | Ver [[#Etapa 2 feita: Refúgio online]]. As salas do mundo entram no servidor junto com os inimigos, na etapa 3. | Grande |
 | 3 | **Inimigos e combate no servidor** | IA no servidor, fantoches, alvo entre vários heróis, dano no servidor, compensação de atraso da esquiva, chefe com vida única. | Grande |
 | 4 | **Contas e progresso** | Login pelo Discord e apelido, perfil no servidor, cinzas, poções por saída, regra de morte no Mundo. | Médio |
 | 5 | **Servidor no ar** | VPS, script de publicação, registros, cópia de segurança, bloqueio de versão antiga. | Pequeno |
