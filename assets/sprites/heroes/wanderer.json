@@ -1,14 +1,14 @@
 {
 	"frame": [
-		144,
-		112
+		180,
+		140
 	],
 	"pivot": [
-		72,
-		84
+		90,
+		98
 	],
 	"directions": 1,
-	"columns": 41,
+	"columns": 57,
 	"animations": {
 		"idle": {
 			"start": 0,
@@ -47,13 +47,35 @@
 			"fps": 12,
 			"loop": false,
 			"phases": [
-				4,
-				1,
+				3,
+				2,
 				3
 			]
 		},
-		"attack_air": {
+		"attack_2": {
 			"start": 33,
+			"count": 8,
+			"fps": 12,
+			"loop": false,
+			"phases": [
+				2,
+				2,
+				4
+			]
+		},
+		"attack_3": {
+			"start": 41,
+			"count": 8,
+			"fps": 12,
+			"loop": false,
+			"phases": [
+				2,
+				2,
+				4
+			]
+		},
+		"attack_air": {
+			"start": 49,
 			"count": 8,
 			"fps": 8,
 			"loop": false,
