@@ -19,7 +19,7 @@ func enter(_msg: Dictionary = {}) -> void:
 func physics_update(delta: float) -> void:
 	if try_combat_actions():
 		return
-	if not hero.is_on_floor():
+	if not hero.grounded:
 		transition_to(&"Air")
 		return
 	var input_dir := hero.get_move_input()
@@ -32,7 +32,7 @@ func physics_update(delta: float) -> void:
 		_sprinting = hero.is_sprinting()
 		hero.play_animation(&"run" if _sprinting else &"move")
 		if _sprinting:
-			Vfx.dust(hero.global_position, 5)
+			hero.feedback.sprint_started()
 
 	# Com os passos marcados na animação, o som sai do quadro do pé no chão.
 	if hero.animated_steps:
@@ -40,5 +40,13 @@ func physics_update(delta: float) -> void:
 	_step_left -= delta
 	if _step_left <= 0.0:
 		_step_left = SPRINT_STEP_INTERVAL if _sprinting else STEP_INTERVAL
-		Sfx.play(&"step", -9.0 if _sprinting else -12.0)
-		Vfx.dust(hero.global_position, 4 if _sprinting else 2)
+		hero.feedback.stepped(_sprinting)
+
+
+func save_state() -> Dictionary:
+	return {"step_left": _step_left, "sprinting": _sprinting}
+
+
+func load_state(state: Dictionary) -> void:
+	_step_left = state["step_left"]
+	_sprinting = state["sprinting"]

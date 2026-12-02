@@ -12,8 +12,7 @@ func enter(_msg: Dictionary = {}) -> void:
 	hero.velocity = Vector2(hero.facing.x * hero.dodge_speed, 0.0)
 	hero.hurtbox.set_invulnerable(&"dodge", true)
 	hero.perfect_dodge_awarded = false
-	Sfx.play(&"dodge", -6.0)
-	Vfx.dust(hero.global_position, 5)
+	hero.feedback.dodged()
 	hero.input_buffer.clear()
 	_time_left = hero.dodge_duration
 	hero.play_animation(&"dodge")
@@ -29,3 +28,11 @@ func physics_update(delta: float) -> void:
 	hero.step(delta, false)
 	if _time_left <= 0.0:
 		transition_to(rest_state())
+
+
+func save_state() -> Dictionary:
+	return {"time_left": _time_left}
+
+
+func load_state(state: Dictionary) -> void:
+	_time_left = state["time_left"]

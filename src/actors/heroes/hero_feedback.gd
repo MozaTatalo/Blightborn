@@ -1,0 +1,145 @@
+class_name HeroFeedback
+extends RefCounted
+## Tudo que o herói faz de som, partícula, tremor e pausa de impacto.
+##
+## O herói e os estados só avisam o que aconteceu ("pulou", "acertou");
+## como isso soa e aparece fica aqui. Duas razões:
+## - quando o cliente refaz passos depois de uma correção da rede
+##   ([member muted]), nada toca de novo;
+## - o herói dos outros jogadores, que não roda a lógica, pode disparar
+##   os mesmos efeitos a partir do que o servidor manda.
+
+## Pausa dramática (s reais) na entrada da suprema.
+const ULTIMATE_FREEZE := 0.32
+
+## Calado: a lógica roda, mas nenhum efeito sai.
+var muted: bool = false
+
+var _hero: Hero
+
+
+func _init(hero: Hero) -> void:
+	_hero = hero
+
+
+func mana_denied() -> void:
+	if muted:
+		return
+	Sfx.play(&"deny", -6.0)
+
+
+func jumped(from_air: bool) -> void:
+	if muted:
+		return
+	if from_air:
+		Vfx.ring(_hero.global_position, Color(0.8, 0.85, 0.9, 0.7), 12.0)
+	Sfx.play(&"dodge", -10.0, 1.5 if from_air else 1.3)
+	Vfx.dust(_hero.global_position, 3)
+
+
+func landed() -> void:
+	if muted:
+		return
+	Vfx.dust(_hero.global_position, 3)
+	Sfx.play(&"step", -8.0)
+
+
+func stepped(sprinting: bool) -> void:
+	if muted:
+		return
+	Sfx.play(&"step", -9.0 if sprinting else -12.0)
+	Vfx.dust(_hero.global_position, 4 if sprinting else 2)
+
+
+func sprint_started() -> void:
+	if muted:
+		return
+	Vfx.dust(_hero.global_position, 5)
+
+
+func dodged() -> void:
+	if muted:
+		return
+	Sfx.play(&"dodge", -6.0)
+	Vfx.dust(_hero.global_position, 5)
+
+
+func perfect_dodge() -> void:
+	if muted:
+		return
+	GameFeel.hitstop(0.07)
+	Sfx.play(&"evade", -4.0)
+	Vfx.ring(_hero.global_position, Color(0.75, 0.9, 1.0), 26.0)
+
+
+func swung(heavy: bool) -> void:
+	if muted:
+		return
+	Sfx.play(&"swing_heavy" if heavy else &"swing", -5.0)
+
+
+func bolt_fired() -> void:
+	if muted:
+		return
+	Sfx.play(&"bolt", -5.0)
+
+
+## Um golpe do herói acertou alguém.
+func hit_landed(hitstop: float, shake: float, heavy: bool) -> void:
+	if muted:
+		return
+	GameFeel.hitstop(hitstop)
+	GameFeel.shake(shake)
+	Sfx.play(&"hit_heavy" if heavy else &"hit")
+
+
+func skill_cast(skill: SkillData) -> void:
+	if muted:
+		return
+	if skill.is_invulnerable():
+		GameFeel.hitstop(ULTIMATE_FREEZE)
+		GameFeel.shake(0.5)
+	Sfx.play(&"skill_ult" if skill.tier >= 4 else &"skill_cast", -3.0, 1.3 - 0.12 * skill.tier)
+	Vfx.cast(_hero.global_position, _hero.hero_class.trail_color, skill.tier)
+	if skill.dim > 0.0:
+		Vfx.dim(_hero, skill.dim, skill.total_duration())
+	if skill.zoom != 1.0:
+		GameFeel.focus(skill.zoom, skill.total_duration())
+
+
+## Uma batida de habilidade começou a carregar.
+func beat_charged(beat: AttackData) -> void:
+	if muted:
+		return
+	match beat.charge:
+		&"blade":
+			Vfx.charge(_hero.global_position, _hero.hero_class.trail_color, beat.windup)
+		&"fire":
+			Vfx.charge(_hero.global_position, PyreFx.FLAME, beat.windup, 70.0)
+
+
+func damaged(amount: int, knock_dir: Vector2) -> void:
+	if muted:
+		return
+	GameFeel.hitstop(0.1)
+	GameFeel.shake(0.55)
+	Sfx.play(&"hurt")
+	Vfx.blood(_hero.global_position + Vector2(0, -12), knock_dir, 10)
+	Vfx.damage_number(_hero.global_position, amount, Color(0.95, 0.25, 0.2), true)
+
+
+func died() -> void:
+	if muted:
+		return
+	GameFeel.hitstop(0.35)
+	GameFeel.shake(1.0)
+	Sfx.play(&"hero_death")
+	Vfx.stain(_hero.global_position, 9.0)
+
+
+func leveled_up() -> void:
+	if muted:
+		return
+	Sfx.play(&"bell", -4.0, 1.25)
+	Vfx.ring(_hero.global_position + Vector2(0, -14), _hero.data.glow_color, 40.0)
+	Vfx.embers(_hero.global_position + Vector2(0, -14), 14)

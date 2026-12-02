@@ -35,7 +35,7 @@ func try_jump() -> bool:
 	if not hero.input_buffer.is_buffered(&"jump") or not hero.can_jump():
 		return false
 	hero.input_buffer.consume(&"jump")
-	if Input.is_action_pressed(&"move_down") and hero.is_on_floor():
+	if hero.input.held(HeroInput.DOWN) and hero.grounded:
 		hero.drop_through()
 	else:
 		hero.jump()
@@ -45,7 +45,7 @@ func try_jump() -> bool:
 
 ## Para onde ir quando uma ação termina: no ar, parado ou andando.
 func rest_state() -> StringName:
-	if not hero.is_on_floor():
+	if not hero.grounded:
 		return &"Air"
 	return &"Idle" if hero.get_move_input().is_zero_approx() else &"Move"
 

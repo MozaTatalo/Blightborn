@@ -35,7 +35,7 @@ func enter(msg: Dictionary = {}) -> void:
 	# Mira no início de cada golpe: o lado do movimento pedido.
 	hero.set_facing(hero.get_attack_aim())
 	# No ar o golpe leva o embalo do pulo e usa a animação de golpe aéreo.
-	_airborne = not hero.is_on_floor()
+	_airborne = not hero.grounded
 	# Correndo, o primeiro golpe vira a investida: não freia e usa "attack_run".
 	_dashing = not _airborne and _combo_index == 0 and hero.is_sprinting()
 	if not _airborne and not _dashing:
@@ -79,7 +79,7 @@ func physics_update(delta: float) -> void:
 
 ## Fora da fase ativa: no chão o herói freia; no ar segue o arco do pulo.
 func _drift(delta: float) -> void:
-	if _airborne and not hero.is_on_floor():
+	if _airborne and not hero.grounded:
 		hero.step(delta)
 	elif _dashing and _phase == Phase.WINDUP:
 		hero.step(delta)  # a investida chega no golpe com o embalo da corrida
@@ -96,7 +96,7 @@ func _start_phase(phase: Phase) -> void:
 			_phase_time_left = _attack.active
 			if _dashing:
 				hero.velocity = hero.velocity_toward(hero.facing, hero.move_speed * hero.sprint_multiplier * DASH_BOOST)
-			elif not (_airborne and not hero.is_on_floor()):
+			elif not (_airborne and not hero.grounded):
 				hero.velocity = hero.velocity_toward(hero.facing, _attack.lunge_speed)
 			if _attack.strikes.is_empty():
 				hero.hitbox.affliction = hero.hero_class.affliction
@@ -104,7 +104,7 @@ func _start_phase(phase: Phase) -> void:
 				hero.hitbox.activate(hero.attack_damage(_attack, bonus), hero.attack_knockback(_attack), _attack.heavy)
 			else:
 				hero.release_strikes(_attack)
-			Sfx.play(&"swing_heavy" if _attack.heavy else &"swing", -5.0)
+			hero.feedback.swung(_attack.heavy)
 		Phase.RECOVERY:
 			_phase_time_left = _attack.recovery
 			hero.hitbox.deactivate()
@@ -117,3 +117,19 @@ func _finish() -> void:
 			and try_attack(next_index):
 		return
 	transition_to(rest_state())
+
+
+func save_state() -> Dictionary:
+	return {
+		"combo_index": _combo_index, "phase": _phase, "time_left": _phase_time_left,
+		"airborne": _airborne, "dashing": _dashing,
+	}
+
+
+func load_state(state: Dictionary) -> void:
+	_combo_index = state["combo_index"]
+	_attack = hero.combo[_combo_index]
+	_phase = state["phase"]
+	_phase_time_left = state["time_left"]
+	_airborne = state["airborne"]
+	_dashing = state["dashing"]

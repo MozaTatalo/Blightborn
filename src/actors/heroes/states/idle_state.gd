@@ -9,7 +9,7 @@ func enter(_msg: Dictionary = {}) -> void:
 func physics_update(delta: float) -> void:
 	if try_combat_actions():
 		return
-	if not hero.is_on_floor():
+	if not hero.grounded:
 		transition_to(&"Air")
 		return
 	if not hero.get_move_input().is_zero_approx():

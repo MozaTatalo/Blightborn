@@ -210,6 +210,28 @@ O que isso mostra:
 3. O que tornou a predição simples foi ter as regras do herói como função pura (estado + botões), com tempos em passos. É exatamente o que a etapa 1 precisa fazer no herói do jogo. O herói de hoje usa `CharacterBody2D` e lê o teclado direto; a decisão entre reescrever as regras nesse formato ou usar o netfox por cima do `CharacterBody2D` fica para o começo da etapa 1.
 4. O protótipo não mede o peso na tela de 50 heróis com a arte e os efeitos de verdade. Isso só dá para medir dentro do jogo.
 
+## Etapa 1 feita: herói pronto para a rede
+
+Feito em 2026-12-02, ainda offline. O jogo se comporta igual: a mesma sequência de 1000 quadros de botões (andar, pular, combo, corrida, investida, esquiva, golpe no ar, duas habilidades) dá o mesmo resultado, quadro a quadro, antes e depois da mudança.
+
+- **Entrada em pacote:** `HeroInput` (direcional + botões, 24 bits). O herói avança só por `Hero.tick(entrada, delta)`; o teclado é apenas uma das fontes (`HeroInput.from_device()`). Nenhum estado lê `Input`.
+- **Tempos no passo de física:** `InputBuffer` e `DoubleTap` contam passos em vez de relógio; acertos atrasados de golpes saíram do `create_timer` para uma fila do herói.
+- **Salvar e restaurar:** `Hero.save_state()` e `load_state()` guardam posição, velocidade, estado atual com sua fase e tempos, recargas, buffer de entrada, vida e mana. A máquina de estados ganhou `physics_step()` (passo manual) e `restore()`.
+- **Efeitos por evento:** todo som, partícula, tremor e pausa de impacto do herói mora em `HeroFeedback`. Refazendo passos (`Hero.replaying`), nada toca de novo e nenhum acerto novo nasce.
+- **Chão guardado:** `Hero.grounded` substitui `is_on_floor()` na lógica, porque faz parte do momento salvo.
+
+Escolha feita: manter o `CharacterBody2D` e os estados como nós, com passo manual, em vez de reescrever as regras como função pura ou adotar o netfox. O `move_and_slide` aceita ser chamado várias vezes no mesmo quadro, e o teste abaixo mostra que refazer dá o mesmo resultado.
+
+Testes (em `tools/tests`, rodam sem tela):
+
+| Teste | O que prova | Resultado |
+|---|---|---|
+| `hero_trace.gd` | Grava o herói quadro a quadro para uma sequência fixa; comparar dois arquivos mostra se o comportamento mudou. | Idêntico ao de antes da etapa. |
+| `hero_replay.gd` | A cada 23 quadros volta 15 passos, refaz as entradas e confere o momento. | 43 conferências, 0 divergências. |
+| `smoke_room.gd` | Meio minuto de combate numa sala com inimigos, atrás de erro de script. | Sem erros. |
+
+Ficou para a etapa 2: tirar do herói as leituras de `Profile` (para montar o herói de outro jogador) e trocar o hitstop por `Engine.time_scale` por um efeito só visual.
+
 ## Hospedagem
 
 O que importa: **data center em São Paulo** (ping de 10 a 60 ms para o Brasil), porta UDP liberada, 2 núcleos, 2 GB ou mais de memória e tráfego incluso generoso.
@@ -281,7 +303,7 @@ Seguindo estas regras, a IA dos inimigos, as habilidades e as salas novas podem 
 | # | Etapa | Entrega | Tamanho |
 |---|---|---|---|
 | 0 | **Protótipo de risco** (feito em 2026-12-02) | Ver [[#Resultado do protótipo (etapa 0)]]. | Médio |
-| 1 | **Herói pronto para a rede** | Entrada em pacote, estado que salva e restaura, tempos no passo de física, efeitos por evento. Ainda offline: o jogo deve ficar igual ao de hoje. | Grande |
+| 1 | **Herói pronto para a rede** (feito em 2026-12-02) | Ver [[#Etapa 1 feita: herói pronto para a rede]]. | Grande |
 | 2 | **Fundação de rede** | Conectar, checar versão, instâncias de sala, trocar de sala, predição e correção do herói, heróis dos outros como fantoches. Servidor local embutido no `.exe`. | Grande |
 | 3 | **Inimigos e combate no servidor** | IA no servidor, fantoches, alvo entre vários heróis, dano no servidor, compensação de atraso da esquiva, chefe com vida única. | Grande |
 | 4 | **Contas e progresso** | Login pelo Discord e apelido, perfil no servidor, cinzas, poções por saída, regra de morte no Mundo. | Médio |

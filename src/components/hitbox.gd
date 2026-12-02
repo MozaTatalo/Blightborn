@@ -27,6 +27,8 @@ var affliction: StringName = &""
 ## habilidade). Vazio = o [member Node.owner].
 var attacker: Node
 var _already_hit: Array[Hurtbox] = []
+## Ligado (vale desde o pedido; [member Area2D.monitoring] só muda no fim do passo).
+var _active: bool = false
 
 
 func _ready() -> void:
@@ -41,11 +43,30 @@ func activate(attack_damage: int, attack_knockback: float = 0.0, is_heavy: bool 
 	knockback = attack_knockback
 	heavy = is_heavy
 	_already_hit.clear()
+	_active = true
 	set_deferred("monitoring", true)
 
 
 func deactivate() -> void:
+	_active = false
 	set_deferred("monitoring", false)
+
+
+func save_state() -> Dictionary:
+	return {
+		"active": _active, "damage": damage, "knockback": knockback, "heavy": heavy,
+		"affliction": affliction, "hit": _already_hit.duplicate(),
+	}
+
+
+func load_state(state: Dictionary) -> void:
+	damage = state["damage"]
+	knockback = state["knockback"]
+	heavy = state["heavy"]
+	affliction = state["affliction"]
+	_already_hit.assign(state["hit"])
+	_active = state["active"]
+	set_deferred("monitoring", _active)
 
 
 ## Quem responde pelo golpe (origem do empurrão e do dano).

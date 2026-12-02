@@ -45,6 +45,16 @@ func physics_update(_delta: float) -> void:
 	pass
 
 
+## O que o estado guarda no meio do caminho (tempos, fase), para salvar e
+## restaurar um momento do ator. Estado sem memória não precisa sobrescrever.
+func save_state() -> Dictionary:
+	return {}
+
+
+func load_state(_state: Dictionary) -> void:
+	pass
+
+
 ## Atalho para pedir uma transição.
 func transition_to(target_state: StringName, msg: Dictionary = {}) -> void:
 	transition_requested.emit(target_state, msg)

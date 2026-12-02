@@ -13,6 +13,10 @@ signal state_changed(from: StringName, to: StringName)
 @export var initial_state: State
 ## Nó controlado pelos estados. Se vazio, usa o [member Node.owner] da cena.
 @export var actor: Node
+## Ligado, a máquina não avança sozinha no passo de física: o ator chama
+## [method physics_step] na hora certa (e mais de uma vez por quadro, quando
+## refaz passos depois de uma correção da rede).
+@export var manual_physics: bool = false
 
 var current_state: State
 var _states: Dictionary = {}  # StringName -> State
@@ -52,6 +56,12 @@ func _process(delta: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if not manual_physics:
+		physics_step(delta)
+
+
+## Um passo de física do estado ativo.
+func physics_step(delta: float) -> void:
 	if current_state:
 		current_state.physics_update(delta)
 
@@ -68,6 +78,14 @@ func transition_to(target_state: StringName, msg: Dictionary = {}) -> void:
 	current_state = _states[target_state]
 	current_state.enter(msg)
 	state_changed.emit(previous.name if previous else &"", current_state.name)
+
+
+## Volta ao estado [param state_name] sem chamar [method State.exit] nem
+## [method State.enter]: usado para restaurar um momento salvo, em que o
+## estado já estava em andamento.
+func restore(state_name: StringName) -> void:
+	if _states.has(state_name):
+		current_state = _states[state_name]
 
 
 ## Nome do estado ativo (útil para debug e HUD).

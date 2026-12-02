@@ -31,6 +31,14 @@ func set_invulnerable(source: StringName, enabled: bool) -> void:
 		_invulnerable_sources.erase(source)
 
 
+func save_state() -> Dictionary:
+	return _invulnerable_sources.duplicate()
+
+
+func load_state(state: Dictionary) -> void:
+	_invulnerable_sources = state.duplicate()
+
+
 ## Chamado pelo [Hitbox] que encostou. Retorna [code]true[/code] se o golpe valeu.
 func receive_hit(hitbox: Hitbox) -> bool:
 	if invulnerable:

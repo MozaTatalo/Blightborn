@@ -3,35 +3,44 @@ extends Node
 ## Detecta dois toques rápidos na mesma direção (esquerda ou direita).
 ##
 ## É o gatilho da corrida: o segundo toque, dentro da janela, emite
-## [signal tapped] com o lado (-1 ou +1). Só vê entrada que ninguém
-## consumiu, então não dispara com um menu ou diálogo aberto.
+## [signal tapped] com o lado (-1 ou +1).
+##
+## Não lê teclado nem relógio: o dono avisa cada toque com [method tap] e
+## conta o tempo com [method tick], uma vez por passo de física.
 
 ## Dois toques para o mesmo lado dentro da janela. [param side]: -1 ou +1.
 signal tapped(side: int)
 
 ## Tempo máximo (s) entre os dois toques.
 @export var window: float = 0.28
-@export var left_action: StringName = &"move_left"
-@export var right_action: StringName = &"move_right"
 
 var _last_side: int = 0
-var _last_msec: int = -100000
+## Passos de física em que o segundo toque ainda vale.
+var _ticks_left: int = 0
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	if event.is_echo():
-		return
-	var side := 0
-	if event.is_action_pressed(left_action):
-		side = -1
-	elif event.is_action_pressed(right_action):
-		side = 1
-	if side == 0:
-		return
-	var now := Time.get_ticks_msec()
-	if side == _last_side and now - _last_msec <= int(window * 1000.0):
+func tick() -> void:
+	if _ticks_left > 0:
+		_ticks_left -= 1
+		if _ticks_left == 0:
+			_last_side = 0
+
+
+## O direcional foi apertado para [param side] (-1 ou +1) neste passo.
+func tap(side: int) -> void:
+	if side == _last_side and _ticks_left > 0:
 		_last_side = 0  # um terceiro toque começa a contagem de novo
+		_ticks_left = 0
 		tapped.emit(side)
 		return
 	_last_side = side
-	_last_msec = now
+	_ticks_left = roundi(window * Engine.physics_ticks_per_second) + 1
+
+
+func save_state() -> Dictionary:
+	return {"side": _last_side, "ticks": _ticks_left}
+
+
+func load_state(state: Dictionary) -> void:
+	_last_side = state["side"]
+	_ticks_left = state["ticks"]

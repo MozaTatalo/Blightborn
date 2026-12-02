@@ -94,6 +94,25 @@ var stats: HeroStats
 ## Golpes e habilidades saem sempre para esse lado.
 var facing: Vector2 = Vector2.RIGHT
 
+## Entrada do passo atual. O herói e os estados leem daqui, nunca do teclado
+## (ver [HeroInput] e docs/04_Sistemas/Arquitetura Online.md).
+var input := HeroInput.new()
+## O próprio herói lê o teclado a cada passo. Desligado, alguém de fora
+## chama [method tick] com a entrada (rede, teste).
+var local_control: bool = true
+## Sons, partículas e tremores (ver [HeroFeedback]).
+var feedback: HeroFeedback
+## Refazendo passos já vividos (correção da rede): a lógica roda, mas nada
+## de som, partícula ou acerto novo sai disso.
+var replaying: bool = false:
+	set(value):
+		replaying = value
+		if feedback != null:
+			feedback.muted = value
+## Pés no chão depois do último movimento. Use isto em vez de
+## [method CharacterBody2D.is_on_floor]: faz parte do momento salvo.
+var grounded: bool = false
+
 ## Golpe em execução (definido pelo estado Attack).
 var current_attack: AttackData
 ## A animação em uso marca os passos nos quadros (ver [method ActorSheet.steps]):
@@ -121,9 +140,15 @@ var _coyote_left: float = 0.0
 ## Pulos no ar que ainda restam (nó Pulo Duplo); volta ao tocar o chão.
 var _air_jumps_left: int = 0
 var _drop_left: float = 0.0
+var _prev_buttons: int = 0
+var _last_tick_frame: int = -10
+## Acertos de um golpe esperando a hora de sair: { attack, strike, left }.
+var _pending_strikes: Array[Dictionary] = []
 
 
 func _enter_tree() -> void:
+	if feedback == null:
+		feedback = HeroFeedback.new(self)
 	# Antes dos filhos ficarem prontos: eles leem estes números no _ready.
 	if data == null:
 		data = HeroRoster.find(Profile.selected_hero)
@@ -140,7 +165,8 @@ func _ready() -> void:
 	health.died.connect(_on_died)
 	hitbox.hit_landed.connect(_on_hit_landed)
 	hurtbox.hit_evaded.connect(_on_hit_evaded)
-	mana.denied.connect(func() -> void: Sfx.play(&"deny", -6.0))
+	mana.denied.connect(feedback.mana_denied)
+	state_machine.manual_physics = true
 	hitbox.aim(facing)
 	double_tap.tapped.connect(func(side: int) -> void: _sprint_side = side)
 	HeroProgress.leveled_up.connect(_on_leveled_up)
@@ -150,6 +176,38 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if local_control:
+		tick(HeroInput.from_device(), delta)
+
+
+## Um passo de física do herói com a entrada [param next]. É o único jeito
+## de o herói avançar no tempo: quem chama pode ser o teclado (acima), o
+## servidor com a entrada que veio da rede, ou o cliente refazendo passos.
+func tick(next: HeroInput, delta: float) -> void:
+	# Voltando de uma pausa (menu, diálogo), botão que já estava segurado
+	# não conta como aperto novo.
+	var frame := Engine.get_physics_frames()
+	if frame - _last_tick_frame > 1:
+		_prev_buttons = next.buttons
+	_last_tick_frame = frame
+	var pressed := next.buttons & ~_prev_buttons
+	_prev_buttons = next.buttons
+	input = next
+	input_buffer.tick()
+	for action: StringName in HeroInput.PRESS_ACTIONS:
+		if pressed & HeroInput.PRESS_ACTIONS[action]:
+			input_buffer.press(action)
+	double_tap.tick()
+	if pressed & HeroInput.LEFT:
+		double_tap.tap(-1)
+	elif pressed & HeroInput.RIGHT:
+		double_tap.tap(1)
+	_tick_timers(delta)
+	state_machine.physics_step(delta)
+	_tick_strikes(delta)
+
+
+func _tick_timers(delta: float) -> void:
 	# A corrida dura enquanto a direção dos dois toques continuar apertada.
 	if _sprint_side != 0 and signf(get_move_input().x) != float(_sprint_side):
 		_sprint_side = 0
@@ -170,7 +228,7 @@ func _physics_process(delta: float) -> void:
 
 ## Direção de movimento pedida pelo jogador: só esquerda/direita.
 func get_move_input() -> Vector2:
-	return Vector2(Input.get_axis(&"move_left", &"move_right"), 0.0)
+	return Vector2(input.axis(), 0.0)
 
 
 ## Lado para onde mirar o golpe: o do movimento pedido. Pode ser zero
@@ -196,8 +254,9 @@ func step(delta: float, with_gravity: bool = true) -> void:
 	if with_gravity:
 		velocity.y = minf(velocity.y + gravity * delta, max_fall_speed)
 	move_and_slide()
-	_coyote_left = coyote_time if is_on_floor() else maxf(_coyote_left - delta, 0.0)
-	if is_on_floor():
+	grounded = is_on_floor()
+	_coyote_left = coyote_time if grounded else maxf(_coyote_left - delta, 0.0)
+	if grounded:
 		_air_jumps_left = roundi(stats.value(&"double_jump"))
 
 
@@ -211,7 +270,7 @@ func apply_friction(delta: float) -> void:
 ## No ar o controle é mais frouxo.
 func run(delta: float) -> void:
 	var target := SideView.run_speed(get_move_input(), move_speed * (sprint_multiplier if is_sprinting() else 1.0))
-	var rate := acceleration * (1.0 if is_on_floor() else air_control)
+	var rate := acceleration * (1.0 if grounded else air_control)
 	velocity.x = move_toward(velocity.x, target, rate * delta)
 	step(delta)
 
@@ -219,18 +278,16 @@ func run(delta: float) -> void:
 ## Dá para pular agora? No chão, logo depois de sair de uma beirada ou, com
 ## o Pulo Duplo, uma vez no ar.
 func can_jump() -> bool:
-	return is_on_floor() or _coyote_left > 0.0 or _air_jumps_left > 0
+	return grounded or _coyote_left > 0.0 or _air_jumps_left > 0
 
 
 func jump() -> void:
-	var from_air := not is_on_floor() and _coyote_left <= 0.0
+	var from_air := not grounded and _coyote_left <= 0.0
 	if from_air:
 		_air_jumps_left -= 1
-		Vfx.ring(global_position, Color(0.8, 0.85, 0.9, 0.7), 12.0)
 	velocity.y = -jump_speed
 	_coyote_left = 0.0
-	Sfx.play(&"dodge", -10.0, 1.5 if from_air else 1.3)
-	Vfx.dust(global_position, 3)
+	feedback.jumped(from_air)
 
 
 ## Soltou o botão no meio da subida: pulo curto.
@@ -289,7 +346,21 @@ func release_strikes(attack: AttackData) -> void:
 		if strike.delay <= 0.0:
 			_spawn_strike(attack, strike)
 		else:
-			get_tree().create_timer(strike.delay, false, true).timeout.connect(_spawn_strike.bind(attack, strike))
+			_pending_strikes.append({"attack": attack, "strike": strike, "left": strike.delay})
+
+
+## Conta o tempo dos acertos atrasados e solta os que chegaram na hora.
+func _tick_strikes(delta: float) -> void:
+	if _pending_strikes.is_empty():
+		return
+	var waiting: Array[Dictionary] = []
+	for pending: Dictionary in _pending_strikes:
+		pending["left"] = float(pending["left"]) - delta
+		if float(pending["left"]) <= 0.0:
+			_spawn_strike(pending["attack"], pending["strike"])
+		else:
+			waiting.append(pending)
+	_pending_strikes = waiting
 
 
 ## Habilidade no espaço [param index] (0 a 3), já no nível que o jogador
@@ -363,7 +434,7 @@ func _build_combo(source: ClassData) -> Array[AttackData]:
 
 
 func _spawn_strike(attack: AttackData, strike: SkillStrike) -> void:
-	if health.is_dead:
+	if health.is_dead or replaying:
 		return
 	var mult := 1.0 + stats.value(&"damage_mult") + (stats.value(&"heavy_mult") if strike.heavy else 0.0)
 	if attack not in combo:
@@ -374,11 +445,69 @@ func _spawn_strike(attack: AttackData, strike: SkillStrike) -> void:
 	var feeds_mana := attack in combo
 	area.hit_landed.connect(_on_strike_landed.bind(area, feeds_mana))
 	if strike.shape == SkillStrike.Shape.BOLT:
-		Sfx.play(&"bolt", -5.0)
+		feedback.bolt_fired()
 
 
 func _gain_mana(amount: float) -> void:
 	mana.gain(amount * (1.0 + stats.value(&"mana_gain")))
+
+
+# --- Salvar e restaurar um momento ---------------------------------------------
+
+## Tudo que define o herói neste passo: onde está, o que está fazendo e
+## quanto falta de cada tempo. Com isto e as entradas seguintes dá para
+## refazer os passos e chegar ao mesmo lugar: é o que a correção da rede usa.
+## Só a lógica entra aqui; animação, som e partícula ficam de fora.
+func save_state() -> Dictionary:
+	return {
+		"position": global_position, "velocity": velocity, "facing": facing,
+		"grounded": grounded, "collision_mask": collision_mask,
+		"prev_buttons": _prev_buttons, "sprint_side": _sprint_side,
+		"dodge_cooldown": _dodge_cooldown_left, "skill_cooldowns": _skill_cooldowns.duplicate(),
+		"mercy": _mercy_left, "coyote": _coyote_left, "air_jumps": _air_jumps_left, "drop": _drop_left,
+		"current_attack": current_attack, "unstoppable": unstoppable,
+		"perfect_dodge_awarded": perfect_dodge_awarded,
+		"pending_strikes": _pending_strikes.duplicate(true),
+		"health": health.current_health, "mana": mana.current,
+		"state": state_machine.get_current_state_name(),
+		"state_data": state_machine.current_state.save_state(),
+		"input_buffer": input_buffer.save_state(), "double_tap": double_tap.save_state(),
+		"hitbox": hitbox.save_state(), "hurtbox": hurtbox.save_state(),
+	}
+
+
+## Volta ao momento guardado por [method save_state]. Não toca som nem
+## chama entrada/saída de estado: o herói simplesmente passa a estar lá.
+func load_state(state: Dictionary) -> void:
+	global_position = state["position"]
+	velocity = state["velocity"]
+	facing = state["facing"]
+	grounded = state["grounded"]
+	collision_mask = state["collision_mask"]
+	# O corpo guarda por dentro se estava no chão; realinha com o momento salvo.
+	if grounded and not is_on_floor():
+		apply_floor_snap()
+	_prev_buttons = state["prev_buttons"]
+	_sprint_side = state["sprint_side"]
+	_dodge_cooldown_left = state["dodge_cooldown"]
+	_skill_cooldowns.assign(state["skill_cooldowns"])
+	_mercy_left = state["mercy"]
+	_coyote_left = state["coyote"]
+	_air_jumps_left = state["air_jumps"]
+	_drop_left = state["drop"]
+	current_attack = state["current_attack"]
+	unstoppable = state["unstoppable"]
+	perfect_dodge_awarded = state["perfect_dodge_awarded"]
+	_pending_strikes.assign((state["pending_strikes"] as Array).duplicate(true))
+	health.current_health = state["health"]
+	mana.current = state["mana"]
+	state_machine.restore(state["state"])
+	state_machine.current_state.load_state(state["state_data"])
+	input_buffer.load_state(state["input_buffer"])
+	double_tap.load_state(state["double_tap"])
+	hitbox.load_state(state["hitbox"])
+	hitbox.aim(facing)
+	hurtbox.load_state(state["hurtbox"])
 
 
 # --- Reações a componentes --------------------------------------------------
@@ -396,25 +525,19 @@ func _on_tree_changed(hero_id: StringName) -> void:
 func _on_leveled_up(hero_id: StringName, level: int) -> void:
 	if hero_id != data.id or health.is_dead:
 		return
-	Sfx.play(&"bell", -4.0, 1.25)
-	Vfx.ring(global_position + Vector2(0, -14), data.glow_color, 40.0)
-	Vfx.embers(global_position + Vector2(0, -14), 14)
+	feedback.leveled_up()
 	leveled_up.emit(level)
 
 
 func _on_hit_landed(_hurtbox: Hurtbox) -> void:
 	if current_attack == null:
 		return
-	GameFeel.hitstop(current_attack.hitstop)
-	GameFeel.shake(current_attack.shake)
-	Sfx.play(&"hit_heavy" if current_attack.heavy else &"hit")
+	feedback.hit_landed(current_attack.hitstop, current_attack.shake, current_attack.heavy)
 	_gain_mana(hitbox.damage * mana_per_damage)
 
 
 func _on_strike_landed(_hurtbox: Hurtbox, area: StrikeArea, feeds_mana: bool) -> void:
-	GameFeel.hitstop(area.strike.hitstop)
-	GameFeel.shake(area.strike.shake)
-	Sfx.play(&"hit_heavy" if area.strike.heavy else &"hit")
+	feedback.hit_landed(area.strike.hitstop, area.strike.shake, area.strike.heavy)
 	if feeds_mana:
 		_gain_mana(area.damage * mana_per_damage)
 
@@ -424,9 +547,7 @@ func _on_hit_evaded(_hitbox: Hitbox) -> void:
 		return
 	perfect_dodge_awarded = true
 	_gain_mana(perfect_dodge_mana)
-	GameFeel.hitstop(0.07)
-	Sfx.play(&"evade", -4.0)
-	Vfx.ring(global_position, Color(0.75, 0.9, 1.0), 26.0)
+	feedback.perfect_dodge()
 	perfect_dodge.emit()
 
 
@@ -434,11 +555,7 @@ func _on_damaged(amount: int, source: Node) -> void:
 	var knock_dir := Vector2.ZERO
 	if source is Node2D:
 		knock_dir = ((source as Node2D).global_position.direction_to(global_position))
-	GameFeel.hitstop(0.1)
-	GameFeel.shake(0.55)
-	Sfx.play(&"hurt")
-	Vfx.blood(global_position + Vector2(0, -12), knock_dir, 10)
-	Vfx.damage_number(global_position, amount, Color(0.95, 0.25, 0.2), true)
+	feedback.damaged(amount, knock_dir)
 	if health.is_dead:
 		return  # _on_died cuida do resto.
 	_gain_mana(amount * mana_per_damage_taken)
@@ -450,9 +567,6 @@ func _on_damaged(amount: int, source: Node) -> void:
 
 
 func _on_died() -> void:
-	GameFeel.hitstop(0.35)
-	GameFeel.shake(1.0)
-	Sfx.play(&"hero_death")
-	Vfx.stain(global_position, 9.0)
+	feedback.died()
 	state_machine.transition_to(&"Dead")
 	died.emit()

@@ -4,35 +4,52 @@ extends Node
 ##
 ## Combate técnico depende disso: apertar "atacar" um pouco antes do fim do
 ## golpe atual encadeia o combo, em vez de o input se perder.
+##
+## Não lê teclado nem relógio: o dono avisa os apertos com [method press] e
+## conta o tempo com [method tick], uma vez por passo de física. Assim o
+## mesmo buffer funciona com entrada local ou vinda da rede, e pode ser
+## salvo e restaurado ([method save_state]).
 
 ## Por quanto tempo (s) um aperto continua válido.
 @export var buffer_window: float = 0.2
-## Ações acompanhadas.
-@export var tracked_actions: Array[StringName] = [&"attack", &"dodge", &"jump", &"skill_1", &"skill_2", &"skill_3", &"skill_4"]
 
-var _pressed_at_msec: Dictionary = {}  # StringName -> int
+## ação -> passos de física que o aperto ainda vale.
+var _ticks_left: Dictionary[StringName, int] = {}
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	for action: StringName in tracked_actions:
-		if event.is_action_pressed(action):
-			_pressed_at_msec[action] = Time.get_ticks_msec()
+## Um passo de física passou.
+func tick() -> void:
+	for action: StringName in _ticks_left.keys():
+		_ticks_left[action] -= 1
+		if _ticks_left[action] <= 0:
+			_ticks_left.erase(action)
+
+
+## [param action] foi apertada neste passo.
+func press(action: StringName) -> void:
+	_ticks_left[action] = roundi(buffer_window * Engine.physics_ticks_per_second) + 1
 
 
 ## [code]true[/code] se [param action] foi apertada dentro da janela.
 func is_buffered(action: StringName) -> bool:
-	if not _pressed_at_msec.has(action):
-		return false
-	return Time.get_ticks_msec() - int(_pressed_at_msec[action]) <= int(buffer_window * 1000.0)
+	return _ticks_left.has(action)
 
 
 ## Consome a ação: retorna [code]true[/code] uma única vez por aperto.
 func consume(action: StringName) -> bool:
 	if is_buffered(action):
-		_pressed_at_msec.erase(action)
+		_ticks_left.erase(action)
 		return true
 	return false
 
 
 func clear() -> void:
-	_pressed_at_msec.clear()
+	_ticks_left.clear()
+
+
+func save_state() -> Dictionary:
+	return _ticks_left.duplicate()
+
+
+func load_state(state: Dictionary) -> void:
+	_ticks_left.assign(state)

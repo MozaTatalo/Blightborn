@@ -10,8 +10,6 @@ extends HeroState
 
 enum Phase { WINDUP, ACTIVE, RECOVERY }
 
-## Pausa dramática (s reais) na entrada da suprema.
-const ULTIMATE_FREEZE := 0.32
 ## Avanço (px/s) a partir do qual a batida deixa rastro de vultos.
 const AFTERIMAGE_LUNGE := 150.0
 ## Tempo máximo (s) que um mergulho espera o chão além da fase ativa.
@@ -33,14 +31,7 @@ func enter(msg: Dictionary = {}) -> void:
 	hero.unstoppable = _skill.is_unstoppable()
 	if _skill.is_invulnerable():
 		hero.hurtbox.set_invulnerable(&"skill", true)
-		GameFeel.hitstop(ULTIMATE_FREEZE)
-		GameFeel.shake(0.5)
-	Sfx.play(&"skill_ult" if _skill.tier >= 4 else &"skill_cast", -3.0, 1.3 - 0.12 * _skill.tier)
-	Vfx.cast(hero.global_position, hero.hero_class.trail_color, _skill.tier)
-	if _skill.dim > 0.0:
-		Vfx.dim(hero, _skill.dim, _skill.total_duration())
-	if _skill.zoom != 1.0:
-		GameFeel.focus(_skill.zoom, _skill.total_duration())
+	hero.feedback.skill_cast(_skill)
 	hero.skill_started.emit(_skill)
 	_start_beat(0)
 
@@ -62,7 +53,7 @@ func physics_update(delta: float) -> void:
 			hero.step(delta)
 			if _awaiting_land:
 				# Mergulho: o golpe só acontece quando ele bate no chão.
-				if hero.is_on_floor() or _phase_time_left <= -LAND_TIMEOUT:
+				if hero.grounded or _phase_time_left <= -LAND_TIMEOUT:
 					_awaiting_land = false
 					hero.release_strikes(_beat)
 					_start_phase(Phase.RECOVERY)
@@ -81,11 +72,7 @@ func _start_beat(index: int) -> void:
 	hero.current_attack = _beat
 	hero.play_animation(_beat.animation)
 	hero.attack_started.emit(_beat)
-	match _beat.charge:
-		&"blade":
-			Vfx.charge(hero.global_position, hero.hero_class.trail_color, _beat.windup)
-		&"fire":
-			Vfx.charge(hero.global_position, PyreFx.FLAME, _beat.windup, 70.0)
+	hero.feedback.beat_charged(_beat)
 	_start_phase(Phase.WINDUP)
 
 
@@ -106,7 +93,7 @@ func _start_phase(phase: Phase) -> void:
 				hero.release_strikes(_beat)
 			# Pose segurada (sem acerto nem movimento) não faz barulho de golpe.
 			if not _beat.strikes.is_empty() or _beat.rise != 0.0:
-				Sfx.play(&"swing_heavy" if _beat.heavy else &"swing", -5.0)
+				hero.feedback.swung(_beat.heavy)
 		Phase.RECOVERY:
 			_phase_time_left = _beat.recovery
 
@@ -116,3 +103,19 @@ func _next_beat() -> void:
 		_start_beat(_beat_index + 1)
 	else:
 		transition_to(rest_state())
+
+
+func save_state() -> Dictionary:
+	return {
+		"skill": _skill, "beat_index": _beat_index, "phase": _phase,
+		"time_left": _phase_time_left, "awaiting_land": _awaiting_land,
+	}
+
+
+func load_state(state: Dictionary) -> void:
+	_skill = state["skill"]
+	_beat_index = state["beat_index"]
+	_beat = _skill.beats[_beat_index]
+	_phase = state["phase"]
+	_phase_time_left = state["time_left"]
+	_awaiting_land = state["awaiting_land"]

@@ -20,3 +20,11 @@ func physics_update(delta: float) -> void:
 	hero.apply_friction(delta)
 	if _time_left <= 0.0:
 		transition_to(rest_state())
+
+
+func save_state() -> Dictionary:
+	return {"time_left": _time_left}
+
+
+func load_state(state: Dictionary) -> void:
+	_time_left = state["time_left"]
