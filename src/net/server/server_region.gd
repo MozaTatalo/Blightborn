@@ -41,12 +41,11 @@ const PER_HERO_DEATH := 1.5
 ## praga baixa a praga um pouco; criatura que derruba Saqueador a levanta.
 const PER_FEUD := 0.25
 const PLAGUE := &"plague"
-## Chefe global da região: raro e quase de fim de jogo. Desperta a cada
-## [constant BOSS_GAP] (s), fica [constant BOSS_STAY] (s) e vai embora se
-## ninguém o derrubar. A vida é uma só para todos e fica guardada aqui
-## enquanto ele está desperto, mesmo com a sala vazia.
-const BOSS_GAP := 28800.0
-const BOSS_STAY := 2700.0
+## Chefe global da região: quase de fim de jogo. Desperta
+## [constant BOSS_GAP] (s) depois de ser derrubado e fica até alguém o
+## derrubar. A vida é uma só para todos e fica guardada aqui enquanto ele
+## está desperto, mesmo com a sala vazia.
+const BOSS_GAP := 3600.0
 const BOSS_HEALTH := 4000
 ## Derrubá-lo muda a praga nisto e paga isto a cada um que o feriu.
 const BOSS_PLAGUE := -20.0
@@ -85,9 +84,8 @@ const EVENT_RISE: Array[float] = [1.0, 4.0, 2.0, 1.0]
 const EVENT_BOSS_WORTH := 5
 
 var plague: float = 50.0
-## O chefe global está desperto, até quando, e a vida que lhe resta.
+## O chefe global está desperto, e a vida que lhe resta.
 var boss_awake: bool = false
-var boss_until: float = 0.0
 var boss_health: int = BOSS_HEALTH
 ## identidade -> dano causado nele desde que despertou.
 var boss_hitters: Dictionary = {}
@@ -219,14 +217,8 @@ func boss_fell(room_id: StringName, by: String) -> void:
 
 # --- Chefe global -----------------------------------------------------------------------
 
-## Segundos até ele ir embora (0 = dorme).
-func boss_left() -> float:
-	return maxf(boss_until - _now(), 0.0) if boss_awake else 0.0
-
-
 func wake_boss() -> void:
 	boss_awake = true
-	boss_until = _now() + BOSS_STAY
 	boss_health = BOSS_HEALTH
 	boss_hitters = {}
 	dirty = true
@@ -260,9 +252,8 @@ func _sleep_boss() -> void:
 
 func _tick_boss() -> void:
 	if boss_awake:
-		if _now() >= boss_until:
-			_sleep_boss()
-	elif next_boss_at <= 0.0:
+		return
+	if next_boss_at <= 0.0:
 		# Servidor novo: o primeiro despertar também espera.
 		next_boss_at = _now() + BOSS_GAP
 		dirty = true
@@ -350,7 +341,7 @@ func save() -> void:
 		"event": int(event), "event_until": event_until, "event_progress": event_progress,
 		"event_helpers": event_helpers, "next_event_at": next_event_at, "works": works.to_dict(),
 		"clean_seconds": clean_seconds,
-		"boss_awake": boss_awake, "boss_until": boss_until, "boss_health": boss_health,
+		"boss_awake": boss_awake, "boss_health": boss_health,
 		"boss_hitters": boss_hitters, "next_boss_at": next_boss_at,
 	}))
 	dirty = false
@@ -374,10 +365,10 @@ func load_saved() -> void:
 	event_helpers = data.get("event_helpers", {}) if data.get("event_helpers") is Dictionary else {}
 	next_event_at = float(data.get("next_event_at", 0.0))
 	boss_awake = bool(data.get("boss_awake", false))
-	boss_until = float(data.get("boss_until", 0.0))
 	boss_health = int(data.get("boss_health", BOSS_HEALTH))
 	boss_hitters = data.get("boss_hitters", {}) if data.get("boss_hitters") is Dictionary else {}
-	next_boss_at = float(data.get("next_boss_at", 0.0))
+	# Um arquivo antigo pode trazer uma espera maior que a de hoje.
+	next_boss_at = minf(float(data.get("next_boss_at", 0.0)), _now() + BOSS_GAP)
 	clean_seconds = float(data.get("clean_seconds", 0.0))
 	if data.get("works") is Dictionary:
 		works.load_dict(data["works"])

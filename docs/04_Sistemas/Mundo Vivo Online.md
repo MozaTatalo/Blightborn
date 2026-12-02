@@ -93,15 +93,15 @@ Fica no mural da Brecha, abaixo das missões. Quem manda é o servidor.
 - Números provisórios: `ServerRegion.SPOIL_HOURS`, `SPOIL_ASHES`, `SPOIL_BANDAGES`.
 
 ### Chefe global da região (no jogo)
-**A Mãe das Carcaças** (nome provisório), no Ossário. Raro e quase de fim de jogo. Quem manda é o servidor (`ServerRegion`).
+**A Mãe das Carcaças** (nome provisório), no Ossário. Quase de fim de jogo. Quem manda é o servidor (`ServerRegion`).
 
-- **Desperta** a cada 8 h de relógio e **fica 45 minutos**. Se ninguém a derruba, vai embora e só volta 8 h depois.
+- **Desperta 1 h depois de ser derrubada** e **fica até ser derrubada** (não vai embora sozinha). Em servidor novo, a primeira também espera 1 h.
 - **Vida compartilhada:** 4000 de vida, uma só para a região inteira. Todos que estão na sala batem na mesma barra, e o que foi tirado continua tirado mesmo com a sala vazia ou o servidor reiniciado, enquanto ela está desperta.
-- **Aviso para todos:** ao despertar, um aviso aparece para quem está no mundo, e o Refúgio mostra onde ela está, a vida que resta e quanto tempo falta. A Coletora comenta.
+- **Aviso para todos:** ao despertar, um aviso aparece para quem está no mundo, e o Refúgio mostra onde ela está, e a vida que resta. A Coletora comenta.
 - **Derrubar:** a praga cai 20, e cada um que a feriu e está online recebe 80 cinzas guardadas, além do XP e das cinzas do abate para quem está na sala.
 - Não aparece em missões.
 - **Visual provisório:** o sprite do Colosso, maior e esverdeado, até o Italo fazer o dela.
-- Números provisórios: `ServerRegion.BOSS_GAP`, `BOSS_STAY`, `BOSS_HEALTH`, `BOSS_PLAGUE`, `BOSS_ASHES`; dano e velocidade em `src/actors/enemies/husk/plague_mother.tscn`.
+- Números provisórios: `ServerRegion.BOSS_GAP`, `BOSS_HEALTH`, `BOSS_PLAGUE`, `BOSS_ASHES`; dano e velocidade em `src/actors/enemies/husk/plague_mother.tscn`.
 - Teste: `godot --headless --fixed-fps 60 -s tools/tests/global_boss.gd`. No servidor local, o pedido `{"do":"debug_boss"}` a desperta na hora.
 
 ## Obras da região

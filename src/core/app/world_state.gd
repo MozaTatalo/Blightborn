@@ -64,7 +64,6 @@ var mission_helper: bool = false
 var sos_board: Array = []
 ## O chefe global da região: desperto, minutos até ir embora e vida que lhe resta (%).
 var global_boss_awake: bool = false
-var global_boss_minutes: int = 0
 var global_boss_health: int = 0
 ## O que o herói acabou de fazer lá fora (morreu, voltou, cumpriu missão...),
 ## para o Refúgio comentar uma vez ("" = nada de novo). Ver [RefugeTalk.DEEDS].
@@ -211,10 +210,9 @@ func apply_region_event(kind: int, seconds: int, progress: int, goal: int, last_
 		region_event_ended.emit(before, last_won)
 
 
-func apply_global_boss(awake: bool, minutes: int, health_percent: int) -> void:
+func apply_global_boss(awake: bool, health_percent: int) -> void:
 	var before := global_boss_awake
 	global_boss_awake = awake
-	global_boss_minutes = minutes
 	global_boss_health = health_percent
 	if awake != before:
 		global_boss_changed.emit(awake)
@@ -224,8 +222,8 @@ func apply_global_boss(awake: bool, minutes: int, health_percent: int) -> void:
 func global_boss_line() -> String:
 	if not global_boss_awake:
 		return ""
-	return "%s despertou · %s · vida %d%% · vai embora em %d min" % [WorldAtlas.GLOBAL_BOSS_TITLE,
-		WorldAtlas.build(WorldAtlas.GLOBAL_BOSS_ROOM).title, global_boss_health, global_boss_minutes]
+	return "%s despertou · %s · vida %d%%" % [WorldAtlas.GLOBAL_BOSS_TITLE,
+		WorldAtlas.build(WorldAtlas.GLOBAL_BOSS_ROOM).title, global_boss_health]
 
 
 static func event_title(kind: int) -> String:

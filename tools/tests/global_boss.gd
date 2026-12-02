@@ -1,7 +1,7 @@
 extends SceneTree
 ## Confere o chefe global sem rede: só aparece quando a região o desperta,
-## a vida dele é da região (sobrevive à sala esvaziar), some quando o tempo
-## dele acaba e, derrubado, avisa quem o feriu.
+## a vida dele é da região (sobrevive à sala esvaziar), fica até ser
+## derrubado e, derrubado, avisa quem o feriu e volta uma hora depois.
 ##
 ## Uso: godot --headless --fixed-fps 60 -s tools/tests/global_boss.gd
 
@@ -51,21 +51,18 @@ func _on_physics_frame() -> void:
 			_room = _new_room()
 		290:
 			_check(_boss() != null and _boss().get(&"health").current_health == 2500, "sala nova, mesma vida")
-			_region.set(&"boss_until", 0.0)
-			_region.call(&"advance", 1.0)
-			_check(not _region.get(&"boss_awake"), "o tempo dele acaba e ele dorme")
-		380:
-			_check(_boss() == null, "foi embora: some da sala")
-			_region.call(&"wake_boss")
-			_region.call(&"boss_hit", "ana", 10, 3990)
+			_region.call(&"advance", 3000.0)
+			_check(_region.get(&"boss_awake"), "o tempo passa e ele continua desperto")
+			_region.call(&"boss_hit", "ana", 10, 2490)
 		470:
-			_check(_boss() != null and _boss().get(&"health").current_health == 3990, "desperta de novo com a vida da região")
+			_check(_boss() != null, "segue na sala até ser derrubado")
 			var before: float = _region.get(&"plague")
 			_boss().get(&"health").call(&"take_damage", 99999, null)
 			_check(not _region.get(&"boss_awake") and _fell.size() == 1 and _fell[0][0].has("ana"), "derrubado: dorme e avisa quem o feriu")
 			_check(_region.get(&"plague") <= before - 19.0, "derrubá-lo baixa a praga")
 		560:
-			_check(_region.get(&"next_boss_at") > Time.get_unix_time_from_system() + 20000.0, "só desperta de novo muito depois")
+			var wait: float = _region.get(&"next_boss_at") - Time.get_unix_time_from_system()
+			_check(wait > 3500.0 and wait < 3700.0, "desperta de novo uma hora depois")
 			print("chefe global: %s" % ("OK" if _failed == 0 else "%d FALHAS" % _failed))
 			quit(_failed)
 

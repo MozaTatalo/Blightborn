@@ -631,7 +631,7 @@ func _handle_packet(packet: PackedByteArray) -> void:
 			WorldState.plague_lock_minutes = buffer.get_u16()
 			WorldState.apply_region_event(buffer.get_u8(), buffer.get_u16(), buffer.get_u16(), buffer.get_u16(),
 				buffer.get_u8(), buffer.get_u8() == 1)
-			WorldState.apply_global_boss(buffer.get_u8() == 1, buffer.get_u16(), buffer.get_u8())
+			WorldState.apply_global_boss(buffer.get_u8() == 1, buffer.get_u8())
 	_refresh_label()
 	status_changed.emit()
 

@@ -854,9 +854,8 @@ func _region_packet() -> PackedByteArray:
 	buffer.put_u16(_region.event_goal())
 	buffer.put_u8(_region.last_event)
 	buffer.put_u8(1 if _region.last_event_won else 0)
-	# O chefe global: desperto, minutos até ir embora e quanto de vida lhe resta (%).
+	# O chefe global: desperto e quanto de vida lhe resta (%).
 	buffer.put_u8(1 if _region.boss_awake else 0)
-	buffer.put_u16(ceili(_region.boss_left() / 60.0))
 	buffer.put_u8(ceili(100.0 * _region.boss_health / ServerRegion.BOSS_HEALTH) if _region.boss_awake else 0)
 	return buffer.data_array
 
