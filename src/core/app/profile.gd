@@ -2,7 +2,7 @@ extends Node
 ## Autoload [code]Profile[/code]: tudo que o jogador guarda entre sessões.
 ##
 ## Herói escolhido, classe em uso de cada herói, cinzas guardadas, talentos
-## comprados (por herói),
+## comprados (por herói), nível de cada habilidade,
 ## provisões no alforje e a incursão que foi mais longe. Grava em
 ## [code]user://profile.json[/code] a cada mudança.
 
@@ -20,6 +20,8 @@ var best_kills: int = 0
 var _talents: Dictionary = {}
 ## herói -> classe em uso
 var _classes: Dictionary = {}
+## "herói/classe/habilidade" -> nível (1 a 3)
+var _skill_levels: Dictionary = {}
 ## provisão -> quantidade
 var _supplies: Dictionary = {}
 
@@ -94,6 +96,28 @@ func buy_talent(hero_id: StringName, talent: TalentData) -> bool:
 	return true
 
 
+# --- Níveis de habilidade -----------------------------------------------------------
+
+## Nível comprado da habilidade [param skill] (1 = como vem).
+func skill_level(hero_id: StringName, class_id: StringName, skill: SkillData) -> int:
+	return clampi(int(_skill_levels.get(_skill_key(hero_id, class_id, skill), 1)), 1, skill.max_level())
+
+
+## Sobe um nível da habilidade pagando em cinzas. Retorna [code]false[/code] se não puder.
+func buy_skill_level(hero_id: StringName, class_id: StringName, skill: SkillData) -> bool:
+	var current := skill_level(hero_id, class_id, skill)
+	var cost := skill.level_cost(current)
+	if cost < 0 or not spend(cost):
+		return false
+	_skill_levels[_skill_key(hero_id, class_id, skill)] = current + 1
+	_commit()
+	return true
+
+
+func _skill_key(hero_id: StringName, class_id: StringName, skill: SkillData) -> String:
+	return "%s/%s/%s" % [hero_id, class_id, skill.id]
+
+
 # --- Provisões ----------------------------------------------------------------------
 
 func supply_count(supply_id: StringName) -> int:
@@ -148,6 +172,7 @@ func save_to_disk() -> void:
 		"talents": _talents,
 		"classes": _classes,
 		"supplies": _supplies,
+		"skill_levels": _skill_levels,
 	}, "\t"))
 
 
@@ -166,6 +191,7 @@ func load_from_disk() -> void:
 	_talents = data.get("talents", {}) if data.get("talents") is Dictionary else {}
 	_classes = data.get("classes", {}) if data.get("classes") is Dictionary else {}
 	_supplies = data.get("supplies", {}) if data.get("supplies") is Dictionary else {}
+	_skill_levels = data.get("skill_levels", {}) if data.get("skill_levels") is Dictionary else {}
 
 
 ## Apaga todo o progresso (debug e testes).
@@ -177,6 +203,7 @@ func wipe() -> void:
 	_talents = {}
 	_classes = {}
 	_supplies = {}
+	_skill_levels = {}
 	_commit()
 
 

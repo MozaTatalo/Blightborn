@@ -101,6 +101,15 @@ static func skill(id: StringName, tier: int, title: String, description: String,
 	return data
 
 
+## Junta as versões de uma habilidade, do nível 1 ao último. A que vai para
+## a ficha da classe é a mais completa, carregando as outras em [member SkillData.ranks].
+static func ranked(levels: Array[SkillData]) -> SkillData:
+	for index: int in levels.size():
+		levels[index].level = index + 1
+		levels[index].ranks = levels
+	return levels[-1]
+
+
 static func _weigh(strike: SkillStrike, heavy: bool) -> SkillStrike:
 	strike.heavy = heavy
 	strike.hitstop = 0.1 if heavy else 0.04

@@ -275,9 +275,13 @@ func release_strikes(attack: AttackData) -> void:
 			get_tree().create_timer(strike.delay, false, true).timeout.connect(_spawn_strike.bind(attack, strike))
 
 
-## Habilidade no espaço [param index] (0 a 3), ou [code]null[/code].
+## Habilidade no espaço [param index] (0 a 3), já no nível que o jogador
+## comprou, ou [code]null[/code].
 func skill_at(index: int) -> SkillData:
-	return hero_class.skills[index] if index < hero_class.skills.size() else null
+	if index >= hero_class.skills.size():
+		return null
+	var skill := hero_class.skills[index]
+	return skill.at_level(Profile.skill_level(data.id, hero_class.id, skill))
 
 
 ## Segundos que faltam para a habilidade da casa [param index] recarregar.

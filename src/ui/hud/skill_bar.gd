@@ -48,7 +48,7 @@ func _draw() -> void:
 	var width := SLOT.x * skills.size() + GAP * (skills.size() - 1)
 	var origin := Vector2(roundf((size.x - width) * 0.5), size.y - SLOT.y - 20.0)
 	for index: int in skills.size():
-		_draw_slot(Rect2(origin + Vector2((SLOT.x + GAP) * index, 0), SLOT), skills[index], index)
+		_draw_slot(Rect2(origin + Vector2((SLOT.x + GAP) * index, 0), SLOT), hero.skill_at(index), index)
 	if _name_left > 0.0 and _shown != null:
 		var alpha := minf(_name_left / 0.3, 1.0)
 		var at := Vector2(0, origin.y - 6.0)
@@ -56,6 +56,15 @@ func _draw() -> void:
 			Color(hero.hero_class.trail_color, alpha))
 	if _cut_in_left > 0.0:
 		_draw_cut_in()
+
+
+## Nível da habilidade: uma marca por nível possível, acesa até o atual.
+func _draw_level(rect: Rect2, skill: SkillData, accent: Color) -> void:
+	if skill.max_level() <= 1:
+		return
+	for pip: int in skill.max_level():
+		var at := rect.position + Vector2(3.0 + pip * 6.0, 3.0)
+		draw_rect(Rect2(at, Vector2(4, 2)), accent if pip < skill.level else Color(OFF, 0.6))
 
 
 func _draw_slot(rect: Rect2, skill: SkillData, index: int) -> void:
@@ -72,6 +81,7 @@ func _draw_slot(rect: Rect2, skill: SkillData, index: int) -> void:
 		fill.position.y += fill.size.y * (1.0 - ratio)
 		fill.size.y *= ratio
 		draw_rect(fill, Color(MANA, 0.35))
+	_draw_level(rect, skill, accent)
 	if cooldown > 0.0:
 		# Recarregando: sombra que escorre de cima para baixo e os segundos.
 		var shade := rect.grow(-1.0)

@@ -13,6 +13,8 @@ const TIER_COST: Array[float] = [25.0, 50.0, 75.0, 100.0]
 ## Tempo de recarga (s) de cada degrau, contado a partir do momento em que a
 ## habilidade é solta. Soma-se ao custo em mana: precisa dos dois para sair.
 const TIER_COOLDOWN: Array[float] = [3.0, 6.0, 10.0, 18.0]
+## Preço em cinzas para subir ao nível 2 e ao 3, multiplicado pelo degrau.
+const LEVEL_COST: Array[int] = [12, 30]
 const TIER_NAMES: Array[String] = ["I", "II", "III", "IV"]
 
 var id: StringName
@@ -22,10 +24,29 @@ var description: String
 ## Degrau de força: 1 (fraca), 2 (média), 3 (forte), 4 (suprema).
 var tier: int = 1
 var beats: Array[AttackData] = []
+## Nível desta versão (1 a 3). Cada nível é uma encenação mais completa.
+var level: int = 1
+## As versões por nível, da 1 em diante (ver [method SkillKit.ranked]).
+## Vazio = a habilidade só tem esta versão.
+var ranks: Array[SkillData] = []
 ## Quanto o cenário escurece enquanto a habilidade dura (0 = nada, 1 = breu).
 var dim: float = 0.0
 ## Zoom da câmera durante a habilidade (1 = normal).
 var zoom: float = 1.0
+
+
+func max_level() -> int:
+	return maxi(ranks.size(), 1)
+
+
+## A versão desta habilidade no nível [param wanted] (preso entre 1 e o máximo).
+func at_level(wanted: int) -> SkillData:
+	return ranks[clampi(wanted, 1, ranks.size()) - 1] if not ranks.is_empty() else self
+
+
+## Cinzas para sair do nível [param from] para o seguinte; -1 se já é o último.
+func level_cost(from: int) -> int:
+	return LEVEL_COST[from - 1] * tier if from < max_level() and from <= LEVEL_COST.size() else -1
 
 
 func mana_cost() -> float:
