@@ -5,10 +5,10 @@
 	],
 	"pivot": [
 		44,
-		69
+		72
 	],
 	"directions": 1,
-	"columns": 24,
+	"columns": 28,
 	"animations": {
 		"idle": {
 			"start": 0,
@@ -22,8 +22,14 @@
 			"fps": 10,
 			"loop": true
 		},
-		"attack_1": {
+		"jump": {
 			"start": 16,
+			"count": 4,
+			"fps": 8,
+			"loop": false
+		},
+		"attack_1": {
+			"start": 20,
 			"count": 8,
 			"fps": 12,
 			"loop": false,

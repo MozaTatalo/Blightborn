@@ -1,8 +1,9 @@
 {
-	"pivot": [44, 69],
+	"pivot": [44, 72],
 	"animations": {
 		"idle": { "fps": 8 },
 		"move": { "fps": 10 },
+		"jump": { "fps": 8 },
 		"attack_1": { "phases": [4, 1, 3] }
 	}
 }

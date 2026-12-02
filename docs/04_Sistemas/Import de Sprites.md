@@ -189,7 +189,7 @@ Pode baixar o ZIP de novo a cada animação pronta e rodar o mesmo comando: as a
 - `tools/art/pack_frames.py`, `tools/art/import_pixellab.py`
 
 ## Pendências / Questões
-- O importador foi conferido com um ZIP de verdade (Andarilho, 2026-12-01): `idle` e `attack_1` gerados pela API, quadro de 88×88. Tem também `move` (andar pronto do PixelLab). Faltam `attack_2`, `attack_3`, `dodge`, `hurt` e `dead`; sem elas o herói fica na pose anterior.
+- O importador foi conferido com um ZIP de verdade (Andarilho, 2026-12-01): `idle` e `attack_1` gerados pela API, quadro de 88×88. Tem também `move` (andar pronto do PixelLab) e `jump` (4 quadros escolhidos de um pulo de 8, sem o pouso). Faltam `attack_2`, `attack_3`, `dodge`, `hurt` e `dead`; sem elas o herói fica na pose anterior.
 - Folha sem marcadores (`weapon_tip`, `glow`) não tem rastro da arma nem luz; o golpe do PixelLab já traz o risco do corte desenhado.
 - O PixelLab tem API e servidor MCP (token da conta, gasta créditos): dá para gerar e baixar sem passar pelo site. Só ligar se o Italo pedir.
 - Os sprites atuais (do gerador próprio) são provisórios: foram feitos para a câmera isométrica e o jogo usa só a pose "olhando para a direita" deles, vista um pouco de cima. Os do PixelLab substituem.
