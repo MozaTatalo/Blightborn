@@ -21,7 +21,7 @@ static func build() -> ClassData:
 	c.max_health = 120
 	c.max_stamina = 90.0
 	c.stamina_regen = 28.0
-	c.move_speed = 62.0
+	c.move_speed = 93.0
 	c.dodge_stamina_cost = 26.0
 	c.reach = 22.0
 	c.hit_radius = 17.0

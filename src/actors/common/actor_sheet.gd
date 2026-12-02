@@ -67,6 +67,12 @@ func phases(animation: StringName) -> Array:
 	return _info(animation).get("phases", [])
 
 
+## Quadros em que um pé toca o chão ("steps" no JSON): é neles que sai o
+## som do passo. Vazio = a animação não marca os passos.
+func steps(animation: StringName) -> Array:
+	return _info(animation).get("steps", [])
+
+
 ## Quadro para [param time] segundos de animação, pelo fps dela. Animações
 ## sem laço param no último quadro.
 func frame_at(animation: StringName, time: float) -> int:

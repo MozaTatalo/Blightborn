@@ -18,6 +18,8 @@ var _attack: AttackData
 var _combo_index: int = 0
 var _phase: Phase = Phase.WINDUP
 var _phase_time_left: float = 0.0
+## O golpe começou no ar (pular e bater).
+var _airborne: bool = false
 
 
 func enter(msg: Dictionary = {}) -> void:
@@ -26,9 +28,12 @@ func enter(msg: Dictionary = {}) -> void:
 
 	# Mira no início de cada golpe: o lado do movimento pedido.
 	hero.set_facing(hero.get_attack_aim())
-	hero.velocity.x = 0.0
+	# No ar o golpe leva o embalo do pulo e usa a animação de golpe aéreo.
+	_airborne = not hero.is_on_floor()
+	if not _airborne:
+		hero.velocity.x = 0.0
 	hero.current_attack = _attack
-	hero.play_animation(_attack.animation)
+	hero.play_animation(&"attack_air" if _airborne else _attack.animation)
 	hero.attack_started.emit(_attack)
 	_start_phase(Phase.WINDUP)
 
@@ -42,7 +47,7 @@ func physics_update(delta: float) -> void:
 
 	match _phase:
 		Phase.WINDUP:
-			hero.apply_friction(delta)
+			_drift(delta)
 			if _phase_time_left <= 0.0:
 				_start_phase(Phase.ACTIVE)
 		Phase.ACTIVE:
@@ -50,13 +55,21 @@ func physics_update(delta: float) -> void:
 			if _phase_time_left <= 0.0:
 				_start_phase(Phase.RECOVERY)
 		Phase.RECOVERY:
-			hero.apply_friction(delta)
+			_drift(delta)
 			if try_skill():
 				return
 			if _attack.dodge_cancelable and try_dodge():
 				return
 			if _phase_time_left <= 0.0:
 				_finish()
+
+
+## Fora da fase ativa: no chão o herói freia; no ar segue o arco do pulo.
+func _drift(delta: float) -> void:
+	if _airborne and not hero.is_on_floor():
+		hero.step(delta)
+	else:
+		hero.apply_friction(delta)
 
 
 func _start_phase(phase: Phase) -> void:
@@ -66,7 +79,8 @@ func _start_phase(phase: Phase) -> void:
 			_phase_time_left = _attack.windup
 		Phase.ACTIVE:
 			_phase_time_left = _attack.active
-			hero.velocity = hero.velocity_toward(hero.facing, _attack.lunge_speed)
+			if not (_airborne and not hero.is_on_floor()):
+				hero.velocity = hero.velocity_toward(hero.facing, _attack.lunge_speed)
 			if _attack.strikes.is_empty():
 				hero.hitbox.affliction = hero.hero_class.affliction
 				hero.hitbox.activate(hero.attack_damage(_attack), hero.attack_knockback(_attack), _attack.heavy)

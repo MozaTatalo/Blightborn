@@ -36,6 +36,8 @@ var _aura: ActorGlow
 ## Posição (fracionária) no golpe no quadro anterior; < 0 = sem golpe.
 var _last_swing: float = -1.0
 var _impact_done: bool = false
+## Último quadro mostrado, para soltar o passo só na troca de quadro.
+var _last_frame: int = -1
 
 
 func _ready() -> void:
@@ -63,7 +65,11 @@ func _process(delta: float) -> void:
 	super(delta)
 	_time += delta
 	_animation_time += delta * _time_scale
-	show_frame(_animation, _current_frame(), hero.facing)
+	var frame := _current_frame()
+	show_frame(_animation, frame, hero.facing)
+	if frame != _last_frame:
+		_last_frame = frame
+		_footstep(frame)
 	body.modulate.a = _body_alpha()
 	_update_trail()
 	_update_aura()
@@ -208,6 +214,17 @@ func _attack_position() -> float:
 	return first
 
 
+## Som e poeira do passo quando o quadro é um dos que o pé toca o chão.
+func _footstep(frame: int) -> void:
+	if not (_animation == &"move" or _animation == &"run") or not hero.is_on_floor():
+		return
+	if not sheet.steps(_animation).has(float(frame)) and not sheet.steps(_animation).has(frame):
+		return
+	var sprinting := _animation == &"run"
+	Sfx.play(&"step", -9.0 if sprinting else -12.0)
+	Vfx.dust(hero.global_position, 4 if sprinting else 2)
+
+
 ## Transparência da esquiva e piscar da invulnerabilidade pós-dano.
 func _body_alpha() -> float:
 	if _animation == &"dodge":
@@ -226,11 +243,16 @@ func _on_animation_requested(animation: StringName) -> void:
 	if animation == &"run" and not sheet.has_animation(animation):
 		animation = &"move"
 		_time_scale = RUN_FALLBACK_SPEED
+	# Folha sem golpe no ar: usa o primeiro golpe do chão.
+	if animation == &"attack_air" and not sheet.has_animation(animation):
+		animation = &"attack_1"
 	if not sheet.has_animation(animation):
 		return
+	hero.animated_steps = not sheet.steps(animation).is_empty()
 	if animation != _animation or String(animation).begins_with("attack"):
 		_animation_time = 0.0
 	_animation = animation
+	_last_frame = -1
 	match animation:
 		&"dodge":
 			squash = Vector2(1.2, 0.8)

@@ -34,6 +34,9 @@ func physics_update(delta: float) -> void:
 		if _sprinting:
 			Vfx.dust(hero.global_position, 5)
 
+	# Com os passos marcados na animação, o som sai do quadro do pé no chão.
+	if hero.animated_steps:
+		return
 	_step_left -= delta
 	if _step_left <= 0.0:
 		_step_left = SPRINT_STEP_INTERVAL if _sprinting else STEP_INTERVAL

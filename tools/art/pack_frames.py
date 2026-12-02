@@ -108,6 +108,8 @@ def pack(character: Path) -> None:
             info["phases"] = custom.get("phases", _phases(count))
             if sum(info["phases"]) != count:
                 raise SystemExit(f"{relative}/{name}: as fases {info['phases']} não somam {count} quadros")
+        if "steps" in custom:
+            info["steps"] = custom["steps"]
         animations[name] = info
         column += count
     sheet = np.concatenate(strips, axis=1)

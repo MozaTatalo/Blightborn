@@ -21,7 +21,7 @@ static func build() -> ClassData:
 	c.max_health = 105
 	c.max_stamina = 95.0
 	c.stamina_regen = 30.0
-	c.move_speed = 60.0
+	c.move_speed = 90.0
 	c.dodge_stamina_cost = 24.0
 	c.ranged = true
 	c.ratings = {"dano": 3, "alcance": 5, "ritmo": 2, "defesa": 2, "controle": 3}

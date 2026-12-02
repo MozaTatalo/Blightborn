@@ -19,7 +19,7 @@ static func build() -> ClassData:
 	c.sheet_path = "res://assets/sprites/heroes/wanderer"
 	c.trail_color = Color(1.0, 0.7, 0.35)
 	c.max_health = 80
-	c.move_speed = 72.0
+	c.move_speed = 108.0
 	c.dodge_stamina_cost = 20.0
 	c.ranged = true
 	c.ratings = {"dano": 2, "alcance": 5, "ritmo": 3, "defesa": 1, "controle": 4}

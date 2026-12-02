@@ -27,7 +27,7 @@ const SKILL_ACTIONS: Array[StringName] = [&"skill_1", &"skill_2", &"skill_3", &"
 
 @export_group("Movimento")
 ## Velocidade andando (px/s).
-@export var move_speed: float = 70.0
+@export var move_speed: float = 105.0
 @export var acceleration: float = 900.0
 @export var friction: float = 1100.0
 ## Quanto a corrida (dois toques na direção) multiplica [member move_speed].
@@ -98,6 +98,9 @@ var facing: Vector2 = Vector2.RIGHT
 
 ## Golpe em execução (definido pelo estado Attack).
 var current_attack: AttackData
+## A animação em uso marca os passos nos quadros (ver [method ActorSheet.steps]):
+## quem toca o som do passo é o visual, não o relógio do estado de andar.
+var animated_steps: bool = false
 ## Já premiou a esquiva perfeita nesta esquiva (o estado Dodge zera).
 var perfect_dodge_awarded: bool = false
 ## Dano não interrompe (habilidades do degrau III em diante ligam).
