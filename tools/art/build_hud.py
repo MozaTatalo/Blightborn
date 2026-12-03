@@ -31,11 +31,16 @@ SHELL_BOX = (17, 9, 624, 67)
 FILL_BOX = (106, 87, 576, 108)
 FRAME_BOX = (69, 66, 186, 192)
 # O vão do tubo dentro da estrutura (já no recorte): onde o líquido aparece.
-TUBE_X = 109
+TUBE_X = 64
 TUBE_Y = 18
 TUBE_HEIGHT = 21
+# A caveira veio grande demais para a barra: é reduzida e encostada na espinha.
+SKULL_WIDTH = 98
+SKULL_SCALE = 0.62
+# Colunas vazias que sobram à esquerda depois de encolher a caveira.
+SKULL_SHIFT = 45
 # Trecho liso do tubo (sem ossos) de onde se cortam colunas para encurtar.
-PLAIN_FROM = 345
+PLAIN_FROM = 300
 # Colunas cortadas de cada barra: a mana é mais curta que a vida.
 TRIM = {"health": 110, "mana": 200}
 # Giro de matiz que leva o vermelho do sangue ao azul da mana.
@@ -50,9 +55,22 @@ def _shorten(image: Image.Image, trim: int) -> Image.Image:
     return out
 
 
+def _shrink_skull(shell: Image.Image) -> Image.Image:
+    """Encolhe a caveira, encosta na espinha e corta a sobra da esquerda."""
+    skull = shell.crop((0, 0, SKULL_WIDTH, shell.height))
+    size = (round(SKULL_WIDTH * SKULL_SCALE), round(shell.height * SKULL_SCALE))
+    small = np.array(skull.resize(size, Image.LANCZOS))
+    # Borda dura de pixel art: nada de pixel meio transparente.
+    small[..., 3] = np.where(small[..., 3] > 128, 255, 0)
+    out = shell.copy()
+    out.paste(Image.new("RGBA", skull.size), (0, 0))
+    out.alpha_composite(Image.fromarray(small), (SKULL_WIDTH + 6 - size[0], (shell.height - size[1]) // 2))
+    return out.crop((SKULL_SHIFT, 0, shell.width, shell.height))
+
+
 def _shell(sheet: Image.Image) -> tuple[Image.Image, np.ndarray]:
     """A caveira com os ossos, e a máscara do vão do tubo (miolo branco)."""
-    shell = np.array(sheet.crop(SHELL_BOX))
+    shell = np.array(_shrink_skull(sheet.crop(SHELL_BOX)))
     r, b = shell[..., 0].astype(int), shell[..., 2].astype(int)
     # O miolo é branco azulado; o osso é bege (vermelho acima do azul).
     hole = (shell[..., :3].min(axis=2) > 185) & (b >= r - 3) & (shell[..., 3] > 0)

@@ -10,13 +10,13 @@ extends RefCounted
 
 const SCALE := 1.0 / 3.0
 ## Onde o tubo fica dentro da peça, em pixels da arte (ver build_hud.py).
-const TUBE_X := 109.0
+const TUBE_X := 64.0
 const TUBE_Y := 18.0
 const TUBE_HEIGHT := 21.0
 ## Parte do começo do tubo que não conta como medida.
 const TUBE_HIDDEN := 0.0
 ## Onde acabam os ossos: dali para a frente o tubo fica livre para o número.
-const TEXT_FROM := 245.0
+const TEXT_FROM := 200.0
 ## Tampa de ferro no fim da peça, depois do tubo.
 const TUBE_END := 34.0
 
