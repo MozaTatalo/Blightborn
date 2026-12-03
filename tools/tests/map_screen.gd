@@ -32,7 +32,6 @@ func _on_frame() -> void:
 	var layer := root.get_node(^"MapLayer")
 	match _frame:
 		30:
-			profile.call(&"explore", &"hanged_road")
 			layer.call(&"open")
 			print("aberto na sala: %s" % layer.call(&"is_open"))
 		50:
@@ -40,7 +39,7 @@ func _on_frame() -> void:
 			_press(&"move_left")
 		60:
 			_shot("mapa-selecao")
-			for room: StringName in [&"ossuary", &"rampart", &"colossus_nave"]:
+			for room: StringName in [&"hanged_road", &"ossuary", &"rampart", &"colossus_nave"]:
 				profile.call(&"explore", room)
 			root.get_node(^"WorldState").call(&"apply_global_boss", true, 64)
 		80:
