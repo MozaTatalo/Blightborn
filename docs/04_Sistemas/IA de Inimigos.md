@@ -31,6 +31,7 @@ Todo inimigo usa a mesma [[Maquina de Estados do Heroi|máquina de estados gené
 ## Nas salas do mundo
 Nas salas de [[Mundo e Salas]] o inimigo não sabe sempre onde o herói está:
 - **Ronda** (`enemy_roam_state.gd`, no lugar do Idle): anda devagar em volta de onde mora, para, vira; não cai de beirada.
+- **Bote** (pedido do Italo, 2026-12-03): o inimigo não espera ficar colado. Arma o golpe a `attack_range` do alvo (Carcaça 60 px, Colosso 90, Mãe 105) e, na fase ativa, avança a `attack_lunge` por `attack_active` (Carcaça 300 px/s por 0,16 s = 48 px), somando o alcance da garra. Recuar durante o aviso ou esquivar através dele escapa. Valores provisórios.
 - **Percepção** (`aggro_range`, `aggro_height`): só persegue quem entra no alcance. Com `aggro_range` = 0 (arena) vale o comportamento antigo.
 - **Desistência** (`leash_factor`): larga quem se afasta e volta para casa.
 - **Degrau:** esbarrou numa parede baixa durante a perseguição, pula.

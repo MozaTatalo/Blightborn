@@ -31,17 +31,20 @@ const ENEMY_HURTBOX_LAYER := 16
 @export var separation_radius: float = 18.0
 
 @export_group("Ataque")
-## Distância horizontal (px) do alvo para começar o golpe.
-@export var attack_range: float = 26.0
+## Distância horizontal (px) do alvo para começar o golpe. Fica aquém do que
+## a investida cobre ([member attack_lunge] x [member attack_active] mais o
+## alcance da garra): ele arma o golpe de longe e fecha a distância no bote.
+@export var attack_range: float = 60.0
 ## Diferença de altura (px) em que ainda considera o alvo ao alcance do golpe.
 @export var height_tolerance: float = 22.0
 @export var attack_damage: int = 12
 ## Antecipação: é o aviso para o jogador. Nunca zerar.
 @export var attack_windup: float = 0.55
-@export var attack_active: float = 0.12
+@export var attack_active: float = 0.16
 ## Recuperação: janela de punição do jogador.
 @export var attack_recovery: float = 0.75
-@export var attack_lunge: float = 130.0
+## Velocidade (px/s) do bote durante a fase ativa.
+@export var attack_lunge: float = 300.0
 @export var attack_knockback: float = 120.0
 ## O golpe derruba o herói (cai de costas) mesmo com ele no chão. No ar,
 ## qualquer golpe derruba.

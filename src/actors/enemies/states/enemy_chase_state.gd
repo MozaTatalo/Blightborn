@@ -12,7 +12,7 @@ const REACTION_TIME := Vector2(0.1, 0.45)
 ## Fração do alcance em que tenta parar (chega um pouco mais perto que o limite).
 const ENGAGE_DISTANCE := 0.8
 ## Quem espera a vez fica a esta fração do alcance.
-const WAIT_DISTANCE := 2.4
+const WAIT_DISTANCE := 1.7
 const WAIT_SPEED_FACTOR := 0.6
 ## Já chegou no ponto (px): para de andar para não tremer.
 const ARRIVE_RADIUS := 3.0

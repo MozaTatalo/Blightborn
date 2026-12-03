@@ -4,6 +4,8 @@ extends EnemyState
 ## Regras de leitura (ver docs/04_Sistemas/Game Feel e Impacto.md):
 ## - a antecipação é longa e visível (corpo recua e brilha de leve em vermelho);
 ## - a mira trava um pouco antes do golpe: esquivar para o lado funciona;
+## - o golpe é um bote: ele arma de longe e avança na fase ativa, cobrindo o
+##   chão entre os dois (recuar ou esquivar através dele escapa);
 ## - a recuperação é longa: errar o golpe abre a janela de punição.
 
 enum Phase { WINDUP, ACTIVE, RECOVERY }
@@ -64,6 +66,7 @@ func _start_phase(phase: Phase) -> void:
 			# O golpe pega onde a garra passa no desenho.
 			enemy.hitbox.use_box(enemy.strike_box())
 			enemy.hitbox.activate(enemy.attack_damage, enemy.attack_knockback)
+			Vfx.dust(enemy.global_position, 3)
 			enemy.play_animation(&"strike")
 			Sfx.play(&"enemy_swing", -6.0)
 		Phase.RECOVERY:
