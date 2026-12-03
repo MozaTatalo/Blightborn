@@ -11,6 +11,8 @@ extends RefCounted
 
 ## Camada de colisão das plataformas (atravessáveis por baixo).
 const PLATFORM_LAYER := 32
+## Camada de colisão das escadas em rampa (ver [Stairs]).
+const STAIR_LAYER := 64
 ## Altura do corpo (relativa aos pés) onde ficam as áreas de golpe.
 const CHEST := Vector2(0.0, -26.0)
 

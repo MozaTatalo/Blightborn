@@ -29,10 +29,14 @@ extends Camera2D
 
 ## Rapidez com que o zoom chega ao valor pedido.
 const ZOOM_SPEED := 7.0
+## Rapidez com que a câmera troca de andar.
+const FLOOR_SPEED := 5.0
 
 var _trauma: float = 0.0
 var _last_msec: int = 0
 var _span := Vector2(-INF, INF)
+## Altura (global) da linha de chão seguida agora.
+var _floor_y: float = 0.0
 ## Zoom pedido por uma habilidade e quanto tempo ele ainda dura.
 var _focus_zoom: float = 1.0
 var _focus_left: float = 0.0
@@ -53,6 +57,7 @@ func _ready() -> void:
 ## Pula direto para o alvo, sem suavizar (começo de cena, teleporte).
 func snap_to_target() -> void:
 	if is_instance_valid(target):
+		_floor_y = _wanted_floor()
 		global_position = Vector2(_clamp_x(target.global_position.x), _fixed_y())
 
 
@@ -69,6 +74,8 @@ func _physics_process(delta: float) -> void:
 	if absf(zoom.x - 1.0) < 0.004 and wanted == 1.0:
 		zoom = Vector2.ONE
 	var weight := 1.0 - exp(-follow_speed * delta)
+	# Desceu ao porão (ou voltou): a linha do chão acompanha, sem tranco.
+	_floor_y = lerpf(_floor_y, _wanted_floor(), 1.0 - exp(-FLOOR_SPEED * delta))
 	var x := lerpf(global_position.x, _clamp_x(target.global_position.x + lead), weight)
 	global_position = Vector2(x, _fixed_y())
 
@@ -94,8 +101,15 @@ func add_trauma(amount: float) -> void:
 	_trauma = minf(_trauma + amount, 1.0)
 
 
+## A linha de chão que o alvo pede agora (ver [method ArenaMap.camera_floor]).
+func _wanted_floor() -> float:
+	if map == null:
+		return 0.0
+	return map.camera_floor(target.global_position) if is_instance_valid(target) else map.global_position.y
+
+
 func _fixed_y() -> float:
-	var base := map.global_position.y if map else 0.0
+	var base := _floor_y
 	# Com zoom, o chão continua na mesma altura da tela.
 	return base + (get_viewport_rect().size.y * 0.5 - horizon_on_screen) / zoom.x
 

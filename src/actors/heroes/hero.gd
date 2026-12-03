@@ -182,6 +182,8 @@ var _coyote_left: float = 0.0
 ## Pulos no ar que ainda restam (nó Pulo Duplo); volta ao tocar o chão.
 var _air_jumps_left: int = 0
 var _drop_left: float = 0.0
+## Pisando numa escada em rampa neste passo (ver [method steer_stairs]).
+var _on_stair: bool = false
 var _prev_buttons: int = 0
 ## Botões que o jogo pediu pelo jogador (ver [method request_emote]).
 var _requested_buttons: int = 0
@@ -274,7 +276,7 @@ func _tick_timers(delta: float) -> void:
 	if _drop_left > 0.0:
 		_drop_left -= delta
 		if _drop_left <= 0.0:
-			collision_mask |= SideView.PLATFORM_LAYER
+			collision_mask |= SideView.PLATFORM_LAYER | SideView.STAIR_LAYER
 	if _mercy_left > 0.0:
 		_mercy_left -= delta
 		if _mercy_left <= 0.0:
@@ -328,8 +330,15 @@ func velocity_toward(screen_dir: Vector2, speed: float) -> Vector2:
 func step(delta: float, with_gravity: bool = true) -> void:
 	if with_gravity:
 		velocity.y = minf(velocity.y + gravity * delta, max_fall_speed)
+	steer_stairs()
 	move_and_slide()
 	grounded = is_on_floor()
+	_on_stair = false
+	if grounded:
+		for index: int in get_slide_collision_count():
+			var floor_body := get_slide_collision(index).get_collider() as CollisionObject2D
+			if floor_body != null and floor_body.collision_layer & SideView.STAIR_LAYER:
+				_on_stair = true
 	_coyote_left = coyote_time if grounded else maxf(_coyote_left - delta, 0.0)
 	if grounded:
 		_air_jumps_left = roundi(stats.value(&"double_jump"))
@@ -370,10 +379,30 @@ func cut_jump() -> void:
 	velocity.y = maxf(velocity.y, -jump_speed * jump_cut)
 
 
-## Desce pela plataforma em que está pisando (não faz nada no chão firme).
+## Desce pela plataforma (ou escada) em que está pisando (não faz nada no chão firme).
 func drop_through() -> void:
-	collision_mask &= ~SideView.PLATFORM_LAYER
+	collision_mask &= ~(SideView.PLATFORM_LAYER | SideView.STAIR_LAYER)
 	_drop_left = drop_time
+
+
+## Decide, antes de mover, se as escadas em rampa ([Stairs]) seguram o herói
+## neste passo. Sem nada apertado, escada é chão: andou para o pé, sobe.
+## Segurando "baixo", prefere o caminho de baixo: passa pelo pé sem subir, ou
+## desce pelo alçapão de uma escada coberta. Quem já está na escada, fica.
+func steer_stairs() -> void:
+	if _drop_left > 0.0:
+		return  # atravessando de propósito
+	var down := input != null and input.held(HeroInput.DOWN)
+	if not down or _on_stair:
+		collision_mask |= SideView.STAIR_LAYER
+		return
+	if grounded and Stairs.covered_under(get_tree(), get_world_2d(), global_position) != null:
+		# Passa pelo alçapão e pousa na rampa logo abaixo.
+		collision_mask |= SideView.STAIR_LAYER
+		collision_mask &= ~SideView.PLATFORM_LAYER
+		_drop_left = drop_time
+		return
+	collision_mask &= ~SideView.STAIR_LAYER
 
 
 ## Vira para o lado de [param screen_dir]. Direção só de profundidade (ou
@@ -628,7 +657,7 @@ func save_state() -> Dictionary:
 		"grounded": grounded, "collision_mask": collision_mask,
 		"prev_buttons": _prev_buttons, "sprint_side": _sprint_side,
 		"dodge_cooldown": _dodge_cooldown_left, "skill_cooldowns": _skill_cooldowns.duplicate(),
-		"mercy": _mercy_left, "coyote": _coyote_left, "air_jumps": _air_jumps_left, "drop": _drop_left,
+		"mercy": _mercy_left, "coyote": _coyote_left, "air_jumps": _air_jumps_left, "drop": _drop_left, "on_stair": _on_stair,
 		"current_attack": current_attack, "unstoppable": unstoppable,
 		"perfect_dodge_awarded": perfect_dodge_awarded,
 		"pending_strikes": _pending_strikes.duplicate(true),
@@ -659,6 +688,7 @@ func load_state(state: Dictionary) -> void:
 	_coyote_left = state["coyote"]
 	_air_jumps_left = state["air_jumps"]
 	_drop_left = state["drop"]
+	_on_stair = state.get("on_stair", false)
 	current_attack = state["current_attack"]
 	unstoppable = state["unstoppable"]
 	perfect_dodge_awarded = state["perfect_dodge_awarded"]

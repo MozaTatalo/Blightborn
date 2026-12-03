@@ -83,6 +83,16 @@ func _ready() -> void:
 		board.global_position = map.marker_position(&"region_board")
 		board.mark(map.prop_sprite(&"war_board", board.global_position))
 		board.interacted.connect(region_menu.open)
+	# Placas das escadas: o que há em cima e embaixo.
+	var signs := RoomExitSigns.new()
+	signs.name = "StairSigns"
+	signs.z_index = -8
+	add_child(signs)
+	signs.global_position = map.global_position
+	if map.layout.markers.has(&"sign_deck"):
+		signs.add_mark(map.layout.markers[&"sign_deck"], Vector2.UP, "Treino e obras")
+	if map.layout.markers.has(&"sign_cellar"):
+		signs.add_mark(map.layout.markers[&"sign_cellar"], Vector2.DOWN, "Lojistas (segure %s)" % Controls.key(&"move_down"))
 	# O sino e o estandarte do pátio.
 	if map.layout.markers.has(&"bell"):
 		var signals := RefugeSignals.new()

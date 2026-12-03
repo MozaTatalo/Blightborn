@@ -27,17 +27,15 @@ Refúgio --[E na Brecha]--> Arena (ondas) --[Brecha de volta, a cada 3 ondas]-->
 
 ## O mapa: O Refúgio
 
-O Refúgio é um **castelo tomado pelos sobreviventes** (2026-12-03): 2240 px de muralha com ameias (70 peças), cerca de 2,5 vezes o acampamento antigo. Layout em `src/world/map/layouts/refuge.gd`; as peças novas saem de `tools/art/props_castle.py`. Da esquerda para a direita:
+O Refúgio é um **castelo tomado pelos sobreviventes** (2026-12-03): 1792 px de muralha com ameias (56 peças, duas vezes o acampamento antigo) e **três andares** ligados por escadas em rampa (ver [[Escadas]]). Layout em `src/world/map/layouts/refuge.gd`; as peças novas saem de `tools/art/props_castle.py`.
 
-| Trecho | O que tem | Ponto nomeado |
+| Andar | O que tem | Pontos nomeados |
 |---|---|---|
-| Capela arruinada | vitral partido, altar, a santa (talentos), covas | `shrine` |
-| Bairro das barracas | pavilhão, tendas, varal, fogueira pequena, panelão, abrigo sob o andaime | `camp_tents`, `camp_pot` |
-| Pátio central | torre de menagem, fogueira grande (heróis), **mural da região**, estandarte, **farol da praga**, **sino** | `campfire`, `region_board`, `banner`, `beacon`, `bell` |
-| A Brecha | arco da praga (missões) | `arena_gate` |
-| Rua dos lojistas | banca da Abigail e duas bancas montadas, ainda sem dono | `collector`, `stall_apothecary`, `stall_smith` |
-| Canto de trabalho | passagem para o Pátio de Treino, canteiro das obras, poço, andaime de vigia | `training`, `works` |
-| Torre do portão | saída para a Estrada dos Enforcados (a torre fica na frente dos atores) | — |
+| **Andaime de vigia** (em cima, sobre as barracas; escada na ponta esquerda) | passagem para o Pátio de Treino, canteiro das obras, sino de alarme | `training`, `works`, `bell` |
+| **Térreo** | barracas, capela com a santa (talentos), torre de menagem com a fogueira grande (heróis), mural da região, estandarte, farol, a Brecha (missões), poço, torre do portão (saída) | `camp_tents`, `camp_pot`, `shrine`, `campfire`, `region_board`, `banner`, `beacon`, `arena_gate` |
+| **Adega** (embaixo, sob a Brecha; desce-se pelo alçapão segurando "baixo") | rua dos lojistas: banca da Abigail e duas bancas montadas, ainda sem dono | `collector`, `stall_apothecary`, `stall_smith` |
+
+O mapa do palco ([MapLayout]) ganhou para isso: `add_stairs`, `add_cellar` (porão com laje por cima) e `add_hatch` (alçapão de tábuas sobre o vão da laje). A câmera ([SideCamera]) desce a linha do chão quando o herói está no porão (`ArenaMap.camera_floor`).
 
 ### A região dentro do Refúgio
 
@@ -45,7 +43,7 @@ O que antes era texto no topo da tela (medidor da praga, estado, evento, chefe g
 
 - **Mural da região** (`RegionBoardMenu`, `src/ui/lobby/region_board_menu.gd`): painel só de leitura com a praga (número, tubo com as faixas e o que a faixa muda), o chamado em curso (meta e relógio), o chefe global e as obras de pé.
 - **Farol da praga** (`PlagueBeacon`): a chama diz a faixa de longe. Quase apagada = Contida; verde = Disputada; vermelha e alta = Tomada.
-- **Sino** e **estandarte de guerra** (`RefugeSignals`): o sino dá três badaladas quando um evento começa ou o chefe global desperta; o estandarte fica solto no mastro enquanto o chefe está de pé.
+- **Sino** (no andaime) e **estandarte de guerra** (`RefugeSignals`): o sino dá três badaladas quando um evento começa ou o chefe global desperta; o estandarte fica solto no mastro enquanto o chefe está de pé.
 - **Na tela** fica só o **selo da região** (`RegionSeal`, `src/ui/hud/region_seal.gd`): um medalhão pequeno no alto, ao centro, com o líquido na cor e na altura da praga, a palavra da faixa e, só quando há, o evento e o chefe. No mundo o selo mostra também a meta e o relógio do evento.
 
 ## Interações com outros sistemas

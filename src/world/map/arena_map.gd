@@ -55,6 +55,12 @@ func _ready() -> void:
 	_front.name = "Front"
 	_front.z_index = FRONT_Z
 	add_child(_front)
+	if not layout.cellars.is_empty():
+		var cellar := MapCellar.new()
+		cellar.name = "Cellar"
+		cellar.z_index = -13  # atrás do cenário: é a parede do fundo do porão
+		add_child(cellar)
+		cellar.setup(layout, _catalog)
 	var ground := MapGround.new()
 	ground.name = "Ground"
 	ground.z_index = -10
@@ -96,6 +102,16 @@ func prop_sprite(prop_name: StringName, near: Vector2) -> Sprite2D:
 	return null
 
 
+## Altura (global) da linha de chão que a câmera deve seguir para quem está
+## em [param at]: o chão do palco, ou o piso do porão para quem desceu.
+func camera_floor(at: Vector2) -> float:
+	var local := to_local(at)
+	var depth := layout.cellar_depth_at(local.x)
+	if depth > 0.0 and local.y > MapLayout.SLAB + 4.0:
+		return global_position.y + depth
+	return global_position.y
+
+
 ## Trecho do mundo que a câmera pode mostrar: o palco e os muros das pontas.
 func camera_span() -> Vector2:
 	return Vector2(global_position.x - MapLayout.BLOCK * 1.5, global_position.x + layout.length + MapLayout.BLOCK * 1.5)
@@ -127,7 +143,7 @@ func _build_collision() -> void:
 	solid.name = "Solid"
 	add_child(solid)
 	var length := layout.length
-	_add_box(solid, Rect2(-BORDER, 0.0, length + BORDER * 2.0, BORDER))
+	_build_ground(solid)
 	if not layout.open_left:
 		_add_box(solid, Rect2(-BORDER, -END_HEIGHT, BORDER + END_INSET, END_HEIGHT))
 	if not layout.open_right:
@@ -141,7 +157,40 @@ func _build_collision() -> void:
 	for platform: Dictionary in layout.platforms:
 		var box := _add_box(ledges, Rect2(float(platform["x"]), -float(platform["height"]), float(platform["width"]), PLATFORM_THICKNESS))
 		box.one_way_collision = true
+	# Alçapões: tábuas de mão única por cima dos vãos da laje.
+	for hatch: Dictionary in layout.hatches:
+		var cover := _add_box(ledges, Rect2(float(hatch["x"]), 0.0, float(hatch["width"]), PLATFORM_THICKNESS))
+		cover.one_way_collision = true
+	for stair: Dictionary in layout.stairs:
+		var stairs := Stairs.build(stair["foot"], stair["top"], stair.get("covered", false))
+		stairs.name = "Stairs"
+		stairs.z_index = -9  # na frente do chão e do cenário, atrás dos atores
+		add_child(stairs, true)
 
+
+## O chão. Onde há porão, ele vira uma laje fina (com os vãos dos alçapões)
+## e o piso firme desce para o fundo do porão.
+func _build_ground(solid: StaticBody2D) -> void:
+	var cursor := -BORDER
+	var cellars := layout.cellars.duplicate()
+	cellars.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["x"]) < float(b["x"]))
+	for cellar: Dictionary in cellars:
+		var from := float(cellar["x"])
+		var to := from + float(cellar["width"])
+		var depth := float(cellar["depth"])
+		_add_box(solid, Rect2(cursor, 0.0, from - cursor, depth + BORDER))
+		_add_box(solid, Rect2(from, depth, to - from, BORDER))
+		# A laje, cortada nos vãos.
+		var hatches := layout.hatches.filter(func(hatch: Dictionary) -> bool:
+			return float(hatch["x"]) >= from and float(hatch["x"]) < to)
+		hatches.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["x"]) < float(b["x"]))
+		var slab_from := from
+		for hatch: Dictionary in hatches:
+			_add_box(solid, Rect2(slab_from, 0.0, float(hatch["x"]) - slab_from, MapLayout.SLAB))
+			slab_from = float(hatch["x"]) + float(hatch["width"])
+		_add_box(solid, Rect2(slab_from, 0.0, to - slab_from, MapLayout.SLAB))
+		cursor = to
+	_add_box(solid, Rect2(cursor, 0.0, layout.length + BORDER - cursor, BORDER))
 
 func _add_box(body: StaticBody2D, rect: Rect2) -> CollisionShape2D:
 	var shape := CollisionShape2D.new()

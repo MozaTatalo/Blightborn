@@ -26,7 +26,20 @@ func setup(layout: MapLayout, catalog: PropCatalog) -> void:
 func _draw() -> void:
 	if _layout == null:
 		return
-	_tile(_catalog.floor_texture(_layout.floor), -OVERHANG, _layout.length + OVERHANG, 0.0)
+	# O chão em corte; por cima de um porão, só a laje (o resto é o porão).
+	var floor_texture := _catalog.floor_texture(_layout.floor)
+	var cursor := -OVERHANG
+	for cellar: Dictionary in _layout.cellars:
+		var from := float(cellar["x"])
+		_tile(floor_texture, cursor, from, 0.0)
+		_tile(floor_texture, from, from + float(cellar["width"]), 0.0, MapLayout.SLAB)
+		draw_rect(Rect2(from, MapLayout.SLAB - 2.0, float(cellar["width"]), 2.0), Color(0.03, 0.025, 0.03))
+		cursor = from + float(cellar["width"])
+	_tile(floor_texture, cursor, _layout.length + OVERHANG, 0.0)
+	# Alçapões: o vão escuro na laje e as tábuas por cima.
+	for hatch: Dictionary in _layout.hatches:
+		draw_rect(Rect2(float(hatch["x"]), 0.0, float(hatch["width"]), MapLayout.SLAB), Color(0.03, 0.025, 0.03))
+		_tile(PLANKS, float(hatch["x"]), float(hatch["x"]) + float(hatch["width"]), 0.0)
 	for platform: Dictionary in _layout.platforms:
 		var x: float = platform["x"]
 		var top := -float(platform["height"])
@@ -49,13 +62,14 @@ func _draw() -> void:
 
 
 ## Repete [param texture] na horizontal de [param from] a [param to], com o
-## topo em [param top].
-func _tile(texture: Texture2D, from: float, to: float, top: float) -> void:
+## topo em [param top] (só os [param height] px de cima dela, se dado).
+func _tile(texture: Texture2D, from: float, to: float, top: float, height: float = INF) -> void:
+	height = minf(height, texture.get_height())
 	var period := float(texture.get_width())
 	var x := floorf(from / period) * period
 	while x < to:
 		var left := maxf(x, from)
 		var right := minf(x + period, to)
-		var source := Rect2(left - x, 0.0, right - left, texture.get_height())
-		draw_texture_rect_region(texture, Rect2(left, top, right - left, texture.get_height()), source)
+		var source := Rect2(left - x, 0.0, right - left, height)
+		draw_texture_rect_region(texture, Rect2(left, top, right - left, height), source)
 		x += period

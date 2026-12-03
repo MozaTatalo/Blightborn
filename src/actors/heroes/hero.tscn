@@ -75,7 +75,9 @@ radius = 13.0
 
 [node name="Hero" type="CharacterBody2D"]
 collision_layer = 2
-collision_mask = 33
+collision_mask = 97
+floor_constant_speed = true
+floor_snap_length = 8.0
 script = ExtResource("1_hero")
 combo = Array[ExtResource("2_attack")]([SubResource("Attack_slash_1"), SubResource("Attack_slash_2"), SubResource("Attack_heavy")])
 
