@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cpec6jcn5o4wk"
-path="res://.godot/imported/mana_head.png-3077b49f7e4c6cda0099e8a65828ea73.ctex"
+uid="uid://cebgaouli55qm"
+path="res://.godot/imported/hud_frame.png-bbbbb741311afb2e106ac1e9dea6b722.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/hud/mana_head.png"
-dest_files=["res://.godot/imported/mana_head.png-3077b49f7e4c6cda0099e8a65828ea73.ctex"]
+source_file="res://assets/ui/hud/hud_frame.png"
+dest_files=["res://.godot/imported/hud_frame.png-bbbbb741311afb2e106ac1e9dea6b722.ctex"]
 
 [params]
 
