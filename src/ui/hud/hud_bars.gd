@@ -10,8 +10,8 @@ extends Control
 ## quartos de 25: cada um paga um degrau de habilidade (ver [SkillData]).
 ## As duas barras trazem o número "atual/máximo" escrito por cima e são
 ## desenhadas por [HudOrnate]: um medalhão redondo de ferro escuro para o
-## retrato, com as duas barras saindo dele. Os dois aros pequenos embaixo do
-## medalhão mostram o nível do herói e as ataduras que ele carrega.
+## retrato, com as duas barras saindo dele. O aro pequeno ao lado do medalhão
+## mostra o nível do herói.
 
 const HEALTH := Color(0.66, 0.10, 0.09)
 const HEALTH_GHOST := Color(0.9, 0.82, 0.7)
@@ -25,7 +25,7 @@ const NAME := Color(0.82, 0.78, 0.70)
 const XP_BACK := Color(0.03, 0.02, 0.02, 0.95)
 ## Canto de cima da peça da HUD (moldura + barras) na tela.
 const HUD_AT := Vector2(2, 2)
-const NAME_AT := Vector2(40, 64)
+const NAME_AT := Vector2(40, 60)
 const LEVEL := Color(0.95, 0.82, 0.45)
 ## Quanto vale cada marca das barras: 25 pontos (um quarto da mana).
 const MARK_STEP := 25.0
@@ -92,8 +92,7 @@ func _draw() -> void:
 	HudOrnate.draw_ticks(self, "mana", corner, hero.mana.max_mana, MARK_STEP, 0.7)
 
 	HudOrnate.draw_frame(self, corner)
-	HudOrnate.draw_slot(self, "slot0", corner, _font, str(HeroProgress.level(hero.data.id)), LEVEL.lerp(Color.WHITE, _level_flash))
-	HudOrnate.draw_slot(self, "slot1", corner, _font, str(RunRecord.bandages), HudOrnate.TEXT, HudOrnate.potion_icon())
+	HudOrnate.draw_slot(self, "slot", corner, _font, str(HeroProgress.level(hero.data.id)), LEVEL.lerp(Color.WHITE, _level_flash))
 	HudOrnate.draw_value(self, "health", corner, _font, hero.health.current_health, hero.health.max_health)
 	HudOrnate.draw_value(self, "mana", corner, _font, floori(mana_now), roundi(hero.mana.max_mana))
 

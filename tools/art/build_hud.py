@@ -2,7 +2,7 @@
 
 Entrada (art_src/ui/hud):
   hud_pixellab.png   a peça inteira em ferro escuro: medalhão do retrato com
-                     espinhos no topo, dois engastes redondos pequenos e as
+                     espinhos no topo, engastes redondos pequenos (só um fica) e as
                      duas barras finas (vida em cima, mana embaixo), tudo com
                      o miolo vazado.
   fill_pixellab.png  folha antiga de onde sai só o líquido vermelho.
@@ -37,6 +37,13 @@ MEDALLION_SQUEEZE = 0.5
 BAR_CUT = (300, 440)
 # Líquido vermelho na folha antiga (x0, y0, x1, y1).
 FILL_BOX = (120, 87, 590, 108)
+# A peça veio com dois engastes pequenos; só o da esquerda fica (nível do
+# herói). O de baixo é apagado e o aro do medalhão por baixo dele é refeito
+# com um trecho limpo do próprio aro, girado em volta do centro.
+DROP_SLOT_MARGIN = 9.0
+RIM_PATCH_TURN = -0.8  # radianos: de onde vem o trecho limpo
+RIM_PROBE_ANGLE = 0.8  # direção limpa usada para medir o raio de fora do aro
+
 # Giro de matiz que leva o vermelho do sangue ao azul da mana.
 MANA_HUE_SHIFT = 0.62
 
@@ -77,6 +84,33 @@ def _box(mask: np.ndarray) -> list[int]:
     return [int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1]
 
 
+def _drop_slot(frame: np.ndarray, portrait: np.ndarray, slot: np.ndarray) -> np.ndarray:
+    """Apaga um engaste pequeno e refaz o aro do medalhão por baixo dele."""
+    box = _box(portrait)
+    cx, cy = (box[0] + box[2]) / 2.0, (box[1] + box[3]) / 2.0
+    sbox = _box(slot)
+    sx, sy = (sbox[0] + sbox[2]) / 2.0, (sbox[1] + sbox[3]) / 2.0
+    reach = max(sbox[2] - sbox[0], sbox[3] - sbox[1]) / 2.0 + DROP_SLOT_MARGIN
+    # Raio de fora do aro, medido numa direção sem enfeites.
+    outer = (box[2] - box[0]) / 2.0
+    while frame[round(cy + np.sin(RIM_PROBE_ANGLE) * (outer + 1)), round(cx + np.cos(RIM_PROBE_ANGLE) * (outer + 1)), 3] > 128:
+        outer += 1.0
+    out = frame.copy()
+    cos, sin = np.cos(RIM_PATCH_TURN), np.sin(RIM_PATCH_TURN)
+    height, width = frame.shape[:2]
+    for y in range(height):
+        for x in range(width):
+            if np.hypot(x + 0.5 - sx, y + 0.5 - sy) > reach or portrait[y, x]:
+                continue
+            dx, dy = x + 0.5 - cx, y + 0.5 - cy
+            if np.hypot(dx, dy) > outer + 0.5:
+                out[y, x] = 0
+                continue
+            fx, fy = cx + dx * cos - dy * sin, cy + dx * sin + dy * cos
+            out[y, x] = frame[int(fy), int(fx)]
+    return out
+
+
 def _liquid(fill: Image.Image, hole: np.ndarray) -> Image.Image:
     """Estica o líquido no vão de uma barra, um pixel por baixo do ferro."""
     mask = ndimage.binary_dilation(hole)
@@ -111,15 +145,16 @@ def build() -> None:
     frame = np.array(frame_image)
     holes = _holes(frame)
     # O maior vão é o retrato; os dois compridos, as barras; os dois
-    # pequenos, os engastes.
+    # pequenos, os engastes (esquerda e embaixo).
     portrait = holes[0]
     wide = sorted((h for h in holes[1:] if _box(h)[2] - _box(h)[0] > 3 * (_box(h)[3] - _box(h)[1])), key=lambda h: _box(h)[1])
     small = sorted((h for h in holes[1:] if not any(h is w for w in wide)), key=lambda h: _box(h)[0])
     fill = Image.open(SRC / "fill_pixellab.png").convert("RGBA").crop(FILL_BOX)
     print("size", frame_image.size)
     print("portrait", _box(portrait))
-    for index, hole in enumerate(small[:2]):
-        print("slot", index, _box(hole))
+    frame = _drop_slot(frame, portrait, small[1])
+    frame_image = Image.fromarray(frame)
+    print("slot", _box(small[0]))
     for name, hole in zip(("health", "mana"), wide):
         liquid = _liquid(fill, hole)
         empty = _empty(liquid)

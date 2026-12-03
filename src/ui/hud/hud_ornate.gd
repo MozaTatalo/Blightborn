@@ -1,8 +1,8 @@
 class_name HudOrnate
 extends RefCounted
 ## A peça ornamentada da HUD do herói: um medalhão redondo de ferro escuro
-## com espinhos para o retrato, dois aros pequenos embaixo dele (nível e
-## ataduras) e duas barras longas e finas que saem do medalhão (vida em
+## com espinhos para o retrato, um aro pequeno ao lado dele (nível do
+## herói) e duas barras longas e finas que saem do medalhão (vida em
 ## cima, mana embaixo).
 ##
 ## A arte vem de [code]tools/art/build_hud.py[/code]: o ferro numa camada, e
@@ -31,8 +31,7 @@ const _CIRCLE_POINTS := 40
 ## imprime: mudou a arte, copie para cá.
 const BOXES := {
 	"portrait": Rect2(23, 28, 68, 66),
-	"slot0": Rect2(8, 83, 21, 19),
-	"slot1": Rect2(45, 102, 18, 17),
+	"slot": Rect2(8, 83, 21, 19),
 	"health": Rect2(111, 43, 249, 12),
 	"mana": Rect2(111, 67, 139, 11),
 }
@@ -77,7 +76,7 @@ static func draw_portrait(canvas: CanvasItem, at: Vector2, id: StringName, accen
 	canvas.draw_arc(center, radius.x - 1.5, PI * 0.15, PI * 0.85, 16, Color(accent, 0.35), 1.0, true)
 
 
-## Fundo escuro e um número dentro de um dos aros pequenos ("slot0", "slot1").
+## Fundo escuro e um número dentro do aro pequeno ("slot").
 ## Com [param icon], o ícone enche o aro e o número fica por cima.
 static func draw_slot(canvas: CanvasItem, key: String, at: Vector2, font: Font, text: String, color: Color = TEXT, icon: Texture2D = null) -> void:
 	var hole := _box(key, at)
