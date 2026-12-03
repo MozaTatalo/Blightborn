@@ -7,6 +7,13 @@ extends RefCounted
 ## docs/04_Sistemas/Classes e Habilidades.md): o que uma ganha num eixo,
 ## paga em outro. O jogador troca de classe livremente no Refúgio.
 
+## Golpe extra para o lado dos dois toques (vira se preciso).
+const SIDE := &"side"
+## Fecho para cima: corte que sobe.
+const UP := &"up"
+## Fecho para baixo: crava a arma no chão (no ar, mergulha).
+const DOWN := &"down"
+
 var id: StringName
 var title: String
 ## Nome da arma, para o jogador.
@@ -39,6 +46,21 @@ var combo: Array[AttackData] = []
 ## Golpes que entram no fim do combo quando o herói pega o nó que os libera
 ## (chave [code]combo_finisher[/code] de [HeroStats]).
 var combo_finishers: Array[AttackData] = []
+## Golpes direcionais: dois toques numa seta no meio do combo emendam um
+## golpe extra. Chaves: [constant SIDE], [constant UP] e [constant DOWN].
+## Classe sem a chave não tem aquele golpe.
+var directionals: Dictionary[StringName, AttackData] = {}
 ## Sempre quatro, do degrau I ao IV.
 var skills: Array[SkillData] = []
 
+
+
+## Todos os golpes básicos da classe (combo, fechos e direcionais), em ordem fixa.
+func basic_attacks() -> Array[AttackData]:
+	var attacks: Array[AttackData] = []
+	attacks.append_array(combo)
+	attacks.append_array(combo_finishers)
+	for key: StringName in [SIDE, UP, DOWN]:
+		if directionals.has(key):
+			attacks.append(directionals[key])
+	return attacks

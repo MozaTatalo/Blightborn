@@ -29,6 +29,8 @@ const EMOTE_2 := 4096
 const EMOTE_3 := 8192
 const EMOTE_4 := 16384
 const EMOTE_5 := 32768
+## "Cima" como direcional (dois toques no meio do combo). O pulo tem o botão dele.
+const UP := 65536
 
 ## Botões que valem pelo aperto (entram no [InputBuffer]), com a ação do mapa de teclas.
 const PRESS_ACTIONS: Dictionary[StringName, int] = {
@@ -37,7 +39,7 @@ const PRESS_ACTIONS: Dictionary[StringName, int] = {
 	&"emote_1": EMOTE_1, &"emote_2": EMOTE_2, &"emote_3": EMOTE_3, &"emote_4": EMOTE_4, &"emote_5": EMOTE_5,
 }
 const HELD_ACTIONS: Dictionary[StringName, int] = {
-	&"move_down": DOWN, &"move_left": LEFT, &"move_right": RIGHT, &"use_item": ITEM,
+	&"move_up": UP, &"move_down": DOWN, &"move_left": LEFT, &"move_right": RIGHT, &"use_item": ITEM,
 }
 
 const _MOVE_STEPS := 127.0
@@ -57,15 +59,15 @@ func held(button: int) -> bool:
 	return buttons & button != 0
 
 
-## A entrada em 24 bits, para viajar pela rede.
+## A entrada em 32 bits (8 do direcional, 24 de botões), para viajar pela rede.
 func pack() -> int:
-	return ((move + 128) << 16) | buttons
+	return ((move + 128) << 24) | buttons
 
 
 static func unpack(packed: int) -> HeroInput:
 	var input := HeroInput.new()
-	input.move = clampi(((packed >> 16) & 0xFF) - 128, -127, 127)
-	input.buttons = packed & 0xFFFF
+	input.move = clampi(((packed >> 24) & 0xFF) - 128, -127, 127)
+	input.buttons = packed & 0xFFFFFF
 	return input
 
 

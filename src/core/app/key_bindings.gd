@@ -14,8 +14,8 @@ const SAVE_PATH := "user://controls.json"
 const ACTIONS: Array[Dictionary] = [
 	{"action": &"move_left", "label": "Andar para a esquerda"},
 	{"action": &"move_right", "label": "Andar para a direita"},
-	{"action": &"move_up", "label": "Cima (menus)"},
-	{"action": &"move_down", "label": "Baixo (descer da plataforma, menus)"},
+	{"action": &"move_up", "label": "Cima (menus; 2 toques no combo: corte que sobe)"},
+	{"action": &"move_down", "label": "Baixo (descer da plataforma, menus; 2 toques no combo: crava a lâmina)"},
 	{"action": &"jump", "label": "Pular"},
 	{"action": &"attack", "label": "Atacar (confirmar nos menus)"},
 	{"action": &"dodge", "label": "Esquivar (fechar menus)"},

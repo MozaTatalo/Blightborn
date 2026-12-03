@@ -67,6 +67,10 @@ const EMOTE_ACTIONS: Array[StringName] = [&"emote_1", &"emote_2", &"emote_3", &"
 ## Invulnerabilidade (s) depois de levar dano, para não ser preso num canto.
 @export var hurt_mercy: float = 0.7
 
+## Códigos de direção dos dois toques: os lados são -1 e +1.
+const TAP_UP := 2
+const TAP_DOWN := 3
+
 @export_group("Combate")
 ## Golpes do combo básico, em ordem.
 @export var combo: Array[AttackData] = []
@@ -128,6 +132,11 @@ var replaying: bool = false:
 ## [method CharacterBody2D.is_on_floor]: faz parte do momento salvo.
 var grounded: bool = false
 
+## Golpes direcionais da classe, já com os bônus (chaves de [ClassData]).
+var directionals: Dictionary[StringName, AttackData] = {}
+## Direção dos dois toques dados neste passo (-1, +1, [constant TAP_UP],
+## [constant TAP_DOWN]) ou 0. Vale só neste passo: o estado Attack guarda.
+var directional_tap: int = 0
 ## Golpe em execução (definido pelo estado Attack).
 var current_attack: AttackData
 ## A animação em uso marca os passos nos quadros (ver [method ActorSheet.steps]):
@@ -186,7 +195,7 @@ func _ready() -> void:
 	mana.denied.connect(feedback.mana_denied)
 	state_machine.manual_physics = true
 	hitbox.aim(facing)
-	double_tap.tapped.connect(func(side: int) -> void: _sprint_side = side)
+	double_tap.tapped.connect(_on_double_tap)
 	if loadout != null:
 		return
 	HeroProgress.leveled_up.connect(_on_leveled_up)
@@ -217,11 +226,16 @@ func tick(next: HeroInput, delta: float) -> void:
 	for action: StringName in HeroInput.PRESS_ACTIONS:
 		if pressed & HeroInput.PRESS_ACTIONS[action]:
 			input_buffer.press(action)
+	directional_tap = 0
 	double_tap.tick()
 	if pressed & HeroInput.LEFT:
 		double_tap.tap(-1)
 	elif pressed & HeroInput.RIGHT:
 		double_tap.tap(1)
+	elif pressed & HeroInput.UP:
+		double_tap.tap(TAP_UP)
+	elif pressed & HeroInput.DOWN:
+		double_tap.tap(TAP_DOWN)
 	_tick_timers(delta)
 	state_machine.physics_step(delta)
 	_tick_strikes(delta)
@@ -260,6 +274,24 @@ func get_attack_aim() -> Vector2:
 ## [code]true[/code] enquanto o herói corre (dois toques na direção, segurando).
 func is_sprinting() -> bool:
 	return _sprint_side != 0
+
+
+## Golpe direcional pedido por dois toques em [param tap], ou [code]null[/code]
+## se a classe não tem.
+func directional_attack(tap: int) -> AttackData:
+	return directionals.get(directional_key(tap))
+
+
+## Chave ([ClassData]) do golpe direcional dos dois toques em [param tap].
+static func directional_key(tap: int) -> StringName:
+	match tap:
+		TAP_UP:
+			return ClassData.UP
+		TAP_DOWN:
+			return ClassData.DOWN
+		-1, 1:
+			return ClassData.SIDE
+	return &""
 
 
 ## Velocidade para andar para o lado de [param screen_dir] a [param speed],
@@ -430,6 +462,9 @@ func notify_kill() -> void:
 func _apply_data() -> void:
 	var c := hero_class
 	combo = _build_combo(c)
+	directionals.clear()
+	for key: StringName in c.directionals:
+		directionals[key] = _paced([c.directionals[key]])[0]
 	move_speed = c.move_speed
 	hurt_mercy = _tuning[0] + stats.value(&"mercy")
 	dodge_speed = _tuning[1] * (1.0 + stats.value(&"dodge_reach"))
@@ -450,6 +485,11 @@ func _build_combo(source: ClassData) -> Array[AttackData]:
 	attacks.append_array(source.combo)
 	if stats.value(&"combo_finisher") > 0.0:
 		attacks.append_array(source.combo_finishers)
+	return _paced(attacks)
+
+
+## Os golpes com o bônus de ritmo da árvore (cópias; a ficha não muda).
+func _paced(attacks: Array[AttackData]) -> Array[AttackData]:
 	var pace := 1.0 - stats.value(&"attack_speed")
 	if is_equal_approx(pace, 1.0):
 		return attacks
@@ -466,12 +506,13 @@ func _spawn_strike(attack: AttackData, strike: SkillStrike) -> void:
 	if health.is_dead or replaying or not spawns_strikes:
 		return
 	var mult := 1.0 + stats.value(&"damage_mult") + (stats.value(&"heavy_mult") if strike.heavy else 0.0)
-	if attack not in combo:
+	var basic := attack in combo or attack in directionals.values()
+	if not basic:
 		mult += stats.value(&"skill_mult")
 	var area := StrikeArea.spawn(self, strike, facing, roundi(strike.damage * mult),
 		strike.knockback * (1.0 + stats.value(&"knockback_mult")), hero_class.trail_color)
 	# Só o combo básico enche a mana; habilidade não se paga sozinha.
-	var feeds_mana := attack in combo
+	var feeds_mana := basic
 	area.hit_landed.connect(_on_strike_landed.bind(area, feeds_mana))
 	if strike.shape == SkillStrike.Shape.BOLT:
 		feedback.bolt_fired()
@@ -543,6 +584,14 @@ func load_state(state: Dictionary) -> void:
 
 
 # --- Reações a componentes --------------------------------------------------
+
+## Dois toques na mesma direção: os lados ligam a corrida; todos ficam
+## anotados neste passo para o combo emendar o golpe direcional.
+func _on_double_tap(side: int) -> void:
+	directional_tap = side
+	if absi(side) == 1:
+		_sprint_side = side
+
 
 ## A árvore mudou com o herói em cena (na santa): os bônus valem na hora.
 func _on_tree_changed(hero_id: StringName) -> void:

@@ -1,14 +1,15 @@
 class_name DoubleTap
 extends Node
-## Detecta dois toques rápidos na mesma direção (esquerda ou direita).
+## Detecta dois toques rápidos na mesma direção.
 ##
-## É o gatilho da corrida: o segundo toque, dentro da janela, emite
-## [signal tapped] com o lado (-1 ou +1).
+## É o gatilho da corrida e dos golpes direcionais do combo: o segundo
+## toque, dentro da janela, emite [signal tapped] com a direção (-1 esquerda,
+## +1 direita, ou outro código que o dono escolher para cima e baixo).
 ##
 ## Não lê teclado nem relógio: o dono avisa cada toque com [method tap] e
 ## conta o tempo com [method tick], uma vez por passo de física.
 
-## Dois toques para o mesmo lado dentro da janela. [param side]: -1 ou +1.
+## Dois toques para a mesma direção dentro da janela.
 signal tapped(side: int)
 
 ## Tempo máximo (s) entre os dois toques.
@@ -26,7 +27,7 @@ func tick() -> void:
 			_last_side = 0
 
 
-## O direcional foi apertado para [param side] (-1 ou +1) neste passo.
+## O direcional foi apertado para [param side] neste passo.
 func tap(side: int) -> void:
 	if side == _last_side and _ticks_left > 0:
 		_last_side = 0  # um terceiro toque começa a contagem de novo

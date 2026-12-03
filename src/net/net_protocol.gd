@@ -6,7 +6,7 @@ extends RefCounted
 ## Ver docs/04_Sistemas/Arquitetura Online.md.
 
 ## Sobe sempre que uma mensagem ou regra de simulação muda.
-const VERSION := 16
+const VERSION := 17
 const PORT := 24565
 const MAX_PLAYERS := 64
 const TICK_RATE := 60
@@ -116,7 +116,7 @@ static func animations() -> Array[StringName]:
 				names[emote.intro] = true
 				names[emote.loop] = true
 		for hero_class: ClassData in hero.classes:
-			for attack: AttackData in hero_class.combo + hero_class.combo_finishers:
+			for attack: AttackData in hero_class.basic_attacks():
 				names[attack.animation] = true
 			for skill: SkillData in hero_class.skills:
 				for rank: SkillData in [skill] + skill.ranks:
@@ -143,7 +143,7 @@ static func strikes_of(hero_class: ClassData) -> Array:
 	if _strikes.has(key):
 		return _strikes[key]
 	var found: Array = []
-	for attack: AttackData in hero_class.combo + hero_class.combo_finishers:
+	for attack: AttackData in hero_class.basic_attacks():
 		found.append_array(attack.strikes)
 	for skill: SkillData in hero_class.skills:
 		for rank: SkillData in [skill] + skill.ranks:

@@ -38,6 +38,7 @@ static func build() -> ClassData:
 	], true)
 	spin.lunge_speed = 30.0
 	c.combo_finishers = [spin]
+	c.directionals = _directionals()
 	c.skills = [
 		SkillKit.ranked([_passing_cut(1), _passing_cut(2), _passing_cut(3)]),
 		SkillKit.ranked([_half_moon(1), _half_moon(2), _half_moon(3)]),
@@ -45,6 +46,25 @@ static func build() -> ClassData:
 		SkillKit.ranked([_village_pyre(1), _village_pyre(2), _village_pyre(3)]),
 	]
 	return c
+
+
+## Golpes direcionais: dois toques numa seta no meio (ou no fim) do combo.
+## Lados: um passo e um corte largo para aquele lado, e o combo segue.
+## Cima: corte que sobe e tira os pés do chão. Baixo: crava a lâmina e o
+## chão treme em volta; no ar, mergulha e crava ao pousar.
+static func _directionals() -> Dictionary[StringName, AttackData]:
+	var side := HeroData.attack(&"side_cut", RUN, 11, Vector3(0.07, 0.08, 0.20), 130.0, 110.0, 0.06, 0.25)
+	var up := SkillKit.shot(&"rising_cut", A2, Vector3(0.08, 0.10, 0.18), [
+		SkillKit.look(SkillKit.front(14, 14.0, 24.0, 120.0), &"rising"),
+		SkillKit.look(SkillKit.front(0, 12.0, 24.0, 0.0, false, &"", 0.06), &"rising"),
+	])
+	up.lunge_speed = 30.0
+	up.rise = 265.0
+	var down := SkillKit.shot(&"grave_stab", PLUNGE, Vector3(0.10, 0.08, 0.40), [
+		SkillKit.around(20, 36.0, 190.0, true),
+	], true)
+	down.land_strike = true
+	return {ClassData.SIDE: side, ClassData.UP: up, ClassData.DOWN: down}
 
 
 # As quatro habilidades sobem de tom: a I é um corte seco, a II já tem
