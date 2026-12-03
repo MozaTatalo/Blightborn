@@ -38,6 +38,13 @@ static func bolt(damage: int, reach: float, spread: float = 0.0, pierce: bool = 
 	return strike
 
 
+## Faz o acerto derrubar o inimigo; com [param launch] (px/s), lança-o para cima.
+static func fell(strike: SkillStrike, launch: float = 0.0) -> SkillStrike:
+	strike.knocks_down = true
+	strike.launch = launch
+	return strike
+
+
 ## Troca o efeito visual de um acerto (ver [member SkillStrike.fx]).
 static func look(strike: SkillStrike, fx: StringName, fx_time: float = 0.0) -> SkillStrike:
 	strike.fx = fx

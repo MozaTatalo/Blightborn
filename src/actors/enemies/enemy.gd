@@ -12,6 +12,9 @@ signal died(enemy: Enemy)
 
 ## Camada de física "enemy_hurtbox".
 const ENEMY_HURTBOX_LAYER := 16
+## Tempo (s) no ar antes de trocar para a animação de pulo/queda: descer um
+## degrauzinho não conta.
+const AIR_GRACE := 0.07
 
 ## Facção: quem é de facções diferentes se ataca (a praga e os Saqueadores
 ## brigam entre si), e todos atacam o herói.
@@ -68,6 +71,12 @@ const ENEMY_HURTBOX_LAYER := 16
 
 @export_group("Dano recebido")
 @export var stagger_time: float = 0.3
+## Derrubado: tempo (s) caído no chão e tempo para se levantar. Quem é
+## [member unflinching] (chefes) não cai.
+@export var knockdown_time: float = 0.7
+@export var getup_time: float = 0.5
+## Quanto sai do chão (px/s) ao ser derrubado por um golpe que não lança.
+@export var knockdown_pop: float = 190.0
 ## Nunca é interrompido por golpe leve, nem fora do ataque (chefes).
 @export var unflinching: bool = false
 ## Postura: depois de começar um ataque, golpes leves machucam mas não o
@@ -93,6 +102,9 @@ var windup_progress: float = 0.0
 var last_hit_direction: Vector2 = Vector2.ZERO
 var last_hit_knockback: float = 0.0
 var last_hit_heavy: bool = false
+## O último golpe derruba, e com quanto lança para cima (px/s; 0 = só o tombo).
+var last_hit_knockdown: bool = false
+var last_hit_launch: float = 0.0
 ## Lado para o qual circula o alvo enquanto espera a vez (+1 ou -1).
 var strafe_sign: float = 1.0
 ## Já notou o herói e está atrás dele (só importa com [member aggro_range]).
@@ -111,6 +123,9 @@ var _jump_left: float = 0.0
 var _drop_left: float = 0.0
 ## Espera (s) de cada golpe do repertório: id -> tempo que falta.
 var _cooldowns: Dictionary[StringName, float] = {}
+## Tempo (s) fora do chão e a animação de ar que está tocando ("" = nenhuma).
+var _air_time: float = 0.0
+var _air_animation: StringName = &""
 var _legacy_move: EnemyMove
 
 
@@ -375,12 +390,33 @@ func step(delta: float) -> void:
 	velocity.y = minf(velocity.y + gravity * delta, max_fall_speed)
 	move_and_slide()
 	_jump_left = maxf(_jump_left - delta, 0.0)
+	_show_air(delta)
 	for id: StringName in _cooldowns:
 		_cooldowns[id] = maxf(_cooldowns[id] - delta, 0.0)
 	if _drop_left > 0.0:
 		_drop_left -= delta
 		if _drop_left <= 0.0:
 			collision_mask |= SideView.PLATFORM_LAYER
+
+
+## Andando ou parado, troca a animação do chão pela do pulo ou da queda
+## enquanto está no ar (os outros estados têm a pose deles).
+func _show_air(delta: float) -> void:
+	var state := state_machine.get_current_state_name() if state_machine != null else &""
+	if state != &"Chase" and state != &"Idle":
+		_air_time = 0.0
+		_air_animation = &""
+		return
+	_air_time = 0.0 if is_on_floor() else _air_time + delta
+	var want := &""
+	if _air_time > AIR_GRACE:
+		want = &"jump" if velocity.y < 0.0 else &"fall"
+	if want == _air_animation:
+		return
+	# Pousou: volta a andar (ou a ficar parado, na ronda).
+	var ground := &"chase" if state == &"Chase" or absf(velocity.x) > 4.0 else &"idle"
+	_air_animation = want
+	play_animation(want if want != &"" else ground)
 
 
 func apply_friction(delta: float) -> void:
@@ -403,6 +439,8 @@ func play_animation(animation: StringName) -> void:
 func _on_hit_received(source_hitbox: Hitbox) -> void:
 	last_hit_knockback = source_hitbox.knockback
 	last_hit_heavy = source_hitbox.heavy
+	last_hit_knockdown = source_hitbox.knockdown or source_hitbox.launch > 0.0
+	last_hit_launch = source_hitbox.launch
 	var source := source_hitbox.get_attacker() as Node2D
 	last_hit_direction = source.global_position.direction_to(global_position) if source else Vector2.ZERO
 	if puppet:
@@ -434,8 +472,16 @@ func _on_damaged(amount: int, source: Node) -> void:
 	show_hit(amount, last_hit_direction, heavy)
 	if health.is_dead:
 		return
-	var holds_poise := not heavy and (unflinching or (poise_while_attacking \
-		and state_machine.get_current_state_name() == &"Attack"))
+	var state := state_machine.get_current_state_name()
+	if last_hit_knockdown and not unflinching and state_machine.has_state(&"Knockdown"):
+		# Golpe que derruba passa por cima da postura; no chão ou no ar, cai de novo.
+		last_hit_knockdown = false
+		state_machine.transition_to(&"Knockdown")
+		return
+	# Já caído: apanha sem mudar de estado.
+	if state == &"Knockdown":
+		return
+	var holds_poise := not heavy and (unflinching or (poise_while_attacking and state == &"Attack"))
 	if not holds_poise:
 		state_machine.transition_to(&"Stagger")
 

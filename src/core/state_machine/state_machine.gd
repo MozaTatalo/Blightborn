@@ -66,6 +66,11 @@ func physics_step(delta: float) -> void:
 		current_state.physics_update(delta)
 
 
+## Existe um estado com este nome nesta máquina?
+func has_state(state_name: StringName) -> bool:
+	return _states.has(state_name)
+
+
 ## Troca para o estado chamado [param target_state]. Reentrar no mesmo estado é
 ## permitido (sai e entra de novo), o que é útil para combos e stagger.
 func transition_to(target_state: StringName, msg: Dictionary = {}) -> void:

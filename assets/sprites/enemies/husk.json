@@ -8,7 +8,7 @@
 		72
 	],
 	"directions": 1,
-	"columns": 42,
+	"columns": 61,
 	"animations": {
 		"idle": {
 			"start": 0,
@@ -16,49 +16,80 @@
 			"fps": 7,
 			"loop": true
 		},
-		"dead": {
+		"jump": {
 			"start": 8,
+			"count": 5,
+			"fps": 10,
+			"loop": false
+		},
+		"dead": {
+			"start": 13,
 			"count": 8,
 			"fps": 10,
 			"loop": false
 		},
 		"spawn": {
-			"start": 16,
+			"start": 21,
 			"count": 7,
 			"fps": 10,
 			"loop": false
 		},
 		"chase": {
-			"start": 23,
+			"start": 28,
 			"count": 8,
 			"fps": 9,
 			"loop": true
 		},
 		"windup": {
-			"start": 31,
+			"start": 36,
 			"count": 5,
 			"fps": 8,
 			"loop": false
 		},
 		"strike": {
-			"start": 36,
+			"start": 41,
 			"count": 1,
 			"fps": 20,
 			"loop": false
 		},
 		"recover": {
-			"start": 37,
+			"start": 42,
 			"count": 2,
 			"fps": 6,
 			"loop": false
 		},
 		"stagger": {
-			"start": 39,
+			"start": 44,
 			"count": 3,
 			"fps": 8,
 			"loop": false
+		},
+		"fall": {
+			"start": 47,
+			"count": 4,
+			"fps": 8,
+			"loop": true
+		},
+		"getup": {
+			"start": 51,
+			"count": 3,
+			"fps": 8,
+			"loop": false
+		},
+		"knockdown": {
+			"start": 54,
+			"count": 3,
+			"fps": 8,
+			"loop": false
+		},
+		"knockdown_air": {
+			"start": 57,
+			"count": 4,
+			"fps": 10,
+			"loop": false
 		}
 	},
+	"wrap": 48,
 	"strikes": {
 		"strike": [
 			-10,

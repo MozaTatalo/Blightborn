@@ -100,6 +100,8 @@ func _current_frame() -> int:
 			return sheet.frame_at_progress(_animation, _animation_time / SPAWN_TIME)
 		&"windup":
 			return sheet.frame_at_progress(_animation, enemy.windup_progress)
+		&"getup":
+			return sheet.frame_at_progress(_animation, _animation_time / enemy.getup_time)
 		&"spit_windup":
 			return sheet.frame_at_progress(_animation, enemy.windup_progress)
 		&"recover":

@@ -29,6 +29,12 @@ extends Resource
 @export_range(0.0, 1.0, 0.05) var shake: float = 0.2
 ## Golpe pesado: som e rastro mais fortes.
 @export var heavy: bool = false
+## Derruba o inimigo atingido (cai de costas e demora a levantar). Chefes
+## não caem. Vale para o golpe corpo a corpo; acertos próprios têm o deles
+## ([member SkillStrike.knocks_down]).
+@export var knocks_down: bool = false
+## Lança o inimigo para cima a esta velocidade (px/s); ele cai derrubado.
+@export var launch: float = 0.0
 
 @export_group("Encenação de habilidade")
 ## Impulso vertical (px/s) no começo da fase ativa: positivo salta, negativo

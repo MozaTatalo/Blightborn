@@ -18,6 +18,7 @@ Todo inimigo usa a mesma [[Maquina de Estados do Heroi|máquina de estados gené
 | Chase | Persegue, escolhe o golpe do repertório pela distância e se planta para ele; sobe e desce atrás do alvo; afasta-se dos outros para não empilhar | Attack, Idle |
 | Attack | Antecipação → golpe (garra, bote ou cuspe) → recuperação, com os números do golpe escolhido | Chase |
 | Stagger | Interrompido e empurrado (0,3 s) | Chase |
+| Knockdown | Derrubado: voa, fica caído (0,7 s) e levanta (0,5 s); continua apanhando | Chase |
 | Dead | Arremessado, tomba, mancha o chão e some | — |
 
 - **Aviso**: na antecipação o corpo recua, rosna e brilha de leve: vermelho para golpe do corpo, verde para o cuspe. Sem marca no chão (Italo, 2026-12-03).
@@ -51,6 +52,14 @@ Pedido do Italo em 2026-12-03: o inimigo não espera ficar colado, tem mais de u
 - **Cuspe:** três arcos fixos (perto, meio, longe), escolhidos pela distância quando a mira trava. A gota acerta o primeiro que tocar ou estoura no chão e deixa uma poça de enfeite. Dá para sair de baixo, esquivar através ou chegar perto. No online o cliente desenha a gota pelo nome da animação (`spit_near/mid/far`), sem pacote próprio.
 - **Saqueador:** garra e bote, sem cuspe.
 - Todos os números são provisórios.
+
+## Derrubada e ar
+Pedido do Italo em 2026-12-03: alguns golpes do herói derrubam o inimigo.
+- **Quem derruba** é o golpe, não o inimigo: `knocks_down` e `launch` (px/s para cima) em `AttackData` e `SkillStrike` (`SkillKit.fell(golpe, launch)`). Hoje no Aurélio: ↑↑ (lança 300), ↓↓, o fim das Sete Covas, a erupção da Pira (lança 340) e o final do inferno.
+- **Estado** `enemy_knockdown_state.gd`: no ar (`knockdown_air`), caído (`knockdown`, `knockdown_time`), levantando (`getup`, `getup_time`). Sem `launch` dá um pulinho (`knockdown_pop`). Apanha o tempo todo: dá para emendar golpes.
+- **Quem cai**: só o inimigo cuja cena tem o estado Knockdown (hoje a Carcaça). Chefe (`unflinching`) nunca cai.
+- **Pulo e queda**: fora do chão na perseguição, mostra `jump` subindo e `fall` descendo (`Enemy._show_air`).
+- Animações da Carcaça feitas no PixelLab (3 gerações); `tools/art/import_husk_air.py` leva de `tools/art/pixellab_raw/husk_air` para `art_src`.
 
 ## Parâmetros ajustáveis
 Todos exportados em `Enemy` (`src/actors/enemies/enemy.gd`) e `WaveDirector` (`src/world/waves/wave_director.gd`).

@@ -20,6 +20,10 @@ var delay: float = 0.0
 var knockback: float = 100.0
 ## Quebra a postura de inimigo que está atacando.
 var heavy: bool = false
+## Derruba o inimigo atingido (cai de costas e demora a levantar).
+var knocks_down: bool = false
+## Lança o inimigo para cima a esta velocidade (px/s); ele cai derrubado.
+var launch: float = 0.0
 ## Mal que o acerto deixa no alvo: [code]&"bleed"[/code], [code]&"burn"[/code] ou vazio.
 var affliction: StringName = &""
 

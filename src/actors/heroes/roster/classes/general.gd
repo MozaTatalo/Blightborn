@@ -58,13 +58,15 @@ static func build() -> ClassData:
 static func _directionals() -> Dictionary[StringName, AttackData]:
 	var side := HeroData.attack(&"side_cut", SIDE, 11, Vector3(0.07, 0.08, 0.20), 130.0, 110.0, 0.06, 0.25)
 	var up := SkillKit.shot(&"rising_cut", UP, Vector3(0.08, 0.10, 0.18), [
-		SkillKit.look(SkillKit.front(14, 14.0, 24.0, 120.0), &"rising"),
+		# O corte que sobe leva o inimigo junto para o ar.
+		SkillKit.fell(SkillKit.look(SkillKit.front(14, 14.0, 24.0, 120.0), &"rising"), 300.0),
 		SkillKit.look(SkillKit.front(0, 12.0, 24.0, 0.0, false, &"", 0.06), &"rising"),
 	])
 	up.lunge_speed = 30.0
 	up.rise = 265.0
 	var down := SkillKit.shot(&"grave_stab", DOWN, Vector3(0.10, 0.08, 0.40), [
-		SkillKit.around(20, 36.0, 190.0, true),
+		# Crava a lâmina e quem está em volta cai.
+		SkillKit.fell(SkillKit.around(20, 36.0, 190.0, true)),
 	], true)
 	down.land_strike = true
 	return {ClassData.SIDE: side, ClassData.UP: up, ClassData.DOWN: down}
@@ -151,7 +153,7 @@ static func _seven_graves(level: int) -> SkillData:
 	if hold > 0.0:
 		beats.append(_pose(SHEATH, hold, &"blade"))
 	var reach := 30.0 if level == 1 else 62.0
-	var finish: Array[SkillStrike] = [SkillKit.front(46, reach * 0.7, reach, 340.0, true)]
+	var finish: Array[SkillStrike] = [SkillKit.fell(SkillKit.front(46, reach * 0.7, reach, 340.0, true))]
 	if level >= 2:
 		finish.append(SkillKit.look(SkillKit.front(12, reach * 0.7, reach, 0.0, false, &"", 0.05), &"none"))
 	if level >= 3:
@@ -178,7 +180,8 @@ static func _village_pyre(level: int) -> SkillData:
 		SkillKit.tune(SkillKit.beat(&"jump", Vector3(0.04, 0.34, 0.0), 40.0, []), {&"rise": 440.0}),
 		SkillKit.tune(SkillKit.beat(AIR, Vector3(0.10, 0.10, 0.0), 0.0, []), {&"rise": -620.0, &"land_strike": true}),
 		SkillKit.beat(PLUNGE, Vector3(0.03, 0.08, 0.50 if level > 1 else 0.80), 0.0, [
-			SkillKit.look(SkillKit.around(50 if level > 1 else 80, 52.0, 300.0, true, &"burn"), &"eruption"),
+			# A coluna de fogo joga para cima quem está em cima dela.
+			SkillKit.fell(SkillKit.look(SkillKit.around(50 if level > 1 else 80, 52.0, 300.0, true, &"burn"), &"eruption"), 340.0),
 		], true),
 	]
 	if level >= 2:
@@ -187,7 +190,7 @@ static func _village_pyre(level: int) -> SkillData:
 		# Final: segura, puxa o fogo de volta, ergue a espada e solta tudo.
 		beats.append(_pose(CHARGE, 0.70, &"fire"))
 		beats.append(SkillKit.beat(FINALE, Vector3(0.05, 0.14, 1.00), 0.0, [
-			SkillKit.look(SkillKit.around(110, 330.0, 420.0, true, &"burn"), &"inferno"),
+			SkillKit.fell(SkillKit.look(SkillKit.around(110, 330.0, 420.0, true, &"burn"), &"inferno")),
 		], true))
 	var text: String = [
 		"Salta e crava a lâmina: uma coluna de fogo sobe do chão.",

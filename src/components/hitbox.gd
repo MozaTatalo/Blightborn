@@ -24,8 +24,11 @@ var knockback: float = 0.0
 var heavy: bool = false
 ## Mal deixado no alvo ([code]&"bleed"[/code], [code]&"burn"[/code]) ou vazio.
 var affliction: StringName = &""
-## Golpe que derruba: o herói atingido cai de costas mesmo estando no chão.
+## Golpe que derruba: quem é atingido cai de costas mesmo estando no chão.
 var knockdown: bool = false
+## Golpe que lança para cima: velocidade vertical (px/s) dada a quem é
+## atingido, que também cai derrubado. 0 = não lança.
+var launch: float = 0.0
 ## Quem bate, quando o hitbox não pertence à cena dele (projéteis, áreas de
 ## habilidade). Vazio = o [member Node.owner].
 var attacker: Node
@@ -87,7 +90,7 @@ func use_box(box: Rect2) -> void:
 func save_state() -> Dictionary:
 	return {
 		"active": _active, "damage": damage, "knockback": knockback, "heavy": heavy,
-		"affliction": affliction, "knockdown": knockdown, "hit": _already_hit.duplicate(), "box": _box,
+		"affliction": affliction, "knockdown": knockdown, "launch": launch, "hit": _already_hit.duplicate(), "box": _box,
 	}
 
 
@@ -97,6 +100,7 @@ func load_state(state: Dictionary) -> void:
 	heavy = state["heavy"]
 	affliction = state["affliction"]
 	knockdown = state.get("knockdown", false)
+	launch = state.get("launch", 0.0)
 	_already_hit.assign(state["hit"])
 	_active = state["active"]
 	_box = state.get("box", Rect2())

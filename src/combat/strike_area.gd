@@ -59,6 +59,8 @@ static func spawn(from: Node2D, data: SkillStrike, aim: Vector2, final_damage: i
 	if sweep.has_area() and data.damage > 0 and data.shape != SkillStrike.Shape.BOLT:
 		area._add_sweep(sweep, from.global_position - area.global_position)
 	area.affliction = data.affliction
+	area.knockdown = data.knocks_down
+	area.launch = data.launch
 	# Acerto sem dano é só cenografia (risco no ar, chamas de enfeite).
 	if data.damage > 0 and not cosmetic:
 		area.activate(final_damage, final_knockback, data.heavy)

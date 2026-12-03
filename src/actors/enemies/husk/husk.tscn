@@ -13,6 +13,7 @@
 [ext_resource type="Script" path="res://src/actors/enemies/states/enemy_stagger_state.gd" id="11_stagger"]
 [ext_resource type="Script" path="res://src/actors/enemies/states/enemy_dead_state.gd" id="12_dead"]
 
+[ext_resource type="Script" path="res://src/actors/enemies/states/enemy_knockdown_state.gd" id="17_knockdown"]
 [ext_resource type="Script" path="res://src/actors/enemies/moves/enemy_move.gd" id="13_move"]
 [ext_resource type="Resource" path="res://src/actors/enemies/moves/claw.tres" id="14_claw"]
 [ext_resource type="Resource" path="res://src/actors/enemies/moves/pounce.tres" id="15_pounce"]
@@ -82,6 +83,9 @@ script = ExtResource("10_attack")
 
 [node name="Stagger" type="Node" parent="StateMachine"]
 script = ExtResource("11_stagger")
+
+[node name="Knockdown" type="Node" parent="StateMachine"]
+script = ExtResource("17_knockdown")
 
 [node name="Dead" type="Node" parent="StateMachine"]
 script = ExtResource("12_dead")

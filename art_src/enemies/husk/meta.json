@@ -18,6 +18,26 @@
     },
     "strike": {
       "fps": 20
+    },
+    "jump": {
+      "fps": 10,
+      "loop": false
+    },
+    "fall": {
+      "fps": 8,
+      "loop": true
+    },
+    "knockdown_air": {
+      "fps": 10,
+      "loop": false
+    },
+    "knockdown": {
+      "fps": 8,
+      "loop": false
+    },
+    "getup": {
+      "fps": 8,
+      "loop": false
     }
   }
 }

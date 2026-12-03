@@ -204,6 +204,8 @@ func _start_phase(phase: Phase) -> void:
 				hero.velocity = hero.velocity_toward(hero.facing, _attack.lunge_speed)
 			if _attack.strikes.is_empty():
 				hero.hitbox.affliction = hero.hero_class.affliction
+				hero.hitbox.knockdown = _attack.knocks_down
+				hero.hitbox.launch = _attack.launch
 				# O golpe pega onde a lâmina passa no desenho desta animação.
 				hero.hitbox.use_box(hero.strike_box(_animation))
 				var bonus := &"air_mult" if _airborne else (&"dash_mult" if _dashing else &"")
