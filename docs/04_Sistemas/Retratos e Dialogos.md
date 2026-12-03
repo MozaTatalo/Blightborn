@@ -18,7 +18,7 @@ Dar um rosto a cada personagem. O retrato aparece em dois lugares: na HUD, no ca
 | Item | Valor |
 |---|---|
 | Pasta | `assets/portraits/` |
-| Nome | `<id>.png` (ex.: `wanderer.png`) |
+| Nome | nome do personagem: `aurelio.png`, `abigail.png` (corpo inteiro: `aurelio_corpo.png`); criaturas usam o id (`husk.png`). Ver `PortraitCatalog.FILES` |
 | Formato | PNG **quadrado**, fundo transparente ou já com fundo |
 | Tamanho | qualquer quadrado de 64×64 para cima; o jogo reduz para 64×64 ao carregar |
 | Ideal em pixel art | exatamente 64×64, sem suavização |

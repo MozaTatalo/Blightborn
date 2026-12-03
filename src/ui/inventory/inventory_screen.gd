@@ -9,8 +9,8 @@ extends Control
 ## está escolhido e a bolsa de cinzas: as guardadas no Refúgio e, fora dele,
 ## as que o herói carrega (e perde se morrer).
 ##
-## A figura é opcional: [code]res://assets/portraits/<herói>_body.png[/code]
-## (feita por tools/art/cut_body.py). Sem ela, o vão fica vazio.
+## A figura é opcional ([method PortraitCatalog.body]): sem o arquivo, o vão
+## fica vazio.
 ##
 ## Quem guarda tudo é a conta ([AccountState]); online a do servidor manda.
 ## Trocar de equipamento só no Refúgio ou no Pátio de Treino.
@@ -51,7 +51,6 @@ const BAG_COLUMNS := 14
 const BAG_ROWS := 3
 const CELL := 30.0
 const CELL_GAP := 4.0
-const BODY_DIR := "res://assets/portraits/%s_body.png"
 
 enum Pane { SLOTS, BAG }
 
@@ -67,7 +66,6 @@ var _bag: Array[Dictionary] = []
 ## Aviso curto no rodapé ("só no Refúgio") e quanto tempo ainda fica.
 var _notice: String = ""
 var _notice_left: float = 0.0
-var _bodies: Dictionary = {}
 
 
 func _ready() -> void:
@@ -348,7 +346,7 @@ func _draw_stage(rect: Rect2) -> void:
 	var points := PackedVector2Array([rect.position, Vector2(rect.end.x, rect.position.y), rect.end, Vector2(rect.position.x, rect.end.y)])
 	draw_polygon(points, PackedColorArray([STAGE_TOP, STAGE_TOP, STAGE_BOTTOM, STAGE_BOTTOM]))
 	draw_rect(rect, CARD_EDGE, false, 1.0)
-	var body := _body(Profile.selected_hero)
+	var body := PortraitCatalog.body(Profile.selected_hero)
 	if body != null:
 		var height := rect.size.y - 8.0
 		var body_size := Vector2(height * body.get_width() / body.get_height(), height)
@@ -443,13 +441,6 @@ func _socket(rect: Rect2, id: StringName, title: String) -> void:
 			if word.length() > 2 and initials.length() < 2:
 				initials += word[0].to_upper()
 		_text(initials, Vector2(rect.position.x, rect.get_center().y + 3.0), rect.size.x, HORIZONTAL_ALIGNMENT_CENTER, 8, TEXT_DIM)
-
-
-func _body(hero_id: StringName) -> Texture2D:
-	if not _bodies.has(hero_id):
-		var path := BODY_DIR % hero_id
-		_bodies[hero_id] = load(path) if ResourceLoader.exists(path) else null
-	return _bodies[hero_id]
 
 
 func _text(text: String, at: Vector2, width: float, align: HorizontalAlignment, font_size: int, color: Color) -> void:

@@ -1,10 +1,10 @@
 """Recorta a figura de corpo inteiro de uma arte e grava para o inventário.
 
 O fundo de papel claro ligado à borda vira transparente, a sobra em volta é
-aparada e a figura sai com ALTURA px de altura em assets/portraits/<id>_body.png.
+aparada e a figura sai com ALTURA px de altura em assets/portraits/<id>_corpo.png.
 
 Uso: python tools/art/cut_body.py <arte.png> <id>
-  ex.: python tools/art/cut_body.py art_src/portraits/aurelio_corpo.png wanderer
+  ex.: python tools/art/cut_body.py art_src/portraits/aurelio_corpo.png aurelio
 
 Precisa de numpy, Pillow e scipy.
 """
@@ -37,8 +37,8 @@ def cut(source: Path, name: str) -> None:
     box = (cols.min(), rows.min(), cols.max() + 1, rows.max() + 1)
     image = Image.fromarray(np.dstack([art, alpha * 255]).astype(np.uint8)).crop(box)
     width = round(image.width * ALTURA / image.height)
-    image.resize((width, ALTURA), Image.LANCZOS).save(OUT / f"{name}_body.png")
-    print(f"{name}_body.png: {width}x{ALTURA}")
+    image.resize((width, ALTURA), Image.LANCZOS).save(OUT / f"{name}_corpo.png")
+    print(f"{name}_corpo.png: {width}x{ALTURA}")
 
 
 if __name__ == "__main__":

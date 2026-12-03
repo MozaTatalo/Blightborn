@@ -3,7 +3,7 @@
 O fundo de papel claro ligado à borda do recorte vira transparente.
 
 Uso: python tools/art/cut_portrait.py <arte.png> <id> <x0> <y0> <lado>
-  ex.: python tools/art/cut_portrait.py art_src/portraits/aurelio_corpo.png wanderer 373 58 170
+  ex.: python tools/art/cut_portrait.py art_src/portraits/aurelio_corpo.png aurelio 373 58 170
 
 Precisa de numpy, Pillow e scipy.
 """

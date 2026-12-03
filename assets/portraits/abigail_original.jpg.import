@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://du2ib7o1w8edv"
-path="res://.godot/imported/wanderer_body.png-73417059d1f4b53e194b37d23c54f9d0.ctex"
+uid="uid://b06ci8w6rxnf0"
+path="res://.godot/imported/abigail_original.jpg-0e00b4adac1d79c09eabf46ca15efeda.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/portraits/wanderer_body.png"
-dest_files=["res://.godot/imported/wanderer_body.png-73417059d1f4b53e194b37d23c54f9d0.ctex"]
+source_file="res://assets/portraits/abigail_original.jpg"
+dest_files=["res://.godot/imported/abigail_original.jpg-0e00b4adac1d79c09eabf46ca15efeda.ctex"]
 
 [params]
 

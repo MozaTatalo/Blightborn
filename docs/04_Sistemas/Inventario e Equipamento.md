@@ -38,7 +38,7 @@ Com o inventário, o alto da tela ficou só com o medidor da praga no meio (Ref�
 - Dados: `src/systems/gear/` (`GearData`, `GearCatalog`). Os bônus usam as chaves do `HeroStats`.
 - Conta: `AccountState.gear` (peça → quantas) e `AccountState.equipped` (herói → casa → peça); `HeroLoadout.gear` leva as peças vestidas pela rede.
 - Tela: `src/ui/inventory/inventory_screen.gd`, aberta pelo autoload `InventoryLayer` (`src/core/app/inventory_layer.gd`).
-- Figura do meio: `assets/portraits/<herói>_body.png`, recortada da arte de corpo inteiro por `python tools/art/cut_body.py art_src/portraits/aurelio_corpo.png wanderer`.
+- Figura do meio: `assets/portraits/<nome>_corpo.png` (ex.: `aurelio_corpo.png`; PNG transparente, ~700×960). O Italo recorta a arte ele mesmo; os originais de fundo branco ficam em `assets/portraits/<nome>_original.jpg`.
 - Teste: `tools/tests/inventory.gd`.
 
 Ver também [[Progressao e Recursos]], [[Lobby e Fluxo de Jogo]] e [[Arquitetura Online]].
