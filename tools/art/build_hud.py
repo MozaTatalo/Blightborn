@@ -9,7 +9,8 @@ Saída (assets/ui/hud), três camadas do mesmo tamanho por barra:
   <barra>_empty.png   tubo sem líquido
   <barra>_full.png    tubo cheio (o jogo recorta pela fração)
   <barra>_head.png    bola e trança de ossos, por cima de tudo
-e portrait_frame.png (aro de ferro escuro, desenhado pelo próprio script).
+e, desenhados pelo próprio script em ferro escuro, portrait_frame.png
+(moldura do retrato) e bar_socket.png (encaixe que prende a bola à moldura).
 
 A mana é a mesma arte com o vermelho girado para azul. Os números de
 recorte daqui batem com as constantes de src/ui/hud/hud_ornate.gd.
@@ -35,6 +36,12 @@ FRAME_SIZE = 124
 FRAME_EDGE = 2
 FRAME_BAND = 14
 FRAME_PLATE = 22
+# Encaixe de ferro da bola: pescoço à esquerda, espessura do aro, meia
+# altura do pescoço e meia abertura (graus) por onde o tubo sai.
+SOCKET_NECK = 14
+SOCKET_RING = 9
+SOCKET_NECK_HALF = 13
+SOCKET_GAP = 62.0
 # Ferro escuro, do contorno ao filete de luz.
 IRON_LINE = (1, 2, 1)
 IRON_DARK = (34, 33, 38)
@@ -209,9 +216,55 @@ def build() -> None:
                 layer = _shift_red(layer, MANA_HUE_SHIFT)
             layer.save(OUT / f"{name}_{layer_name}.png")
         print(name, layers["head"].size)
+    socket = _iron_socket()
+    socket.save(OUT / "bar_socket.png")
+    print("bar_socket", socket.size)
     frame = _iron_frame()
     frame.save(OUT / "portrait_frame.png")
     print("portrait_frame", frame.size)
+
+
+def _iron_socket() -> Image.Image:
+    """Encaixe de ferro que prende a bola de ossos à moldura do retrato.
+
+    Um aro no mesmo ferro da moldura abraça a bola, aberto do lado de onde
+    o tubo sai, com um pescoço curto que entra na moldura. A peça usa a
+    mesma tela da barra, deslocada SOCKET_NECK colunas para a esquerda.
+    """
+    width = SOCKET_NECK + BALL_WIDTH + SOCKET_RING
+    image = np.zeros((HEIGHT, width, 4), dtype=np.uint8)
+    ys, xs = np.mgrid[0:HEIGHT, 0:width]
+    cx = SOCKET_NECK + BALL_WIDTH / 2.0
+    dx, dy = xs + 0.5 - cx, ys + 0.5 - CENTER
+    radius = np.hypot(dx / (BALL_WIDTH / 2.0), dy / (HEIGHT / 2.0 - 2.0)) * (BALL_WIDTH / 2.0)
+    # Profundidade no aro: 0 na borda de fora, crescendo para dentro.
+    depth = np.floor(BALL_WIDTH / 2.0 + 1.0 - radius).astype(int)
+    angle = np.degrees(np.arctan2(dy, dx))
+    ring = (depth >= 0) & (depth < SOCKET_RING) & (np.abs(angle) > SOCKET_GAP)
+    lit = dy < -dx * 0.4
+    profile = [IRON_LINE, IRON_LIGHT, IRON_LIGHT, IRON_HIGH, IRON_MID, IRON_MID, IRON_DARK, IRON_DARK, IRON_LINE]
+    for d, colour in enumerate(profile[:SOCKET_RING]):
+        image[ring & (depth == d)] = (*colour, 255)
+    image[ring & ~lit & (depth == 1)] = (*IRON_HIGH, 255)
+    image[ring & ~lit & (depth == 2)] = (*IRON_HIGH, 255)
+    # Pontas do aro fechadas com contorno.
+    tips = ring & (np.abs(angle) < SOCKET_GAP + 3.0)
+    image[tips] = (*IRON_LINE, 255)
+
+    # Pescoço: uma barra curta de ferro entre o aro e a moldura.
+    half = SOCKET_NECK_HALF
+    neck = (xs < SOCKET_NECK + 6) & (np.abs(dy) < half) & ~((depth >= 0) & (radius < BALL_WIDTH / 2.0 + 2.0))
+    band = np.floor(dy + half).astype(int)
+    neck_profile = [IRON_LINE, IRON_LIGHT, IRON_LIGHT, IRON_HIGH] + [IRON_MID] * (2 * half - 7) + [IRON_DARK, IRON_DARK, IRON_LINE]
+    for d, colour in enumerate(neck_profile):
+        image[neck & (band == d)] = (*colour, 255)
+    # Rebite no pescoço e três no aro.
+    def rivet(x: int, y: int) -> None:
+        image[y:y + 2, x:x + 2] = (*IRON_LINE, 255)
+        image[y, x] = (*IRON_LIGHT, 255)
+
+    rivet(SOCKET_NECK // 2 - 1, int(CENTER) - 1)
+    return Image.fromarray(image)
 
 
 def _iron_frame() -> Image.Image:

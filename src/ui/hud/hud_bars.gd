@@ -23,15 +23,15 @@ const GHOST_DELAY := 0.45
 const NAME := Color(0.82, 0.78, 0.70)
 const XP_BACK := Color(0.03, 0.02, 0.02, 0.95)
 ## Canto de cima da moldura do retrato na tela.
-const FRAME_AT := Vector2(3, 2)
+const FRAME_AT := Vector2(3, 4)
 ## Redução da arte da moldura na tela.
 const FRAME_SCALE := 0.42
 ## O vão da moldura, onde o retrato aparece (a partir do canto dela).
 const FRAME_HOLE := Rect2(6, 6, 40, 40)
 ## Onde cada barra começa, a partir do canto da moldura: a bola de ossos
 ## encosta na moldura, como se saísse dela.
-const HEALTH_AT := Vector2(47, -2)
-const MANA_AT := Vector2(47, 25)
+const HEALTH_AT := Vector2(55, -3)
+const MANA_AT := Vector2(55, 24)
 const NAME_AT := Vector2(4, 67)
 ## Quanto vale cada marca das barras: 25 pontos (um quarto da mana).
 const MARK_STEP := 25.0

@@ -21,6 +21,9 @@ const TEXT_FROM := 190.0
 ## Tampa de ferro no fim da peça, depois do tubo.
 const TUBE_END := 34.0
 
+## Pescoço do encaixe de ferro, à esquerda da bola (ver build_hud.py).
+const SOCKET_NECK := 14.0
+
 const TEXT := Color(0.96, 0.92, 0.84)
 const TEXT_EDGE := Color(0.03, 0.02, 0.02, 0.9)
 const FONT_SIZE := 7
@@ -89,6 +92,9 @@ static func draw_ticks(canvas: CanvasItem, kind: StringName, at: Vector2, total:
 static func draw_head(canvas: CanvasItem, kind: StringName, at: Vector2) -> void:
 	var head := _texture(kind, &"head")
 	canvas.draw_texture_rect(head, Rect2(at, head.get_size() * SCALE), false)
+	# O encaixe de ferro abraça a bola e entra na moldura do retrato.
+	var socket := _load(&"bar_socket")
+	canvas.draw_texture_rect(socket, Rect2(at - Vector2(SOCKET_NECK, 0) * SCALE, socket.get_size() * SCALE), false)
 
 
 ## O número "atual/máximo" no meio do tubo, com contorno escuro.
@@ -103,7 +109,10 @@ static func draw_value(canvas: CanvasItem, kind: StringName, at: Vector2, font: 
 
 
 static func _texture(kind: StringName, layer: StringName) -> Texture2D:
-	var key := "%s_%s" % [kind, layer]
+	return _load("%s_%s" % [kind, layer])
+
+
+static func _load(key: String) -> Texture2D:
 	if not _textures.has(key):
 		_textures[key] = load(_DIR + key + ".png")
 	return _textures[key]
