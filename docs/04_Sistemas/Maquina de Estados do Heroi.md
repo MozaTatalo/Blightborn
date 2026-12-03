@@ -58,6 +58,23 @@ stateDiagram-v2
 - Classes à distância usam o mesmo estado: o golpe dispara projéteis em vez de ligar o hitbox (`AttackData.strikes`).
 - Levar dano interrompe qualquer fase (exceto durante a esquiva, que é invulnerável).
 
+### Golpes direcionais (dois toques numa seta no combo)
+
+Durante qualquer golpe do combo (no meio ou no fim), dois toques rápidos numa seta ficam guardados e emendam um golpe extra assim que metade da recuperação passou.
+
+| Toques | Golpe | O que faz |
+|---|---|---|
+| ← ← ou → → | Corte de lado (`side_cut`) | Vira para aquele lado, dá um passo e corta. Pega quem está atrás. Depois dele, atacar continua o combo de onde estava. |
+| ↑ ↑ | Corte que sobe (`rising_cut`) | Na direção em que já olha; tira os pés do chão. Encerra o combo, mas ainda aceita o de baixo. |
+| ↓ ↓ | Cravar a lâmina (`grave_stab`) | Na direção em que já olha; golpe pesado que acerta em volta. No ar, mergulha e só acerta ao pousar. Encerra o combo. |
+
+- Cada um sai uma vez por combo. Sequência mais longa: `Z Z Z`, lado, cima, baixo.
+- No ar valem o de lado e o de baixo (não há de onde subir).
+- Os golpes ficam em `ClassData.directionals` (Aurélio: `roster/classes/general.gd`); classe sem a chave não tem o golpe. A lógica está em `states/attack_state.gd`.
+- Os dois toques usam o mesmo `DoubleTap` da corrida; "cima" viaja como botão próprio (`HeroInput.UP`), separado do pulo.
+- Animações reaproveitadas por enquanto: `attack_run`, `attack_2` e `skill_plunge`.
+- Teste: `tools/tests/combo_directional.gd`.
+
 ### Gestos (teclas 1 a 5)
 
 Animações só para dar vida ao herói, no estilo dos gestos do LoL. Só começam com o herói **parado no chão** e qualquer ação tira ele do gesto (andar, pular, atacar, esquivar, habilidade, apanhar). Outra tecla de gesto troca de gesto.

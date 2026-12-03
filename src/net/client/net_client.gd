@@ -516,8 +516,7 @@ func _send_input() -> void:
 	buffer.put_u8(count)
 	for index: int in count:
 		var packed: int = _inputs.get(_tick - (count - 1 - index), 0)
-		buffer.put_u8(packed >> 16)
-		buffer.put_u16(packed & 0xFFFF)
+		buffer.put_u32(packed)
 	_send(buffer, false)
 
 

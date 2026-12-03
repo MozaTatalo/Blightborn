@@ -881,13 +881,13 @@ func _on_input(player: ServerPlayer, buffer: StreamPeerBuffer) -> void:
 	var echo := buffer.get_u32()
 	var newest := buffer.get_u32()
 	var count := mini(buffer.get_u8(), NetProtocol.INPUT_REDUNDANCY)
-	if serial != player.room_serial or buffer.get_available_bytes() < count * 3:
+	if serial != player.room_serial or buffer.get_available_bytes() < count * 4:
 		return
 	# O cliente devolve o último passo do servidor que viu: mede a ida e volta.
 	player.rtt_ticks = lerpf(player.rtt_ticks, clampf(float(tick - echo), 0.0, 60.0), 0.1)
 	for index: int in count:
 		var client_tick := newest - (count - 1 - index)
-		var packed := buffer.get_u8() << 16 | buffer.get_u16()
+		var packed := buffer.get_u32()
 		if client_tick >= player.next_tick and not player.inputs.has(client_tick):
 			player.inputs[client_tick] = packed
 
