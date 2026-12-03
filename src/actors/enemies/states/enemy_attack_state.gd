@@ -121,6 +121,9 @@ func _spit() -> void:
 	var slot := float(_done) - float(_move.spit_count - 1) * 0.5
 	var side := -1.0 if _aim_point.x < enemy.global_position.x else 1.0
 	var point := _aim_point + Vector2(side * slot * _move.spit_spread, 0.0)
+	if _move.spit_track and enemy.has_target():
+		point = enemy.target_position()
+		enemy.set_facing(enemy.to_target())
 	# Arredondada ao passo do retrato: o cliente desenha a mesma gota.
 	enemy.spit_aim = (AcidSpit.aim_at(enemy, point, _move.spit_loft) / NetProtocol.SPIT_AIM_STEP).round() * NetProtocol.SPIT_AIM_STEP
 	AcidSpit.spawn(enemy, enemy.spit_aim, roundi(enemy.attack_damage * _move.damage_scale),

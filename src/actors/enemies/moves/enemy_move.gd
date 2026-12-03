@@ -45,6 +45,9 @@ extends Resource
 @export_range(0.05, 1.0, 0.01, "suffix:s") var spit_gap: float = 0.25
 ## Distância (px) entre os pontos em que as gotas caem; a do meio cai no alvo.
 @export var spit_spread: float = 0.0
+## Cada gota mira de novo em onde o alvo está na hora em que sai (persegue
+## quem corre), em vez de cair em fila em volta do ponto travado.
+@export var spit_track: bool = false
 ## Tamanho da gota (1 = a da Carcaça).
 @export var spit_scale: float = 1.0
 ## Tempo de voo a mais (s): a gota sobe mais alto e demora mais para cair.

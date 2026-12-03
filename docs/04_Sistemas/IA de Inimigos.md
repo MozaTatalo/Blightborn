@@ -39,7 +39,7 @@ Nas salas de [[Mundo e Salas]] o inimigo não sabe sempre onde o herói está:
 - **Chefe** (`unflinching`): golpe leve machuca mas nunca interrompe; só golpe pesado quebra.
 
 ## Repertório de golpes
-Pedido do Italo em 2026-12-03: o inimigo não espera ficar colado, tem mais de um golpe e decide quando usar cada um. Cada golpe é um `EnemyMove` (`src/actors/enemies/moves/*.tres`) e o inimigo lista os seus em `Enemy.moves`. Sem lista (Mãe das Carcaças), vale um golpe só com os números `attack_*` da cena.
+Pedido do Italo em 2026-12-03: o inimigo não espera ficar colado, tem mais de um golpe e decide quando usar cada um. Cada golpe é um `EnemyMove` (`src/actors/enemies/moves/*.tres`) e o inimigo lista os seus em `Enemy.moves`. Sem lista, vale um golpe só com os números `attack_*` da cena.
 
 | Golpe | Sai com o alvo a | Aviso | O que faz | Espera |
 |---|---|---|---|---|
@@ -57,7 +57,12 @@ Pedido do Italo em 2026-12-03: o inimigo não espera ficar colado, tem mais de u
   - Bote (`pounce`, 80 a 150 px): avança 76 px, dano cheio, derruba; espera 5 s.
   - Cuspe triplo (`spit`, 60 a 330 px): 3 gotas 2,2x maiores lançadas para o alto, uma a cada 0,25 s (`spit_count`, `spit_gap`, `spit_scale`, `spit_loft`); caem em fila, a do meio no alvo e as outras 64 px antes e depois (`spit_spread`); 60% do dano cada; espera 7 s.
   - Bate em quem está até 72 px acima ou abaixo (antes 44): a plataforma de 54 px da Nave não é mais lugar seguro.
-- A Mãe das Carcaças segue com um golpe só.
+- **Mãe das Carcaças** (Italo, 2026-12-03: as mesmas ideias, "mais foda"; `moves/mother_*.tres`; arte definitiva ainda por vir):
+  - Garra em 5 golpes (0 a 92 px), 0,16 s entre eles, 40% do dano cada; só o último derruba.
+  - Bote (100 a 210 px): avança uns 100 px, dano cheio; espera 4 s.
+  - Chuva (`rain`): 6 gotas 2,6x maiores, uma a cada 0,3 s, e cada uma mira de novo em onde o alvo está (`EnemyMove.spit_track`): persegue quem corre. Espera 6 s.
+  - Salva (`volley`): 5 gotas de uma vez, caindo a 80 px uma da outra (320 px de chão); aviso mais longo. Espera 9 s.
+  - Alcança 90 px de altura.
 - Todos os números são provisórios.
 
 ## Derrubada e ar
@@ -76,7 +81,7 @@ Todos exportados em `Enemy` (`src/actors/enemies/enemy.gd`) e `WaveDirector` (`s
 - Primeiro inimigo: [[Carcaca]] (`src/actors/enemies/husk/husk.tscn`).
 
 ## Questões em aberto
-- Inimigo de elite com padrões de 2 golpes. Repertório da Mãe das Carcaças.
+- Inimigo de elite com padrões de 2 golpes.
 - Reação a barulho/luz em vez de sempre saber onde o herói está.
 
 ## Relacionados
