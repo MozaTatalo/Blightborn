@@ -53,6 +53,8 @@ var _used: int = 0
 var _queued: int = 0
 ## Fecho para baixo no ar: mergulhando, ainda sem tocar o chão.
 var _plunging: bool = false
+## Animação que este golpe toca (no ar e na investida não é a do [AttackData]).
+var _animation: StringName = &""
 
 
 func enter(msg: Dictionary = {}) -> void:
@@ -81,6 +83,7 @@ func enter(msg: Dictionary = {}) -> void:
 		animation = &"attack_air"
 	elif _dashing:
 		animation = &"attack_run"
+	_animation = animation
 	hero.play_animation(animation)
 	hero.attack_started.emit(_attack)
 	_start_phase(Phase.WINDUP)
@@ -88,6 +91,7 @@ func enter(msg: Dictionary = {}) -> void:
 
 func exit() -> void:
 	hero.hitbox.deactivate()
+	hero.hitbox.use_box(Rect2())
 
 
 func physics_update(delta: float) -> void:
@@ -200,10 +204,12 @@ func _start_phase(phase: Phase) -> void:
 				hero.velocity = hero.velocity_toward(hero.facing, _attack.lunge_speed)
 			if _attack.strikes.is_empty():
 				hero.hitbox.affliction = hero.hero_class.affliction
+				# O golpe pega onde a lâmina passa no desenho desta animação.
+				hero.hitbox.use_box(hero.strike_box(_animation))
 				var bonus := &"air_mult" if _airborne else (&"dash_mult" if _dashing else &"")
 				hero.hitbox.activate(hero.attack_damage(_attack, bonus), hero.attack_knockback(_attack), _attack.heavy)
 			else:
-				hero.release_strikes(_attack)
+				hero.release_strikes(_attack, _animation)
 			hero.feedback.swung(_attack.heavy)
 		Phase.RECOVERY:
 			_phase_time_left = _attack.recovery
@@ -228,6 +234,7 @@ func save_state() -> Dictionary:
 		"combo_index": _combo_index, "phase": _phase, "time_left": _phase_time_left,
 		"airborne": _airborne, "dashing": _dashing,
 		"directional": _directional, "used": _used, "queued": _queued, "plunging": _plunging,
+		"animation": _animation,
 	}
 
 
@@ -242,3 +249,4 @@ func load_state(state: Dictionary) -> void:
 	_phase_time_left = state["time_left"]
 	_airborne = state["airborne"]
 	_dashing = state["dashing"]
+	_animation = state.get("animation", _attack.animation)

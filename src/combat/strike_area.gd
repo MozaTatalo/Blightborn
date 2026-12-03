@@ -29,8 +29,11 @@ var _life: float = AREA_LIFE
 ## Cria o acerto [param data] de [param from] (o herói), mirado em
 ## [param aim] (direção em tela), com o dano já calculado.
 ## [param cosmetic]: só o efeito, sem acertar ninguém (golpe de outro jogador).
+## [param sweep]: área que a arma varre no desenho do golpe (relativa aos pés
+## de quem solta, olhando para a direita). O acerto junta essa área ao
+## círculo dele, para pegar em tudo que a lâmina toca na tela.
 static func spawn(from: Node2D, data: SkillStrike, aim: Vector2, final_damage: int, final_knockback: float,
-		tint: Color, cosmetic: bool = false) -> StrikeArea:
+		tint: Color, cosmetic: bool = false, sweep: Rect2 = Rect2()) -> StrikeArea:
 	var layer := Scope.first(from, &"vfx_layer")
 	var parent: Node = layer if layer != null else from.get_parent()
 	var area := StrikeArea.new()
@@ -53,6 +56,8 @@ static func spawn(from: Node2D, data: SkillStrike, aim: Vector2, final_damage: i
 			area.global_position = from.global_position
 		_:
 			area.global_position = from.global_position + area._direction * data.distance
+	if sweep.has_area() and data.damage > 0 and data.shape != SkillStrike.Shape.BOLT:
+		area._add_sweep(sweep, from.global_position - area.global_position)
 	area.affliction = data.affliction
 	# Acerto sem dano é só cenografia (risco no ar, chamas de enfeite).
 	if data.damage > 0 and not cosmetic:
@@ -112,6 +117,23 @@ func _draw() -> void:
 	draw_line(lift + tail, lift, Color(color, 0.55), maxf(strike.radius * 0.5, 2.0))
 	draw_line(lift + tail * 0.4, lift, Color(1, 1, 1, 0.9), 1.0)
 	draw_circle(lift, maxf(strike.radius * 0.45, 1.5), Color(color, 0.9))
+
+
+## Junta ao acerto a área que a arma varre: na frente para um acerto à
+## frente, dos dois lados para um acerto em volta. [param feet]: pés de quem
+## solta, relativos a este nó.
+func _add_sweep(sweep: Rect2, feet: Vector2) -> void:
+	var sides: Array[float] = [-1.0 if _direction.x < 0.0 else 1.0]
+	if strike.shape == SkillStrike.Shape.AROUND:
+		sides = [-1.0, 1.0]
+	for side: float in sides:
+		var rect := RectangleShape2D.new()
+		rect.size = sweep.size
+		var shape := CollisionShape2D.new()
+		shape.shape = rect
+		var center := sweep.get_center()
+		shape.position = feet + Vector2(side * center.x, center.y)
+		add_child(shape)
 
 
 ## Efeito de quando o acerto nasce.

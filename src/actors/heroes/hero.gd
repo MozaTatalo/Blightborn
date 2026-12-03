@@ -390,6 +390,12 @@ func blade_ablaze() -> bool:
 	return current_attack != null and current_attack.ablaze and state_machine.get_current_state_name() == &"Skill"
 
 
+## Área que a arma varre no desenho do golpe [param animation] (ver
+## [method ActorSheet.strike_box]); vazia se a folha não tem a medida.
+func strike_box(animation: StringName) -> Rect2:
+	return ActorSheet.load_sheet(hero_class.sheet_path).strike_box(animation)
+
+
 func play_animation(animation: StringName) -> void:
 	animation_requested.emit(animation)
 
@@ -437,12 +443,16 @@ func attack_knockback(attack: AttackData) -> float:
 ## Solta os acertos próprios de [param attack] (projéteis, áreas), cada um
 ## no seu tempo. Vale para o combo de classes à distância e para as batidas
 ## das habilidades.
-func release_strikes(attack: AttackData) -> void:
+## [param animation]: a que o herói está tocando, quando não é a do próprio
+## golpe (no ar, na investida); a área dos acertos acompanha o desenho dela.
+func release_strikes(attack: AttackData, animation: StringName = &"") -> void:
+	if animation == &"":
+		animation = attack.animation
 	for strike: SkillStrike in attack.strikes:
 		if strike.delay <= 0.0:
-			_spawn_strike(attack, strike)
+			_spawn_strike(attack, strike, animation)
 		else:
-			_pending_strikes.append({"attack": attack, "strike": strike, "left": strike.delay})
+			_pending_strikes.append({"attack": attack, "strike": strike, "left": strike.delay, "animation": animation})
 
 
 ## Conta o tempo dos acertos atrasados e solta os que chegaram na hora.
@@ -453,7 +463,7 @@ func _tick_strikes(delta: float) -> void:
 	for pending: Dictionary in _pending_strikes:
 		pending["left"] = float(pending["left"]) - delta
 		if float(pending["left"]) <= 0.0:
-			_spawn_strike(pending["attack"], pending["strike"])
+			_spawn_strike(pending["attack"], pending["strike"], pending.get("animation", &""))
 		else:
 			waiting.append(pending)
 	_pending_strikes = waiting
@@ -580,15 +590,18 @@ func _paced(attacks: Array[AttackData]) -> Array[AttackData]:
 	return attacks
 
 
-func _spawn_strike(attack: AttackData, strike: SkillStrike) -> void:
+func _spawn_strike(attack: AttackData, strike: SkillStrike, animation: StringName = &"") -> void:
 	if health.is_dead or replaying or not spawns_strikes:
 		return
 	var mult := 1.0 + stats.value(&"damage_mult") + (stats.value(&"heavy_mult") if strike.heavy else 0.0)
 	var basic := attack in combo or attack in directionals.values()
 	if not basic:
 		mult += stats.value(&"skill_mult")
+	if animation == &"":
+		animation = attack.animation
 	var area := StrikeArea.spawn(self, strike, facing, roundi(strike.damage * mult),
-		strike.knockback * (1.0 + stats.value(&"knockback_mult")), hero_class.trail_color)
+		strike.knockback * (1.0 + stats.value(&"knockback_mult")), hero_class.trail_color, false,
+		strike_box(animation))
 	# Só o combo básico enche a mana; habilidade não se paga sozinha.
 	var feeds_mana := basic
 	area.hit_landed.connect(_on_strike_landed.bind(area, feeds_mana))

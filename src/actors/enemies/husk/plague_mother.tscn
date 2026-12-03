@@ -2,6 +2,9 @@
 
 [ext_resource type="PackedScene" path="res://src/actors/enemies/husk/husk_colossus.tscn" id="1_colossus"]
 
+[sub_resource type="RectangleShape2D" id="Shape_hurtbox"]
+size = Vector2(72, 128)
+
 [node name="PlagueMother" instance=ExtResource("1_colossus")]
 move_speed = 48.0
 attack_damage = 34
@@ -17,3 +20,7 @@ scale = Vector2(2.3, 2.3)
 
 [node name="HealthComponent" parent="." index="2"]
 max_health = 4000
+
+[node name="Shape" parent="Hurtbox" index="0"]
+position = Vector2(0, -64)
+shape = SubResource("Shape_hurtbox")

@@ -27,6 +27,7 @@ KeyBindings="*res://src/core/app/key_bindings.gd"
 PauseLayer="*res://src/core/app/pause_layer.gd"
 MapLayer="*res://src/core/app/map_layer.gd"
 Net="*res://src/net/client/net_client.gd"
+CombatBoxes="*res://src/core/debug/combat_boxes.gd"
 
 [debug]
 

@@ -29,6 +29,7 @@ import numpy as np
 from PIL import Image
 
 from common import ASSETS, ROOT, save_json, save_png
+from strike_boxes import measure as measure_strikes
 
 SOURCE = ROOT / "art_src"
 #: Nomes aceitos para a subpasta de direção (opcional): olhando para a
@@ -134,6 +135,10 @@ def pack(character: Path) -> None:
         data["wrap"] = wrap
     if meta.get("scale", 1) != 1:
         data["scale"] = meta["scale"]
+    # Área de acerto de cada golpe, medida nos quadros da fase ativa.
+    strikes = measure_strikes(sheet, data)
+    if strikes:
+        data["strikes"] = strikes
     save_json(data, out.with_suffix(".json"))
 
 

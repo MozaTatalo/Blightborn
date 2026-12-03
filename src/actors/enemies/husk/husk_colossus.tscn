@@ -7,7 +7,7 @@
 size = Vector2(22, 72)
 
 [sub_resource type="RectangleShape2D" id="Shape_hurtbox"]
-size = Vector2(34, 80)
+size = Vector2(60, 106)
 
 [sub_resource type="CircleShape2D" id="Shape_hitbox"]
 radius = 24.0
@@ -42,7 +42,7 @@ shape = SubResource("Shape_body")
 max_health = 520
 
 [node name="Shape" parent="Hurtbox" index="0"]
-position = Vector2(0, -42)
+position = Vector2(0, -53)
 shape = SubResource("Shape_hurtbox")
 
 [node name="Hitbox" parent="." index="4"]

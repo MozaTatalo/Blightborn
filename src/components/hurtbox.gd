@@ -31,6 +31,7 @@ var _pending: Array[Dictionary] = []
 
 
 func _ready() -> void:
+	add_to_group(CombatBoxes.GROUP)
 	monitoring = false  # Hurtbox só é detectada; quem detecta é o Hitbox.
 	set_physics_process(false)
 

@@ -21,6 +21,9 @@ var _animations: Dictionary = {}
 ## Pontos nomeados por quadro (ponta da arma, lanterna...): nome ->
 ## [linha][coluna] -> [x, y] em pixels do quadro. Só a linha 0 é lida.
 var _markers: Dictionary = {}
+## Área de acerto por animação de golpe: nome -> [x, y, largura, altura] em
+## pixels do quadro, relativo aos pés (tools/art/strike_boxes.py).
+var _strikes: Dictionary = {}
 
 static var _cache: Dictionary[String, ActorSheet] = {}
 
@@ -47,6 +50,7 @@ func _init(base_path: String) -> void:
 	wrap = int(data.get("wrap", 0))
 	_animations = data.get("animations", {})
 	_markers = data.get("markers", {})
+	_strikes = data.get("strikes", {})
 
 
 func has_animation(animation: StringName) -> bool:
@@ -109,6 +113,16 @@ func marker(marker_name: StringName, animation: StringName, frame: int) -> Vecto
 		return Vector2.ZERO
 	var point: Array = grid[0][_column(animation, frame)]
 	return (Vector2(float(point[0]), float(point[1])) - pivot) * scale
+
+
+## Área que o golpe [param animation] alcança, medida no desenho da fase
+## ativa: relativa aos pés, olhando para a direita, já na escala da tela.
+## Sem medida, devolve um retângulo vazio.
+func strike_box(animation: StringName) -> Rect2:
+	var box: Array = _strikes.get(String(animation), [])
+	if box.size() < 4:
+		return Rect2()
+	return Rect2(float(box[0]) * scale, float(box[1]) * scale, float(box[2]) * scale, float(box[3]) * scale)
 
 
 ## Falso quando o corpo esconde o ponto de luz naquele quadro (a lanterna do

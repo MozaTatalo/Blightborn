@@ -7,7 +7,8 @@ extends Area2D
 ## no máximo uma vez.
 ##
 ## O hitbox fica na altura do corpo ([constant SideView.CHEST]): dá para
-## escapar de um golpe pulando por cima dele.
+## escapar de um golpe pulando por cima dele. Um golpe pode trocar essa forma
+## pela área que a arma varre no desenho ([method use_box]).
 
 ## O golpe valeu (o alvo não estava invulnerável). Quem ataca usa isto para
 ## hitstop, tremor e som.
@@ -31,9 +32,21 @@ var attacker: Node
 var _already_hit: Array[Hurtbox] = []
 ## Ligado (vale desde o pedido; [member Area2D.monitoring] só muda no fim do passo).
 var _active: bool = false
+## Área do golpe atual (relativa aos pés do dono, olhando para a direita);
+## vazia = a forma da cena, na altura do corpo.
+var _box: Rect2 = Rect2()
+var _side: float = 1.0
+var _shape_node: CollisionShape2D
+var _scene_shape: Shape2D
 
 
 func _ready() -> void:
+	add_to_group(CombatBoxes.GROUP)
+	for child: Node in get_children():
+		if child is CollisionShape2D:
+			_shape_node = child
+			_scene_shape = _shape_node.shape
+			break
 	monitorable = false
 	monitoring = false
 	area_entered.connect(_on_area_entered)
@@ -54,10 +67,23 @@ func deactivate() -> void:
 	set_deferred("monitoring", false)
 
 
+## O hitbox está ligado (fase ativa de um golpe).
+func is_active() -> bool:
+	return _active
+
+
+## Troca a forma pela área [param box] (relativa aos pés do dono, olhando
+## para a direita): é o que a arma varre no desenho do golpe. Retângulo vazio
+## volta à forma da cena.
+func use_box(box: Rect2) -> void:
+	_box = box
+	_apply_shape()
+
+
 func save_state() -> Dictionary:
 	return {
 		"active": _active, "damage": damage, "knockback": knockback, "heavy": heavy,
-		"affliction": affliction, "knockdown": knockdown, "hit": _already_hit.duplicate(),
+		"affliction": affliction, "knockdown": knockdown, "hit": _already_hit.duplicate(), "box": _box,
 	}
 
 
@@ -69,6 +95,8 @@ func load_state(state: Dictionary) -> void:
 	knockdown = state.get("knockdown", false)
 	_already_hit.assign(state["hit"])
 	_active = state["active"]
+	_box = state.get("box", Rect2())
+	_apply_shape()
 	set_deferred("monitoring", _active)
 
 
@@ -79,7 +107,25 @@ func get_attacker() -> Node:
 
 ## Posiciona o hitbox do lado para onde o dono está virado, na altura do corpo.
 func aim(screen_dir: Vector2) -> void:
-	position = screen_dir.normalized() * reach + SideView.CHEST
+	_side = -1.0 if screen_dir.x < 0.0 else 1.0
+	_apply_shape()
+
+
+func _apply_shape() -> void:
+	if _shape_node == null:
+		return
+	if not _box.has_area():
+		position = Vector2(_side * reach, 0.0) + SideView.CHEST
+		if _shape_node.shape != _scene_shape:
+			_shape_node.shape = _scene_shape
+		return
+	var center := _box.get_center()
+	position = Vector2(_side * center.x, center.y)
+	var rect := _shape_node.shape as RectangleShape2D
+	if rect == null or _shape_node.shape == _scene_shape:
+		rect = RectangleShape2D.new()
+		_shape_node.shape = rect
+	rect.size = _box.size
 
 
 func _on_area_entered(area: Area2D) -> void:
