@@ -24,7 +24,10 @@ const EMOTE_RETRY := 0.3
 ## na mesma escala, com sobra em volta para o mundo crescer.
 const FILL := 0.45
 
-const PANEL := Color(0.05, 0.04, 0.05, 0.96)
+## Fundo da carta: meio transparente, para o herói aparecer olhando o mapa por trás.
+const PANEL := Color(0.05, 0.04, 0.05, 0.62)
+## Quanto o resto da tela escurece atrás da carta.
+const DIM := Color(0, 0, 0, 0.25)
 const IRON_DARK := Color(0.13, 0.12, 0.13)
 const IRON := Color(0.36, 0.34, 0.35)
 const IRON_LIGHT := Color(0.56, 0.54, 0.54)
@@ -70,6 +73,12 @@ func _physics_process(delta: float) -> void:
 	_step_local(_hero, delta)
 
 
+static func _set_visual_mode(hero: Node, mode: Node.ProcessMode) -> void:
+	var visual := hero.get_node_or_null(^"Visual")
+	if visual != null:
+		visual.process_mode = mode
+
+
 func _step_local(hero: Node, delta: float) -> void:
 	var input := HeroInput.new()
 	input.buttons = hero.call(&"take_requested_buttons")
@@ -111,6 +120,8 @@ func open() -> void:
 		# tecla nenhuma) para poder fazer o gesto do mapa.
 		_hero.set(&"disable_mode", CollisionObject2D.DISABLE_MODE_KEEP_ACTIVE)
 		_hero.process_mode = Node.PROCESS_MODE_DISABLED
+		# O desenho dele continua vivo: é o que anima o gesto do mapa.
+		_set_visual_mode(_hero, Node.PROCESS_MODE_ALWAYS)
 		var health: Node = _hero.get(&"health")
 		if health != null and not health.is_connected(&"damaged", _on_hero_damaged):
 			health.connect(&"damaged", _on_hero_damaged)
@@ -127,14 +138,9 @@ func close() -> void:
 	_hero = null
 	if not is_instance_valid(hero):
 		return
-	# Guarda o mapa: o mesmo aperto que abriu o gesto encerra.
+	# O herói continua olhando o mapa dele até o jogador se mexer, como no
+	# gesto da tecla. Só um pedido que ainda não saiu é esquecido.
 	hero.call(&"take_requested_buttons")
-	if hero.call(&"is_emoting", MAP_EMOTE):
-		hero.call(&"request_emote", MAP_EMOTE)
-		# Sem servidor, o passo que leva o aperto é dado já: depois de solto,
-		# o herói trata o primeiro passo como volta de pausa e ignora apertos.
-		if hero.get(&"local_control"):
-			_step_local(hero, get_physics_process_delta_time())
 	var health: Node = hero.get(&"health")
 	if health != null and health.is_connected(&"damaged", _on_hero_damaged):
 		health.disconnect(&"damaged", _on_hero_damaged)
@@ -143,6 +149,7 @@ func close() -> void:
 	await get_tree().process_frame
 	if is_instance_valid(hero) and not visible:
 		hero.process_mode = Node.PROCESS_MODE_INHERIT
+		_set_visual_mode(hero, Node.PROCESS_MODE_INHERIT)
 
 
 ## Uma sala aparece no mapa?
@@ -215,7 +222,7 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	if _chart == null:
 		return
-	draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, 0.55))
+	draw_rect(Rect2(Vector2.ZERO, size), DIM)
 	var panel := Rect2(PANEL_MARGIN, size - PANEL_MARGIN * 2.0)
 	_draw_panel(panel)
 	var left := panel.position.x + 14.0
@@ -249,7 +256,8 @@ func _draw() -> void:
 
 ## Chapa de ferro escuro com filete claro e rebites nos cantos, como a HUD.
 func _draw_panel(panel: Rect2) -> void:
-	draw_rect(panel.grow(3.0), IRON_DARK)
+	# Só a moldura é de ferro maciço: o miolo deixa ver a sala por trás.
+	draw_rect(panel.grow(1.5), IRON_DARK, false, 3.0)
 	draw_rect(panel.grow(3.0), Color(0, 0, 0, 0.9), false, 1.0)
 	draw_rect(panel, PANEL)
 	draw_rect(panel.grow(1.0), IRON, false, 1.0)

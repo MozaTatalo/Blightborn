@@ -1,6 +1,6 @@
 extends SceneTree
-## Abrir o mapa (M ou Tab) faz o herói olhar o mapa dele; fechar devolve à
-## guarda. Abrir andando espera ele parar. Confere numa sala do mundo.
+## Abrir o mapa (M ou Tab) faz o herói olhar o mapa dele; ao fechar ele
+## continua olhando até o jogador se mexer. Abrir andando espera ele parar. Confere numa sala do mundo.
 ##
 ## Uso: godot --headless --fixed-fps 60 -s tools/tests/map_emote.gd
 ## Com uma pasta depois de "--", guarda capturas (xvfb-run, opengl3).
@@ -50,10 +50,12 @@ func _on_frame() -> void:
 		250:
 			layer.call(&"close")
 		290:
-			_expect(hero, "mapa fechado", false)
+			_expect(hero, "mapa fechado, segue olhando", true)
 			_shot("fechado")
 		300:
 			_press(&"move_right", true)
+		320:
+			_expect(hero, "andou", false)
 		330:
 			layer.call(&"open")
 			_press(&"move_right", false)
@@ -62,7 +64,7 @@ func _on_frame() -> void:
 		460:
 			layer.call(&"close")
 		500:
-			_expect(hero, "fechado de novo", false)
+			_expect(hero, "fechado de novo, segue olhando", true)
 			print("gesto do mapa: %s" % ("tudo certo" if _failures == 0 else "%d falhas" % _failures))
 			quit(1 if _failures > 0 else 0)
 
