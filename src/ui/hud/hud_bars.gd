@@ -9,7 +9,7 @@ extends Control
 ## mostra o tamanho do golpe que acabou de entrar. A mana é cortada em quatro
 ## quartos de 25: cada um paga um degrau de habilidade (ver [SkillData]).
 ## As duas barras trazem o número "atual/máximo" escrito por cima e são
-## desenhadas por [HudOrnate] (caveira de corvo e tubo de vidro); o retrato
+## desenhadas por [HudOrnate] (caveira, ossos enrolados e tubo de vidro); o retrato
 ## fica dentro de uma moldura de espinhos.
 
 const HEALTH := Color(0.66, 0.10, 0.09)
@@ -29,8 +29,8 @@ const FRAME_SCALE := 0.5
 ## O vão da moldura, onde o retrato aparece (a partir do canto dela).
 const FRAME_HOLE := Rect2(12, 14.5, 35, 34)
 ## Onde cada barra começa, a partir do canto da moldura.
-const HEALTH_AT := Vector2(57, 10)
-const MANA_AT := Vector2(57, 30)
+const HEALTH_AT := Vector2(58, 9)
+const MANA_AT := Vector2(58, 30)
 const NAME_AT := Vector2(4, 73)
 ## Quanto vale cada marca das barras: 25 pontos (um quarto da mana).
 const MARK_STEP := 25.0

@@ -1,14 +1,14 @@
 """Monta as peças da HUD do herói a partir da arte gerada no PixelLab.
 
 Entrada (art_src/ui/hud):
-  bar_pixellab.png    barra com caveira de corvo: estrutura vazia em cima,
-                      tubo cheio embaixo (e legendas, que são descartadas).
+  bar_pixellab.png    barra com caveira e espinha enrolada: estrutura vazia
+                      (miolo branco) em cima, tubo cheio embaixo.
   frame_pixellab.png  moldura de espinhos para o retrato.
 
 Saída (assets/ui/hud), três camadas do mesmo tamanho por barra:
   <barra>_empty.png   tubo sem líquido
   <barra>_full.png    tubo cheio (o jogo recorta pela fração)
-  <barra>_head.png    caveira e espinhos, por cima de tudo
+  <barra>_head.png    caveira e ossos, por cima de tudo
 e portrait_frame.png.
 
 A mana é a mesma arte com o vermelho girado para azul. Os números de
@@ -27,34 +27,61 @@ SRC = ROOT / "art_src/ui/hud"
 OUT = ROOT / "assets/ui/hud"
 
 # Recortes na folha do PixelLab (x0, y0, x1, y1), fim exclusivo.
-HEAD_BOX = (20, 8, 172, 57)
-TUBE_BOX = (81, 86, 598, 107)
+SHELL_BOX = (17, 9, 624, 67)
+FILL_BOX = (106, 87, 576, 108)
 FRAME_BOX = (69, 66, 186, 192)
-# Onde o tubo começa dentro da peça montada e a que altura fica.
-TUBE_X = 126
-TUBE_Y = 15
-# Comprimento do tubo de cada barra, em pixels da arte.
-TUBE_LENGTH = {"health": 360, "mana": 270}
+# O vão do tubo dentro da estrutura (já no recorte): onde o líquido aparece.
+TUBE_X = 109
+TUBE_Y = 18
+TUBE_HEIGHT = 21
+# Trecho liso do tubo (sem ossos) de onde se cortam colunas para encurtar.
+PLAIN_FROM = 345
+# Colunas cortadas de cada barra: a mana é mais curta que a vida.
+TRIM = {"health": 110, "mana": 200}
 # Giro de matiz que leva o vermelho do sangue ao azul da mana.
 MANA_HUE_SHIFT = 0.62
 
 
-def _head(sheet: Image.Image) -> Image.Image:
-    head = np.array(sheet.crop(HEAD_BOX))
-    # O miolo branco do encaixe some: o tubo aparece por trás dele.
-    white = (head[..., :3].min(axis=2) > 200) & (np.arange(head.shape[1])[None, :] > 110)
-    head[white, 3] = 0
-    return Image.fromarray(head)
+def _shorten(image: Image.Image, trim: int) -> Image.Image:
+    """Tira [trim] colunas do trecho liso do tubo e emenda as pontas."""
+    out = Image.new("RGBA", (image.width - trim, image.height))
+    out.paste(image.crop((0, 0, PLAIN_FROM, image.height)), (0, 0))
+    out.paste(image.crop((PLAIN_FROM + trim, 0, image.width, image.height)), (PLAIN_FROM, 0))
+    return out
 
 
-def _tube(sheet: Image.Image, length: int) -> Image.Image:
-    """Encurta o tubo juntando a ponta esquerda com a ponta direita."""
-    tube = sheet.crop(TUBE_BOX)
-    left = length // 2
-    right = length - left
-    out = Image.new("RGBA", (length, tube.height))
-    out.paste(tube.crop((0, 0, left, tube.height)), (0, 0))
-    out.paste(tube.crop((tube.width - right, 0, tube.width, tube.height)), (left, 0))
+def _shell(sheet: Image.Image) -> tuple[Image.Image, np.ndarray]:
+    """A caveira com os ossos, e a máscara do vão do tubo (miolo branco)."""
+    shell = np.array(sheet.crop(SHELL_BOX))
+    r, b = shell[..., 0].astype(int), shell[..., 2].astype(int)
+    # O miolo é branco azulado; o osso é bege (vermelho acima do azul).
+    hole = (shell[..., :3].min(axis=2) > 185) & (b >= r - 3) & (shell[..., 3] > 0)
+    hole[:, :TUBE_X] = False
+    hole[:TUBE_Y] = False
+    hole[TUBE_Y + TUBE_HEIGHT:] = False
+    shell[hole, 3] = 0
+    return Image.fromarray(shell), hole
+
+
+def _liquid(sheet: Image.Image, hole: np.ndarray) -> Image.Image:
+    """O líquido só onde há vão: mesma tela da estrutura."""
+    fill = sheet.crop(FILL_BOX)
+    layer = Image.new("RGBA", (hole.shape[1], hole.shape[0]))
+    layer.paste(fill, (TUBE_X, TUBE_Y))
+    data = np.array(layer)
+    # Atrás dos ossos o líquido continua (linha inteira do vão), para não
+    # sobrar fresta clara entre osso e tubo.
+    data[~_span(hole), 3] = 0
+    return Image.fromarray(data)
+
+
+def _span(hole: np.ndarray) -> np.ndarray:
+    """Preenche cada linha do vão do primeiro ao último pixel."""
+    out = np.zeros_like(hole)
+    for y in range(hole.shape[0]):
+        xs = np.nonzero(hole[y])[0]
+        if len(xs):
+            out[y, xs.min():xs.max() + 1] = True
     return out
 
 
@@ -62,7 +89,7 @@ def _empty(tube: Image.Image) -> Image.Image:
     """O mesmo vidro sem o líquido: cinza escuro, com o brilho apagado."""
     data = np.array(tube).astype(np.float32)
     grey = data[..., :3].mean(axis=2, keepdims=True)
-    data[..., :3] = np.clip(grey * np.array([0.44, 0.40, 0.44]), 0, 255)
+    data[..., :3] = np.clip(grey * np.array([0.40, 0.36, 0.40]), 0, 255)
     return Image.fromarray(data.astype(np.uint8))
 
 
@@ -76,29 +103,22 @@ def _shift_red(image: Image.Image, shift: float) -> Image.Image:
     return Image.fromarray(data)
 
 
-def _layer(size: tuple[int, int], piece: Image.Image, at: tuple[int, int]) -> Image.Image:
-    layer = Image.new("RGBA", size)
-    layer.paste(piece, at)
-    return layer
-
-
 def build() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     sheet = Image.open(SRC / "bar_pixellab.png").convert("RGBA")
-    head = _head(sheet)
-    for name, length in TUBE_LENGTH.items():
-        tube = _tube(sheet, length)
-        size = (TUBE_X + length, head.height)
+    shell, hole = _shell(sheet)
+    liquid = _liquid(sheet, hole)
+    for name, trim in TRIM.items():
         layers = {
-            "empty": _layer(size, _empty(tube), (TUBE_X, TUBE_Y)),
-            "full": _layer(size, tube, (TUBE_X, TUBE_Y)),
-            "head": _layer(size, head, (0, 0)),
+            "empty": _shorten(_empty(liquid), trim),
+            "full": _shorten(liquid, trim),
+            "head": _shorten(shell, trim),
         }
         for layer_name, layer in layers.items():
             if name == "mana":
                 layer = _shift_red(layer, MANA_HUE_SHIFT)
             layer.save(OUT / f"{name}_{layer_name}.png")
-        print(name, size)
+        print(name, layers["head"].size)
     frame = Image.open(SRC / "frame_pixellab.png").convert("RGBA").crop(FRAME_BOX)
     frame.save(OUT / "portrait_frame.png")
     print("portrait_frame", frame.size)

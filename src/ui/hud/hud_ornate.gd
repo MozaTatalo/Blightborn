@@ -1,7 +1,7 @@
 class_name HudOrnate
 extends RefCounted
-## Barra ornamentada da HUD: caveira de corvo e espinhos na ponta, tubo de
-## vidro que enche de sangue (vida) ou de azul (mana).
+## Barra ornamentada da HUD: caveira na ponta, a espinha e as costelas
+## enroladas num tubo de vidro que enche de sangue (vida) ou de azul (mana).
 ##
 ## A arte vem de [code]tools/art/build_hud.py[/code] em três camadas do mesmo
 ## tamanho: tubo vazio, tubo cheio (recortado aqui pela fração) e a caveira
@@ -10,13 +10,15 @@ extends RefCounted
 
 const SCALE := 1.0 / 3.0
 ## Onde o tubo fica dentro da peça, em pixels da arte (ver build_hud.py).
-const TUBE_X := 126.0
-const TUBE_Y := 15.0
+const TUBE_X := 109.0
+const TUBE_Y := 18.0
 const TUBE_HEIGHT := 21.0
-## Parte do começo do tubo escondida atrás do encaixe da caveira.
-const TUBE_HIDDEN := 22.0
-## Ponta arredondada do fim do tubo, que não conta como medida.
-const TUBE_END := 6.0
+## Parte do começo do tubo que não conta como medida.
+const TUBE_HIDDEN := 0.0
+## Onde acabam os ossos: dali para a frente o tubo fica livre para o número.
+const TEXT_FROM := 245.0
+## Tampa de ferro no fim da peça, depois do tubo.
+const TUBE_END := 34.0
 
 const TEXT := Color(0.96, 0.92, 0.84)
 const TEXT_EDGE := Color(0.03, 0.02, 0.02, 0.9)
@@ -82,7 +84,7 @@ static func draw_ticks(canvas: CanvasItem, kind: StringName, at: Vector2, total:
 		value += step
 
 
-## A caveira e os espinhos, por cima do tubo.
+## A caveira e os ossos, por cima do tubo.
 static func draw_head(canvas: CanvasItem, kind: StringName, at: Vector2) -> void:
 	var head := _texture(kind, &"head")
 	canvas.draw_texture_rect(head, Rect2(at, head.get_size() * SCALE), false)
@@ -92,6 +94,7 @@ static func draw_head(canvas: CanvasItem, kind: StringName, at: Vector2) -> void
 static func draw_value(canvas: CanvasItem, kind: StringName, at: Vector2, font: Font, current: int, maximum: int) -> void:
 	var text := "%d/%d" % [current, maximum]
 	var span := tube(kind, at)
+	span = span.grow_individual(-(TEXT_FROM - TUBE_X - TUBE_HIDDEN) * SCALE, 0.0, 0.0, 0.0)
 	var base := Vector2(span.position.x, span.position.y + span.size.y * 0.5 + FONT_SIZE * 0.36)
 	for offset: Vector2 in [Vector2(-1, 0), Vector2(1, 0), Vector2(0, -1), Vector2(0, 1)]:
 		canvas.draw_string(font, base + offset * 0.67, text, HORIZONTAL_ALIGNMENT_CENTER, span.size.x, FONT_SIZE, TEXT_EDGE)
