@@ -9,6 +9,9 @@ const A2 := &"attack_2"
 const A3 := &"attack_3"
 const RUN := &"attack_run"
 const AIR := &"attack_air"
+const SIDE := &"attack_side"
+const UP := &"attack_up"
+const DOWN := &"attack_down"
 const SPIN := &"skill_spin"
 const CHARGE := &"skill_charge"
 const SHEATH := &"skill_sheath"
@@ -53,14 +56,14 @@ static func build() -> ClassData:
 ## Cima: corte que sobe e tira os pés do chão. Baixo: crava a lâmina e o
 ## chão treme em volta; no ar, mergulha e crava ao pousar.
 static func _directionals() -> Dictionary[StringName, AttackData]:
-	var side := HeroData.attack(&"side_cut", RUN, 11, Vector3(0.07, 0.08, 0.20), 130.0, 110.0, 0.06, 0.25)
-	var up := SkillKit.shot(&"rising_cut", A2, Vector3(0.08, 0.10, 0.18), [
+	var side := HeroData.attack(&"side_cut", SIDE, 11, Vector3(0.07, 0.08, 0.20), 130.0, 110.0, 0.06, 0.25)
+	var up := SkillKit.shot(&"rising_cut", UP, Vector3(0.08, 0.10, 0.18), [
 		SkillKit.look(SkillKit.front(14, 14.0, 24.0, 120.0), &"rising"),
 		SkillKit.look(SkillKit.front(0, 12.0, 24.0, 0.0, false, &"", 0.06), &"rising"),
 	])
 	up.lunge_speed = 30.0
 	up.rise = 265.0
-	var down := SkillKit.shot(&"grave_stab", PLUNGE, Vector3(0.10, 0.08, 0.40), [
+	var down := SkillKit.shot(&"grave_stab", DOWN, Vector3(0.10, 0.08, 0.40), [
 		SkillKit.around(20, 36.0, 190.0, true),
 	], true)
 	down.land_strike = true

@@ -241,11 +241,14 @@ func _on_animation_requested(animation: StringName) -> void:
 	# Folha sem golpe no ar: usa o primeiro golpe do chão.
 	if (animation == &"attack_air" or animation == &"attack_run") and not sheet.has_animation(animation):
 		animation = &"attack_1"
+	# Folha sem a pose do mergulho: usa o golpe no ar.
+	if animation == &"attack_down_air" and not sheet.has_animation(animation):
+		animation = &"attack_air"
 	if not sheet.has_animation(animation):
 		return
 	hero.animated_steps = not sheet.steps(animation).is_empty()
 	if animation != _animation or String(animation).begins_with("attack"):
-		_animation_time = 0.0
+		_animation_time = hero.animation_start
 	_animation = animation
 	_last_frame = -1
 	match animation:

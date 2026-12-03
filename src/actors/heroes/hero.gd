@@ -143,6 +143,9 @@ var current_attack: AttackData
 ## quem toca o som do passo é o visual, não o relógio do estado de andar.
 ## Segundos em que o visual ainda deixa vultos para trás (avanço de habilidade).
 var afterimage_time: float = 0.0
+## Segundos já passados na próxima animação pedida (o mergulho pousa direto
+## no quadro do impacto). Quem pede a animação define e zera em seguida.
+var animation_start: float = 0.0
 ## Treino: habilidades não entram em recarga.
 var free_skills: bool = false
 var animated_steps: bool = false

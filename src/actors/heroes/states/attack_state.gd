@@ -157,7 +157,10 @@ func _land_plunge() -> void:
 	_plunging = false
 	_airborne = false
 	hero.velocity.x = 0.0
+	# Pousou: a animação entra já no quadro do impacto, sem erguer a arma de novo.
+	hero.animation_start = _attack.windup + _attack.active
 	hero.play_animation(_attack.animation)
+	hero.animation_start = 0.0
 	hero.release_strikes(_attack)
 	hero.feedback.landed()
 	hero.feedback.swung(_attack.heavy)
@@ -183,6 +186,7 @@ func _start_phase(phase: Phase) -> void:
 			_phase_time_left = _attack.active
 			if _directional != 0 and _airborne and _attack.land_strike:
 				_plunging = true
+				hero.play_animation(&"attack_down_air")
 				hero.velocity = Vector2(0.0, PLUNGE_SPEED)
 				hero.afterimage_time = 0.3
 				return

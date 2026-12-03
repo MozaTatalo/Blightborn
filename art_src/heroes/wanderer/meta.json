@@ -130,6 +130,28 @@
     "emote_inspect": {
       "fps": 6,
       "loop": false
-    }
+    },
+    "attack_side": {
+      "phases": [
+        3,
+        1,
+        4
+      ]
+    },
+    "attack_up": {
+      "phases": [
+        3,
+        2,
+        3
+      ]
+    },
+    "attack_down": {
+      "phases": [
+        3,
+        1,
+        4
+      ]
+    },
+    "attack_down_air": {}
   }
 }

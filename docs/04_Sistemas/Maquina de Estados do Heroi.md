@@ -72,7 +72,7 @@ Durante qualquer golpe do combo (no meio ou no fim), dois toques rápidos numa s
 - No ar valem o de lado e o de baixo (não há de onde subir).
 - Os golpes ficam em `ClassData.directionals` (Aurélio: `roster/classes/general.gd`); classe sem a chave não tem o golpe. A lógica está em `states/attack_state.gd`.
 - Os dois toques usam o mesmo `DoubleTap` da corrida; "cima" viaja como botão próprio (`HeroInput.UP`), separado do pulo.
-- Animações reaproveitadas por enquanto: `attack_run`, `attack_2` e `skill_plunge`.
+- Animações próprias (PixelLab): `attack_side`, `attack_up`, `attack_down` e `attack_down_air` (a pose do mergulho). Quadros brutos em `tools/art/pixellab_raw/directionals`; `tools/art/import_directionals.py` leva para `art_src`.
 - Teste: `tools/tests/combo_directional.gd`.
 
 ### Gestos (teclas 1 a 5)
