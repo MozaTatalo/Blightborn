@@ -21,10 +21,9 @@ const SLOT_ICON_FILL := 0.95
 ## Ícone opcional da poção de vida (PNG quadrado, fundo transparente).
 const POTION_ICON := "res://assets/ui/hud/potion_icon.png"
 const PORTRAIT_BACK := Color(0.05, 0.04, 0.06)
-## Fatia quadrada do retrato mostrada no medalhão: começa um pouco abaixo
-## do topo e é mais estreita que a imagem, para pegar o rosto.
-const PORTRAIT_TOP := 0.06
-const PORTRAIT_ZOOM := 0.8
+## Fatia quadrada do retrato mostrada no medalhão (1 = a imagem inteira).
+const PORTRAIT_TOP := 0.0
+const PORTRAIT_ZOOM := 1.0
 const _CIRCLE_POINTS := 40
 
 ## Vãos da peça, em pixels da arte. São os números que build_hud.py
