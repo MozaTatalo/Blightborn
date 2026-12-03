@@ -199,19 +199,21 @@ static func _village_pyre(level: int) -> SkillData:
 
 
 ## Dança da Pira: giro, corte e giro em chamas, cada um mais largo.
+## As chamas do chão vão mais longe que o giro: quem só encosta nelas não
+## leva o corte, mas pega fogo (1 de dano e a queimadura).
 static func _fire_dance() -> Array[AttackData]:
 	return [
 		SkillKit.beat(SPIN, Vector3(0.06, 0.26, 0.06), 40.0, [
 			SkillKit.look(SkillKit.around(26, 48.0, 160.0, false, &"burn", 0.06), &"fire_moon"),
-			SkillKit.look(SkillKit.around(0, 60.0, 0.0, false, &"burn", 0.12), &"pyre"),
+			SkillKit.look(SkillKit.around(1, 60.0, 0.0, false, &"burn", 0.12), &"pyre"),
 		]),
 		SkillKit.beat(A2, Vector3(0.10, 0.10, 0.16), 40.0, [
 			SkillKit.look(SkillKit.around(30, 58.0, 180.0, false, &"burn"), &"fire_moon"),
-			SkillKit.look(SkillKit.around(0, 84.0, 0.0, false, &"burn", 0.06), &"pyre"),
+			SkillKit.look(SkillKit.around(1, 84.0, 0.0, false, &"burn", 0.06), &"pyre"),
 		]),
 		SkillKit.beat(SPIN, Vector3(0.06, 0.26, 0.10), 40.0, [
 			SkillKit.look(SkillKit.around(34, 68.0, 220.0, true, &"burn", 0.06), &"fire_moon"),
-			SkillKit.look(SkillKit.around(0, 108.0, 0.0, false, &"burn", 0.12), &"pyre"),
+			SkillKit.look(SkillKit.around(1, 108.0, 0.0, false, &"burn", 0.12), &"pyre"),
 		], true),
 	]
 
