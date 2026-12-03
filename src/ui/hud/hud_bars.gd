@@ -10,7 +10,7 @@ extends Control
 ## quartos de 25: cada um paga um degrau de habilidade (ver [SkillData]).
 ## As duas barras trazem o número "atual/máximo" escrito por cima e são
 ## desenhadas por [HudOrnate] (bola de ossos entrelaçados e tubo de vidro); o retrato
-## fica dentro de uma moldura de espinhos.
+## fica dentro de uma moldura de ossos entrelaçados, com as barras coladas nela.
 
 const HEALTH := Color(0.66, 0.10, 0.09)
 const HEALTH_GHOST := Color(0.9, 0.82, 0.7)
@@ -27,10 +27,11 @@ const FRAME_AT := Vector2(3, 2)
 ## A moldura é desenhada na metade do tamanho da arte.
 const FRAME_SCALE := 0.5
 ## O vão da moldura, onde o retrato aparece (a partir do canto dela).
-const FRAME_HOLE := Rect2(12, 14.5, 35, 34)
-## Onde cada barra começa, a partir do canto da moldura.
-const HEALTH_AT := Vector2(60, 2)
-const MANA_AT := Vector2(60, 31)
+const FRAME_HOLE := Rect2(12, 12, 35, 35)
+## Onde cada barra começa, a partir do canto da moldura: a bola de ossos
+## encosta na moldura, como se saísse dela.
+const HEALTH_AT := Vector2(54, 1)
+const MANA_AT := Vector2(54, 29)
 const NAME_AT := Vector2(4, 73)
 ## Quanto vale cada marca das barras: 25 pontos (um quarto da mana).
 const MARK_STEP := 25.0

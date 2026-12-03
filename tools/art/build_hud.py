@@ -4,7 +4,7 @@ Entrada (art_src/ui/hud):
   bar_pixellab.png    barra com caveira e espinha enrolada: estrutura vazia
                       (miolo branco) em cima, tubo cheio embaixo. A caveira
                       não é usada; as costelas viram a bola da ponta.
-  frame_pixellab.png  moldura de espinhos para o retrato.
+  frame_pixellab.png  moldura de ossos entrelaçados para o retrato.
 
 Saída (assets/ui/hud), três camadas do mesmo tamanho por barra:
   <barra>_empty.png   tubo sem líquido
@@ -30,7 +30,8 @@ OUT = ROOT / "assets/ui/hud"
 # Recortes na folha do PixelLab (x0, y0, x1, y1), fim exclusivo.
 SHELL_BOX = (17, 9, 624, 67)
 FILL_BOX = (106, 87, 576, 108)
-FRAME_BOX = (69, 66, 186, 192)
+FRAME_BOX = (69, 69, 187, 187)
+FRAME_TINT = (0.99, 0.96, 1.09)
 # O vão do tubo na folha recortada: onde o líquido aparece.
 SHEET_TUBE_X = 109
 SHEET_TUBE_Y = 18
@@ -192,7 +193,10 @@ def build() -> None:
                 layer = _shift_red(layer, MANA_HUE_SHIFT)
             layer.save(OUT / f"{name}_{layer_name}.png")
         print(name, layers["head"].size)
-    frame = Image.open(SRC / "frame_pixellab.png").convert("RGBA").crop(FRAME_BOX)
+    frame = np.array(Image.open(SRC / "frame_pixellab.png").convert("RGBA").crop(FRAME_BOX)).astype(np.float32)
+    # O osso da moldura veio mais amarelado que o das barras: puxa para o cinza.
+    frame[..., :3] = np.clip(frame[..., :3] * FRAME_TINT, 0, 255)
+    frame = Image.fromarray(frame.astype(np.uint8))
     frame.save(OUT / "portrait_frame.png")
     print("portrait_frame", frame.size)
 
