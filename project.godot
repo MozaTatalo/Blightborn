@@ -25,6 +25,7 @@ SceneFlow="*res://src/core/app/scene_flow.gd"
 WorldState="*res://src/core/app/world_state.gd"
 KeyBindings="*res://src/core/app/key_bindings.gd"
 PauseLayer="*res://src/core/app/pause_layer.gd"
+MapLayer="*res://src/core/app/map_layer.gd"
 Net="*res://src/net/client/net_client.gd"
 
 [debug]
@@ -87,6 +88,10 @@ use_item={
 leave_mission={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,"device":-1,"physical_keycode":66)]
+}
+map={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"device":-1,"physical_keycode":77), Object(InputEventKey,"device":-1,"physical_keycode":4194306), Object(InputEventJoypadButton,"device":-1,"button_index":4)]
 }
 sos={
 "deadzone": 0.5,

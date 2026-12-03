@@ -38,6 +38,19 @@ Trocar a arena de ondas (que era um banco de testes de combate) por um **mundo d
 
 O chefe é provisório: a [[Carcaca]] em tamanho 1,9x, com 520 de vida, golpe mais lento e mais largo, e que não é interrompida por golpe leve.
 
+## O mapa da região
+
+A tecla do mapa (padrão **M** ou **Tab**, trocável na tela de controles) abre a carta da região no Refúgio e em qualquer sala.
+
+- Mostra só as salas em que o herói **já pisou** (o Refúgio sempre aparece). Passagem para sala desconhecida vira um toco com "?".
+- Cada sala aparece com o terreno dela em miniatura (chão, lajes, andaimes), tirado do próprio `RoomLayout`. A posição das salas sai das passagens (`WorldChart`): sala nova no atlas entra no mapa sozinha.
+- Marca onde o herói está (ponto piscando), o chefe de cada sala (vermelho = de pé) e o chefe global quando desperta.
+- No topo, a praga da região; embaixo, os detalhes da sala escolhida com as setas, o evento em curso e o chefe global.
+- O jogo não para. O herói fica parado com o mapa aberto, e levar um golpe fecha o mapa.
+- As salas conhecidas ficam na conta (`AccountState.explored`), marcadas pelo servidor quando o herói entra na sala. Sala de missão não conta.
+
+Código: `src/world/rooms/world_chart.gd`, `src/ui/map/world_map_screen.gd`, autoload `MapLayer`. Teste: `tools/tests/map_screen.gd`.
+
 ## Como se faz uma sala
 - **A sala é dado, não cena.** Um `RoomLayout` descreve tudo; o `RoomMap` monta. Existe uma cena só (`room.tscn`) para todas as salas. Sala nova = um script em `src/world/rooms/layouts/` + uma linha no `WorldAtlas`.
 - **Medidas.** A sala é um retângulo; o chão de baixo fica em y = 0 e escreve-se tudo em **altura acima do chão**.
@@ -100,7 +113,7 @@ Nada de rede foi escrito. O que foi feito é separar, desde já, o que é **do m
 ## Questões em aberto
 - **A arena de ondas fica?** Hoje continua pela Brecha, como modo extra. Pode sair, ou virar um desafio dentro do mundo.
 - **Chefe de verdade.** O Colosso é a Carcaça aumentada: falta desenho, golpes próprios e fases.
-- **Mapa do mundo na tela** (minimapa ou mapa cheio) e **atalhos** que se abrem.
+- **Atalhos** que se abrem entre salas; no mapa, mostrar outros jogadores e marcações próprias.
 - **Pontos de descanso** fora do Refúgio (guardar cinzas no meio do caminho?).
 - **Inimigos que sobem.** A carcaça pula um degrau e desce de andaime, mas não sabe escalar um ziguezague atrás do herói.
 - **Volta do chefe.** 5 minutos é para teste; num mundo compartilhado deve ser bem mais.

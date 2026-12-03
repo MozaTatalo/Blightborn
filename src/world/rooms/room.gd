@@ -33,6 +33,9 @@ func _ready() -> void:
 	if not RunRecord.in_run:
 		RunRecord.begin_run()
 	WorldState.room_id = layout.id
+	# Sala de missão não conta: o mapa só mostra aonde se chegou andando.
+	if WorldState.mission_id == &"":
+		Profile.explore(layout.id)
 	var entry: RoomExit = layout.exits.get(WorldState.arrival_exit)
 	if entry == null:
 		entry = layout.exits.values()[0]

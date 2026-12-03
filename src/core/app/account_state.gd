@@ -34,6 +34,8 @@ var spoil_mark: float = 0.0
 var works_given: int = 0
 ## missão -> quantas vezes foi cumprida
 var missions: Dictionary = {}
+## sala -> true: as salas do mundo em que já pisou (o que o mapa mostra).
+var explored: Dictionary = {}
 
 
 # --- Cinzas -----------------------------------------------------------------------
@@ -113,6 +115,20 @@ func mission_count(mission_id: StringName) -> int:
 
 func complete_mission(mission_id: StringName) -> void:
 	missions[String(mission_id)] = mission_count(mission_id) + 1
+
+
+# --- Mapa --------------------------------------------------------------------------------
+
+func has_explored(room_id: StringName) -> bool:
+	return explored.has(String(room_id))
+
+
+## Marca a sala como conhecida. Devolve se ela era nova.
+func explore(room_id: StringName) -> bool:
+	if has_explored(room_id):
+		return false
+	explored[String(room_id)] = true
+	return true
 
 
 # --- Nível e XP -----------------------------------------------------------------------
@@ -249,6 +265,7 @@ func to_dict() -> Dictionary:
 		"classes": classes,
 		"supplies": supplies,
 		"missions": missions,
+		"explored": explored,
 		"works_given": works_given,
 		"support_region": support_region,
 		"spoil_mark": spoil_mark,
@@ -267,6 +284,7 @@ func load_dict(data: Dictionary) -> void:
 	spoil_mark = float(data.get("spoil_mark", 0.0))
 	works_given = int(data.get("works_given", 0))
 	missions = data.get("missions", {}) if data.get("missions") is Dictionary else {}
+	explored = data.get("explored", {}) if data.get("explored") is Dictionary else {}
 	progress = data.get("progress", {}) if data.get("progress") is Dictionary else {}
 	if str(classes.get("wanderer", "")) == "errant":
 		classes["wanderer"] = "general"

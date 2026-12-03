@@ -412,6 +412,8 @@ func _on_enter_room(player: ServerPlayer, buffer: StreamPeerBuffer) -> void:
 		player.begin_run(_region.bandage_carry())
 		player.loadout = HeroLoadout.from_account(player.state())
 		player.loadout.supplies = player.run_supplies.duplicate()
+	if room_id != WorldAtlas.REFUGE and player.state().explore(room_id):
+		player.touch()
 	if not _rooms.has(room_id):
 		if not _fallen.has(room_id):
 			_fallen[room_id] = {}

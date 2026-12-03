@@ -25,6 +25,7 @@ const ACTIONS: Array[Dictionary] = [
 	{"action": &"skill_4", "label": "Habilidade IV"},
 	{"action": &"use_item", "label": "Atadura"},
 	{"action": &"interact", "label": "Interagir"},
+	{"action": &"map", "label": "Mapa da região"},
 	{"action": &"sos", "label": "Sinal de Socorro (em missão)"},
 	{"action": &"leave_mission", "label": "Abandonar a missão (duas vezes)"},
 ]

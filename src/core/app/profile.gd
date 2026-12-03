@@ -149,6 +149,18 @@ func report_run(wave: int, kills: int) -> void:
 		_commit()
 
 
+# --- Mapa -----------------------------------------------------------------------------
+
+func has_explored(room_id: StringName) -> bool:
+	return room_id == WorldAtlas.REFUGE or state.has_explored(room_id)
+
+
+## O herói pisou numa sala do mundo: ela passa a aparecer no mapa.
+func explore(room_id: StringName) -> void:
+	if state.explore(room_id):
+		_commit()
+
+
 # --- Servidor -------------------------------------------------------------------------
 
 ## A conta como o servidor a tem agora: passa a valer aqui, sem discussão.
