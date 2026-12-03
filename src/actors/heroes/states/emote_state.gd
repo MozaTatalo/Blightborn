@@ -3,7 +3,7 @@ extends HeroState
 ##
 ## Só começa parado no chão. Qualquer coisa tira o herói dele: andar, pular,
 ## atacar, esquivar, habilidade, apanhar ou perder o chão. Outra tecla de
-## gesto troca de gesto. Gesto sem laço acaba sozinho e volta à guarda.
+## gesto troca de gesto, e a mesma tecla de novo encerra. Gesto sem laço acaba sozinho e volta à guarda.
 ##
 ## msg: { "index": int } (casa do gesto em [member HeroData.emotes])
 
@@ -28,6 +28,10 @@ func enter(msg: Dictionary = {}) -> void:
 func physics_update(delta: float) -> void:
 	var emote := hero.emote_at(_index)
 	if emote == null:
+		transition_to(&"Idle")
+		return
+	# A mesma tecla de novo encerra o gesto.
+	if hero.input_buffer.consume(Hero.EMOTE_ACTIONS[_index]):
 		transition_to(&"Idle")
 		return
 	if try_combat_actions() or try_emote():

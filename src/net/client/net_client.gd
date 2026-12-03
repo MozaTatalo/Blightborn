@@ -302,6 +302,8 @@ func _physics_process(delta: float) -> void:
 	var input := HeroInput.new()
 	if _hero.can_process() and not get_tree().paused:
 		input = _bot_input() if bot else HeroInput.from_device()
+	# O que o jogo aperta pelo jogador (gesto do mapa) vale mesmo com menu aberto.
+	input.buttons |= _hero.take_requested_buttons()
 	_tick += 1
 	_inputs[_tick] = input.pack()
 	_hero.tick(input, delta)
