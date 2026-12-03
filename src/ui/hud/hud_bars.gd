@@ -93,7 +93,7 @@ func _draw() -> void:
 
 	HudOrnate.draw_frame(self, corner)
 	HudOrnate.draw_slot(self, "slot0", corner, _font, str(HeroProgress.level(hero.data.id)), LEVEL.lerp(Color.WHITE, _level_flash))
-	HudOrnate.draw_slot(self, "slot1", corner, _font, str(RunRecord.bandages))
+	HudOrnate.draw_slot(self, "slot1", corner, _font, str(RunRecord.bandages), HudOrnate.TEXT, HudOrnate.potion_icon())
 	HudOrnate.draw_value(self, "health", corner, _font, hero.health.current_health, hero.health.max_health)
 	HudOrnate.draw_value(self, "mana", corner, _font, floori(mana_now), roundi(hero.mana.max_mana))
 

@@ -16,6 +16,10 @@ const TEXT := Color(0.96, 0.92, 0.84)
 const TEXT_EDGE := Color(0.03, 0.02, 0.02, 0.9)
 const FONT_SIZE := 7
 const SLOT_FONT_SIZE := 7
+## Quanto do aro pequeno o ícone ocupa.
+const SLOT_ICON_FILL := 0.95
+## Ícone opcional da poção de vida (PNG quadrado, fundo transparente).
+const POTION_ICON := "res://assets/ui/hud/potion_icon.png"
 const PORTRAIT_BACK := Color(0.05, 0.04, 0.06)
 ## Fatia quadrada do retrato mostrada no medalhão: começa um pouco abaixo
 ## do topo e é mais estreita que a imagem, para pegar o rosto.
@@ -74,10 +78,15 @@ static func draw_portrait(canvas: CanvasItem, at: Vector2, id: StringName, accen
 
 
 ## Fundo escuro e um número dentro de um dos aros pequenos ("slot0", "slot1").
-static func draw_slot(canvas: CanvasItem, key: String, at: Vector2, font: Font, text: String, color: Color = TEXT) -> void:
+## Com [param icon], o ícone enche o aro e o número fica por cima.
+static func draw_slot(canvas: CanvasItem, key: String, at: Vector2, font: Font, text: String, color: Color = TEXT, icon: Texture2D = null) -> void:
 	var hole := _box(key, at)
 	var center := hole.get_center()
 	canvas.draw_circle(center, hole.size.x * 0.5 + 0.5, PORTRAIT_BACK)
+	if icon != null:
+		# Ícone encaixado no aro, com o número por cima dele.
+		var side := hole.size.x * SLOT_ICON_FILL
+		canvas.draw_texture_rect(icon, Rect2(center - Vector2(side, side) * 0.5, Vector2(side, side)), false)
 	var base := Vector2(hole.position.x, center.y + SLOT_FONT_SIZE * 0.36)
 	for offset: Vector2 in [Vector2(-1, 0), Vector2(1, 0), Vector2(0, -1), Vector2(0, 1)]:
 		canvas.draw_string(font, base + offset * 0.67, text, HORIZONTAL_ALIGNMENT_CENTER, hole.size.x, SLOT_FONT_SIZE, TEXT_EDGE)
@@ -138,6 +147,13 @@ static func draw_value(canvas: CanvasItem, kind: String, at: Vector2, font: Font
 	for offset: Vector2 in [Vector2(-1, 0), Vector2(1, 0), Vector2(0, -1), Vector2(0, 1)]:
 		canvas.draw_string(font, base + offset * 0.67, text, HORIZONTAL_ALIGNMENT_CENTER, span.size.x, FONT_SIZE, TEXT_EDGE)
 	canvas.draw_string(font, base, text, HORIZONTAL_ALIGNMENT_CENTER, span.size.x, FONT_SIZE, TEXT)
+
+
+## O ícone da poção de vida, ou null enquanto o arquivo não existir.
+static func potion_icon() -> Texture2D:
+	if not _textures.has("potion_icon"):
+		_textures["potion_icon"] = load(POTION_ICON) if ResourceLoader.exists(POTION_ICON) else null
+	return _textures["potion_icon"]
 
 
 static func _box(key: String, at: Vector2) -> Rect2:
