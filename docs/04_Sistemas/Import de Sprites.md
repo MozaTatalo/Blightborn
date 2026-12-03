@@ -32,7 +32,6 @@ art_src/
       move/
       attack_1/
       ...
-    penitent/
   enemies/
     husk/
   npcs/
@@ -40,7 +39,7 @@ art_src/
 ```
 
 - **Quadros**: PNG com fundo transparente, todos do mesmo tamanho no personagem inteiro. O nome só precisa ordenar certo (`00.png`, `01.png`, ...).
-- **Personagens atuais**: `heroes/wanderer`, `heroes/penitent`, `enemies/husk`, `npcs/collector`. Classes novas: `heroes/wanderer_<arma>` (ver [[Classes e Habilidades]]).
+- **Personagens atuais**: `heroes/wanderer`, `enemies/husk`, `npcs/collector`. Classes novas: `heroes/wanderer_<arma>` (ver [[Classes e Habilidades]]).
 - A pasta `art_src/` não entra no jogo (tem um `.gdignore`); só o que o montador grava em `assets/`.
 
 ### Direção: uma só
@@ -130,7 +129,7 @@ Padrões quando não há `meta.json`: `idle` 6 fps, `move` 10 fps, `dead` 9 fps;
 `"scale": 2` (opcional, ao lado de `pivot`) amplia o desenho na tela. Personagem de 64 px do PixelLab usa 2: fica com cerca de 100 px de altura, o tamanho dos outros atores, e com o mesmo grão de pixel do cenário.
 
 ### Retratos
-Rosto de cada personagem para a HUD e os diálogos: `assets/portraits/<nome>.png` (`wanderer`, `penitent`, `husk`, `collector`), **64×64 px**, direto na pasta (não passam pelo montador). Guia em [[Retratos e Dialogos]].
+Rosto de cada personagem para a HUD e os diálogos: `assets/portraits/<nome>.png` (`wanderer`, `husk`, `collector`), **64×64 px**, direto na pasta (não passam pelo montador). Guia em [[Retratos e Dialogos]].
 
 ## Vindo do PixelLab
 Caminho curto, sem renomear nem mover arquivo na mão:

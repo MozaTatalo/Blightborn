@@ -12,7 +12,7 @@ Fazer o herói **crescer lutando** e deixar o jogador **escolher como**. Matar i
 
 ### Experiência e nível
 - Cada inimigo morto dá experiência (XP). A Carcaça vale **10**; inimigos mais fortes valem mais.
-- Nível vai de **1 a 80**. É **por herói**: Aurélio e a Penitente sobem separados.
+- Nível vai de **1 a 80**. É **por herói**: cada herói sobe separado (hoje só há Aurélio).
 - XP **nunca se perde**, nem morrendo. As cinzas continuam sendo o que a morte leva; o que o herói aprendeu fica.
 - XP para sair do nível N: `50 + 20·(N−1) + 2·(N−1)²`.
 
@@ -96,9 +96,6 @@ Somando tudo: **63 pontos** de nós hoje, contra 79 pontos no nível 80. A meta 
 - **Esquiva no ar** e **deslize na parede** (movimento para as salas grandes).
 - Uma variação por habilidade (ex.: a Meia-Lua puxa os inimigos em vez de empurrar).
 
-### A Penitente
-Usa a mesma estrutura: o ramo Habilidades vem pronto das habilidades da classe em uso, e os talentos antigos dela viraram os ramos Penitência e Fé Morta, mais um ramo Brasa. Falta desenhar os nós de combo dela.
-
 ## Interações com outros sistemas
 - [[Classes e Habilidades]] — o nível de cada habilidade (1 a 3) agora vem do ramo Habilidades.
 - [[Progressao e Recursos]] — os talentos antigos foram substituídos por esta árvore; as cinzas pagam os nós e as provisões.
@@ -117,7 +114,7 @@ Usa a mesma estrutura: o ramo Habilidades vem pronto das habilidades da classe e
 | Preço em cinzas de um grau | (8 + nível) × pontos | — | `TalentData.ASH_BASE` |
 | Cinzas devolvidas ao refazer | 50% | 0–100% | `HeroProgress.RESPEC_REFUND` |
 | Níveis mínimos das habilidades | 5/10/15/20 e 30/40/50/60 | — | `TalentData.SKILL_LEVELS` |
-| Nós, graus e custos | ver tabelas | — | `roster/wanderer.gd`, `roster/penitent.gd` |
+| Nós, graus e custos | ver tabelas | — | `roster/wanderer.gd` |
 
 ## Notas técnicas
 | Script | Papel |
@@ -148,7 +145,7 @@ O progresso fica dentro do mesmo `user://profile.json`, na seção `progress`.
 - Gastar ponto fora do Refúgio (num ponto de descanso do mundo)?
 - Inimigo muito abaixo do nível do herói deveria dar menos XP?
 - As habilidades II, III e IV deveriam começar trancadas e abrir por nível?
-- Árvore por classe, quando um herói tiver mais de uma (a Penitente tem quatro).
+- Árvore por classe, quando um herói tiver mais de uma.
 
 ## Relacionados
 - [[Sistemas - Indice]]

@@ -28,6 +28,6 @@ flicker = 0.15
 
 [node name="Talk" type="Area2D" parent="."]
 script = ExtResource("2_interact")
-prompt_title = "Falar com a Coletora"
+prompt_title = "Falar com Abigail"
 prompt_detail = "troca cinzas por provisões"
 reach = 26.0

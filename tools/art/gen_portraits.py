@@ -21,7 +21,6 @@ SIZE = 64
 #: id do retrato -> módulo gerador do personagem.
 CHARACTERS = {
     "wanderer": "gen_hero",
-    "penitent": "gen_penitent",
     "husk": "gen_husk",
     "collector": "gen_collector",
 }

@@ -257,7 +257,7 @@ func to_dict() -> Dictionary:
 
 
 func load_dict(data: Dictionary) -> void:
-	selected_hero = StringName(str(data.get("selected_hero", "wanderer")))
+	selected_hero = HeroRoster.find(StringName(str(data.get("selected_hero", "wanderer")))).id
 	ashes = maxi(int(data.get("ashes", 0)), 0)
 	best_wave = int(data.get("best_wave", 0))
 	best_kills = int(data.get("best_kills", 0))

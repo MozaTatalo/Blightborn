@@ -1,6 +1,6 @@
-"""Animações e poses compartilhadas pelos heróis (Andarilho, Penitente).
+"""Animações e poses compartilhadas pelos heróis (Aurélio).
 
-Cada herói tem a própria roupa (gen_hero.py, gen_penitent.py), mas o corpo se
+Cada herói tem a própria roupa (gen_hero.py), mas o corpo se
 mexe igual.
 
 Os golpes são escritos em "batidas", não em quadros: 0 a 1 é a antecipação

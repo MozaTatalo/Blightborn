@@ -49,10 +49,10 @@ Regras de bolso para ajustar números:
 | Tipo | Efeito | Quem usa |
 |------|--------|----------|
 | cortante | nenhum efeito extra; números equilibrados | General |
-| contundente | empurrão grande; mais golpes pesados (quebram a postura de quem está atacando) | Carrasca |
+| contundente | empurrão grande; mais golpes pesados (quebram a postura de quem está atacando) | (nenhuma por enquanto) |
 | perfurante | projéteis; os fortes atravessam a fileira | (nenhuma por enquanto) |
-| sangramento | 1 de dano a cada 0,5 s por 3 s; **acumula até 3 vezes** (premia bater rápido) | Disciplinante |
-| fogo | queimadura: 2 de dano a cada 0,5 s por 2 s; **não acumula** (premia espalhar) | Turiferária, Veladora |
+| sangramento | 1 de dano a cada 0,5 s por 3 s; **acumula até 3 vezes** (premia bater rápido) | (nenhuma por enquanto) |
+| fogo | queimadura: 2 de dano a cada 0,5 s por 2 s; **não acumula** (premia espalhar) | (nenhuma por enquanto) |
 
 Sangramento e queimadura não interrompem nem empurram o inimigo.
 
@@ -83,14 +83,6 @@ Sangramento e queimadura não interrompem nem empurram o inimigo.
 |--------|------|------|------|------------|-----------------------------------|
 | General | espada longa | cortante | 100 | 70 | 3 / 3 / 3 / 3 / 3 |
 
-**[[A Penitente]]**
-
-| Classe | Arma | Tipo | Vida | Velocidade | dano/alcance/ritmo/defesa/controle |
-|--------|------|------|------|------------|-----------------------------------|
-| Carrasca | malho de duas mãos | contundente | 135 | 60 | 5 / 2 / 1 / 5 / 2 |
-| Turiferária | turíbulo de guerra | fogo | 120 | 62 | 3 / 3 / 2 / 4 / 3 |
-| Disciplinante | flagelo de ganchos | sangramento | 110 | 68 | 3 / 4 / 4 / 2 / 2 |
-| Veladora | círio processional | fogo | 105 | 60 | 3 / 5 / 2 / 2 / 3 |
 
 As habilidades de cada classe estão na ficha do herói.
 
@@ -146,4 +138,3 @@ As habilidades de cada classe estão na ficha do herói.
 - [[Sistemas - Indice]]
 - [[Herois - Indice]]
 - [[O Andarilho]]
-- [[A Penitente]]

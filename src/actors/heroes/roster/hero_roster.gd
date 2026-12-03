@@ -7,7 +7,7 @@ static var _heroes: Array[HeroData] = []
 
 static func all() -> Array[HeroData]:
 	if _heroes.is_empty():
-		_heroes = [WandererHero.build(), PenitentHero.build()]
+		_heroes = [WandererHero.build()]
 	return _heroes
 
 
