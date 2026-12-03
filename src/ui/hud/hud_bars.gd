@@ -10,7 +10,7 @@ extends Control
 ## quartos de 25: cada um paga um degrau de habilidade (ver [SkillData]).
 ## As duas barras trazem o número "atual/máximo" escrito por cima e são
 ## desenhadas por [HudOrnate] (bola de ossos entrelaçados e tubo de vidro); o retrato
-## fica dentro de uma moldura de ossos entrelaçados, com as barras coladas nela.
+## fica dentro de uma moldura de ferro escuro, com as barras coladas nela.
 
 const HEALTH := Color(0.66, 0.10, 0.09)
 const HEALTH_GHOST := Color(0.9, 0.82, 0.7)
@@ -27,7 +27,7 @@ const FRAME_AT := Vector2(3, 2)
 ## Redução da arte da moldura na tela.
 const FRAME_SCALE := 0.42
 ## O vão da moldura, onde o retrato aparece (a partir do canto dela).
-const FRAME_HOLE := Rect2(7, 7, 38, 38)
+const FRAME_HOLE := Rect2(6, 6, 40, 40)
 ## Onde cada barra começa, a partir do canto da moldura: a bola de ossos
 ## encosta na moldura, como se saísse dela.
 const HEALTH_AT := Vector2(47, -2)

@@ -4,13 +4,12 @@ Entrada (art_src/ui/hud):
   bar_pixellab.png    barra com caveira e espinha enrolada: estrutura vazia
                       (miolo branco) em cima, tubo cheio embaixo. A caveira
                       não é usada; as costelas viram a bola da ponta.
-  frame_pixellab.png  moldura do retrato: aro de ferro com uma espinha e poucas costelas brancas se cruzando.
 
 Saída (assets/ui/hud), três camadas do mesmo tamanho por barra:
   <barra>_empty.png   tubo sem líquido
   <barra>_full.png    tubo cheio (o jogo recorta pela fração)
   <barra>_head.png    bola e trança de ossos, por cima de tudo
-e portrait_frame.png.
+e portrait_frame.png (aro de ferro escuro, desenhado pelo próprio script).
 
 A mana é a mesma arte com o vermelho girado para azul. Os números de
 recorte daqui batem com as constantes de src/ui/hud/hud_ornate.gd.
@@ -30,7 +29,18 @@ OUT = ROOT / "assets/ui/hud"
 # Recortes na folha do PixelLab (x0, y0, x1, y1), fim exclusivo.
 SHELL_BOX = (17, 9, 624, 67)
 FILL_BOX = (106, 87, 576, 108)
-FRAME_BOX = (66, 66, 189, 190)
+# Moldura do retrato: lado da peça, margem vazia, largura do aro e lado da
+# cantoneira, em pixels da arte.
+FRAME_SIZE = 124
+FRAME_EDGE = 2
+FRAME_BAND = 14
+FRAME_PLATE = 22
+# Ferro escuro, do contorno ao filete de luz.
+IRON_LINE = (1, 2, 1)
+IRON_DARK = (34, 33, 38)
+IRON_MID = (50, 53, 58)
+IRON_HIGH = (66, 71, 74)
+IRON_LIGHT = (107, 111, 116)
 # O vão do tubo na folha recortada: onde o líquido aparece.
 SHEET_TUBE_X = 109
 SHEET_TUBE_Y = 18
@@ -199,9 +209,64 @@ def build() -> None:
                 layer = _shift_red(layer, MANA_HUE_SHIFT)
             layer.save(OUT / f"{name}_{layer_name}.png")
         print(name, layers["head"].size)
-    frame = Image.open(SRC / "frame_pixellab.png").convert("RGBA").crop(FRAME_BOX)
+    frame = _iron_frame()
     frame.save(OUT / "portrait_frame.png")
     print("portrait_frame", frame.size)
+
+
+def _iron_frame() -> Image.Image:
+    """Moldura do retrato: aro de ferro escuro com cantoneiras rebitadas.
+
+    Desenhada aqui mesmo, pixel a pixel, na paleta do ferro das barras. A
+    luz vem de cima e da esquerda.
+    """
+    size, edge, band, plate = FRAME_SIZE, FRAME_EDGE, FRAME_BAND, FRAME_PLATE
+    image = np.zeros((size, size, 4), dtype=np.uint8)
+    ys, xs = np.mgrid[0:size, 0:size]
+    # Distância até a borda de fora do aro (0 = contorno).
+    depth = np.minimum(np.minimum(xs, ys), np.minimum(size - 1 - xs, size - 1 - ys)) - edge
+    lit = (np.minimum(xs, ys) <= np.minimum(size - 1 - xs, size - 1 - ys))  # lados de cima e da esquerda
+    ring = (depth >= 0) & (depth < band)
+    profile = [IRON_LINE, IRON_LIGHT, IRON_HIGH] + [IRON_MID] * 3 + [IRON_DARK, IRON_HIGH] + [IRON_MID] * 3 + [IRON_DARK] * 2
+    profile = (profile + [IRON_DARK] * band)[:band - 1] + [IRON_LINE]
+    for d, colour in enumerate(profile):
+        image[ring & (depth == d)] = (*colour, 255)
+    # Do lado da sombra o filete claro some.
+    image[ring & ~lit & (depth == 1)] = (*IRON_HIGH, 255)
+    image[ring & ~lit & (depth == 2)] = (*IRON_MID, 255)
+
+    def rivet(x: int, y: int) -> None:
+        image[y:y + 2, x:x + 2] = (*IRON_LINE, 255)
+        image[y, x] = (*IRON_LIGHT, 255)
+        image[y, x + 1] = (*IRON_HIGH, 255)
+
+    # Rebites ao longo dos quatro lados.
+    for at in range(edge + plate + 8, size - edge - plate - 6, 18):
+        for x, y in ((at, edge + 4), (at, size - edge - 6), (edge + 4, at), (size - edge - 6, at)):
+            rivet(x, y)
+
+    # Cantoneira: chapa quadrada com o canto de dentro chanfrado.
+    corner = np.zeros((plate, plate, 4), dtype=np.uint8)
+    cy, cx = np.mgrid[0:plate, 0:plate]
+    inside = cx + cy <= plate + plate // 2 - 2
+    shell = inside.copy()
+    shell[1:-1, 1:-1] &= ~(inside[:-2, 1:-1] & inside[2:, 1:-1] & inside[1:-1, :-2] & inside[1:-1, 2:])
+    corner[inside] = (*IRON_MID, 255)
+    corner[inside & (cx + cy >= plate + plate // 2 - 4)] = (*IRON_DARK, 255)
+    corner[inside & ((cx == 1) | (cy == 1))] = (*IRON_LIGHT, 255)
+    corner[inside & ((cx == 2) | (cy == 2))] = (*IRON_HIGH, 255)
+    corner[shell] = (*IRON_LINE, 255)
+    corner[5:8, 5:8] = (*IRON_LINE, 255)
+    corner[5:7, 5:7] = (*IRON_HIGH, 255)
+    corner[5, 5] = (*IRON_LIGHT, 255)
+    plate_image = Image.fromarray(corner)
+    frame = Image.fromarray(image)
+    far = size - edge - plate
+    frame.alpha_composite(plate_image, (edge, edge))
+    frame.alpha_composite(plate_image.transpose(Image.FLIP_LEFT_RIGHT), (far, edge))
+    frame.alpha_composite(plate_image.transpose(Image.FLIP_TOP_BOTTOM), (edge, far))
+    frame.alpha_composite(plate_image.transpose(Image.ROTATE_180), (far, far))
+    return frame
 
 
 if __name__ == "__main__":
