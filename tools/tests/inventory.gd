@@ -57,9 +57,11 @@ func _on_frame() -> void:
 			_check("capuz vestido", state.call(&"equipped_in", &"wanderer", 1) == &"test_hood")
 			_check("vida máxima subiu 15", _hero().get(&"health").get(&"max_health") == _health_before + 15)
 			_check("capuz saiu da mochila", state.call(&"gear_free", &"test_hood") == _hoods_before - 1)
-			for step: int in 8:
+			# Sobe da mochila para as casas da esquerda (cai nos Pés) e vai até a Cabeça.
+			for step: int in 14:
 				_press(&"move_left")
-			_press(&"move_down")
+			for step: int in 4:
+				_press(&"move_up")
 		180:
 			_shot("inventario-vestido")
 			_press(&"attack")

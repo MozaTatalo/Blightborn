@@ -1,11 +1,16 @@
 class_name InventoryScreen
 extends Control
-## O inventário do herói: as cinzas, o que ele veste e o que leva na mochila.
+## O inventário do herói: quem ele é, o que veste, o que leva e as cinzas.
 ##
-## À esquerda as casas de equipamento ([enum GearData.Slot]); à direita a
-## mochila (provisões e peças soltas) e, embaixo dela, a ficha do que está
-## escolhido. As cinzas ficam na bolsa do canto: as guardadas no Refúgio e,
-## fora dele, as que o herói carrega (e perde se morrer).
+## Em cima, à esquerda, a ficha (nome, classe, nível e os números do herói
+## já com os bônus). No meio a figura de corpo inteiro, com as casas de
+## equipamento ([enum GearData.Slot]) nas duas laterais. Embaixo a mochila
+## em grade larga (provisões e peças soltas) e, no rodapé, o nome do que
+## está escolhido e a bolsa de cinzas: as guardadas no Refúgio e, fora dele,
+## as que o herói carrega (e perde se morrer).
+##
+## A figura é opcional: [code]res://assets/portraits/<herói>_body.png[/code]
+## (feita por tools/art/cut_body.py). Sem ela, o vão fica vazio.
 ##
 ## Quem guarda tudo é a conta ([AccountState]); online a do servidor manda.
 ## Trocar de equipamento só no Refúgio ou no Pátio de Treino.
@@ -15,7 +20,7 @@ extends Control
 
 signal closed
 
-const PANEL := Color(0.05, 0.04, 0.05, 0.94)
+const PANEL := Color(0.05, 0.04, 0.05, 0.95)
 const BORDER := Color(0.32, 0.27, 0.22)
 const TEXT := Color(0.82, 0.78, 0.70)
 const TEXT_DIM := Color(0.55, 0.52, 0.48)
@@ -26,34 +31,43 @@ const HIGHLIGHT := Color(0.85, 0.52, 0.22, 0.14)
 const CARD := Color(0.09, 0.075, 0.08, 0.95)
 const CARD_EDGE := Color(0.22, 0.19, 0.17)
 const SOCKET := Color(0.03, 0.025, 0.03)
+## Fundo do vão da figura: de cima para baixo.
+const STAGE_TOP := Color(0.10, 0.085, 0.10)
+const STAGE_BOTTOM := Color(0.03, 0.025, 0.03)
 
-const PANEL_SIZE := Vector2(448, 256)
-const BODY_TOP := 70.0
-## Pedaço do ferro da HUD que serve de medalhão (pixels da arte).
-const MEDALLION := Rect2(0, 0, 104, 122)
-## Coluna das casas de equipamento.
-const SLOT_WIDTH := 150.0
-const SLOT_HEIGHT := 22.0
-const SLOT_GAP := 1.0
+const PANEL_SIZE := Vector2(500, 342)
+const TITLE_HEIGHT := 28.0
+## Faixa de cima: ficha à esquerda, figura e casas à direita.
+const TOP_HEIGHT := 160.0
+const SHEET_WIDTH := 168.0
+## Casas de equipamento: lado do engaste e vão entre eles.
+const SLOT := 30.0
+const SLOT_GAP := 8.0
+## Casas de cada lado da figura, de cima para baixo.
+const LEFT_SLOTS: Array[int] = [GearData.Slot.HEAD, GearData.Slot.BODY, GearData.Slot.HANDS, GearData.Slot.FEET]
+const RIGHT_SLOTS: Array[int] = [GearData.Slot.WEAPON, GearData.Slot.AMULET, GearData.Slot.RING]
 ## Mochila: grade de engastes.
-const BAG_COLUMNS := 8
-const BAG_ROWS := 2
-const CELL := 28.0
+const BAG_COLUMNS := 14
+const BAG_ROWS := 3
+const CELL := 30.0
 const CELL_GAP := 4.0
+const BODY_DIR := "res://assets/portraits/%s_body.png"
 
 enum Pane { SLOTS, BAG }
 
 var _font: Font
 var _hero: Node
 var _side: Pane = Pane.BAG
-var _slot: int = 0
+## Casa escolhida ([enum GearData.Slot]).
+var _slot: int = GearData.Slot.HEAD
 var _cell: int = 0
 ## O que há na mochila agora (refeito a cada quadro aberto): { "kind":
-## "supply" | "gear", "id", "title", "count", "tag", "description", "note" }.
+## "supply" | "gear", "id", "title", "count", "note" }.
 var _bag: Array[Dictionary] = []
-## Aviso curto na ficha ("só no Refúgio") e quanto tempo ainda fica.
+## Aviso curto no rodapé ("só no Refúgio") e quanto tempo ainda fica.
 var _notice: String = ""
 var _notice_left: float = 0.0
+var _bodies: Dictionary = {}
 
 
 func _ready() -> void:
@@ -75,7 +89,7 @@ func open() -> void:
 	_notice_left = 0.0
 	_rebuild_bag()
 	_cell = 0
-	_slot = 0
+	_slot = GearData.Slot.HEAD
 	_side = Pane.BAG if not _bag.is_empty() else Pane.SLOTS
 	add_to_group(Interactable.MODAL_GROUP)
 	_hero = get_tree().get_first_node_in_group(&"hero")
@@ -157,8 +171,7 @@ func _rebuild_bag() -> void:
 			count = 1
 			note = "valendo nesta saída"
 		if count > 0:
-			_bag.append({"kind": "supply", "id": supply.id, "title": supply.title, "count": count, "tag": "Provisão",
-				"description": supply.description, "note": note})
+			_bag.append({"kind": "supply", "id": supply.id, "title": supply.title, "count": count, "note": note})
 	for gear: GearData in GearCatalog.all():
 		var free := Profile.state.gear_free(gear.id)
 		if free > 0:
@@ -168,15 +181,14 @@ func _rebuild_bag() -> void:
 
 func _gear_entry(gear: GearData, count: int) -> Dictionary:
 	return {"kind": "gear", "id": gear.id, "title": gear.title, "count": count,
-		"tag": "Equipamento   ·   %s" % GearData.slot_title(gear.slot), "description": gear.description,
-		"note": gear.stats_line()}
+		"note": "%s   ·   %s" % [GearData.slot_title(gear.slot), gear.stats_line()]}
 
 
 func _equipped(slot: int) -> GearData:
 	return GearCatalog.find(Profile.state.equipped_in(Profile.selected_hero, slot))
 
 
-## O que a ficha mostra agora ({} = casa ou engaste vazio).
+## O que está escolhido agora ({} = casa ou engaste vazio).
 func _current() -> Dictionary:
 	if _side == Pane.SLOTS:
 		var gear := _equipped(_slot)
@@ -206,21 +218,31 @@ func _input(event: InputEvent) -> void:
 		_confirm()
 
 
+## Anda pela tela: as duas colunas de casas em cima, a mochila embaixo.
 func _step(direction: Vector2i) -> void:
 	var before := [_side, _slot, _cell]
 	if _side == Pane.SLOTS:
+		var on_left := _slot in LEFT_SLOTS
+		var column := LEFT_SLOTS if on_left else RIGHT_SLOTS
+		var row := column.find(_slot)
 		if direction.y != 0:
-			_slot = wrapi(_slot + direction.y, 0, GearData.Slot.size())
-		elif direction.x > 0:
-			_side = Pane.BAG
-			@warning_ignore("integer_division")
-			_cell = (_cell / BAG_COLUMNS) * BAG_COLUMNS
+			if row + direction.y >= column.size():
+				# Passou da última casa: desce para a mochila, do mesmo lado.
+				_side = Pane.BAG
+				_cell = 0 if on_left else BAG_COLUMNS - 1
+			else:
+				_slot = column[maxi(row + direction.y, 0)]
+		elif (direction.x > 0) == on_left:
+			var other := RIGHT_SLOTS if on_left else LEFT_SLOTS
+			_slot = other[mini(row, other.size() - 1)]
 	else:
 		var column := _cell % BAG_COLUMNS
 		@warning_ignore("integer_division")
 		var row := _cell / BAG_COLUMNS
-		if direction.x < 0 and column == 0:
+		if direction.y < 0 and row == 0:
 			_side = Pane.SLOTS
+			@warning_ignore("integer_division")
+			_slot = LEFT_SLOTS[-1] if column < BAG_COLUMNS / 2 else RIGHT_SLOTS[-1]
 		else:
 			column = clampi(column + direction.x, 0, BAG_COLUMNS - 1)
 			row = clampi(row + direction.y, 0, BAG_ROWS - 1)
@@ -255,69 +277,108 @@ func _draw() -> void:
 	draw_rect(panel, PANEL)
 	draw_rect(panel, Color(0, 0, 0), false, 3.0)
 	draw_rect(panel.grow(-2.0), BORDER, false, 1.0)
-	_header(panel)
-	var body := Rect2(panel.position + Vector2(14, BODY_TOP), Vector2(panel.size.x - 28.0, panel.size.y - BODY_TOP - 22.0))
-	_draw_slots(body.position)
-	var bag_at := body.position + Vector2(SLOT_WIDTH + 12.0, 0.0)
-	_draw_bag(bag_at)
-	var bag_height := BAG_ROWS * (CELL + CELL_GAP)
-	_sheet(Rect2(bag_at.x, bag_at.y + bag_height + 2.0, body.end.x - bag_at.x, body.size.y - bag_height - 2.0))
+	var left := panel.position.x + 12.0
+	var width := panel.size.x - 24.0
+	_text("INVENTÁRIO", Vector2(left, panel.position.y + 20.0), width, HORIZONTAL_ALIGNMENT_CENTER, 16, EMBER)
+	draw_line(Vector2(left, panel.position.y + TITLE_HEIGHT), Vector2(left + width, panel.position.y + TITLE_HEIGHT), BORDER)
+
+	var top := panel.position.y + TITLE_HEIGHT + 6.0
+	_draw_sheet(Rect2(left, top, SHEET_WIDTH, TOP_HEIGHT))
+	_draw_stage(Rect2(left + SHEET_WIDTH + 6.0, top, width - SHEET_WIDTH - 6.0, TOP_HEIGHT))
+
+	var bag_top := top + TOP_HEIGHT + 6.0
+	_text("MOCHILA", Vector2(left, bag_top + 9.0), 100, HORIZONTAL_ALIGNMENT_LEFT, 8, TEXT)
+	_text("%d de %d" % [_bag.size(), BAG_COLUMNS * BAG_ROWS], Vector2(left + 44.0, bag_top + 9.0), 100, HORIZONTAL_ALIGNMENT_LEFT, 8, TEXT_DIM)
+	_text("o que você carrega se perde se você morrer" if RunRecord.in_run else "no Refúgio tudo está a salvo",
+		Vector2(left, bag_top + 9.0), width, HORIZONTAL_ALIGNMENT_RIGHT, 8, TEXT_DIM)
+	var grid_at := Vector2(left + (width - (BAG_COLUMNS * (CELL + CELL_GAP) - CELL_GAP)) * 0.5, bag_top + 14.0)
+	_draw_bag(grid_at)
+	_draw_footer(Rect2(left, grid_at.y + BAG_ROWS * (CELL + CELL_GAP) + 2.0, width, 16.0))
 	_text("%s %s %s %s escolher   ·   %s vestir ou tirar   ·   %s fechar" % [Controls.key(&"move_left"),
 		Controls.key(&"move_right"), Controls.key(&"move_up"), Controls.key(&"move_down"), Controls.key(&"attack"),
-		Controls.key(&"inventory")], Vector2(panel.position.x, panel.end.y - 8.0), panel.size.x, HORIZONTAL_ALIGNMENT_CENTER, 8, TEXT_DIM)
+		Controls.key(&"inventory")], Vector2(panel.position.x, panel.end.y - 7.0), panel.size.x, HORIZONTAL_ALIGNMENT_CENTER, 8, TEXT_DIM)
 
 
-## Retrato no medalhão, quem é o herói e a bolsa de cinzas.
-func _header(panel: Rect2) -> void:
+## A ficha: nome, classe e nível no alto; embaixo os números do herói como
+## estão agora, com árvore e equipamento somados.
+func _draw_sheet(rect: Rect2) -> void:
 	var hero := HeroRoster.find(Profile.selected_hero)
 	var hero_class := hero.find_class(Profile.selected_class(hero.id))
-	var at := panel.position + Vector2(6, -2)
-	HudOrnate.draw_portrait(self, at, hero.id, EMBER)
-	var iron: Texture2D = load("res://assets/ui/hud/hud_frame.png")
-	draw_texture_rect_region(iron, Rect2(at, MEDALLION.size * HudOrnate.SCALE), MEDALLION)
-	var left := panel.position.x + 66.0
-	_text("INVENTÁRIO", Vector2(left, panel.position.y + 32.0), 200, HORIZONTAL_ALIGNMENT_LEFT, 16, EMBER)
-	_text("%s   ·   %s   ·   NÍVEL %d" % [hero.display_name.to_upper(), hero_class.title.to_upper(), HeroProgress.level(hero.id)],
-		Vector2(left, panel.position.y + 43.0), 220, HORIZONTAL_ALIGNMENT_LEFT, 8, TEXT)
-	_text("o que você carrega se perde se você morrer" if RunRecord.in_run else "no Refúgio tudo está a salvo",
-		Vector2(left, panel.position.y + 54.0), 220, HORIZONTAL_ALIGNMENT_LEFT, 8, TEXT_DIM)
-	_purse(Rect2(panel.end.x - 104.0, panel.position.y + 14.0, 90.0, 30.0), "CINZAS", Profile.ashes, EMBER)
-	if RunRecord.in_run:
-		_purse(Rect2(panel.end.x - 104.0, panel.position.y + 46.0, 90.0, 14.0), "CARREGANDO", RunRecord.carried_ashes, TEXT)
-	var rule_y := panel.position.y + BODY_TOP - 7.0
-	draw_line(Vector2(panel.position.x + 14.0, rule_y), Vector2(panel.end.x - 14.0, rule_y), BORDER)
-
-
-## Bolsa de cinzas: a alta leva o ícone e o número grande; a baixa, uma linha.
-func _purse(rect: Rect2, label: String, amount: int, color: Color) -> void:
+	var stats := HeroStats.compute(hero)
 	draw_rect(rect, CARD)
 	draw_rect(rect, CARD_EDGE, false, 1.0)
-	if rect.size.y < 20.0:
-		_text(label, Vector2(rect.position.x + 5.0, rect.position.y + 10.0), 60, HORIZONTAL_ALIGNMENT_LEFT, 8, TEXT_DIM)
-		_text(str(amount), Vector2(rect.position.x, rect.position.y + 10.0), rect.size.x - 4.0, HORIZONTAL_ALIGNMENT_RIGHT, 8, color)
-		return
-	_socket(Rect2(rect.position + Vector2(4, 4), Vector2(22, 22)), &"ash", "")
-	_text(label, Vector2(rect.position.x + 30.0, rect.position.y + 11.0), 56, HORIZONTAL_ALIGNMENT_RIGHT, 8, TEXT_DIM)
-	_text(str(amount), Vector2(rect.position.x + 30.0, rect.position.y + 25.0), 56, HORIZONTAL_ALIGNMENT_RIGHT, 16, color)
+	# Placa do nome, com o nível num círculo à esquerda.
+	var plate := Rect2(rect.position + Vector2(4, 4), Vector2(rect.size.x - 8.0, 30.0))
+	draw_rect(plate, Color(0.20, 0.07, 0.06))
+	draw_rect(plate, Color(0.42, 0.16, 0.12), false, 1.0)
+	var badge := plate.position + Vector2(15, 15)
+	draw_circle(badge, 10.0, SOCKET)
+	draw_arc(badge, 10.0, 0.0, TAU, 24, EMBER, 1.0, true)
+	_text(str(HeroProgress.level(hero.id)), Vector2(badge.x - 10.0, badge.y + 3.0), 20, HORIZONTAL_ALIGNMENT_CENTER, 8, TEXT)
+	_text(hero.display_name.to_upper(), Vector2(plate.position.x + 30.0, plate.position.y + 16.0), plate.size.x - 34.0, HORIZONTAL_ALIGNMENT_LEFT, 16, TEXT)
+	_text(hero_class.title, Vector2(plate.position.x + 30.0, plate.position.y + 26.0), plate.size.x - 34.0, HORIZONTAL_ALIGNMENT_LEFT, 8, EMBER)
+
+	var rows: Array[Array] = [
+		["Vida máxima", str(hero_class.max_health + roundi(stats.value(&"max_health")))],
+		["Dano", _percent(stats.value(&"damage_mult"))],
+		["Dano das habilidades", _percent(stats.value(&"skill_mult"))],
+		["Velocidade de golpe", _percent(stats.value(&"attack_speed"))],
+		["Movimento", str(roundi(hero_class.move_speed))],
+		["Mana por golpe", _percent(stats.value(&"mana_gain"))],
+		["Recarga das habilidades", _percent(-stats.value(&"cooldown_discount"))],
+		["Cinzas recolhidas", _percent(stats.value(&"ash_mult"))],
+	]
+	var y := plate.end.y + 13.0
+	for row: Array in rows:
+		var plain: bool = row[1] == "+0%" or row[1] == "0%"
+		_text(row[0], Vector2(rect.position.x + 8.0, y), rect.size.x - 16.0, HORIZONTAL_ALIGNMENT_LEFT, 8, TEXT_DIM)
+		_text(row[1], Vector2(rect.position.x + 8.0, y), rect.size.x - 16.0, HORIZONTAL_ALIGNMENT_RIGHT, 8, TEXT_OFF if plain else TEXT)
+		draw_line(Vector2(rect.position.x + 8.0, y + 4.0), Vector2(rect.end.x - 8.0, y + 4.0), Color(CARD_EDGE, 0.5))
+		y += 14.0
 
 
-## As casas de equipamento, uma por linha: engaste, nome da casa e a peça.
-func _draw_slots(at: Vector2) -> void:
-	for slot: int in GearData.Slot.size():
-		var rect := Rect2(at.x, at.y + slot * (SLOT_HEIGHT + SLOT_GAP), SLOT_WIDTH, SLOT_HEIGHT)
-		var current := _side == Pane.SLOTS and slot == _slot
-		var gear := _equipped(slot)
-		draw_rect(rect, CARD)
-		if current:
-			draw_rect(rect, HIGHLIGHT)
-			draw_rect(rect, EMBER, false, 1.0)
-			draw_rect(Rect2(rect.position, Vector2(3.0, rect.size.y)), EMBER)
-		else:
-			draw_rect(rect, CARD_EDGE, false, 1.0)
-		_socket(Rect2(rect.position + Vector2(7, 3), Vector2(16, 16)), gear.id if gear != null else &"", gear.title if gear != null else "")
-		_text(GearData.slot_title(slot).to_upper(), Vector2(rect.position.x + 30.0, rect.position.y + 9.0), 110, HORIZONTAL_ALIGNMENT_LEFT, 8, TEXT_DIM)
-		_text(gear.title if gear != null else "vazio", Vector2(rect.position.x + 30.0, rect.position.y + 18.0), 116,
-			HORIZONTAL_ALIGNMENT_LEFT, 8, TEXT if gear != null else TEXT_OFF)
+static func _percent(amount: float) -> String:
+	var value := roundi(amount * 100.0)
+	return "%+d%%" % value if value != 0 else "+0%"
+
+
+## O vão da figura: o herói de corpo inteiro no meio e as casas de
+## equipamento nas duas laterais.
+func _draw_stage(rect: Rect2) -> void:
+	var points := PackedVector2Array([rect.position, Vector2(rect.end.x, rect.position.y), rect.end, Vector2(rect.position.x, rect.end.y)])
+	draw_polygon(points, PackedColorArray([STAGE_TOP, STAGE_TOP, STAGE_BOTTOM, STAGE_BOTTOM]))
+	draw_rect(rect, CARD_EDGE, false, 1.0)
+	var body := _body(Profile.selected_hero)
+	if body != null:
+		var height := rect.size.y - 8.0
+		var body_size := Vector2(height * body.get_width() / body.get_height(), height)
+		var at := Vector2(rect.get_center().x - body_size.x * 0.5, rect.end.y - 4.0 - height)
+		# Sombra no chão, sob os pés.
+		draw_set_transform(Vector2(rect.get_center().x, rect.end.y - 8.0), 0.0, Vector2(1.0, 0.22))
+		draw_circle(Vector2.ZERO, body_size.x * 0.42, Color(0, 0, 0, 0.55))
+		draw_set_transform(Vector2.ZERO)
+		draw_texture_rect(body, Rect2(at, body_size), false)
+	for row: int in LEFT_SLOTS.size():
+		_draw_slot(_slot_rect(rect, true, row), LEFT_SLOTS[row])
+	for row: int in RIGHT_SLOTS.size():
+		_draw_slot(_slot_rect(rect, false, row), RIGHT_SLOTS[row])
+
+
+func _slot_rect(stage: Rect2, on_left: bool, row: int) -> Rect2:
+	var x := stage.position.x + 8.0 if on_left else stage.end.x - 8.0 - SLOT
+	return Rect2(x, stage.position.y + 8.0 + row * (SLOT + SLOT_GAP), SLOT, SLOT)
+
+
+## Uma casa de equipamento: a peça vestida ou, vazia, o nome da casa.
+func _draw_slot(rect: Rect2, slot: int) -> void:
+	var gear := _equipped(slot)
+	_socket(rect, gear.id if gear != null else &"", gear.title if gear != null else "")
+	if gear == null:
+		_text(GearData.slot_title(slot).to_upper(), Vector2(rect.position.x - 10.0, rect.get_center().y + 3.0), rect.size.x + 20.0,
+			HORIZONTAL_ALIGNMENT_CENTER, 6, TEXT_OFF)
+	if _side == Pane.SLOTS and slot == _slot:
+		draw_rect(rect, HIGHLIGHT)
+		draw_rect(rect.grow(1.0), EMBER, false, 1.0)
 
 
 ## A mochila: uma grade de engastes, com a quantidade no canto de cada um.
@@ -334,38 +395,37 @@ func _draw_bag(at: Vector2) -> void:
 			draw_rect(rect.grow(1.0), EMBER, false, 1.0)
 
 
-## Ficha do que está escolhido: nome, o que é, descrição, bônus e o que
-## acontece ao confirmar.
-func _sheet(rect: Rect2) -> void:
+## Rodapé: à esquerda o nome do que está escolhido (uma linha, sem ficha);
+## à direita as cinzas.
+func _draw_footer(rect: Rect2) -> void:
+	var base := rect.position.y + 11.0
+	var entry := _current()
+	if _notice_left > 0.0:
+		_text(_notice, Vector2(rect.position.x, base), 300, HORIZONTAL_ALIGNMENT_LEFT, 8, BLOOD)
+	elif entry.is_empty():
+		if _side == Pane.SLOTS:
+			_text("%s: nada vestido" % GearData.slot_title(_slot), Vector2(rect.position.x, base), 300, HORIZONTAL_ALIGNMENT_LEFT, 8, TEXT_OFF)
+	else:
+		var name_width := _font.get_string_size(str(entry["title"]).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
+		_text(str(entry["title"]).to_upper(), Vector2(rect.position.x, base), 300, HORIZONTAL_ALIGNMENT_LEFT, 8, EMBER)
+		_text(str(entry["note"]), Vector2(rect.position.x + name_width + 8.0, base), 300.0 - name_width, HORIZONTAL_ALIGNMENT_LEFT, 8, TEXT_DIM)
+	var right := rect.end.x
+	_purse(Rect2(right - 84.0, rect.position.y, 84.0, rect.size.y), "CINZAS", Profile.ashes, EMBER)
+	if RunRecord.in_run:
+		_purse(Rect2(right - 84.0 - 100.0, rect.position.y, 96.0, rect.size.y), "CARREGANDO", RunRecord.carried_ashes, TEXT)
+
+
+## Bolsa de cinzas: ícone (se houver), rótulo e o número.
+func _purse(rect: Rect2, label: String, amount: int, color: Color) -> void:
 	draw_rect(rect, CARD)
 	draw_rect(rect, CARD_EDGE, false, 1.0)
-	var left := rect.position.x + 8.0
-	var width := rect.size.x - 16.0
-	var entry := _current()
-	if entry.is_empty():
-		var empty := "%s: nada vestido" % GearData.slot_title(_slot) if _side == Pane.SLOTS else "espaço vazio"
-		_text(empty, Vector2(left, rect.position.y + 16.0), width, HORIZONTAL_ALIGNMENT_LEFT, 8, TEXT_OFF)
-		if _side == Pane.SLOTS:
-			_text("escolha uma peça na mochila para vestir", Vector2(left, rect.position.y + 28.0), width, HORIZONTAL_ALIGNMENT_LEFT, 8, TEXT_OFF)
-		return
-	_text(str(entry["title"]).to_upper(), Vector2(left, rect.position.y + 18.0), width, HORIZONTAL_ALIGNMENT_LEFT, 16, EMBER)
-	_text(str(entry["tag"]), Vector2(left, rect.position.y + 29.0), width, HORIZONTAL_ALIGNMENT_LEFT, 8, TEXT_DIM)
-	draw_line(Vector2(left, rect.position.y + 34.0), Vector2(left + width, rect.position.y + 34.0), CARD_EDGE)
-	var text_at := Vector2(left, rect.position.y + 45.0)
-	draw_multiline_string(_font, text_at + Vector2.ONE, entry["description"], HORIZONTAL_ALIGNMENT_LEFT, width, 8, 3, Color(0, 0, 0, 0.8))
-	draw_multiline_string(_font, text_at, entry["description"], HORIZONTAL_ALIGNMENT_LEFT, width, 8, 3, TEXT)
-	var base := rect.end.y - 6.0
-	if entry["kind"] == "gear":
-		_text(str(entry["note"]), Vector2(left, base - 10.0), width, HORIZONTAL_ALIGNMENT_LEFT, 8, EMBER)
-		if _notice_left > 0.0:
-			_text(_notice, Vector2(left, base), width, HORIZONTAL_ALIGNMENT_LEFT, 8, BLOOD)
-		elif _can_change():
-			_text("%s  %s" % [Controls.key(&"attack"), "tirar" if _side == Pane.SLOTS else "vestir"], Vector2(left, base), width,
-				HORIZONTAL_ALIGNMENT_LEFT, 8, EMBER)
-		else:
-			_text("troque de equipamento no Refúgio", Vector2(left, base), width, HORIZONTAL_ALIGNMENT_LEFT, 8, TEXT_DIM)
-	else:
-		_text(str(entry["note"]), Vector2(left, base), width, HORIZONTAL_ALIGNMENT_LEFT, 8, TEXT_DIM)
+	var icon := ItemIcons.icon(&"ash")
+	var label_at := rect.position.x + 5.0
+	if icon != null:
+		draw_texture_rect(icon, Rect2(rect.position + Vector2(3, 2), Vector2(12, 12)), false)
+		label_at += 13.0
+	_text(label, Vector2(label_at, rect.position.y + 11.0), 60, HORIZONTAL_ALIGNMENT_LEFT, 8, TEXT_DIM)
+	_text(str(amount), Vector2(rect.position.x, rect.position.y + 11.0), rect.size.x - 5.0, HORIZONTAL_ALIGNMENT_RIGHT, 8, color)
 
 
 ## Engaste escuro com o ícone de [param id]; sem ícone, as iniciais de
@@ -383,6 +443,13 @@ func _socket(rect: Rect2, id: StringName, title: String) -> void:
 			if word.length() > 2 and initials.length() < 2:
 				initials += word[0].to_upper()
 		_text(initials, Vector2(rect.position.x, rect.get_center().y + 3.0), rect.size.x, HORIZONTAL_ALIGNMENT_CENTER, 8, TEXT_DIM)
+
+
+func _body(hero_id: StringName) -> Texture2D:
+	if not _bodies.has(hero_id):
+		var path := BODY_DIR % hero_id
+		_bodies[hero_id] = load(path) if ResourceLoader.exists(path) else null
+	return _bodies[hero_id]
 
 
 func _text(text: String, at: Vector2, width: float, align: HorizontalAlignment, font_size: int, color: Color) -> void:
