@@ -4,9 +4,9 @@ extends Control
 ## jogador já conhece, as passagens entre elas, onde ele está e como a
 ## região vai (praga, evento, chefe global).
 ##
-## As salas aparecem com o terreno delas em miniatura (chão, lajes e
-## andaimes saem do próprio [RoomLayout]). Sala em que ele nunca pisou não
-## aparece: só a passagem que leva a ela, com um "?". Quem lembra das salas
+## Cada sala é um retângulo pequeno, na proporção do tamanho dela (sala
+## maior, retângulo maior). Sala em que ele nunca pisou não aparece: só a
+## passagem que leva a ela, com um "?". Quem lembra das salas
 ## conhecidas é a conta ([code]Profile.has_explored[/code]).
 ##
 ## Controles: as setas escolhem uma sala (os detalhes dela aparecem
@@ -17,6 +17,9 @@ signal closed
 
 ## Mostra o mundo inteiro desde o começo, sem precisar explorar.
 const REVEAL_ALL := false
+## Quanto da área a carta ocupa (1 = enche): as salas ficam pequenas, todas
+## na mesma escala, com sobra em volta para o mundo crescer.
+const FILL := 0.45
 
 const PANEL := Color(0.05, 0.04, 0.05, 0.96)
 const IRON_DARK := Color(0.13, 0.12, 0.13)
@@ -29,7 +32,6 @@ const BLOOD := Color(0.70, 0.12, 0.10)
 const ROOM_BACK := Color(0.10, 0.09, 0.11)
 const ROOM_SKY := Color(0.12, 0.12, 0.16)
 const STONE := Color(0.30, 0.28, 0.28)
-const WOOD := Color(0.48, 0.37, 0.24)
 const LINK := Color(0.50, 0.45, 0.38)
 
 const PANEL_MARGIN := Vector2(20.0, 14.0)
@@ -182,7 +184,7 @@ func _draw() -> void:
 	_rule(left, panel.position.y + HEADER - 3.0, width)
 
 	_area = Rect2(left, panel.position.y + HEADER + 4.0, width, panel.size.y - HEADER - DETAILS - 8.0)
-	_scale = minf(_area.size.x / _chart_bounds.size.x, _area.size.y / _chart_bounds.size.y)
+	_scale = minf(_area.size.x / _chart_bounds.size.x, _area.size.y / _chart_bounds.size.y) * FILL
 	for room_id: StringName in _chart.rooms:
 		if knows(room_id):
 			_draw_links(room_id)
@@ -251,8 +253,6 @@ func _draw_room(room_id: StringName) -> void:
 	draw_rect(box, ROOM_SKY if layout == null or layout.open_sky else ROOM_BACK)
 	if layout == null:
 		_draw_refuge(box)
-	else:
-		_draw_terrain(room_id, layout, box)
 	draw_rect(box, EMBER if here else IRON, false, 1.0)
 	# Os vãos das passagens, abertos na moldura.
 	for exit: RoomExit in _chart.exits_of(room_id):
@@ -264,31 +264,10 @@ func _draw_room(room_id: StringName) -> void:
 		_draw_selection(box)
 	if layout != null:
 		_draw_boss(room_id, layout)
-	var title_color := EMBER if here else (TEXT if room_id == _selected else TEXT_DIM)
-	_text(_chart.title_of(room_id).to_upper(), box.position + Vector2(3.0, 9.0), maxf(box.size.x - 6.0, 10.0),
-		HORIZONTAL_ALIGNMENT_LEFT, 8, title_color)
-
-
-## O terreno da sala em miniatura: pedra maciça e andaimes.
-func _draw_terrain(room_id: StringName, layout: RoomLayout, box: Rect2) -> void:
-	var inside := layout.bounds()
-	for solid: Rect2 in layout.solids:
-		var cut := solid.intersection(inside)
-		if cut.size.x <= 0.0 or cut.size.y <= 0.0:
-			continue
-		var from := _on_screen(_chart.to_chart(room_id, cut.position))
-		var to := _on_screen(_chart.to_chart(room_id, cut.end))
-		draw_rect(Rect2(from, (to - from).max(Vector2.ONE)).intersection(box), STONE)
-	for platform: Dictionary in layout.platforms:
-		var start := _on_screen(_chart.to_chart(room_id, Vector2(platform["x"], -platform["height"])))
-		var length := maxf(float(platform["width"]) * _scale, 2.0)
-		draw_line(start, start + Vector2(length, 0.0), WOOD, 1.0)
-	# O chão de baixo, onde houver (os poços ficam abertos).
-	for solid: Rect2 in layout.solids:
-		if is_zero_approx(solid.position.y) and solid.size.y >= RoomLayout.DEPTH:
-			var from := _on_screen(_chart.to_chart(room_id, solid.position))
-			var to := _on_screen(_chart.to_chart(room_id, Vector2(solid.end.x, 0.0)))
-			draw_line(from + Vector2(0.0, -1.0), to + Vector2(0.0, -1.0), STONE, 1.0)
+	# Só a sala escolhida leva o nome: as salas são pequenas demais para todos.
+	if room_id == _selected:
+		_text(_chart.title_of(room_id).to_upper(), Vector2(box.get_center().x - 120.0, box.position.y - 6.0), 240.0,
+			HORIZONTAL_ALIGNMENT_CENTER, 8, EMBER if here else TEXT)
 
 
 ## O Refúgio: o chão, a fogueira acesa e o muro.

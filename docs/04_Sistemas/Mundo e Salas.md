@@ -43,7 +43,7 @@ O chefe é provisório: a [[Carcaca]] em tamanho 1,9x, com 520 de vida, golpe ma
 A tecla do mapa (padrão **M** ou **Tab**, trocável na tela de controles) abre a carta da região no Refúgio e em qualquer sala.
 
 - Mostra só as salas em que o herói **já pisou** (o Refúgio sempre aparece). Passagem para sala desconhecida vira um toco com "?".
-- Cada sala aparece com o terreno dela em miniatura (chão, lajes, andaimes), tirado do próprio `RoomLayout`. A posição das salas sai das passagens (`WorldChart`): sala nova no atlas entra no mapa sozinha.
+- Cada sala é um retângulo pequeno na proporção do tamanho dela (sala maior, retângulo maior), sem o terreno dentro. A posição das salas sai das passagens (`WorldChart`): sala nova no atlas entra no mapa sozinha. Só a sala escolhida mostra o nome.
 - Marca onde o herói está (ponto piscando), o chefe de cada sala (vermelho = de pé) e o chefe global quando desperta.
 - No topo, a praga da região; embaixo, os detalhes da sala escolhida com as setas, o evento em curso e o chefe global.
 - O jogo não para. O herói fica parado com o mapa aberto, e levar um golpe fecha o mapa.
