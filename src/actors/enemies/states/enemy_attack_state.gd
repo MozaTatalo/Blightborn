@@ -12,7 +12,7 @@ extends EnemyState
 ## O golpe vem do repertório do inimigo ([EnemyMove]), escolhido pelo estado
 ## Chase. msg: { "move": EnemyMove }; sem ele, o primeiro do repertório.
 
-enum Phase { WINDUP, ACTIVE, RECOVERY }
+enum Phase { WINDUP, ACTIVE, GAP, RECOVERY }
 
 ## A mira para de acompanhar o alvo este tempo (s) antes do golpe.
 const AIM_LOCK_TIME := 0.2
@@ -23,6 +23,8 @@ var _phase_time_left: float = 0.0
 var _windup: float = 0.5
 ## Onde o alvo estava quando a mira travou: o cuspe cai ali.
 var _aim_point: Vector2 = Vector2.ZERO
+## Golpes (ou gotas) da sequência que já saíram.
+var _done: int = 0
 
 
 func enter(msg: Dictionary = {}) -> void:
@@ -30,6 +32,7 @@ func enter(msg: Dictionary = {}) -> void:
 	enemy.add_to_group(&"enemy_spitting" if _move.spit else &"enemy_attacking")
 	enemy.velocity.x = 0.0
 	enemy.rest_move(_move)
+	_done = 0
 	_start_phase(Phase.WINDUP)
 
 
@@ -56,7 +59,18 @@ func physics_update(delta: float) -> void:
 		Phase.ACTIVE:
 			enemy.step(delta)
 			if _phase_time_left <= 0.0:
-				_start_phase(Phase.RECOVERY)
+				_done += 1
+				if _done >= (_move.spit_count if _move.spit else _move.hits):
+					_start_phase(Phase.RECOVERY)
+				else:
+					# Sequência: a próxima gota sai direto; o próximo golpe, depois da pausa.
+					_start_phase(Phase.ACTIVE if _move.spit else Phase.GAP)
+		Phase.GAP:
+			if enemy.has_target():
+				enemy.set_facing(enemy.to_target())
+			enemy.apply_friction(delta)
+			if _phase_time_left <= 0.0:
+				_start_phase(Phase.ACTIVE)
 		Phase.RECOVERY:
 			enemy.apply_friction(delta)
 			if _phase_time_left <= 0.0:
@@ -76,10 +90,13 @@ func _start_phase(phase: Phase) -> void:
 			_phase_time_left = _move.active
 			enemy.windup_progress = 0.0
 			if _move.spit:
+				if _done < _move.spit_count - 1:
+					_phase_time_left = _move.spit_gap
 				_spit()
 				return
 			enemy.velocity = enemy.velocity_toward(enemy.facing, _move.lunge)
-			enemy.hitbox.knockdown = enemy.attack_knocks_down
+			# Numa sequência só o último golpe derruba: os outros têm que acertar.
+			enemy.hitbox.knockdown = enemy.attack_knocks_down and _done >= _move.hits - 1
 			# O golpe pega onde a garra passa no desenho.
 			enemy.hitbox.use_box(enemy.strike_box())
 			enemy.hitbox.activate(roundi(enemy.attack_damage * _move.damage_scale),
@@ -88,6 +105,10 @@ func _start_phase(phase: Phase) -> void:
 				Vfx.dust(enemy.global_position, 3)
 			enemy.play_animation(&"strike")
 			Sfx.play(&"enemy_swing", -6.0)
+		Phase.GAP:
+			_phase_time_left = _move.hit_gap
+			enemy.hitbox.deactivate()
+			enemy.play_animation(&"recover")
 		Phase.RECOVERY:
 			_phase_time_left = enemy.attack_recovery * _move.recovery_scale
 			enemy.hitbox.deactivate()
@@ -96,8 +117,12 @@ func _start_phase(phase: Phase) -> void:
 
 
 func _spit() -> void:
+	# Várias gotas: caem em fila, a do meio no alvo e as outras antes e depois.
+	var slot := float(_done) - float(_move.spit_count - 1) * 0.5
+	var side := -1.0 if _aim_point.x < enemy.global_position.x else 1.0
+	var point := _aim_point + Vector2(side * slot * _move.spit_spread, 0.0)
 	# Arredondada ao passo do retrato: o cliente desenha a mesma gota.
-	enemy.spit_aim = (AcidSpit.aim_at(enemy, _aim_point) / NetProtocol.SPIT_AIM_STEP).round() * NetProtocol.SPIT_AIM_STEP
+	enemy.spit_aim = (AcidSpit.aim_at(enemy, point, _move.spit_loft) / NetProtocol.SPIT_AIM_STEP).round() * NetProtocol.SPIT_AIM_STEP
 	AcidSpit.spawn(enemy, enemy.spit_aim, roundi(enemy.attack_damage * _move.damage_scale),
 		enemy.attack_knockback * _move.knockback_scale)
 	enemy.play_animation(AcidSpit.ANIMATION)

@@ -31,3 +31,21 @@ extends Resource
 @export var lunge: float = 0.0
 @export var damage_scale: float = 1.0
 @export var knockback_scale: float = 1.0
+
+@export_group("Sequência")
+## Quantos golpes do corpo saem em sequência (a garra tripla do Colosso).
+@export_range(1, 5) var hits: int = 1
+## Pausa (s) entre um golpe e o próximo da sequência; nela ele se vira para o alvo.
+@export_range(0.05, 1.0, 0.01, "suffix:s") var hit_gap: float = 0.2
+
+@export_group("Cuspe")
+## Quantas gotas saem, uma atrás da outra.
+@export_range(1, 5) var spit_count: int = 1
+## Tempo (s) entre uma gota e a próxima.
+@export_range(0.05, 1.0, 0.01, "suffix:s") var spit_gap: float = 0.25
+## Distância (px) entre os pontos em que as gotas caem; a do meio cai no alvo.
+@export var spit_spread: float = 0.0
+## Tamanho da gota (1 = a da Carcaça).
+@export var spit_scale: float = 1.0
+## Tempo de voo a mais (s): a gota sobe mais alto e demora mais para cair.
+@export var spit_loft: float = 0.0

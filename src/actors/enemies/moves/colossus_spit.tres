@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="EnemyMove" format=3]
+
+[ext_resource type="Script" path="res://src/actors/enemies/moves/enemy_move.gd" id="1_move"]
+
+[resource]
+script = ExtResource("1_move")
+id = &"spit"
+spit = true
+min_range = 60.0
+max_range = 330.0
+height = 200.0
+engage = 190.0
+cooldown = 7.0
+windup_scale = 1.0
+active = 0.1
+recovery_scale = 0.8
+damage_scale = 0.6
+knockback_scale = 0.5
+spit_count = 3
+spit_gap = 0.25
+spit_spread = 64.0
+spit_scale = 2.2
+spit_loft = 0.5

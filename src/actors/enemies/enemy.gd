@@ -353,6 +353,14 @@ func pick_move(offset: Vector2) -> EnemyMove:
 	return null
 
 
+## Tamanho da gota que este inimigo cospe (o do cuspe do seu repertório).
+func spit_scale() -> float:
+	for move: EnemyMove in repertoire():
+		if move.spit:
+			return move.spit_scale
+	return 1.0
+
+
 ## Nada sólido entre a boca e o alvo (andaime não conta: a gota atravessa).
 func _spit_clear() -> bool:
 	var side := -1.0 if to_target().x < 0.0 else 1.0

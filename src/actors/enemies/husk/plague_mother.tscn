@@ -2,11 +2,14 @@
 
 [ext_resource type="PackedScene" path="res://src/actors/enemies/husk/husk_colossus.tscn" id="1_colossus"]
 
+[ext_resource type="Script" path="res://src/actors/enemies/moves/enemy_move.gd" id="9_move"]
+
 [sub_resource type="RectangleShape2D" id="Shape_hurtbox"]
 size = Vector2(72, 128)
 
 [node name="PlagueMother" instance=ExtResource("1_colossus")]
 move_speed = 48.0
+moves = Array[ExtResource("9_move")]([])
 attack_range = 105.0
 attack_damage = 34
 attack_windup = 0.7

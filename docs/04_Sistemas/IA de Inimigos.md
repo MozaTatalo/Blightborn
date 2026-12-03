@@ -39,7 +39,7 @@ Nas salas de [[Mundo e Salas]] o inimigo não sabe sempre onde o herói está:
 - **Chefe** (`unflinching`): golpe leve machuca mas nunca interrompe; só golpe pesado quebra.
 
 ## Repertório de golpes
-Pedido do Italo em 2026-12-03: o inimigo não espera ficar colado, tem mais de um golpe e decide quando usar cada um. Cada golpe é um `EnemyMove` (`src/actors/enemies/moves/*.tres`) e o inimigo lista os seus em `Enemy.moves`. Sem lista (Colosso, Mãe das Carcaças), vale um golpe só com os números `attack_*` da cena.
+Pedido do Italo em 2026-12-03: o inimigo não espera ficar colado, tem mais de um golpe e decide quando usar cada um. Cada golpe é um `EnemyMove` (`src/actors/enemies/moves/*.tres`) e o inimigo lista os seus em `Enemy.moves`. Sem lista (Mãe das Carcaças), vale um golpe só com os números `attack_*` da cena.
 
 | Golpe | Sai com o alvo a | Aviso | O que faz | Espera |
 |---|---|---|---|---|
@@ -52,6 +52,12 @@ Pedido do Italo em 2026-12-03: o inimigo não espera ficar colado, tem mais de u
 - **Abrir espaço** (`Enemy.back_off`, pedido do Italo em 2026-12-03: quase não cuspiam): com o cuspe pronto e o alvo colado, para de bater e recua até 84 px para cuspir. Se não consegue em 1,6 s, desiste por 2,5 s e volta a bater. A Carcaça de sala percebe o herói a 230 px (antes 150), dentro do alcance do cuspe.
 - **Cuspe** (mira pedida pelo Italo em 2026-12-03): o arco é calculado até onde o alvo estava quando a mira travou (`AcidSpit.aim_at`): longe, perto, mais alto ou mais baixo (até 150 px de diferença de altura). Não persegue: sair do lugar depois da mira travar escapa. Não cospe com parede ou chão maciço no caminho (andaime a gota atravessa). A gota acerta o primeiro que tocar ou estoura no chão e deixa uma poça de enfeite. No online a velocidade de saída viaja no retrato do inimigo (`Enemy.spit_aim`, 2 bytes) e o cliente desenha a mesma gota.
 - **Saqueador:** garra e bote, sem cuspe.
+- **Colosso** (pedido do Italo em 2026-12-03: os mesmos golpes, melhores; `moves/colossus_*.tres`):
+  - Garra tripla (`claws`, 0 a 72 px): 3 golpes rápidos com 0,2 s entre eles (`EnemyMove.hits`, `hit_gap`), 50% do dano cada; ele se vira para o alvo entre um e outro e só o último derruba.
+  - Bote (`pounce`, 80 a 150 px): avança 76 px, dano cheio, derruba; espera 5 s.
+  - Cuspe triplo (`spit`, 60 a 330 px): 3 gotas 2,2x maiores lançadas para o alto, uma a cada 0,25 s (`spit_count`, `spit_gap`, `spit_scale`, `spit_loft`); caem em fila, a do meio no alvo e as outras 64 px antes e depois (`spit_spread`); 60% do dano cada; espera 7 s.
+  - Bate em quem está até 72 px acima ou abaixo (antes 44): a plataforma de 54 px da Nave não é mais lugar seguro.
+- A Mãe das Carcaças segue com um golpe só.
 - Todos os números são provisórios.
 
 ## Derrubada e ar
@@ -70,7 +76,7 @@ Todos exportados em `Enemy` (`src/actors/enemies/enemy.gd`) e `WaveDirector` (`s
 - Primeiro inimigo: [[Carcaca]] (`src/actors/enemies/husk/husk.tscn`).
 
 ## Questões em aberto
-- Inimigo de elite com padrões de 2 golpes. Chefes com repertório próprio.
+- Inimigo de elite com padrões de 2 golpes. Repertório da Mãe das Carcaças.
 - Reação a barulho/luz em vez de sempre saber onde o herói está.
 
 ## Relacionados
