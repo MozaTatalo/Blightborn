@@ -2,13 +2,14 @@
 
 Entrada (art_src/ui/hud):
   bar_pixellab.png    barra com caveira e espinha enrolada: estrutura vazia
-                      (miolo branco) em cima, tubo cheio embaixo.
+                      (miolo branco) em cima, tubo cheio embaixo. A caveira
+                      não é usada; as costelas viram a bola da ponta.
   frame_pixellab.png  moldura de espinhos para o retrato.
 
 Saída (assets/ui/hud), três camadas do mesmo tamanho por barra:
   <barra>_empty.png   tubo sem líquido
   <barra>_full.png    tubo cheio (o jogo recorta pela fração)
-  <barra>_head.png    caveira e ossos, por cima de tudo
+  <barra>_head.png    bola e trança de ossos, por cima de tudo
 e portrait_frame.png.
 
 A mana é a mesma arte com o vermelho girado para azul. Os números de
@@ -30,19 +31,24 @@ OUT = ROOT / "assets/ui/hud"
 SHELL_BOX = (17, 9, 624, 67)
 FILL_BOX = (106, 87, 576, 108)
 FRAME_BOX = (69, 66, 186, 192)
-# O vão do tubo dentro da estrutura (já no recorte): onde o líquido aparece.
-TUBE_X = 64
-TUBE_Y = 18
+# O vão do tubo na folha recortada: onde o líquido aparece.
+SHEET_TUBE_X = 109
+SHEET_TUBE_Y = 18
 TUBE_HEIGHT = 21
-# A caveira veio grande demais para a barra: é reduzida e encostada na espinha.
-SKULL_WIDTH = 98
-SKULL_SCALE = 0.62
-# Colunas vazias que sobram à esquerda depois de encolher a caveira.
-SKULL_SHIFT = 45
-# Trecho liso do tubo (sem ossos) de onde se cortam colunas para encurtar.
-PLAIN_FROM = 300
+# A caveira da folha não é usada: a peça começa nas costelas.
+RIBS_FROM = 98
+RIBS_TO = 200
+# As costelas viram uma bola: espremidas na largura e infladas na altura.
+BALL_WIDTH = 80
+BALL_SWELL = 0.5
+# Altura da peça montada e a linha do meio do tubo dentro dela.
+HEIGHT = 87
+CENTER = 43.5
+# Trecho liso do tubo (sem ossos), já na peça montada, de onde se cortam
+# colunas para encurtar.
+PLAIN_FROM = 230
 # Colunas cortadas de cada barra: a mana é mais curta que a vida.
-TRIM = {"health": 110, "mana": 200}
+TRIM = {"health": 40, "mana": 120}
 # Giro de matiz que leva o vermelho do sangue ao azul da mana.
 MANA_HUE_SHIFT = 0.62
 
@@ -55,42 +61,92 @@ def _shorten(image: Image.Image, trim: int) -> Image.Image:
     return out
 
 
-def _shrink_skull(shell: Image.Image) -> Image.Image:
-    """Encolhe a caveira, encosta na espinha e corta a sobra da esquerda."""
-    skull = shell.crop((0, 0, SKULL_WIDTH, shell.height))
-    size = (round(SKULL_WIDTH * SKULL_SCALE), round(shell.height * SKULL_SCALE))
-    small = np.array(skull.resize(size, Image.LANCZOS))
-    # Borda dura de pixel art: nada de pixel meio transparente.
-    small[..., 3] = np.where(small[..., 3] > 128, 255, 0)
-    out = shell.copy()
-    out.paste(Image.new("RGBA", skull.size), (0, 0))
-    out.alpha_composite(Image.fromarray(small), (SKULL_WIDTH + 6 - size[0], (shell.height - size[1]) // 2))
-    return out.crop((SKULL_SHIFT, 0, shell.width, shell.height))
+def _round(t: float) -> float:
+    """Perfil de bola: 0 nas pontas, 1 no meio."""
+    return max(0.0, 1.0 - (2.0 * t - 1.0) ** 2) ** 0.5
 
 
-def _shell(sheet: Image.Image) -> tuple[Image.Image, np.ndarray]:
-    """A caveira com os ossos, e a máscara do vão do tubo (miolo branco)."""
-    shell = np.array(_shrink_skull(sheet.crop(SHELL_BOX)))
+def _ball(image: Image.Image) -> Image.Image:
+    """Joga fora a caveira e incha o trecho das costelas até virar bola.
+
+    Coluna a coluna: as costelas são espremidas de RIBS_FROM..RIBS_TO para
+    BALL_WIDTH colunas e esticadas na vertical em torno do meio do tubo,
+    mais no centro da bola e nada nas pontas. O resto da barra só desloca.
+    """
+    src = np.array(image)
+    middle = SHEET_TUBE_Y + TUBE_HEIGHT / 2.0
+    width = BALL_WIDTH + src.shape[1] - RIBS_TO
+    out = np.zeros((HEIGHT, width, 4), dtype=np.uint8)
+    ys = np.arange(HEIGHT) + 0.5
+    for x in range(width):
+        if x < BALL_WIDTH:
+            t = (x + 0.5) / BALL_WIDTH
+            column = RIBS_FROM + int(t * (RIBS_TO - RIBS_FROM))
+            scale = 1.0 + BALL_SWELL * _round(t)
+        else:
+            column = RIBS_TO + x - BALL_WIDTH
+            scale = 1.0
+        rows = np.floor(middle + (ys - CENTER) / scale).astype(int)
+        inside = (rows >= 0) & (rows < src.shape[0])
+        out[inside, x] = src[rows[inside], column]
+    return Image.fromarray(out)
+
+
+def _ball_mask(shrink: float = 0.0) -> np.ndarray:
+    """Elipse da bola na peça montada."""
+    ys, xs = np.mgrid[0:HEIGHT, 0:BALL_WIDTH]
+    a = BALL_WIDTH / 2.0 - shrink
+    b = HEIGHT / 2.0 - 2.0 - shrink
+    return ((xs + 0.5 - BALL_WIDTH / 2.0) / a) ** 2 + ((ys + 0.5 - CENTER) / b) ** 2 <= 1.0
+
+
+def _hole(shell: np.ndarray) -> np.ndarray:
+    """Máscara do vão do tubo: o miolo branco azulado da estrutura."""
     r, b = shell[..., 0].astype(int), shell[..., 2].astype(int)
-    # O miolo é branco azulado; o osso é bege (vermelho acima do azul).
+    # O osso é bege (vermelho acima do azul); o miolo, não.
     hole = (shell[..., :3].min(axis=2) > 185) & (b >= r - 3) & (shell[..., 3] > 0)
-    hole[:, :TUBE_X] = False
-    hole[:TUBE_Y] = False
-    hole[TUBE_Y + TUBE_HEIGHT:] = False
+    hole[:, :SHEET_TUBE_X] = False
+    hole[:SHEET_TUBE_Y] = False
+    hole[SHEET_TUBE_Y + TUBE_HEIGHT:] = False
+    return hole
+
+
+def _shell(sheet: Image.Image) -> tuple[Image.Image, Image.Image]:
+    """A estrutura de ossos (sem o miolo) e o líquido, já com a bola."""
+    shell = np.array(sheet.crop(SHELL_BOX))
+    hole = _hole(shell)
     shell[hole, 3] = 0
-    return Image.fromarray(shell), hole
+    bones = np.array(_ball(Image.fromarray(shell)))
+    # A metade de fora da bola é aparada em círculo, com contorno escuro.
+    half = BALL_WIDTH // 2
+    mask = _ball_mask()
+    edge = mask & ~_ball_mask(1.5)
+    left = bones[:, :half]
+    left[~mask[:, :half], 3] = 0
+    rim = edge[:, :half] & (left[..., 3] > 0)
+    left[rim, :3] = left[rim, :3] // 3
 
-
-def _liquid(sheet: Image.Image, hole: np.ndarray) -> Image.Image:
-    """O líquido só onde há vão: mesma tela da estrutura."""
+    # Líquido do tubo: atrás dos ossos ele continua (linha inteira do vão),
+    # para não sobrar fresta clara entre osso e vidro.
     fill = sheet.crop(FILL_BOX)
-    layer = Image.new("RGBA", (hole.shape[1], hole.shape[0]))
-    layer.paste(fill, (TUBE_X, TUBE_Y))
-    data = np.array(layer)
-    # Atrás dos ossos o líquido continua (linha inteira do vão), para não
-    # sobrar fresta clara entre osso e tubo.
+    canvas = Image.new("RGBA", (shell.shape[1], shell.shape[0]))
+    canvas.paste(fill, (SHEET_TUBE_X, SHEET_TUBE_Y))
+    data = np.array(canvas)
     data[~_span(hole), 3] = 0
-    return Image.fromarray(data)
+    liquid = np.array(_ball(Image.fromarray(data)))
+    # Líquido da bola: ela inteira cheia, aparecendo entre os ossos.
+    inner = _ball_mask(3.0)
+    orb = np.array(fill.crop((40, 0, 40 + BALL_WIDTH, fill.height)).resize((BALL_WIDTH, HEIGHT), Image.NEAREST))
+    region = liquid[:, :BALL_WIDTH]
+    for x in range(BALL_WIDTH):
+        # Só entre o primeiro e o último osso da coluna: nada vaza da gaiola.
+        solid = np.nonzero(bones[:, x, 3])[0]
+        if len(solid) < 2:
+            continue
+        rows = np.arange(HEIGHT)
+        caged = inner[:, x] & (rows > solid.min()) & (rows < solid.max())
+        region[caged, x] = orb[caged, x]
+    return Image.fromarray(bones), Image.fromarray(liquid)
 
 
 def _span(hole: np.ndarray) -> np.ndarray:
@@ -124,13 +180,12 @@ def _shift_red(image: Image.Image, shift: float) -> Image.Image:
 def build() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     sheet = Image.open(SRC / "bar_pixellab.png").convert("RGBA")
-    shell, hole = _shell(sheet)
-    liquid = _liquid(sheet, hole)
+    bones, liquid = _shell(sheet)
     for name, trim in TRIM.items():
         layers = {
             "empty": _shorten(_empty(liquid), trim),
             "full": _shorten(liquid, trim),
-            "head": _shorten(shell, trim),
+            "head": _shorten(bones, trim),
         }
         for layer_name, layer in layers.items():
             if name == "mana":

@@ -1,7 +1,8 @@
 class_name HudOrnate
 extends RefCounted
-## Barra ornamentada da HUD: caveira na ponta, a espinha e as costelas
-## enroladas num tubo de vidro que enche de sangue (vida) ou de azul (mana).
+## Barra ornamentada da HUD: uma bola de ossos entrelaçados na ponta e uma
+## trança de espinha enrolada num tubo de vidro que enche de sangue (vida)
+## ou de azul (mana). A bola faz parte da medida: é a última a esvaziar.
 ##
 ## A arte vem de [code]tools/art/build_hud.py[/code] em três camadas do mesmo
 ## tamanho: tubo vazio, tubo cheio (recortado aqui pela fração) e a caveira
@@ -10,13 +11,13 @@ extends RefCounted
 
 const SCALE := 1.0 / 3.0
 ## Onde o tubo fica dentro da peça, em pixels da arte (ver build_hud.py).
-const TUBE_X := 64.0
-const TUBE_Y := 18.0
+const TUBE_X := 4.0
+const TUBE_Y := 33.0
 const TUBE_HEIGHT := 21.0
 ## Parte do começo do tubo que não conta como medida.
 const TUBE_HIDDEN := 0.0
 ## Onde acabam os ossos: dali para a frente o tubo fica livre para o número.
-const TEXT_FROM := 200.0
+const TEXT_FROM := 190.0
 ## Tampa de ferro no fim da peça, depois do tubo.
 const TUBE_END := 34.0
 
@@ -84,7 +85,7 @@ static func draw_ticks(canvas: CanvasItem, kind: StringName, at: Vector2, total:
 		value += step
 
 
-## A caveira e os ossos, por cima do tubo.
+## A gaiola de ossos, por cima do líquido.
 static func draw_head(canvas: CanvasItem, kind: StringName, at: Vector2) -> void:
 	var head := _texture(kind, &"head")
 	canvas.draw_texture_rect(head, Rect2(at, head.get_size() * SCALE), false)
