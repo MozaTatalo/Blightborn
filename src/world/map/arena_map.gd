@@ -13,6 +13,13 @@ const END_HEIGHT := 600.0
 const PLATFORM_THICKNESS := 6.0
 ## Quantos andares de torre fecham cada ponta do palco.
 const TOWER_STOREYS := 3
+## Quanto a barreira da ponta avança sobre o palco (px): o corpo do herói é
+## mais largo que a caixa dele, e sem isto o peito entraria na torre.
+const END_INSET := 4.0
+## As torres das pontas são paredes de verdade: ficam na frente dos atores,
+## para a espada ou a capa de quem encosta sumir atrás delas em vez de
+## aparecer por cima (acima do cuspe, abaixo dos efeitos).
+const FRONT_Z := 10
 
 ## Qual mapa montar (ver [MapLayouts]).
 @export var layout_id: StringName = &"ruined_courtyard"
@@ -27,6 +34,7 @@ var layout: MapLayout
 
 var _catalog: PropCatalog
 var _scenery: Node2D
+var _front: Node2D
 ## Peças já montadas: { "name": StringName, "node": Node2D }.
 var _placed: Array[Dictionary] = []
 
@@ -43,6 +51,10 @@ func _ready() -> void:
 	_scenery.name = "Scenery"
 	_scenery.z_index = -12  # atrás do chão e dos atores
 	add_child(_scenery)
+	_front = Node2D.new()
+	_front.name = "Front"
+	_front.z_index = FRONT_Z
+	add_child(_front)
 	var ground := MapGround.new()
 	ground.name = "Ground"
 	ground.z_index = -10
@@ -117,9 +129,9 @@ func _build_collision() -> void:
 	var length := layout.length
 	_add_box(solid, Rect2(-BORDER, 0.0, length + BORDER * 2.0, BORDER))
 	if not layout.open_left:
-		_add_box(solid, Rect2(-BORDER, -END_HEIGHT, BORDER, END_HEIGHT))
+		_add_box(solid, Rect2(-BORDER, -END_HEIGHT, BORDER + END_INSET, END_HEIGHT))
 	if not layout.open_right:
-		_add_box(solid, Rect2(length, -END_HEIGHT, BORDER, END_HEIGHT))
+		_add_box(solid, Rect2(length - END_INSET, -END_HEIGHT, BORDER + END_INSET, END_HEIGHT))
 
 	var ledges := StaticBody2D.new()
 	ledges.name = "Platforms"
@@ -149,9 +161,9 @@ func _build_walls() -> void:
 	var half := _catalog.prop_region(&"tower_0").size.x * 0.5
 	for level: int in TOWER_STOREYS:
 		if not layout.open_left:
-			_place(&"tower_%d" % (level % 2), Vector2(-half, -storey * level))
+			_place(&"tower_%d" % (level % 2), Vector2(-half, -storey * level), _front)
 		if not layout.open_right:
-			_place(&"tower_%d" % ((level + 1) % 2), Vector2(layout.length + half, -storey * level))
+			_place(&"tower_%d" % ((level + 1) % 2), Vector2(layout.length + half, -storey * level), _front)
 
 
 func _build_props() -> void:
@@ -171,10 +183,10 @@ func _build_props() -> void:
 			sprite.add_child(_make_light(light))
 
 
-func _place(prop_name: StringName, at: Vector2) -> Sprite2D:
+func _place(prop_name: StringName, at: Vector2, parent: Node2D = _scenery) -> Sprite2D:
 	var sprite := _catalog.make_sprite(prop_name)
 	sprite.position = at.round()
-	_scenery.add_child(sprite)
+	parent.add_child(sprite)
 	return sprite
 
 

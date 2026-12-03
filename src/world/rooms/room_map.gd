@@ -17,6 +17,9 @@ const PROP_SCENES: Dictionary[StringName, PackedScene] = {
 const VIEW_MARGIN := 16.0
 ## Quanto de chão aparece abaixo do piso de baixo (o mesmo do Refúgio).
 const VIEW_BELOW := 98.0
+## Camada das paredes que passam na frente dos atores (acima do cuspe,
+## abaixo dos efeitos).
+const FRONT_Z := 10
 
 var layout: RoomLayout
 ## Sala a montar. Vazio = a que o [code]WorldState[/code] aponta.
@@ -68,6 +71,13 @@ func _ready() -> void:
 		if not (layout.open_sky and border.end.y <= -layout.size.y):
 			drawn.append(border)
 	terrain.setup(layout, _catalog, drawn)
+	# As paredes de novo, na frente dos atores (ver [member RoomTerrain.front]).
+	var front := RoomTerrain.new()
+	front.name = "TerrainFront"
+	front.front = true
+	front.z_index = FRONT_Z
+	add_child(front)
+	front.setup(layout, _catalog, drawn)
 
 	solids.append_array(borders)
 	_build_collision(solids)

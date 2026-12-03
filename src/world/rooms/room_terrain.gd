@@ -16,6 +16,14 @@ const BRACE := 14.0
 const POST_SPACING := 64.0
 const SINK := 1.0
 const EDGE := Color(0.03, 0.03, 0.04)
+## Na camada da frente, quanto do topo de cada maciço fica de fora (px): pés
+## e miudezas que afundam um pouco no piso continuam à mostra.
+const FRONT_SKIP := 4.0
+
+## Camada da frente: repete só os maciços, por cima dos atores, para a
+## espada ou a capa de quem encosta numa parede sumir atrás dela em vez de
+## aparecer por cima. Sem andaimes nem miudezas.
+var front: bool = false
 
 var _layout: RoomLayout
 var _catalog: PropCatalog
@@ -32,16 +40,19 @@ func setup(layout: RoomLayout, catalog: PropCatalog, solids: Array[Rect2]) -> vo
 func _draw() -> void:
 	if _layout == null:
 		return
+	var skip := FRONT_SKIP if front else 0.0
 	for solid: Rect2 in _solids:
-		_fill(BLOCK, solid)
+		_fill(BLOCK, solid.grow_side(SIDE_TOP, -skip))
 	var cap := _catalog.floor_texture(_layout.floor)
 	for solid: Rect2 in _solids:
 		for span: Vector2 in _exposed_top(solid):
 			var height := minf(solid.size.y, CAP_HEIGHT)
-			_tile(cap, span.x, span.y, solid.position.y, height)
+			_tile(cap, span.x, span.y, solid.position.y, height, skip)
 		# Laje solta: a face de baixo fica em sombra.
 		if solid.end.y < 0.0:
 			draw_rect(Rect2(solid.position.x, solid.end.y - 2.0, solid.size.x, 2.0), EDGE)
+	if front:
+		return
 	for platform: Dictionary in _layout.platforms:
 		_draw_platform(float(platform["x"]), -float(platform["height"]), float(platform["width"]))
 	for decal: Dictionary in _layout.decals:
@@ -95,14 +106,16 @@ func _draw_platform(x: float, top: float, width: float) -> void:
 
 
 ## Repete [param texture] na horizontal de [param from] a [param to], com o
-## topo em [param top], mostrando só as [param height] primeiras linhas.
-func _tile(texture: Texture2D, from: float, to: float, top: float, height: float) -> void:
+## topo em [param top], mostrando só as [param height] primeiras linhas
+## (menos as [param skip] de cima).
+func _tile(texture: Texture2D, from: float, to: float, top: float, height: float, skip: float = 0.0) -> void:
 	var period := float(texture.get_width())
 	var x := floorf(from / period) * period
 	while x < to:
 		var left := maxf(x, from)
 		var right := minf(x + period, to)
-		draw_texture_rect_region(texture, Rect2(left, top, right - left, height), Rect2(left - x, 0.0, right - left, height))
+		draw_texture_rect_region(texture, Rect2(left, top + skip, right - left, height - skip),
+			Rect2(left - x, skip, right - left, height - skip))
 		x += period
 
 
