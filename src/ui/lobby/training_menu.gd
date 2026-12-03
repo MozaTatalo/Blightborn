@@ -9,6 +9,7 @@ extends ListMenu
 const LEVEL_UP := &"test:level_up"
 const LEVEL_RESET := &"test:level_reset"
 const ASHES := &"test:ashes"
+const GEAR := &"test:gear"
 ## Quantos níveis a linha de teste sobe de uma vez.
 const LEVEL_STEP := 5
 const ASHES_STEP := 200
@@ -30,6 +31,7 @@ func _build() -> void:
 	add_row(LEVEL_UP, "Subir %d níveis" % LEVEL_STEP, "Para experimentar a árvore na santa do Refúgio.",
 		"nível %d" % hero_level, hero_level >= LevelCurve.MAX_LEVEL)
 	add_row(ASHES, "Ganhar %d cinzas" % ASHES_STEP, "Para pagar os nós da árvore.", "%d cinzas" % Profile.ashes)
+	add_row(GEAR, "Ganhar equipamento de teste", "Três peças provisórias para vestir pelo inventário (%s)." % Controls.key(&"inventory"))
 	add_row(LEVEL_RESET, "Voltar ao nível 1", "Zera o nível e a árvore deste herói.", "", hero_level <= 1)
 
 
@@ -42,6 +44,8 @@ func _choose(row: Dictionary) -> void:
 		ASHES:
 			Profile.add_ashes(ASHES_STEP)
 			Net.request({"do": "debug_ashes", "amount": ASHES_STEP})
+		GEAR:
+			Profile.add_test_gear()
 		LEVEL_RESET:
 			HeroProgress.reset(hero_data.id)
 	if String(row["id"]).begins_with("test:"):

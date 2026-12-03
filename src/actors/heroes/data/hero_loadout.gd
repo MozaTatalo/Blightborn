@@ -16,6 +16,8 @@ var ranks: Dictionary[StringName, int] = {}
 var skill_levels: Dictionary[StringName, int] = {}
 ## Provisões gastas na incursão em curso (valem como bônus).
 var supplies: Array[StringName] = []
+## Peças de equipamento vestidas.
+var gear: Array[StringName] = []
 
 
 ## A ficha do herói escolhido nesta máquina, como está agora.
@@ -31,6 +33,8 @@ static func local() -> HeroLoadout:
 			loadout.ranks[talent.id] = rank
 	for skill: SkillData in hero_class.skills:
 		loadout.skill_levels[skill.id] = Profile.skill_level(data.id, hero_class.id, skill)
+	for piece: GearData in Profile.state.equipped_gear(data.id):
+		loadout.gear.append(piece.id)
 	return loadout
 
 
@@ -48,6 +52,8 @@ static func from_account(account: AccountState) -> HeroLoadout:
 	for skill: SkillData in hero_class.skills:
 		var owned := account.rank(data.id, TalentData.skill_node_id(hero_class.id, skill.id))
 		loadout.skill_levels[skill.id] = clampi(1 + owned, 1, skill.max_level())
+	for piece: GearData in account.equipped_gear(data.id):
+		loadout.gear.append(piece.id)
 	return loadout
 
 
@@ -69,8 +75,11 @@ func to_dict() -> Dictionary:
 	var supply_data: Array[String] = []
 	for id: StringName in supplies:
 		supply_data.append(String(id))
+	var gear_data: Array[String] = []
+	for id: StringName in gear:
+		gear_data.append(String(id))
 	return {"hero": String(hero_id), "class": String(class_id), "ranks": rank_data, "skills": level_data,
-		"supplies": supply_data}
+		"supplies": supply_data, "gear": gear_data}
 
 
 ## Monta a ficha a partir do que veio da rede. Nada aqui é confiável:
@@ -94,4 +103,9 @@ static func from_dict(data: Dictionary) -> HeroLoadout:
 		for id: Variant in (supply_data as Array).slice(0, 8):
 			if SupplyCatalog.find(StringName(str(id))) != null:
 				loadout.supplies.append(StringName(str(id)))
+	var gear_data: Variant = data.get("gear")
+	if gear_data is Array:
+		for id: Variant in (gear_data as Array).slice(0, GearData.Slot.size()):
+			if GearCatalog.find(StringName(str(id))) != null:
+				loadout.gear.append(StringName(str(id)))
 	return loadout

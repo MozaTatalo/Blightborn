@@ -901,15 +901,9 @@ func _refresh_label() -> void:
 		Status.CONNECTING:
 			_label.text = "Reconectando..." if _reconnect_until > 0 else ("" if _awaiting_login else "Conectando...")
 		Status.ONLINE:
-			_label.text = "Online (só nesta máquina)" if local_server else "Online"
-			if _joined:
-				_label.text += " · %d aqui" % (_remote.count() + 1)
-			if WorldState.plague_line() != "":
-				_label.text += "\n" + WorldState.plague_line()
-			if WorldState.event_line() != "":
-				_label.text += "\n" + WorldState.event_line()
-			if WorldState.global_boss_line() != "":
-				_label.text += "\n" + WorldState.global_boss_line()
+			# Conectado é o normal: nada na tela. A praga, o evento e o chefe
+			# global já aparecem no medidor do alto e no mapa.
+			_label.text = ""
 		_:
 			_label.text = reject_reason if reject_reason != "" else "Offline"
 

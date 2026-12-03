@@ -6,9 +6,7 @@ extends ListMenu
 ## da HUD, a bolsa de cinzas no canto, as provisões em cartões à esquerda e a
 ## ficha da provisão escolhida à direita.
 ##
-## Os ícones são opcionais: [code]res://assets/ui/items/<id>.png[/code] para
-## cada provisão e [code]ash.png[/code] para as cinzas. Sem o arquivo, fica o
-## engaste vazio.
+## Os ícones são opcionais (ver [ItemIcons]): sem o arquivo, fica o engaste vazio.
 
 const SPEAKER := &"collector"
 const SHOP_SIZE := Vector2(448, 256)
@@ -19,11 +17,8 @@ const CARD_HEIGHT := 36.0
 const CARD_GAP := 4.0
 const LIST_WIDTH := 196.0
 const BODY_TOP := 70.0
-const ICON_DIR := "res://assets/ui/items/"
 ## Pedaço do ferro da HUD que serve de medalhão (pixels da arte).
 const MEDALLION := Rect2(0, 0, 104, 122)
-
-static var _icons: Dictionary = {}
 
 
 func _build() -> void:
@@ -142,7 +137,7 @@ func _socket(rect: Rect2, id: StringName, dim: bool = false) -> void:
 	draw_rect(rect, SOCKET)
 	draw_rect(rect, Color(0, 0, 0), false, 1.0)
 	draw_rect(rect.grow(1.0), CARD_EDGE, false, 1.0)
-	var icon := _icon(id)
+	var icon := ItemIcons.icon(id)
 	if icon != null:
 		draw_texture_rect(icon, rect.grow(-2.0), false, Color(1, 1, 1, 0.45 if dim else 1.0))
 
@@ -158,15 +153,9 @@ func _pips(at: Vector2, count: int, maximum: int) -> void:
 ## Preço alinhado à direita em [param right], com o ícone de cinzas.
 func _price(right: Vector2, cost: int, affordable: bool) -> void:
 	var color := EMBER if affordable else Color(0.75, 0.25, 0.2)
-	var icon := _icon(&"ash")
+	var icon := ItemIcons.icon(&"ash")
 	var room := 12.0 if icon != null else 0.0
 	_text(str(cost) if icon != null else "%d cinzas" % cost, Vector2(right.x - 80.0 - room, right.y - 4.0), 80, HORIZONTAL_ALIGNMENT_RIGHT, 16 if icon != null else 8, color)
 	if icon != null:
 		draw_texture_rect(icon, Rect2(right.x - 10.0, right.y - 14.0, 10.0, 10.0), false)
 
-
-static func _icon(id: StringName) -> Texture2D:
-	if not _icons.has(id):
-		var path := "%s%s.png" % [ICON_DIR, id]
-		_icons[id] = load(path) if ResourceLoader.exists(path) else null
-	return _icons[id]

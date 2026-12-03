@@ -140,6 +140,39 @@ func return_supply(supply_id: StringName, amount: int) -> void:
 		_commit()
 
 
+# --- Equipamento ----------------------------------------------------------------------
+
+## Veste a peça no herói escolhido. Retorna [code]false[/code] se não puder.
+func equip(gear_id: StringName) -> bool:
+	if not state.equip(selected_hero, gear_id):
+		return false
+	Net.request({"do": "equip", "hero": String(selected_hero), "item": String(gear_id)})
+	_gear_changed()
+	return true
+
+
+func unequip(slot: int) -> bool:
+	if not state.unequip(selected_hero, slot):
+		return false
+	Net.request({"do": "unequip", "hero": String(selected_hero), "slot": slot})
+	_gear_changed()
+	return true
+
+
+## Peças de teste na mochila (Pátio de Treino; só no servidor desta máquina).
+func add_test_gear() -> void:
+	for gear_id: StringName in GearCatalog.TEST_PIECES:
+		state.add_gear(gear_id)
+	Net.request({"do": "debug_gear"})
+	_commit()
+
+
+## O herói em cena refaz os bônus (o mesmo aviso da árvore).
+func _gear_changed() -> void:
+	_commit()
+	HeroProgress.tree_changed.emit(selected_hero)
+
+
 # --- Recorde -------------------------------------------------------------------------
 
 func report_run(wave: int, kills: int) -> void:
@@ -167,14 +200,14 @@ func explore(room_id: StringName) -> void:
 func apply_server(data: Dictionary) -> void:
 	var hero := selected_hero
 	var level_before := state.level(hero)
-	var ranks_before := JSON.stringify(state.entry(hero).get("ranks", {}))
+	var ranks_before := JSON.stringify([state.entry(hero).get("ranks", {}), state.equipped.get(String(hero), {})])
 	remote = true
 	state.load_dict(data)
 	changed.emit()
 	HeroProgress.xp_changed.emit(selected_hero)
 	if selected_hero == hero and state.level(hero) > level_before:
 		HeroProgress.leveled_up.emit(hero, state.level(hero))
-	if selected_hero != hero or JSON.stringify(state.entry(hero).get("ranks", {})) != ranks_before:
+	if selected_hero != hero or JSON.stringify([state.entry(hero).get("ranks", {}), state.equipped.get(String(hero), {})]) != ranks_before:
 		HeroProgress.tree_changed.emit(selected_hero)
 
 

@@ -1,6 +1,7 @@
 class_name HeroStats
 extends RefCounted
-## Bônus somados de um herói: nós da árvore + provisões da incursão.
+## Bônus somados de um herói: nós da árvore + equipamento vestido + provisões
+## da incursão.
 ##
 ## Chaves conhecidas (todas somam; as "_mult" e "_discount" são frações):
 ## max_health, damage_mult, heavy_mult, knockback_mult,
@@ -25,6 +26,16 @@ static func compute(data: HeroData, loadout: HeroLoadout = null) -> HeroStats:
 	for talent: TalentData in data.talents:
 		var rank := loadout.rank(talent.id) if loadout != null else HeroProgress.rank(data.id, talent.id)
 		stats.add(talent.stat, talent.amount * rank)
+	var pieces: Array[GearData] = []
+	if loadout != null:
+		for gear_id: StringName in loadout.gear:
+			if GearCatalog.find(gear_id) != null:
+				pieces.append(GearCatalog.find(gear_id))
+	else:
+		pieces = Profile.state.equipped_gear(data.id)
+	for piece: GearData in pieces:
+		for stat: StringName in piece.stats:
+			stats.add(stat, piece.stats[stat])
 	var supplies: Array[StringName] = []
 	if loadout != null:
 		supplies = loadout.supplies

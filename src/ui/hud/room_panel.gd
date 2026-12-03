@@ -1,6 +1,6 @@
 extends Control
-## Informações da sala: nome dela ao entrar, cinzas carregadas (canto
-## superior direito), barra de vida do chefe e avisos grandes no centro.
+## Informações da sala: nome dela ao entrar e abates (canto superior
+## direito; as cinzas ficam no inventário), barra de vida do chefe e avisos grandes no centro.
 
 const TEXT := Color(0.82, 0.78, 0.70)
 const TEXT_DIM := Color(0.55, 0.52, 0.48)
@@ -64,7 +64,6 @@ func _draw() -> void:
 	if map and map.layout:
 		_text(map.layout.title.to_upper(), Vector2(width - 208, 14), 200, HORIZONTAL_ALIGNMENT_RIGHT, 8, TEXT)
 	_text("ABATES %d" % WorldState.kills, Vector2(width - 108, 24), 100, HORIZONTAL_ALIGNMENT_RIGHT, 8, TEXT_DIM)
-	_text("CINZAS %d" % RunRecord.carried_ashes, Vector2(width - 108, 34), 100, HORIZONTAL_ALIGNMENT_RIGHT, 8, EMBER)
 	_text(_carried_line(), Vector2(8, 84), 300, HORIZONTAL_ALIGNMENT_LEFT, 8, TEXT_DIM)
 	if WorldState.mission() != null:
 		_text(_mission_line(), Vector2(8, 94), 400, HORIZONTAL_ALIGNMENT_LEFT, 8, EMBER)

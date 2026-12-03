@@ -36,6 +36,10 @@ var works_given: int = 0
 var missions: Dictionary = {}
 ## sala -> true: as salas do mundo em que já pisou (o que o mapa mostra).
 var explored: Dictionary = {}
+## peça de equipamento -> quantas tem (as vestidas contam).
+var gear: Dictionary = {}
+## herói -> { casa ([enum GearData.Slot], como texto) -> peça vestida }
+var equipped: Dictionary = {}
 
 
 # --- Cinzas -----------------------------------------------------------------------
@@ -97,6 +101,63 @@ func take_supply(supply_id: StringName, amount: int) -> int:
 func return_supply(supply_id: StringName, amount: int) -> void:
 	if amount > 0:
 		supplies[String(supply_id)] = supply_count(supply_id) + amount
+
+
+# --- Equipamento ----------------------------------------------------------------------
+
+func gear_count(gear_id: StringName) -> int:
+	return int(gear.get(String(gear_id), 0))
+
+
+func add_gear(gear_id: StringName, amount: int = 1) -> void:
+	if amount > 0 and GearCatalog.find(gear_id) != null:
+		gear[String(gear_id)] = gear_count(gear_id) + amount
+
+
+## Peça que [param hero_id] veste na casa [param slot] (vazio = nenhuma).
+func equipped_in(hero_id: StringName, slot: int) -> StringName:
+	var worn: Variant = equipped.get(String(hero_id))
+	return StringName(str((worn as Dictionary).get(str(slot), ""))) if worn is Dictionary else &""
+
+
+## As peças que [param hero_id] veste, na ordem das casas.
+func equipped_gear(hero_id: StringName) -> Array[GearData]:
+	var pieces: Array[GearData] = []
+	for slot: int in GearData.Slot.size():
+		var piece := GearCatalog.find(equipped_in(hero_id, slot))
+		if piece != null:
+			pieces.append(piece)
+	return pieces
+
+
+## Quantas unidades da peça estão soltas na mochila (fora do corpo de todos).
+func gear_free(gear_id: StringName) -> int:
+	var worn := 0
+	for hero_id: Variant in equipped:
+		if equipped[hero_id] is Dictionary and String(gear_id) in (equipped[hero_id] as Dictionary).values():
+			worn += 1
+	return gear_count(gear_id) - worn
+
+
+## Veste a peça na casa dela (a que estava lá volta para a mochila).
+## Retorna [code]false[/code] se não houver uma solta.
+func equip(hero_id: StringName, gear_id: StringName) -> bool:
+	var piece := GearCatalog.find(gear_id)
+	if piece == null or gear_free(gear_id) <= 0:
+		return false
+	var key := String(HeroRoster.find(hero_id).id)
+	var worn: Dictionary = equipped[key] if equipped.get(key) is Dictionary else {}
+	worn[str(int(piece.slot))] = String(piece.id)
+	equipped[key] = worn
+	return true
+
+
+## Tira a peça da casa [param slot]. Retorna [code]false[/code] se estava vazia.
+func unequip(hero_id: StringName, slot: int) -> bool:
+	if equipped_in(hero_id, slot) == &"":
+		return false
+	(equipped[String(hero_id)] as Dictionary).erase(str(slot))
+	return true
 
 
 # --- Missões --------------------------------------------------------------------------
@@ -266,6 +327,8 @@ func to_dict() -> Dictionary:
 		"supplies": supplies,
 		"missions": missions,
 		"explored": explored,
+		"gear": gear,
+		"equipped": equipped,
 		"works_given": works_given,
 		"support_region": support_region,
 		"spoil_mark": spoil_mark,
@@ -285,6 +348,8 @@ func load_dict(data: Dictionary) -> void:
 	works_given = int(data.get("works_given", 0))
 	missions = data.get("missions", {}) if data.get("missions") is Dictionary else {}
 	explored = data.get("explored", {}) if data.get("explored") is Dictionary else {}
+	gear = data.get("gear", {}) if data.get("gear") is Dictionary else {}
+	equipped = data.get("equipped", {}) if data.get("equipped") is Dictionary else {}
 	progress = data.get("progress", {}) if data.get("progress") is Dictionary else {}
 	if str(classes.get("wanderer", "")) == "errant":
 		classes["wanderer"] = "general"

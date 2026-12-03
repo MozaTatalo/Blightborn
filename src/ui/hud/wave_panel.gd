@@ -41,7 +41,6 @@ func _draw() -> void:
 	var width := size.x
 	_text("ONDA %d" % director.wave, Vector2(width - 108, 14), 100, HORIZONTAL_ALIGNMENT_RIGHT, 8, TEXT)
 	_text("ABATES %d" % director.kills, Vector2(width - 108, 24), 100, HORIZONTAL_ALIGNMENT_RIGHT, 8, TEXT_DIM)
-	_text("CINZAS %d" % RunRecord.carried_ashes, Vector2(width - 108, 34), 100, HORIZONTAL_ALIGNMENT_RIGHT, 8, EMBER)
 	_text(_carried_line(), Vector2(8, 84), 300, HORIZONTAL_ALIGNMENT_LEFT, 8, TEXT_DIM)
 	if director.is_retreat_open():
 		_text("A Brecha fecha em %d s" % ceili(director.rest_left()), Vector2(0, 14), width, HORIZONTAL_ALIGNMENT_CENTER, 8, BREACH)

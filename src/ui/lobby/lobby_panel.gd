@@ -1,5 +1,5 @@
 extends Control
-## HUD do Refúgio: nome do lugar ao chegar, quem é o herói, cinzas guardadas,
+## HUD do Refúgio: nome do lugar ao chegar, quem é o herói (as cinzas ficam no inventário),
 ## resultado das incursões, o medidor da praga na região e dica de controles.
 
 const TEXT := Color(0.82, 0.78, 0.70)
@@ -38,19 +38,18 @@ func _draw() -> void:
 	_text(_supplies_line(), Vector2(8, 84), 300, HORIZONTAL_ALIGNMENT_LEFT, 8, TEXT_DIM)
 
 	var right := width - 308.0
-	_text("CINZAS %d" % Profile.ashes, Vector2(right, 14), 300, HORIZONTAL_ALIGNMENT_RIGHT, 8, EMBER)
 	if Profile.best_wave > 0:
 		_text("MAIS LONGE  onda %d · %d abates" % [Profile.best_wave, Profile.best_kills],
-			Vector2(right, 24), 300, HORIZONTAL_ALIGNMENT_RIGHT, 8, TEXT_DIM)
+			Vector2(right, 14), 300, HORIZONTAL_ALIGNMENT_RIGHT, 8, TEXT_DIM)
 	if RunRecord.has_runs():
 		# Incursão pelo mundo não tem onda: só a da arena mostra.
 		var wave := "onda %d · " % RunRecord.last_wave if RunRecord.last_wave > 0 else ""
 		_text("ÚLTIMA INCURSÃO  %s%d abates · %s" % [wave, RunRecord.last_kills, _last_ashes()],
-			Vector2(right, 34), 300, HORIZONTAL_ALIGNMENT_RIGHT, 8, TEXT_DIM)
+			Vector2(right, 24), 300, HORIZONTAL_ALIGNMENT_RIGHT, 8, TEXT_DIM)
 
 	_draw_plague_gauge()
 
-	_text(Controls.hint(false) + "   ·   Esc controles   ·   F11 tela cheia",
+	_text(Controls.hint(false) + "   ·   %s inventário   ·   Esc controles" % Controls.key(&"inventory") + "   ·   F11 tela cheia",
 		Vector2(0, size.y - 10), width, HORIZONTAL_ALIGNMENT_CENTER, 8, Color(TEXT_DIM, 0.8))
 
 

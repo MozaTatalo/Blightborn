@@ -26,6 +26,7 @@ WorldState="*res://src/core/app/world_state.gd"
 KeyBindings="*res://src/core/app/key_bindings.gd"
 PauseLayer="*res://src/core/app/pause_layer.gd"
 MapLayer="*res://src/core/app/map_layer.gd"
+InventoryLayer="*res://src/core/app/inventory_layer.gd"
 Net="*res://src/net/client/net_client.gd"
 CombatBoxes="*res://src/core/debug/combat_boxes.gd"
 
@@ -93,6 +94,10 @@ leave_mission={
 map={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,"device":-1,"physical_keycode":77), Object(InputEventKey,"device":-1,"physical_keycode":4194306), Object(InputEventJoypadButton,"device":-1,"button_index":4)]
+}
+inventory={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"device":-1,"physical_keycode":73)]
 }
 sos={
 "deadzone": 0.5,

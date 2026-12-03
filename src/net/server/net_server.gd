@@ -803,6 +803,15 @@ func _on_request(player: ServerPlayer, buffer: StreamPeerBuffer) -> void:
 				state.respec(HeroRoster.find(hero_id).id)
 			"supply":
 				state.buy_supply(SupplyCatalog.find(StringName(str(ask.get("id", "")))))
+			# Trocar de equipamento só no Refúgio: o herói oficial é refeito logo abaixo.
+			"equip":
+				state.equip(HeroRoster.find(hero_id).id, StringName(str(ask.get("item", ""))))
+			"unequip":
+				state.unequip(HeroRoster.find(hero_id).id, clampi(int(ask.get("slot", 0)), 0, GearData.Slot.size() - 1))
+			"debug_gear":
+				if _local_only:
+					for gear_id: StringName in GearCatalog.TEST_PIECES:
+						state.add_gear(gear_id)
 			"nick":
 				var wanted := _clean_nick(str(ask.get("nick", "")), 0)
 				if wanted != _clean_nick("", 0):

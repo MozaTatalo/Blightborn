@@ -41,6 +41,7 @@ Sistemas de jogo e seu status.
 - [[Mundo e Salas]] — salas interligadas pelas bordas, moradores, chefe do mundo e o preparo para o co-op
 - [[Niveis e Arvore de Habilidades]] — XP, nível 1 a 80, pontos e a árvore do herói (habilidades, combo, passivas)
 - [[Progressao e Recursos]] — cinzas, provisões e progresso gravado
+- [[Inventario e Equipamento]] — inventário na tecla I, casas de equipamento e o que saiu da HUD
 - [[Arquitetura Online]] — servidor dedicado, sincronização das salas, hospedagem e plano de etapas
 
 Para documentar um sistema, use [[Template - Sistema]].
