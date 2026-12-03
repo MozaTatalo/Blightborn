@@ -313,6 +313,9 @@ func _physics_process(delta: float) -> void:
 
 
 func _process(delta: float) -> void:
+	# O aviso de rede some enquanto um menu está aberto, para não riscar o painel.
+	if _label != null:
+		_label.visible = get_tree().get_nodes_in_group(Interactable.MODAL_GROUP).is_empty()
 	if not _joined or not is_instance_valid(_hero):
 		return
 	# O desenho do herói volta devagar para cima do corpo depois de uma correção.

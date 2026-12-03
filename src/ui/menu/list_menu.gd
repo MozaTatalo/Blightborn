@@ -46,6 +46,8 @@ var _scroll: int = 0
 func _ready() -> void:
 	_font = ThemeDB.fallback_font
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# Por cima dos textos da HUD, que são irmãos desenhados depois.
+	z_index = 50
 	visible = false
 
 
@@ -158,6 +160,11 @@ func _first_selectable() -> int:
 # --- Desenho ---------------------------------------------------------------------
 
 func _draw() -> void:
+	_draw_menu()
+
+
+## Para as subclasses que desenham um painel próprio em vez da lista padrão.
+func _draw_menu() -> void:
 	var panel := Rect2(((size - PANEL_SIZE) * 0.5).round(), PANEL_SIZE)
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, 0.45))
 	draw_rect(panel, PANEL)
