@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://src/actors/enemies/states/enemy_roam_state.gd" id="2_roam"]
 
 [node name="Husk" instance=ExtResource("1_husk")]
-aggro_range = 150.0
+aggro_range = 230.0
 roam_radius = 60.0
 
 [node name="Idle" parent="StateMachine" index="1"]

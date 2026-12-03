@@ -14,6 +14,9 @@ signal died(enemy: Enemy)
 const ENEMY_HURTBOX_LAYER := 16
 ## Tempo (s) no ar antes de trocar para a animação de pulo/queda: descer um
 ## degrauzinho não conta.
+## Tempo máximo (s) recuando para cuspir e espera (s) depois de desistir.
+const BACK_OFF_LIMIT := 1.6
+const BACK_OFF_REST := 2.5
 const AIR_GRACE := 0.07
 
 ## Facção: quem é de facções diferentes se ataca (a praga e os Saqueadores
@@ -122,6 +125,7 @@ var _target: CharacterBody2D
 var _jump_left: float = 0.0
 var _drop_left: float = 0.0
 ## Espera (s) de cada golpe do repertório: id -> tempo que falta.
+var _back_off_time: float = 0.0
 var _cooldowns: Dictionary[StringName, float] = {}
 ## Tempo (s) fora do chão e a animação de ar que está tocando ("" = nenhuma).
 var _air_time: float = 0.0
@@ -377,6 +381,25 @@ func stand_off(has_slot: bool, distance: float) -> float:
 	if has_slot:
 		return close
 	return far if far > 0.0 else close * 2.2
+
+
+## Abre espaço para cuspir: com o cuspe pronto e o alvo perto demais, devolve
+## a distância (px) para onde recuar; 0 quando não é o caso. Enquanto recua
+## não bate. Se não consegue abrir espaço em [constant BACK_OFF_LIMIT] (alvo
+## colado, parede atrás), desiste por [constant BACK_OFF_REST] e volta a bater.
+func back_off(distance: float, delta: float) -> float:
+	for move: EnemyMove in repertoire():
+		if not move.spit or not move_ready(move) or _busy(&"enemy_spitting") > 0:
+			continue
+		if distance >= move.min_range:
+			break
+		_back_off_time += delta
+		if _back_off_time > BACK_OFF_LIMIT:
+			_cooldowns[move.id] = BACK_OFF_REST
+			break
+		return move.min_range + 12.0
+	_back_off_time = 0.0
+	return 0.0
 
 
 ## Velocidade para andar para o lado de [param screen_dir], mantendo a queda.

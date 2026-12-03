@@ -7,7 +7,8 @@ extends EnemyState
 ## Onde fica: com vaga para bater, planta-se na distância do golpe mais longo
 ## que está pronto (arma o bote de longe; sem bote, chega para a garra). Sem
 ## vaga, recua para a distância do cuspe em vez de ficar colado. Com o cuspe
-## pronto e o alvo ainda longe, para e cospe antes de chegar.
+## pronto e o alvo ainda longe, para e cospe antes de chegar; com o alvo
+## colado, recua um pouco para cuspir ([method Enemy.back_off]).
 ##
 ## Altura: se o alvo está mais alto e ele já chegou perto, pula; se esbarra
 ## num degrau, pula também. Se o alvo está mais baixo, desce: atravessa o
@@ -44,7 +45,9 @@ func physics_update(delta: float) -> void:
 	var to_target := enemy.to_target()
 	enemy.set_facing(to_target)
 	var has_slot := enemy.can_start_attack()
-	if enemy.is_on_floor():
+	# Cuspe pronto e alvo colado: recua para cuspir em vez de bater.
+	var back_off := enemy.back_off(absf(to_target.x), delta)
+	if enemy.is_on_floor() and back_off == 0.0:
 		var move := enemy.pick_move(to_target)
 		if move != null:
 			_reaction_left -= delta
@@ -62,7 +65,7 @@ func physics_update(delta: float) -> void:
 	if not descending:
 		# Onde quer ficar: na distância do golpe (com vaga) ou mais longe (esperando).
 		var side := signf(to_target.x) if absf(to_target.x) > 1.0 else enemy.strafe_sign
-		var goal_x := enemy.target_position().x - side * enemy.stand_off(has_slot, absf(to_target.x))
+		var goal_x := enemy.target_position().x - side * (back_off if back_off > 0.0 else enemy.stand_off(has_slot, absf(to_target.x)))
 		var offset := goal_x - enemy.global_position.x
 		direction = Vector2(signf(offset) if absf(offset) > ARRIVE_RADIUS else 0.0, 0.0)
 		direction.x += enemy.separation().x * 1.5

@@ -6,7 +6,7 @@
 script = ExtResource("1_move")
 id = &"spit"
 spit = true
-min_range = 84.0
+min_range = 72.0
 max_range = 212.0
 height = 36.0
 engage = 130.0

@@ -45,10 +45,11 @@ Pedido do Italo em 2026-12-03: o inimigo não espera ficar colado, tem mais de u
 |---|---|---|---|---|
 | Garra (`claw`) | 0 a 36 px | 70% do aviso | Golpe curto, 75% do dano | não tem |
 | Bote (`pounce`) | 44 a 84 px | aviso cheio | Avança 300 px/s por 0,16 s (48 px) e bate; dano cheio, empurra mais | 3,5 s |
-| Cuspe (`spit`) | 84 a 212 px | 90% do aviso, em verde | Gota ácida em arco (`AcidSpit`), 70% do dano | 5 s |
+| Cuspe (`spit`) | 72 a 212 px | 90% do aviso, em verde | Gota ácida em arco (`AcidSpit`), 70% do dano | 5 s |
 
 - **Escolha** (`Enemy.pick_move`): o primeiro golpe da lista que cabe na distância, está fora da espera e tem vaga. Só um do bando cospe de cada vez; a fila de 2 atacantes vale para garra e bote.
 - **Posição** (`Enemy.stand_off`): com o cuspe pronto e o alvo ainda longe, para e cospe antes de chegar. Depois se planta na distância do bote; com o bote em espera, chega para a garra. Sem vaga, recua para a distância do cuspe.
+- **Abrir espaço** (`Enemy.back_off`, pedido do Italo em 2026-12-03: quase não cuspiam): com o cuspe pronto e o alvo colado, para de bater e recua até 84 px para cuspir. Se não consegue em 1,6 s, desiste por 2,5 s e volta a bater. A Carcaça de sala percebe o herói a 230 px (antes 150), dentro do alcance do cuspe.
 - **Cuspe:** três arcos fixos (perto, meio, longe), escolhidos pela distância quando a mira trava. A gota acerta o primeiro que tocar ou estoura no chão e deixa uma poça de enfeite. Dá para sair de baixo, esquivar através ou chegar perto. No online o cliente desenha a gota pelo nome da animação (`spit_near/mid/far`), sem pacote próprio.
 - **Saqueador:** garra e bote, sem cuspe.
 - Todos os números são provisórios.
