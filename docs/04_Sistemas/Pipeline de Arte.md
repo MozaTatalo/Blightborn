@@ -66,9 +66,9 @@ Tudo é desenhado **de lado, chapado**, na densidade de pixel do jogo (1 px = 1 
 | Colunas | todos os quadros de todas as animações, em sequência |
 | Arquivos | `<nome>.png` + `<nome>.json` (quadro, pivô, início/quantidade/fps de cada animação, marcadores) |
 
-**Heróis** (`assets/sprites/heroes/wanderer` e `penitent`), 77 quadros por direção. Os dois usam as mesmas poses (`tools/art/hero_poses.py`); cada um tem a própria roupa (`gen_hero.py`, `gen_penitent.py`), o corpo vem de `anatomy.py` e os panos de `gear.py`.
+**Heróis** (`assets/sprites/heroes/wanderer`), 77 quadros por direção. As poses ficam em `tools/art/hero_poses.py` e a roupa em `gen_hero.py`, o corpo vem de `anatomy.py` e os panos de `gear.py`.
 
-**Classes** ([[Classes e Habilidades]]): cada classe tem a própria folha, igual à do herói mas com a arma dela: `wanderer_daggers`, `wanderer_shovel`, `wanderer_crossbow`, `penitent_censer`, `penitent_scourge`, `penitent_candle` (as de origem são `wanderer` e `penitent`). As armas ficam em `tools/art/weapons.py`; a variável de ambiente `BLIGHT_WEAPON` escolhe qual desenhar e `tools/art/render_classes.sh` gera as seis (cerca de 10 min por folha). Besta e círio trocam os três golpes por uma estocada/disparo (`hero_poses.thrust`); o círio fica em pé fora dos golpes.
+**Classes** ([[Classes e Habilidades]]): cada classe tem a própria folha, igual à do herói mas com a arma dela: `wanderer_daggers`, `wanderer_shovel`, `wanderer_crossbow` (a de origem é `wanderer`). As armas ficam em `tools/art/weapons.py`; a variável de ambiente `BLIGHT_WEAPON` escolhe qual desenhar e `tools/art/render_classes.sh` gera as três (cerca de 10 min por folha). A besta troca os três golpes por uma estocada/disparo (`hero_poses.thrust`).
 
 | Animação | Quadros | Tempo |
 |---|---|---|
@@ -94,7 +94,7 @@ Tudo é desenhado **de lado, chapado**, na densidade de pixel do jogo (1 px = 1 
 | `dead` | 6 | 10 fps, para no último e some |
 
 ### Marcadores
-A folha dos heróis grava no JSON, para cada quadro e direção, onde ficam quatro pontos do corpo (em pixels do quadro): `head`, `weapon_base`, `weapon_tip` e `glow` (lanterna do Andarilho, velas da Penitente). A Carcaça usa os mesmos nomes para o braço da garra e a pústula acesa; a Coletora só tem `glow` (lamparina do cajado). O jogo lê com `ActorSheet.marker(...)` e prende efeitos neles. No gerador, basta chamar `scene.mark("nome", ponto)` dentro da roupa.
+A folha dos heróis grava no JSON, para cada quadro e direção, onde ficam quatro pontos do corpo (em pixels do quadro): `head`, `weapon_base`, `weapon_tip` e `glow` (lanterna do Andarilho). A Carcaça usa os mesmos nomes para o braço da garra e a pústula acesa; a Coletora só tem `glow` (lamparina do cajado). O jogo lê com `ActorSheet.marker(...)` e prende efeitos neles. No gerador, basta chamar `scene.mark("nome", ponto)` dentro da roupa.
 
 ### Anatomia
 O corpo não é feito de bolas e tubos soltos. O `rig.solve` resolve um esqueleto de verdade: braços e pernas têm **ossos de comprimento fixo** e dobram por cinemática inversa (`rig.two_bone`), então o cotovelo e o joelho ficam sempre no lugar certo, o braço não estica nem encolhe de um quadro para o outro. Por cima, `tools/art/anatomy.py` põe a carne:
@@ -145,7 +145,7 @@ Referências de estudo (só princípios de movimento, nada de arte copiada): os 
 ## Como fazer
 - **Nova peça de cenário**: escreva uma função em `tools/art/gen_props.py` que monte um `VoxelModel`, registre com `register(...)` e rode o gerador. Depois use o nome no layout do mapa (ver [[Mapa e Cenario]]).
 - **Novo personagem**: copie `gen_husk.py`, escreva as poses (`make_pose`) e a roupa (`dress`) usando as peças de `anatomy.py`, inclua em `build_all.py`. Na cena, o nó `Visual` aponta para a folha em `sheet_path`.
-- **Nova arma de classe**: escreva a função em `tools/art/weapons.py` (grave os marcadores `weapon_base` e `weapon_tip`), registre em `DRAW` e `STYLES`, e rode `BLIGHT_WEAPON=<nome> python tools/art/gen_hero.py` (ou `gen_penitent.py`).
+- **Nova arma de classe**: escreva a função em `tools/art/weapons.py` (grave os marcadores `weapon_base` e `weapon_tip`), registre em `DRAW` e `STYLES`, e rode `BLIGHT_WEAPON=<nome> python tools/art/gen_hero.py`.
 - **Nova animação**: acrescente em `ANIMATIONS` e trate em `make_pose`. O JSON se atualiza sozinho.
 
 ## Parâmetros ajustáveis
@@ -171,7 +171,6 @@ Referências de estudo (só princípios de movimento, nada de arte copiada): os 
 - [[Maquina de Estados do Heroi]] e [[IA de Inimigos]] — nomes das animações
 
 ## Pendências / Questões
-- Poses de golpe próprias para a Penitente (hoje ela usa as do Andarilho com as duas mãos no cabo).
 - Arte à mão para peças de destaque (chefes, retratos) quando houver direção de arte fechada.
 - Paredes com portas e janelas, e peças de canto.
 - Animação de água e de vegetação.

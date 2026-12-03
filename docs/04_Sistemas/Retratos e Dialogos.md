@@ -33,9 +33,8 @@ Cada personagem tem uma forma de cabeça, uma cor e um sinal que não se repetem
 | id | Personagem | Forma da cabeça | Cores | Sinais que não podem faltar |
 |---|---|---|---|---|
 | `wanderer` | O Andarilho | Elmo fechado de prata: viseira em bico com duas fendas de visão, crista de ouro e penacho carmesim (o elmo é o "rosto" dele) | Prata, azul-noite, carmesim | O olho esquerdo, cego e branco, brilhando dentro da fenda; respiros na bochecha direita da viseira; cachecol carmesim no pescoço; guarda-pescoço em pé no espaldar esquerdo |
-| `penitent` | A Penitente | Capuz alto e pontudo de marfim; olhos à mostra e meia-máscara de ferro do nariz ao queixo | Marfim, ouro, carmesim | Olhos abertos e fundos com duas lágrimas de sangue seco escorrendo até a máscara, fresta de respirar na máscara, filete de ouro na borda do capuz, auréola de ouro com raios e três velas acesas atrás da cabeça |
 | `husk` | Carcaça | Caveira meio descarnada, coroa de três chifres de osso | Verde podre, roxo da praga, amarelo aceso | Órbitas fundas com um olho amarelo aceso no fundo de cada uma, buraco do nariz, maxilar caído com duas fileiras de dentes, tumores roxos e espinhos de osso atrás dos ombros |
-| `collector` | A Coletora | Chapéu azul-escuro de aba larga e ponta torta | Verde-petróleo, carmesim, ouro | Testa enfaixada, o olho direito bem aberto, moeda de ouro costurada sobre o esquerdo, nariz comprido, sorriso torto, cachecol carmesim no pescoço (não no rosto), colar de moedas, o corvo no ombro ou na trouxa |
+| `collector` | Abigail, a Coletora | Chapéu azul-escuro de aba larga e ponta torta | Verde-petróleo, carmesim, ouro | Testa enfaixada, o olho direito bem aberto, moeda de ouro costurada sobre o esquerdo, nariz comprido, sorriso torto, cachecol carmesim no pescoço (não no rosto), colar de moedas, o corvo no ombro ou na trouxa |
 
 > [!tip] Para gerar com IA
 > Descreva o busto com os itens da linha do personagem, peça "pixel art, retrato de busto, fundo escuro liso, luz do alto à esquerda, paleta limitada" e gere quadrado. Se sair grande (512 ou 1024), pode salvar direto: o jogo reduz.
@@ -72,7 +71,7 @@ Cada personagem tem uma forma de cabeça, uma cor e um sinal que não se repetem
 ## Dependências
 - [[Pipeline de Arte]] — sprites e retratos provisórios
 - [[Lobby e Fluxo de Jogo]] — a Coletora e os menus
-- [[O Andarilho]], [[A Penitente]], [[Carcaca]]
+- [[O Andarilho]], [[Carcaca]]
 
 ## Pendências / Questões
 - Retratos definitivos (o Italo vai gerar).

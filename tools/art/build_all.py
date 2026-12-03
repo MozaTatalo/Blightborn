@@ -5,7 +5,6 @@ mudar o código, os PNGs saem idênticos.
 """
 import gen_decals
 import gen_hero
-import gen_penitent
 import gen_props
 import gen_stage
 
@@ -14,4 +13,3 @@ if __name__ == "__main__":
     gen_props.main()
     gen_decals.main()
     gen_hero.main()
-    gen_penitent.main()

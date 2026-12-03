@@ -15,7 +15,6 @@ const GREETINGS: Array[String] = [
 ]
 const REPLIES := {
 	&"wanderer": "Enterrei gente demais para pechinchar com os restos deles. Diga o preço.",
-	&"penitent": "Tudo o que eu carrego já é dívida. Uma a mais não muda a conta.",
 }
 
 static var _met: bool = false

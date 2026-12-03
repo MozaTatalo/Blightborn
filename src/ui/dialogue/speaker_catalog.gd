@@ -7,7 +7,7 @@ extends RefCounted
 
 const DEFAULT_COLOR := Color(0.82, 0.78, 0.70)
 const OTHERS := {
-	&"collector": {"name": "A Coletora", "color": Color(0.45, 0.72, 0.68)},
+	&"collector": {"name": "Abigail", "color": Color(0.45, 0.72, 0.68)},
 	&"husk": {"name": "Carcaça", "color": Color(0.75, 0.9, 0.35)},
 }
 
