@@ -20,6 +20,7 @@ import json
 from pathlib import Path
 
 import numpy as np
+from scipy import ndimage
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -30,10 +31,24 @@ OUT = ROOT / "assets/ui/hud"
 # um trecho liso dos tubos, para encurtar as barras, e um pedaço da moldura,
 # para o vão do retrato ficar menos comprido.
 CUTS = [(405, 465), (72, 94)]
+# Vão do retrato na arte já cortada (x0, y0, x1, y1) e a coluna onde a
+# moldura acaba.
+PORTRAIT_HOLE = (55, 36, 151, 91)
+FRAME_UNTIL = 168
+# Ossos com o centro à esquerda desta coluna saem da moldura.
+BONES_FROM = 150
+# Trança de ossos entre a moldura e as barras (colunas) e quanto sobra dela.
+BRAID = (172, 258)
+BRAID_SQUEEZE = 0.55
+# Gaiolas de costelas (colunas), meio de cada tubo (linha) e quanto sobra
+# da altura no ponto mais achatado.
+CAGES = (258, 350)
+TUBE_MIDDLE = (42.5, 81.5)
+CAGE_SQUASH = 0.68
 # Linhas da arte que separam o tubo de cima (vida) do de baixo (mana).
 SPLIT_ROW = 64
 # Os tubos só existem à direita desta coluna (já depois dos cortes).
-TUBES_FROM = 250
+TUBES_FROM = 200
 # Líquido vermelho na folha antiga (x0, y0, x1, y1).
 FILL_BOX = (120, 87, 590, 108)
 # Giro de matiz que leva o vermelho do sangue ao azul da mana.
@@ -49,6 +64,94 @@ def _cut(image: Image.Image) -> Image.Image:
 
 def _trim(image: Image.Image) -> Image.Image:
     return image.crop(image.getbbox())
+
+
+def _outline(data: np.ndarray, cut: np.ndarray) -> None:
+    """Fecha com contorno escuro os ossos que ficaram na beira de um corte."""
+    solid = data[..., 3] > 0
+    near = np.zeros_like(solid)
+    near[1:] |= cut[:-1]
+    near[:-1] |= cut[1:]
+    near[:, 1:] |= cut[:, :-1]
+    near[:, :-1] |= cut[:, 1:]
+    data[solid & near, :3] = (1, 2, 1)
+
+
+def _strip_frame_bones(shell: np.ndarray) -> np.ndarray:
+    """Tira os ossos de cima da moldura do retrato; ficam só os da direita,
+    que são os que seguem para as barras.
+
+    Cada osso é um bloco de pixels claros. Sai inteiro quem tem o centro à
+    esquerda de BONES_FROM. Onde o osso cobria o ferro entra ferro copiado
+    do vizinho mais próximo; fora do ferro fica vazio.
+    """
+    data = shell.copy()
+    rgb = data[..., :3].astype(int)
+    solid = data[..., 3] > 0
+    ys, xs = np.mgrid[0:data.shape[0], 0:data.shape[1]]
+    bone = solid & (rgb.min(axis=2) > 110) & (rgb[..., 0] >= rgb[..., 2] - 6)
+    labels, count = ndimage.label(bone)
+    kept = np.zeros_like(bone)
+    for index, centre in enumerate(ndimage.center_of_mass(bone, labels, range(1, count + 1)), start=1):
+        if centre[1] >= BONES_FROM:
+            kept |= labels == index
+    # Os ossos que ficam levam junto o contorno e a sombra em volta.
+    kept = ndimage.binary_dilation(kept, iterations=2) & solid
+
+    # O aro de ferro: do retângulo do ferro limpo até o vão do retrato.
+    clean = solid & (rgb.max(axis=2) > 24) & (rgb.max(axis=2) < 106) & (rgb[..., 2] >= rgb[..., 0] - 3)
+    clean &= xs < FRAME_UNTIL
+    cols = np.nonzero(clean.sum(axis=0) > 12)[0]
+    rows = np.nonzero(clean.sum(axis=1) > 12)[0]
+    x0, x1, y0, y1 = cols.min() - 1, cols.max() + 2, rows.min() - 1, rows.max() + 2
+    px0, py0, px1, py1 = PORTRAIT_HOLE
+    inside = (xs >= x0) & (xs < x1) & (ys >= y0) & (ys < y1)
+    ring = inside & ~((xs >= px0) & (xs < px1) & (ys >= py0) & (ys < py1))
+
+    # Fora do aro, tudo que não é osso mantido some.
+    data[(xs < FRAME_UNTIL) & ~ring & ~kept] = 0
+    # No aro, o que não é ferro limpo vira ferro copiado do vizinho.
+    _, (near_y, near_x) = ndimage.distance_transform_edt(~(clean & ring), return_indices=True)
+    patch = ring & ~clean & ~kept
+    data[patch] = data[near_y[patch], near_x[patch]]
+    data[patch, 3] = 255
+    # Contorno do aro, por fora e por dentro.
+    edge = ring & ~ndimage.binary_erosion(ring)
+    data[edge & ~kept] = (1, 2, 1, 255)
+    return data
+
+
+def _shrink_bones(shell: np.ndarray) -> np.ndarray:
+    """Deixa os ossos menores sem mexer no ferro nem no tamanho dos tubos.
+
+    1. Tira os ossos de cima da moldura (ver _strip_frame_bones).
+    2. Aperta na largura a trança que liga a moldura às barras.
+    3. Achata as gaiolas de costelas em volta do começo de cada tubo, mais
+       no meio da gaiola e nada nas pontas, para emendar sem degrau.
+    """
+    data = _strip_frame_bones(shell)
+    height, width = data.shape[:2]
+
+    # Trança: menos colunas, escolhidas por igual.
+    a, b = BRAID
+    keep = a + np.round(np.linspace(0, b - a - 1, round((b - a) * BRAID_SQUEEZE))).astype(int)
+    data = np.concatenate([data[:, :a], data[:, keep], data[:, b:]], axis=1)
+    shift = (b - a) - len(keep)
+
+    # Gaiolas: cada metade (vida em cima, mana embaixo) achata em torno do
+    # meio do seu tubo.
+    out = data.copy()
+    c0, c1 = CAGES[0] - shift, CAGES[1] - shift
+    for top, bottom, middle in ((0, SPLIT_ROW, TUBE_MIDDLE[0]), (SPLIT_ROW, height, TUBE_MIDDLE[1])):
+        rows = np.arange(top, bottom)
+        for x in range(c0, c1):
+            t = (x - c0 + 0.5) / (c1 - c0)
+            factor = 1.0 - (1.0 - CAGE_SQUASH) * np.sin(np.pi * t) ** 0.6
+            source = np.round(middle + (rows + 0.5 - middle) / factor - 0.5).astype(int)
+            ok = (source >= top) & (source < bottom)
+            out[rows, x] = 0
+            out[rows[ok], x] = data[source[ok], x]
+    return out
 
 
 def _tube_holes(shell: np.ndarray) -> np.ndarray:
@@ -129,6 +232,7 @@ def _portrait_hole(shell: np.ndarray) -> list[int]:
 def build() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     shell = np.array(_trim(_cut(Image.open(SRC / "hud_pixellab.png").convert("RGBA"))))
+    shell = np.array(_trim(Image.fromarray(_shrink_bones(shell))))
     hole = _tube_holes(shell)
     shell[hole, 3] = 0
     fill = Image.open(SRC / "fill_pixellab.png").convert("RGBA").crop(FILL_BOX)

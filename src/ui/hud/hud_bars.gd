@@ -24,7 +24,7 @@ const NAME := Color(0.82, 0.78, 0.70)
 const XP_BACK := Color(0.03, 0.02, 0.02, 0.95)
 ## Canto de cima da peça da HUD (moldura + barras) na tela.
 const HUD_AT := Vector2(2, 2)
-const NAME_AT := Vector2(6, 62)
+const NAME_AT := Vector2(4, 64)
 ## Quanto vale cada marca das barras: 25 pontos (um quarto da mana).
 const MARK_STEP := 25.0
 

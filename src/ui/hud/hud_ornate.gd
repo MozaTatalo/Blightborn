@@ -1,8 +1,8 @@
 class_name HudOrnate
 extends RefCounted
-## A peça ornamentada da HUD do herói: moldura de ferro do retrato com uma
-## espinha e costelas que seguem para a direita e viram as barras de vida e
-## de mana (tubos de vidro presos em gaiolas de costelas).
+## A peça ornamentada da HUD do herói: moldura de ferro do retrato e, saindo
+## do lado direito dela, uma espinha com poucas costelas que vira as barras
+## de vida e de mana (tubos de vidro presos em gaiolas de costelas).
 ##
 ## A arte vem de [code]tools/art/build_hud.py[/code]: o ferro e os ossos numa
 ## camada, e para cada tubo o líquido cheio e o vidro vazio, todos na mesma
@@ -10,7 +10,7 @@ extends RefCounted
 ## cada tubo. A arte é mais fina que a pixel art do cenário e entra
 ## reduzida ([constant SCALE]).
 
-const SCALE := 0.45
+const SCALE := 0.5
 
 const TEXT := Color(0.96, 0.92, 0.84)
 const TEXT_EDGE := Color(0.03, 0.02, 0.02, 0.9)
@@ -24,9 +24,9 @@ const PORTRAIT_TOP := 0.16
 ## números que build_hud.py imprime e grava em hud.json: mudou a arte,
 ## copie para cá.
 const BOXES := {
-	"portrait": Rect2(55, 36, 96, 55),
-	"health": Rect2(275, 37, 215, 11),
-	"mana": Rect2(288, 76, 134, 11),
+	"portrait": Rect2(29, 28, 96, 55),
+	"health": Rect2(210, 29, 215, 11),
+	"mana": Rect2(223, 68, 134, 11),
 }
 
 const _DIR := "res://assets/ui/hud/"
