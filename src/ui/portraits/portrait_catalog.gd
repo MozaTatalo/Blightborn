@@ -35,13 +35,32 @@ static func file_name(id: StringName) -> String:
 	return FILES.get(id, String(id))
 
 
-## Figura de corpo inteiro de [param id], ou null se o arquivo não existir.
+## Figura de corpo inteiro de [param id], já aparada, ou null se o arquivo não existir.
 static func body(id: StringName) -> Texture2D:
 	var key := StringName("%s/corpo" % id)
 	if not _cache.has(key):
 		var path := "%s%s_corpo.png" % [DIRECTORY, file_name(id)]
-		_cache[key] = load(path) as Texture2D if ResourceLoader.exists(path) else null
+		_cache[key] = _trimmed(load(path) as Texture2D) if ResourceLoader.exists(path) else null
 	return _cache[key]
+
+
+## A textura sem a sobra transparente em volta: o recorte pode vir com folga
+## na tela do desenho, e quem mostra quer a figura rente às bordas.
+static func _trimmed(source: Texture2D) -> Texture2D:
+	if source == null:
+		return null
+	var image := source.get_image()
+	if image == null:
+		return source
+	if image.is_compressed():
+		image.decompress()
+	var used := image.get_used_rect()
+	if used.size.x <= 0 or used.size == image.get_size():
+		return source
+	var atlas := AtlasTexture.new()
+	atlas.atlas = source
+	atlas.region = used
+	return atlas
 
 
 static func _load(id: StringName) -> Texture2D:
