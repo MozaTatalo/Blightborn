@@ -22,11 +22,14 @@ var _hint_left: float = 0.0
 ## Fração de vida mostrada (escoa atrás da real, como a do herói).
 var _boss_ghost: float = 1.0
 var _font: Font
+var _time: float = 0.0
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_font = ThemeDB.fallback_font
+	# O ferro do selo da região é arte fina, reduzida: precisa de filtro liso.
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	if population:
 		population.boss_fell.connect(_on_boss_fell)
 	WorldState.region_event_started.connect(_on_region_event_started)
@@ -52,6 +55,7 @@ func _leads_to_refuge(exit: RoomExit) -> bool:
 
 
 func _process(delta: float) -> void:
+	_time += delta
 	_banner_left = maxf(_banner_left - delta, 0.0)
 	_hint_left = maxf(_hint_left - delta, 0.0)
 	if _boss() != null:
@@ -67,8 +71,8 @@ func _draw() -> void:
 	_text(_carried_line(), Vector2(8, 84), 300, HORIZONTAL_ALIGNMENT_LEFT, 8, TEXT_DIM)
 	if WorldState.mission() != null:
 		_text(_mission_line(), Vector2(8, 94), 400, HORIZONTAL_ALIGNMENT_LEFT, 8, EMBER)
-	elif WorldState.region_event != 0:
-		_text(WorldState.event_line().to_upper(), Vector2(0, 44), width, HORIZONTAL_ALIGNMENT_CENTER, 8, BLOOD)
+	else:
+		RegionSeal.draw(self, Vector2(width * 0.5, 20.0), _font, _time, true)
 
 	var boss := _boss()
 	if boss != null:
@@ -80,10 +84,10 @@ func _draw() -> void:
 		if left > 0.0:
 			@warning_ignore("integer_division")
 			_text("%s se ergue de novo em %d:%02d" % [map.layout.boss().title, int(left) / 60, int(left) % 60],
-				Vector2(0, 14), width, HORIZONTAL_ALIGNMENT_CENTER, 8, TEXT_DIM)
+				Vector2(0, 66), width, HORIZONTAL_ALIGNMENT_CENTER, 8, TEXT_DIM)
 			var slayer: String = WorldState.boss_slayers.get(map.layout.id, "")
 			if slayer != "":
-				_text("golpe final de %s" % slayer, Vector2(0, 24), width, HORIZONTAL_ALIGNMENT_CENTER, 8, TEXT_DIM)
+				_text("golpe final de %s" % slayer, Vector2(0, 76), width, HORIZONTAL_ALIGNMENT_CENTER, 8, TEXT_DIM)
 
 	if _banner_left > 0.0:
 		var alpha := clampf(_banner_left / 0.8, 0.0, 1.0) * clampf((BANNER_TIME - _banner_left) / 0.3, 0.0, 1.0)

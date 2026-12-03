@@ -19,6 +19,9 @@ extends Node2D
 @export var trade_menu: ListMenu
 @export var dialogue: DialogueBox
 
+## O mural da região (criado aqui; ver [RegionBoardMenu]).
+var region_menu: RegionBoardMenu
+
 
 func _ready() -> void:
 	if map == null or hero == null:
@@ -64,14 +67,34 @@ func _ready() -> void:
 		site.global_position = map.marker_position(&"works")
 		site.mark(map.prop_sprite(&"crate", site.global_position))
 		site.interacted.connect(works_menu.open)
+	# O mural da região: o que antes ficava escrito no topo da tela.
+	if trade_menu and map.layout.markers.has(&"region_board"):
+		region_menu = RegionBoardMenu.new()
+		region_menu.name = "RegionBoardMenu"
+		region_menu.hero = hero
+		trade_menu.add_sibling(region_menu)
+		region_menu.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		var board := Interactable.new()
+		board.name = "RegionBoardPoint"
+		board.prompt_title = "Ler o mural da região"
+		board.prompt_detail = "a praga, o chamado e o chefe do vale"
+		board.prompt_color = Color(0.85, 0.52, 0.22)
+		add_child(board)
+		board.global_position = map.marker_position(&"region_board")
+		board.mark(map.prop_sprite(&"war_board", board.global_position))
+		board.interacted.connect(region_menu.open)
+	# O sino e o estandarte do pátio.
+	if map.layout.markers.has(&"bell"):
+		var signals := RefugeSignals.new()
+		signals.name = "Signals"
+		add_child(signals)
+		signals.setup(map)
 	# As vozes de fundo do acampamento, que mudam com o estado da região.
 	var murmur := RefugeMurmur.new()
 	murmur.name = "Murmur"
 	add_child(murmur)
-	for marker: StringName in [&"campfire", &"collector"]:
+	for marker: StringName in [&"campfire", &"collector", &"camp_tents", &"camp_pot"]:
 		murmur.spots.append(map.marker_position(marker))
-	# As tendas (ver o layout do Refúgio), longe da borda da tela.
-	murmur.spots.append(map.to_global(Vector2(206.0, 0.0)))
 	if collector:
 		collector.global_position = map.marker_position(&"collector")
 		var talk := collector.get_node(^"Talk") as Interactable

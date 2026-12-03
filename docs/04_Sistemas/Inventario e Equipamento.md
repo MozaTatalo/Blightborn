@@ -18,7 +18,7 @@ Tirar da HUD o que não precisa estar sempre à vista e dar um lugar só para o 
 - **Online:** a conta do servidor manda. O jogo aplica na hora e o servidor confirma (pedidos `equip` e `unequip`); o herói oficial é refeito com os bônus das peças.
 
 ## HUD
-Com o inventário, o alto da tela ficou só com o medidor da praga no meio (Refúgio) e o nome da sala e os abates à direita (mundo). Saíram: "CINZAS", e o bloco da direita ("Online", praga, evento e chefe global), que repetia o medidor. O aviso da direita só aparece quando há problema: conectando, reconectando ou offline.
+Com o inventário, o alto da tela ficou só com o selo da região no meio (ver [[Lobby e Fluxo de Jogo]]) e o nome da sala e os abates à direita (mundo). Saíram: "CINZAS", e o bloco da direita ("Online", praga, evento e chefe global), que repetia o medidor. O aviso da direita só aparece quando há problema: conectando, reconectando ou offline.
 
 ## Parâmetros
 | Parâmetro | Valor | Onde |

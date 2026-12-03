@@ -26,16 +26,27 @@ Refúgio --[E na Brecha]--> Arena (ondas) --[Brecha de volta, a cada 3 ondas]-->
 ```
 
 ## O mapa: O Refúgio
-Pátio murado de 896 px de comprimento, visto de lado (`RefugeLayout`), montado pelo mesmo sistema da arena (ver [[Mapa e Cenario]]).
 
-| Região | O que tem | Leitura |
+O Refúgio é um **castelo tomado pelos sobreviventes** (2026-12-03): 2240 px de muralha com ameias (70 peças), cerca de 2,5 vezes o acampamento antigo. Layout em `src/world/map/layouts/refuge.gd`; as peças novas saem de `tools/art/props_castle.py`. Da esquerda para a direita:
+
+| Trecho | O que tem | Ponto nomeado |
 |---|---|---|
-| Centro | Fogueira, sacos de dormir, um toco | O pouco de calor que sobrou |
-| Muro do fundo | A Brecha: arco com a passagem tomada pela praga, dois braseiros, estaca de aviso | A saída é também a ameaça |
-| Canto esquerdo | Barracas remendadas | Gente ainda dorme aqui |
-| Canto direito | Caixotes, barris, o poço e a Coletora | Provisões contadas, e quem as vende |
-| Canto de baixo | Quatro covas, velas, espada quebrada | Os que não voltaram |
-| Canto de cima | A santa, com velas acesas | Alguém ainda reza |
+| Capela arruinada | vitral partido, altar, a santa (talentos), covas | `shrine` |
+| Bairro das barracas | pavilhão, tendas, varal, fogueira pequena, panelão, abrigo sob o andaime | `camp_tents`, `camp_pot` |
+| Pátio central | torre de menagem, fogueira grande (heróis), **mural da região**, estandarte, **farol da praga**, **sino** | `campfire`, `region_board`, `banner`, `beacon`, `bell` |
+| A Brecha | arco da praga (missões) | `arena_gate` |
+| Rua dos lojistas | banca da Abigail e duas bancas montadas, ainda sem dono | `collector`, `stall_apothecary`, `stall_smith` |
+| Canto de trabalho | passagem para o Pátio de Treino, canteiro das obras, poço, andaime de vigia | `training`, `works` |
+| Torre do portão | saída para a Estrada dos Enforcados (a torre fica na frente dos atores) | — |
+
+### A região dentro do Refúgio
+
+O que antes era texto no topo da tela (medidor da praga, estado, evento, chefe global) agora mora no pátio:
+
+- **Mural da região** (`RegionBoardMenu`, `src/ui/lobby/region_board_menu.gd`): painel só de leitura com a praga (número, tubo com as faixas e o que a faixa muda), o chamado em curso (meta e relógio), o chefe global e as obras de pé.
+- **Farol da praga** (`PlagueBeacon`): a chama diz a faixa de longe. Quase apagada = Contida; verde = Disputada; vermelha e alta = Tomada.
+- **Sino** e **estandarte de guerra** (`RefugeSignals`): o sino dá três badaladas quando um evento começa ou o chefe global desperta; o estandarte fica solto no mastro enquanto o chefe está de pé.
+- **Na tela** fica só o **selo da região** (`RegionSeal`, `src/ui/hud/region_seal.gd`): um medalhão pequeno no alto, ao centro, com o líquido na cor e na altura da praga, a palavra da faixa e, só quando há, o evento e o chefe. No mundo o selo mostra também a meta e o relógio do evento.
 
 ## Interações com outros sistemas
 - [[Mapa e Cenario]] — `ArenaMap` agora escolhe o layout por nome (`layout_id`) e os layouts têm pontos nomeados (`markers`).

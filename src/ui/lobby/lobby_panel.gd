@@ -1,17 +1,13 @@
 extends Control
 ## HUD do Refúgio: nome do lugar ao chegar, quem é o herói (as cinzas ficam no inventário),
-## resultado das incursões, o medidor da praga na região e dica de controles.
+## resultado das incursões, o selo da região ([RegionSeal]) e dica de controles.
 
 const TEXT := Color(0.82, 0.78, 0.70)
 const TEXT_DIM := Color(0.55, 0.52, 0.48)
 const EMBER := Color(0.85, 0.52, 0.22)
 const BANNER_TIME := 4.0
-const BLOOD := Color(0.70, 0.12, 0.10)
-const BLIGHT := Color(0.62, 0.78, 0.28)
-const FRAME := Color(0.04, 0.03, 0.03, 0.9)
-## Medidor da praga: tamanho da barra e distância do topo da tela (px).
-const GAUGE := Vector2(180.0, 6.0)
-const GAUGE_TOP := 22.0
+## Centro do selo da região, a partir do topo da tela (px).
+const SEAL_TOP := 20.0
 
 var _time: float = 0.0
 var _font: Font
@@ -20,6 +16,8 @@ var _font: Font
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_font = ThemeDB.fallback_font
+	# O ferro do selo da região é arte fina, reduzida: precisa de filtro liso.
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 
 
 func _process(delta: float) -> void:
@@ -47,40 +45,11 @@ func _draw() -> void:
 		_text("ÚLTIMA INCURSÃO  %s%d abates · %s" % [wave, RunRecord.last_kills, _last_ashes()],
 			Vector2(right, 24), 300, HORIZONTAL_ALIGNMENT_RIGHT, 8, TEXT_DIM)
 
-	_draw_plague_gauge()
+	# Da região, só o selo: o resto está no mural do pátio.
+	RegionSeal.draw(self, Vector2(size.x * 0.5, SEAL_TOP), _font, _time, false)
 
 	_text(Controls.hint(false) + "   ·   %s inventário   ·   Esc controles" % Controls.key(&"inventory") + "   ·   F11 tela cheia",
 		Vector2(0, size.y - 10), width, HORIZONTAL_ALIGNMENT_CENTER, 8, Color(TEXT_DIM, 0.8))
-
-
-## O medidor da praga na região, no alto e no meio: barra de 0 a 100 com
-## as marcas das faixas, o estado em palavras e o evento em curso. Quem
-## manda nos números é o servidor (ver [ServerRegion]).
-func _draw_plague_gauge() -> void:
-	if WorldState.plague < 0:
-		return
-	var origin := Vector2((size.x - GAUGE.x) * 0.5, GAUGE_TOP)
-	var band := clampi(WorldState.plague_band, 0, 2)
-	var color: Color = [TEXT_DIM, BLIGHT, BLOOD][band]
-	_text("A PRAGA NA REGIÃO", Vector2(0, origin.y - 5.0), size.x, HORIZONTAL_ALIGNMENT_CENTER, 8, TEXT)
-	draw_rect(Rect2(origin - Vector2.ONE, GAUGE + Vector2(2, 2)), FRAME)
-	draw_rect(Rect2(origin, Vector2(GAUGE.x * WorldState.plague / 100.0, GAUGE.y)), color)
-	# Marcas das faixas: abaixo da primeira está Contida; acima da segunda, Tomada.
-	for mark: float in [ServerRegion.CONTAINED_BELOW, ServerRegion.TAKEN_ABOVE]:
-		var x := origin.x + GAUGE.x * mark / 100.0
-		draw_line(Vector2(x, origin.y - 1.0), Vector2(x, origin.y + GAUGE.y + 1.0), Color(TEXT, 0.7), 1.0)
-	var state := "%d de 100   ·   %s" % [WorldState.plague, ["Contida", "Disputada", "Tomada"][band]]
-	if WorldState.plague_lock != 0 and WorldState.plague_lock_minutes > 0:
-		@warning_ignore("integer_division")
-		state += "   ·   %s, travada por %d h %02d" % ["vencida" if WorldState.plague_lock == 1 else "dominou a região",
-			WorldState.plague_lock_minutes / 60, WorldState.plague_lock_minutes % 60]
-	_text(state, Vector2(0, origin.y + GAUGE.y + 13.0), size.x, HORIZONTAL_ALIGNMENT_CENTER, 8, color)
-	var below := origin.y + GAUGE.y + 23.0
-	if WorldState.region_event != 0:
-		_text(WorldState.event_line().to_upper(), Vector2(0, below), size.x, HORIZONTAL_ALIGNMENT_CENTER, 8, BLOOD)
-		below += 10.0
-	if WorldState.global_boss_awake:
-		_text(WorldState.global_boss_line().to_upper(), Vector2(0, below), size.x, HORIZONTAL_ALIGNMENT_CENTER, 8, BLOOD)
 
 
 func _banner_sub() -> String:

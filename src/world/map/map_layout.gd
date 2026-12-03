@@ -24,8 +24,9 @@ var floor: StringName = &"stone"
 var walls: Dictionary[int, StringName] = {}
 ## Plataformas: x da ponta esquerda, altura acima do chão e largura (px).
 var platforms: Array[Dictionary] = []
-## Props: { "name": StringName, "at": Vector2 }. O y é quase sempre 0 (no
-## chão); negativo = em cima de alguma coisa.
+## Props: { "name": StringName, "at": Vector2, "front": bool }. O y é quase
+## sempre 0 (no chão); negativo = em cima de alguma coisa. "front" = parede
+## de verdade, desenhada na frente dos atores (ex.: a torre do portão).
 var props: Array[Dictionary] = []
 ## Detalhes rasteiros: { "name": StringName, "x": float, "flip": bool }.
 var decals: Array[Dictionary] = []
@@ -55,8 +56,8 @@ func add_platform(x: float, height: float, width: float) -> void:
 	platforms.append({"x": x, "height": height, "width": width})
 
 
-func add_prop(prop_name: StringName, x: float, lift: float = 0.0) -> void:
-	props.append({"name": prop_name, "at": Vector2(x, -lift)})
+func add_prop(prop_name: StringName, x: float, lift: float = 0.0, front: bool = false) -> void:
+	props.append({"name": prop_name, "at": Vector2(x, -lift), "front": front})
 
 
 func add_decal(decal_name: StringName, x: float, flip: bool = false) -> void:

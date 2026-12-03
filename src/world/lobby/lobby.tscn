@@ -23,6 +23,7 @@
 [ext_resource type="Script" path="res://src/ui/hud/skill_bar.gd" id="20_skillbar"]
 [ext_resource type="Script" path="res://src/ui/lobby/class_select_menu.gd" id="21_classes"]
 [ext_resource type="Script" path="res://src/world/rooms/refuge_border.gd" id="22_border"]
+[ext_resource type="PackedScene" path="res://src/world/props/beacon.tscn" id="23_beacon"]
 
 [sub_resource type="ShaderMaterial" id="Material_atmosphere"]
 shader = ExtResource("8_shader")
@@ -50,6 +51,7 @@ start_actor = NodePath("../Entities/Hero")
 layout_id = &"refuge"
 layout_seed = 2203
 prop_scenes = Dictionary[StringName, PackedScene]({
+&"beacon": ExtResource("23_beacon"),
 &"brazier": ExtResource("4_brazier"),
 &"campfire": ExtResource("5_campfire")
 })

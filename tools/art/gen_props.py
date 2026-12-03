@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import numpy as np
 
+import props_castle as castle
 import props_masonry as masonry
 import props_objects as objects
 from common import ASSETS, pack_atlas, save_json, save_png
@@ -81,6 +82,31 @@ def build_all() -> None:
     register("crate", objects.crate(2))
     register("tent", objects.tent(12))
     register("bedroll", objects.bedroll(6))
+
+    # O castelo tomado (o Refúgio).
+    for variant in range(4):
+        register(f"rampart_{variant}", castle.rampart(variant), "wall", outline=False)
+    register("keep", castle.keep(), "wall", outline=False)
+    register("chapel_wall", castle.chapel_wall(), "wall", outline=False)
+    register("gate_tower", castle.gate_tower(), "tower", outline=False)
+    for kind in range(3):
+        register(f"stall_{kind}", castle.stall(kind),
+                 light={"color": [1.0, 0.7, 0.4], "radius": 70, "energy": 0.7, "height": 38})
+    register("pavilion", castle.pavilion())
+    register("tent_b", objects.tent(31))
+    register("lean_to", castle.lean_to())
+    register("cart", castle.cart())
+    register("sacks", castle.sacks())
+    register("cauldron", castle.cauldron(), light={"color": FIRE, "radius": 70, "energy": 0.8, "height": 6})
+    register("laundry", castle.laundry())
+    register("table", castle.table())
+    register("anvil", castle.anvil())
+    register("war_board", castle.war_board(), light={"color": [1.0, 0.7, 0.4], "radius": 80, "energy": 0.8, "height": 24})
+    register("beacon", castle.beacon())
+    register("bell_frame", castle.bell_frame())
+    register("bell", castle.bell())
+    register("banner_furled", castle.banner(False))
+    register("banner_war", castle.banner(True))
 
     # A praga.
     for name, size, radius, energy in (("small", 14, 54, 0.55), ("medium", 24, 84, 0.75), ("large", 36, 118, 0.9)):

@@ -176,7 +176,7 @@ func _build_props() -> void:
 			_scenery.add_child(node)
 			_placed.append({"name": prop_name, "node": node})
 			continue
-		var sprite := _place(prop_name, at)
+		var sprite := _place(prop_name, at, _front if prop.get("front", false) else _scenery)
 		_placed.append({"name": prop_name, "node": sprite})
 		var light := _catalog.prop_light(prop_name)
 		if not light.is_empty():
