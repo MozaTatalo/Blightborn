@@ -35,7 +35,7 @@ func _draw() -> void:
 		_text(_banner_sub(), Vector2(0, 98), width, HORIZONTAL_ALIGNMENT_CENTER, 8, Color(TEXT_DIM, alpha))
 
 	# Retrato, nome e barras ficam com o HudBars; aqui só o alforje, logo abaixo.
-	_text(_supplies_line(), Vector2(9, 59), 300, HORIZONTAL_ALIGNMENT_LEFT, 8, TEXT_DIM)
+	_text(_supplies_line(), Vector2(8, 84), 300, HORIZONTAL_ALIGNMENT_LEFT, 8, TEXT_DIM)
 
 	var right := width - 308.0
 	_text("CINZAS %d" % Profile.ashes, Vector2(right, 14), 300, HORIZONTAL_ALIGNMENT_RIGHT, 8, EMBER)

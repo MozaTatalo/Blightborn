@@ -65,9 +65,9 @@ func _draw() -> void:
 		_text(map.layout.title.to_upper(), Vector2(width - 208, 14), 200, HORIZONTAL_ALIGNMENT_RIGHT, 8, TEXT)
 	_text("ABATES %d" % WorldState.kills, Vector2(width - 108, 24), 100, HORIZONTAL_ALIGNMENT_RIGHT, 8, TEXT_DIM)
 	_text("CINZAS %d" % RunRecord.carried_ashes, Vector2(width - 108, 34), 100, HORIZONTAL_ALIGNMENT_RIGHT, 8, EMBER)
-	_text(_carried_line(), Vector2(8, 34), 300, HORIZONTAL_ALIGNMENT_LEFT, 8, TEXT_DIM)
+	_text(_carried_line(), Vector2(8, 84), 300, HORIZONTAL_ALIGNMENT_LEFT, 8, TEXT_DIM)
 	if WorldState.mission() != null:
-		_text(_mission_line(), Vector2(8, 44), 400, HORIZONTAL_ALIGNMENT_LEFT, 8, EMBER)
+		_text(_mission_line(), Vector2(8, 94), 400, HORIZONTAL_ALIGNMENT_LEFT, 8, EMBER)
 	elif WorldState.region_event != 0:
 		_text(WorldState.event_line().to_upper(), Vector2(0, 44), width, HORIZONTAL_ALIGNMENT_CENTER, 8, BLOOD)
 
