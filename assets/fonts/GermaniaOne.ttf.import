@@ -2,13 +2,13 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://bheco58enlsme"
-path="res://.godot/imported/Cinzel.ttf-1e003c02bd9f5caf99829299b24c9916.fontdata"
+uid="uid://chcq0eg7t1vth"
+path="res://.godot/imported/GermaniaOne.ttf-73080310fb497371d8fda402a4f3cc2b.fontdata"
 
 [deps]
 
-source_file="res://assets/fonts/Cinzel.ttf"
-dest_files=["res://.godot/imported/Cinzel.ttf-1e003c02bd9f5caf99829299b24c9916.fontdata"]
+source_file="res://assets/fonts/GermaniaOne.ttf"
+dest_files=["res://.godot/imported/GermaniaOne.ttf-73080310fb497371d8fda402a4f3cc2b.fontdata"]
 
 [params]
 
