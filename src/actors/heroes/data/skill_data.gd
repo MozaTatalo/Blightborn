@@ -33,6 +33,8 @@ var ranks: Array[SkillData] = []
 var dim: float = 0.0
 ## Zoom da câmera durante a habilidade (1 = normal).
 var zoom: float = 1.0
+## Habilidade de fogo: a lâmina acende e a concentração inicial é de brasa.
+var ablaze: bool = false
 
 
 func max_level() -> int:

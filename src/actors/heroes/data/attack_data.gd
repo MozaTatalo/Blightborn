@@ -40,6 +40,9 @@ extends Resource
 ## classe), [code]&"fire"[/code] ou vazio.
 @export var charge: StringName = &""
 
+## A lâmina arde enquanto esta batida toca (ver tools/art/gen_blade_fire.py).
+@export var ablaze: bool = false
+
 ## Acertos próprios (projéteis, áreas). Vazio = usa o hitbox corpo a corpo do
 ## herói. Habilidades e classes à distância preenchem (ver [SkillKit]).
 var strikes: Array[SkillStrike] = []

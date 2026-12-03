@@ -146,6 +146,8 @@ var afterimage_time: float = 0.0
 ## Segundos já passados na próxima animação pedida (o mergulho pousa direto
 ## no quadro do impacto). Quem pede a animação define e zera em seguida.
 var animation_start: float = 0.0
+## Boneco de outro jogador: o servidor avisa que a lâmina dele está acesa.
+var remote_ablaze: bool = false
 ## Treino: habilidades não entram em recarga.
 var free_skills: bool = false
 var animated_steps: bool = false
@@ -365,6 +367,13 @@ func drop_through() -> void:
 func set_facing(screen_dir: Vector2) -> void:
 	facing = SideView.side_of(screen_dir, facing)
 	hitbox.aim(facing)
+
+
+## A lâmina está em chamas: uma habilidade de fogo está em execução.
+func blade_ablaze() -> bool:
+	if remote_ablaze:
+		return true
+	return current_attack != null and current_attack.ablaze and state_machine.get_current_state_name() == &"Skill"
 
 
 func play_animation(animation: StringName) -> void:

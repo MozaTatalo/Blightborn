@@ -976,7 +976,7 @@ func _send_snapshots(room: ServerRoom) -> void:
 
 
 func _flags(hero: Hero) -> int:
-	return (1 if hero.facing.x > 0.0 else 0) | (2 if hero.grounded else 0)
+	return (1 if hero.facing.x > 0.0 else 0) | (2 if hero.grounded else 0) | (4 if hero.blade_ablaze() else 0)
 
 
 ## Pacote pronto, confiável. Jogador sem conexão (segurado na sala) não recebe nada.

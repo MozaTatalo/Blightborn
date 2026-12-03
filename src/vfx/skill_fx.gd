@@ -40,7 +40,7 @@ func _ready() -> void:
 	_seed = randi()
 	if light_energy > 0.0:
 		_light = PointLight2D.new()
-		_light.texture = _glow_texture()
+		_light.texture = glow_texture()
 		_light.color = light_color if light_color.a > 0.0 else color
 		_light.position = Vector2(distance * side, SideView.CHEST.y)
 		var reach := radius * 2.0 + 28.0
@@ -130,7 +130,7 @@ static func ease_out(value: float) -> float:
 	return 1.0 - pow(1.0 - v, 3.0)
 
 
-static func _glow_texture() -> GradientTexture2D:
+static func glow_texture() -> GradientTexture2D:
 	var gradient := Gradient.new()
 	gradient.set_color(0, Color.WHITE)
 	gradient.set_color(1, Color.BLACK)

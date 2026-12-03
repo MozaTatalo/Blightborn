@@ -1,5 +1,8 @@
 """Efeitos de habilidade em pixel art, quadro a quadro (assets/vfx).
 
+- slash_fire_<raio>.png e slash_fire_up_<raio>.png: o corte em chamas (desce
+  ou sobe); wave_fire.png: a onda de corte em fogo. A lâmina acesa do herói
+  sai de gen_blade_fire.py.
 - fire_small.png, fire_mid.png, fire_tall.png, fire_pillar.png: chamas em
   laço de quatro tamanhos, com a mesma rampa de cor dos braseiros. O jogo monta paredes,
   colunas e incêndios pondo várias lado a lado (ver src/vfx/pyre_fx.gd).
@@ -233,9 +236,9 @@ def glint_sheet(ramp: list, size: int = 41) -> np.ndarray:
 WAVE_FRAMES = 6
 
 
-def wave_sheet(width: int = 36, height: int = 72) -> np.ndarray:
+def wave_sheet(width: int = 36, height: int = 72, ramp: list = BLADE, ragged: float = 7.0) -> np.ndarray:
     """Onda de corte: uma lua em pé que voa para a direita, com a borda de
-    trás se desfazendo em lascas."""
+    trás se desfazendo em lascas (ou em labaredas, com a rampa de fogo)."""
     sheet = np.zeros((height, width * WAVE_FRAMES, 4), dtype=np.uint8)
     py, px = np.mgrid[0:height, 0:width]
     x = px + 0.5
@@ -246,11 +249,75 @@ def wave_sheet(width: int = 36, height: int = 72) -> np.ndarray:
         front = np.hypot((x - (width - 3 - outer * 0.52)) / 0.52, y)      # elipse da frente
         gut = 9.0 + 1.5 * np.sin(phase)
         back = np.hypot((x - (width - 3 - outer * 0.52 - gut)) / 0.50, y * 1.08)
-        tear = (hash2(px // 3 - frame, py // 2, 5) - 0.5) * 7.0             # lascas correndo para trás
+        tear = (hash2(px // 3 - frame, py // 2, 5) - 0.5) * ragged          # lascas correndo para trás
         body = (front < outer) & (back + tear > outer)
         depth = (outer - front) / 9.0
         tones = np.where(depth < 0.22, 6, np.where(depth < 0.5, 5, np.where(depth < 0.8, 4, 3)))
-        _outlined(sheet[:, frame * width:(frame + 1) * width], body, tones, BLADE, BLADE[0])
+        _outlined(sheet[:, frame * width:(frame + 1) * width], body, tones, ramp, ramp[0 if ramp is BLADE else 1])
+    return sheet
+
+
+#: Raios (px) das folhas de corte em chamas; o jogo usa a mais próxima.
+SLASH_SIZES = (30, 50, 82)
+#: O arco do corte, de cima para baixo (graus; 0 = para a frente).
+SLASH_ARC = (-100.0, 66.0)
+
+
+def flame_slash_sheet(radius: int, seed: int, rising: bool = False) -> np.ndarray:
+    """Corte em chamas: a lua do golpe desce na frente do herói feita de fogo,
+    com o fio claro por fora e a borda de dentro rasgada; depois esfria e se
+    solta em labaredas que sobem. Com ``rising`` o mesmo arco é varrido de
+    baixo para cima (as labaredas continuam subindo)."""
+    ramp = RAMPS["fire"]
+    pad = 14
+    width = radius + pad * 2
+    height = radius * 2 + pad * 2 + 40  # folga para as labaredas subirem
+    sheet = np.zeros((height, width * FRAMES, 4), dtype=np.uint8)
+    py, px = np.mgrid[0:height, 0:width]
+    x = px + 0.5 - pad
+    y = py + 0.5 - height / 2
+    theta = np.arctan2(y, x)
+    dist = np.hypot(x, y)
+    start, end = np.radians(SLASH_ARC[0]), np.radians(SLASH_ARC[1])
+    whole = (theta - start) / (end - start)                 # 0 no alto, 1 embaixo
+    blade = 7.0 + radius * 0.18
+    rng = np.random.default_rng(seed)
+    count = 7 + radius // 5
+    spot = np.sort(rng.random(count))                       # onde cada labareda nasce no arco
+    tall = 9.0 + rng.random(count) * (8.0 + radius * 0.2)
+    wide = 2.2 + rng.random(count) * 2.2
+    sway = rng.random(count) * 6.28
+    for frame in range(FRAMES):
+        t = (frame + 0.5) / FRAMES
+        head = _ease(t / 0.38)
+        tail = min(max((t - 0.30) / 0.70, 0.0), 1.0) ** 1.3
+        swept = 1 - whole if rising else whole
+        along = (swept - tail) / max(head - tail, 1e-3)
+        jag = 1 + 0.9 * (hash2((theta * radius / 3.0).astype(int), frame, seed) - 0.5)
+        thick = blade * np.sin(np.pi * np.clip(whole, 0, 1)) ** 0.7 * (1 - 0.45 * t) * jag
+        depth = (radius - dist) / np.maximum(thick, 1e-3)   # 0 no fio, 1 por dentro
+        body = (along >= 0) & (along <= 1) & (depth >= 0) & (depth <= 1) & (thick > 0.9)
+        cool = int(t * 2.6)
+        tones = np.where(depth < 0.28, 6, np.where(depth < 0.55, 5, np.where(depth < 0.8, 4, 3))) - cool
+        # Labaredas: nascem onde a ponta do corte já passou, sobem e morrem.
+        for index in range(count):
+            born = (1 - spot[index] if rising else spot[index]) * 0.38 + 0.04
+            life = (t - born) / 0.55
+            if life <= 0 or life >= 1:
+                continue
+            angle = start + (end - start) * spot[index]
+            root_x, root_y = np.cos(angle) * (radius - 2), np.sin(angle) * (radius - 2)
+            grow = np.sin(np.pi * min(life * 1.25, 1.0)) ** 0.6
+            lift = life * 6.0
+            up = (root_y - lift) - y                          # altura acima da raiz
+            frac = up / max(tall[index] * grow, 1.0)
+            centre = root_x - 3.0 * life + np.sin(up * 0.6 + sway[index] + frame * 1.3) * 1.2 * np.clip(frac, 0, 1)
+            half = wide[index] * np.clip(1 - frac, 0, 1) ** 0.8 * (1 - 0.5 * life)
+            tongue = (frac >= 0) & (frac <= 1) & (np.abs(x - centre) <= np.maximum(half, 0.5)) & (half > 0.3)
+            tone = np.where(frac < 0.3, 5, np.where(frac < 0.65, 4, 3)) - int(life * 2.2)
+            tones = np.where(tongue & ~body, tone, tones)
+            body |= tongue
+        _outlined(sheet[:, frame * width:(frame + 1) * width], body, np.maximum(tones, 2), ramp, ramp[1])
     return sheet
 
 
@@ -268,6 +335,10 @@ def main() -> None:
     save_png(glint_sheet(BLADE), vfx / "glint.png")
     save_png(glint_sheet(RAMPS["fire"]), vfx / "glint_fire.png")
     save_png(wave_sheet(), vfx / "wave.png")
+    save_png(wave_sheet(ramp=RAMPS["fire"], ragged=13.0), vfx / "wave_fire.png")
+    for radius in SLASH_SIZES:
+        save_png(flame_slash_sheet(radius, radius + 3), vfx / f"slash_fire_{radius}.png")
+        save_png(flame_slash_sheet(radius, radius + 5, True), vfx / f"slash_fire_up_{radius}.png")
 
 
 if __name__ == "__main__":

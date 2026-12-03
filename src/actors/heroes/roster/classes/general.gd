@@ -70,6 +70,9 @@ static func _directionals() -> Dictionary[StringName, AttackData]:
 	return {ClassData.SIDE: side, ClassData.UP: up, ClassData.DOWN: down}
 
 
+# O elemento do Aurélio é o fogo: nas três primeiras a lâmina acende e os
+# cortes, o giro e os riscos saem em chamas ([method SkillKit.ignite]); a IV
+# já é fogo do começo ao fim.
 # As quatro habilidades sobem de tom: a I é um corte seco, a II já tem
 # desfecho, a III é uma coreografia e a IV para a arena para acontecer.
 # Cada uma tem três níveis: o 3 é a encenação completa, o 1 e o 2 terminam
@@ -90,9 +93,9 @@ static func _passing_cut(level: int) -> SkillData:
 		"Avança com dois cortes seguidos.",
 		"Avança com dois cortes que ficam no ar e estouram em seguida.",
 	][level - 1]
-	return SkillKit.skill(&"passing_cut", 1, "Corte de Passagem", text, [
+	return SkillKit.ignite(SkillKit.skill(&"passing_cut", 1, "Corte de Passagem", text, [
 		SkillKit.beat(RUN, Vector3(0.10, 0.16, 0.24 if level < 3 else 0.42), 250.0, strikes),
-	])
+	]))
 
 
 ## II · Meia-Lua. Nível 1: um giro com dois acertos. Nível 2: mais um corte
@@ -103,6 +106,8 @@ static func _half_moon(level: int) -> SkillData:
 		SkillKit.beat(SPIN, Vector3(0.08, 0.30, 0.10 if level > 1 else 0.24), 30.0, [
 			SkillKit.around(18, 34.0, 160.0, false, &"", 0.04),
 			SkillKit.look(SkillKit.around(22, 40.0, 200.0, true, &"", 0.18), &"moon"),
+			# O giro deixa uma roda de chamas baixas no chão (só cenografia).
+			SkillKit.look(SkillKit.around(0, 40.0, 0.0, false, &"", 0.12), &"fire_trail", 0.6),
 		], true),
 	]
 	if level >= 3:
@@ -117,7 +122,7 @@ static func _half_moon(level: int) -> SkillData:
 		"Um giro largo e um corte para cima.",
 		"Um giro largo e uma onda de corte que atravessa a fila.",
 	][level - 1]
-	return SkillKit.skill(&"half_moon", 2, "Meia-Lua", text, beats)
+	return SkillKit.ignite(SkillKit.skill(&"half_moon", 2, "Meia-Lua", text, beats))
 
 
 ## III · Sete Covas. Nível 1: entra correndo, três cortes e o corte final.
@@ -157,7 +162,8 @@ static func _seven_graves(level: int) -> SkillData:
 		"Seis riscos que ficam no ar e um sétimo corte que estoura todos.",
 		"Seis riscos no ar; ele segura a lâmina e o sétimo corte estoura todos de uma vez.",
 	][level - 1]
-	return SkillKit.stage(SkillKit.skill(&"seven_graves", 3, "Sete Covas", text, beats), 0.45 if level >= 3 else 0.0)
+	return SkillKit.stage(SkillKit.ignite(SkillKit.skill(&"seven_graves", 3, "Sete Covas", text, beats)),
+		0.45 if level >= 3 else 0.0)
 
 
 ## IV · Pira da Vila. Nível 1: carrega o fogo, salta e crava a lâmina numa

@@ -13,7 +13,10 @@ const AREA_LIFE := 0.12
 const ENEMY_HURTBOX_MASK := 16
 ## Folha da onda de corte (tools/art/gen_fx.py).
 const WAVE: Texture2D = preload("res://assets/vfx/wave.png")
+const WAVE_FIRE: Texture2D = preload("res://assets/vfx/wave_fire.png")
 const WAVE_FRAMES := 6
+## Passo (px) entre as brasas que a onda de fogo deixa para trás.
+const EMBER_STEP := 14.0
 
 var strike: SkillStrike
 var color: Color = Color.WHITE
@@ -62,7 +65,7 @@ func _ready() -> void:
 	super()
 	var mat := CanvasItemMaterial.new()
 	# A onda é folha de pixel art opaca; o resto brilha somando luz.
-	if strike == null or strike.fx != &"wave":
+	if strike == null or not _is_wave():
 		mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
 	material = mat
@@ -73,6 +76,8 @@ func _physics_process(delta: float) -> void:
 	if strike.shape == SkillStrike.Shape.BOLT:
 		var step := strike.speed * delta
 		global_position += _direction * step
+		if strike.fx == &"fire_wave" and int(_travelled / EMBER_STEP) != int((_travelled + step) / EMBER_STEP):
+			Vfx.embers(global_position + SideView.CHEST + Vector2(0.0, randf_range(-20.0, 20.0)), 2)
 		_travelled += step
 		if _travelled >= strike.reach:
 			queue_free()
@@ -87,17 +92,20 @@ func _draw() -> void:
 	if strike.shape != SkillStrike.Shape.BOLT:
 		return
 	var lift := SideView.CHEST
-	if strike.fx == &"wave":
+	if _is_wave():
 		# Onda de corte: uma lua em pé, em pixel art, que voa de frente.
-		var cell := Vector2(WAVE.get_width() / float(WAVE_FRAMES), WAVE.get_height())
+		var fire := strike.fx == &"fire_wave"
+		var sheet := WAVE_FIRE if fire else WAVE
+		var tint := Color.WHITE if fire else color
+		var cell := Vector2(sheet.get_width() / float(WAVE_FRAMES), sheet.get_height())
 		var frame := int(_travelled / strike.speed * 14.0) % WAVE_FRAMES
 		var nose := strike.radius + 3.0
 		var region := Rect2(frame * cell.x, 0, cell.x, cell.y)
 		if _direction.x < 0.0:
 			var corner := (lift + Vector2(-nose, -cell.y * 0.5)).round()
-			draw_texture_rect_region(WAVE, Rect2(corner + Vector2(cell.x, 0.0), Vector2(-cell.x, cell.y)), region, color)
+			draw_texture_rect_region(sheet, Rect2(corner + Vector2(cell.x, 0.0), Vector2(-cell.x, cell.y)), region, tint)
 		else:
-			draw_texture_rect_region(WAVE, Rect2((lift + Vector2(nose - cell.x, -cell.y * 0.5)).round(), cell), region, color)
+			draw_texture_rect_region(sheet, Rect2((lift + Vector2(nose - cell.x, -cell.y * 0.5)).round(), cell), region, tint)
 		return
 	# Projétil: um traço claro com cauda, na altura do corpo.
 	var tail := -_direction * (10.0 + strike.radius)
@@ -114,13 +122,17 @@ func _announce() -> void:
 	var feet := global_position - _direction * strike.distance if strike.shape == SkillStrike.Shape.FRONT else global_position
 	var side := -1.0 if _direction.x < 0.0 else 1.0
 	var kind := strike.visual()
+	# Efeito em chamas não leva a cor da classe: estilhaços e luz são de fogo.
+	var fiery := String(kind).begins_with("fire_")
+	if fiery:
+		color = PyreFx.FLAME
 	Vfx.skill(kind, feet, side, color, strike.radius, strike.distance if strike.shape == SkillStrike.Shape.FRONT else 0.0,
 		strike.heavy, strike.fx_time)
-	if kind == &"scar" or kind == &"none":
+	if kind == &"scar" or kind == &"fire_scar" or kind == &"none":
 		return
 	# Os golpes grandes sacodem a tela mesmo sem acertar ninguém.
 	match kind:
-		&"cleave", &"quake":
+		&"cleave", &"fire_cleave", &"quake":
 			GameFeel.shake(0.45)
 		&"eruption":
 			GameFeel.shake(0.8)
@@ -134,6 +146,12 @@ func _announce() -> void:
 		Vfx.dust(feet + Vector2(side * strike.distance, 0.0), 6)
 	if strike.affliction == &"burn":
 		Vfx.embers(burst_at, 10)
+	elif fiery:
+		Vfx.embers(burst_at, 5)
+
+
+func _is_wave() -> bool:
+	return strike.fx == &"wave" or strike.fx == &"fire_wave"
 
 
 func _on_hit_landed(_hurtbox: Hurtbox) -> void:

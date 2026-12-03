@@ -142,6 +142,7 @@ func render(target: float, delta: float) -> void:
 		hero.global_position = (from["pos"] as Vector2).lerp(to["pos"], weight)
 		hero.visible = true
 		hero.set_facing(Vector2.RIGHT if int(from["flags"]) & 1 else Vector2.LEFT)
+		hero.remote_ablaze = int(from["flags"]) & 4 != 0
 		if int(from["animation"]) != int(puppet["animation"]) or int(from["serial"]) != int(puppet["serial"]):
 			puppet["animation"] = from["animation"]
 			puppet["serial"] = from["serial"]

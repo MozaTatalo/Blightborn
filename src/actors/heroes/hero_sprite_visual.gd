@@ -19,6 +19,10 @@ const TRAIL_SUBSTEPS := 3
 const GHOST := Color(0.55, 0.68, 0.80)
 const GHOST_INTERVAL := 0.035
 const GHOST_LIFE := 0.25
+## Quadros por segundo da labareda da lâmina acesa.
+const BLADE_FIRE_FPS := 12.0
+const BLADE_EMBER_INTERVAL := 0.06
+const BLADE_LIGHT := 1.4
 
 @export var hero: Hero
 
@@ -37,6 +41,13 @@ var _last_swing: float = -1.0
 var _impact_done: bool = false
 ## Último quadro mostrado, para soltar o passo só na troca de quadro.
 var _last_frame: int = -1
+## Lâmina em chamas: folha de fogo por cima do corpo (tools/art/gen_blade_fire.py).
+## Só existe para herói que tem a folha "<folha>_fire".
+var _blade_fire: Sprite2D
+var _blade_light: PointLight2D
+## { frame, phases, animations: nome -> coluna, centers: [[x, y], ...] }.
+var _blade_info: Dictionary = {}
+var _blade_ember_timer: float = 0.0
 
 
 func _ready() -> void:
@@ -58,6 +69,7 @@ func _ready() -> void:
 	_aura.color = hero.data.glow_color
 	_aura.weapon_color = hero.hero_class.trail_color
 	add_child(_aura)
+	_setup_blade_fire()
 
 
 func _process(delta: float) -> void:
@@ -72,6 +84,7 @@ func _process(delta: float) -> void:
 	body.modulate.a = _body_alpha()
 	_update_trail()
 	_update_aura()
+	_update_blade_fire(frame, delta)
 
 	hero.afterimage_time = maxf(hero.afterimage_time - delta, 0.0)
 	if _animation == &"dodge" or hero.afterimage_time > 0.0:
@@ -144,6 +157,67 @@ func _heavy_impact() -> void:
 	Vfx.ring(at, Color(hero.hero_class.trail_color, 0.8), 30.0)
 	Vfx.dust(at, 7)
 	Vfx.sparks(at + Vector2(0, -4), Vector2.UP, 5)
+
+
+## Monta a camada de fogo da lâmina, se a folha do herói tiver uma.
+func _setup_blade_fire() -> void:
+	var path := sheet_path + "_fire"
+	if not ResourceLoader.exists(path + ".png") or not ResourceLoader.exists(path + ".json"):
+		return
+	var json := load(path + ".json") as JSON
+	if json == null or not (json.data is Dictionary):
+		return
+	_blade_info = json.data
+	_blade_fire = Sprite2D.new()
+	_blade_fire.name = "BladeFire"
+	_blade_fire.texture = load(path + ".png") as Texture2D
+	_blade_fire.region_enabled = true
+	_blade_fire.centered = false
+	_blade_fire.visible = false
+	# O fogo não espera a luz da cena: brilha no escuro.
+	var mat := CanvasItemMaterial.new()
+	mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	_blade_fire.material = mat
+	add_child(_blade_fire)
+	move_child(_blade_fire, body.get_index() + 1)
+	_blade_light = PointLight2D.new()
+	_blade_light.name = "BladeLight"
+	_blade_light.texture = SkillFx.glow_texture()
+	_blade_light.color = PyreFx.FLAME
+	_blade_light.energy = 0.0
+	_blade_light.scale = Vector2.ONE * 2.6
+	add_child(_blade_light)
+
+
+## Mostra o quadro de fogo que casa com o quadro do corpo enquanto uma
+## habilidade de fogo toca; a labareda troca sozinha para o fogo tremer.
+func _update_blade_fire(frame: int, delta: float) -> void:
+	if _blade_fire == null:
+		return
+	var starts: Dictionary = _blade_info.get("animations", {})
+	var lit := hero.blade_ablaze() and starts.has(String(_animation)) and _animation != &"dead"
+	_blade_fire.visible = lit
+	_blade_light.energy = move_toward(_blade_light.energy, BLADE_LIGHT if lit else 0.0, delta * 9.0)
+	if not lit:
+		return
+	var size := sheet.frame_size
+	var column := int(starts[String(_animation)]) + frame
+	var phase := int(_time * BLADE_FIRE_FPS) % int(_blade_info.get("phases", 1))
+	_blade_fire.region_rect = Rect2(column * size.x, phase * size.y, size.x, size.y)
+	_blade_fire.flip_h = body.flip_h
+	_blade_fire.offset = body.offset
+	_blade_fire.scale = body.scale
+	var centers: Array = _blade_info.get("centers", [])
+	if column >= centers.size() or float(centers[column][0]) < 0.0:
+		return
+	var at := (Vector2(float(centers[column][0]), float(centers[column][1])) - sheet.pivot) * sheet.scale
+	if facing_left:
+		at.x = -at.x
+	_blade_light.position = at
+	_blade_ember_timer -= delta
+	if _blade_ember_timer <= 0.0:
+		_blade_ember_timer = BLADE_EMBER_INTERVAL
+		Vfx.embers(global_position + at + Vector2(randf_range(-9.0, 9.0), randf_range(-5.0, 5.0)), 1)
 
 
 func _update_aura() -> void:

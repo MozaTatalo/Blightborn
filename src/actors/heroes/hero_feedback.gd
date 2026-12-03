@@ -100,7 +100,9 @@ func skill_cast(skill: SkillData) -> void:
 		GameFeel.hitstop(ULTIMATE_FREEZE)
 		GameFeel.shake(0.5)
 	Sfx.play(&"skill_ult" if skill.tier >= 4 else &"skill_cast", -3.0, 1.3 - 0.12 * skill.tier)
-	Vfx.cast(_hero.global_position, _hero.hero_class.trail_color, skill.tier)
+	Vfx.cast(_hero.global_position, PyreFx.FLAME if skill.ablaze else _hero.hero_class.trail_color, skill.tier)
+	if skill.ablaze:
+		Vfx.embers(_hero.global_position + SideView.CHEST, 8)
 	if skill.dim > 0.0:
 		Vfx.dim(_hero, skill.dim, skill.total_duration())
 	if skill.zoom != 1.0:

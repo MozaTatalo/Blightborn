@@ -60,6 +60,25 @@ static func stage(data: SkillData, dim: float, zoom: float = 1.0) -> SkillData:
 	return data
 
 
+## Põe fogo na habilidade: a lâmina arde do começo ao fim e cada acerto troca
+## o efeito pela versão em chamas (corte, giro, risco e onda). Só o visual
+## muda; dano e mal causado ficam como estavam.
+static func ignite(data: SkillData) -> SkillData:
+	const FIRE := {
+		&"slash": &"fire_slash", &"rising": &"fire_rising", &"cleave": &"fire_cleave",
+		&"moon": &"fire_moon", &"scar": &"fire_scar", &"wave": &"fire_wave",
+	}
+	data.ablaze = true
+	for beat: AttackData in data.beats:
+		beat.ablaze = true
+		if beat.charge == &"blade":
+			beat.charge = &"fire"
+		for strike: SkillStrike in beat.strikes:
+			var kind := strike.visual()
+			strike.fx = FIRE.get(kind, kind)
+	return data
+
+
 ## Batida de habilidade (ou golpe básico com acertos próprios). Fases em
 ## segundos: antecipação, ativo, recuperação.
 static func beat(animation: StringName, phases: Vector3, lunge: float, strikes: Array[SkillStrike],

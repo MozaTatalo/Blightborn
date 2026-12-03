@@ -72,7 +72,9 @@ func ring(at: Vector2, color: Color, radius: float = 22.0) -> void:
 ## Efeito de habilidade em visão lateral (ver [SkillFx]). [param kind]:
 ## [code]slash[/code], [code]rising[/code], [code]cleave[/code], [code]moon[/code],
 ## [code]quake[/code], [code]pyre[/code], [code]scar[/code], [code]fire_moon[/code],
-## [code]eruption[/code], [code]inferno[/code] ou [code]none[/code].
+## [code]eruption[/code], [code]inferno[/code], as versões em chamas
+## [code]fire_slash[/code], [code]fire_rising[/code], [code]fire_cleave[/code],
+## [code]fire_scar[/code] e [code]fire_trail[/code], ou [code]none[/code].
 ## [param side] é +1 (direita) ou -1. [param time] > 0 troca a duração.
 func skill(kind: StringName, at: Vector2, side: float, color: Color, radius: float, distance: float = 0.0,
 		heavy: bool = false, time: float = 0.0) -> void:
@@ -89,6 +91,24 @@ func skill(kind: StringName, at: Vector2, side: float, color: Color, radius: flo
 			crack.both_sides = false
 			nodes.append(cut)
 			nodes.append(crack)
+		&"fire_slash", &"fire_rising":
+			color = PyreFx.FLAME
+			var flame_cut := FlameSlashFx.new()
+			flame_cut.downward = kind == &"fire_slash"
+			nodes.append(flame_cut)
+		&"fire_cleave":
+			color = PyreFx.FLAME
+			var flame_cleave := FlameSlashFx.new()
+			flame_cleave.cleave = true
+			var scorch := QuakeFx.new()
+			scorch.both_sides = false
+			nodes.append(flame_cleave)
+			nodes.append(scorch)
+		&"fire_scar":
+			color = PyreFx.FLAME
+			var ember_scar := ScarFx.new()
+			ember_scar.fire = true
+			nodes.append(ember_scar)
 		&"moon":
 			nodes.append(MoonFx.new())
 		&"fire_moon":
@@ -96,6 +116,12 @@ func skill(kind: StringName, at: Vector2, side: float, color: Color, radius: flo
 			var blaze_ring := MoonFx.new()
 			blaze_ring.fire = true
 			nodes.append(blaze_ring)
+		&"fire_trail":
+			# Chamas baixas no chão: o rastro que um giro em fogo deixa.
+			var low := PyreFx.new()
+			low.tall = 0.5
+			low.light_energy = 1.2
+			nodes.append(low)
 		&"quake":
 			nodes.append(QuakeFx.new())
 		&"pyre":
