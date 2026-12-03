@@ -27,7 +27,7 @@ Escada lateral em **rampa**: o herói sobe e desce andando na diagonal, sem pula
 ## Notas técnicas
 - A rampa é uma caixa girada, de mão única, na camada `SideView.STAIR_LAYER` (64). O herói tem a camada na máscara; `Hero.steer_stairs()` liga e desliga a cada passo, só a partir da entrada e do estado (por isso o servidor e a correção da rede chegam ao mesmo lugar). `on_stair` entra no momento salvo do herói.
 - Num mapa de palco: `layout.add_stairs(pé_x, altura_do_pé, altura_do_topo, lado, coberta)`; devolve o x do topo. O `ArenaMap` cria o nó. Em outro tipo de mapa: `Stairs.build(pé, topo, coberta)` e `add_child`.
-- Teste: `godot --headless -s tools/tests/stairs.gd` (sobe ao andaime, cruza o alçapão, desce à adega, volta, e passa pelo pé segurando "baixo").
+- Teste: `godot --headless -s tools/tests/stairs.gd` (passa pelo pé segurando "baixo", volta por baixo da escada, sobe ao andaime e desce andando).
 
 ## Questões em aberto
 - Inimigos ainda não têm a camada das escadas na máscara nem sabem procurá-las.

@@ -1,13 +1,12 @@
 extends SceneTree
-## Escadas em rampa do Refúgio: o herói sobe ao andaime andando, cai da ponta
-## dele, passa por cima do alçapão sem descer, desce à adega segurando
-## "baixo" e volta ao pátio pela mesma escada.
+## Escada em rampa do Refúgio: segurando "baixo" o herói passa pelo pé sem
+## subir, volta por baixo dela, sobe ao andaime andando e desce pela mesma
+## escada.
 ##
 ## Uso: godot --headless -s tools/tests/stairs.gd
 ## (com xvfb e uma PASTA depois de "--", guarda capturas de cada andar).
 
 const DECK := -112.0
-const CELLAR := 128.0
 
 var _frame: int = 0
 var _phase: int = 0
@@ -67,35 +66,22 @@ func _on_frame() -> void:
 		_next("tempo esgotado na fase %d" % _phase, false)
 		_phase = 99
 	match _phase:
-		0:  # até a ponta esquerda, passando por baixo da escada
-			_hold([&"move_left"])
-			if _x() < 16.0:
-				_next("passou por baixo da escada até a ponta", absf(_y()) < 2.0)
-		1:  # sobe a rampa andando
-			_hold([&"move_right"])
-			if _x() > 260.0:
-				_next("subiu ao andaime andando", absf(_y() - DECK) < 3.0)
-		2:  # cai da ponta do andaime e segue até o alçapão
-			_hold([&"move_right"])
-			if _x() > 1700.0:
-				_next("andou por cima do alçapão sem descer", absf(_y()) < 2.0)
-		3:  # volta e desce segurando baixo
+		0:  # segurando baixo, o pé da escada não puxa para cima
 			_hold([&"move_left", &"move_down"])
-			if _x() < 1440.0:
-				_next("desceu à adega pela escada", absf(_y() - CELLAR) < 3.0)
-		4:  # sobe de volta
-			_hold([&"move_right"])
-			if _x() > 1700.0:
-				_next("voltou ao pátio pela escada", absf(_y()) < 2.0)
-		5:  # segurando baixo, o pé da escada do andaime não puxa para cima
-			_hold([&"move_left"])
 			if _x() < 16.0:
-				_phase_frames = 0
-				_phase = 6
-		6:
-			_hold([&"move_right", &"move_down"])
-			if _x() > 260.0:
 				_next("segurando baixo, passou pelo pé sem subir", absf(_y()) < 2.0)
+		1:  # volta, passa por baixo da escada e chega ao pé dela
+			_hold([&"move_right"])
+			if _x() > 700.0:
+				_next("passou por baixo da escada sem subir", absf(_y()) < 2.0)
+		2:  # sobe a rampa andando para a esquerda
+			_hold([&"move_left"])
+			if _x() < 400.0:
+				_next("subiu ao andaime andando", absf(_y() - DECK) < 3.0)
+		3:  # desce pela mesma escada andando
+			_hold([&"move_right"])
+			if _x() > 700.0:
+				_next("desceu a escada andando", absf(_y()) < 2.0)
 		_:
 			_hold([])
 			print("escadas: %s" % ("FALHOU" if _failed else "OK"))

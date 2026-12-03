@@ -4,23 +4,23 @@ extends RefCounted
 ## plataforma de lado. É o único lugar seguro: não há inimigos aqui.
 ##
 ## Uma muralha com ameias de 56 peças (duas vezes o acampamento antigo) e
-## três andares ligados por escadas em rampa (ver [Stairs]):
-## - [b]térreo[/b], da esquerda para a direita: a escada do andaime, o
-##   bairro das barracas, a capela com a santa (talentos), o pátio da torre
-##   de menagem (fogueira grande, mural da região, estandarte e farol), a
-##   Brecha (missões), o alçapão da adega, o poço e a torre do portão, que é
-##   a saída para a Estrada dos Enforcados;
+## dois andares ligados por uma escada em rampa (ver [Stairs]):
+## - [b]térreo[/b], da esquerda para a direita: o bairro das barracas, a
+##   escada do andaime, a capela com a santa (talentos), o pátio da torre de
+##   menagem (fogueira grande, mural da região, estandarte e farol), a
+##   Brecha (missões), a rua dos lojistas (a banca da Abigail e as bancas
+##   ainda sem dono) e a torre do portão, que é a saída para a Estrada dos
+##   Enforcados;
 ## - [b]andaime de vigia[/b] (em cima, sobre as barracas): a passagem para o
-##   Pátio de Treino, o canteiro das obras e o sino de alarme;
-## - [b]adega[/b] (embaixo, sob a Brecha): a rua dos lojistas, com a banca
-##   da Abigail e as bancas ainda sem dono.
+##   Pátio de Treino, o canteiro das obras e o sino de alarme. Sobe-se pela
+##   ponta direita, ao lado da capela.
 ##
 ## Pontos nomeados (ver [member MapLayout.markers]): [code]arena_gate[/code],
 ## [code]campfire[/code], [code]shrine[/code], [code]collector[/code],
 ## [code]training[/code], [code]works[/code], [code]region_board[/code],
 ## [code]beacon[/code], [code]bell[/code], [code]banner[/code], as bancas
-## sem dono [code]stall_apothecary[/code] e [code]stall_smith[/code], e as
-## placas [code]sign_deck[/code] e [code]sign_cellar[/code].
+## sem dono [code]stall_apothecary[/code] e [code]stall_smith[/code], e a
+## placa [code]sign_deck[/code].
 
 const LENGTH := 1792.0
 ## Centro do pátio: a fogueira grande, em frente ao portão da torre.
@@ -38,10 +38,8 @@ const GATE_FIRST := 36
 const GATE_LAST := 39
 ## Altura do andaime de vigia acima do chão (px).
 const DECK := 112.0
-## A adega: onde começa, a largura e a fundura do piso (px).
-const CELLAR := 1150.0
-const CELLAR_WIDTH := 530.0
-const CELLAR_DEPTH := 128.0
+## Pé da escada do andaime: na ponta direita dele, colado na capela.
+const DECK_FOOT := 632.0
 
 const SCATTER: Array[StringName] = [
 	&"pebbles_11", &"pebbles_12", &"pebbles_11", &"weeds_0", &"weeds_1", &"weeds_2", &"weeds_1", &"bones_2", &"planks",
@@ -63,7 +61,7 @@ static func build(layout_seed: int) -> MapLayout:
 	_chapel(layout)
 	_courtyard(layout)
 	_gate(layout)
-	_cellar(layout)
+	_market(layout)
 	_exit(layout)
 	_scatter(layout, rng)
 	return layout
@@ -93,40 +91,41 @@ static func _back_wall(layout: MapLayout, rng: RandomNumberGenerator) -> void:
 			layout.walls[column] = &"palisade_u_%d" % rng.randi_range(0, 1)
 
 
-## O andaime de vigia: sobe-se pela escada da ponta esquerda. Lá em cima
-## fica o que é trabalho: o treino, as obras da região e o sino.
+## O andaime de vigia: sobe-se pela escada da ponta direita, ao lado da
+## capela. Lá em cima fica o que é trabalho: o treino, as obras da região e
+## o sino.
 static func _deck(layout: MapLayout) -> void:
-	var top := layout.add_stairs(24.0, 0.0, DECK, 1.0)
-	layout.add_marker(&"sign_deck", 44.0, 44.0)
-	layout.add_platform(top, DECK, 624.0 - top)
+	var top := layout.add_stairs(DECK_FOOT, 0.0, DECK, -1.0)
+	layout.add_marker(&"sign_deck", DECK_FOOT - 20.0, 44.0)
+	layout.add_platform(8.0, DECK, top - 8.0)
 	# A passagem para o Pátio de Treino.
-	layout.add_prop(&"stake_skull", 258, DECK)
-	layout.add_marker(&"training", 250, DECK)
+	layout.add_prop(&"stake_skull", 108, DECK)
+	layout.add_marker(&"training", 100, DECK)
 	# O canteiro das obras da região: o que todos erguem juntos.
-	layout.add_prop(&"crate", 390, DECK)
-	layout.add_prop(&"barrel", 416, DECK)
-	layout.add_prop(&"sacks", 448, DECK)
-	layout.add_marker(&"works", 400, DECK)
-	layout.add_prop(&"bell_frame", 560, DECK)
-	layout.add_marker(&"bell", 560, DECK)
+	layout.add_prop(&"crate", 230, DECK)
+	layout.add_prop(&"barrel", 256, DECK)
+	layout.add_prop(&"sacks", 288, DECK)
+	layout.add_marker(&"works", 240, DECK)
+	layout.add_prop(&"bell_frame", 390, DECK)
+	layout.add_marker(&"bell", 390, DECK)
 	# Debaixo da escada, o que não coube em lugar nenhum.
-	layout.add_prop(&"sacks", 112)
-	layout.add_prop(&"barrel", 146)
-	layout.add_prop(&"crate", 174)
-	layout.add_prop(&"brazier", 214)
+	layout.add_prop(&"sacks", 496)
+	layout.add_prop(&"barrel", 524)
+	layout.add_prop(&"crate", 550)
 
 
 ## Onde se dorme, debaixo do andaime: lona, trapo e o panelão de todo dia.
 static func _tents(layout: MapLayout) -> void:
-	layout.add_prop(&"pavilion", 262)
-	layout.add_prop(&"laundry", 440)
-	layout.add_prop(&"tent", 354)
-	layout.add_prop(&"campfire", 440)
-	layout.add_marker(&"camp_tents", 440)
-	layout.add_prop(&"bedroll", 476)
-	layout.add_prop(&"tent_b", 530)
-	layout.add_prop(&"cauldron", 598)
-	layout.add_marker(&"camp_pot", 598)
+	layout.add_prop(&"brazier", 36)
+	layout.add_prop(&"tent_b", 96)
+	layout.add_prop(&"cauldron", 164)
+	layout.add_marker(&"camp_pot", 164)
+	layout.add_prop(&"pavilion", 246)
+	layout.add_prop(&"tent", 340)
+	layout.add_prop(&"laundry", 426)
+	layout.add_prop(&"campfire", 426)
+	layout.add_marker(&"camp_tents", 426)
+	layout.add_prop(&"bedroll", 462)
 
 
 ## A capela: o altar debaixo do vitral, a santa que ainda ouve e os mortos.
@@ -166,36 +165,23 @@ static func _gate(layout: MapLayout) -> void:
 	layout.add_prop(&"blight_small", gate - 52)
 
 
-## A adega do castelo, debaixo da Brecha: a rua dos lojistas. Desce-se pelo
-## alçapão (segurando "baixo") e a escada chega na banca da Abigail. As
-## outras bancas estão montadas, à espera de quem as ocupe.
-static func _cellar(layout: MapLayout) -> void:
-	layout.add_cellar(CELLAR, CELLAR_WIDTH, CELLAR_DEPTH)
-	var foot := 1468.0
-	var top := layout.add_stairs(foot, -CELLAR_DEPTH, 0.0, 1.0, true)
-	layout.add_hatch(top - 120.0, 124.0)
-	layout.add_marker(&"sign_cellar", top - 30.0, 40.0)
-	layout.add_prop(&"candles", 1166, -CELLAR_DEPTH)
-	layout.add_prop(&"stall_1", 1204, -CELLAR_DEPTH)
-	layout.add_marker(&"stall_smith", 1204, -CELLAR_DEPTH)
-	layout.add_prop(&"stall_0", 1298, -CELLAR_DEPTH)
-	layout.add_marker(&"stall_apothecary", 1298, -CELLAR_DEPTH)
-	layout.add_prop(&"anvil", 1252, -CELLAR_DEPTH)
-	layout.add_prop(&"stall_2", 1420, -CELLAR_DEPTH)
-	layout.add_marker(&"collector", 1366, -CELLAR_DEPTH)
-	# Debaixo da escada, o estoque.
-	layout.add_prop(&"barrel", 1548, -CELLAR_DEPTH)
-	layout.add_prop(&"crate", 1586, -CELLAR_DEPTH)
-	layout.add_prop(&"sacks", 1630, -CELLAR_DEPTH)
-	layout.add_prop(&"candles", 1664, -CELLAR_DEPTH)
-	# Por cima, no pátio: a carroça de quem abastece as bancas e o poço.
-	layout.add_prop(&"cart", 1400)
-	layout.add_prop(&"well", 1490)
+## A rua dos lojistas, no térreo, entre a Brecha e a saída: é a última
+## parada de quem vai para a estrada. A banca da Abigail e as bancas ainda
+## sem dono, à espera de quem as ocupe.
+static func _market(layout: MapLayout) -> void:
+	layout.add_prop(&"well", 1364)
+	layout.add_prop(&"stall_1", 1424)
+	layout.add_marker(&"stall_smith", 1424)
+	layout.add_prop(&"anvil", 1472)
+	layout.add_prop(&"stall_0", 1518)
+	layout.add_marker(&"stall_apothecary", 1518)
+	layout.add_prop(&"stall_2", 1660)
+	layout.add_marker(&"collector", 1604)
+	layout.add_prop(&"cart", 1716)
 
 
 ## A torre do portão fica na frente dos atores: quem sai some por baixo dela.
 static func _exit(layout: MapLayout) -> void:
-	layout.add_prop(&"brazier", 1722)
 	layout.add_prop(&"gate_tower", LENGTH + 34.0, 0.0, true)
 
 

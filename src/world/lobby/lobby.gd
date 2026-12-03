@@ -91,8 +91,6 @@ func _ready() -> void:
 	signs.global_position = map.global_position
 	if map.layout.markers.has(&"sign_deck"):
 		signs.add_mark(map.layout.markers[&"sign_deck"], Vector2.UP, "Treino e obras")
-	if map.layout.markers.has(&"sign_cellar"):
-		signs.add_mark(map.layout.markers[&"sign_cellar"], Vector2.DOWN, "Lojistas (segure %s)" % Controls.key(&"move_down"))
 	# O sino e o estandarte do pátio.
 	if map.layout.markers.has(&"bell"):
 		var signals := RefugeSignals.new()
