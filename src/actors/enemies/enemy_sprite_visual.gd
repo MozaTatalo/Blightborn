@@ -2,9 +2,8 @@ extends SheetVisual
 ## Visual de inimigo com folha de sprites (um lado; o outro é espelhado).
 ##
 ## O mais importante continua sendo a leitura do ataque: na antecipação os
-## braços sobem quadro a quadro conforme o aviso avança, o corpo avermelha e
-## a marca vermelha cresce no chão onde o golpe vai cair.
-## Vermelho no chão = perigo, sempre.
+## braços sobem quadro a quadro conforme o aviso avança e o corpo brilha de
+## leve em vermelho. Não há marca no chão.
 
 const DANGER := Color(0.85, 0.12, 0.08)
 const DANGER_TINT := Color(1.0, 0.55, 0.5)
@@ -55,24 +54,6 @@ func _process(delta: float) -> void:
 	tint.a = _alpha()
 	body.modulate = tint
 	_update_effects()
-
-
-func _draw() -> void:
-	_draw_telegraph()
-
-
-## Marca vermelha no chão, onde o golpe vai cair. Cresce com a antecipação.
-func _draw_telegraph() -> void:
-	var progress := enemy.windup_progress
-	if progress <= 0.0:
-		return
-	var reach := enemy.hitbox.reach + 10.0
-	var center := enemy.facing * reach * 0.8
-	draw_set_transform(center, 0.0, Vector2(1.0, 0.5))
-	draw_circle(Vector2.ZERO, 15.0, Color(DANGER, 0.12 + 0.1 * progress))
-	draw_circle(Vector2.ZERO, 15.0 * progress, Color(DANGER, 0.3 + 0.25 * progress))
-	draw_arc(Vector2.ZERO, 15.0, 0.0, TAU, 20, Color(DANGER, 0.8), 1.0)
-	draw_set_transform(Vector2.ZERO)
 
 
 ## Barra de vida acima da cabeça (só depois de levar dano).

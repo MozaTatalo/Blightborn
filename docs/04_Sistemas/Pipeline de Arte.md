@@ -139,7 +139,7 @@ Referências de estudo (só princípios de movimento, nada de arte copiada): os 
 ## Regras
 - **A jogabilidade manda no tempo da animação.** Os quadros de golpe seguem as fases do `AttackData`; mudar os números do combate não desalinha o sprite.
 - **O visual só escuta.** `SheetVisual` (base), `hero_sprite_visual.gd` e `enemy_sprite_visual.gd` ouvem `animation_requested`; o ator não conhece o sprite.
-- **Avisos continuam em código.** Marca vermelha de ataque, rastro da arma, barra de vida e rastro da esquiva são desenhados por cima do sprite: são informação de jogo, não arte.
+- **Avisos continuam em código.** Brilho de aviso do ataque, rastro da arma, barra de vida e rastro da esquiva são desenhados por cima do sprite: são informação de jogo, não arte.
 - **Atores recebem menos luz** (40%, no shader `sprite_flash`), senão o herói estoura de claro debaixo da própria lanterna.
 
 ## Como fazer

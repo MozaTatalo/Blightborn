@@ -2,7 +2,7 @@ extends EnemyState
 ## Golpe em três fases, como o do herói: windup -> active -> recovery.
 ##
 ## Regras de leitura (ver docs/04_Sistemas/Game Feel e Impacto.md):
-## - a antecipação é longa e visível (corpo recua, marca vermelha no chão);
+## - a antecipação é longa e visível (corpo recua e brilha de leve em vermelho);
 ## - a mira trava um pouco antes do golpe: esquivar para o lado funciona;
 ## - a recuperação é longa: errar o golpe abre a janela de punição.
 
@@ -24,6 +24,7 @@ func enter(_msg: Dictionary = {}) -> void:
 func exit() -> void:
 	enemy.remove_from_group(&"enemy_attacking")
 	enemy.hitbox.deactivate()
+	enemy.hitbox.use_box(Rect2())
 	enemy.windup_progress = 0.0
 
 
@@ -60,6 +61,8 @@ func _start_phase(phase: Phase) -> void:
 			enemy.windup_progress = 0.0
 			enemy.velocity = enemy.velocity_toward(enemy.facing, enemy.attack_lunge)
 			enemy.hitbox.knockdown = enemy.attack_knocks_down
+			# O golpe pega onde a garra passa no desenho.
+			enemy.hitbox.use_box(enemy.strike_box())
 			enemy.hitbox.activate(enemy.attack_damage, enemy.attack_knockback)
 			enemy.play_animation(&"strike")
 			Sfx.play(&"enemy_swing", -6.0)

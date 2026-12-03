@@ -105,6 +105,16 @@ var _jump_left: float = 0.0
 var _drop_left: float = 0.0
 
 
+## Área que o golpe alcança no desenho ([method ActorSheet.strike_box]), já
+## no tamanho em que este inimigo aparece. Vazia se a folha não tem a medida.
+func strike_box() -> Rect2:
+	var visual := get_node_or_null(^"Visual") as SheetVisual
+	if visual == null or visual.sheet_path == "":
+		return Rect2()
+	var box := ActorSheet.load_sheet(visual.sheet_path).strike_box(&"strike")
+	return Rect2(box.position * visual.scale, box.size * visual.scale)
+
+
 ## Vira boneco de um inimigo que vive no servidor: sem regras, sem corpo,
 ## sem vida própria. Continua sendo acertável, só para o golpe do herói
 ## local ter som e peso na hora; o dano de verdade vem do servidor.

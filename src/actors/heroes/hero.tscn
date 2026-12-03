@@ -68,7 +68,7 @@ heavy = true
 size = Vector2(12, 40)
 
 [sub_resource type="RectangleShape2D" id="Shape_hurtbox"]
-size = Vector2(14, 46)
+size = Vector2(20, 54)
 
 [sub_resource type="CircleShape2D" id="Shape_hitbox"]
 radius = 13.0
@@ -107,7 +107,7 @@ script = ExtResource("11_hurtbox")
 health = NodePath("../HealthComponent")
 
 [node name="Shape" type="CollisionShape2D" parent="Hurtbox"]
-position = Vector2(0, -24)
+position = Vector2(0, -27)
 shape = SubResource("Shape_hurtbox")
 
 [node name="Hitbox" type="Area2D" parent="."]

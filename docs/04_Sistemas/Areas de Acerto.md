@@ -13,6 +13,8 @@ O golpe pega onde a lâmina aparece. Se a espada toca o inimigo na tela, ele lev
 - **Golpe no ar e investida** usam a medida da animação que está tocando (`attack_air`, `attack_run`), não a do golpe do combo.
 - **Golpes direcionais e habilidades** soltam acertos próprios (`StrikeArea`, círculos). Cada acerto com dano junta ao círculo a área medida da animação: na frente para acerto à frente, dos dois lados para acerto em volta. Projéteis não mudam.
 - **Inimigos.** A caixa onde cada um apanha (`Hurtbox`) cobre o corpo desenhado: Carcaça e Saqueador 32x56, Colosso 60x106, Mãe das Carcaças 72x128.
+- **Golpe dos inimigos.** Mesma regra: a animação `strike` é medida inteira e o `Hitbox` do inimigo usa essa área na fase ativa, na escala em que ele aparece (Carcaça alcança 36 px, Colosso 68, Mãe das Carcaças 83).
+- **Herói.** A caixa onde o Aurélio apanha cobre o corpo (20x54), sem capa nem espada.
 - **Folha sem medida** (classes antigas) segue com o círculo da cena.
 
 ## Ver as caixas
@@ -36,6 +38,5 @@ Medidas atuais do Aurélio (alcance à frente dos pés): combo 57, 58 e 59 px; i
 - [[Import de Sprites]], [[Maquina de Estados do Heroi]], [[Classes e Habilidades]]
 
 ## Pendências / Questões
-- O golpe dos inimigos e a caixa do herói não mudaram: a garra da Carcaça ainda alcança menos do que o desenho mostra, a favor do jogador.
 - O boneco de treino segue com a caixa antiga (20x46).
 - Teste: `tools/tests/strike_reach.gd`.

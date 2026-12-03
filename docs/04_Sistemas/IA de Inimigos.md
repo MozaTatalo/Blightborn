@@ -20,7 +20,7 @@ Todo inimigo usa a mesma [[Maquina de Estados do Heroi|máquina de estados gené
 | Stagger | Interrompido e empurrado (0,3 s) | Chase |
 | Dead | Arremessado, tomba, mancha o chão e some | — |
 
-- **Aviso**: na antecipação o corpo recua e avermelha, rosna, e uma marca vermelha cresce no chão onde o golpe vai cair.
+- **Aviso**: na antecipação o corpo recua, rosna e brilha de leve em vermelho. Sem marca no chão (Italo, 2026-12-03).
 - **Mira trava** 0,2 s antes do golpe: esquivar para o lado no fim do aviso funciona.
 - **Fila de ataque**: no máximo 2 atacam ao mesmo tempo; os outros recuam um pouco e esperam a vez.
 - **Postura**: durante o próprio ataque só golpe pesado interrompe.

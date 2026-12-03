@@ -19,7 +19,7 @@ Levantamento de boas práticas de "juice" e de leitura de ataques em jogos de a�
 | Esmaga/estica | Deformar o visual, nunca a colisão | No sprite do ator (`SheetVisual.squash`) |
 | Variação de tom | ±8% de altura por som evita fadiga | Aplicado em todo som |
 | Buffer de input | ~120–200 ms | Já existia (200 ms) |
-| Telegrafar ataques | Todo ataque avisa antes; somar pistas (pose, som, efeito) | Pose + rosnado + marca vermelha no chão |
+| Telegrafar ataques | Todo ataque avisa antes; somar pistas (pose, som, efeito) | Pose + rosnado + o corpo brilha de leve em vermelho |
 | Linguagem consistente | Uma pista = um significado | **Vermelho no chão = área de dano, sempre** |
 | Janela de punição | Recuperação proporcional à espera | Inimigo: 0,55 s de aviso, 0,75 s de recuperação |
 | Parar de enfeitar | Efeito demais esconde a informação | Efeitos curtos; HUD mínima |

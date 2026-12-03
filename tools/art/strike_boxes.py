@@ -1,7 +1,7 @@
 """Mede, na própria folha de sprites, a área que cada golpe alcança.
 
 Para cada animação com fases (``phases`` no JSON da folha), junta os quadros
-da fase ATIVA e mede até onde a arma e o rastro dela chegam. O resultado vai
+da fase ATIVA (no golpe dos inimigos, ``strike``, a animação inteira) e mede até onde a arma e o rastro dela chegam. O resultado vai
 para a chave ``strikes`` do JSON, um retângulo por animação, relativo aos pés
 e com o personagem olhando para a direita:
 
@@ -24,6 +24,8 @@ from PIL import Image
 
 from common import ASSETS
 
+#: Animações sem fases em que todos os quadros são o golpe (inimigos).
+WHOLE = ("strike",)
 #: Pixel conta como desenho a partir desta opacidade (0 a 255).
 SOLID = 40
 #: A área começa um pouco atrás do centro do corpo: quem está colado também apanha.
@@ -40,6 +42,9 @@ def measure(sheet: np.ndarray, data: dict) -> dict[str, list[int]]:
     boxes: dict[str, list[int]] = {}
     for name, info in data["animations"].items():
         phases = info.get("phases")
+        if not phases and name in WHOLE:
+            # Golpe de inimigo: a animação inteira é a fase ativa.
+            phases = [0, info["count"], 0]
         if not phases:
             continue
         reach, top, bottom = None, None, None
