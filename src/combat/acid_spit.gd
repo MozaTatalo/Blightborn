@@ -41,6 +41,8 @@ var _age: float = 0.0
 var _popped: bool = false
 var _pop_age: float = 0.0
 var _trail: float = 0.0
+## Estourou no chão (mostra a poça) e não em alguém.
+var _on_ground: bool = false
 
 
 ## Arco (índice de [constant ARCS]) para um alvo a [param distance] px.
@@ -126,7 +128,7 @@ func _physics_process(delta: float) -> void:
 
 func _draw() -> void:
 	if _popped:
-		if _pop_age < SPLASH_TIME:
+		if _on_ground and _pop_age < SPLASH_TIME:
 			var frame := mini(int(_pop_age / SPLASH_TIME * SPLASH_FRAMES), SPLASH_FRAMES - 1)
 			var cell := Vector2(SPLASH.get_width() / float(SPLASH_FRAMES), SPLASH.get_height())
 			draw_texture_rect_region(SPLASH, Rect2(Vector2(-cell.x * 0.5, -cell.y + 2.0).round(), cell),
@@ -153,6 +155,7 @@ func _on_touched(area: Area2D) -> void:
 ## Estoura: no chão deixa a poça; em alguém, só os respingos.
 func _pop(on_ground: bool) -> void:
 	_popped = true
+	_on_ground = on_ground
 	_pop_age = 0.0
 	velocity = Vector2.ZERO
 	# O golpe fica ligado mais um passo para o toque valer, e depois desliga.
@@ -160,6 +163,4 @@ func _pop(on_ground: bool) -> void:
 	Vfx.blood(global_position, Vector2.UP, 8, ACID)
 	if on_ground:
 		Vfx.stain(global_position, randf_range(5.0, 7.0), ACID_DARK)
-	else:
-		rotation = 0.0
 	queue_redraw()
