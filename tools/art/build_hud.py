@@ -4,7 +4,7 @@ Entrada (art_src/ui/hud):
   bar_pixellab.png    barra com caveira e espinha enrolada: estrutura vazia
                       (miolo branco) em cima, tubo cheio embaixo. A caveira
                       não é usada; as costelas viram a bola da ponta.
-  frame_pixellab.png  moldura de ossos entrelaçados para o retrato.
+  frame_pixellab.png  moldura do retrato: aro de ferro com uma espinha e poucas costelas brancas se cruzando.
 
 Saída (assets/ui/hud), três camadas do mesmo tamanho por barra:
   <barra>_empty.png   tubo sem líquido
@@ -30,8 +30,7 @@ OUT = ROOT / "assets/ui/hud"
 # Recortes na folha do PixelLab (x0, y0, x1, y1), fim exclusivo.
 SHELL_BOX = (17, 9, 624, 67)
 FILL_BOX = (106, 87, 576, 108)
-FRAME_BOX = (69, 69, 187, 187)
-FRAME_TINT = (0.99, 0.96, 1.09)
+FRAME_BOX = (66, 66, 189, 190)
 # O vão do tubo na folha recortada: onde o líquido aparece.
 SHEET_TUBE_X = 109
 SHEET_TUBE_Y = 18
@@ -50,6 +49,8 @@ CENTER = 43.5
 PLAIN_FROM = 230
 # Colunas cortadas de cada barra: a mana é mais curta que a vida.
 TRIM = {"health": 40, "mana": 120}
+# Clareia o osso das barras (vermelho, verde, azul).
+BONE_WHITEN = (1.22, 1.24, 1.22)
 # Giro de matiz que leva o vermelho do sangue ao azul da mana.
 MANA_HUE_SHIFT = 0.62
 
@@ -118,6 +119,11 @@ def _shell(sheet: Image.Image) -> tuple[Image.Image, Image.Image]:
     hole = _hole(shell)
     shell[hole, 3] = 0
     bones = np.array(_ball(Image.fromarray(shell)))
+    # Osso mais branco, no tom da moldura do retrato (o ferro escuro não muda).
+    rgb = bones[..., :3].astype(np.float32)
+    bone = (rgb.min(axis=2) > 70) & (rgb[..., 0] >= rgb[..., 2])
+    rgb[bone] = np.clip(rgb[bone] * BONE_WHITEN, 0, 255)
+    bones[..., :3] = rgb.astype(np.uint8)
     # A metade de fora da bola é aparada em círculo, com contorno escuro.
     half = BALL_WIDTH // 2
     mask = _ball_mask()
@@ -193,10 +199,7 @@ def build() -> None:
                 layer = _shift_red(layer, MANA_HUE_SHIFT)
             layer.save(OUT / f"{name}_{layer_name}.png")
         print(name, layers["head"].size)
-    frame = np.array(Image.open(SRC / "frame_pixellab.png").convert("RGBA").crop(FRAME_BOX)).astype(np.float32)
-    # O osso da moldura veio mais amarelado que o das barras: puxa para o cinza.
-    frame[..., :3] = np.clip(frame[..., :3] * FRAME_TINT, 0, 255)
-    frame = Image.fromarray(frame.astype(np.uint8))
+    frame = Image.open(SRC / "frame_pixellab.png").convert("RGBA").crop(FRAME_BOX)
     frame.save(OUT / "portrait_frame.png")
     print("portrait_frame", frame.size)
 
