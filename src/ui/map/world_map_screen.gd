@@ -17,6 +17,9 @@ signal closed
 
 ## Mostra o mundo inteiro desde o começo, sem precisar explorar.
 const REVEAL_ALL := false
+## Gesto que o herói faz enquanto o mapa está aberto ([member EmoteData.id]).
+const MAP_EMOTE := &"map"
+const EMOTE_RETRY := 0.3
 ## Quanto da área a carta ocupa (1 = enche): as salas ficam pequenas, todas
 ## na mesma escala, com sobra em volta para o mundo crescer.
 const FILL := 0.45
@@ -43,6 +46,8 @@ var _chart: WorldChart
 var _font: Font
 var _selected: StringName = WorldAtlas.REFUGE
 var _hero: Node
+## Segundos até pedir de novo o gesto do mapa (se o herói ainda não pôde fazer).
+var _emote_wait: float = 0.0
 var _time: float = 0.0
 ## Onde a carta cabe na tela e em que escala (refeitos a cada desenho).
 var _area: Rect2
@@ -54,6 +59,34 @@ func _ready() -> void:
 	_font = ThemeDB.fallback_font
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	visible = false
+
+
+## Herói sem servidor (ainda conectando): com o mapa aberto ele está parado
+## e ninguém o move, então quem dá os passos dele, sem tecla nenhuma, é o
+## mapa. Online quem faz isso é a rede.
+func _physics_process(delta: float) -> void:
+	if not visible or not is_instance_valid(_hero) or not _hero.get(&"local_control"):
+		return
+	_step_local(_hero, delta)
+
+
+func _step_local(hero: Node, delta: float) -> void:
+	var input := HeroInput.new()
+	input.buttons = hero.call(&"take_requested_buttons")
+	hero.call(&"tick", input, delta)
+
+
+## Com o mapa aberto o herói olha o mapa dele: pede o gesto assim que ele
+## estiver parado no chão (abrir o mapa correndo ou no ar espera ele parar).
+func _hold_map_emote(delta: float) -> void:
+	_emote_wait -= delta
+	if _emote_wait > 0.0 or not is_instance_valid(_hero) or _hero.call(&"is_emoting", MAP_EMOTE):
+		return
+	var state_machine: Node = _hero.get(&"state_machine")
+	var state: StringName = state_machine.call(&"get_current_state_name")
+	if state == &"Idle" or state == &"Emote":
+		_hero.call(&"request_emote", MAP_EMOTE)
+		_emote_wait = EMOTE_RETRY
 
 
 func is_open() -> bool:
@@ -68,11 +101,15 @@ func open() -> void:
 		_chart_bounds = _chart.bounds()
 	visible = true
 	_time = 0.0
+	_emote_wait = 0.0
 	_selected = _current_room()
 	add_to_group(Interactable.MODAL_GROUP)
 	_hero = get_tree().get_first_node_in_group(&"hero")
 	if _hero != null:
 		_hero.set(&"velocity", Vector2.ZERO)
+		# Parado, mas ainda com chão sob os pés: ele segue dando passos (sem
+		# tecla nenhuma) para poder fazer o gesto do mapa.
+		_hero.set(&"disable_mode", CollisionObject2D.DISABLE_MODE_KEEP_ACTIVE)
 		_hero.process_mode = Node.PROCESS_MODE_DISABLED
 		var health: Node = _hero.get(&"health")
 		if health != null and not health.is_connected(&"damaged", _on_hero_damaged):
@@ -90,6 +127,14 @@ func close() -> void:
 	_hero = null
 	if not is_instance_valid(hero):
 		return
+	# Guarda o mapa: o mesmo aperto que abriu o gesto encerra.
+	hero.call(&"take_requested_buttons")
+	if hero.call(&"is_emoting", MAP_EMOTE):
+		hero.call(&"request_emote", MAP_EMOTE)
+		# Sem servidor, o passo que leva o aperto é dado já: depois de solto,
+		# o herói trata o primeiro passo como volta de pausa e ignora apertos.
+		if hero.get(&"local_control"):
+			_step_local(hero, get_physics_process_delta_time())
 	var health: Node = hero.get(&"health")
 	if health != null and health.is_connected(&"damaged", _on_hero_damaged):
 		health.disconnect(&"damaged", _on_hero_damaged)
@@ -163,6 +208,7 @@ func _step(direction: Vector2) -> void:
 func _process(delta: float) -> void:
 	if visible:
 		_time += delta
+		_hold_map_emote(delta)
 		queue_redraw()
 
 

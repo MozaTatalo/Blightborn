@@ -156,6 +156,8 @@ var _coyote_left: float = 0.0
 var _air_jumps_left: int = 0
 var _drop_left: float = 0.0
 var _prev_buttons: int = 0
+## Botões que o jogo pediu pelo jogador (ver [method request_emote]).
+var _requested_buttons: int = 0
 var _last_tick_frame: int = -10
 ## Acertos de um golpe esperando a hora de sair: { attack, strike, left }.
 var _pending_strikes: Array[Dictionary] = []
@@ -197,7 +199,9 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	if local_control:
-		tick(HeroInput.from_device(), delta)
+		var device := HeroInput.from_device()
+		device.buttons |= take_requested_buttons()
+		tick(device, delta)
 
 
 ## Um passo de física do herói com a entrada [param next]. É o único jeito
@@ -397,6 +401,40 @@ func skill_at(index: int) -> SkillData:
 ## Gesto da casa [param index] (0 a 4), ou [code]null[/code] se a tecla está vazia.
 func emote_at(index: int) -> EmoteData:
 	return data.emotes[index] if index >= 0 and index < data.emotes.size() else null
+
+
+## Casa do gesto [param emote_id] na ficha (-1 = o herói não tem).
+func emote_index(emote_id: StringName) -> int:
+	for index: int in data.emotes.size():
+		if data.emotes[index] != null and data.emotes[index].id == emote_id:
+			return index
+	return -1
+
+
+## Está fazendo o gesto [param emote_id] agora?
+func is_emoting(emote_id: StringName) -> bool:
+	if state_machine.get_current_state_name() != &"Emote":
+		return false
+	var emote := emote_at(int(state_machine.current_state.save_state()["index"]))
+	return emote != null and emote.id == emote_id
+
+
+## O jogo aperta a tecla do gesto [param emote_id] pelo jogador (o mapa
+## aberto faz o herói olhar o mapa). Entra na entrada do próximo passo como
+## um aperto qualquer, então vale igual no servidor e para os outros
+## jogadores. Com o gesto já em curso, o mesmo aperto encerra o gesto.
+func request_emote(emote_id: StringName) -> void:
+	var index := emote_index(emote_id)
+	if index >= 0:
+		_requested_buttons |= HeroInput.EMOTE_1 << index
+
+
+## Os botões pedidos pelo jogo desde a última leitura. Quem monta a entrada
+## do passo (teclado local ou a rede) soma estes aos do jogador.
+func take_requested_buttons() -> int:
+	var buttons := _requested_buttons
+	_requested_buttons = 0
+	return buttons
 
 
 ## Segundos que faltam para a habilidade da casa [param index] recarregar.

@@ -72,6 +72,8 @@ Animações só para dar vida ao herói, no estilo dos gestos do LoL. Só começ
 
 - Os gestos de cada herói ficam na ficha (`HeroData.emotes`, um `EmoteData` por tecla; casa `null` = tecla vaga). Para o gesto 5 basta trocar o `null` em `roster/wanderer.gd` e pôr as animações na folha.
 - Cada gesto tem uma **entrada** (toca uma vez, dura `intro_time`) e, se quiser, uma **pose em laço**. Animações na folha: `emote_guard_in`/`emote_guard`, `emote_sit_in`/`emote_sit`, `emote_map_in`/`emote_map`, `emote_inspect`.
+- A mesma tecla de novo encerra o gesto.
+- **Mapa aberto = gesto do mapa**: enquanto a tela de mapa (M ou Tab) está aberta, o herói faz o gesto 3; ao fechar, volta à guarda. Abrir andando ou no ar espera ele parar no chão. Quem pede é a `WorldMapScreen`, por `Hero.request_emote(&"map")`: o pedido entra na entrada do passo como um aperto de tecla, então o servidor e os outros jogadores veem igual. O mapa cobre a tela toda, então quem vê o gesto são os outros jogadores. Teste: `tools/tests/map_emote.gd`.
 - As teclas são ações `emote_1` a `emote_5`, trocáveis na tela de controles como as outras.
 - Online: o gesto viaja como botão da entrada (`HeroInput.EMOTE_*`), o servidor roda o mesmo estado e os outros jogadores veem a mesma animação.
 - Arte: quadros do PixelLab limpos por `tools/art/import_emotes.py`. Teste: `tools/tests/emotes.gd`.
