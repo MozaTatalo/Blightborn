@@ -1,19 +1,20 @@
-"""Monta as peças da HUD do herói a partir da arte gerada no PixelLab.
+"""Monta a HUD do herói a partir da arte gerada no PixelLab.
 
 Entrada (art_src/ui/hud):
-  bar_pixellab.png    barra com caveira e espinha enrolada: estrutura vazia
-                      (miolo branco) em cima, tubo cheio embaixo. A caveira
-                      não é usada; as costelas viram a bola da ponta.
-  frame_pixellab.png  moldura de ossos entrelaçados para o retrato.
+  hud_pixellab.png   a peça inteira em ferro escuro: medalhão do retrato com
+                     espinhos no topo, dois engastes redondos pequenos e as
+                     duas barras finas (vida em cima, mana embaixo), tudo com
+                     o miolo vazado.
+  fill_pixellab.png  folha antiga de onde sai só o líquido vermelho.
 
-Saída (assets/ui/hud), três camadas do mesmo tamanho por barra:
-  <barra>_empty.png   tubo sem líquido
-  <barra>_full.png    tubo cheio (o jogo recorta pela fração)
-  <barra>_head.png    bola e trança de ossos, por cima de tudo
-e portrait_frame.png.
+Saída (assets/ui/hud), todas na mesma tela:
+  hud_frame.png      o ferro
+  health_full.png    líquido da vida        health_empty.png  canal vazio
+  mana_full.png      líquido da mana (azul) mana_empty.png    canal vazio
+e imprime onde ficam o retrato, os engastes e o trecho útil de cada barra:
+copiar para as constantes de src/ui/hud/hud_ornate.gd.
 
-A mana é a mesma arte com o vermelho girado para azul. Os números de
-recorte daqui batem com as constantes de src/ui/hud/hud_ornate.gd.
+Precisa de numpy, Pillow e scipy.
 
 Uso: python tools/art/build_hud.py
 """
@@ -22,149 +23,75 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image
+from scipy import ndimage
 
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "art_src/ui/hud"
 OUT = ROOT / "assets/ui/hud"
 
-# Recortes na folha do PixelLab (x0, y0, x1, y1), fim exclusivo.
-SHELL_BOX = (17, 9, 624, 67)
-FILL_BOX = (106, 87, 576, 108)
-FRAME_BOX = (69, 69, 187, 187)
-FRAME_TINT = (0.99, 0.96, 1.09)
-# O vão do tubo na folha recortada: onde o líquido aparece.
-SHEET_TUBE_X = 109
-SHEET_TUBE_Y = 18
-TUBE_HEIGHT = 21
-# A caveira da folha não é usada: a peça começa nas costelas.
-RIBS_FROM = 98
-RIBS_TO = 200
-# As costelas viram uma bola: espremidas na largura e infladas na altura.
-BALL_WIDTH = 80
-BALL_SWELL = 0.5
-# Altura da peça montada e a linha do meio do tubo dentro dela.
-HEIGHT = 87
-CENTER = 43.5
-# Trecho liso do tubo (sem ossos), já na peça montada, de onde se cortam
-# colunas para encurtar.
-PLAIN_FROM = 230
-# Colunas cortadas de cada barra: a mana é mais curta que a vida.
-TRIM = {"health": 40, "mana": 120}
+# O medalhão veio esticado para os lados (oval): as colunas até aqui são
+# apertadas pela metade e ele vira círculo.
+MEDALLION_UNTIL = 206
+MEDALLION_SQUEEZE = 0.5
+# Trecho liso das barras (colunas da folha original) tirado para encurtá-las.
+BAR_CUT = (300, 440)
+# Líquido vermelho na folha antiga (x0, y0, x1, y1).
+FILL_BOX = (120, 87, 590, 108)
 # Giro de matiz que leva o vermelho do sangue ao azul da mana.
 MANA_HUE_SHIFT = 0.62
 
 
-def _shorten(image: Image.Image, trim: int) -> Image.Image:
-    """Tira [trim] colunas do trecho liso do tubo e emenda as pontas."""
-    out = Image.new("RGBA", (image.width - trim, image.height))
-    out.paste(image.crop((0, 0, PLAIN_FROM, image.height)), (0, 0))
-    out.paste(image.crop((PLAIN_FROM + trim, 0, image.width, image.height)), (PLAIN_FROM, 0))
-    return out
+def _resize(image: Image.Image, size: tuple[int, int]) -> Image.Image:
+    """Reduz sem franja escura na borda (cor pré-multiplicada pelo alfa)."""
+    data = np.array(image).astype(np.float32) / 255.0
+    data[..., :3] *= data[..., 3:4]
+    small = np.array(Image.fromarray((data * 255).astype(np.uint8)).resize(size, Image.LANCZOS)).astype(np.float32) / 255.0
+    alpha = np.maximum(small[..., 3:4], 1e-4)
+    small[..., :3] = np.clip(small[..., :3] / alpha, 0, 1)
+    return Image.fromarray((small * 255).astype(np.uint8))
 
 
-def _round(t: float) -> float:
-    """Perfil de bola: 0 nas pontas, 1 no meio."""
-    return max(0.0, 1.0 - (2.0 * t - 1.0) ** 2) ** 0.5
+def _layout(sheet: Image.Image) -> Image.Image:
+    """Medalhão redondo e barras mais curtas."""
+    left = sheet.crop((0, 0, MEDALLION_UNTIL, sheet.height))
+    left = _resize(left, (round(MEDALLION_UNTIL * MEDALLION_SQUEEZE), sheet.height))
+    out = Image.new("RGBA", (left.width + BAR_CUT[0] - MEDALLION_UNTIL + sheet.width - BAR_CUT[1], sheet.height))
+    out.paste(left, (0, 0))
+    out.paste(sheet.crop((MEDALLION_UNTIL, 0, BAR_CUT[0], sheet.height)), (left.width, 0))
+    out.paste(sheet.crop((BAR_CUT[1], 0, sheet.width, sheet.height)), (left.width + BAR_CUT[0] - MEDALLION_UNTIL, 0))
+    return out.crop(out.getbbox())
 
 
-def _ball(image: Image.Image) -> Image.Image:
-    """Joga fora a caveira e incha o trecho das costelas até virar bola.
-
-    Coluna a coluna: as costelas são espremidas de RIBS_FROM..RIBS_TO para
-    BALL_WIDTH colunas e esticadas na vertical em torno do meio do tubo,
-    mais no centro da bola e nada nas pontas. O resto da barra só desloca.
-    """
-    src = np.array(image)
-    middle = SHEET_TUBE_Y + TUBE_HEIGHT / 2.0
-    width = BALL_WIDTH + src.shape[1] - RIBS_TO
-    out = np.zeros((HEIGHT, width, 4), dtype=np.uint8)
-    ys = np.arange(HEIGHT) + 0.5
-    for x in range(width):
-        if x < BALL_WIDTH:
-            t = (x + 0.5) / BALL_WIDTH
-            column = RIBS_FROM + int(t * (RIBS_TO - RIBS_FROM))
-            scale = 1.0 + BALL_SWELL * _round(t)
-        else:
-            column = RIBS_TO + x - BALL_WIDTH
-            scale = 1.0
-        rows = np.floor(middle + (ys - CENTER) / scale).astype(int)
-        inside = (rows >= 0) & (rows < src.shape[0])
-        out[inside, x] = src[rows[inside], column]
-    return Image.fromarray(out)
+def _holes(frame: np.ndarray) -> list[np.ndarray]:
+    """Vãos fechados da peça, do maior para o menor."""
+    empty = frame[..., 3] < 128
+    labels, count = ndimage.label(empty)
+    outside = set(labels[0]) | set(labels[-1]) | set(labels[:, 0]) | set(labels[:, -1])
+    holes = [labels == index for index in range(1, count + 1) if index not in outside]
+    holes = [hole for hole in holes if hole.sum() > 150]
+    return sorted(holes, key=lambda hole: -int(hole.sum()))
 
 
-def _ball_mask(shrink: float = 0.0) -> np.ndarray:
-    """Elipse da bola na peça montada."""
-    ys, xs = np.mgrid[0:HEIGHT, 0:BALL_WIDTH]
-    a = BALL_WIDTH / 2.0 - shrink
-    b = HEIGHT / 2.0 - 2.0 - shrink
-    return ((xs + 0.5 - BALL_WIDTH / 2.0) / a) ** 2 + ((ys + 0.5 - CENTER) / b) ** 2 <= 1.0
+def _box(mask: np.ndarray) -> list[int]:
+    ys, xs = np.nonzero(mask)
+    return [int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1]
 
 
-def _hole(shell: np.ndarray) -> np.ndarray:
-    """Máscara do vão do tubo: o miolo branco azulado da estrutura."""
-    r, b = shell[..., 0].astype(int), shell[..., 2].astype(int)
-    # O osso é bege (vermelho acima do azul); o miolo, não.
-    hole = (shell[..., :3].min(axis=2) > 185) & (b >= r - 3) & (shell[..., 3] > 0)
-    hole[:, :SHEET_TUBE_X] = False
-    hole[:SHEET_TUBE_Y] = False
-    hole[SHEET_TUBE_Y + TUBE_HEIGHT:] = False
-    return hole
+def _liquid(fill: Image.Image, hole: np.ndarray) -> Image.Image:
+    """Estica o líquido no vão de uma barra, um pixel por baixo do ferro."""
+    mask = ndimage.binary_dilation(hole)
+    box = _box(mask)
+    layer = Image.new("RGBA", (hole.shape[1], hole.shape[0]))
+    layer.paste(fill.resize((box[2] - box[0], box[3] - box[1]), Image.BOX), (box[0], box[1]))
+    data = np.array(layer)
+    data[..., 3] = np.where(mask, 255, 0)
+    return Image.fromarray(data)
 
 
-def _shell(sheet: Image.Image) -> tuple[Image.Image, Image.Image]:
-    """A estrutura de ossos (sem o miolo) e o líquido, já com a bola."""
-    shell = np.array(sheet.crop(SHELL_BOX))
-    hole = _hole(shell)
-    shell[hole, 3] = 0
-    bones = np.array(_ball(Image.fromarray(shell)))
-    # A metade de fora da bola é aparada em círculo, com contorno escuro.
-    half = BALL_WIDTH // 2
-    mask = _ball_mask()
-    edge = mask & ~_ball_mask(1.5)
-    left = bones[:, :half]
-    left[~mask[:, :half], 3] = 0
-    rim = edge[:, :half] & (left[..., 3] > 0)
-    left[rim, :3] = left[rim, :3] // 3
-
-    # Líquido do tubo: atrás dos ossos ele continua (linha inteira do vão),
-    # para não sobrar fresta clara entre osso e vidro.
-    fill = sheet.crop(FILL_BOX)
-    canvas = Image.new("RGBA", (shell.shape[1], shell.shape[0]))
-    canvas.paste(fill, (SHEET_TUBE_X, SHEET_TUBE_Y))
-    data = np.array(canvas)
-    data[~_span(hole), 3] = 0
-    liquid = np.array(_ball(Image.fromarray(data)))
-    # Líquido da bola: ela inteira cheia, aparecendo entre os ossos.
-    inner = _ball_mask(3.0)
-    orb = np.array(fill.crop((40, 0, 40 + BALL_WIDTH, fill.height)).resize((BALL_WIDTH, HEIGHT), Image.NEAREST))
-    region = liquid[:, :BALL_WIDTH]
-    for x in range(BALL_WIDTH):
-        # Só entre o primeiro e o último osso da coluna: nada vaza da gaiola.
-        solid = np.nonzero(bones[:, x, 3])[0]
-        if len(solid) < 2:
-            continue
-        rows = np.arange(HEIGHT)
-        caged = inner[:, x] & (rows > solid.min()) & (rows < solid.max())
-        region[caged, x] = orb[caged, x]
-    return Image.fromarray(bones), Image.fromarray(liquid)
-
-
-def _span(hole: np.ndarray) -> np.ndarray:
-    """Preenche cada linha do vão do primeiro ao último pixel."""
-    out = np.zeros_like(hole)
-    for y in range(hole.shape[0]):
-        xs = np.nonzero(hole[y])[0]
-        if len(xs):
-            out[y, xs.min():xs.max() + 1] = True
-    return out
-
-
-def _empty(tube: Image.Image) -> Image.Image:
-    """O mesmo vidro sem o líquido: cinza escuro, com o brilho apagado."""
-    data = np.array(tube).astype(np.float32)
+def _empty(liquid: Image.Image) -> Image.Image:
+    data = np.array(liquid).astype(np.float32)
     grey = data[..., :3].mean(axis=2, keepdims=True)
-    data[..., :3] = np.clip(grey * np.array([0.40, 0.36, 0.40]), 0, 255)
+    data[..., :3] = np.clip(grey * np.array([0.20, 0.18, 0.20]), 0, 255)
     return Image.fromarray(data.astype(np.uint8))
 
 
@@ -180,25 +107,28 @@ def _shift_red(image: Image.Image, shift: float) -> Image.Image:
 
 def build() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    sheet = Image.open(SRC / "bar_pixellab.png").convert("RGBA")
-    bones, liquid = _shell(sheet)
-    for name, trim in TRIM.items():
-        layers = {
-            "empty": _shorten(_empty(liquid), trim),
-            "full": _shorten(liquid, trim),
-            "head": _shorten(bones, trim),
-        }
-        for layer_name, layer in layers.items():
-            if name == "mana":
-                layer = _shift_red(layer, MANA_HUE_SHIFT)
-            layer.save(OUT / f"{name}_{layer_name}.png")
-        print(name, layers["head"].size)
-    frame = np.array(Image.open(SRC / "frame_pixellab.png").convert("RGBA").crop(FRAME_BOX)).astype(np.float32)
-    # O osso da moldura veio mais amarelado que o das barras: puxa para o cinza.
-    frame[..., :3] = np.clip(frame[..., :3] * FRAME_TINT, 0, 255)
-    frame = Image.fromarray(frame.astype(np.uint8))
-    frame.save(OUT / "portrait_frame.png")
-    print("portrait_frame", frame.size)
+    frame_image = _layout(Image.open(SRC / "hud_pixellab.png").convert("RGBA"))
+    frame = np.array(frame_image)
+    holes = _holes(frame)
+    # O maior vão é o retrato; os dois compridos, as barras; os dois
+    # pequenos, os engastes.
+    portrait = holes[0]
+    wide = sorted((h for h in holes[1:] if _box(h)[2] - _box(h)[0] > 3 * (_box(h)[3] - _box(h)[1])), key=lambda h: _box(h)[1])
+    small = sorted((h for h in holes[1:] if not any(h is w for w in wide)), key=lambda h: _box(h)[0])
+    fill = Image.open(SRC / "fill_pixellab.png").convert("RGBA").crop(FILL_BOX)
+    print("size", frame_image.size)
+    print("portrait", _box(portrait))
+    for index, hole in enumerate(small[:2]):
+        print("slot", index, _box(hole))
+    for name, hole in zip(("health", "mana"), wide):
+        liquid = _liquid(fill, hole)
+        empty = _empty(liquid)
+        if name == "mana":
+            liquid = _shift_red(liquid, MANA_HUE_SHIFT)
+        liquid.save(OUT / f"{name}_full.png")
+        empty.save(OUT / f"{name}_empty.png")
+        print(name, _box(hole))
+    frame_image.save(OUT / "hud_frame.png")
 
 
 if __name__ == "__main__":

@@ -1,109 +1,151 @@
 class_name HudOrnate
 extends RefCounted
-## Barra ornamentada da HUD: uma bola de ossos entrelaçados na ponta e uma
-## trança de espinha enrolada num tubo de vidro que enche de sangue (vida)
-## ou de azul (mana). A bola faz parte da medida: é a última a esvaziar.
+## A peça ornamentada da HUD do herói: um medalhão redondo de ferro escuro
+## com espinhos para o retrato, dois aros pequenos embaixo dele (nível e
+## ataduras) e duas barras longas e finas que saem do medalhão (vida em
+## cima, mana embaixo).
 ##
-## A arte vem de [code]tools/art/build_hud.py[/code] em três camadas do mesmo
-## tamanho: tubo vazio, tubo cheio (recortado aqui pela fração) e a caveira
-## por cima. Ela é mais fina que a pixel art do jogo: cada pixel do desenho
-## vale um terço de pixel do cenário ([constant SCALE]).
+## A arte vem de [code]tools/art/build_hud.py[/code]: o ferro numa camada, e
+## para cada barra o líquido cheio e o fundo vazio, todos na mesma tela.
+## [constant BOXES] diz onde ficam os vãos. A arte é mais fina que a pixel
+## art do cenário e entra reduzida ([constant SCALE]).
 
-const SCALE := 1.0 / 3.0
-## Onde o tubo fica dentro da peça, em pixels da arte (ver build_hud.py).
-const TUBE_X := 4.0
-const TUBE_Y := 33.0
-const TUBE_HEIGHT := 21.0
-## Parte do começo do tubo que não conta como medida.
-const TUBE_HIDDEN := 0.0
-## Onde acabam os ossos: dali para a frente o tubo fica livre para o número.
-const TEXT_FROM := 190.0
-## Tampa de ferro no fim da peça, depois do tubo.
-const TUBE_END := 34.0
+const SCALE := 0.5
 
 const TEXT := Color(0.96, 0.92, 0.84)
 const TEXT_EDGE := Color(0.03, 0.02, 0.02, 0.9)
 const FONT_SIZE := 7
+const SLOT_FONT_SIZE := 7
+const PORTRAIT_BACK := Color(0.05, 0.04, 0.06)
+## Fatia quadrada do retrato mostrada no medalhão: começa um pouco abaixo
+## do topo e é mais estreita que a imagem, para pegar o rosto.
+const PORTRAIT_TOP := 0.06
+const PORTRAIT_ZOOM := 0.8
+const _CIRCLE_POINTS := 40
+
+## Vãos da peça, em pixels da arte. São os números que build_hud.py
+## imprime: mudou a arte, copie para cá.
+const BOXES := {
+	"portrait": Rect2(23, 28, 68, 66),
+	"slot0": Rect2(8, 83, 21, 19),
+	"slot1": Rect2(45, 102, 18, 17),
+	"health": Rect2(111, 43, 249, 12),
+	"mana": Rect2(111, 67, 139, 11),
+}
 
 const _DIR := "res://assets/ui/hud/"
 
 static var _textures: Dictionary = {}
 
 
-## Tamanho da barra na tela (em pixels do jogo).
-static func size(kind: StringName) -> Vector2:
-	return _texture(kind, &"head").get_size() * SCALE
+## Tamanho da peça inteira na tela.
+static func size() -> Vector2:
+	return _texture("hud_frame").get_size() * SCALE
 
 
-## Trecho útil do tubo na tela: de onde a medida começa até onde acaba.
-static func tube(kind: StringName, at: Vector2) -> Rect2:
-	var length := _texture(kind, &"head").get_width() - TUBE_X - TUBE_HIDDEN - TUBE_END
-	return Rect2(at + Vector2(TUBE_X + TUBE_HIDDEN, TUBE_Y) * SCALE, Vector2(length, TUBE_HEIGHT) * SCALE)
+## Trecho útil de um tubo na tela ([param kind]: "health" ou "mana").
+static func tube(kind: String, at: Vector2) -> Rect2:
+	return _box(kind, at)
 
 
-## Desenha a barra com [param ratio] do tubo cheio. [param tint] colore o
+## O retrato recortado em círculo no vão do medalhão.
+static func draw_portrait(canvas: CanvasItem, at: Vector2, id: StringName, accent: Color) -> void:
+	var hole := _box("portrait", at).grow(1.5)
+	var center := hole.get_center()
+	var radius := hole.size * 0.5
+	canvas.draw_circle(center, maxf(radius.x, radius.y), PORTRAIT_BACK)
+	var texture := PortraitCatalog.texture(id)
+	if texture != null:
+		var points := PackedVector2Array()
+		var uvs := PackedVector2Array()
+		var side := PORTRAIT_ZOOM
+		var full := texture.get_size()
+		# Fatia quadrada em pixels, convertida para UV (0..1) de cada eixo.
+		var slice := Vector2(side, side * full.x / full.y)
+		var origin := Vector2((1.0 - slice.x) * 0.5, PORTRAIT_TOP)
+		for i in _CIRCLE_POINTS:
+			var dir := Vector2.from_angle(TAU * i / _CIRCLE_POINTS)
+			points.append(center + dir * radius)
+			uvs.append(origin + (dir * 0.5 + Vector2(0.5, 0.5)) * slice)
+		canvas.draw_colored_polygon(points, Color.WHITE, uvs, texture)
+	# Sombra do aro por dentro e um sopro da cor do herói embaixo.
+	canvas.draw_arc(center, radius.x - 0.5, 0.0, TAU, _CIRCLE_POINTS, Color(0, 0, 0, 0.45), 1.5, true)
+	canvas.draw_arc(center, radius.x - 1.5, PI * 0.15, PI * 0.85, 16, Color(accent, 0.35), 1.0, true)
+
+
+## Fundo escuro e um número dentro de um dos aros pequenos ("slot0", "slot1").
+static func draw_slot(canvas: CanvasItem, key: String, at: Vector2, font: Font, text: String, color: Color = TEXT) -> void:
+	var hole := _box(key, at)
+	var center := hole.get_center()
+	canvas.draw_circle(center, hole.size.x * 0.5 + 0.5, PORTRAIT_BACK)
+	var base := Vector2(hole.position.x, center.y + SLOT_FONT_SIZE * 0.36)
+	for offset: Vector2 in [Vector2(-1, 0), Vector2(1, 0), Vector2(0, -1), Vector2(0, 1)]:
+		canvas.draw_string(font, base + offset * 0.67, text, HORIZONTAL_ALIGNMENT_CENTER, hole.size.x, SLOT_FONT_SIZE, TEXT_EDGE)
+	canvas.draw_string(font, base, text, HORIZONTAL_ALIGNMENT_CENTER, hole.size.x, SLOT_FONT_SIZE, color)
+
+
+## Fundo vazio e líquido até [param ratio] da barra. [param tint] colore o
 ## líquido (pulsar com pouca vida, brilhar com a mana cheia).
-static func draw(canvas: CanvasItem, kind: StringName, at: Vector2, ratio: float, tint: Color = Color.WHITE) -> void:
-	var empty := _texture(kind, &"empty")
-	var full := _texture(kind, &"full")
-	var whole := Rect2(at, empty.get_size() * SCALE)
-	canvas.draw_texture_rect(empty, whole, false)
+static func draw_liquid(canvas: CanvasItem, kind: String, at: Vector2, ratio: float, tint: Color = Color.WHITE) -> void:
+	var empty := _texture(kind + "_empty")
+	canvas.draw_texture_rect(empty, Rect2(at, empty.get_size() * SCALE), false)
+	if ratio <= 0.0:
+		return
 	var span := tube(kind, at)
 	var filled := span.position.x - at.x + span.size.x * clampf(ratio, 0.0, 1.0)
-	if ratio >= 1.0:
-		filled = whole.size.x
-	if ratio > 0.0:
-		canvas.draw_texture_rect_region(full, Rect2(at, Vector2(filled, whole.size.y)),
-			Rect2(Vector2.ZERO, Vector2(filled, whole.size.y) / SCALE), tint)
-	if ratio > 0.0 and ratio < 1.0:
+	var height := empty.get_height() * SCALE
+	canvas.draw_texture_rect_region(_texture(kind + "_full"), Rect2(at, Vector2(filled, height)),
+		Rect2(Vector2.ZERO, Vector2(filled, height) / SCALE), tint)
+	if ratio < 1.0:
 		# Menisco: um fio claro onde o líquido acaba.
-		canvas.draw_rect(Rect2(at.x + filled - SCALE, span.position.y + SCALE * 2.0, SCALE, span.size.y - SCALE * 4.0),
-			Color(1, 1, 1, 0.55))
+		canvas.draw_rect(Rect2(at.x + filled - 0.5, span.position.y + 0.5, 0.5, span.size.y - 1.0), Color(1, 1, 1, 0.55))
 
 
 ## Faixa clara entre duas frações: a vida que acabou de ser perdida.
-static func draw_ghost(canvas: CanvasItem, kind: StringName, at: Vector2, from: float, to: float, color: Color) -> void:
+static func draw_ghost(canvas: CanvasItem, kind: String, at: Vector2, from: float, to: float, color: Color) -> void:
 	if to <= from:
 		return
-	var span := tube(kind, at).grow_individual(0.0, -SCALE * 2.0, 0.0, -SCALE * 2.0)
+	var span := tube(kind, at).grow_individual(0.0, -0.5, 0.0, -0.5)
 	canvas.draw_rect(Rect2(span.position.x + span.size.x * from, span.position.y, span.size.x * (to - from), span.size.y), color)
 
 
 ## Riscos no vidro a cada [param step] pontos de um total de [param total].
-static func draw_ticks(canvas: CanvasItem, kind: StringName, at: Vector2, total: float, step: float, alpha: float) -> void:
+static func draw_ticks(canvas: CanvasItem, kind: String, at: Vector2, total: float, step: float, alpha: float) -> void:
 	if total <= 0.0 or step <= 0.0:
 		return
-	var span := tube(kind, at).grow_individual(0.0, -SCALE * 2.0, 0.0, -SCALE * 2.0)
+	var span := tube(kind, at).grow_individual(0.0, -0.5, 0.0, -0.5)
 	# Vida muito alta: alarga o passo para os riscos não virarem um pente.
 	while span.size.x * step / total < 6.0:
 		step *= 2.0
 	var value := step
 	while value < total - 0.01:
 		var x := span.position.x + span.size.x * value / total
-		canvas.draw_rect(Rect2(x - SCALE, span.position.y, SCALE * 2.0, span.size.y), Color(0, 0, 0, alpha))
-		canvas.draw_rect(Rect2(x + SCALE, span.position.y, SCALE, span.size.y), Color(1, 1, 1, alpha * 0.25))
+		canvas.draw_rect(Rect2(x - 0.34, span.position.y, 0.67, span.size.y), Color(0, 0, 0, alpha))
 		value += step
 
 
-## A gaiola de ossos, por cima do líquido.
-static func draw_head(canvas: CanvasItem, kind: StringName, at: Vector2) -> void:
-	var head := _texture(kind, &"head")
-	canvas.draw_texture_rect(head, Rect2(at, head.get_size() * SCALE), false)
+## O ferro, por cima do retrato e dos líquidos.
+static func draw_frame(canvas: CanvasItem, at: Vector2) -> void:
+	var frame := _texture("hud_frame")
+	canvas.draw_texture_rect(frame, Rect2(at, frame.get_size() * SCALE), false)
 
 
-## O número "atual/máximo" no meio do tubo, com contorno escuro.
-static func draw_value(canvas: CanvasItem, kind: StringName, at: Vector2, font: Font, current: int, maximum: int) -> void:
+## O número "atual/máximo" no meio da barra.
+static func draw_value(canvas: CanvasItem, kind: String, at: Vector2, font: Font, current: int, maximum: int) -> void:
 	var text := "%d/%d" % [current, maximum]
 	var span := tube(kind, at)
-	span = span.grow_individual(-(TEXT_FROM - TUBE_X - TUBE_HIDDEN) * SCALE, 0.0, 0.0, 0.0)
 	var base := Vector2(span.position.x, span.position.y + span.size.y * 0.5 + FONT_SIZE * 0.36)
 	for offset: Vector2 in [Vector2(-1, 0), Vector2(1, 0), Vector2(0, -1), Vector2(0, 1)]:
 		canvas.draw_string(font, base + offset * 0.67, text, HORIZONTAL_ALIGNMENT_CENTER, span.size.x, FONT_SIZE, TEXT_EDGE)
 	canvas.draw_string(font, base, text, HORIZONTAL_ALIGNMENT_CENTER, span.size.x, FONT_SIZE, TEXT)
 
 
-static func _texture(kind: StringName, layer: StringName) -> Texture2D:
-	var key := "%s_%s" % [kind, layer]
+static func _box(key: String, at: Vector2) -> Rect2:
+	var box: Rect2 = BOXES[key]
+	return Rect2(at + box.position * SCALE, box.size * SCALE)
+
+
+static func _texture(key: String) -> Texture2D:
 	if not _textures.has(key):
 		_textures[key] = load(_DIR + key + ".png")
 	return _textures[key]
