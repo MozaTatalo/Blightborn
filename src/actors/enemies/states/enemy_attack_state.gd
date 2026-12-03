@@ -21,8 +21,8 @@ var _move: EnemyMove
 var _phase: Phase = Phase.WINDUP
 var _phase_time_left: float = 0.0
 var _windup: float = 0.5
-## Distância até o alvo quando a mira travou: escolhe o arco do cuspe.
-var _aim_distance: float = 0.0
+## Onde o alvo estava quando a mira travou: o cuspe cai ali.
+var _aim_point: Vector2 = Vector2.ZERO
 
 
 func enter(msg: Dictionary = {}) -> void:
@@ -49,7 +49,7 @@ func physics_update(delta: float) -> void:
 			enemy.windup_progress = 1.0 - clampf(_phase_time_left / _windup, 0.0, 1.0)
 			if _phase_time_left > AIM_LOCK_TIME and enemy.has_target():
 				enemy.set_facing(enemy.to_target())
-				_aim_distance = absf(enemy.to_target().x)
+				_aim_point = enemy.target_position()
 			enemy.apply_friction(delta)
 			if _phase_time_left <= 0.0:
 				_start_phase(Phase.ACTIVE)
@@ -69,7 +69,7 @@ func _start_phase(phase: Phase) -> void:
 		Phase.WINDUP:
 			_windup = maxf(enemy.attack_windup * _move.windup_scale, 0.05)
 			_phase_time_left = _windup
-			_aim_distance = absf(enemy.to_target().x) if enemy.has_target() else _move.engage
+			_aim_point = enemy.target_position() if enemy.has_target() else enemy.global_position + enemy.facing * _move.engage
 			enemy.play_animation(&"spit_windup" if _move.spit else &"windup")
 			Sfx.play(&"growl", -6.0)
 		Phase.ACTIVE:
@@ -96,8 +96,9 @@ func _start_phase(phase: Phase) -> void:
 
 
 func _spit() -> void:
-	var arc := AcidSpit.arc_for(_aim_distance)
-	AcidSpit.spawn(enemy, arc, roundi(enemy.attack_damage * _move.damage_scale),
+	# Arredondada ao passo do retrato: o cliente desenha a mesma gota.
+	enemy.spit_aim = (AcidSpit.aim_at(enemy, _aim_point) / NetProtocol.SPIT_AIM_STEP).round() * NetProtocol.SPIT_AIM_STEP
+	AcidSpit.spawn(enemy, enemy.spit_aim, roundi(enemy.attack_damage * _move.damage_scale),
 		enemy.attack_knockback * _move.knockback_scale)
-	enemy.play_animation(AcidSpit.ANIMATIONS[arc])
+	enemy.play_animation(AcidSpit.ANIMATION)
 	Sfx.play(&"enemy_swing", -10.0)

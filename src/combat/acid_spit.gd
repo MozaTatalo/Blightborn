@@ -3,19 +3,22 @@ extends Node2D
 ## Cuspe ácido de um inimigo: uma gota que sobe e cai em arco. Acerta o
 ## primeiro que tocar (uma vez) ou estoura no chão.
 ##
-## O arco é um de três fixos ([constant ARCS]), escolhido pela distância do
-## alvo quando a mira travou. Fixos de propósito: o jogador aprende a ler, e
-## no online o cliente desenha a mesma gota só com o nome da animação
-## ([constant ANIMATIONS]), sem pacote próprio.
+## O arco é calculado até onde o alvo estava quando a mira travou
+## ([method aim_at]): longe, perto, mais alto ou mais baixo. Não persegue: quem
+## sai do lugar depois da mira travar escapa. No online a velocidade de saída
+## viaja no retrato do inimigo ([member Enemy.spit_aim]) e o cliente desenha a
+## mesma gota.
 
-## Velocidade de saída (px/s, olhando para a direita) de cada arco. Em chão
-## plano a gota desce pela altura do corpo de quem está a 51-112, 87-157 e
-## 136-218 px de quem cospe (e cai no chão a uns 97, 142 e 203).
-const ARCS: Array[Vector2] = [Vector2(105.0, -150.0), Vector2(150.0, -170.0), Vector2(210.0, -185.0)]
-## Distância (px) até onde vale cada arco, menos o último.
-const ARC_LIMITS: Array[float] = [100.0, 146.0]
-## Animação do inimigo que anuncia cada arco.
-const ANIMATIONS: Array[StringName] = [&"spit_near", &"spit_mid", &"spit_far"]
+## Animação do inimigo ao cuspir.
+const ANIMATION := &"spit_mid"
+## Tempo de voo (s): base, mais um tanto por px de distância, e limites.
+const FLIGHT_BASE := 0.4
+const FLIGHT_PER_PX := 0.003
+const FLIGHT_LIMITS := Vector2(0.45, 1.1)
+## Teto da velocidade de saída (px/s) para os lados e para cima.
+const MAX_SPEED := Vector2(440.0, 500.0)
+## Altura (px) do corpo do alvo em que a gota mira, a partir dos pés.
+const AIM_HEIGHT := 26.0
 const GRAVITY := 520.0
 ## De onde sai, relativo aos pés de quem cospe (olhando para a direita).
 const MOUTH := Vector2(14.0, -44.0)
@@ -45,23 +48,30 @@ var _trail: float = 0.0
 var _on_ground: bool = false
 
 
-## Arco (índice de [constant ARCS]) para um alvo a [param distance] px.
-static func arc_for(distance: float) -> int:
-	for index: int in ARC_LIMITS.size():
-		if distance <= ARC_LIMITS[index]:
-			return index
-	return ARC_LIMITS.size()
+## De onde a gota sai quando [param from] cospe para o lado [param side].
+static func mouth_of(from: Enemy, side: float) -> Vector2:
+	return from.global_position + Vector2(MOUTH.x * side, MOUTH.y)
 
 
-## Cospe a gota de [param from] no arco [param arc]. [param cosmetic]: só o
-## desenho, sem acertar ninguém (boneco de um inimigo que vive no servidor).
-static func spawn(from: Enemy, arc: int, damage: int, knockback: float, cosmetic: bool = false) -> AcidSpit:
+## Velocidade de saída para a gota de [param from] cair em [param point]
+## (os pés do alvo). Longe demais ou alto demais, sai no teto e cai antes.
+static func aim_at(from: Enemy, point: Vector2) -> Vector2:
+	var side := -1.0 if point.x < from.global_position.x else 1.0
+	var offset := point + Vector2(0.0, -AIM_HEIGHT) - mouth_of(from, side)
+	var time := clampf(FLIGHT_BASE + offset.length() * FLIGHT_PER_PX, FLIGHT_LIMITS.x, FLIGHT_LIMITS.y)
+	var out := Vector2(offset.x / time, offset.y / time - 0.5 * GRAVITY * time)
+	return Vector2(clampf(out.x, -MAX_SPEED.x, MAX_SPEED.x), maxf(out.y, -MAX_SPEED.y))
+
+
+## Cospe a gota de [param from] com a velocidade [param aim]. [param cosmetic]:
+## só o desenho, sem acertar ninguém (boneco de um inimigo que vive no servidor).
+static func spawn(from: Enemy, aim: Vector2, damage: int, knockback: float, cosmetic: bool = false) -> AcidSpit:
 	var layer := Scope.first(from, &"vfx_layer")
 	var parent: Node = layer if layer != null else from.get_parent()
-	var side := -1.0 if from.facing.x < 0.0 else 1.0
+	var side := -1.0 if aim.x < 0.0 else 1.0
 	var spit := AcidSpit.new()
 	spit._owner_enemy = from
-	spit.velocity = Vector2(ARCS[arc].x * side, ARCS[arc].y)
+	spit.velocity = aim
 	var hitbox := Hitbox.new()
 	var shape := CollisionShape2D.new()
 	var circle := CircleShape2D.new()
@@ -74,7 +84,7 @@ static func spawn(from: Enemy, arc: int, damage: int, knockback: float, cosmetic
 	spit._hitbox = hitbox
 	spit.add_child(hitbox)
 	parent.add_child(spit)
-	spit.global_position = from.global_position + Vector2(MOUTH.x * side, MOUTH.y)
+	spit.global_position = mouth_of(from, side)
 	hitbox.position = Vector2.ZERO
 	if not cosmetic:
 		hitbox.activate(damage, knockback)

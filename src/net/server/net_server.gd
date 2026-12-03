@@ -939,6 +939,8 @@ func _send_snapshots(room: ServerRoom) -> void:
 		enemy_part.put_u8((1 if enemy.facing.x > 0.0 else 0) | (2 if enemy.alerted else 0))
 		enemy_part.put_u16(enemy.health.current_health)
 		enemy_part.put_u8(clampi(roundi(enemy.windup_progress * 255.0), 0, 255))
+		enemy_part.put_8(clampi(roundi(enemy.spit_aim.x / NetProtocol.SPIT_AIM_STEP), -127, 127))
+		enemy_part.put_8(clampi(roundi(enemy.spit_aim.y / NetProtocol.SPIT_AIM_STEP), -127, 127))
 	var enemies := enemy_part.data_array
 	for player: ServerPlayer in room.players.values():
 		if not is_instance_valid(player.hero) or not player.hero.is_node_ready():

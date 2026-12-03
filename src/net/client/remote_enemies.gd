@@ -67,7 +67,7 @@ func nearest(at: Vector2) -> Enemy:
 
 
 ## Guarda um retrato. [param enemies]: número ->
-## { pos, animation, serial, flags, health, windup }.
+## { pos, animation, serial, flags, health, windup, aim }.
 func push(tick: int, enemies: Dictionary) -> void:
 	_snapshots.append({"tick": tick, "enemies": enemies})
 	if _snapshots.size() > KEPT_SNAPSHOTS:
@@ -108,6 +108,7 @@ func render(render_tick: float) -> void:
 		enemy.set_facing(Vector2.RIGHT if int(from["flags"]) & 1 else Vector2.LEFT)
 		enemy.alerted = int(from["flags"]) & 2 != 0
 		enemy.health.current_health = int(from["health"])
+		enemy.spit_aim = from.get("aim", Vector2.ZERO)
 		# O aviso do golpe volta a zero quando o golpe sai: não interpola a queda.
 		enemy.windup_progress = lerpf(from["windup"], to["windup"], weight) if float(to["windup"]) >= float(from["windup"]) else float(from["windup"])
 		if int(from["animation"]) != int(puppet["animation"]) or int(from["serial"]) != int(puppet["serial"]):
@@ -147,9 +148,8 @@ func _play(enemy: Enemy, animation: StringName, first: bool) -> void:
 	if first and animation != &"spawn":
 		return
 	# O cuspe: a gota aqui é só desenho; o dano vem do servidor.
-	var arc := AcidSpit.ANIMATIONS.find(animation)
-	if arc >= 0:
-		AcidSpit.spawn(enemy, arc, 0, 0.0, true)
+	if animation == AcidSpit.ANIMATION:
+		AcidSpit.spawn(enemy, enemy.spit_aim, 0, 0.0, true)
 	if SOUNDS.has(animation):
 		Sfx.play(SOUNDS[animation][0], SOUNDS[animation][1])
 	if animation == &"spawn":

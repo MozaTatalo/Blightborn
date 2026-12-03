@@ -125,6 +125,8 @@ var _target: CharacterBody2D
 var _jump_left: float = 0.0
 var _drop_left: float = 0.0
 ## Espera (s) de cada golpe do repertório: id -> tempo que falta.
+## Velocidade de saída (px/s) do último cuspe; viaja no retrato do online.
+var spit_aim: Vector2 = Vector2.ZERO
 var _back_off_time: float = 0.0
 var _cooldowns: Dictionary[StringName, float] = {}
 ## Tempo (s) fora do chão e a animação de ar que está tocando ("" = nenhuma).
@@ -343,12 +345,20 @@ func pick_move(offset: Vector2) -> EnemyMove:
 			continue
 		if absf(offset.y) > (move.height if move.height > 0.0 else height_tolerance):
 			continue
-		if move.spit and _busy(&"enemy_spitting") > 0:
+		if move.spit and (_busy(&"enemy_spitting") > 0 or not _spit_clear()):
 			continue
 		if not move.spit and not can_start_attack():
 			continue
 		return move
 	return null
+
+
+## Nada sólido entre a boca e o alvo (andaime não conta: a gota atravessa).
+func _spit_clear() -> bool:
+	var side := -1.0 if to_target().x < 0.0 else 1.0
+	var query := PhysicsRayQueryParameters2D.create(AcidSpit.mouth_of(self, side),
+		target_position() + Vector2(0.0, -AcidSpit.AIM_HEIGHT), 1)
+	return get_world_2d().direct_space_state.intersect_ray(query).is_empty()
 
 
 func move_ready(move: EnemyMove) -> bool:

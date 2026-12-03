@@ -6,7 +6,7 @@ extends RefCounted
 ## Ver docs/04_Sistemas/Arquitetura Online.md.
 
 ## Sobe sempre que uma mensagem ou regra de simulação muda.
-const VERSION := 28
+const VERSION := 29
 const PORT := 24565
 const MAX_PLAYERS := 64
 const TICK_RATE := 60
@@ -92,6 +92,8 @@ const INPUT_CUSHION := 2
 ## quanto atraso o servidor aceita compensar (250 ms).
 const MAX_JUDGE_DELAY := 15
 
+## Passo (px/s) da velocidade do cuspe no retrato (um byte por eixo).
+const SPIT_AIM_STEP := 4.0
 ## Animações de inimigo, na ordem em que viajam.
 const ENEMY_ANIMATIONS: Array[StringName] = [&"idle", &"chase", &"spawn", &"windup", &"strike", &"recover", &"stagger", &"dead",
 	&"spit_windup", &"spit_near", &"spit_mid", &"spit_far",

@@ -702,7 +702,8 @@ func _on_snapshot(buffer: StreamPeerBuffer) -> void:
 			var id := buffer.get_u8()
 			var at := Vector2(buffer.get_16(), buffer.get_16()) / NetProtocol.POSITION_SCALE
 			enemies[id] = {"pos": at, "animation": buffer.get_u8(), "serial": buffer.get_u8(), "flags": buffer.get_u8(),
-				"health": buffer.get_u16(), "windup": buffer.get_u8() / 255.0}
+				"health": buffer.get_u16(), "windup": buffer.get_u8() / 255.0,
+				"aim": Vector2(buffer.get_8(), buffer.get_8()) * NetProtocol.SPIT_AIM_STEP}
 	_enemies.push(tick, enemies)
 	_reconcile(ack, official)
 
