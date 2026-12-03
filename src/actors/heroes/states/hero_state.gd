@@ -43,6 +43,19 @@ func try_jump() -> bool:
 	return true
 
 
+## Começa o gesto pedido no buffer (teclas 1 a 5), se o herói tem um naquela
+## casa. Só vale parado no chão: quem chama são os estados Idle e Emote.
+func try_emote() -> bool:
+	for index: int in Hero.EMOTE_ACTIONS.size():
+		if not hero.input_buffer.consume(Hero.EMOTE_ACTIONS[index]):
+			continue
+		if hero.emote_at(index) == null or not hero.grounded:
+			return false
+		transition_to(&"Emote", {"index": index})
+		return true
+	return false
+
+
 ## Para onde ir quando uma ação termina: no ar, parado ou andando.
 func rest_state() -> StringName:
 	if not hero.grounded:

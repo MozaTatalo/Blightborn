@@ -38,11 +38,12 @@ stateDiagram-v2
 
 | Estado | O que faz | Sai para |
 |--------|-----------|----------|
-| **Idle** | Parado no chão, desacelera | Move, Air, Attack, Skill, Dodge, Hurt |
+| **Idle** | Parado no chão, desacelera | Move, Air, Attack, Skill, Dodge, Emote, Hurt |
 | **Move** | Anda para os lados com aceleração | Idle, Air, Attack, Skill, Dodge, Hurt |
 | **Air** | No ar (pulo ou queda): controle mais frouxo, pulo curto ao soltar o botão; ver [[Visao Lateral]] | Idle/Move (ao pousar), Attack, Skill, Dodge, Hurt |
 | **Attack** | Golpe em 3 fases: *windup* → *active* → *recovery* | Attack (combo), Skill, Dodge, Idle/Move, Hurt |
 | **Skill** | Habilidade: fila de batidas (golpes curtos com acertos próprios); não cancela | Idle/Move, Hurt (degraus I e II) |
+| **Emote** | Gesto das teclas 1 a 5 (ver abaixo); não luta nem anda | Move, Air, Attack, Skill, Dodge, Hurt, Emote (troca de gesto), Idle (gesto que acaba sozinho) |
 | **Dodge** | Arranco reto para o lado com i-frames, no chão ou no ar; tem cooldown | Idle/Move/Air |
 | **Hurt** | Stagger + knockback; perde o controle | Idle, Dead |
 | **Dead** | Terminal; emite `Hero.died` | — |
@@ -56,6 +57,24 @@ stateDiagram-v2
 - **Habilidade** entra de parado, andando ou na recuperação de qualquer golpe (é como o combo emenda nela). Regras em [[Classes e Habilidades]].
 - Classes à distância usam o mesmo estado: o golpe dispara projéteis em vez de ligar o hitbox (`AttackData.strikes`).
 - Levar dano interrompe qualquer fase (exceto durante a esquiva, que é invulnerável).
+
+### Gestos (teclas 1 a 5)
+
+Animações só para dar vida ao herói, no estilo dos gestos do LoL. Só começam com o herói **parado no chão** e qualquer ação tira ele do gesto (andar, pular, atacar, esquivar, habilidade, apanhar). Outra tecla de gesto troca de gesto.
+
+| Tecla | Gesto do Aurélio | Como acaba |
+|---|---|---|
+| 1 | Guarda baixa (espada apoiada no chão) | fica até se mexer |
+| 2 | Senta no chão e descansa | fica até se mexer |
+| 3 | Abre o mapa e fica olhando | fica até se mexer |
+| 4 | Inspeciona a própria espada | toca uma vez e volta à guarda |
+| 5 | reservada para o gesto da história dele | ainda sem gesto: a tecla não faz nada |
+
+- Os gestos de cada herói ficam na ficha (`HeroData.emotes`, um `EmoteData` por tecla; casa `null` = tecla vaga). Para o gesto 5 basta trocar o `null` em `roster/wanderer.gd` e pôr as animações na folha.
+- Cada gesto tem uma **entrada** (toca uma vez, dura `intro_time`) e, se quiser, uma **pose em laço**. Animações na folha: `emote_guard_in`/`emote_guard`, `emote_sit_in`/`emote_sit`, `emote_map_in`/`emote_map`, `emote_inspect`.
+- As teclas são ações `emote_1` a `emote_5`, trocáveis na tela de controles como as outras.
+- Online: o gesto viaja como botão da entrada (`HeroInput.EMOTE_*`), o servidor roda o mesmo estado e os outros jogadores veem a mesma animação.
+- Arte: quadros do PixelLab limpos por `tools/art/import_emotes.py`. Teste: `tools/tests/emotes.gd`.
 
 ## Interações com outros sistemas
 - **Dano**: `Hurtbox` → `HealthComponent.damaged` → `Hero` pede `Hurt`; `died` → `Dead`.

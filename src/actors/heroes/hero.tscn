@@ -19,6 +19,7 @@
 [ext_resource type="Script" path="res://src/world/lighting/flicker_light.gd" id="16_light"]
 [ext_resource type="Script" path="res://src/components/mana_component.gd" id="17_mana"]
 [ext_resource type="Script" path="res://src/actors/heroes/states/skill_state.gd" id="18_skill"]
+[ext_resource type="Script" path="res://src/actors/heroes/states/emote_state.gd" id="20_emote"]
 
 [sub_resource type="Resource" id="Attack_slash_1"]
 script = ExtResource("2_attack")
@@ -140,6 +141,9 @@ script = ExtResource("6_attack")
 
 [node name="Skill" type="Node" parent="StateMachine"]
 script = ExtResource("18_skill")
+
+[node name="Emote" type="Node" parent="StateMachine"]
+script = ExtResource("20_emote")
 
 [node name="Dodge" type="Node" parent="StateMachine"]
 script = ExtResource("7_dodge")

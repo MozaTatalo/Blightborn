@@ -28,6 +28,11 @@ const ACTIONS: Array[Dictionary] = [
 	{"action": &"map", "label": "Mapa da região"},
 	{"action": &"sos", "label": "Sinal de Socorro (em missão)"},
 	{"action": &"leave_mission", "label": "Abandonar a missão (duas vezes)"},
+	{"action": &"emote_1", "label": "Gesto 1: guarda baixa"},
+	{"action": &"emote_2", "label": "Gesto 2: sentar e descansar"},
+	{"action": &"emote_3", "label": "Gesto 3: olhar o mapa"},
+	{"action": &"emote_4", "label": "Gesto 4: inspecionar a arma"},
+	{"action": &"emote_5", "label": "Gesto 5: (em breve)"},
 ]
 ## Teclas que o jogo guarda para si: não podem ser de nenhuma ação.
 const RESERVED: Array[Key] = [KEY_ESCAPE, KEY_F11]

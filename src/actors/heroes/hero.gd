@@ -29,6 +29,8 @@ signal strike_released(strike: SkillStrike)
 
 ## Ações de entrada das quatro habilidades, na ordem dos degraus.
 const SKILL_ACTIONS: Array[StringName] = [&"skill_1", &"skill_2", &"skill_3", &"skill_4"]
+## Ações de entrada dos gestos, na ordem das casas de [member HeroData.emotes].
+const EMOTE_ACTIONS: Array[StringName] = [&"emote_1", &"emote_2", &"emote_3", &"emote_4", &"emote_5"]
 
 @export_group("Movimento")
 ## Velocidade andando (px/s).
@@ -390,6 +392,11 @@ func skill_at(index: int) -> SkillData:
 	if loadout != null:
 		return skill.at_level(loadout.skill_level(skill))
 	return skill.at_level(Profile.skill_level(data.id, hero_class.id, skill))
+
+
+## Gesto da casa [param index] (0 a 4), ou [code]null[/code] se a tecla está vazia.
+func emote_at(index: int) -> EmoteData:
+	return data.emotes[index] if index >= 0 and index < data.emotes.size() else null
 
 
 ## Segundos que faltam para a habilidade da casa [param index] recarregar.

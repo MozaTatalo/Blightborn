@@ -6,7 +6,7 @@ extends RefCounted
 ## Ver docs/04_Sistemas/Arquitetura Online.md.
 
 ## Sobe sempre que uma mensagem ou regra de simulação muda.
-const VERSION := 14
+const VERSION := 15
 const PORT := 24565
 const MAX_PLAYERS := 64
 const TICK_RATE := 60
@@ -96,7 +96,7 @@ const MAX_JUDGE_DELAY := 15
 const ENEMY_ANIMATIONS: Array[StringName] = [&"idle", &"chase", &"spawn", &"windup", &"strike", &"recover", &"stagger", &"dead"]
 
 ## Estados do herói, na ordem em que viajam.
-const HERO_STATES: Array[StringName] = [&"Idle", &"Move", &"Air", &"Attack", &"Skill", &"Dodge", &"Hurt", &"Dead"]
+const HERO_STATES: Array[StringName] = [&"Idle", &"Move", &"Air", &"Attack", &"Skill", &"Dodge", &"Hurt", &"Dead", &"Emote"]
 
 static var _animations: Array[StringName] = []
 static var _strikes: Dictionary[int, Array] = {}
@@ -111,6 +111,10 @@ static func animations() -> Array[StringName]:
 	var names := {&"idle": true, &"move": true, &"run": true, &"jump": true, &"fall": true, &"dodge": true,
 		&"hurt": true, &"dead": true, &"attack_air": true, &"attack_run": true}
 	for hero: HeroData in HeroRoster.all():
+		for emote: EmoteData in hero.emotes:
+			if emote != null:
+				names[emote.intro] = true
+				names[emote.loop] = true
 		for hero_class: ClassData in hero.classes:
 			for attack: AttackData in hero_class.combo + hero_class.combo_finishers:
 				names[attack.animation] = true
@@ -118,6 +122,7 @@ static func animations() -> Array[StringName]:
 				for rank: SkillData in [skill] + skill.ranks:
 					for beat: AttackData in rank.beats:
 						names[beat.animation] = true
+	names.erase(&"")
 	var sorted: Array[String] = []
 	for animation: StringName in names:
 		sorted.append(String(animation))

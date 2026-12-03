@@ -23,10 +23,18 @@ const RIGHT := 512
 ## Usar a provisão de mão (atadura). Quem trata é o dono da incursão, não o herói.
 const ITEM := 1024
 
+## Gestos (teclas 1 a 5). Viajam como botão: o servidor e os outros veem o mesmo gesto.
+const EMOTE_1 := 2048
+const EMOTE_2 := 4096
+const EMOTE_3 := 8192
+const EMOTE_4 := 16384
+const EMOTE_5 := 32768
+
 ## Botões que valem pelo aperto (entram no [InputBuffer]), com a ação do mapa de teclas.
 const PRESS_ACTIONS: Dictionary[StringName, int] = {
 	&"jump": JUMP, &"attack": ATTACK, &"dodge": DODGE,
 	&"skill_1": SKILL_1, &"skill_2": SKILL_2, &"skill_3": SKILL_3, &"skill_4": SKILL_4,
+	&"emote_1": EMOTE_1, &"emote_2": EMOTE_2, &"emote_3": EMOTE_3, &"emote_4": EMOTE_4, &"emote_5": EMOTE_5,
 }
 const HELD_ACTIONS: Dictionary[StringName, int] = {
 	&"move_down": DOWN, &"move_left": LEFT, &"move_right": RIGHT, &"use_item": ITEM,
@@ -57,7 +65,7 @@ func pack() -> int:
 static func unpack(packed: int) -> HeroInput:
 	var input := HeroInput.new()
 	input.move = clampi(((packed >> 16) & 0xFF) - 128, -127, 127)
-	input.buttons = packed & 0x7FF
+	input.buttons = packed & 0xFFFF
 	return input
 
 

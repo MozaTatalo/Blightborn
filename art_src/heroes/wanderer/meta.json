@@ -102,6 +102,34 @@
         1,
         5
       ]
+    },
+    "emote_guard_in": {
+      "fps": 12,
+      "loop": false
+    },
+    "emote_guard": {
+      "fps": 6,
+      "loop": true
+    },
+    "emote_sit_in": {
+      "fps": 10,
+      "loop": false
+    },
+    "emote_sit": {
+      "fps": 5,
+      "loop": true
+    },
+    "emote_map_in": {
+      "fps": 10,
+      "loop": false
+    },
+    "emote_map": {
+      "fps": 5,
+      "loop": true
+    },
+    "emote_inspect": {
+      "fps": 6,
+      "loop": false
     }
   }
 }

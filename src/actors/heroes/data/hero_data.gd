@@ -19,6 +19,9 @@ var classes: Array[ClassData] = []
 ## Nós da árvore que são do herói (passivas e combo). Os nós das habilidades
 ## vêm da classe: ver [method tree].
 var talents: Array[TalentData] = []
+## Gestos das teclas 1 a 5, na ordem (ver [EmoteData]). Casa vazia
+## ([code]null[/code]) ou lista curta = tecla sem gesto.
+var emotes: Array[EmoteData] = []
 var _skill_nodes: Dictionary[StringName, Array] = {}
 
 

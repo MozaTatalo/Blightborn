@@ -1,5 +1,5 @@
 extends HeroState
-## Parado no chão. Sai para Move, Air, Attack, Skill ou Dodge.
+## Parado no chão. Sai para Move, Air, Attack, Skill, Dodge ou Emote.
 
 
 func enter(_msg: Dictionary = {}) -> void:
@@ -7,7 +7,7 @@ func enter(_msg: Dictionary = {}) -> void:
 
 
 func physics_update(delta: float) -> void:
-	if try_combat_actions():
+	if try_combat_actions() or try_emote():
 		return
 	if not hero.grounded:
 		transition_to(&"Air")

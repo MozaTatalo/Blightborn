@@ -12,6 +12,14 @@ static func build() -> HeroData:
 	hero.epithet = "enterrou a própria vila e seguiu andando"
 	hero.glow_color = Color(1.0, 0.58, 0.18)
 	hero.classes = [GeneralClass.build()]
+	# Gestos das teclas 1 a 5. A quinta fica vaga: é a da história dele, ainda por escrever.
+	hero.emotes = [
+		EmoteData.make(&"low_guard", "Guarda baixa", &"emote_guard_in", 0.67, &"emote_guard"),
+		EmoteData.make(&"rest", "Sentar e descansar", &"emote_sit_in", 0.8, &"emote_sit"),
+		EmoteData.make(&"map", "Olhar o mapa", &"emote_map_in", 0.9, &"emote_map"),
+		EmoteData.make(&"inspect", "Inspecionar a arma", &"emote_inspect", 2.33),
+		null,
+	]
 	hero.talents = [
 		# Lâmina: o combo do Z.
 		TalentData.make(&"edge", "Lâmina", "Fio Cuidado", "+%s%% de dano em todos os golpes", &"damage_mult", 0.06, 5, 2),
