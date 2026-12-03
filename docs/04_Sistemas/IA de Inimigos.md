@@ -15,12 +15,12 @@ Todo inimigo usa a mesma [[Maquina de Estados do Heroi|máquina de estados gené
 |---|---|---|
 | Spawn | Ergue-se do chão (0,8 s), invulnerável e inofensivo | Chase |
 | Idle | Sem herói vivo, fica parado | Chase |
-| Chase | Persegue pelo chão até ficar ao lado do herói; pula ou desce de andaime atrás dele; afasta-se dos outros para não empilhar | Attack, Idle |
-| Attack | Antecipação (0,55 s) → golpe com investida (0,12 s) → recuperação (0,75 s) | Chase |
+| Chase | Persegue, escolhe o golpe do repertório pela distância e se planta para ele; sobe e desce atrás do alvo; afasta-se dos outros para não empilhar | Attack, Idle |
+| Attack | Antecipação → golpe (garra, bote ou cuspe) → recuperação, com os números do golpe escolhido | Chase |
 | Stagger | Interrompido e empurrado (0,3 s) | Chase |
 | Dead | Arremessado, tomba, mancha o chão e some | — |
 
-- **Aviso**: na antecipação o corpo recua, rosna e brilha de leve em vermelho. Sem marca no chão (Italo, 2026-12-03).
+- **Aviso**: na antecipação o corpo recua, rosna e brilha de leve: vermelho para golpe do corpo, verde para o cuspe. Sem marca no chão (Italo, 2026-12-03).
 - **Mira trava** 0,2 s antes do golpe: esquivar para o lado no fim do aviso funciona.
 - **Fila de ataque**: no máximo 2 atacam ao mesmo tempo; os outros recuam um pouco e esperam a vez.
 - **Postura**: durante o próprio ataque só golpe pesado interrompe.
@@ -31,11 +31,26 @@ Todo inimigo usa a mesma [[Maquina de Estados do Heroi|máquina de estados gené
 ## Nas salas do mundo
 Nas salas de [[Mundo e Salas]] o inimigo não sabe sempre onde o herói está:
 - **Ronda** (`enemy_roam_state.gd`, no lugar do Idle): anda devagar em volta de onde mora, para, vira; não cai de beirada.
-- **Bote** (pedido do Italo, 2026-12-03): o inimigo não espera ficar colado. Arma o golpe a `attack_range` do alvo (Carcaça 60 px, Colosso 90, Mãe 105) e, na fase ativa, avança a `attack_lunge` por `attack_active` (Carcaça 300 px/s por 0,16 s = 48 px), somando o alcance da garra. Recuar durante o aviso ou esquivar através dele escapa. Valores provisórios.
+- **Descer** (pedido do Italo, 2026-12-03): com o alvo mais baixo, atravessa o andaime em que pisa; em chão maciço procura a beirada mais próxima (`Enemy.nearest_ledge`, até 260 px, sem parede no caminho), anda até ela e cai.
 - **Percepção** (`aggro_range`, `aggro_height`): só persegue quem entra no alcance. Com `aggro_range` = 0 (arena) vale o comportamento antigo.
 - **Desistência** (`leash_factor`): larga quem se afasta e volta para casa.
 - **Degrau:** esbarrou numa parede baixa durante a perseguição, pula.
 - **Chefe** (`unflinching`): golpe leve machuca mas nunca interrompe; só golpe pesado quebra.
+
+## Repertório de golpes
+Pedido do Italo em 2026-12-03: o inimigo não espera ficar colado, tem mais de um golpe e decide quando usar cada um. Cada golpe é um `EnemyMove` (`src/actors/enemies/moves/*.tres`) e o inimigo lista os seus em `Enemy.moves`. Sem lista (Colosso, Mãe das Carcaças), vale um golpe só com os números `attack_*` da cena.
+
+| Golpe | Sai com o alvo a | Aviso | O que faz | Espera |
+|---|---|---|---|---|
+| Garra (`claw`) | 0 a 36 px | 70% do aviso | Golpe curto, 75% do dano | não tem |
+| Bote (`pounce`) | 44 a 84 px | aviso cheio | Avança 300 px/s por 0,16 s (48 px) e bate; dano cheio, empurra mais | 3,5 s |
+| Cuspe (`spit`) | 84 a 212 px | 90% do aviso, em verde | Gota ácida em arco (`AcidSpit`), 70% do dano | 5 s |
+
+- **Escolha** (`Enemy.pick_move`): o primeiro golpe da lista que cabe na distância, está fora da espera e tem vaga. Só um do bando cospe de cada vez; a fila de 2 atacantes vale para garra e bote.
+- **Posição** (`Enemy.stand_off`): com o cuspe pronto e o alvo ainda longe, para e cospe antes de chegar. Depois se planta na distância do bote; com o bote em espera, chega para a garra. Sem vaga, recua para a distância do cuspe.
+- **Cuspe:** três arcos fixos (perto, meio, longe), escolhidos pela distância quando a mira trava. A gota acerta o primeiro que tocar ou estoura no chão e deixa uma poça de enfeite. Dá para sair de baixo, esquivar através ou chegar perto. No online o cliente desenha a gota pelo nome da animação (`spit_near/mid/far`), sem pacote próprio.
+- **Saqueador:** garra e bote, sem cuspe.
+- Todos os números são provisórios.
 
 ## Parâmetros ajustáveis
 Todos exportados em `Enemy` (`src/actors/enemies/enemy.gd`) e `WaveDirector` (`src/world/waves/wave_director.gd`).
@@ -45,7 +60,7 @@ Todos exportados em `Enemy` (`src/actors/enemies/enemy.gd`) e `WaveDirector` (`s
 - Primeiro inimigo: [[Carcaca]] (`src/actors/enemies/husk/husk.tscn`).
 
 ## Questões em aberto
-- Inimigo à distância e inimigo de elite com padrões de 2 golpes.
+- Inimigo de elite com padrões de 2 golpes. Cuspe em alvo mais alto ou mais baixo (hoje só na mesma altura). Chefes com repertório próprio.
 - Reação a barulho/luz em vez de sempre saber onde o herói está.
 
 ## Relacionados

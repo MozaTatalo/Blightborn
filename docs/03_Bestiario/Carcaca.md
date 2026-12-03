@@ -9,8 +9,9 @@ status: rascunho
 O que sobra de quem a praga levou e não deixou deitar. Lenta, curvada, de olhos acesos. Sozinha é um aviso; em grupo, um cerco.
 
 ## Comportamento
-- Ergue-se do chão, persegue e ataca com uma investida de garra.
-- Avisa antes de bater: recua, rosna e marca o chão em vermelho.
+- Ergue-se do chão e persegue. Três golpes: garra de perto, bote a meia distância e cuspe ácido de longe (ver [[IA de Inimigos]]).
+- Avisa antes de bater: recua, rosna e brilha de leve (vermelho para o corpo, verde para o cuspe).
+- Desce de degrau e de andaime atrás de quem persegue.
 - Em grupo, até duas atacam por vez; as outras cercam.
 - Depois de começar o golpe, só um golpe pesado a interrompe.
 

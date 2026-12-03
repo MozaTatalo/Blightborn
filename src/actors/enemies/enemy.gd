@@ -51,6 +51,9 @@ const ENEMY_HURTBOX_LAYER := 16
 @export var attack_knocks_down: bool = false
 ## Quantos inimigos podem atacar ao mesmo tempo (os outros cercam e esperam).
 @export var max_simultaneous_attackers: int = 2
+## Repertório de golpes, do mais curto ao mais longo ([EnemyMove]). Vazio =
+## um golpe só, feito dos números acima (chefes).
+@export var moves: Array[EnemyMove] = []
 
 @export_group("Percepção")
 ## Distância (px) em que nota o herói. 0 = sempre sabe onde ele está (arena
@@ -106,6 +109,9 @@ var last_attacker: Hero
 var _target: CharacterBody2D
 var _jump_left: float = 0.0
 var _drop_left: float = 0.0
+## Espera (s) de cada golpe do repertório: id -> tempo que falta.
+var _cooldowns: Dictionary[StringName, float] = {}
+var _legacy_move: EnemyMove
 
 
 ## Área que o golpe alcança no desenho ([method ActorSheet.strike_box]), já
@@ -144,6 +150,10 @@ func _ready() -> void:
 	hitbox.collision_mask |= ENEMY_HURTBOX_LAYER
 	hitbox.aim(facing)
 	home = global_position
+	# Os golpes com espera não saem todos juntos quando o bando acorda.
+	for move: EnemyMove in repertoire():
+		if move.cooldown > 0.0:
+			_cooldowns[move.id] = randf_range(0.0, move.cooldown)
 
 
 # --- Ajudantes usados pelos estados -----------------------------------------
@@ -223,6 +233,42 @@ func drop_through() -> void:
 	_drop_left = 0.3
 
 
+## Está pisando num andaime (plataforma que dá para descer atravessando).
+func on_platform() -> bool:
+	for index: int in get_slide_collision_count():
+		var collision := get_slide_collision(index)
+		var body := collision.get_collider() as CollisionObject2D
+		if body != null and collision.get_normal().y < -0.5 and body.collision_layer & SideView.PLATFORM_LAYER != 0:
+			return true
+	return false
+
+
+## Para que lado fica a beirada mais próxima do chão em que pisa (-1, +1), ou
+## 0 se não achou nenhuma até [param reach] px. Empate vai para [param prefer].
+## Serve para descer de um degrau: anda até a beirada e cai.
+func nearest_ledge(prefer: float, reach: float = 260.0) -> float:
+	const STEP := 12.0
+	var space := get_world_2d().direct_space_state
+	var feet := global_position + Vector2(0.0, -6.0)
+	var best := 0.0
+	var best_distance := INF
+	for side: float in [prefer, -prefer]:
+		var distance := STEP
+		while distance <= reach:
+			var probe := feet + Vector2(side * distance, 0.0)
+			# Parede no caminho: por aqui não se chega a beirada nenhuma.
+			if space.intersect_ray(PhysicsRayQueryParameters2D.create(feet, probe, 1)):
+				break
+			var below := PhysicsRayQueryParameters2D.create(probe, probe + Vector2(0.0, 20.0), 1 | SideView.PLATFORM_LAYER)
+			if not space.intersect_ray(below):
+				if distance < best_distance:
+					best_distance = distance
+					best = side
+				break
+			distance += STEP
+	return best
+
+
 ## Empurrão (em tela) para longe de inimigos próximos, para não empilhar.
 func separation() -> Vector2:
 	var push := Vector2.ZERO
@@ -239,11 +285,83 @@ func separation() -> Vector2:
 
 ## Há vaga para atacar agora? Limita quantos atacam juntos o mesmo herói.
 func can_start_attack() -> bool:
+	return _busy(&"enemy_attacking") < max_simultaneous_attackers
+
+
+func _busy(group: StringName) -> int:
 	var busy := 0
-	for node: Node in Scope.nodes(self, &"enemy_attacking"):
+	for node: Node in Scope.nodes(self, group):
 		if (node as Enemy)._target == _target:
 			busy += 1
-	return busy < max_simultaneous_attackers
+	return busy
+
+
+# --- Repertório de golpes -----------------------------------------------------
+
+## Os golpes que este inimigo sabe. Sem repertório, um golpe só com os
+## números de [code]attack_*[/code].
+func repertoire() -> Array[EnemyMove]:
+	if not moves.is_empty():
+		return moves
+	if _legacy_move == null:
+		_legacy_move = EnemyMove.new()
+		_legacy_move.id = &"attack"
+		_legacy_move.max_range = attack_range
+		_legacy_move.engage = attack_range * 0.8
+		_legacy_move.active = attack_active
+		_legacy_move.lunge = attack_lunge
+	return [_legacy_move]
+
+
+## O golpe certo para o alvo a [param offset] (vetor até ele), ou
+## [code]null[/code] se nenhum cabe agora: fora da faixa, em espera ou sem
+## vaga. De perto a garra, a meia distância o bote, de longe o cuspe; só um
+## do bando cospe de cada vez.
+func pick_move(offset: Vector2) -> EnemyMove:
+	var distance := absf(offset.x)
+	for move: EnemyMove in repertoire():
+		if distance < move.min_range or distance > move.max_range or not move_ready(move):
+			continue
+		if absf(offset.y) > (move.height if move.height > 0.0 else height_tolerance):
+			continue
+		if move.spit and _busy(&"enemy_spitting") > 0:
+			continue
+		if not move.spit and not can_start_attack():
+			continue
+		return move
+	return null
+
+
+func move_ready(move: EnemyMove) -> bool:
+	return _cooldowns.get(move.id, 0.0) <= 0.0
+
+
+## Começa a espera do golpe [param move] (chamado quando ele sai).
+func rest_move(move: EnemyMove) -> void:
+	if move.cooldown > 0.0:
+		_cooldowns[move.id] = move.cooldown * randf_range(0.85, 1.25)
+
+
+## Distância (px) do alvo em que quer ficar, estando a [param distance]
+## dele. Com o cuspe pronto e ainda longe, para onde está e cospe antes de
+## chegar. Com vaga para bater: a distância do golpe corpo a corpo mais longo
+## que está pronto (o bote; senão chega para a garra). Sem vaga: recua para
+## onde o cuspe alcança, ou só espera a vez.
+func stand_off(has_slot: bool, distance: float) -> float:
+	var close := attack_range * 0.8
+	var far := 0.0
+	var found := false
+	for move: EnemyMove in repertoire():
+		if move.spit:
+			far = move.engage
+			if move_ready(move) and distance >= move.min_range and _busy(&"enemy_spitting") == 0:
+				return clampf(distance, move.min_range + 8.0, move.max_range - 8.0)
+		elif move_ready(move) or not found:
+			close = move.engage
+			found = true
+	if has_slot:
+		return close
+	return far if far > 0.0 else close * 2.2
 
 
 ## Velocidade para andar para o lado de [param screen_dir], mantendo a queda.
@@ -257,6 +375,8 @@ func step(delta: float) -> void:
 	velocity.y = minf(velocity.y + gravity * delta, max_fall_speed)
 	move_and_slide()
 	_jump_left = maxf(_jump_left - delta, 0.0)
+	for id: StringName in _cooldowns:
+		_cooldowns[id] = maxf(_cooldowns[id] - delta, 0.0)
 	if _drop_left > 0.0:
 		_drop_left -= delta
 		if _drop_left <= 0.0:

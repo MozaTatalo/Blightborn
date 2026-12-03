@@ -3,6 +3,8 @@
 [ext_resource type="PackedScene" path="res://src/actors/enemies/husk/husk.tscn" id="1_husk"]
 [ext_resource type="Script" path="res://src/actors/enemies/states/enemy_roam_state.gd" id="2_roam"]
 
+[ext_resource type="Script" path="res://src/actors/enemies/moves/enemy_move.gd" id="9_move"]
+
 [sub_resource type="RectangleShape2D" id="Shape_body"]
 size = Vector2(22, 72)
 
@@ -14,6 +16,7 @@ radius = 24.0
 
 [node name="Colossus" instance=ExtResource("1_husk")]
 move_speed = 40.0
+moves = Array[ExtResource("9_move")]([])
 jump_speed = 0.0
 separation_radius = 0.0
 attack_range = 90.0

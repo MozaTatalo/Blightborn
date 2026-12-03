@@ -1,29 +1,39 @@
 extends EnemyState
-## Persegue o herói pelo chão até ficar ao lado dele. No alcance, espera um
-## instante (tempo de reação) e ataca se houver vaga; sem vaga, recua um
-## pouco e espera a vez em vez de ficar colado.
+## Persegue o alvo e decide como brigar. A cada passo pergunta ao repertório
+## ([method Enemy.pick_move]) se algum golpe cabe na distância em que está:
+## garra de perto, bote a meia distância, cuspe de longe. Achou, espera um
+## instante (tempo de reação) e ataca.
 ##
-## Plataformas: se o herói está pisando num lugar mais alto e ele já chegou
-## perto, pula; se o herói está mais baixo, desce pela plataforma. Se esbarra
-## num degrau, pula também.
+## Onde fica: com vaga para bater, planta-se na distância do golpe mais longo
+## que está pronto (arma o bote de longe; sem bote, chega para a garra). Sem
+## vaga, recua para a distância do cuspe em vez de ficar colado. Com o cuspe
+## pronto e o alvo ainda longe, para e cospe antes de chegar.
+##
+## Altura: se o alvo está mais alto e ele já chegou perto, pula; se esbarra
+## num degrau, pula também. Se o alvo está mais baixo, desce: atravessa o
+## andaime em que pisa ou, em chão maciço, anda até a beirada mais próxima e
+## cai.
 
 ## Faixa do tempo de reação (s) ao chegar no alcance.
 const REACTION_TIME := Vector2(0.1, 0.45)
-## Fração do alcance em que tenta parar (chega um pouco mais perto que o limite).
-const ENGAGE_DISTANCE := 0.8
-## Quem espera a vez fica a esta fração do alcance.
-const WAIT_DISTANCE := 1.7
 const WAIT_SPEED_FACTOR := 0.6
 ## Já chegou no ponto (px): para de andar para não tremer.
 const ARRIVE_RADIUS := 3.0
 ## Distância horizontal (px) do herói em que tenta subir até ele.
 const JUMP_REACH := 70.0
+## De quanto em quanto tempo (s) procura de novo a beirada para descer.
+const LEDGE_RETHINK := 0.5
 
 var _reaction_left: float = 0.0
+## Lado da beirada para onde está indo descer (0 = nenhuma) e por quanto tempo.
+var _ledge_side: float = 0.0
+var _ledge_left: float = 0.0
 
 
 func enter(_msg: Dictionary = {}) -> void:
 	_reaction_left = randf_range(REACTION_TIME.x, REACTION_TIME.y)
+	_ledge_side = 0.0
+	_ledge_left = 0.0
 	enemy.play_animation(&"chase")
 
 
@@ -34,29 +44,58 @@ func physics_update(delta: float) -> void:
 	var to_target := enemy.to_target()
 	enemy.set_facing(to_target)
 	var has_slot := enemy.can_start_attack()
-	var level := absf(to_target.y) <= enemy.height_tolerance
-	if level and absf(to_target.x) <= enemy.attack_range and has_slot and enemy.is_on_floor():
-		_reaction_left -= delta
-		if _reaction_left <= 0.0:
-			transition_to(&"Attack")
-			return
-	if not level and enemy.target_grounded() and absf(to_target.x) <= JUMP_REACH:
-		if to_target.y < 0.0:
-			enemy.try_jump()
-		elif enemy.is_on_floor():
-			enemy.drop_through()
+	if enemy.is_on_floor():
+		var move := enemy.pick_move(to_target)
+		if move != null:
+			_reaction_left -= delta
+			if _reaction_left <= 0.0:
+				transition_to(&"Attack", {"move": move})
+				return
+
+	var descending := _seek_height(to_target, delta)
 	# Degrau no caminho (salas com terreno): pula para não ficar empurrando a parede.
 	if enemy.is_on_wall() and enemy.is_on_floor():
 		enemy.try_jump()
 
-	# Onde quer ficar: colado ao lado do herói (com vaga) ou mais longe (esperando).
-	var side := signf(to_target.x) if absf(to_target.x) > 1.0 else enemy.strafe_sign
-	var distance := enemy.attack_range * (ENGAGE_DISTANCE if has_slot else WAIT_DISTANCE)
-	var goal_x := enemy.target_position().x - side * distance
-	var offset := goal_x - enemy.global_position.x
-	var direction := Vector2(signf(offset) if absf(offset) > ARRIVE_RADIUS else 0.0, 0.0)
-	direction.x += enemy.separation().x * 1.5
-	var speed := enemy.move_speed * (1.0 if has_slot else WAIT_SPEED_FACTOR)
+	var direction := Vector2(_ledge_side, 0.0)
+	var speed := enemy.move_speed
+	if not descending:
+		# Onde quer ficar: na distância do golpe (com vaga) ou mais longe (esperando).
+		var side := signf(to_target.x) if absf(to_target.x) > 1.0 else enemy.strafe_sign
+		var goal_x := enemy.target_position().x - side * enemy.stand_off(has_slot, absf(to_target.x))
+		var offset := goal_x - enemy.global_position.x
+		direction = Vector2(signf(offset) if absf(offset) > ARRIVE_RADIUS else 0.0, 0.0)
+		direction.x += enemy.separation().x * 1.5
+		if not has_slot:
+			speed *= WAIT_SPEED_FACTOR
 	var target_speed := SideView.run_speed(direction, speed)
 	enemy.velocity.x = move_toward(enemy.velocity.x, target_speed, enemy.acceleration * delta)
 	enemy.step(delta)
+
+
+## Sobe ou desce atrás do alvo. Devolve [code]true[/code] quando está indo
+## para uma beirada (o movimento do passo é esse, não o de cercar o alvo).
+func _seek_height(to_target: Vector2, delta: float) -> bool:
+	_ledge_left -= delta
+	var level := absf(to_target.y) <= enemy.height_tolerance
+	if level or not enemy.target_grounded():
+		_ledge_side = 0.0
+		return false
+	if to_target.y < 0.0:
+		_ledge_side = 0.0
+		if absf(to_target.x) <= JUMP_REACH:
+			enemy.try_jump()
+		return false
+	if not enemy.is_on_floor():
+		# Já caindo da beirada: segue o embalo até pousar.
+		return _ledge_side != 0.0
+	if enemy.on_platform():
+		_ledge_side = 0.0
+		if absf(to_target.x) <= JUMP_REACH:
+			enemy.drop_through()
+		return false
+	if _ledge_left <= 0.0:
+		_ledge_left = LEDGE_RETHINK
+		var prefer := signf(to_target.x) if absf(to_target.x) > 1.0 else enemy.strafe_sign
+		_ledge_side = enemy.nearest_ledge(prefer)
+	return _ledge_side != 0.0

@@ -2,8 +2,13 @@
 
 [ext_resource type="PackedScene" path="res://src/actors/enemies/husk/husk_roamer.tscn" id="1_roamer"]
 
+[ext_resource type="Script" path="res://src/actors/enemies/moves/enemy_move.gd" id="9_move"]
+[ext_resource type="Resource" path="res://src/actors/enemies/moves/claw.tres" id="10_claw"]
+[ext_resource type="Resource" path="res://src/actors/enemies/moves/pounce.tres" id="11_pounce"]
+
 [node name="Raider" instance=ExtResource("1_roamer")]
 faction = &"raider"
+moves = Array[ExtResource("9_move")]([ExtResource("10_claw"), ExtResource("11_pounce")])
 move_speed = 62.0
 attack_damage = 9
 attack_windup = 0.42

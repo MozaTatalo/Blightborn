@@ -38,6 +38,9 @@ var _box: Rect2 = Rect2()
 var _side: float = 1.0
 var _shape_node: CollisionShape2D
 var _scene_shape: Shape2D
+## Retângulo reaproveitado para as áreas de golpe e a forma já pedida ao nó.
+var _box_shape: RectangleShape2D
+var _wanted_shape: Shape2D
 
 
 func _ready() -> void:
@@ -46,6 +49,7 @@ func _ready() -> void:
 		if child is CollisionShape2D:
 			_shape_node = child
 			_scene_shape = _shape_node.shape
+			_wanted_shape = _scene_shape
 			break
 	monitorable = false
 	monitoring = false
@@ -114,18 +118,22 @@ func aim(screen_dir: Vector2) -> void:
 func _apply_shape() -> void:
 	if _shape_node == null:
 		return
+	# A troca da forma espera o fim do passo: pode ser pedida de dentro de um
+	# sinal da física (quem apanha no meio do golpe sai do estado de ataque).
 	if not _box.has_area():
 		position = Vector2(_side * reach, 0.0) + SideView.CHEST
-		if _shape_node.shape != _scene_shape:
-			_shape_node.shape = _scene_shape
+		if _wanted_shape != _scene_shape:
+			_wanted_shape = _scene_shape
+			_shape_node.set_deferred(&"shape", _scene_shape)
 		return
 	var center := _box.get_center()
 	position = Vector2(_side * center.x, center.y)
-	var rect := _shape_node.shape as RectangleShape2D
-	if rect == null or _shape_node.shape == _scene_shape:
-		rect = RectangleShape2D.new()
-		_shape_node.shape = rect
-	rect.size = _box.size
+	if _box_shape == null:
+		_box_shape = RectangleShape2D.new()
+	_box_shape.size = _box.size
+	if _wanted_shape != _box_shape:
+		_wanted_shape = _box_shape
+		_shape_node.set_deferred(&"shape", _box_shape)
 
 
 func _on_area_entered(area: Area2D) -> void:

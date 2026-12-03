@@ -7,6 +7,14 @@ extends SheetVisual
 
 const DANGER := Color(0.85, 0.12, 0.08)
 const DANGER_TINT := Color(1.0, 0.55, 0.5)
+## Aviso do cuspe: o corpo esverdeia em vez de avermelhar.
+const ACID_TINT := Color(0.62, 1.0, 0.45)
+## Animações que a folha pode não ter: toca esta outra no lugar.
+## O cuspe ainda não tem desenho próprio: recua (o atordoado, ao contrário)
+## e solta o corpo para a frente (o começo da recuperação).
+const STAND_INS: Dictionary[StringName, StringName] = {
+	&"spit_windup": &"stagger", &"spit_near": &"recover", &"spit_mid": &"recover", &"spit_far": &"recover",
+}
 ## Quanto tempo o corpo fica no chão antes de começar a sumir, e a duração do sumiço.
 const CORPSE_HOLD := 1.4
 const CORPSE_FADE := 0.8
@@ -18,6 +26,8 @@ const CLAW_TRAIL := Color(0.85, 0.9, 0.5)
 @export var enemy: Enemy
 
 var _animation: StringName = &"spawn"
+## Animação pedida pelo inimigo (a tocada pode ser uma substituta).
+var _asked: StringName = &"spawn"
 var _animation_time: float = 0.0
 var _trail: WeaponTrail
 var _glow: ActorGlow
@@ -50,7 +60,8 @@ func _process(delta: float) -> void:
 	super(delta)
 	_animation_time += delta
 	show_frame(_animation, _current_frame(), enemy.facing)
-	var tint := Color.WHITE.lerp(DANGER_TINT, enemy.windup_progress)
+	var warning := ACID_TINT if _asked == &"spit_windup" else DANGER_TINT
+	var tint := Color.WHITE.lerp(warning, enemy.windup_progress)
 	tint.a = _alpha()
 	body.modulate = tint
 	_update_effects()
@@ -89,9 +100,14 @@ func _current_frame() -> int:
 			return sheet.frame_at_progress(_animation, _animation_time / SPAWN_TIME)
 		&"windup":
 			return sheet.frame_at_progress(_animation, enemy.windup_progress)
+		&"spit_windup":
+			return sheet.frame_at_progress(_animation, enemy.windup_progress)
 		&"recover":
 			return sheet.frame_at_progress(_animation, _animation_time / enemy.attack_recovery)
 		&"stagger":
+			if _asked == &"spit_windup":
+				# Substituta do cuspe: do corpo em pé até o recuo, conforme o aviso.
+				return sheet.frame_at_progress(_animation, 1.0 - enemy.windup_progress)
 			return sheet.frame_at_progress(_animation, _animation_time / enemy.stagger_time)
 	return sheet.frame_at(_animation, _animation_time)
 
@@ -103,6 +119,9 @@ func _alpha() -> float:
 
 
 func _on_animation_requested(animation: StringName) -> void:
+	_asked = animation
+	if not sheet.has_animation(animation):
+		animation = STAND_INS.get(animation, animation)
 	if not sheet.has_animation(animation):
 		return
 	# O rastro começa de onde a garra estava no alto da antecipação.
@@ -115,6 +134,7 @@ func _on_animation_requested(animation: StringName) -> void:
 	_animation_time = 0.0
 	match animation:
 		&"stagger":
-			squash = Vector2(0.8, 1.2)
+			if _asked == &"stagger":
+				squash = Vector2(0.8, 1.2)
 		&"strike":
 			squash = Vector2(1.2, 0.85)

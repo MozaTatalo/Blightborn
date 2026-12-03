@@ -15,6 +15,10 @@ const KEPT_SNAPSHOTS := 40
 const SOUNDS: Dictionary[StringName, Array] = {
 	&"windup": [&"growl", -6.0],
 	&"strike": [&"enemy_swing", -6.0],
+	&"spit_windup": [&"growl", -6.0],
+	&"spit_near": [&"enemy_swing", -10.0],
+	&"spit_mid": [&"enemy_swing", -10.0],
+	&"spit_far": [&"enemy_swing", -10.0],
 	&"dead": [&"enemy_death", -4.0],
 	&"spawn": [&"spawn", -10.0],
 }
@@ -142,6 +146,10 @@ func _play(enemy: Enemy, animation: StringName, first: bool) -> void:
 	# Quem já estava na sala quando o herói chegou não anuncia nada.
 	if first and animation != &"spawn":
 		return
+	# O cuspe: a gota aqui é só desenho; o dano vem do servidor.
+	var arc := AcidSpit.ANIMATIONS.find(animation)
+	if arc >= 0:
+		AcidSpit.spawn(enemy, arc, 0, 0.0, true)
 	if SOUNDS.has(animation):
 		Sfx.play(SOUNDS[animation][0], SOUNDS[animation][1])
 	if animation == &"spawn":
