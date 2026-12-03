@@ -7,7 +7,8 @@ Os quadros chegam em tela de 124x112 com os pés na linha 83. Aqui cada um
 vai para a tela do herói (180x140, pés na linha 97) e é limpo:
 
 - gestos em pé (guarda baixa, mapa): a ponta da espada desce abaixo dos
-  pés; o que passa do chão é cortado, e a lâmina fica apoiada na terra;
+  pés; o que passa do chão é cortado, e a lâmina fica apoiada na terra
+  (no mapa ele finca a espada no chão para segurar o papel com as duas mãos);
 - sentar: o corpo sentado sai 1 a 2 px abaixo da linha dos pés; sobe;
 - inspecionar: o PixelLab desenha riscos brancos de movimento na ponta da
   lâmina; os riscos (linhas de 1 px) saem.
@@ -34,7 +35,7 @@ EMOTES = {
     "emote_guard": (range(1, 9), 6, True, "crop"),
     "emote_sit_in": (range(1, 9), 10, False, "lift"),
     "emote_sit": (range(1, 9), 5, True, "lift"),
-    "emote_map_in": (range(1, 10), 10, False, "crop"),
+    "emote_map_in": (range(2, 13), 10, False, "trails+crop"),
     "emote_map": (range(1, 9), 5, True, "crop"),
     "emote_inspect": ([2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15, 16], 6, False, "trails"),
 }
@@ -81,13 +82,13 @@ def drop_specks(pixels: np.ndarray, smallest: int = 20) -> np.ndarray:
 
 def place(frame: Image.Image, fix: str) -> Image.Image:
     pixels = np.array(frame.convert("RGBA"))
-    if fix == "trails":
+    if "trails" in fix:
         pixels = strip_trails(pixels)
     rows = np.where(pixels[..., 3].any(axis=1))[0]
     shift = FEET_TARGET - FEET_SOURCE
     if fix == "lift" and rows.size:
         shift -= max(int(rows[-1]) - FEET_SOURCE, 0)
-    if fix == "crop":
+    if "crop" in fix:
         pixels[FEET_SOURCE + 1:] = 0
     canvas = Image.new("RGBA", CANVAS, (0, 0, 0, 0))
     canvas.paste(Image.fromarray(pixels), ((CANVAS[0] - frame.width) // 2, shift))

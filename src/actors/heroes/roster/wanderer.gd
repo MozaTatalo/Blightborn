@@ -16,7 +16,7 @@ static func build() -> HeroData:
 	hero.emotes = [
 		EmoteData.make(&"low_guard", "Guarda baixa", &"emote_guard_in", 0.67, &"emote_guard"),
 		EmoteData.make(&"rest", "Sentar e descansar", &"emote_sit_in", 0.8, &"emote_sit"),
-		EmoteData.make(&"map", "Olhar o mapa", &"emote_map_in", 0.9, &"emote_map"),
+		EmoteData.make(&"map", "Olhar o mapa", &"emote_map_in", 1.1, &"emote_map"),
 		EmoteData.make(&"inspect", "Inspecionar a arma", &"emote_inspect", 2.33),
 		null,
 	]

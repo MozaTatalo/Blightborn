@@ -66,7 +66,7 @@ Animações só para dar vida ao herói, no estilo dos gestos do LoL. Só começ
 |---|---|---|
 | 1 | Guarda baixa (espada apoiada no chão) | fica até se mexer |
 | 2 | Senta no chão e descansa | fica até se mexer |
-| 3 | Abre o mapa e fica olhando | fica até se mexer |
+| 3 | Finca a espada no chão, abre o mapa com as duas mãos e fica olhando | fica até se mexer |
 | 4 | Inspeciona a própria espada | toca uma vez e volta à guarda |
 | 5 | reservada para o gesto da história dele | ainda sem gesto: a tecla não faz nada |
 
