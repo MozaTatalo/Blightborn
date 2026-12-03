@@ -3,7 +3,7 @@ extends RefCounted
 ## Layout "O Refúgio": o castelo que os sobreviventes tomaram (lobby), em
 ## plataforma de lado. É o único lugar seguro: não há inimigos aqui.
 ##
-## Uma muralha com ameias de 56 peças (duas vezes o acampamento antigo) e
+## Uma muralha com ameias de 60 peças e
 ## dois andares ligados por uma escada em rampa (ver [Stairs]):
 ## - [b]térreo[/b], da esquerda para a direita: o bairro das barracas, a
 ##   escada do andaime, a capela com a santa (talentos), o pátio da torre de
@@ -22,7 +22,7 @@ extends RefCounted
 ## sem dono [code]stall_apothecary[/code] e [code]stall_smith[/code], e a
 ## placa [code]sign_deck[/code].
 
-const LENGTH := 1792.0
+const LENGTH := 1920.0
 ## Centro do pátio: a fogueira grande, em frente ao portão da torre.
 const CAMP := 930.0
 ## Centro da torre de menagem (6 peças de muro).
@@ -169,15 +169,15 @@ static func _gate(layout: MapLayout) -> void:
 ## parada de quem vai para a estrada. A banca da Abigail e as bancas ainda
 ## sem dono, à espera de quem as ocupe.
 static func _market(layout: MapLayout) -> void:
-	layout.add_prop(&"well", 1364)
-	layout.add_prop(&"stall_1", 1424)
-	layout.add_marker(&"stall_smith", 1424)
-	layout.add_prop(&"anvil", 1472)
-	layout.add_prop(&"stall_0", 1518)
-	layout.add_marker(&"stall_apothecary", 1518)
-	layout.add_prop(&"stall_2", 1660)
-	layout.add_marker(&"collector", 1604)
-	layout.add_prop(&"cart", 1716)
+	layout.add_prop(&"well", 1350)
+	layout.add_prop(&"stall_1", 1438)
+	layout.add_marker(&"stall_smith", 1438)
+	layout.add_prop(&"anvil", 1522)
+	layout.add_prop(&"stall_0", 1608)
+	layout.add_marker(&"stall_apothecary", 1608)
+	layout.add_prop(&"stall_2", 1784)
+	layout.add_marker(&"collector", 1712)
+	layout.add_prop(&"cart", 1872)
 
 
 ## A torre do portão fica na frente dos atores: quem sai some por baixo dela.
@@ -186,5 +186,5 @@ static func _exit(layout: MapLayout) -> void:
 
 
 static func _scatter(layout: MapLayout, rng: RandomNumberGenerator) -> void:
-	for i: int in 50:
+	for i: int in 54:
 		layout.add_decal(SCATTER[rng.randi_range(0, SCATTER.size() - 1)], rng.randf_range(12.0, LENGTH - 12.0), rng.randf() < 0.5)

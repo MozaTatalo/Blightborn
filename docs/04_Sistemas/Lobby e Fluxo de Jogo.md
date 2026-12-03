@@ -33,7 +33,7 @@ O Refúgio é um **castelo tomado pelos sobreviventes** (2026-12-03): 1792 px de
 |---|---|---|
 | **Andaime de vigia** (em cima, sobre as barracas; escada na ponta direita, ao lado da capela) | passagem para o Pátio de Treino, canteiro das obras, sino de alarme | `training`, `works`, `bell` |
 | **Térreo** | barracas, capela com a santa (talentos), torre de menagem com a fogueira grande (heróis), mural da região, estandarte, farol, a Brecha (missões), poço, torre do portão (saída) | `camp_tents`, `camp_pot`, `shrine`, `campfire`, `region_board`, `banner`, `beacon`, `arena_gate` |
-| **Rua dos lojistas** (no térreo, entre a Brecha e a saída; pedido do Italo em 2026-12-03) | banca da Abigail e duas bancas montadas, ainda sem dono | `collector`, `stall_smith`, `stall_apothecary` |
+| **Rua dos lojistas** (no térreo, entre a Brecha e a saída; pedido do Italo em 2026-12-03) | banca da Abigail e duas bancas montadas, ainda sem dono; as bancas ficam com um vão de uns 50 px entre elas (nem coladas, nem longe) | `collector`, `stall_smith`, `stall_apothecary` |
 
 O mapa do palco ([MapLayout]) ganhou para isso: `add_stairs`, `add_cellar` (porão com laje por cima) e `add_hatch` (alçapão de tábuas sobre o vão da laje). A câmera ([SideCamera]) desce a linha do chão quando o herói está no porão (`ArenaMap.camera_floor`). A adega saiu do Refúgio em 2026-12-03 (as lojas embaixo ficavam escondidas); `add_cellar` e `add_hatch` continuam no palco para outros mapas. Vindo do pátio, andar para a esquerda sobe a escada; para ir às barracas, segura-se "baixo" ao passar pelo pé.
 
@@ -58,7 +58,7 @@ O que antes era texto no topo da tela (medidor da praga, estado, evento, chefe g
 | Alcance da Brecha | 30 px | 20–50 | `ArenaGate.reach` |
 | Escurecer / clarear | 0,45 s / 0,6 s | 0,2–1,0 | `SceneFlow.FADE_OUT` / `FADE_IN` |
 | Semente do Refúgio | 2203 | — | `ArenaMap.layout_seed` na cena do lobby |
-| Comprimento do Refúgio | 896 px | — | `RefugeLayout.LENGTH` |
+| Comprimento do Refúgio | 1920 px | — | `RefugeLayout.LENGTH` |
 | Escuridão da cena | (0,56 0,56 0,66) | — | `CanvasModulate` do lobby |
 
 ## Notas técnicas
