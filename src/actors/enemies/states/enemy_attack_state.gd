@@ -59,6 +59,7 @@ func _start_phase(phase: Phase) -> void:
 			_phase_time_left = enemy.attack_active
 			enemy.windup_progress = 0.0
 			enemy.velocity = enemy.velocity_toward(enemy.facing, enemy.attack_lunge)
+			enemy.hitbox.knockdown = enemy.attack_knocks_down
 			enemy.hitbox.activate(enemy.attack_damage, enemy.attack_knockback)
 			enemy.play_animation(&"strike")
 			Sfx.play(&"enemy_swing", -6.0)

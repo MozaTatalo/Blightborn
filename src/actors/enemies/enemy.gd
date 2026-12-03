@@ -43,6 +43,9 @@ const ENEMY_HURTBOX_LAYER := 16
 @export var attack_recovery: float = 0.75
 @export var attack_lunge: float = 130.0
 @export var attack_knockback: float = 120.0
+## O golpe derruba o herói (cai de costas) mesmo com ele no chão. No ar,
+## qualquer golpe derruba.
+@export var attack_knocks_down: bool = false
 ## Quantos inimigos podem atacar ao mesmo tempo (os outros cercam e esperam).
 @export var max_simultaneous_attackers: int = 2
 

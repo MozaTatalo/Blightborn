@@ -130,6 +130,15 @@ func damaged(amount: int, knock_dir: Vector2) -> void:
 	Vfx.damage_number(_hero.global_position, amount, Color(0.95, 0.25, 0.2), true)
 
 
+## Derrubado: o corpo bateu de costas no chão.
+func knocked_down() -> void:
+	if muted:
+		return
+	GameFeel.shake(0.35)
+	Sfx.play(&"hit_heavy", -8.0, 0.7)
+	Vfx.dust(_hero.global_position, 7)
+
+
 func died() -> void:
 	if muted:
 		return

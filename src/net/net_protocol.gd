@@ -6,7 +6,7 @@ extends RefCounted
 ## Ver docs/04_Sistemas/Arquitetura Online.md.
 
 ## Sobe sempre que uma mensagem ou regra de simulação muda.
-const VERSION := 20
+const VERSION := 21
 const PORT := 24565
 const MAX_PLAYERS := 64
 const TICK_RATE := 60
@@ -96,7 +96,7 @@ const MAX_JUDGE_DELAY := 15
 const ENEMY_ANIMATIONS: Array[StringName] = [&"idle", &"chase", &"spawn", &"windup", &"strike", &"recover", &"stagger", &"dead"]
 
 ## Estados do herói, na ordem em que viajam.
-const HERO_STATES: Array[StringName] = [&"Idle", &"Move", &"Air", &"Attack", &"Skill", &"Dodge", &"Hurt", &"Dead", &"Emote"]
+const HERO_STATES: Array[StringName] = [&"Idle", &"Move", &"Air", &"Attack", &"Skill", &"Dodge", &"Hurt", &"Dead", &"Emote", &"Knockdown", &"GetUp"]
 
 static var _animations: Array[StringName] = []
 static var _strikes: Dictionary[int, Array] = {}
@@ -109,7 +109,8 @@ static func animations() -> Array[StringName]:
 	if not _animations.is_empty():
 		return _animations
 	var names := {&"idle": true, &"move": true, &"run": true, &"jump": true, &"fall": true, &"dodge": true,
-		&"hurt": true, &"dead": true, &"attack_air": true, &"attack_run": true, &"attack_down_air": true}
+		&"hurt": true, &"dead": true, &"attack_air": true, &"attack_run": true, &"attack_down_air": true,
+		&"knockdown_air": true, &"knockdown": true, &"getup": true}
 	for hero: HeroData in HeroRoster.all():
 		for emote: EmoteData in hero.emotes:
 			if emote != null:

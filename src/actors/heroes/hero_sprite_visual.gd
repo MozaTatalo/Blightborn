@@ -252,6 +252,8 @@ func _current_frame() -> int:
 			return sheet.frame_at_progress(_animation, _animation_time / hero.dodge_duration)
 		&"hurt":
 			return sheet.frame_at_progress(_animation, _animation_time / hero.hurt_stun)
+		&"getup":
+			return sheet.frame_at_progress(_animation, _animation_time / hero.getup_time)
 	return sheet.frame_at(_animation, _animation_time)
 
 
@@ -295,7 +297,7 @@ func _footstep(frame: int) -> void:
 func _body_alpha() -> float:
 	if _animation == &"dodge":
 		return 0.6
-	if hero.is_in_mercy() and fmod(_time, 0.12) < 0.06:
+	if hero.is_in_mercy() and not hero.is_down() and fmod(_time, 0.12) < 0.06:
 		return 0.35
 	return 1.0
 
@@ -318,6 +320,14 @@ func _on_animation_requested(animation: StringName) -> void:
 	# Folha sem a pose do mergulho: usa o golpe no ar.
 	if animation == &"attack_down_air" and not sheet.has_animation(animation):
 		animation = &"attack_air"
+	# Folha sem as animações de derrubado: voa com a de dano, fica caído com
+	# o último quadro da de morte e levanta com a de parado.
+	if animation == &"knockdown_air" and not sheet.has_animation(animation):
+		animation = &"hurt"
+	if animation == &"knockdown" and not sheet.has_animation(animation):
+		animation = &"dead"
+	if animation == &"getup" and not sheet.has_animation(animation):
+		animation = &"idle"
 	if not sheet.has_animation(animation):
 		return
 	hero.animated_steps = not sheet.steps(animation).is_empty()

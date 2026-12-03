@@ -152,6 +152,15 @@
         4
       ]
     },
-    "attack_down_air": {}
+    "attack_down_air": {},
+    "knockdown_air": {
+      "fps": 12,
+      "loop": false
+    },
+    "knockdown": {
+      "fps": 12,
+      "loop": false
+    },
+    "getup": {}
   }
 }

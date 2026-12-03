@@ -67,6 +67,17 @@ const EMOTE_ACTIONS: Array[StringName] = [&"emote_1", &"emote_2", &"emote_3", &"
 ## Invulnerabilidade (s) depois de levar dano, para não ser preso num canto.
 @export var hurt_mercy: float = 0.7
 
+@export_group("Derrubado")
+## Tempo (s) caído de costas no chão antes de começar a levantar.
+@export var knockdown_time: float = 0.5
+## Tempo (s) levantando. Caído e levantando o herói não apanha.
+@export var getup_time: float = 0.5
+## Empurrão para trás (px/s) e salto (px/s) do golpe que derruba.
+@export var knockdown_knockback: float = 170.0
+@export var knockdown_pop: float = 190.0
+## Invulnerabilidade (s) que sobra depois de ficar de pé.
+@export var getup_mercy: float = 0.35
+
 ## Códigos de direção dos dois toques: os lados são -1 e +1.
 const TAP_UP := 2
 const TAP_DOWN := 3
@@ -162,6 +173,8 @@ var _sprint_side: int = 0
 ## Recarga (s) que falta para cada habilidade, na ordem das casas.
 var _skill_cooldowns: Array[float] = [0.0, 0.0, 0.0, 0.0]
 var _mercy_left: float = 0.0
+## O golpe que acabou de valer derruba (anotado entre o acerto e o dano).
+var _knockdown_hit: bool = false
 ## Números da cena antes dos bônus (piedade, esquiva, mana da esquiva perfeita),
 ## para poder reaplicar a árvore sem somar duas vezes.
 var _tuning: Array[float] = []
@@ -199,6 +212,7 @@ func _ready() -> void:
 	health.died.connect(_on_died)
 	hitbox.hit_landed.connect(_on_hit_landed)
 	hurtbox.hit_evaded.connect(_on_hit_evaded)
+	hurtbox.hit_received.connect(_on_hit_received)
 	mana.denied.connect(feedback.mana_denied)
 	state_machine.manual_physics = true
 	hitbox.aim(facing)
@@ -387,6 +401,20 @@ func can_dodge() -> bool:
 ## Está na janela de invulnerabilidade pós-dano.
 func is_in_mercy() -> bool:
 	return _mercy_left > 0.0
+
+
+## Dá [param seconds] de invulnerabilidade (a mesma de depois de um dano).
+func grant_mercy(seconds: float) -> void:
+	if seconds <= 0.0:
+		return
+	_mercy_left = maxf(_mercy_left, seconds)
+	hurtbox.set_invulnerable(&"mercy", true)
+
+
+## Está caído ou levantando (derrubado por um golpe).
+func is_down() -> bool:
+	var state := state_machine.get_current_state_name()
+	return state == &"Knockdown" or state == &"GetUp"
 
 
 func start_dodge_cooldown() -> void:
@@ -682,7 +710,14 @@ func _on_hit_evaded(_hitbox: Hitbox) -> void:
 	perfect_dodge.emit()
 
 
+## Um golpe valeu: guarda se ele derruba, para o dano que vem em seguida.
+func _on_hit_received(source_hitbox: Hitbox) -> void:
+	_knockdown_hit = source_hitbox.knockdown
+
+
 func _on_damaged(amount: int, source: Node) -> void:
+	var knocks_down := _knockdown_hit or not grounded
+	_knockdown_hit = false
 	var knock_dir := Vector2.ZERO
 	if source is Node2D:
 		knock_dir = ((source as Node2D).global_position.direction_to(global_position))
@@ -690,10 +725,17 @@ func _on_damaged(amount: int, source: Node) -> void:
 	if health.is_dead:
 		return  # _on_died cuida do resto.
 	_gain_mana(amount * mana_per_damage_taken)
-	_mercy_left = hurt_mercy
-	hurtbox.set_invulnerable(&"mercy", true)
 	if unstoppable:
+		grant_mercy(hurt_mercy)
 		return
+	# Golpe no ar ou golpe que derruba: cai de costas e levanta, sem apanhar
+	# nesse tempo (a piedade só conta depois de ficar de pé).
+	if knocks_down:
+		if is_zero_approx(knock_dir.x):
+			knock_dir = -facing
+		state_machine.transition_to(&"Knockdown", {"knockback_dir": knock_dir})
+		return
+	grant_mercy(hurt_mercy)
 	state_machine.transition_to(&"Hurt", {"knockback_dir": knock_dir})
 
 

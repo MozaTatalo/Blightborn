@@ -36,7 +36,7 @@ const LOCAL_RETRIES := 3
 const KEY_PATH := "user://account.json"
 const HISTORY := 180
 ## Estados em que dá para pôr o herói à força quando o servidor discorda.
-const FORCIBLE: Array[StringName] = [&"Idle", &"Move", &"Air", &"Hurt", &"Dead"]
+const FORCIBLE: Array[StringName] = [&"Idle", &"Move", &"Air", &"Hurt", &"Dead", &"Knockdown", &"GetUp"]
 
 var status: Status = Status.OFFLINE
 var my_id: int = 0

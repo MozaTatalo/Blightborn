@@ -23,6 +23,8 @@ var knockback: float = 0.0
 var heavy: bool = false
 ## Mal deixado no alvo ([code]&"bleed"[/code], [code]&"burn"[/code]) ou vazio.
 var affliction: StringName = &""
+## Golpe que derruba: o herói atingido cai de costas mesmo estando no chão.
+var knockdown: bool = false
 ## Quem bate, quando o hitbox não pertence à cena dele (projéteis, áreas de
 ## habilidade). Vazio = o [member Node.owner].
 var attacker: Node
@@ -55,7 +57,7 @@ func deactivate() -> void:
 func save_state() -> Dictionary:
 	return {
 		"active": _active, "damage": damage, "knockback": knockback, "heavy": heavy,
-		"affliction": affliction, "hit": _already_hit.duplicate(),
+		"affliction": affliction, "knockdown": knockdown, "hit": _already_hit.duplicate(),
 	}
 
 
@@ -64,6 +66,7 @@ func load_state(state: Dictionary) -> void:
 	knockback = state["knockback"]
 	heavy = state["heavy"]
 	affliction = state["affliction"]
+	knockdown = state.get("knockdown", false)
 	_already_hit.assign(state["hit"])
 	_active = state["active"]
 	set_deferred("monitoring", _active)

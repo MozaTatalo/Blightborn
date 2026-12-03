@@ -33,6 +33,10 @@ stateDiagram-v2
     Attack --> Hurt: dano
     Hurt --> Idle: fim do stagger
     Hurt --> Dead: vida zerada
+    Air --> Knockdown: qualquer dano no ar
+    Idle --> Knockdown: golpe que derruba
+    Knockdown --> GetUp: fim do tempo caído
+    GetUp --> Idle: de pé
     Dead --> [*]
 ```
 
@@ -46,6 +50,8 @@ stateDiagram-v2
 | **Emote** | Gesto das teclas 1 a 5 (ver abaixo); não luta nem anda | Move, Air, Attack, Skill, Dodge, Hurt, Emote (troca de gesto), Idle (gesto que acaba sozinho) |
 | **Dodge** | Arranco reto para o lado com i-frames, no chão ou no ar; tem cooldown | Idle/Move/Air |
 | **Hurt** | Stagger + knockback; perde o controle | Idle, Dead |
+| **Knockdown** | Derrubado: voa de costas, bate no chão e fica caído; sem controle e **invulnerável** | GetUp |
+| **GetUp** | Levantando; sem controle e **invulnerável**; ao ficar de pé sobra um resto de invulnerabilidade | Idle/Move |
 | **Dead** | Terminal; emite `Hero.died` | — |
 
 ### Ataque e combo
@@ -95,6 +101,14 @@ Animações só para dar vida ao herói, no estilo dos gestos do LoL. Só começ
 - Online: o gesto viaja como botão da entrada (`HeroInput.EMOTE_*`), o servidor roda o mesmo estado e os outros jogadores veem a mesma animação.
 - Arte: quadros do PixelLab limpos por `tools/art/import_emotes.py`. Teste: `tools/tests/emotes.gd`.
 
+### Derrubado e levantar
+- **Quando cai**: qualquer golpe que pega o herói **no ar** derruba; no chão, só os golpes marcados (`Hitbox.knockdown`, ligado por `Enemy.attack_knocks_down`). Hoje derrubam o Colosso e a Mãe das Carcaças. Golpe comum no chão segue dando só o tranco (`Hurt`).
+- **Como cai**: fica de frente para quem bateu e é jogado para trás com um pequeno salto; a animação `knockdown_air` segura o último quadro até tocar o chão, aí entra `knockdown` (bate e fica caído) e depois `getup`.
+- **Invulnerável** do golpe até ficar de pé (fonte `down` no `Hurtbox`); a piedade de `getup_mercy` começa a contar só depois de levantar (o corpo pisca nesse resto).
+- Habilidade que não se interrompe (`unstoppable`) também não é derrubada.
+- Online: os dois estados viajam no retrato (`NetProtocol.HERO_STATES`) e o cliente aceita ser posto neles pelo servidor; os outros jogadores veem as mesmas animações.
+- Arte: quadros do PixelLab limpos por `tools/art/import_knockdown.py`. Teste: `tools/tests/knockdown.gd`.
+
 ## Interações com outros sistemas
 - **Dano**: `Hurtbox` → `HealthComponent.damaged` → `Hero` pede `Hurt`; `died` → `Dead`.
 - **Visual**: estados chamam `hero.play_animation(nome)`; o sinal leva a direção em 8 vias.
@@ -109,6 +123,10 @@ Animações só para dar vida ao herói, no estilo dos gestos do LoL. Só começ
 | `dodge_speed` / `dodge_duration` | 190 / 0,22 s | — | ~42 px (mais o deslize até parar) |
 | `dodge_cooldown` | 0,45 s | 0,3–1,0 | Esquiva não é spam |
 | `hurt_stun` | 0,25 s | 0,15–0,5 | |
+| `knockdown_time` | 0,5 s | 0,3–1,0 | Tempo caído no chão (provisório) |
+| `getup_time` | 0,5 s | 0,3–0,8 | Tempo levantando (provisório) |
+| `knockdown_knockback` / `knockdown_pop` | 170 / 190 px/s | — | Empurrão para trás e salto do golpe que derruba |
+| `getup_mercy` | 0,35 s | 0,2–0,7 | Invulnerabilidade que sobra depois de ficar de pé |
 | Buffer de input | 0,2 s | 0,1–0,3 | `InputBuffer.buffer_window` |
 | Golpe 1 (General) | 8 dano · 0,10/0,08/0,22 s | | windup/active/recovery |
 | Golpe 2 | 10 dano · 0,12/0,08/0,26 s | | |
