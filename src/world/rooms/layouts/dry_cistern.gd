@@ -63,7 +63,7 @@ static func build() -> RoomLayout:
 	# Lá em cima é o Adarve, a céu aberto: a luz desce pelo vão.
 	room.add_shaft_light(&"top", Color(0.62, 0.7, 0.9, 0.2))
 	# O poço do Ossário respira verde enquanto a Mãe das Carcaças está desperta.
-	room.add_omen((PIT.x + PIT.y) * 0.5, -14.0, Color(0.45, 1.0, 0.3), &"", 150.0)
+	room.add_omen((PIT.x + PIT.y) * 0.5, -14.0, Color(0.45, 1.0, 0.3), &"", 110.0)
 
 	room.add_spawn(&"cistern_floor_1", &"husk", 260.0, 0.0, 90.0)
 	room.add_spawn(&"cistern_floor_2", &"husk", 1010.0, 0.0, 110.0)
@@ -77,18 +77,28 @@ static func build() -> RoomLayout:
 	room.add_raider(&"cistern_raider_2", 1140.0)
 	room.add_raider(&"cistern_raider_3", 150.0, 0.0, 80.0, true)
 
-	room.add_prop(&"brazier", 60.0)
+	# As três entradas: o arco de serviço (Estrada), o portal do Colosso e
+	# a boca da cripta (Ossário).
+	room.add_facade(&"gate_cistern", -2.0)
+	room.add_gateway(&"west", 30.0, 68.0, false)
+	room.add_facade(&"gate_colossus", SIZE.x + 2.0, step * 8)
+	room.add_gateway(&"east", 30.0, 82.0, false)
+	# As velas do portal só ardem enquanto o Colosso está de pé.
+	room.add_omen(SIZE.x - 30.0, step * 8 + 50.0, Color(1.0, 0.22, 0.16), &"colossus_nave", 90.0)
+	room.add_prop(&"crypt_hatch", 776.0)
+	room.add_hanging(&"hang_ladder", (TOP_GAP.x + TOP_GAP.y) * 0.5, -16.0)
+	room.add_prop(&"brazier", 100.0)
 	room.add_prop(&"pillar", 210.0)
 	room.add_prop(&"well", 470.0)
 	room.add_prop(&"skull_pile", 560.0)
-	room.add_prop(&"rubble_1", 770.0)
+	room.add_prop(&"rubble_1", 846.0)
 	room.add_prop(&"pillar", 884.0)
 	room.add_prop(&"statue_broken", 1100.0)
 	room.add_prop(&"brazier", 1290.0)
 	room.add_prop(&"brazier", 470.0, step * 2)
 	room.add_prop(&"brazier", 820.0, step * 4)
 	room.add_prop(&"crate", 1310.0, step * 6)
-	room.add_prop(&"brazier", 1300.0, step * 8)
+	room.add_prop(&"brazier", 1250.0, step * 8)
 	room.add_prop(&"brazier", 990.0, step * 10)
 	room.add_prop(&"candles", 840.0, step * 10)
 	room.add_prop(&"brazier", 340.0, step * 12)

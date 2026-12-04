@@ -133,14 +133,16 @@ func add_bottom_exit(exit_id: StringName, from_x: float, to_x: float, rim_x: flo
 ## na borda, cortado por ela) aparece no lugar da parede, e quem entra some
 ## numa sombra em vez de bater na beira da tela. [param depth]: quanto o vão
 ## escuro entra na sala; [param height]: altura do vão; [param facade]:
-## altura da fachada acima do piso da porta (INF = até o alto da sala).
-func add_gateway(exit_id: StringName, depth: float = 46.0, height: float = 66.0, facade: float = INF) -> void:
+## a céu aberto, a parede da borda acima da porta dá lugar à fachada (posta
+## com [method add_prop]); em sala fechada a parede fica, e a fachada é
+## posta por cima dela com [method add_facade].
+func add_gateway(exit_id: StringName, depth: float = 46.0, height: float = 66.0, facade: bool = true) -> void:
 	var exit: RoomExit = exits[exit_id]
 	var left := exit.edge == RoomExit.Edge.LEFT
 	var outside := 16.0
 	var rect := Rect2(-outside if left else size.x - depth, -exit.from - height, depth + outside, height)
-	var top := -size.y - DEPTH if facade == INF else -exit.from - facade
-	var cut := Rect2(-DEPTH if left else size.x, top, DEPTH, -exit.from - top)
+	var top := -size.y - DEPTH
+	var cut := Rect2(-DEPTH if left else size.x, top, DEPTH, -exit.from - top) if facade else Rect2()
 	gateways.append({"rect": rect, "cut": cut, "side": -1.0 if left else 1.0})
 
 
@@ -346,6 +348,12 @@ func add_prop(prop_name: StringName, x: float, lift: float = 0.0, flip: bool = f
 ## [param drop] px abaixo do teto.
 func add_hanging(prop_name: StringName, x: float, drop: float = 0.0, flip: bool = false) -> void:
 	props.append({"name": prop_name, "at": Vector2(x, -size.y + drop), "flip": flip, "hang": true})
+
+
+## Fachada de um portão em sala fechada: desenhada por cima das paredes (e
+## atrás dos atores), para a parede da borda continuar em volta dela.
+func add_facade(prop_name: StringName, x: float, lift: float = 0.0, flip: bool = false) -> void:
+	props.append({"name": prop_name, "at": Vector2(x, -lift), "flip": flip, "over": true})
 
 
 ## Peça desenhada na frente dos atores (grade caída, beira de poço).

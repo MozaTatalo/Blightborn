@@ -48,6 +48,7 @@ static func build() -> RoomLayout:
 	# O chefe global da região dorme aqui embaixo. Quase nunca acorda.
 	room.add_global_boss(&"plague_mother", &"plague_mother", WorldAtlas.GLOBAL_BOSS_TITLE, 800.0)
 
+	room.add_hanging(&"hang_roots", (TOP_GAP.x + TOP_GAP.y) * 0.5, -16.0)
 	room.add_prop(&"statue", 50.0)
 	room.add_prop(&"candles", 90.0)
 	room.add_prop(&"skull_pile", 150.0)

@@ -39,7 +39,12 @@ static func build() -> RoomLayout:
 
 	room.add_boss(&"colossus", &"colossus", "O Colosso de Carcaças", 770.0)
 
-	room.add_prop(&"brazier", 70.0)
+	room.add_facade(&"gate_nave", -2.0)
+	room.add_gateway(&"west", 30.0, 82.0, false)
+	room.add_hanging(&"hang_beams", (TOP_GAP.x + TOP_GAP.y) * 0.5, -16.0)
+	# O troféu do Colosso, pendurado no meio da nave.
+	room.add_hanging(&"colossus_skull", 700.0)
+	room.add_prop(&"brazier", 96.0)
 	room.add_prop(&"pillar", 230.0)
 	room.add_prop(&"brazier", 330.0)
 	room.add_prop(&"pillar", 430.0)

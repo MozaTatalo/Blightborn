@@ -81,7 +81,8 @@ func _ready() -> void:
 		drawn.append(border)
 	# Onde há portão quem aparece é a fachada, não a parede da borda.
 	for gateway: Dictionary in layout.gateways:
-		drawn = _carve(drawn, gateway["cut"])
+		if (gateway["cut"] as Rect2).has_area():
+			drawn = _carve(drawn, gateway["cut"])
 	terrain.setup(layout, _catalog, drawn)
 	# As paredes de novo, na frente dos atores (ver [member RoomTerrain.front]).
 	var front := RoomTerrain.new()
@@ -223,16 +224,44 @@ func _build_omens() -> void:
 	for omen: Dictionary in layout.omens:
 		var light := FlickerLight.new()
 		light.color = omen["color"]
-		light.energy = 1.1
+		light.energy = 0.5
 		light.radius = float(omen["radius"])
 		light.flicker = 0.3
 		light.position = omen["at"]
 		light.set_meta(&"boss", omen["boss"])
 		add_child(light)
 		_omens.append(light)
+		# O clarão em si: uma mancha de luz somada, que respira devagar.
+		var glow := Sprite2D.new()
+		glow.texture = _glow_texture()
+		var mat := CanvasItemMaterial.new()
+		mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+		glow.material = mat
+		glow.modulate = Color(omen["color"], 0.3)
+		glow.z_index = FRONT_Z + 2
+		glow.scale = Vector2.ONE * float(omen["radius"]) / 64.0
+		light.add_child(glow)
+		var breath := glow.create_tween().set_loops()
+		breath.tween_property(glow, ^"modulate:a", 0.1, 1.6).set_trans(Tween.TRANS_SINE)
+		breath.tween_property(glow, ^"modulate:a", 0.3, 1.6).set_trans(Tween.TRANS_SINE)
 	WorldState.global_boss_changed.connect(func(_awake: bool) -> void: _refresh_omens())
 	WorldState.boss_defeated.connect(func(_room: StringName) -> void: _refresh_omens())
 	_refresh_omens()
+
+
+static func _glow_texture() -> GradientTexture2D:
+	var gradient := Gradient.new()
+	gradient.set_color(0, Color.WHITE)
+	gradient.set_color(1, Color(1.0, 1.0, 1.0, 0.0))
+	var texture := GradientTexture2D.new()
+	texture.gradient = gradient
+	texture.width = 64
+	texture.height = 64
+	texture.fill = GradientTexture2D.FILL_RADIAL
+	texture.fill_from = Vector2(0.5, 0.5)
+	texture.fill_to = Vector2(1.0, 0.5)
+	return texture
 
 
 func _refresh_omens() -> void:
@@ -314,6 +343,9 @@ func _build_props() -> void:
 		if prop.get("hang", false):
 			# Presa pelo alto: o topo do desenho fica no ponto dado.
 			sprite.offset.y = 0.0
+		if prop.get("over", false):
+			# Por cima do terreno (-10), ainda atrás dos atores.
+			sprite.z_index = 3
 		if prop.get("front", false):
 			sprite.z_index = FRONT_Z
 			add_child(sprite)
