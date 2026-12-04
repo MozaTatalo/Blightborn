@@ -168,8 +168,7 @@ static func _market(layout: MapLayout) -> void:
 	layout.add_marker(&"stall_apothecary", 1966)
 	layout.add_prop(&"stall_2", 2140)
 	layout.add_marker(&"collector", 2056)
-	layout.add_prop(&"gibbet", 2206)
-	layout.add_prop(&"cart", 2292)
+	layout.add_prop(&"cart", 2262)
 
 
 ## A torre do portão fica na frente dos atores: quem sai some por baixo dela.
