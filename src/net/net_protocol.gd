@@ -6,7 +6,7 @@ extends RefCounted
 ## Ver docs/04_Sistemas/Arquitetura Online.md.
 
 ## Sobe sempre que uma mensagem ou regra de simulação muda.
-const VERSION := 41
+const VERSION := 42
 const PORT := 24565
 const MAX_PLAYERS := 64
 const TICK_RATE := 60
@@ -58,15 +58,18 @@ const REGION := 18
 const AUTH_NEEDED := 19
 ## Login aceito: a sessão que o jogo guarda para não pedir de novo.
 const AUTH_OK := 20
-## O servidor chama o jogador para uma missão: missão, sala, passagem de
-## chegada e quantas ataduras leva.
+## O servidor chama o jogador para uma sala de missão: missão, sala,
+## passagem de chegada, quantas ataduras leva e se ele já está na missão
+## (o grupo passou para a sala seguinte) ou está começando agora.
 const MISSION_GO := 21
 ## A missão acabou: cumprida ou não, e as cinzas do prêmio.
 const MISSION_END := 22
-## Desfechos de [constant MISSION_END]: cumprida sem o jogador, cumprida, abandonada por ele.
+## Desfechos de [constant MISSION_END]: cumprida sem o jogador, cumprida,
+## abandonada por ele, perdida (o que se defendia caiu).
 const MISSION_MISSED := 0
 const MISSION_WON := 1
 const MISSION_ABANDONED := 2
+const MISSION_FAILED := 3
 ## O mural do Refúgio: os Sinais de Socorro acesos (JSON).
 const SOS_BOARD := 23
 ## As obras da região: quanto falta, quais estão de pé (JSON).
@@ -81,6 +84,8 @@ const EV_HERO_HIT := 3
 const EV_PERFECT_DODGE := 4
 const EV_STRIKE := 5
 const EV_HEAL := 6
+## Missão: a sala foi limpa e a passagem da frente abriu.
+const EV_GATE := 7
 
 ## Marcas de um golpe num inimigo ([constant EV_ENEMY_HIT]).
 const HIT_HEAVY := 1

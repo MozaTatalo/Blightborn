@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://src/actors/enemies/husk/husk_colossus.tscn" id="1_colossus"]
+
+[sub_resource type="RectangleShape2D" id="Shape_body"]
+size = Vector2(20, 60)
+
+[sub_resource type="RectangleShape2D" id="Shape_hurtbox"]
+size = Vector2(50, 88)
+
+[node name="Warden" instance=ExtResource("1_colossus")]
+move_speed = 46.0
+attack_damage = 20
+xp_reward = 60
+
+[node name="Visual" parent="." index="0"]
+modulate = Color(0.95, 0.92, 0.78, 1)
+scale = Vector2(1.55, 1.55)
+
+[node name="BodyShape" parent="." index="1"]
+position = Vector2(0, -30)
+shape = SubResource("Shape_body")
+
+[node name="HealthComponent" parent="." index="2"]
+max_health = 360
+
+[node name="Shape" parent="Hurtbox" index="0"]
+position = Vector2(0, -44)
+shape = SubResource("Shape_hurtbox")

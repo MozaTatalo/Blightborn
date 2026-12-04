@@ -50,6 +50,7 @@ func _ready() -> void:
 	hero.died.connect(_on_hero_died)
 	WorldState.mission_ended.connect(_on_mission_ended)
 	WorldState.mission_abandoned.connect(_on_mission_abandoned)
+	WorldState.mission_failed.connect(_on_mission_failed)
 	# A sala é do servidor: os inimigos e o que acontece com o herói vêm dele.
 	Net.enter_room(layout.id, hero, entry.id)
 	if camera:
@@ -60,6 +61,12 @@ func _ready() -> void:
 func _physics_process(_delta: float) -> void:
 	if _leaving or hero == null or hero.health.is_dead:
 		return
+	# Missão: o grupo passou de sala e o servidor mandou ir junto.
+	if WorldState.follow_mission(hero):
+		_leaving = true
+		return
+	if map.ward != null and WorldState.mission_ward >= 0:
+		map.ward.show_health(WorldState.mission_ward / 100.0)
 	var layout := map.layout
 	var point := map.to_local(hero.global_position)
 	var exit := layout.exit_crossed(point)
@@ -108,6 +115,20 @@ func _on_mission_abandoned() -> void:
 		return
 	_leaving = true
 	WorldState.note_deed(&"mission_abandoned")
+	RunRecord.carried_ashes = 0
+	RunRecord.finish(0, WorldState.kills, true)
+	WorldState.arrival_exit = &""
+	WorldState.rest()
+	SceneFlow.go_to_lobby()
+
+
+## O que o grupo defendia caiu: volta com as ataduras, sem as cinzas daqui.
+func _on_mission_failed() -> void:
+	if _leaving:
+		return
+	_leaving = true
+	WorldState.note_deed(&"mission_failed")
+	await get_tree().create_timer(MISSION_LINGER).timeout
 	RunRecord.carried_ashes = 0
 	RunRecord.finish(0, WorldState.kills, true)
 	WorldState.arrival_exit = &""

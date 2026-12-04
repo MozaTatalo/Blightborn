@@ -24,6 +24,11 @@ const DEPTH := 96.0
 const STEP := 46.0
 ## Altura livre de uma porta lateral (px).
 const DOOR_HEIGHT := 76.0
+## Sala de missão: a que distância (px) da passagem da frente, para dentro
+## da sala, alguém já conta como "na porta".
+const GATE_ZONE := 56.0
+## Quanto dá para entrar no vão da passagem da frente depois de aberta (px).
+const GATE_STEP := 30.0
 
 var id: StringName
 ## Nome da sala, mostrado ao entrar.
@@ -48,6 +53,14 @@ var decals: Array[Dictionary] = []
 var exits: Dictionary[StringName, RoomExit] = {}
 ## Sala fechada (missão): as passagens viram parede e ninguém sai por elas.
 var sealed: bool = false
+## Sala de missão: a passagem da frente, barrada até a sala ser limpa
+## (vazio = nenhuma: é a última sala). Só vale em sala fechada.
+var gate: StringName = &""
+var gate_open: bool = false
+## Final de defesa: onde fica o que o grupo defende (pés, coordenadas da
+## sala) e como se chama. [constant Vector2.INF] = nada a defender.
+var ward_at: Vector2 = Vector2.INF
+var ward_title: String = ""
 var spawns: Array[RoomSpawn] = []
 
 
@@ -130,10 +143,12 @@ func arrival_point(exit: RoomExit) -> Vector2:
 ## Passagem em que [param point] (coordenadas da sala) já está do lado de
 ## fora, ou [code]null[/code].
 func exit_crossed(point: Vector2) -> RoomExit:
+	# Sala de missão ninguém atravessa sozinho: o grupo é levado junto
+	# quando todos estão na porta (ver [method at_gate]).
 	if sealed:
 		return null
 	var height := -point.y
-	for exit: RoomExit in exits.values():
+	for exit: RoomExit in open_exits():
 		match exit.edge:
 			RoomExit.Edge.LEFT:
 				if point.x < -14.0 and height >= exit.from - 8.0 and height <= exit.to + 40.0:
@@ -150,11 +165,48 @@ func exit_crossed(point: Vector2) -> RoomExit:
 	return null
 
 
+## Passagens por onde dá para sair agora. Em sala fechada, só a da frente
+## e só depois de aberta.
+func open_exits() -> Array:
+	if not sealed:
+		return exits.values()
+	return [exits[gate]] if gate_open and exits.has(gate) else []
+
+
+## A passagem da frente de uma sala de missão, ou [code]null[/code].
+func gate_exit() -> RoomExit:
+	return exits.get(gate) if sealed else null
+
+
+## [param point] (coordenadas da sala) está na passagem da frente, já
+## aberta: encostado nela ou dentro do vão.
+func at_gate(point: Vector2) -> bool:
+	var exit := gate_exit()
+	if exit == null or not gate_open or not exit.is_side():
+		return false
+	var height := -point.y
+	if height < exit.from - 8.0 or height > exit.to + 40.0:
+		return false
+	return point.x <= GATE_ZONE if exit.edge == RoomExit.Edge.LEFT else point.x >= size.x - GATE_ZONE
+
+
+## O vão da passagem da frente (só laterais), para a grade que o fecha.
+func gate_rect() -> Rect2:
+	var exit := gate_exit()
+	if exit == null or not exit.is_side():
+		return Rect2()
+	var x := -DEPTH if exit.edge == RoomExit.Edge.LEFT else size.x
+	return Rect2(x, -exit.to, DEPTH, exit.to - exit.from)
+
+
 ## Paredes, teto e fundo que fecham a sala, com os vãos das passagens abertos.
 func border_solids() -> Array[Rect2]:
 	var out: Array[Rect2] = []
 	var top := -size.y - DEPTH
-	var open: Array = [] if sealed else exits.values()
+	# O vão da passagem da frente existe mesmo barrado: quem o fecha é a grade.
+	var open: Array = exits.values()
+	if sealed:
+		open = [exits[gate]] if exits.has(gate) else []
 	for edge: RoomExit.Edge in [RoomExit.Edge.LEFT, RoomExit.Edge.RIGHT]:
 		var x := -DEPTH if edge == RoomExit.Edge.LEFT else size.x
 		# De cima para baixo, pulando o vão de cada porta desta lateral.
@@ -208,6 +260,24 @@ func add_boss(spawn_id: StringName, kind: StringName, title_text: String, x: flo
 	spawn.is_boss = true
 	spawn.title = title_text
 	return spawn
+
+
+## Final de defesa: um morador que só chega [param at_time] segundos depois
+## de a defesa começar.
+func add_wave(spawn_id: StringName, kind: StringName, at_time: float, x: float, height: float = 0.0) -> RoomSpawn:
+	var spawn := add_spawn(spawn_id, kind, x, height, 0.0)
+	spawn.wave_at = at_time
+	return spawn
+
+
+## Final de defesa: o que o grupo guarda, de pé em [param x].
+func add_ward(title_text: String, x: float, height: float = 0.0) -> void:
+	ward_at = Vector2(x, -height)
+	ward_title = title_text
+
+
+func has_ward() -> bool:
+	return ward_at != Vector2.INF
 
 
 ## O chefe global da região mora aqui: só aparece quando desperta.

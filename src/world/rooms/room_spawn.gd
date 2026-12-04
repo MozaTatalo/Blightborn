@@ -24,3 +24,6 @@ var is_boss: bool = false
 var global_boss: bool = false
 ## Nome mostrado na barra de vida (só chefe).
 var title: String = ""
+## Final de defesa: só aparece este tempo (s) depois de a defesa começar
+## (negativo = morador comum, de pé desde o começo).
+var wave_at: float = -1.0

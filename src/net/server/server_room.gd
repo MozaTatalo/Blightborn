@@ -19,6 +19,8 @@ signal enemy_fell(xp: int, ashes: float, is_boss: bool, by: int, faction: String
 signal feud_kill(victim_faction: StringName)
 ## Um herói morreu nesta sala.
 signal hero_fell
+## Um morador caiu, seja quem for que o derrubou (as missões contam por aqui).
+signal spawn_fell(index: int)
 
 const HERO_SCENE := preload("res://src/actors/heroes/hero.tscn")
 ## Onde aparece quem chega do mundo ao Refúgio, medido da ponta direita para dentro (px).
@@ -29,6 +31,8 @@ const BOSS_RESPAWN := 300.0
 const EXIT_SLACK := 72.0
 ## Na Invasão os Saqueadores voltam neste múltiplo do tempo comum.
 const INVASION_RESPAWN := 0.35
+## Diferença de altura (px) em que os moradores de uma missão notam o grupo.
+const MISSION_AGGRO_HEIGHT := 200.0
 const ASHES_PER_KILL := 1.0
 const ASHES_PER_BOSS := 30.0
 
@@ -37,6 +41,12 @@ var room_id: StringName
 var key: StringName
 ## Sala de missão: só do grupo, passagens fechadas, e quem cai não volta.
 var mission: bool = false
+## A missão de que esta sala faz parte (vazio = sala do mundo).
+var quest: ServerMission
+## Final de defesa: o que o grupo guarda (vazio = não há) e há quanto tempo
+## (s) a defesa corre (negativo = ainda não começou).
+var ward: MissionWard
+var defence_clock: float = -1.0
 var players: Dictionary[int, ServerPlayer] = {}
 ## Planta da sala (vazio no Refúgio).
 var layout: RoomLayout
@@ -84,6 +94,10 @@ func _ready() -> void:
 		layout = map.layout
 	_entities = Node2D.new()
 	add_child(_entities)
+	if layout != null and layout.has_ward():
+		ward = MissionWard.new()
+		ward.position = _map.to_global(layout.ward_at)
+		_entities.add_child(ward)
 	_populate()
 
 
@@ -94,6 +108,8 @@ static func now() -> float:
 ## O que quem entra precisa saber da sala além de quem está nela.
 func info() -> Dictionary:
 	var data := {"boss_left": boss_respawn_left()}
+	if layout != null and layout.gate_open:
+		data["gate"] = true
 	if region != null and region.tombs.has(String(room_id)):
 		data["boss_by"] = str(region.tombs[String(room_id)].get("by", ""))
 	return data
@@ -110,6 +126,8 @@ func boss_respawn_left() -> float:
 
 
 func _physics_process(delta: float) -> void:
+	if defence_clock >= 0.0:
+		defence_clock += delta
 	_check_left -= delta
 	if _check_left <= 0.0:
 		_check_left = 1.0
@@ -128,6 +146,9 @@ func _populate() -> void:
 			_populate_global_boss(index, spawn)
 			continue
 		if enemies.has(index):
+			continue
+		# Onda de defesa: só chega na hora dela.
+		if spawn.wave_at >= 0.0 and (defence_clock < 0.0 or defence_clock < spawn.wave_at):
 			continue
 		var raider := spawn.kind == RoomSpawn.RAIDER
 		if raider and not _raiders_stand(spawn):
@@ -181,6 +202,10 @@ func _spawn_enemy(index: int, spawn: RoomSpawn) -> void:
 	enemy.name = "Enemy_%d" % index
 	enemy.roam_radius = spawn.roam
 	enemy.position = _map.to_global(spawn.at)
+	if mission and enemy.aggro_range > 0.0:
+		# Em missão é preciso derrubar todos: quem está no alto também nota
+		# o grupo e desce, em vez de ficar esperando lá em cima.
+		enemy.aggro_height = maxf(enemy.aggro_height, MISSION_AGGRO_HEIGHT)
 	enemy.get_node(^"Visual").process_mode = Node.PROCESS_MODE_DISABLED
 	enemy.animation_requested.connect(_on_enemy_animation.bind(index))
 	enemies[index] = enemy
@@ -223,6 +248,7 @@ func _on_enemy_died(enemy: Enemy, index: int) -> void:
 			region.boss_killed(slayer.nick if slayer != null else "")
 	else:
 		fallen[index] = now()
+	spawn_fell.emit(index)
 	# Cura por abate é de quem deu o último golpe.
 	if is_instance_valid(enemy.last_attacker):
 		enemy.last_attacker.notify_kill()
@@ -271,6 +297,51 @@ func _event(kind: int) -> StreamPeerBuffer:
 	buffer.put_u8(NetProtocol.EVENT)
 	buffer.put_u8(kind)
 	return buffer
+
+
+# --- Missão -----------------------------------------------------------------------
+
+## Moradores comuns desta sala (os que precisam cair para a passagem abrir)
+## e quantos deles já caíram.
+func stage_total() -> int:
+	var count := 0
+	for spawn: RoomSpawn in layout.spawns:
+		if spawn.kind != RoomSpawn.RAIDER and not spawn.global_boss:
+			count += 1
+	return count
+
+
+func stage_fallen() -> int:
+	return fallen.size()
+
+
+## A sala foi limpa: a passagem da frente abre para todos que estão nela.
+func open_gate() -> void:
+	if layout == null or layout.gate_open or layout.gate_exit() == null:
+		return
+	(_map as RoomMap).open_gate()
+	event.emit(_event(NetProtocol.EV_GATE).data_array)
+
+
+## Quem do grupo pode seguir viagem (vivo e conectado) e quantos deles já
+## estão na passagem da frente: [na porta, total].
+func gate_count() -> Vector2i:
+	var count := Vector2i.ZERO
+	for player: ServerPlayer in players.values():
+		if player.peer == 0 or not is_instance_valid(player.hero) or player.hero.health.is_dead:
+			continue
+		count.y += 1
+		if layout.at_gate(_map.to_local(player.hero.global_position)):
+			count.x += 1
+	return count
+
+
+## O final de defesa acabou: quem ainda está de pé cai com a pira.
+func end_defence() -> void:
+	defence_clock = -1.0
+	for enemy: Enemy in enemies.values():
+		if is_instance_valid(enemy) and not enemy.health.is_dead:
+			enemy.health.take_damage(enemy.health.current_health)
 
 
 # --- Jogadores -------------------------------------------------------------------
@@ -323,8 +394,6 @@ func _exit_near(at: Vector2) -> RoomExit:
 	if _refuge != null:
 		var edge := _refuge.to_global(Vector2(_refuge.layout.length, 0.0)).x
 		return WorldAtlas.refuge_exit() if at.x > edge - EXIT_SLACK * 2.0 else null
-	if mission:
-		return null
 	var point := _map.to_local(at)
 	for offset: Vector2 in [Vector2.ZERO, Vector2(-EXIT_SLACK, 0), Vector2(EXIT_SLACK, 0), Vector2(0, -EXIT_SLACK), Vector2(0, EXIT_SLACK)]:
 		var exit := layout.exit_crossed(point + offset)

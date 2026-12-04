@@ -30,6 +30,10 @@ const DEEDS := {
 		"Largou o serviço no meio. Não julgo: os que insistem eu conheço pelo que sobra deles.",
 		"Voltou antes do fim. Esperto. Covarde também, mas esperto dura mais.",
 	],
+	&"mission_failed": [
+		"Deixaram apagar. Agora o que era para virar cinza está de pé de novo, e com o seu cheiro na memória.",
+		"O que você foi guardar caiu. Acontece. Só não acontece duas vezes com quem aprende.",
+	],
 	&"boss": [
 		"O grande caiu, e dizem que foi pela sua mão. Ele se ergue de novo, sempre se ergue. Mas hoje não.",
 		"Derrubou o que ninguém queria olhar de perto. Traga um pedaço da próxima vez; eu pago bem por prova.",

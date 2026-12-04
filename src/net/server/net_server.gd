@@ -107,6 +107,7 @@ func _physics_process(delta: float) -> void:
 		for room: ServerRoom in _rooms.values():
 			_send_snapshots(room)
 	if tick % 15 == 0:
+		_gather_missions()
 		for player: ServerPlayer in _players.values():
 			if player.profile_dirty:
 				_send_profile(player)
@@ -114,6 +115,7 @@ func _physics_process(delta: float) -> void:
 		_expire_ghosts()
 		_expire_pending()
 		_expire_missions()
+		_tick_missions()
 		_region.advance(1.0)
 		var packet := _region_packet()
 		if packet != _region_sent:
@@ -402,13 +404,26 @@ func _on_enter_room(player: ServerPlayer, buffer: StreamPeerBuffer) -> void:
 		player.reset_inputs()
 		_send_joined(player, player.room)
 		return
-	_leave_room(player)
 	var called: ServerMission = _missions.get(player.pending_mission)
 	var as_helper := player.pending_helper
 	player.pending_mission = &""
 	player.pending_helper = false
-	if called != null and called.open() and room_id == called.data.room and not player.in_run:
-		_enter_mission(player, called, as_helper, serial)
+	var quest := player.mission
+	if quest != null and not quest.done and room_id != WorldAtlas.REFUGE:
+		# Em missão só se entra na sala em que o grupo está (quem leva o
+		# grupo de uma para a outra é o servidor: [method _gather_missions]).
+		if player.room != null and player.room.room_id != room_id:
+			_leave_room(player)
+		if room_id == quest.room.room_id and player.room != quest.room:
+			_leave_room(player)
+			_join_mission_room(player, quest, serial)
+		elif player.room != quest.room:
+			# Pediu uma sala que não é a do grupo (ele passou enquanto este viajava).
+			_call_to_mission(player, quest, player.helper, true)
+		return
+	_leave_room(player)
+	if called != null and called.open() and not player.in_run and MissionRooms.has(room_id):
+		_enter_mission(player, called, as_helper, serial, room_id)
 		return
 	if not _may_enter(player, room_id, exit_id):
 		return
@@ -496,13 +511,16 @@ func _leave_room(player: ServerPlayer) -> void:
 	for other: ServerPlayer in room.players.values():
 		_send(other.peer, message, true)
 	# Sala vazia sai da memória; o que precisa durar mora no estado da região.
-	if room.players.is_empty():
+	# A sala em que uma missão está agora fica: o grupo pode estar a caminho
+	# dela. Quem a desfaz é [method _expire_missions].
+	if room.quest != null:
+		if room.players.is_empty() and (room.quest.room != room or not _missions.has(room.quest.key)):
+			_rooms.erase(room.key)
+			room.queue_free()
+		_board_changed()
+	elif room.players.is_empty():
 		_rooms.erase(room.key)
 		room.queue_free()
-		if _missions.erase(room.key):
-			_board_changed()
-	elif room.mission:
-		_board_changed()
 
 
 # --- Missões -----------------------------------------------------------------------
@@ -517,17 +535,53 @@ func _start_mission(player: ServerPlayer, mission_id: StringName) -> void:
 	mission.key = StringName("mission_%d" % _mission_serial)
 	mission.data = data
 	mission.created_at = ServerRoom.now()
-	var room := ServerRoom.new(data.room)
-	room.key = mission.key
-	room.mission = true
-	room.name = "Room_%s" % mission.key
-	room.event.connect(_broadcast.bind(room))
-	room.enemy_fell.connect(_mission_reward.bind(mission))
-	mission.room = room
-	add_child(room)
-	_rooms[mission.key] = room
+	_open_stage(mission, 0)
 	_missions[mission.key] = mission
 	_call_to_mission(player, mission, false)
+
+
+## Cria a sala de número [param stage] da missão e passa a missão para ela.
+func _open_stage(mission: ServerMission, stage: int) -> void:
+	var room := ServerRoom.new(mission.data.room_id(stage))
+	room.key = StringName("%s/%d" % [mission.key, stage])
+	room.mission = true
+	room.quest = mission
+	room.name = "Room_%s_%d" % [mission.key, stage]
+	room.event.connect(_broadcast.bind(room))
+	room.enemy_fell.connect(_mission_reward.bind(room))
+	room.spawn_fell.connect(_mission_progress.bind(mission, room))
+	add_child(room)
+	_rooms[room.key] = room
+	mission.room = room
+	mission.stage = stage
+	if room.ward != null:
+		room.ward.fell.connect(_fail_mission.bind(mission))
+
+
+## A cada poucos passos: nas salas já limpas, conta quem está na passagem
+## da frente. Com todos os vivos do grupo nela, a sala seguinte nasce e
+## todos são levados juntos. Quem caiu, ou perdeu a conexão, fica para trás.
+func _gather_missions() -> void:
+	for mission: ServerMission in _missions.values():
+		if mission.done or mission.last_stage() or mission.room.layout == null or not mission.room.layout.gate_open:
+			continue
+		var count := mission.room.gate_count()
+		if count != mission.at_gate:
+			mission.at_gate = count
+			_touch_mission(mission)
+		if count.y > 0 and count.x >= count.y:
+			_advance_mission(mission)
+
+
+func _advance_mission(mission: ServerMission) -> void:
+	var before := mission.room
+	_open_stage(mission, mission.stage + 1)
+	mission.at_gate = Vector2i.ZERO
+	for player: ServerPlayer in before.players.values():
+		if player.peer == 0 or not is_instance_valid(player.hero) or player.hero.health.is_dead:
+			continue
+		_call_to_mission(player, mission, player.helper, true)
+	_board_changed()
 
 
 ## Responde a um Sinal de Socorro ([param key] vazio = o primeiro aceso).
@@ -540,17 +594,20 @@ func _answer_sos(player: ServerPlayer, key: StringName) -> void:
 			return
 
 
-## Diz ao jogo de [param player] para ir à sala da missão; ele chega pelo
-## pedido de entrada de sempre.
-func _call_to_mission(player: ServerPlayer, mission: ServerMission, helper: bool) -> void:
-	player.pending_mission = mission.key
-	player.pending_helper = helper
+## Diz ao jogo de [param player] para ir à sala em que a missão está; ele
+## chega pelo pedido de entrada de sempre. [param moving]: ele já está na
+## missão e só muda de sala (segue com a vida e as ataduras que tem).
+func _call_to_mission(player: ServerPlayer, mission: ServerMission, helper: bool, moving: bool = false) -> void:
+	if not moving:
+		player.pending_mission = mission.key
+		player.pending_helper = helper
 	var go := StreamPeerBuffer.new()
 	go.put_u8(NetProtocol.MISSION_GO)
 	go.put_utf8_string(String(mission.data.id))
-	go.put_utf8_string(String(mission.data.room))
-	go.put_utf8_string(String(mission.data.entry))
+	go.put_utf8_string(String(mission.room.room_id))
+	go.put_utf8_string(String(MissionRooms.ENTRY))
 	go.put_u8(_bandages_for(helper))
+	go.put_u8(1 if moving else 0)
 	_send(player.peer, go, true)
 
 
@@ -560,18 +617,32 @@ func _bandages_for(helper: bool) -> int:
 	return ServerMission.helper_bandages(_region.bandage_carry()) if helper else _region.bandage_carry()
 
 
-func _enter_mission(player: ServerPlayer, mission: ServerMission, helper: bool, serial: int) -> void:
+## Chegou do Refúgio: começa a incursão e entra na sala em que a missão
+## está. Se o grupo passou de sala enquanto ele vinha ([param asked] já não
+## é a sala de agora), é chamado para a certa.
+func _enter_mission(player: ServerPlayer, mission: ServerMission, helper: bool, serial: int, asked: StringName) -> void:
 	player.begin_run(_bandages_for(helper))
 	player.mission = mission
 	player.helper = helper
 	player.loadout = HeroLoadout.from_account(player.state())
 	player.loadout.supplies = player.run_supplies.duplicate()
 	player.carry = {}
+	if asked != mission.room.room_id:
+		_call_to_mission(player, mission, helper, true)
+		return
+	_join_mission_room(player, mission, serial)
+
+
+## Põe o herói na sala em que a missão está, pela chegada.
+func _join_mission_room(player: ServerPlayer, mission: ServerMission, serial: int) -> void:
 	player.room_serial = serial
 	player.reset_inputs()
-	mission.room.add_player(player, mission.data.entry)
+	mission.room.add_player(player, MissionRooms.ENTRY)
 	_send_joined(player, mission.room)
 	_announce(mission.room, player)
+	# A defesa começa quando o primeiro do grupo pisa na última sala.
+	if mission.defending() and mission.room.defence_clock < 0.0:
+		mission.room.defence_clock = 0.0
 	_touch_mission(mission)
 	_board_changed()
 
@@ -589,16 +660,38 @@ func _call_sos(player: ServerPlayer) -> void:
 
 ## Um morador da missão caiu: experiência e cinzas como no mundo (a praga
 ## da região não muda: a missão é uma lembrança, não o mundo de agora).
-func _mission_reward(xp: int, ashes: float, _is_boss: bool, _by: int, _faction: StringName, mission: ServerMission) -> void:
-	for player: ServerPlayer in mission.room.players.values():
+func _mission_reward(xp: int, ashes: float, _is_boss: bool, _by: int, _faction: StringName, room: ServerRoom) -> void:
+	for player: ServerPlayer in room.players.values():
 		player.state().add_xp(player.loadout.hero_id, xp)
 		var mult := 1.0
 		if is_instance_valid(player.hero):
 			mult += player.hero.stats.value(&"ash_mult")
 		player.carried_ashes += ashes * mult
 		player.touch()
-	if not mission.done and mission.complete():
+
+
+## Um morador da sala [param room] caiu: confere se a passagem abre ou se
+## a missão acabou.
+func _mission_progress(_index: int, mission: ServerMission, room: ServerRoom) -> void:
+	if mission.done or room != mission.room:
+		return
+	if mission.boss_down():
 		_finish_mission(mission)
+	elif mission.stage_cleared() and not mission.last_stage():
+		room.open_gate()
+	_touch_mission(mission)
+
+
+## A cada segundo: o relógio das defesas em curso.
+func _tick_missions() -> void:
+	for mission: ServerMission in _missions.values():
+		if mission.done or not mission.defending() or mission.room.defence_clock < 0.0:
+			continue
+		if mission.defence_held():
+			mission.room.end_defence()
+			_finish_mission(mission)
+		else:
+			_touch_mission(mission)
 
 
 ## Missão cumprida: quem está de pé guarda o que carrega, recebe o prêmio
@@ -613,13 +706,34 @@ func _finish_mission(mission: ServerMission) -> void:
 			player.state().add_xp(player.loadout.hero_id, mission.data.xp)
 			player.state().complete_mission(mission.data.id)
 			player.finish_run(true)
-		var end := StreamPeerBuffer.new()
-		end.put_u8(NetProtocol.MISSION_END)
-		end.put_u8(1 if alive else 0)
-		end.put_utf8_string(String(mission.data.id))
-		end.put_u16(mission.data.ashes if alive else 0)
-		_send(player.peer, end, true)
+		_send_mission_end(player, mission, NetProtocol.MISSION_WON if alive else NetProtocol.MISSION_MISSED,
+			mission.data.ashes if alive else 0)
 	_board_changed()
+
+
+## O que o grupo defendia caiu: a missão está perdida. Todos voltam ao
+## Refúgio com as ataduras que sobraram, sem as cinzas de lá e sem prêmio.
+func _fail_mission(mission: ServerMission) -> void:
+	if mission.done:
+		return
+	mission.done = true
+	mission.sos = false
+	mission.room.end_defence()
+	for player: ServerPlayer in mission.room.players.values():
+		if is_instance_valid(player.hero) and not player.hero.health.is_dead:
+			player.carried_ashes = 0.0
+			player.finish_run(true)
+		_send_mission_end(player, mission, NetProtocol.MISSION_FAILED, 0)
+	_board_changed()
+
+
+func _send_mission_end(player: ServerPlayer, mission: ServerMission, outcome: int, ashes: int) -> void:
+	var end := StreamPeerBuffer.new()
+	end.put_u8(NetProtocol.MISSION_END)
+	end.put_u8(outcome)
+	end.put_utf8_string(String(mission.data.id))
+	end.put_u16(ashes)
+	_send(player.peer, end, true)
 
 
 ## Abandona a missão com vida: volta ao Refúgio com as ataduras que
@@ -627,41 +741,61 @@ func _finish_mission(mission: ServerMission) -> void:
 ## para quem ficou.
 func _leave_mission(player: ServerPlayer) -> void:
 	var mission := player.mission
-	if mission == null or mission.done or player.room != mission.room:
+	if mission == null or mission.done or player.room == null or player.room.quest != mission:
 		return
 	if not is_instance_valid(player.hero) or player.hero.health.is_dead:
 		return
 	player.carried_ashes = 0.0
 	player.finish_run(true)
-	var end := StreamPeerBuffer.new()
-	end.put_u8(NetProtocol.MISSION_END)
-	end.put_u8(NetProtocol.MISSION_ABANDONED)
-	end.put_utf8_string(String(mission.data.id))
-	end.put_u16(0)
-	_send(player.peer, end, true)
+	_send_mission_end(player, mission, NetProtocol.MISSION_ABANDONED, 0)
 
 
 func _touch_mission(mission: ServerMission) -> void:
-	for player: ServerPlayer in mission.room.players.values():
-		player.profile_dirty = true
+	for player: ServerPlayer in _players.values():
+		if player.mission == mission:
+			player.profile_dirty = true
 
 
-## Missão criada em que ninguém chegou (o jogo fechou no caminho) é desfeita.
+## Quantos jogadores estão nesta missão (em qualquer sala dela) ou a caminho.
+func _mission_members(mission: ServerMission) -> int:
+	var count := 0
+	for player: ServerPlayer in _players.values():
+		if player.mission == mission or player.pending_mission == mission.key:
+			count += 1
+	return count
+
+
+## Missão sem ninguém é desfeita: na hora se o grupo saiu dela (morreu,
+## abandonou, cumpriu), e depois de [constant ServerMission.EMPTY_PATIENCE]
+## se quem foi chamado nunca chegou (o jogo fechou no caminho).
 func _expire_missions() -> void:
 	for key: StringName in _missions.keys():
 		var mission := _missions[key]
-		if mission.room.players.is_empty() and ServerRoom.now() - mission.created_at > ServerMission.EMPTY_PATIENCE:
-			_missions.erase(key)
-			_rooms.erase(key)
-			mission.room.queue_free()
-			_board_changed()
+		var inside := 0
+		for player: ServerPlayer in _players.values():
+			if player.mission == mission:
+				inside += 1
+		if inside > 0:
+			mission.empty_since = 0.0
+			continue
+		if mission.empty_since == 0.0:
+			mission.empty_since = ServerRoom.now()
+		var waiting := _mission_members(mission) > 0
+		if waiting and ServerRoom.now() - mission.empty_since < ServerMission.EMPTY_PATIENCE:
+			continue
+		_missions.erase(key)
+		for room_key: StringName in _rooms.keys():
+			if _rooms[room_key].quest == mission and _rooms[room_key].players.is_empty():
+				_rooms[room_key].queue_free()
+				_rooms.erase(room_key)
+		_board_changed()
 
 
 ## O mural: os Sinais de Socorro acesos com lugar no grupo.
 func _board_packet() -> PackedByteArray:
 	var entries: Array[Dictionary] = []
 	for mission: ServerMission in _missions.values():
-		if mission.sos and mission.open():
+		if mission.sos and mission.open() and not mission.room.players.is_empty():
 			entries.append(mission.board_entry())
 	var buffer := StreamPeerBuffer.new()
 	buffer.put_u8(NetProtocol.SOS_BOARD)

@@ -211,6 +211,9 @@ func _nearest_target() -> CharacterBody2D:
 	for node: Node in Scope.nodes(self, &"enemies"):
 		if node is Enemy and (node as Enemy).faction != faction:
 			candidates.append(node)
+	# O que o grupo defende numa missão: só a praga vai atrás.
+	if faction == &"plague":
+		candidates.append_array(Scope.nodes(self, MissionWard.GROUP))
 	for node: Node in candidates:
 		var body := node as CharacterBody2D
 		if body == null or _is_dead(body):
@@ -236,7 +239,9 @@ func target_position() -> Vector2:
 
 ## O alvo está pisando em algum lugar (não no meio de um pulo).
 func target_grounded() -> bool:
-	return (_target as Hero).grounded if _target is Hero else _target.is_on_floor()
+	if _target is Hero:
+		return (_target as Hero).grounded
+	return true if _target is MissionWard else _target.is_on_floor()
 
 
 ## Pula, se estiver no chão e o último pulo já tiver passado.

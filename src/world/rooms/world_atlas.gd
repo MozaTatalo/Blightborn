@@ -43,8 +43,13 @@ static func build(room_id: StringName, sealed: bool = false) -> RoomLayout:
 		&"colossus_nave":
 			layout = ColossusNave.build()
 		_:
-			push_error("WorldAtlas: sala desconhecida '%s'" % room_id)
-			layout = HangedRoad.build()
+			# As salas de missão não são do mundo: moram em [MissionRooms].
+			layout = MissionRooms.build(room_id)
+			if layout == null:
+				push_error("WorldAtlas: sala desconhecida '%s'" % room_id)
+				layout = HangedRoad.build()
+			else:
+				sealed = true
 	layout.sealed = sealed
 	return layout
 

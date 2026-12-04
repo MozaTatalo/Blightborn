@@ -18,6 +18,9 @@ const SCENES: Dictionary[StringName, PackedScene] = {
 	&"colossus": preload("res://src/actors/enemies/husk/husk_colossus.tscn"),
 	&"raider": preload("res://src/actors/enemies/raider/raider.tscn"),
 	&"plague_mother": preload("res://src/actors/enemies/husk/plague_mother.tscn"),
+	# Missões: o chefe provisório do ossário e as carcaças das ondas de defesa.
+	&"warden": preload("res://src/actors/enemies/husk/husk_warden.tscn"),
+	&"husk_swarm": preload("res://src/actors/enemies/husk/husk.tscn"),
 }
 
 @export var map: RoomMap

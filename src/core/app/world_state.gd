@@ -20,6 +20,10 @@ signal region_event_started(kind: int)
 signal region_event_ended(kind: int, won: bool)
 ## A missão em curso acabou ([param ashes]: prêmio de quem a cumpriu).
 signal mission_ended(won: bool, ashes: int)
+## A missão em curso foi perdida: o que o grupo defendia caiu.
+signal mission_failed
+## A sala da missão foi limpa: a passagem da frente abriu.
+signal gate_opened
 ## O chefe global da região despertou, ou deixou de estar desperto.
 signal global_boss_changed(awake: bool)
 ## O servidor aceitou o abandono da missão: é voltar ao Refúgio.
@@ -60,6 +64,18 @@ var mission_progress: int = 0
 var mission_total: int = 0
 var mission_sos: bool = false
 var mission_helper: bool = false
+## Em que sala da missão o grupo está (1 = a primeira) e se a passagem da
+## frente dela já abriu.
+var mission_stage: int = 1
+var mission_open: bool = false
+## Com a passagem aberta: quantos do grupo já estão nela e quantos precisam estar.
+var mission_at_gate: int = 0
+var mission_group: int = 0
+## Final de defesa: vida do que se defende, de 0 a 100 (-1 = não há).
+var mission_ward: int = -1
+## Sala da missão para onde o servidor mandou ir ("" = nenhuma): o grupo
+## passou de sala e este herói vai junto (ver [method follow_mission]).
+var mission_wanted: StringName = &""
 ## O mural do Refúgio: [{ "key", "mission", "caller", "players" }].
 var sos_board: Array = []
 ## O chefe global da região: desperto, minutos até ir embora e vida que lhe resta (%).
@@ -113,6 +129,10 @@ func start_mission(id: StringName, room: StringName, entry: StringName, bandages
 	mission_progress = 0
 	mission_total = 0
 	mission_sos = false
+	mission_stage = 1
+	mission_open = false
+	mission_ward = -1
+	mission_wanted = &""
 	room_id = room
 	arrival_exit = entry
 	_carry = {}
@@ -121,8 +141,36 @@ func start_mission(id: StringName, room: StringName, entry: StringName, bandages
 	SceneFlow.go_to_room()
 
 
+## O servidor mandou ir para outra sala da missão em curso: o grupo passou
+## e leva todos junto. Quem troca de cena é a sala ([method follow_mission]).
+func call_to_mission_room(room: StringName) -> void:
+	if mission_id != &"":
+		mission_wanted = room
+
+
+## Vai para a sala da missão que o servidor mandou, se há uma e ainda não é
+## esta. Devolve [code]true[/code] se a troca começou.
+func follow_mission(hero: Hero) -> bool:
+	if mission_wanted == &"" or mission_id == &"" or SceneFlow.is_busy():
+		return false
+	if mission_wanted == room_id:
+		mission_wanted = &""
+		return false
+	room_id = mission_wanted
+	mission_wanted = &""
+	arrival_exit = MissionRooms.ENTRY
+	if hero != null:
+		_carry = {"health": hero.health.current_health, "mana": hero.mana.current}
+	SceneFlow.go_to_room()
+	return true
+
+
 ## A missão como o servidor a conta ({} = fora de missão).
 func apply_mission(data: Dictionary) -> void:
+	# No Refúgio não há missão: um recado atrasado do servidor não a traz de volta.
+	if room_id == WorldAtlas.REFUGE:
+		mission_id = &""
+		return
 	if data.is_empty():
 		return
 	mission_id = StringName(str(data.get("id", mission_id)))
@@ -130,6 +178,11 @@ func apply_mission(data: Dictionary) -> void:
 	mission_total = int(data.get("total", 0))
 	mission_sos = bool(data.get("sos", false))
 	mission_helper = bool(data.get("helper", false))
+	mission_stage = int(data.get("stage", 1))
+	mission_open = bool(data.get("open", false))
+	mission_ward = int(data.get("ward", -1))
+	mission_at_gate = int(data.get("at_gate", 0))
+	mission_group = int(data.get("group", 0))
 
 
 ## A missão em curso, ou [code]null[/code].
@@ -176,6 +229,8 @@ func set_sos_board(entries: Array) -> void:
 func rest() -> void:
 	room_id = WorldAtlas.REFUGE
 	mission_id = &""
+	mission_wanted = &""
+	mission_ward = -1
 	_carry = {}
 	for state: RoomState in _rooms.values():
 		state.revive_common()

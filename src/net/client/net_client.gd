@@ -343,7 +343,10 @@ func _bot_input() -> HeroInput:
 		side = 0.0
 	elif _room_id != WorldAtlas.REFUGE:
 		var enemy := _enemies.nearest(_hero.global_position)
-		if enemy == null:
+		if enemy == null and WorldState.mission_id != &"":
+			# Em missão o caminho é sempre para a frente.
+			side = 1.0
+		elif enemy == null:
 			side = 1.0 if (_tick / 240) % 2 == 0 else -1.0
 		else:
 			var offset := enemy.global_position - _hero.global_position
@@ -613,13 +616,20 @@ func _handle_packet(packet: PackedByteArray) -> void:
 			var mission_id := StringName(buffer.get_utf8_string())
 			var mission_room := StringName(buffer.get_utf8_string())
 			var mission_entry := StringName(buffer.get_utf8_string())
-			WorldState.start_mission(mission_id, mission_room, mission_entry, buffer.get_u8())
+			var mission_bandages := buffer.get_u8()
+			if buffer.get_u8() != 0:
+				# Já está na missão: o grupo passou de sala e ele vai junto.
+				WorldState.call_to_mission_room(mission_room)
+			else:
+				WorldState.start_mission(mission_id, mission_room, mission_entry, mission_bandages)
 		NetProtocol.MISSION_END:
 			var outcome := buffer.get_u8()
 			buffer.get_utf8_string()
 			var prize := buffer.get_u16()
 			if outcome == NetProtocol.MISSION_ABANDONED:
 				WorldState.mission_abandoned.emit()
+			elif outcome == NetProtocol.MISSION_FAILED:
+				WorldState.mission_failed.emit()
 			else:
 				WorldState.mission_ended.emit(outcome == NetProtocol.MISSION_WON, prize)
 		NetProtocol.WORKS:
@@ -666,6 +676,8 @@ func _on_room_joined(buffer: StreamPeerBuffer) -> void:
 	var room_info: Dictionary = room if room is Dictionary else {}
 	WorldState.boss_slayers[_room_id] = str(room_info.get("boss_by", ""))
 	_enemies.attach(_hero, _room_id, float(room_info.get("boss_left", 0.0)))
+	if bool(room_info.get("gate", false)):
+		_open_gate(true)
 	if _needs_nick and _room_id == WorldAtlas.REFUGE and not bot:
 		_needs_nick = false
 		var prompt := NickPrompt.new()
@@ -769,6 +781,10 @@ func _on_event(buffer: StreamPeerBuffer) -> void:
 			var id := buffer.get_u16()
 			if id != my_id:
 				_remote.show_strike(id, buffer.get_u16(), buffer.get_u8() != 0)
+		NetProtocol.EV_GATE:
+			_open_gate(false)
+			WorldState.mission_open = true
+			WorldState.gate_opened.emit()
 		NetProtocol.EV_HEAL:
 			var id := buffer.get_u16()
 			var amount := buffer.get_u16()
@@ -777,6 +793,14 @@ func _on_event(buffer: StreamPeerBuffer) -> void:
 				Sfx.play(&"evade", -6.0)
 				Vfx.ring(at, Color(0.85, 0.8, 0.7), 20.0)
 				Vfx.damage_number(at, amount, Color(0.6, 0.85, 0.5))
+
+
+## Missão: a passagem da frente da sala abriu ([param instant]: já estava
+## aberta quando o herói chegou).
+func _open_gate(instant: bool) -> void:
+	var map := get_tree().get_first_node_in_group(&"room_map") as RoomMap
+	if map != null:
+		map.open_gate(instant)
 
 
 ## Confere a predição do passo [param ack] contra o que o servidor diz.

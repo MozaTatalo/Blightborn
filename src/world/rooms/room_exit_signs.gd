@@ -21,9 +21,9 @@ func _ready() -> void:
 	_font = ThemeDB.fallback_font
 
 
-## Uma seta para cada passagem da sala.
+## Uma seta para cada passagem aberta da sala.
 func setup(layout: RoomLayout) -> void:
-	for exit: RoomExit in layout.exits.values():
+	for exit: RoomExit in layout.open_exits():
 		match exit.edge:
 			RoomExit.Edge.LEFT:
 				add_mark(Vector2(12.0, -exit.from - 34.0), Vector2.LEFT, exit.label)

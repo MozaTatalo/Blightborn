@@ -36,13 +36,21 @@ func _ready() -> void:
 	WorldState.region_event_ended.connect(_on_region_event_ended)
 	WorldState.mission_ended.connect(_on_mission_ended)
 	WorldState.abandon_asked.connect(_on_abandon_asked)
+	WorldState.mission_failed.connect(_on_mission_failed)
+	WorldState.gate_opened.connect(_on_gate_opened)
 	WorldState.global_boss_changed.connect(_on_global_boss_changed)
 	if map:
 		if not map.is_node_ready():
 			await map.ready
 		var mission := WorldState.mission()
 		if mission != null:
-			_banner(mission.title.to_upper(), mission.objective, EMBER)
+			# Na primeira sala, o nome da missão; nas outras, o da sala.
+			var stage: int = MissionRooms.parse(map.layout.id).get("stage", 0)
+			var count := "sala %d de %d" % [stage + 1, mission.rooms]
+			if stage == 0:
+				_banner(mission.title.to_upper(), "%s   ·   %s" % [mission.objective, count], EMBER)
+			else:
+				_banner(map.layout.title.to_upper(), "%s   ·   %s" % [count, map.layout.subtitle], EMBER)
 		else:
 			_banner(map.layout.title.to_upper(), map.layout.subtitle, TEXT)
 		# A dica dos controles só na primeira sala depois do Refúgio.
@@ -91,8 +99,10 @@ func _draw() -> void:
 
 	if _banner_left > 0.0:
 		var alpha := clampf(_banner_left / 0.8, 0.0, 1.0) * clampf((BANNER_TIME - _banner_left) / 0.3, 0.0, 1.0)
-		_text(_banner_text, Vector2(0, 84), width, HORIZONTAL_ALIGNMENT_CENTER, 16, Color(_banner_color, alpha))
-		_text(_banner_sub, Vector2(0, 98), width, HORIZONTAL_ALIGNMENT_CENTER, 8, Color(TEXT_DIM, alpha))
+		# Em missão a linha do objetivo ocupa a altura de sempre: o aviso desce.
+		var drop := 26.0 if WorldState.mission() != null else 0.0
+		_text(_banner_text, Vector2(0, 84 + drop), width, HORIZONTAL_ALIGNMENT_CENTER, 16, Color(_banner_color, alpha))
+		_text(_banner_sub, Vector2(0, 98 + drop), width, HORIZONTAL_ALIGNMENT_CENTER, 8, Color(TEXT_DIM, alpha))
 
 	if _hint_left > 0.0:
 		_text(
@@ -145,14 +155,36 @@ func _carried_line() -> String:
 ## A missão em uma linha: objetivo, progresso e o Sinal de Socorro.
 func _mission_line() -> String:
 	var mission := WorldState.mission()
-	var line := "MISSÃO · %s" % mission.objective
-	if WorldState.mission_total > 1:
-		line += " · %d/%d" % [WorldState.mission_progress, WorldState.mission_total]
+	var line := "MISSÃO · sala %d de %d · %s" % [WorldState.mission_stage, mission.rooms, _stage_line(mission)]
 	if WorldState.mission_sos:
 		line += "   ·   sinal de socorro aceso"
 	else:
 		line += "   ·   %s sinal de socorro" % Controls.key(&"sos")
 	return line + "   ·   %s abandonar" % Controls.key(&"leave_mission")
+
+
+## O que falta fazer na sala de agora.
+func _stage_line(mission: MissionData) -> String:
+	var last := WorldState.mission_stage >= mission.rooms
+	if last and mission.goal == MissionData.Goal.DEFEND:
+		var left := maxi(WorldState.mission_total - WorldState.mission_progress, 0)
+		@warning_ignore("integer_division")
+		return "defenda a pira por %d:%02d · pira %d%%" % [left / 60, left % 60, maxi(WorldState.mission_ward, 0)]
+	if WorldState.mission_open:
+		if WorldState.mission_group > 1:
+			return "passagem aberta: todos na porta · %d/%d" % [WorldState.mission_at_gate, WorldState.mission_group]
+		return "passagem aberta: vá até a porta"
+	if last:
+		return "derrube %s" % (map.layout.boss().title if map and map.layout and map.layout.boss() != null else "o chefe")
+	return "derrube todos · %d/%d" % [WorldState.mission_progress, WorldState.mission_total]
+
+
+func _on_gate_opened() -> void:
+	_banner("PASSAGEM ABERTA", "ela só leva o grupo com todos os vivos na porta", EMBER)
+
+
+func _on_mission_failed() -> void:
+	_banner("MISSÃO PERDIDA", "a pira apagou   ·   você volta com as ataduras, sem as cinzas daqui", BLOOD)
 
 
 func _on_global_boss_changed(awake: bool) -> void:

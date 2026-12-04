@@ -1,41 +1,53 @@
 class_name MissionData
 extends RefCounted
-## Uma missão predefinida: objetivo fixo, sala fixa, falas fixas. Sem lógica: só dados.
+## Uma missão predefinida: uma sequência de salas próprias, um final fixo e
+## falas fixas. Sem lógica: só dados.
+##
+## As salas ficam em [MissionRooms]. Em cada uma é preciso derrubar todos
+## para a passagem da frente abrir; a última sala é o final ([member goal]).
 
 enum Goal {
-	## Derrubar todos os moradores da sala.
-	CLEAR,
-	## Derrubar o chefe da sala.
+	## A última sala guarda um chefe: derrubá-lo cumpre a missão.
 	BOSS,
+	## A última sala guarda algo a defender por [member defend_seconds].
+	DEFEND,
 }
 
 var id: StringName
 var title: String
 ## O que fazer, em uma linha.
 var objective: String
-## Sala do [WorldAtlas] em que a missão acontece (uma cópia só do grupo).
-var room: StringName
-## Passagem da sala por onde o grupo chega.
-var entry: StringName
+## Quantas salas a missão tem, contando a do final.
+var rooms: int = 3
 var goal: Goal
+## Final de defesa: quanto tempo (s) o grupo precisa segurar.
+var defend_seconds: float = 90.0
 ## Prêmio de quem termina: cinzas guardadas e experiência.
 var ashes: int
 var xp: int
-## O que a Coletora diz antes de o herói atravessar, sempre igual.
+## O que a Abigail diz antes de o herói atravessar, sempre igual.
 var briefing: Array[String] = []
 
 
-static func make(mission_id: StringName, mission_title: String, mission_objective: String, mission_room: StringName,
-		mission_entry: StringName, mission_goal: Goal, mission_ashes: int, mission_xp: int,
-		mission_briefing: Array[String]) -> MissionData:
+static func make(mission_id: StringName, mission_title: String, mission_objective: String, mission_rooms: int,
+		mission_goal: Goal, mission_ashes: int, mission_xp: int, mission_briefing: Array[String]) -> MissionData:
 	var mission := MissionData.new()
 	mission.id = mission_id
 	mission.title = mission_title
 	mission.objective = mission_objective
-	mission.room = mission_room
-	mission.entry = mission_entry
+	mission.rooms = mission_rooms
 	mission.goal = mission_goal
 	mission.ashes = mission_ashes
 	mission.xp = mission_xp
 	mission.briefing = mission_briefing
 	return mission
+
+
+## Nome da sala de número [param stage] (0 = a primeira).
+func room_id(stage: int) -> StringName:
+	return MissionRooms.room_id(id, stage)
+
+
+## O final em poucas palavras, para o mural.
+func goal_text() -> String:
+	return "chefe no fim" if goal == Goal.BOSS else "defesa no fim"

@@ -33,13 +33,15 @@ func _build() -> void:
 			if mission == null:
 				continue
 			add_row({"sos": str(entry.get("key", ""))}, "%s pede socorro" % str(entry.get("caller", "alguém")),
-				"%s   ·   %d de %d no grupo" % [mission.title, int(entry.get("players", 1)), ServerMission.GROUP_MAX],
+				"%s   ·   sala %d de %d   ·   %d de %d no grupo" % [mission.title, int(entry.get("stage", 1)), mission.rooms,
+					int(entry.get("players", 1)), ServerMission.GROUP_MAX],
 				"responder", not Net.is_online())
 	add_header("MISSÕES   ·   podem ser repetidas")
 	for mission: MissionData in MissionCatalog.all():
 		var times := Profile.state.mission_count(mission.id)
 		add_row({"mission": String(mission.id)}, mission.title,
-			mission.objective + ("   ·   cumprida %dx" % times if times > 0 else ""),
+			"%s   ·   %d salas, %s%s" % [mission.objective, mission.rooms, mission.goal_text(),
+				"   ·   cumprida %dx" % times if times > 0 else ""],
 			"%d cinzas" % mission.ashes, not Net.is_online())
 	_add_spoil_row()
 

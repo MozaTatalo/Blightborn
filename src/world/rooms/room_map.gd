@@ -31,6 +31,10 @@ var sealed: bool = false
 
 var _catalog: PropCatalog
 var _scenery: Node2D
+var _gate: RoomGate
+var _signs: RoomExitSigns
+## O que se defende no final de uma missão de defesa (só a imagem), se houver.
+var ward: MissionWard
 
 
 func _ready() -> void:
@@ -42,6 +46,7 @@ func _ready() -> void:
 		var walls := layout.solids.duplicate()
 		walls.append_array(layout.border_solids())
 		_build_collision(walls)
+		_build_gate()
 		return
 	add_to_group(&"room_map")
 	_catalog = PropCatalog.shared()
@@ -82,12 +87,45 @@ func _ready() -> void:
 	solids.append_array(borders)
 	_build_collision(solids)
 	_build_props()
-	var signs := RoomExitSigns.new()
-	signs.name = "ExitSigns"
-	signs.z_index = -8
-	add_child(signs)
-	if not sealed:
-		signs.setup(layout)
+	_signs = RoomExitSigns.new()
+	_signs.name = "ExitSigns"
+	_signs.z_index = -8
+	add_child(_signs)
+	if not layout.sealed:
+		_signs.setup(layout)
+	_build_gate()
+	if layout.has_ward():
+		ward = MissionWard.new()
+		ward.name = "Ward"
+		ward.cosmetic = true
+		ward.position = layout.ward_at
+		ward.z_index = -9
+		add_child(ward)
+
+
+## A grade da passagem da frente (sala de missão que ainda não foi limpa).
+func _build_gate() -> void:
+	var rect := layout.gate_rect()
+	if not rect.has_area() or layout.gate_open:
+		return
+	_gate = RoomGate.new()
+	_gate.name = "Gate"
+	_gate.collision_only = collision_only
+	_gate.z_index = FRONT_Z + 1
+	add_child(_gate)
+	_gate.setup(rect)
+
+
+## A sala foi limpa: a passagem da frente abre. [param instant]: já estava
+## aberta quando se chegou (sem a grade subindo nem o sino).
+func open_gate(instant: bool = false) -> void:
+	if layout.gate_open or layout.gate_exit() == null:
+		return
+	layout.gate_open = true
+	if is_instance_valid(_gate):
+		_gate.open(instant)
+	if _signs != null:
+		_signs.setup(layout)
 
 
 ## Trecho do mundo que a câmera pode mostrar.
