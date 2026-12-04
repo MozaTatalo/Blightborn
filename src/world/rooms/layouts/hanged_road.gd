@@ -56,6 +56,9 @@ static func build() -> RoomLayout:
 	for column: int in 5:
 		room.add_prop([&"rampart_2", &"rampart_1", &"rampart_3", &"rampart_0", &"rampart_2"][column], 84.0 + column * 32.0)
 	room.add_prop(&"buttress", 244.0)
+	# Torres da muralha antiga, atrás do muro roído.
+	room.add_prop(&"tower_crest", 1176.0)
+	room.add_prop(&"tower_hoarding", 1790.0)
 	room.add_wall_row(rng, 8, 17, 0.0, 2.4)
 	room.add_wall_row(rng, 33, 44, 0.0, 3.0)
 	room.add_wall_row(rng, 52, 60, 2.0, 4.4)
