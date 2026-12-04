@@ -24,6 +24,9 @@ var heavy: bool = false
 var knocks_down: bool = false
 ## Lança o inimigo para cima a esta velocidade (px/s); ele cai derrubado.
 var launch: float = 0.0
+## O que o acerto faz com o corpo do alvo (arrastar, puxar, erguer...); ver
+## [Displacement]. Vazio = só o empurrão de sempre.
+var displace: Displacement
 ## Mal que o acerto deixa no alvo: [code]&"bleed"[/code], [code]&"burn"[/code] ou vazio.
 var affliction: StringName = &""
 

@@ -331,7 +331,8 @@ func _process(delta: float) -> void:
 ## Teste: joga sozinho. No Refúgio anda para a saída; lá fora vai até o
 ## inimigo mais perto, bate e esquiva quando o aviso do golpe está no fim.
 ## [code]--net-bot=tank[/code] não esquiva; [code]--net-bot=dodge[/code] não bate;
-## [code]--net-bot=wait[/code] não sai do Refúgio por conta própria (missões).
+## [code]--net-bot=wait[/code] não sai do Refúgio por conta própria (missões);
+## [code]--net-bot=skills[/code] não esquiva e usa as habilidades I e III.
 func _bot_input() -> HeroInput:
 	var input := HeroInput.new()
 	var side := 1.0
@@ -353,7 +354,10 @@ func _bot_input() -> HeroInput:
 			side = signf(offset.x) if absf(offset.x) > 18.0 else 0.0
 			if bot_mode != "dodge" and bot_mode != "victim" and absf(offset.x) < 30.0 and absf(offset.y) < 30.0 and _tick % 24 < 3:
 				input.buttons |= HeroInput.ATTACK
-			if bot_mode != "tank" and bot_mode != "victim" and enemy.windup_progress > 0.72 and absf(offset.x) < 60.0:
+			# Solta as habilidades quando dá (o servidor recusa sem mana ou em recarga).
+			if bot_mode == "skills" and absf(offset.x) < 40.0 and _tick % 24 >= 12 and _tick % 24 < 15:
+				input.buttons |= [HeroInput.SKILL_1, HeroInput.SKILL_3][(_tick / 24) % 2]
+			if bot_mode != "tank" and bot_mode != "victim" and bot_mode != "skills" and enemy.windup_progress > 0.72 and absf(offset.x) < 60.0:
 				input.buttons |= HeroInput.DODGE
 			if offset.y < -30.0 and absf(offset.x) < 60.0 and _tick % 50 < 4:
 				input.buttons |= HeroInput.JUMP

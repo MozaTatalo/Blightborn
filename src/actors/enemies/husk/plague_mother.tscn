@@ -22,6 +22,7 @@ attack_recovery = 0.85
 attack_knockback = 260.0
 aggro_range = 420.0
 xp_reward = 400
+heft = 3
 
 [node name="Visual" parent="." index="0"]
 modulate = Color(0.72, 1, 0.62, 1)

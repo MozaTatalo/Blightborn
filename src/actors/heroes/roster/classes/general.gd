@@ -83,7 +83,8 @@ static func _directionals() -> Dictionary[StringName, AttackData]:
 ## I · Corte de Passagem. Nível 1: um avanço e um corte. Nível 2: dois
 ## cortes. Nível 3: os cortes deixam um X no ar que estoura logo depois.
 static func _passing_cut(level: int) -> SkillData:
-	var strikes: Array[SkillStrike] = [SkillKit.front(14, 16.0, 16.0, 120.0)]
+	# O avanço leva junto quem ele pega no caminho (os menores).
+	var strikes: Array[SkillStrike] = [SkillKit.carry(SkillKit.front(14, 16.0, 16.0, 120.0), 0.20)]
 	if level >= 2:
 		strikes.append(SkillKit.look(SkillKit.front(14, 16.0, 16.0, 120.0, false, &"", 0.09), &"rising"))
 	if level >= 3:
@@ -136,12 +137,18 @@ static func _seven_graves(level: int) -> SkillData:
 	var hold := 0.50 if level >= 3 else 0.0
 	var cuts := 3 if level == 1 else 6
 	var beats: Array[AttackData] = [
-		SkillKit.beat(RUN, Vector3(0.10, 0.14, 0.08), 260.0, [SkillKit.front(10, 16.0, 16.0, 60.0)]),
+		# Quem ele pega na entrada vem junto e fica preso na frente dos cortes.
+		SkillKit.beat(RUN, Vector3(0.10, 0.14, 0.08), 260.0, [SkillKit.carry(SkillKit.front(10, 16.0, 16.0, 60.0), 0.14 + 0.08 + CUT.x + 0.04)]),
 	]
 	var cut_time := CUT.x + CUT.y + CUT.z
 	for index: int in cuts:
+		# Cada corte segura o inimigo na frente até o próximo; o último, até
+		# o corte final (que derruba e solta).
+		var grip := cut_time + 0.04
+		if index == cuts - 1:
+			grip += (DRAW if level >= 2 else 0.16) + (hold + POSE_TAIL if hold > 0.0 else 0.0)
 		var strikes: Array[SkillStrike] = [
-			SkillKit.look(SkillKit.front(9, 18.0, 17.0, 20.0), &"slash" if index % 2 == 0 else &"rising"),
+			SkillKit.carry(SkillKit.look(SkillKit.front(9, 18.0, 17.0, 20.0), &"slash" if index % 2 == 0 else &"rising"), grip),
 		]
 		if level >= 2:
 			# Cada risco dura até o instante em que o último corte sai.

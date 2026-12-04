@@ -17,20 +17,35 @@ const BACK_FACTOR := 0.8
 const LAUNCH_BACK_FACTOR := 0.25
 ## Tempo mínimo (s) no ar: o chão só conta depois de sair dele.
 const MIN_AIR := 0.08
+## Fração da velocidade que sobra depois de quicar na parede.
+const BOUNCE_FACTOR := 0.5
 
 var _phase: Phase = Phase.AIR
 var _time: float = 0.0
+## Bate na parede e volta (uma vez), com esta velocidade de lado.
+var _bounce: bool = false
+var _fly_speed: float = 0.0
 
 
-func enter(_msg: Dictionary = {}) -> void:
+## msg (tudo opcional; vem de um [Displacement], ver [method Enemy._displace]):
+## { "fling": Vector2 } velocidade pronta em vez do tombo comum;
+## { "bounce": bool } quica na parede; { "drop": true } só despenca de onde está.
+func enter(msg: Dictionary = {}) -> void:
 	var back := signf(enemy.last_hit_direction.x)
 	if back != 0.0:
 		# Cai de costas: de frente para quem bateu.
 		enemy.set_facing(Vector2(-back, 0.0))
-	var launch := enemy.last_hit_launch
-	var push := enemy.last_hit_knockback * (LAUNCH_BACK_FACTOR if launch > 0.0 else BACK_FACTOR)
-	enemy.velocity = Vector2(back * push, -(launch if launch > 0.0 else enemy.knockdown_pop))
+	if msg.has("fling"):
+		enemy.velocity = msg["fling"]
+	elif msg.get("drop", false):
+		enemy.velocity.x = 0.0
+	else:
+		var launch := enemy.last_hit_launch
+		var push := enemy.last_hit_knockback * (LAUNCH_BACK_FACTOR if launch > 0.0 else BACK_FACTOR)
+		enemy.velocity = Vector2(back * push, -(launch if launch > 0.0 else enemy.knockdown_pop))
 	enemy.last_hit_launch = 0.0
+	_bounce = msg.get("bounce", false)
+	_fly_speed = enemy.velocity.x
 	_phase = Phase.AIR
 	_time = 0.0
 	enemy.play_animation(&"knockdown_air")
@@ -41,6 +56,12 @@ func physics_update(delta: float) -> void:
 	match _phase:
 		Phase.AIR:
 			enemy.step(delta)
+			if _bounce and enemy.is_on_wall() and absf(_fly_speed) > 1.0:
+				# Bateu na parede: volta com metade da força.
+				_bounce = false
+				enemy.velocity = Vector2(-_fly_speed * BOUNCE_FACTOR, minf(enemy.velocity.y, -enemy.knockdown_pop * 0.6))
+				Vfx.dust(enemy.global_position + SideView.CHEST, 5)
+				Sfx.play(&"hit_heavy", -8.0)
 			if _time >= MIN_AIR and enemy.is_on_floor():
 				_phase = Phase.DOWN
 				_time = 0.0

@@ -35,6 +35,7 @@ aggro_range = 300.0
 aggro_height = 200.0
 leash_factor = 4.0
 unflinching = true
+heft = 2
 
 [node name="Visual" parent="." index="0"]
 modulate = Color(1, 0.82, 0.86, 1)

@@ -80,6 +80,10 @@ const AIR_GRACE := 0.07
 @export var getup_time: float = 0.5
 ## Quanto sai do chão (px/s) ao ser derrubado por um golpe que não lança.
 @export var knockdown_pop: float = 190.0
+## Peso para os deslocamentos de habilidade ([Displacement]): 0 leve,
+## 1 médio, 2 pesado, 3 ninguém tira do lugar. Golpe só arrasta, puxa ou
+## ergue quem pesa até a força dele.
+@export_range(0, 3) var heft: int = 0
 ## Nunca é interrompido por golpe leve, nem fora do ataque (chefes).
 @export var unflinching: bool = false
 ## Postura: depois de começar um ataque, golpes leves machucam mas não o
@@ -108,6 +112,10 @@ var last_hit_heavy: bool = false
 ## O último golpe derruba, e com quanto lança para cima (px/s; 0 = só o tombo).
 var last_hit_knockdown: bool = false
 var last_hit_launch: float = 0.0
+## Deslocamento do último golpe ([Displacement]), quem bateu e onde.
+var last_hit_displace: Displacement
+var last_hit_source: Node2D
+var last_hit_point: Vector2 = Vector2.ZERO
 ## Lado para o qual circula o alvo enquanto espera a vez (+1 ou -1).
 var strafe_sign: float = 1.0
 ## Já notou o herói e está atrás dele (só importa com [member aggro_range]).
@@ -488,6 +496,9 @@ func _on_hit_received(source_hitbox: Hitbox) -> void:
 	last_hit_knockdown = source_hitbox.knockdown or source_hitbox.launch > 0.0
 	last_hit_launch = source_hitbox.launch
 	var source := source_hitbox.get_attacker() as Node2D
+	last_hit_displace = source_hitbox.displace
+	last_hit_source = source
+	last_hit_point = source_hitbox.global_position
 	last_hit_direction = source.global_position.direction_to(global_position) if source else Vector2.ZERO
 	if puppet:
 		return
@@ -519,6 +530,15 @@ func _on_damaged(amount: int, source: Node) -> void:
 	if health.is_dead:
 		return
 	var state := state_machine.get_current_state_name()
+	var move := last_hit_displace
+	last_hit_displace = null
+	if move != null and move.moves(heft) and _displace(move):
+		last_hit_knockdown = false
+		return
+	# Nas mãos de um golpe (arrastado, suspenso...): apanha sem se soltar.
+	if state == &"Held":
+		last_hit_knockdown = false
+		return
 	if last_hit_knockdown and not unflinching and state_machine.has_state(&"Knockdown"):
 		# Golpe que derruba passa por cima da postura; no chão ou no ar, cai de novo.
 		last_hit_knockdown = false
@@ -530,6 +550,29 @@ func _on_damaged(amount: int, source: Node) -> void:
 	var holds_poise := not heavy and (unflinching or (poise_while_attacking and state == &"Attack"))
 	if not holds_poise:
 		state_machine.transition_to(&"Stagger")
+
+
+## Entrega o corpo ao deslocamento [param move]. Falso se este inimigo não
+## tem os estados para isso.
+func _displace(move: Displacement) -> bool:
+	if move.holds():
+		if not state_machine.has_state(&"Held"):
+			return false
+		state_machine.transition_to(&"Held", {"move": move, "source": last_hit_source, "point": last_hit_point})
+		return true
+	if not state_machine.has_state(&"Knockdown"):
+		return false
+	var away := signf(last_hit_direction.x)
+	var fling := Vector2.ZERO
+	match move.kind:
+		Displacement.Kind.PUSH:
+			fling = Vector2(away * move.force, -knockdown_pop)
+		Displacement.Kind.LIFT:
+			fling = Vector2(away * last_hit_knockback * 0.25, -move.force)
+		Displacement.Kind.SLAM:
+			fling = Vector2(0.0, move.force)
+	state_machine.transition_to(&"Knockdown", {"fling": fling, "bounce": move.bounce})
+	return true
 
 
 func _on_died() -> void:

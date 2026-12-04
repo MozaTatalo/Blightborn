@@ -29,6 +29,8 @@ var knockdown: bool = false
 ## Golpe que lança para cima: velocidade vertical (px/s) dada a quem é
 ## atingido, que também cai derrubado. 0 = não lança.
 var launch: float = 0.0
+## Deslocamento que o golpe causa no alvo ([Displacement]) ou vazio.
+var displace: Displacement
 ## Quem bate, quando o hitbox não pertence à cena dele (projéteis, áreas de
 ## habilidade). Vazio = o [member Node.owner].
 var attacker: Node

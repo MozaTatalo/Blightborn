@@ -45,6 +45,58 @@ static func fell(strike: SkillStrike, launch: float = 0.0) -> SkillStrike:
 	return strike
 
 
+## Dá ao acerto um deslocamento pronto (ver [Displacement]).
+static func move(strike: SkillStrike, displace: Displacement) -> SkillStrike:
+	strike.displace = displace
+	return strike
+
+
+## Arrasta: quem for atingido anda colado à frente do herói por [param time]
+## segundos. É o que faz um avanço levar os inimigos junto.
+static func carry(strike: SkillStrike, time: float, power: int = Displacement.MEDIUM, follow_height: bool = false) -> SkillStrike:
+	strike.displace = Displacement.make(Displacement.Kind.CARRY, 600.0, time, power)
+	strike.displace.follow_height = follow_height
+	return strike
+
+
+## Puxa quem for atingido até a frente do herói, a [param speed] px/s.
+static func pull(strike: SkillStrike, speed: float = 420.0, time: float = 0.4, power: int = Displacement.MEDIUM) -> SkillStrike:
+	return move(strike, Displacement.make(Displacement.Kind.PULL, speed, time, power))
+
+
+## Junta quem for atingido no centro do acerto.
+static func gather(strike: SkillStrike, speed: float = 360.0, time: float = 0.4, power: int = Displacement.MEDIUM) -> SkillStrike:
+	return move(strike, Displacement.make(Displacement.Kind.GATHER, speed, time, power))
+
+
+## Empurra longe: o alvo voa de costas a [param speed] px/s e cai derrubado.
+## Com [param bounce], bate na parede e volta.
+static func push(strike: SkillStrike, speed: float = 520.0, bounce: bool = false, power: int = Displacement.MEDIUM) -> SkillStrike:
+	strike.displace = Displacement.make(Displacement.Kind.PUSH, speed, 0.0, power)
+	strike.displace.bounce = bounce
+	return strike
+
+
+## Ergue: lança o alvo para cima a [param speed] px/s (cai derrubado).
+static func lift(strike: SkillStrike, speed: float = 380.0, power: int = Displacement.MEDIUM) -> SkillStrike:
+	return move(strike, Displacement.make(Displacement.Kind.LIFT, speed, 0.0, power))
+
+
+## Segura no ar: o alvo fica parado onde está por [param time] segundos.
+static func hang(strike: SkillStrike, time: float = 0.5, power: int = Displacement.MEDIUM) -> SkillStrike:
+	return move(strike, Displacement.make(Displacement.Kind.HANG, 0.0, time, power))
+
+
+## Crava: joga o alvo para baixo a [param speed] px/s; ele fica caído.
+static func slam(strike: SkillStrike, speed: float = 620.0, power: int = Displacement.MEDIUM) -> SkillStrike:
+	return move(strike, Displacement.make(Displacement.Kind.SLAM, speed, 0.0, power))
+
+
+## Prende no chão por [param time] segundos: não anda nem bate.
+static func pin(strike: SkillStrike, time: float = 1.0, power: int = Displacement.MEDIUM) -> SkillStrike:
+	return move(strike, Displacement.make(Displacement.Kind.PIN, 0.0, time, power))
+
+
 ## Troca o efeito visual de um acerto (ver [member SkillStrike.fx]).
 static func look(strike: SkillStrike, fx: StringName, fx_time: float = 0.0) -> SkillStrike:
 	strike.fx = fx
