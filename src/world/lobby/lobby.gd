@@ -44,7 +44,7 @@ func _ready() -> void:
 	if training:
 		training.global_position = map.marker_position(&"training")
 		training.interacted.connect(SceneFlow.go_to_training)
-		training.mark(map.prop_sprite(&"stake_skull", training.global_position))
+		training.mark(map.prop_sprite(&"training_dummy_a", training.global_position))
 	# O mural das missões e dos Sinais de Socorro.
 	if trade_menu and map.layout.markers.has(&"mission_board"):
 		var missions := MissionMenu.new()

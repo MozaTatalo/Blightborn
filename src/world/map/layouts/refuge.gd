@@ -114,7 +114,7 @@ static func _tents(layout: MapLayout) -> void:
 	layout.add_prop(&"tent", 528)
 	layout.add_marker(&"camp_tents", 440)
 	# A passagem para o Pátio de Treino, com as armas de quem treina.
-	layout.add_prop(&"stake_skull", 632)
+	layout.add_prop(&"training_dummy_a", 632)
 	layout.add_marker(&"training", 632)
 	layout.add_prop(&"weapon_rack", 680)
 	# O canteiro das obras da região: o que todos erguem juntos.
@@ -173,7 +173,7 @@ static func _market(layout: MapLayout) -> void:
 
 ## A torre do portão fica na frente dos atores: quem sai some por baixo dela.
 static func _exit(layout: MapLayout) -> void:
-	layout.add_prop(&"gate_tower", LENGTH + 34.0, 0.0, true)
+	layout.add_prop(&"gate_tower", LENGTH + 50.0, 0.0, true)
 
 
 static func _scatter(layout: MapLayout, rng: RandomNumberGenerator) -> void:

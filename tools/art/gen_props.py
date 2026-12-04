@@ -51,6 +51,8 @@ PIXELLAB_SCALE = {
     "bell_frame": 0.62, "bell": 0.62,
     "tombstones": 0.5, "dead_tree": 0.9, "buttress": 0.72, "ivy": 0.6, "palisade_patch": 0.62,
     "weapon_rack": 0.45, "camp_table": 0.42, "gibbet": 0.62, "crate_stack": 0.42,
+    "training_dummy": 0.45, "training_dummy_a": 0.45, "stake_skull": 0.5, "stake_body": 0.55,
+    "grave_tilted": 0.4, "rubble_1": 0.4,
     "keep_gate": 0.62, "window_lit": 0.42, "window_dark": 0.42, "pennant": 0.42,
 }
 ## Quantas linhas da base de cada peça ficam enterradas atrás do piso. O
