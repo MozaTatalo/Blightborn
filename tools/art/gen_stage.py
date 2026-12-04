@@ -160,7 +160,8 @@ def _orb(radius: float, halo: float, body, shade, rim, glow, seed: int) -> np.nd
     # Halo: pontilhado que rareia até sumir.
     strength = np.clip(1.0 - (distance - radius) / (halo - radius), 0, 1) ** 1.6
     lit = strength * 1.1 > (BAYER[y % 4, x % 4] + 0.2)
-    rgba[lit & (distance >= radius)] = (*glow, 150)
+    if glow is not None:
+        rgba[lit & (distance >= radius)] = (*glow, 150)
     disc = distance < radius
     rgba[disc] = (*body, 255)
     rgba[disc & (fbm(x, y, 7, 0, seed) > 0.58)] = (*shade, 255)
@@ -169,8 +170,8 @@ def _orb(radius: float, halo: float, body, shade, rim, glow, seed: int) -> np.nd
 
 
 def moon(seed: int = 8) -> np.ndarray:
-    """A lua doente da praga."""
-    return _orb(17, 40, (196, 204, 150), (160, 170, 118), (110, 124, 84), (86, 104, 84), seed)
+    """A lua doente da praga: disco limpo, sem halo (pedido do Italo)."""
+    return _orb(17, 20, (196, 204, 150), (160, 170, 118), (110, 124, 84), None, seed)
 
 
 def sun(seed: int = 12) -> np.ndarray:
