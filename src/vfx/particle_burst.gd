@@ -3,8 +3,18 @@ extends Node2D
 ## Rajada de partículas de pixel, simulada à mão.
 ##
 ## Cada partícula tem posição no chão e altura: ela voa, cai e some (ou mancha
-## o chão). É simples de propósito: dá o visual "pixel" sem texturas e respeita
-## a perspectiva isométrica. Remove a si mesmo quando acaba.
+## o chão). É simples de propósito: dá o visual "pixel" sem texturas. Remove a
+## si mesmo quando acaba.
+##
+## O chão é o de verdade: a rajada mede, ao nascer, quanto falta até o piso
+## ou andaime logo abaixo ([method _floor_drop]). Solta no ar (o rastro de um
+## cuspe, sangue de quem está num degrau alto), a partícula cai essa distância
+## e só mancha onde há chão; sem chão por perto, some sem manchar.
+
+## Camadas de chão: mundo (1) e andaimes (32).
+const FLOOR_MASK := 1 | 32
+## Até onde (px) procura chão abaixo.
+const FLOOR_REACH := 400.0
 
 ## Se true, ignora a luz da cena (faíscas e brasas brilham no escuro).
 var unshaded: bool = false:
@@ -18,6 +28,8 @@ var unshaded: bool = false:
 var stain_color: Color = Color(0, 0, 0, 0)
 
 var _color: Color
+## Distância (px) até o chão abaixo de onde a rajada nasceu; < 0 = sem chão.
+var _drop: float = 0.0
 var _gravity: float = 0.0
 var _ground: PackedVector2Array = []
 var _velocity: PackedVector2Array = []
@@ -38,6 +50,7 @@ func emit(
 ) -> void:
 	_color = color
 	_gravity = gravity
+	_drop = _floor_drop() if gravity > 0.0 else 0.0
 	var base_angle := direction.angle() if not direction.is_zero_approx() else 0.0
 	for i: int in count:
 		var angle := base_angle + randf_range(-spread, spread)
@@ -45,9 +58,12 @@ func emit(
 		dir.y *= 0.5  # achata para o plano iso
 		_ground.append(Vector2.ZERO)
 		_velocity.append(dir * randf_range(speed.x, speed.y))
-		_height.append(randf_range(6.0, 16.0) if gravity > 0.0 else 2.0)
+		_height.append(randf_range(6.0, 16.0) + maxf(_drop, 0.0) if gravity > 0.0 else 2.0)
 		_rise.append(randf_range(rise.x, rise.y))
 		var lifetime := randf_range(life.x, life.y)
+		if _drop > 0.0:
+			# Tempo a mais para chegar ao chão lá embaixo.
+			lifetime += sqrt(2.0 * _drop / gravity)
 		_life.append(lifetime)
 		_life_max.append(lifetime)
 
@@ -61,8 +77,8 @@ func _process(delta: float) -> void:
 		_height[i] += _rise[i] * delta
 		_rise[i] -= _gravity * delta
 		var landed := _gravity > 0.0 and _height[i] <= 0.0
-		if landed and stain_color.a > 0.0:
-			Vfx.stain(global_position + _ground[i], randf_range(1.0, 2.5), stain_color)
+		if landed and stain_color.a > 0.0 and _drop >= 0.0:
+			Vfx.stain(global_position + Vector2(_ground[i].x, _drop), randf_range(1.0, 2.5), stain_color)
 		if landed or _life[i] <= 0.0:
 			_remove(i)
 		i -= 1
@@ -75,8 +91,22 @@ func _draw() -> void:
 	for i: int in _life.size():
 		var color := _color
 		color.a *= clampf(_life[i] / _life_max[i] * 2.0, 0.0, 1.0)
-		var pos := (_ground[i] + Vector2(0.0, -_height[i])).round()
+		var pos := (_ground[i] + Vector2(0.0, maxf(_drop, 0.0) - _height[i])).round()
 		draw_rect(Rect2(pos, Vector2(1, 1) if i % 3 else Vector2(2, 2)), color)
+
+
+## Quanto falta (px) de onde a rajada nasceu até o chão logo abaixo.
+## Negativo se não há chão ao alcance.
+func _floor_drop() -> float:
+	if not is_inside_tree():
+		return 0.0
+	var from := global_position + Vector2(0.0, -4.0)
+	var query := PhysicsRayQueryParameters2D.create(from, from + Vector2(0.0, FLOOR_REACH), FLOOR_MASK)
+	query.hit_from_inside = false
+	var hit := get_world_2d().direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		return -1.0
+	return maxf(hit["position"].y - global_position.y, 0.0)
 
 
 func _remove(index: int) -> void:

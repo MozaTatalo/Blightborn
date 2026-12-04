@@ -23,7 +23,7 @@ const GRAVITY := 520.0
 ## De onde sai, relativo aos pés de quem cospe (olhando para a direita).
 const MOUTH := Vector2(14.0, -44.0)
 const RADIUS := 5.0
-const LIFE := 2.5
+const LIFE := 6.0
 ## Depois de estourar, o nó ainda vive este tempo (s): o servidor julga o
 ## acerto com atraso e precisa do golpe de pé.
 const LINGER := 1.5
