@@ -167,6 +167,9 @@ func _on_touched(area: Area2D) -> void:
 	var struck := hurtbox.owner as Enemy
 	if struck != null and is_instance_valid(_owner_enemy) and struck.faction == _owner_enemy.faction:
 		return
+	# Quem esquivou (invulnerável) não segura a gota: ela passa e segue até o chão.
+	if hurtbox.invulnerable:
+		return
 	_pop(false)
 
 
