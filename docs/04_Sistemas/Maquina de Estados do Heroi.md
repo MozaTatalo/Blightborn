@@ -29,7 +29,6 @@ stateDiagram-v2
     Move --> Skill: habilidade (com mana)
     Attack --> Skill: habilidade na recuperação
     Skill --> Idle: fim da habilidade
-    Skill --> Hurt: dano (só degraus I e II)
     Attack --> Hurt: dano
     Hurt --> Idle: fim do stagger
     Hurt --> Dead: vida zerada
@@ -46,7 +45,7 @@ stateDiagram-v2
 | **Move** | Anda para os lados com aceleração | Idle, Air, Attack, Skill, Dodge, Hurt |
 | **Air** | No ar (pulo ou queda): controle mais frouxo, pulo curto ao soltar o botão; ver [[Visao Lateral]] | Idle/Move (ao pousar), Attack, Skill, Dodge, Hurt |
 | **Attack** | Golpe em 3 fases: *windup* → *active* → *recovery* | Attack (combo), Skill, Dodge, Idle/Move, Hurt |
-| **Skill** | Habilidade: fila de batidas (golpes curtos com acertos próprios); não cancela | Idle/Move, Hurt (degraus I e II) |
+| **Skill** | Habilidade: fila de batidas (golpes curtos com acertos próprios); não cancela e é **invulnerável** do começo ao fim | Idle/Move |
 | **Emote** | Gesto das teclas 1 a 5 (ver abaixo); não luta nem anda | Move, Air, Attack, Skill, Dodge, Hurt, Emote (troca de gesto), Idle (gesto que acaba sozinho) |
 | **Dodge** | Arranco reto para o lado com i-frames, no chão ou no ar; tem cooldown | Idle/Move/Air |
 | **Hurt** | Stagger + knockback; perde o controle | Idle, Dead |
@@ -62,7 +61,7 @@ stateDiagram-v2
 - Apertar atacar durante o golpe fica no **buffer** (0,2 s); no fim da recuperação encadeia o próximo golpe. O último golpe do combo básico é pesado e **não** cancela em esquiva.
 - **Habilidade** entra de parado, andando ou na recuperação de qualquer golpe (é como o combo emenda nela). Regras em [[Classes e Habilidades]].
 - Classes à distância usam o mesmo estado: o golpe dispara projéteis em vez de ligar o hitbox (`AttackData.strikes`).
-- Levar dano interrompe qualquer fase (exceto durante a esquiva, que é invulnerável).
+- Levar dano interrompe qualquer fase (exceto durante a esquiva e as habilidades, que são invulneráveis).
 
 ### Golpes direcionais (dois toques numa seta no combo)
 

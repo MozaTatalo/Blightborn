@@ -65,11 +65,12 @@ Sangramento e queimadura não interrompem nem empurram o inimigo.
 ### Habilidades
 | Degrau | Tecla | Custo | Papel | Proteção |
 |--------|-------|-------|-------|----------|
-| I (fraca) | Q | 25 | ferramenta do dia a dia | nenhuma |
-| II (média) | W | 50 | abre espaço ou atravessa | nenhuma |
-| III (forte) | E | 75 | o grande dano da classe | dano não interrompe |
+| I (fraca) | Q | 25 | ferramenta do dia a dia | invulnerável |
+| II (média) | W | 50 | abre espaço ou atravessa | invulnerável |
+| III (forte) | E | 75 | o grande dano da classe | invulnerável |
 | IV (suprema) | R | 100 | limpa a tela em volta | invulnerável; pausa e retrato |
 
+- **Toda habilidade deixa o herói invulnerável enquanto dura** (pedido do Italo em 2026-12-04): nenhum golpe machuca, interrompe ou derruba do primeiro ao último quadro. Acabou a habilidade, volta a apanhar na hora.
 - No controle: RB, LT, RT e clique do analógico direito.
 - Habilidade só sai de parado, andando ou **na recuperação de um golpe** (o combo emenda nela). Não cancela em esquiva: gastou, está comprometido.
 - Sem mana para o degrau pedido, nada sai e toca o som de negação.

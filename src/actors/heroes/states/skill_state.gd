@@ -3,8 +3,9 @@ extends HeroState
 ##
 ## Cada batida é um golpe completo (antecipação, ativo, recuperação) e solta
 ## seus acertos no começo da fase ativa. Não dá para cancelar: a mana já foi
-## gasta e o herói está comprometido até o fim. Em troca, do degrau III em
-## diante o dano não interrompe, e a suprema (IV) é invulnerável.
+## gasta e o herói está comprometido até o fim. Em troca, ele é invulnerável
+## do começo ao fim de qualquer habilidade (fonte `skill` no [Hurtbox]): nada
+## o machuca, interrompe nem derruba enquanto ela dura.
 ##
 ## msg: { "skill": SkillData }
 
@@ -29,8 +30,7 @@ func enter(msg: Dictionary = {}) -> void:
 	hero.set_facing(hero.get_attack_aim())
 	hero.input_buffer.clear()
 	hero.unstoppable = _skill.is_unstoppable()
-	if _skill.is_invulnerable():
-		hero.hurtbox.set_invulnerable(&"skill", true)
+	hero.hurtbox.set_invulnerable(&"skill", true)
 	hero.feedback.skill_cast(_skill)
 	hero.skill_started.emit(_skill)
 	_start_beat(0)

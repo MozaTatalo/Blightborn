@@ -96,7 +96,7 @@ func hit_landed(hitstop: float, shake: float, heavy: bool) -> void:
 func skill_cast(skill: SkillData) -> void:
 	if muted:
 		return
-	if skill.is_invulnerable():
+	if skill.is_ultimate():
 		GameFeel.hitstop(ULTIMATE_FREEZE)
 		GameFeel.shake(0.5)
 	Sfx.play(&"skill_ult" if skill.tier >= 4 else &"skill_cast", -3.0, 1.3 - 0.12 * skill.tier)

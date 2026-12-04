@@ -68,8 +68,9 @@ func is_unstoppable() -> bool:
 	return tier >= 3
 
 
-## A suprema não leva dano enquanto dura.
-func is_invulnerable() -> bool:
+## A suprema (degrau IV) tem entrada própria: pausa, tremor e retrato.
+## Invulnerável toda habilidade é, enquanto dura (ver SkillState).
+func is_ultimate() -> bool:
 	return tier >= 4
 
 
