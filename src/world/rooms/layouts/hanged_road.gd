@@ -49,17 +49,23 @@ static func build() -> RoomLayout:
 	room.add_raider(&"road_raider_2", 1400.0, 0.0, 80.0, true)
 
 	# O que sobrou do muro da estrada, cada vez mais roído.
-	room.add_wall_row(rng, 0, 8, 3.0, 4.4)
+	# A muralha do Refúgio ainda de pé junto do portão; o resto é o muro
+	# velho da estrada. (Os sorteios queimados mantêm o resto da sala igual.)
+	for burn: int in 16:
+		rng.randi()
+	for column: int in 4:
+		room.add_prop([&"rampart_2", &"rampart_1", &"rampart_3", &"rampart_0"][column], 130.0 + column * 32.0)
+	room.add_prop(&"buttress", 254.0)
 	room.add_wall_row(rng, 8, 17, 0.0, 2.4)
 	room.add_wall_row(rng, 33, 44, 0.0, 3.0)
 	room.add_wall_row(rng, 52, 60, 2.0, 4.4)
 	# O lado de fora da torre de saída do Refúgio.
-	room.add_prop(&"gate_tower", 60.0, 0.0, true)
-	room.add_prop(&"brazier", 172.0)
-	room.add_prop(&"dead_tree_0", 222.0)
-	room.add_prop(&"stake_body", 290.0)
-	room.add_prop(&"gibbet", 392.0)
-	room.add_prop(&"gibbet", 500.0)
+	room.add_prop(&"gate_tower", 43.0, 0.0, true)
+	room.add_prop(&"ivy", 190.0, 17.0)
+	room.add_prop(&"brazier", 142.0)
+	room.add_prop(&"stake_body", 388.0)
+	room.add_prop(&"gibbet", 446.0)
+	room.add_prop(&"gibbet", 524.0)
 	room.add_prop(&"brazier", 670.0, 40.0)
 	room.add_prop(&"dead_tree_1", 740.0, 40.0)
 	room.add_prop(&"gibbet", 860.0, 86.0)
