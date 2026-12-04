@@ -52,8 +52,9 @@ PIXELLAB_SCALE = {
 ## entrada aqui, o afundamento é medido no desenho (ver ``_sink``).
 PIXELLAB_SINK: dict[str, int] = {"cart": 0}
 PIXELLAB_SINK_MAX = 12
-## Quantas linhas a peça desce para dentro da faixa de cima do piso.
-PIXELLAB_STEP = 3
+## Quantas linhas da base ficam enterradas, cobertas pela borda do piso
+## (as peças são desenhadas atrás dele).
+PIXELLAB_STEP = 5
 
 
 def _sink(pixels: np.ndarray) -> int:
@@ -106,7 +107,7 @@ def register_pixellab() -> None:
         pixels[pixels[..., 3] == 0] = 0
         height, width = pixels.shape[:2]
         # Corta o que ficaria solto embaixo (estacas, pontas de corda) e
-        # desce a peça PIXELLAB_STEP linhas para a faixa onde os atores pisam.
+        # enterra PIXELLAB_STEP linhas da base atrás da borda do piso.
         sink = PIXELLAB_SINK.get(name, _sink(pixels) - 1)
         if sink > 0:
             pixels = pixels[: height - sink]
@@ -114,7 +115,6 @@ def register_pixellab() -> None:
         entry = PROPS.get(name, {"kind": "prop"})
         entry["anchor"] = [width // 2, height - PIXELLAB_STEP]
         entry["height"] = height - PIXELLAB_STEP
-        entry["standing"] = True
         SPRITES[name] = pixels.astype(np.uint8)
         PROPS[name] = entry
 

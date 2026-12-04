@@ -3,11 +3,10 @@
 		"altar": {
 			"anchor": [
 				43,
-				66
+				64
 			],
-			"height": 66,
+			"height": 64,
 			"kind": "prop",
-			"standing": true,
 			"region": [
 				0,
 				819,
@@ -18,11 +17,10 @@
 		"anvil": {
 			"anchor": [
 				19,
-				28
+				26
 			],
-			"height": 28,
+			"height": 26,
 			"kind": "prop",
-			"standing": true,
 			"region": [
 				278,
 				889,
@@ -103,11 +101,10 @@
 		"bedroll": {
 			"anchor": [
 				23,
-				16
+				14
 			],
-			"height": 16,
+			"height": 14,
 			"kind": "prop",
-			"standing": true,
 			"region": [
 				103,
 				932,
@@ -270,11 +267,10 @@
 		"cart": {
 			"anchor": [
 				47,
-				83
+				81
 			],
-			"height": 83,
+			"height": 81,
 			"kind": "prop",
-			"standing": true,
 			"region": [
 				140,
 				730,
@@ -285,9 +281,9 @@
 		"cauldron": {
 			"anchor": [
 				28,
-				47
+				45
 			],
-			"height": 47,
+			"height": 45,
 			"kind": "prop",
 			"light": {
 				"color": [
@@ -299,7 +295,6 @@
 				"energy": 0.8,
 				"height": 6
 			},
-			"standing": true,
 			"region": [
 				369,
 				819,
@@ -418,11 +413,10 @@
 		"grave_cross": {
 			"anchor": [
 				16,
-				43
+				41
 			],
-			"height": 43,
+			"height": 41,
 			"kind": "prop",
-			"standing": true,
 			"region": [
 				426,
 				819,
@@ -475,11 +469,10 @@
 		"laundry": {
 			"anchor": [
 				47,
-				73
+				71
 			],
-			"height": 73,
+			"height": 71,
 			"kind": "prop",
-			"standing": true,
 			"region": [
 				291,
 				730,
@@ -546,11 +539,10 @@
 		"pavilion": {
 			"anchor": [
 				81,
-				122
+				120
 			],
-			"height": 122,
+			"height": 120,
 			"kind": "prop",
-			"standing": true,
 			"region": [
 				0,
 				393,
@@ -701,11 +693,10 @@
 		"sacks": {
 			"anchor": [
 				23,
-				31
+				29
 			],
-			"height": 31,
+			"height": 29,
 			"kind": "prop",
-			"standing": true,
 			"region": [
 				198,
 				889,
@@ -758,9 +749,9 @@
 		"stall_0": {
 			"anchor": [
 				50,
-				93
+				91
 			],
-			"height": 93,
+			"height": 91,
 			"kind": "prop",
 			"light": {
 				"color": [
@@ -772,7 +763,6 @@
 				"energy": 0.7,
 				"height": 38
 			},
-			"standing": true,
 			"region": [
 				55,
 				632,
@@ -783,9 +773,9 @@
 		"stall_1": {
 			"anchor": [
 				55,
-				92
+				90
 			],
-			"height": 92,
+			"height": 90,
 			"kind": "prop",
 			"light": {
 				"color": [
@@ -797,7 +787,6 @@
 				"energy": 0.7,
 				"height": 38
 			},
-			"standing": true,
 			"region": [
 				265,
 				632,
@@ -808,9 +797,9 @@
 		"stall_2": {
 			"anchor": [
 				54,
-				93
+				91
 			],
-			"height": 93,
+			"height": 91,
 			"kind": "prop",
 			"light": {
 				"color": [
@@ -822,7 +811,6 @@
 				"energy": 0.7,
 				"height": 38
 			},
-			"standing": true,
 			"region": [
 				156,
 				632,
@@ -833,11 +821,10 @@
 		"statue": {
 			"anchor": [
 				49,
-				132
+				130
 			],
-			"height": 132,
+			"height": 130,
 			"kind": "prop",
-			"standing": true,
 			"region": [
 				207,
 				247,
@@ -890,11 +877,10 @@
 		"tent": {
 			"anchor": [
 				82,
-				105
+				103
 			],
-			"height": 105,
+			"height": 103,
 			"kind": "prop",
-			"standing": true,
 			"region": [
 				228,
 				519,
@@ -905,11 +891,10 @@
 		"tent_b": {
 			"anchor": [
 				103,
-				142
+				140
 			],
-			"height": 142,
+			"height": 140,
 			"kind": "prop",
-			"standing": true,
 			"region": [
 				0,
 				247,
@@ -1158,9 +1143,9 @@
 		"war_board": {
 			"anchor": [
 				47,
-				92
+				90
 			],
-			"height": 92,
+			"height": 90,
 			"kind": "prop",
 			"light": {
 				"color": [
@@ -1172,7 +1157,6 @@
 				"energy": 0.8,
 				"height": 24
 			},
-			"standing": true,
 			"region": [
 				376,
 				632,
@@ -1183,11 +1167,10 @@
 		"well": {
 			"anchor": [
 				36,
-				85
+				83
 			],
-			"height": 85,
+			"height": 83,
 			"kind": "prop",
-			"standing": true,
 			"region": [
 				66,
 				730,

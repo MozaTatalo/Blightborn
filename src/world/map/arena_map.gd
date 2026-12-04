@@ -35,7 +35,6 @@ var layout: MapLayout
 var _catalog: PropCatalog
 var _scenery: Node2D
 var _front: Node2D
-var _standing: Node2D
 ## Peças já montadas: { "name": StringName, "node": Node2D }.
 var _placed: Array[Dictionary] = []
 
@@ -67,12 +66,6 @@ func _ready() -> void:
 	ground.z_index = -10
 	add_child(ground)
 	ground.setup(layout, _catalog)
-	# Peças que pisam no chão (barracas, bancas...): na frente do piso, para
-	# a base ficar na mesma faixa em que os atores andam, e não solta atrás.
-	_standing = Node2D.new()
-	_standing.name = "Standing"
-	_standing.z_index = -9
-	add_child(_standing)
 	var foreground := StageForeground.new()
 	foreground.name = "Foreground"
 	add_child(foreground)
@@ -232,12 +225,7 @@ func _build_props() -> void:
 			_scenery.add_child(node)
 			_placed.append({"name": prop_name, "node": node})
 			continue
-		var parent := _scenery
-		if prop.get("front", false):
-			parent = _front
-		elif _catalog.prop_standing(prop_name):
-			parent = _standing
-		var sprite := _place(prop_name, at, parent)
+		var sprite := _place(prop_name, at, _front if prop.get("front", false) else _scenery)
 		_placed.append({"name": prop_name, "node": sprite})
 		var light := _catalog.prop_light(prop_name)
 		if not light.is_empty():
