@@ -63,7 +63,9 @@ def _tatter(sprite: Sprite, x0: float, x1: float, top: float, length: float, see
 # --- Plano do fundo -----------------------------------------------------------------
 
 def rampart(variant: int) -> Sprite:
-    """Muralha inteira com ameias. Variante 1: janela acesa; 2: pilastra; 3: ameia caída e pano."""
+    """Muralha inteira com ameias. Variante 2: pilastra; 3: ameia caída. Janelas
+    e bandeirinhas são peças à parte (``window_lit``, ``window_dark``, ``pennant``),
+    penduradas pelo layout."""
     height = WALL_HEIGHTS["full"]
     seed = 110 + variant
     sprite = Sprite(MODULE, height + MERLON_H + 4)
@@ -80,18 +82,13 @@ def rampart(variant: int) -> Sprite:
         sprite.shade(body & (sprite.X >= 6) & (sprite.X < 9), -2)
     moss(sprite, body, seed, 0.7 if variant != 1 else 0.4, np.full(sprite.col.shape, height))
     sprite.push_back()
-    if variant == 1:
-        _lit_window(sprite, 0, 58, 74)
-    if variant == 3:
-        _tatter(sprite, -6, 6, height - 6, 44, seed)
     if variant == 0:
         crack(sprite, body, seed, start=(4.0, float(height) - 8))
     return sprite
 
 
 def keep(seed: int = 140) -> Sprite:
-    """A torre de menagem: o coração do castelo, com portão trancado, janelas
-    acesas e o campanário aberto no alto."""
+    """A torre de menagem: o coração do castelo, com o campanário aberto no alto."""
     width, height = 176, 188
     sprite = Sprite(width + 16, height + 44)
     half = width / 2
@@ -132,37 +129,9 @@ def keep(seed: int = 140) -> Sprite:
     sprite.paint(rect(sprite, -11, -9, height + 4, height + 8), "iron", 2, bevel=0)  # badalo
     sprite.paint(rect(sprite, -11, -9, height + 23, height + 29), "wood", 2, bevel=0)  # canga
 
-    # Portão: folhas de madeira trancadas e pregadas com tábuas.
-    spring, radius = 44.0, 22.0
-    distance = np.hypot(sprite.X, np.maximum(sprite.Y - spring, 0.0))
-    opening = (distance < radius) & (sprite.row >= 0)
-    frame = (distance < radius + 7) & ~opening
-    sprite.far[frame | opening] = False
-    angle = np.arctan2(sprite.Y - spring, sprite.X)
-    stone_index = np.where(sprite.Y >= spring, np.floor(angle / np.pi * 9), -1 - sprite.row // 11)
-    sprite.paint(frame, "stone", 4 + np.round((hash2(stone_index.astype(np.int64), 3, seed) - 0.5) * 2).astype(np.int16), bevel=0)
-    sprite.paint(frame & np.where(sprite.Y >= spring, np.abs((angle / np.pi * 9) % 1.0 - 0.5) > 0.43, sprite.row % 11 == 0), "stone_dark", 1, bevel=0)
-    plank = (sprite.col % 5 == 0).astype(np.int16)
-    sprite.paint(opening, "wood", 2 - plank + (hash2(sprite.col // 5, sprite.row // 9, seed) > 0.6).astype(np.int16), bevel=0)
-    sprite.paint(opening & (np.abs(sprite.X) < 0.8), "stone_dark", 0, bevel=0)  # fresta entre as folhas
-    for y in (10, 34, 52):  # ferragens
-        sprite.paint(opening & (sprite.row >= y) & (sprite.row < y + 3), "iron", 3, bevel=0)
-        sprite.paint(opening & (sprite.row == y + 1) & (sprite.col % 6 == 2), "iron", 6, bevel=0)
-    for (x0, y0), (x1, y1) in (((-20, 18), (20, 30)), ((-19, 46), (19, 40))):  # tábuas pregadas de través
-        board = capsule(sprite, (x0, y0), (x1, y1), 2.2) & opening
-        sprite.paint(board, "wood", 4)
-    sprite.shade(opening & (distance > radius - 3), -1)
-
-    # Janelas: duas fileiras, a maioria às escuras.
-    for cx, y0, lit in ((-58, 60, True), (58, 60, False), (-58, 122, False), (-22, 128, True), (22, 128, False), (56, 118, False)):
-        if body[sprite.height - 1 - int(y0 + 20), int(cx + sprite.width / 2)]:
-            _lit_window(sprite, cx, y0, y0 + 16, 3.0, lit)
-    # Estandartes velhos ladeando o portão.
-    for cx, length, ramp in ((-36, 46, "crimson"), (36, 30, "crimson")):
-        sprite.paint(rect(sprite, cx - 8, cx + 8, 86, 88), "iron", 3, bevel=0)
-        cloth = _tatter(sprite, cx - 6, cx + 6, 86, length, seed + int(cx))
-        sprite.paint(cloth & (np.abs(sprite.X - cx) < 1.5) & (sprite.Y > 70) & (sprite.Y < 80), "gold", 3, bevel=0)
-        sprite.paint(cloth & (np.abs(sprite.Y - 76) < 1.2) & (np.abs(sprite.X - cx) < 3.5), "gold", 3, bevel=0)
+    # Portão, janelas e bandeirinhas são peças à parte (``keep_gate``,
+    # ``window_lit``, ``window_dark``, ``pennant``), postas pelo layout no
+    # tamanho do herói.
     return sprite
 
 

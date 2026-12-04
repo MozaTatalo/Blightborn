@@ -49,6 +49,7 @@ PIXELLAB_SCALE = {
     "anvil": 0.55, "barrel": 0.5, "grave_cross": 0.6, "bedroll": 0.6, "statue": 0.65,
     "brazier": 0.5, "beacon": 0.55, "banner_war": 0.8, "banner_furled": 0.8,
     "bell_frame": 0.62, "bell": 0.62,
+    "keep_gate": 0.62, "window_lit": 0.42, "window_dark": 0.42, "pennant": 0.42,
 }
 ## Quantas linhas da base de cada peça ficam enterradas atrás do piso. O
 ## Italo quer as peças inteiras, apoiadas em cima da linha do piso (0).
