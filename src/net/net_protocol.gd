@@ -6,7 +6,7 @@ extends RefCounted
 ## Ver docs/04_Sistemas/Arquitetura Online.md.
 
 ## Sobe sempre que uma mensagem ou regra de simulação muda.
-const VERSION := 44
+const VERSION := 45
 const PORT := 24565
 const MAX_PLAYERS := 64
 const TICK_RATE := 60

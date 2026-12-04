@@ -22,21 +22,22 @@ extends RefCounted
 const LENGTH := 2336.0
 ## Centro do pátio: a fogueira grande, ao pé da torre de menagem.
 const CAMP := 1262.0
-## Centro da torre de menagem (6 peças de muro).
+## Centro da torre de menagem (8 peças de muro de largura). A muralha
+## passa por trás dela: assim não sobra fresta de céu nas quinas.
 const KEEP := 1248.0
-const KEEP_FIRST := 36
-const KEEP_LAST := 41
+const KEEP_FIRST := 35
+const KEEP_LAST := 42
 ## A capela ocupa 3 peças do muro.
 const CHAPEL := 944.0
 const CHAPEL_FIRST := 28
 const CHAPEL_LAST := 30
 ## O mural das missões, entre os dois braseiros (onde antes era a Brecha).
 const BOARD := 1504.0
-## Janelas e bandeirinhas da muralha: altura da base acima do chão e o vão
-## mínimo entre duas delas (px).
+## Janelas e bandeirinhas da muralha: altura da base acima do chão (px).
 const WINDOW_LIFT := 34.0
 const PENNANT_LIFT := 44.0
-const DETAIL_GAP := 72.0
+## Onde ficam as bandeirinhas da muralha (x).
+const WALL_PENNANTS: Array[float] = [250.0, 440.0, 2212.0]
 const SCATTER: Array[StringName] = [
 	&"pebbles_11", &"pebbles_12", &"pebbles_11", &"weeds_0", &"weeds_1", &"weeds_2", &"weeds_1", &"bones_2", &"planks",
 ]
@@ -62,35 +63,33 @@ static func build(layout_seed: int) -> MapLayout:
 	return layout
 
 
-## A muralha: quase inteira, com ameias. Onde caiu, fecharam com paliçada.
+## A muralha: inteira de ponta a ponta, com ameias (algumas caídas). Passa
+## por trás da torre e da capela, para não sobrar fresta de céu nas quinas.
+## As janelas e bandeirinhas vão penduradas em pontos escolhidos à mão, onde
+## nada do pátio as cobre.
 static func _back_wall(layout: MapLayout, rng: RandomNumberGenerator) -> void:
-	var last_detail := -DETAIL_GAP
 	for column: int in layout.block_columns():
-		if column >= KEEP_FIRST and column <= KEEP_LAST:
-			continue  # a torre de menagem
-		if column >= CHAPEL_FIRST and column <= CHAPEL_LAST:
-			continue  # a empena da capela
+		var hidden := (column >= KEEP_FIRST and column <= KEEP_LAST) or (column >= CHAPEL_FIRST and column <= CHAPEL_LAST)
 		var roll := rng.randf()
-		var x := (column + 0.5) * MapLayout.BLOCK
-		if roll < 0.52:
+		if hidden or roll < 0.58:
 			layout.walls[column] = &"rampart_0"
-		elif roll < 0.68:
+		elif roll < 0.78:
 			layout.walls[column] = &"rampart_2"
-		elif roll < 0.80:
-			layout.walls[column] = &"rampart_1"
-			# Janela na muralha, no tamanho de gente; nunca duas coladas.
-			if x - last_detail >= DETAIL_GAP:
-				layout.add_prop(&"window_lit" if rng.randf() < 0.5 else &"window_dark", x, WINDOW_LIFT)
-				last_detail = x
 		elif roll < 0.90:
-			layout.walls[column] = &"rampart_3"
-			if x - last_detail >= DETAIL_GAP:
-				layout.add_prop(&"pennant", x, PENNANT_LIFT)
-				last_detail = x
-		elif roll < 0.96:
-			layout.add_wall(column, &"wall_high", rng.randi_range(0, 2))
+			layout.walls[column] = &"rampart_1"
 		else:
-			layout.walls[column] = &"palisade_u_%d" % rng.randi_range(0, 1)
+			layout.walls[column] = &"rampart_3"
+	for x: float in WALL_PENNANTS:
+		layout.add_prop(&"pennant", x, PENNANT_LIFT)
+	layout.add_prop(&"window_dark", 1026, WINDOW_LIFT)
+	layout.add_prop(&"window_lit", 1888, WINDOW_LIFT)
+	# A torre entra antes das peças do pátio: nada dele fica escondido atrás.
+	layout.add_prop(&"keep", KEEP)
+	layout.add_prop(&"keep_gate", KEEP)
+	layout.add_prop(&"pennant", KEEP - 80, 38)
+	layout.add_prop(&"pennant", KEEP + 80, 38)
+	for offset: float in [-80.0, 0.0, 80.0]:
+		layout.add_prop(&"window_lit" if offset < 0.0 else &"window_dark", KEEP + offset, 120)
 
 
 ## O bairro das barracas: onde se dorme (lona, trapo e o panelão de todo
@@ -123,20 +122,11 @@ static func _chapel(layout: MapLayout) -> void:
 	layout.add_prop(&"candles", CHAPEL + 58)
 	layout.add_prop(&"statue", 1066)
 	layout.add_marker(&"shrine", 1066)
-	layout.add_prop(&"grave_cross", 1126)
+	layout.add_prop(&"grave_cross", 1100)
 
 
 ## O pátio ao pé da torre: a fogueira e tudo o que a região tem a dizer.
 static func _courtyard(layout: MapLayout) -> void:
-	layout.add_prop(&"keep", KEEP)
-	# O portão trancado da torre, com mais que o dobro da altura do herói,
-	# as bandeirinhas ao lado dele e as janelas do andar de cima.
-	layout.add_prop(&"keep_gate", KEEP)
-	layout.add_prop(&"pennant", KEEP - 68, 34)
-	layout.add_prop(&"pennant", KEEP + 68, 34)
-	layout.add_prop(&"window_lit", KEEP - 52, 106)
-	layout.add_prop(&"window_dark", KEEP, 106)
-	layout.add_prop(&"window_dark", KEEP + 50, 100)
 	layout.add_prop(&"campfire", CAMP)
 	layout.add_marker(&"campfire", CAMP)
 	layout.add_prop(&"bedroll", CAMP - 44)

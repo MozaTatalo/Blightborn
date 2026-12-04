@@ -88,50 +88,53 @@ def rampart(variant: int) -> Sprite:
 
 
 def keep(seed: int = 140) -> Sprite:
-    """A torre de menagem: o coração do castelo, com o campanário aberto no alto."""
-    width, height = 176, 188
-    sprite = Sprite(width + 16, height + 44)
+    """A torre de menagem: o coração do castelo. É alta de propósito (umas
+    seis vezes o herói): o topo, com as ameias e o campanário, passa da tela.
+    Portão, janelas e bandeirinhas são peças à parte (``keep_gate``,
+    ``window_lit``, ``window_dark``, ``pennant``), postas pelo layout."""
+    width, height = 256, 304  # 304 = 38 fiadas: o topo fecha numa fiada inteira
+    sprite = Sprite(width, height + 48)
     half = width / 2
-    # Corpo, com o canto de cima à direita arruinado.
-    ruin = height - np.clip((sprite.X - 44) * 0.9, 0, 40) * (fbm(sprite.col, 0, 9, 0, seed) > 0.25)
-    ruin = np.floor(ruin / COURSE) * COURSE
-    body = (np.abs(sprite.X) < half) & (sprite.row < ruin)
+    # Corpo inteiro, de quina a quina: o topo fecha reto, com laje e ameias.
+    ruin = np.full(sprite.col.shape, height)
+    whole_side = np.ones(sprite.col.shape, dtype=bool)
+    body = (np.abs(sprite.X) < half) & (sprite.row < height)
     masonry(sprite, body, seed, holes=0.03)
-    whole = body & (sprite.X < 44)
+    whole = body & whole_side
     _cap(sprite, whole, height)
-    teeth = _merlons(sprite, height, seed) & (np.abs(sprite.X) < half) & (sprite.X < 40)
+    # Ameias coladas na laje: nascem exatamente na linha do topo.
+    teeth = _merlons(sprite, height, seed) & (np.abs(sprite.X) < half) & whole_side
     masonry(sprite, teeth, seed + 1)
-    # Contrafortes nos cantos e cinta a meia altura.
+    sprite.shade(teeth & (sprite.row == height + MERLON_H - 1), 1)
+    # Contrafortes nos cantos e duas cintas, uma por andar.
     for side in (-1, 1):
-        buttress = (np.abs(sprite.X - side * (half - 7)) < 9) & (sprite.row < np.minimum(ruin, 150 - (sprite.row > 120) * 0))
-        buttress &= sprite.row < 132 - np.abs(sprite.X - side * (half - 7)) * 0
+        buttress = (np.abs(sprite.X - side * (half - 9)) < 11) & (sprite.row < 210)
         sprite.shade(buttress & body, 1)
-        sprite.shade(body & (np.abs(sprite.X - side * (half - 17)) < 1.5) & (sprite.row < 132), -2)
-    belt = body & (sprite.row >= 96) & (sprite.row < 101)
-    sprite.paint(belt, "stone", 4, bevel=0)
-    sprite.shade(belt & (sprite.row == 96), -2)
+        sprite.shade(body & (np.abs(sprite.X - side * (half - 21)) < 1.5) & (sprite.row < 210), -2)
+    for level in (108, 204):
+        belt = body & (sprite.row >= level) & (sprite.row < level + 6)
+        sprite.paint(belt, "stone", 4, bevel=0)
+        sprite.shade(belt & (sprite.row == level), -2)
+        sprite.shade(body & (sprite.row < level) & (sprite.row >= level - 3), -1)
     sprite.shade(body & (sprite.row < 14), -1)
     sprite.shade(body & (sprite.row == 13), 2)
     moss(sprite, body, seed, 0.9, ruin)
-    crack(sprite, body, seed, start=(58.0, 150.0), length=70)
-    crack(sprite, body, seed + 3, start=(-60.0, 92.0), length=40)
+    crack(sprite, body, seed, start=(92.0, 250.0), length=80)
+    crack(sprite, body, seed + 3, start=(-96.0, 96.0), length=44)
+    crack(sprite, body, seed + 5, start=(40.0, 200.0), length=50)
 
     # Campanário: arco aberto no alto, com o céu por trás e o sino.
-    belfry = (np.abs(sprite.X + 10) < 22) & (sprite.row >= height) & (sprite.row < height + 34)
+    belfry = (np.abs(sprite.X + 20) < 26) & (sprite.row >= height) & (sprite.row < height + 38)
     masonry(sprite, belfry, seed + 2)
-    roof = sprite.polygon([(-36, height + 34), (16, height + 34), (-10, height + 44)])
+    roof = sprite.polygon([(-50, height + 38), (10, height + 38), (-20, height + 48)])
     sprite.paint(roof, "stone_dark", 3, bevel=0)
-    arch = (rect(sprite, -20, 0, height + 4, height + 20) | ellipse(sprite, -10, height + 20, 10, 9))
+    arch = rect(sprite, -31, -9, height + 6, height + 22) | ellipse(sprite, -20, height + 22, 11, 10)
     sprite.cut(arch)
     sprite.push_back()
-    bell = (ellipse(sprite, -10, height + 16, 6, 8) & (sprite.Y > height + 10)) | rect(sprite, -17, -3, height + 8, height + 11)
-    sprite.paint(bell, "gold", 2 + roundness(sprite, -10, 7, 1.2), bevel=0)
-    sprite.paint(rect(sprite, -11, -9, height + 4, height + 8), "iron", 2, bevel=0)  # badalo
-    sprite.paint(rect(sprite, -11, -9, height + 23, height + 29), "wood", 2, bevel=0)  # canga
-
-    # Portão, janelas e bandeirinhas são peças à parte (``keep_gate``,
-    # ``window_lit``, ``window_dark``, ``pennant``), postas pelo layout no
-    # tamanho do herói.
+    bell = (ellipse(sprite, -20, height + 17, 7, 9) & (sprite.Y > height + 10)) | rect(sprite, -28, -12, height + 8, height + 11)
+    sprite.paint(bell, "gold", 2 + roundness(sprite, -20, 8, 1.2), bevel=0)
+    sprite.paint(rect(sprite, -21, -19, height + 4, height + 8), "iron", 2, bevel=0)  # badalo
+    sprite.paint(rect(sprite, -21, -19, height + 26, height + 32), "wood", 2, bevel=0)  # canga
     return sprite
 
 
