@@ -58,6 +58,12 @@ func prop_kind(prop_name: StringName) -> StringName:
 
 
 ## Dados da luz da peça ({} se não emite luz): color, radius, energy, height.
+## A peça pisa no chão: é desenhada na frente do piso, com a base uns
+## pixels para dentro da faixa onde os atores andam (ver [ArenaMap]).
+func prop_standing(prop_name: StringName) -> bool:
+	return bool(_prop(prop_name).get("standing", false))
+
+
 func prop_light(prop_name: StringName) -> Dictionary:
 	var light: Variant = _prop(prop_name).get("light")
 	return light if light is Dictionary else {}

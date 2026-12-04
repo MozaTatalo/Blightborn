@@ -48,9 +48,27 @@ PIXELLAB_SCALE = {
     "war_board": 0.65, "cart": 0.6, "laundry": 0.6, "cauldron": 0.7, "sacks": 0.6,
     "anvil": 0.55, "grave_cross": 0.6, "bedroll": 0.6, "statue": 0.85,
 }
-## Quantas linhas da base cada peça afunda no chão, para não parecer solta.
-PIXELLAB_SINK = {"tent": 3, "tent_b": 3, "pavilion": 3}
-PIXELLAB_SINK_DEFAULT = 2
+## Afundamento fixo de uma peça (linhas da base escondidas pelo chão). Sem
+## entrada aqui, o afundamento é medido no desenho (ver ``_sink``).
+PIXELLAB_SINK: dict[str, int] = {"cart": 0}
+PIXELLAB_SINK_MAX = 12
+## Quantas linhas a peça desce para dentro da faixa de cima do piso.
+PIXELLAB_STEP = 3
+
+
+def _sink(pixels: np.ndarray) -> int:
+    """Quantas linhas da base enterrar para a peça pisar no chão: estacas,
+    pontas de corda e o contorno de baixo ficam sob o piso, e a primeira
+    linha "cheia" do corpo encosta nele."""
+    solid = pixels[..., 3] > 127
+    height = solid.shape[0]
+    counts = solid.sum(axis=1)[::-1]  # de baixo para cima
+    band = counts[: max(4, height // 4)]
+    full = band.max() * 0.6
+    for row, count in enumerate(counts[:PIXELLAB_SINK_MAX]):
+        if count >= full:
+            return row + 1
+    return PIXELLAB_SINK_MAX
 
 
 def _shrink(image: Image.Image, factor: float) -> Image.Image:
@@ -87,10 +105,16 @@ def register_pixellab() -> None:
         pixels[..., 3] = np.where(pixels[..., 3] > 127, 255, 0)
         pixels[pixels[..., 3] == 0] = 0
         height, width = pixels.shape[:2]
-        sink = PIXELLAB_SINK.get(name, PIXELLAB_SINK_DEFAULT)
+        # Corta o que ficaria solto embaixo (estacas, pontas de corda) e
+        # desce a peça PIXELLAB_STEP linhas para a faixa onde os atores pisam.
+        sink = PIXELLAB_SINK.get(name, _sink(pixels) - 1)
+        if sink > 0:
+            pixels = pixels[: height - sink]
+            height -= sink
         entry = PROPS.get(name, {"kind": "prop"})
-        entry["anchor"] = [width // 2, height - sink]
-        entry["height"] = height - sink
+        entry["anchor"] = [width // 2, height - PIXELLAB_STEP]
+        entry["height"] = height - PIXELLAB_STEP
+        entry["standing"] = True
         SPRITES[name] = pixels.astype(np.uint8)
         PROPS[name] = entry
 

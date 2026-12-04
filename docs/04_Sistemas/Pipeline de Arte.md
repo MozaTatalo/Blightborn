@@ -185,3 +185,4 @@ O Italo achou feias as bancas, as barracas e a santa feitas pelo gerador e autor
 - **Tamanho:** as peças vêm grandes. Reduzir no `PIXELLAB_SCALE` (média por área + paleta da própria peça) segura bem o detalhe e não gasta geração.
 - **Regra do Italo:** mandar a folha das peças para ele aprovar antes de pôr no jogo.
 - Para trocar ou acrescentar uma peça: salvar o PNG na pasta com o nome da peça e rodar `python tools/art/gen_props.py`.
+- **Pisar no chão (pedido do Italo, 2026-12-04):** as peças do PixelLab levam `"standing": true` no JSON. O gerador corta o que fica solto embaixo (estacas, pontas de corda; `_sink`) e desce a peça `PIXELLAB_STEP` (3) linhas; o `ArenaMap` as desenha na frente do piso (nó `Standing`, z -9), na mesma faixa em que os atores pisam. Antes elas ficavam atrás do piso e pareciam flutuar.

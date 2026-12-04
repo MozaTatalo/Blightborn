@@ -143,7 +143,7 @@ static func _courtyard(layout: MapLayout) -> void:
 	layout.add_marker(&"region_board", 1186)
 	layout.add_prop(&"campfire", CAMP)
 	layout.add_marker(&"campfire", CAMP)
-	layout.add_prop(&"bedroll", CAMP + 50)
+	layout.add_prop(&"bedroll", CAMP - 44)
 	layout.add_prop(&"banner_furled", 1356)
 	layout.add_marker(&"banner", 1356)
 	layout.add_prop(&"beacon", 1394)
