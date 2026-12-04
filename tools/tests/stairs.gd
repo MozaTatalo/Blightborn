@@ -6,7 +6,7 @@ extends SceneTree
 ## Uso: godot --headless -s tools/tests/stairs.gd
 ## (com xvfb e uma PASTA depois de "--", guarda capturas de cada andar).
 
-const DECK := -112.0
+const DECK := -160.0
 
 var _frame: int = 0
 var _phase: int = 0
@@ -72,15 +72,15 @@ func _on_frame() -> void:
 				_next("segurando baixo, passou pelo pé sem subir", absf(_y()) < 2.0)
 		1:  # volta, passa por baixo da escada e chega ao pé dela
 			_hold([&"move_right"])
-			if _x() > 700.0:
+			if _x() > 920.0:
 				_next("passou por baixo da escada sem subir", absf(_y()) < 2.0)
 		2:  # sobe a rampa andando para a esquerda
 			_hold([&"move_left"])
-			if _x() < 400.0:
+			if _x() < 560.0:
 				_next("subiu ao andaime andando", absf(_y() - DECK) < 3.0)
 		3:  # desce pela mesma escada andando
 			_hold([&"move_right"])
-			if _x() > 700.0:
+			if _x() > 920.0:
 				_next("desceu a escada andando", absf(_y()) < 2.0)
 		_:
 			_hold([])

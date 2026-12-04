@@ -58,7 +58,7 @@ O que antes era texto no topo da tela (medidor da praga, estado, evento, chefe g
 | Alcance da Brecha | 30 px | 20–50 | `ArenaGate.reach` |
 | Escurecer / clarear | 0,45 s / 0,6 s | 0,2–1,0 | `SceneFlow.FADE_OUT` / `FADE_IN` |
 | Semente do Refúgio | 2203 | — | `ArenaMap.layout_seed` na cena do lobby |
-| Comprimento do Refúgio | 1920 px | — | `RefugeLayout.LENGTH` |
+| Comprimento do Refúgio | 2336 px (cresceu para caber as barracas e bancas grandes, 2026-12-04) | — | `RefugeLayout.LENGTH` |
 | Escuridão da cena | (0,56 0,56 0,66) | — | `CanvasModulate` do lobby |
 
 ## Notas técnicas

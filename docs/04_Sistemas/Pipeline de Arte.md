@@ -177,8 +177,11 @@ Referências de estudo (só princípios de movimento, nada de arte copiada): os 
 
 ## Peças de cenário do PixelLab (2026-12-04)
 
-O Italo achou feias as bancas, as barracas e a santa feitas pelo gerador e autorizou refazer no PixelLab. As peças ficam em `tools/art/props_pixellab/<nome>.png` e o `gen_props.py` (`register_pixellab`) põe cada uma no lugar da peça gerada de mesmo nome: recorta justo, ancora no meio da base, escurece e tira um pouco de cor (`PIXELLAB_VALUE`, `PIXELLAB_SATURATION`) para casar com o resto. Luz e tipo da peça antiga são mantidos.
+O Italo achou feias as bancas, as barracas e a santa feitas pelo gerador e autorizou refazer no PixelLab. A primeira leva, uma peça por vez só por texto, foi reprovada: cada peça saía num traço, algumas em 3/4. A que ele aprovou segue um molde único.
 
-- Feitas assim: `stall_0`, `stall_1`, `stall_2`, `tent`, `tent_b`, `pavilion`, `statue`, `well`, `cart`, `cauldron`, `laundry`.
-- Receita: `POST /v2/map-objects`, `view: side`, `detailed shading`, `high detail`, 1 geração por peça. A descrição precisa pedir "flat straight-on front view, orthographic, no perspective, no floor", senão a peça vem em 3/4 com um pedaço de chão.
+- **Onde ficam:** `tools/art/props_pixellab/<nome>.png`. O `gen_props.py` (`register_pixellab`) põe cada uma no lugar da peça gerada de mesmo nome: recorta justo, reduz (`PIXELLAB_SCALE`), ancora no meio da base e afunda umas linhas no chão (`PIXELLAB_SINK`) para não parecer solta. Luz e tipo da peça antiga são mantidos.
+- **Feitas assim:** `stall_0`, `stall_1`, `stall_2`, `tent`, `tent_b`, `pavilion`, `statue`, `well`, `cart`, `laundry`, `altar`, `war_board`, `cauldron`, `sacks`, `anvil`, `grave_cross`, `bedroll`.
+- **Receita do estilo único:** `POST /v2/create-1-direction-object`, `view: sidescroller`, com `style_images` (Aurélio e Carcaça; muro e arco da Brecha; props do castelo), `target_palette` de 48 cores tirada dessas imagens e `item_descriptions` (4 peças por lote com estilo de 168 px; 8 com estilo de 84 px). Cada lote custa 15 gerações. Depois `POST /v2/objects/{id}/select-frames` (grátis) e `GET /v2/objects/{id}/zip` de cada peça.
+- **Tamanho:** as peças vêm grandes. Reduzir no `PIXELLAB_SCALE` (média por área + paleta da própria peça) segura bem o detalhe e não gasta geração.
+- **Regra do Italo:** mandar a folha das peças para ele aprovar antes de pôr no jogo.
 - Para trocar ou acrescentar uma peça: salvar o PNG na pasta com o nome da peça e rodar `python tools/art/gen_props.py`.

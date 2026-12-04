@@ -41,32 +41,56 @@ def register(name: str, sprite: Sprite, kind: str = "prop", outline: bool = True
 
 
 PIXELLAB = Path(__file__).parent / "props_pixellab"
-## Quanto as peças do PixelLab escurecem e perdem cor para casar com o
-## resto do cenário (1.0 = como vieram).
-PIXELLAB_VALUE = 0.82
-PIXELLAB_SATURATION = 0.8
+## Redução de cada peça do PixelLab (1.0 = como veio). As peças saem do
+## PixelLab grandes; as que precisam caber no castelo são reduzidas aqui.
+PIXELLAB_SCALE = {
+    "stall_0": 0.7, "stall_1": 0.7, "stall_2": 0.7, "well": 0.62, "altar": 0.55,
+    "war_board": 0.65, "cart": 0.6, "laundry": 0.6, "cauldron": 0.7, "sacks": 0.6,
+    "anvil": 0.55, "grave_cross": 0.6, "bedroll": 0.6, "statue": 0.85,
+}
+## Quantas linhas da base cada peça afunda no chão, para não parecer solta.
+PIXELLAB_SINK = {"tent": 3, "tent_b": 3, "pavilion": 3}
+PIXELLAB_SINK_DEFAULT = 2
+
+
+def _shrink(image: Image.Image, factor: float) -> Image.Image:
+    """Reduz pixel art sem borrar: média por área e depois prende as cores
+    na paleta da própria peça e o contorno em opaco ou vazio."""
+    width = max(1, round(image.width * factor))
+    height = max(1, round(image.height * factor))
+    pixels = np.asarray(image).astype(np.float32)
+    pixels[..., :3] *= pixels[..., 3:4] / 255.0
+    small = np.asarray(Image.fromarray(pixels.astype(np.uint8), "RGBA").resize((width, height), Image.BOX)).astype(np.float32)
+    alpha = small[..., 3:4]
+    rgb = np.where(alpha > 0, small[..., :3] * 255.0 / np.maximum(alpha, 1.0), 0.0)
+    palette = image.convert("RGB").quantize(48, method=Image.MEDIANCUT)
+    snapped = Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8), "RGB").quantize(palette=palette, dither=Image.NONE).convert("RGB")
+    out = np.dstack([np.asarray(snapped), np.where(small[..., 3] > 110, 255, 0).astype(np.uint8)])
+    out[out[..., 3] == 0] = 0
+    return Image.fromarray(out, "RGBA")
 
 
 def register_pixellab() -> None:
     """Peças desenhadas no PixelLab (``props_pixellab/<nome>.png``) entram no
     lugar das geradas com o mesmo nome. O recorte é justo; a âncora fica no
-    meio da base. Luz e tipo da peça gerada são mantidos."""
+    meio da base, algumas linhas acima do fim do desenho (a peça afunda um
+    pouco no chão). Luz e tipo da peça gerada são mantidos."""
     for path in sorted(PIXELLAB.glob("*.png")):
+        name = path.stem
         image = Image.open(path).convert("RGBA")
         alpha = np.asarray(image)[..., 3]
         image = image.crop(Image.fromarray((alpha > 127).astype(np.uint8) * 255).getbbox())
-        pixels = np.asarray(image).astype(np.float32)
-        rgb = pixels[..., :3]
-        grey = rgb @ np.array([0.299, 0.587, 0.114], dtype=np.float32)
-        rgb = (grey[..., None] + (rgb - grey[..., None]) * PIXELLAB_SATURATION) * PIXELLAB_VALUE
-        pixels[..., :3] = np.clip(rgb, 0, 255)
+        factor = PIXELLAB_SCALE.get(name, 1.0)
+        if factor != 1.0:
+            image = _shrink(image, factor)
+        pixels = np.asarray(image).copy()
         pixels[..., 3] = np.where(pixels[..., 3] > 127, 255, 0)
         pixels[pixels[..., 3] == 0] = 0
-        name = path.stem
         height, width = pixels.shape[:2]
+        sink = PIXELLAB_SINK.get(name, PIXELLAB_SINK_DEFAULT)
         entry = PROPS.get(name, {"kind": "prop"})
-        entry["anchor"] = [width // 2, height]
-        entry["height"] = height
+        entry["anchor"] = [width // 2, height - sink]
+        entry["height"] = height - sink
         SPRITES[name] = pixels.astype(np.uint8)
         PROPS[name] = entry
 

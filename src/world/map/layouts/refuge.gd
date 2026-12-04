@@ -3,7 +3,7 @@ extends RefCounted
 ## Layout "O Refúgio": o castelo que os sobreviventes tomaram (lobby), em
 ## plataforma de lado. É o único lugar seguro: não há inimigos aqui.
 ##
-## Uma muralha com ameias de 60 peças e
+## Uma muralha com ameias de 73 peças e
 ## dois andares ligados por uma escada em rampa (ver [Stairs]):
 ## - [b]térreo[/b], da esquerda para a direita: o bairro das barracas, a
 ##   escada do andaime, a capela com a santa (talentos), o pátio da torre de
@@ -22,24 +22,25 @@ extends RefCounted
 ## sem dono [code]stall_apothecary[/code] e [code]stall_smith[/code], e a
 ## placa [code]sign_deck[/code].
 
-const LENGTH := 1920.0
-## Centro do pátio: a fogueira grande, em frente ao portão da torre.
-const CAMP := 930.0
+const LENGTH := 2336.0
+## Centro do pátio: a fogueira grande, ao pé da torre de menagem.
+const CAMP := 1262.0
 ## Centro da torre de menagem (6 peças de muro).
-const KEEP := 928.0
-const KEEP_FIRST := 26
-const KEEP_LAST := 31
+const KEEP := 1248.0
+const KEEP_FIRST := 36
+const KEEP_LAST := 41
 ## A capela ocupa 3 peças do muro.
-const CHAPEL := 688.0
-const CHAPEL_FIRST := 20
-const CHAPEL_LAST := 22
+const CHAPEL := 944.0
+const CHAPEL_FIRST := 28
+const CHAPEL_LAST := 30
 ## Peças do muro do fundo ocupadas pelo arco da Brecha (4 peças).
-const GATE_FIRST := 36
-const GATE_LAST := 39
-## Altura do andaime de vigia acima do chão (px).
-const DECK := 112.0
+const GATE_FIRST := 45
+const GATE_LAST := 48
+## Altura do andaime de vigia acima do chão (px): alto o bastante para as
+## barracas grandes caberem embaixo.
+const DECK := 160.0
 ## Pé da escada do andaime: na ponta direita dele, colado na capela.
-const DECK_FOOT := 632.0
+const DECK_FOOT := 856.0
 
 const SCATTER: Array[StringName] = [
 	&"pebbles_11", &"pebbles_12", &"pebbles_11", &"weeds_0", &"weeds_1", &"weeds_2", &"weeds_1", &"bones_2", &"planks",
@@ -99,58 +100,54 @@ static func _deck(layout: MapLayout) -> void:
 	layout.add_marker(&"sign_deck", DECK_FOOT - 20.0, 44.0)
 	layout.add_platform(8.0, DECK, top - 8.0)
 	# A passagem para o Pátio de Treino.
-	layout.add_prop(&"stake_skull", 108, DECK)
-	layout.add_marker(&"training", 100, DECK)
+	layout.add_prop(&"stake_skull", 128, DECK)
+	layout.add_marker(&"training", 120, DECK)
 	# O canteiro das obras da região: o que todos erguem juntos.
-	layout.add_prop(&"crate", 230, DECK)
-	layout.add_prop(&"barrel", 256, DECK)
-	layout.add_prop(&"sacks", 288, DECK)
-	layout.add_marker(&"works", 240, DECK)
-	layout.add_prop(&"bell_frame", 390, DECK)
-	layout.add_marker(&"bell", 390, DECK)
-	# Debaixo da escada, o que não coube em lugar nenhum.
-	layout.add_prop(&"sacks", 526)
-	layout.add_prop(&"barrel", 552)
-	layout.add_prop(&"crate", 576)
+	layout.add_prop(&"crate", 320, DECK)
+	layout.add_prop(&"barrel", 346, DECK)
+	layout.add_prop(&"sacks", 382, DECK)
+	layout.add_marker(&"works", 330, DECK)
+	layout.add_prop(&"bell_frame", 520, DECK)
+	layout.add_marker(&"bell", 520, DECK)
+	# Debaixo da escada: o varal e o que não coube em lugar nenhum.
+	layout.add_prop(&"laundry", 688)
+	layout.add_prop(&"barrel", 764)
+	layout.add_prop(&"crate", 790)
 
 
 ## Onde se dorme, debaixo do andaime: lona, trapo e o panelão de todo dia.
 static func _tents(layout: MapLayout) -> void:
-	layout.add_prop(&"brazier", 30)
-	layout.add_prop(&"tent_b", 104)
-	layout.add_prop(&"cauldron", 192)
-	layout.add_marker(&"camp_pot", 192)
-	layout.add_prop(&"pavilion", 260)
-	layout.add_prop(&"tent", 358)
-	layout.add_prop(&"laundry", 462)
-	layout.add_prop(&"campfire", 462)
-	layout.add_marker(&"camp_tents", 462)
+	layout.add_prop(&"tent_b", 114)
+	layout.add_prop(&"pavilion", 356)
+	layout.add_prop(&"cauldron", 248)
+	layout.add_marker(&"camp_pot", 248)
+	layout.add_prop(&"tent", 528)
+	layout.add_marker(&"camp_tents", 440)
 
 
 ## A capela: o altar debaixo do vitral, a santa que ainda ouve e os mortos.
 static func _chapel(layout: MapLayout) -> void:
 	layout.add_prop(&"chapel_wall", CHAPEL)
-	layout.add_prop(&"grave_slab", 636)
 	layout.add_prop(&"altar", CHAPEL)
-	layout.add_prop(&"candles", CHAPEL - 44)
-	layout.add_prop(&"candles", CHAPEL + 44)
-	layout.add_prop(&"statue", 776)
-	layout.add_marker(&"shrine", 788)
-	layout.add_prop(&"grave_cross", 812)
+	layout.add_prop(&"candles", CHAPEL - 58)
+	layout.add_prop(&"candles", CHAPEL + 58)
+	layout.add_prop(&"statue", 1066)
+	layout.add_marker(&"shrine", 1066)
+	layout.add_prop(&"grave_cross", 1126)
 
 
 ## O pátio ao pé da torre: a fogueira e tudo o que a região tem a dizer.
 static func _courtyard(layout: MapLayout) -> void:
 	layout.add_prop(&"keep", KEEP)
-	layout.add_prop(&"war_board", 866)
-	layout.add_marker(&"region_board", 866)
+	layout.add_prop(&"war_board", 1186)
+	layout.add_marker(&"region_board", 1186)
 	layout.add_prop(&"campfire", CAMP)
 	layout.add_marker(&"campfire", CAMP)
-	layout.add_prop(&"bedroll", CAMP + 44)
-	layout.add_prop(&"banner_furled", 1030)
-	layout.add_marker(&"banner", 1030)
-	layout.add_prop(&"beacon", 1068)
-	layout.add_marker(&"beacon", 1068)
+	layout.add_prop(&"bedroll", CAMP + 50)
+	layout.add_prop(&"banner_furled", 1356)
+	layout.add_marker(&"banner", 1356)
+	layout.add_prop(&"beacon", 1394)
+	layout.add_marker(&"beacon", 1394)
 
 
 ## A Brecha: o arco, os braseiros que a vigiam e a praga vazando por baixo.
@@ -168,15 +165,14 @@ static func _gate(layout: MapLayout) -> void:
 ## parada de quem vai para a estrada. A banca da Abigail e as bancas ainda
 ## sem dono, à espera de quem as ocupe.
 static func _market(layout: MapLayout) -> void:
-	layout.add_prop(&"well", 1350)
-	layout.add_prop(&"stall_1", 1438)
-	layout.add_marker(&"stall_smith", 1438)
-	layout.add_prop(&"anvil", 1522)
-	layout.add_prop(&"stall_0", 1608)
-	layout.add_marker(&"stall_apothecary", 1608)
-	layout.add_prop(&"stall_2", 1784)
-	layout.add_marker(&"collector", 1712)
-	layout.add_prop(&"cart", 1872)
+	layout.add_prop(&"well", 1680)
+	layout.add_prop(&"stall_1", 1806)
+	layout.add_marker(&"stall_smith", 1806)
+	layout.add_prop(&"stall_0", 1966)
+	layout.add_marker(&"stall_apothecary", 1966)
+	layout.add_prop(&"stall_2", 2140)
+	layout.add_marker(&"collector", 2056)
+	layout.add_prop(&"cart", 2262)
 
 
 ## A torre do portão fica na frente dos atores: quem sai some por baixo dela.
@@ -185,5 +181,5 @@ static func _exit(layout: MapLayout) -> void:
 
 
 static func _scatter(layout: MapLayout, rng: RandomNumberGenerator) -> void:
-	for i: int in 54:
+	for i: int in 64:
 		layout.add_decal(SCATTER[rng.randi_range(0, SCATTER.size() - 1)], rng.randf_range(12.0, LENGTH - 12.0), rng.randf() < 0.5)
