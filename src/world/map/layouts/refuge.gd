@@ -109,23 +109,22 @@ static func _deck(layout: MapLayout) -> void:
 	layout.add_prop(&"bell_frame", 390, DECK)
 	layout.add_marker(&"bell", 390, DECK)
 	# Debaixo da escada, o que não coube em lugar nenhum.
-	layout.add_prop(&"sacks", 496)
-	layout.add_prop(&"barrel", 524)
-	layout.add_prop(&"crate", 550)
+	layout.add_prop(&"sacks", 526)
+	layout.add_prop(&"barrel", 552)
+	layout.add_prop(&"crate", 576)
 
 
 ## Onde se dorme, debaixo do andaime: lona, trapo e o panelão de todo dia.
 static func _tents(layout: MapLayout) -> void:
-	layout.add_prop(&"brazier", 36)
-	layout.add_prop(&"tent_b", 96)
-	layout.add_prop(&"cauldron", 164)
-	layout.add_marker(&"camp_pot", 164)
-	layout.add_prop(&"pavilion", 246)
-	layout.add_prop(&"tent", 340)
-	layout.add_prop(&"laundry", 426)
-	layout.add_prop(&"campfire", 426)
-	layout.add_marker(&"camp_tents", 426)
-	layout.add_prop(&"bedroll", 462)
+	layout.add_prop(&"brazier", 30)
+	layout.add_prop(&"tent_b", 104)
+	layout.add_prop(&"cauldron", 192)
+	layout.add_marker(&"camp_pot", 192)
+	layout.add_prop(&"pavilion", 260)
+	layout.add_prop(&"tent", 358)
+	layout.add_prop(&"laundry", 462)
+	layout.add_prop(&"campfire", 462)
+	layout.add_marker(&"camp_tents", 462)
 
 
 ## A capela: o altar debaixo do vitral, a santa que ainda ouve e os mortos.

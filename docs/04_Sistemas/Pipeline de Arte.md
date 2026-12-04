@@ -174,3 +174,11 @@ Referências de estudo (só princípios de movimento, nada de arte copiada): os 
 - Arte à mão para peças de destaque (chefes, retratos) quando houver direção de arte fechada.
 - Paredes com portas e janelas, e peças de canto.
 - Animação de água e de vegetação.
+
+## Peças de cenário do PixelLab (2026-12-04)
+
+O Italo achou feias as bancas, as barracas e a santa feitas pelo gerador e autorizou refazer no PixelLab. As peças ficam em `tools/art/props_pixellab/<nome>.png` e o `gen_props.py` (`register_pixellab`) põe cada uma no lugar da peça gerada de mesmo nome: recorta justo, ancora no meio da base, escurece e tira um pouco de cor (`PIXELLAB_VALUE`, `PIXELLAB_SATURATION`) para casar com o resto. Luz e tipo da peça antiga são mantidos.
+
+- Feitas assim: `stall_0`, `stall_1`, `stall_2`, `tent`, `tent_b`, `pavilion`, `statue`, `well`, `cart`, `cauldron`, `laundry`.
+- Receita: `POST /v2/map-objects`, `view: side`, `detailed shading`, `high detail`, 1 geração por peça. A descrição precisa pedir "flat straight-on front view, orthographic, no perspective, no floor", senão a peça vem em 3/4 com um pedaço de chão.
+- Para trocar ou acrescentar uma peça: salvar o PNG na pasta com o nome da peça e rodar `python tools/art/gen_props.py`.

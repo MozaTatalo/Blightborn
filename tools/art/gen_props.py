@@ -14,7 +14,10 @@ de pintura, em side.py.
 """
 from __future__ import annotations
 
+from pathlib import Path
+
 import numpy as np
+from PIL import Image
 
 import props_castle as castle
 import props_masonry as masonry
@@ -35,6 +38,37 @@ def register(name: str, sprite: Sprite, kind: str = "prop", outline: bool = True
     PROPS[name] = {"anchor": list(anchor), "height": int(anchor[1]), "kind": kind}
     if light:
         PROPS[name]["light"] = light
+
+
+PIXELLAB = Path(__file__).parent / "props_pixellab"
+## Quanto as peças do PixelLab escurecem e perdem cor para casar com o
+## resto do cenário (1.0 = como vieram).
+PIXELLAB_VALUE = 0.82
+PIXELLAB_SATURATION = 0.8
+
+
+def register_pixellab() -> None:
+    """Peças desenhadas no PixelLab (``props_pixellab/<nome>.png``) entram no
+    lugar das geradas com o mesmo nome. O recorte é justo; a âncora fica no
+    meio da base. Luz e tipo da peça gerada são mantidos."""
+    for path in sorted(PIXELLAB.glob("*.png")):
+        image = Image.open(path).convert("RGBA")
+        alpha = np.asarray(image)[..., 3]
+        image = image.crop(Image.fromarray((alpha > 127).astype(np.uint8) * 255).getbbox())
+        pixels = np.asarray(image).astype(np.float32)
+        rgb = pixels[..., :3]
+        grey = rgb @ np.array([0.299, 0.587, 0.114], dtype=np.float32)
+        rgb = (grey[..., None] + (rgb - grey[..., None]) * PIXELLAB_SATURATION) * PIXELLAB_VALUE
+        pixels[..., :3] = np.clip(rgb, 0, 255)
+        pixels[..., 3] = np.where(pixels[..., 3] > 127, 255, 0)
+        pixels[pixels[..., 3] == 0] = 0
+        name = path.stem
+        height, width = pixels.shape[:2]
+        entry = PROPS.get(name, {"kind": "prop"})
+        entry["anchor"] = [width // 2, height]
+        entry["height"] = height
+        SPRITES[name] = pixels.astype(np.uint8)
+        PROPS[name] = entry
 
 
 def build_all() -> None:
@@ -112,6 +146,8 @@ def build_all() -> None:
     for name, size, radius, energy in (("small", 14, 54, 0.55), ("medium", 24, 84, 0.75), ("large", 36, 118, 0.9)):
         register(f"blight_{name}", objects.blight_growth(11 + int(size), size),
                  light={"color": SICK, "radius": radius, "energy": energy, "height": int(size * 0.5)})
+
+    register_pixellab()
 
 
 def main(preview_dir=None) -> None:
