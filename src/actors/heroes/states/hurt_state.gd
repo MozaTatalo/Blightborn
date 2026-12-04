@@ -16,6 +16,8 @@ func enter(msg: Dictionary = {}) -> void:
 
 
 func physics_update(delta: float) -> void:
+	if try_skill_rescue(hero.hurt_stun - _time_left):
+		return
 	_time_left -= delta
 	hero.apply_friction(delta)
 	if _time_left <= 0.0:

@@ -67,6 +67,9 @@ const EMOTE_ACTIONS: Array[StringName] = [&"emote_1", &"emote_2", &"emote_3", &"
 ## Invulnerabilidade (s) depois de levar dano, para não ser preso num canto.
 @export var hurt_mercy: float = 0.7
 
+## Janela (s) depois de um golpe em que apertar uma habilidade ainda vale:
+## ela sai e o dano do golpe volta (ver [method HeroState.try_skill_rescue]).
+@export var skill_rescue: float = 0.15
 @export_group("Derrubado")
 ## Tempo (s) caído de costas no chão antes de começar a levantar.
 @export var knockdown_time: float = 0.5
@@ -173,6 +176,8 @@ var _sprint_side: int = 0
 ## Recarga (s) que falta para cada habilidade, na ordem das casas.
 var _skill_cooldowns: Array[float] = [0.0, 0.0, 0.0, 0.0]
 var _mercy_left: float = 0.0
+## Dano do último golpe que valeu, para [method undo_last_hit].
+var _last_hit_damage: int = 0
 ## O golpe que acabou de valer derruba (anotado entre o acerto e o dano).
 var _knockdown_hit: bool = false
 ## Números da cena antes dos bônus (piedade, esquiva, mana da esquiva perfeita),
@@ -758,7 +763,15 @@ func _on_hit_received(source_hitbox: Hitbox) -> void:
 	_knockdown_hit = source_hitbox.knockdown
 
 
+## Devolve a vida tirada pelo último golpe (a habilidade saiu por cima dele).
+func undo_last_hit() -> void:
+	if _last_hit_damage > 0 and not health.is_dead:
+		health.heal(_last_hit_damage)
+	_last_hit_damage = 0
+
+
 func _on_damaged(amount: int, source: Node) -> void:
+	_last_hit_damage = amount
 	var knocks_down := _knockdown_hit or not grounded
 	_knockdown_hit = false
 	var knock_dir := Vector2.ZERO

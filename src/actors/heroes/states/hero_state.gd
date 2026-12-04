@@ -77,6 +77,18 @@ func try_skill() -> bool:
 	return false
 
 
+## Aperto de habilidade logo depois de um golpe (até [member Hero.skill_rescue]
+## segundos de tranco ou de queda, [param elapsed]): a habilidade sai mesmo
+## assim e o dano daquele golpe é devolvido. É o que garante a regra "apertou
+## e valeu, nada para": no mesmo quadro o golpe pode ser julgado antes do
+## aperto, e no online o aperto chega ao servidor alguns passos depois.
+func try_skill_rescue(elapsed: float) -> bool:
+	if elapsed > hero.skill_rescue or not try_skill():
+		return false
+	hero.undo_last_hit()
+	return true
+
+
 ## Começa o golpe [param combo_index] do combo.
 func try_attack(combo_index: int) -> bool:
 	transition_to(&"Attack", {"combo_index": combo_index})

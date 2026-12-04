@@ -12,6 +12,8 @@ extends HeroState
 ## Falso enquanto o corpo ainda está no ar.
 var _landed: bool = false
 var _time_left: float = 0.0
+## Tempo (s) desde o golpe que derrubou.
+var _elapsed: float = 0.0
 
 
 func enter(msg: Dictionary = {}) -> void:
@@ -23,6 +25,7 @@ func enter(msg: Dictionary = {}) -> void:
 	hero.hurtbox.set_invulnerable(&"down", true)
 	hero.input_buffer.clear()
 	_landed = false
+	_elapsed = 0.0
 	_time_left = hero.knockdown_time
 	hero.play_animation(&"knockdown_air")
 
@@ -32,6 +35,9 @@ func exit() -> void:
 
 
 func physics_update(delta: float) -> void:
+	if try_skill_rescue(_elapsed):
+		return
+	_elapsed += delta
 	if not _landed:
 		hero.step(delta)
 		if hero.grounded:
@@ -46,9 +52,10 @@ func physics_update(delta: float) -> void:
 
 
 func save_state() -> Dictionary:
-	return {"landed": _landed, "time_left": _time_left}
+	return {"landed": _landed, "time_left": _time_left, "elapsed": _elapsed}
 
 
 func load_state(state: Dictionary) -> void:
 	_landed = state["landed"]
 	_time_left = state["time_left"]
+	_elapsed = state.get("elapsed", 0.0)
