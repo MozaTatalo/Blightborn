@@ -50,13 +50,6 @@ func _draw() -> void:
 		_text(_banner_text, Vector2(0, 84), width, HORIZONTAL_ALIGNMENT_CENTER, 16, Color(_banner_color, alpha))
 		_text(_banner_sub, Vector2(0, 98), width, HORIZONTAL_ALIGNMENT_CENTER, 8, Color(TEXT_DIM, alpha))
 
-	if _hint_left > 0.0:
-		_text(
-			Controls.hint(true) + "   ·   Esc controles",
-			Vector2(0, size.y - 10), width, HORIZONTAL_ALIGNMENT_CENTER, 8,
-			Color(TEXT_DIM, clampf(_hint_left / 2.0, 0.0, 1.0)),
-		)
-
 
 func _text(text: String, at: Vector2, width: float, align: HorizontalAlignment, font_size: int, color: Color) -> void:
 	draw_string(_font, at + Vector2.ONE, text, align, width, font_size, Color(0, 0, 0, color.a * 0.8))

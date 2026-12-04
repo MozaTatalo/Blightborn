@@ -36,7 +36,8 @@ func _process(_delta: float) -> void:
 
 
 func _apply() -> void:
-	var look := DayCycle.look(DayCycle.hour())
+	var hour := DayCycle.hour()
+	var look := DayCycle.look(hour)
 	if darkness:
 		var tint: Color = look["tint"]
 		darkness.color = Color(_base.r * tint.r, _base.g * tint.g, _base.b * tint.b, 1.0)
@@ -44,3 +45,4 @@ func _apply() -> void:
 		backdrop.sky_top = look["top"]
 		backdrop.sky_low = look["low"]
 		backdrop.sky_cover = look["sky"]
+		backdrop.orbs_hour = hour

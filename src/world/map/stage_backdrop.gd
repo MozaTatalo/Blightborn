@@ -25,17 +25,32 @@ var sky_top: Color = Color.BLACK
 var sky_low: Color = Color.BLACK
 var sky_cover: float = 0.0
 
+## Hora do mundo (0 a 24) que põe o sol e a lua no céu; negativa = sem
+## astros (missões fechadas: a lua fica parada no alto, como na arte).
+var orbs_hour: float = -1.0
+
+## Arco dos astros na tela: meia largura e altura (px) acima do horizonte.
+const ORBIT := Vector2(270.0, 208.0)
+## Onde a lua fica quando o céu não tem hora.
+const STILL_MOON := Vector2(452.0, -158.0)
+## Cor do sol quando roça o horizonte.
+const LOW_SUN := Color(1.0, 0.62, 0.36)
+
 ## Faixas em que o céu da hora é pintado (degraus, como na arte).
 const SKY_BANDS := 14
 
 var _painter: Node2D
 var _sky: Texture2D
 var _textures: Array[Texture2D] = []
+var _moon: Texture2D
+var _sun: Texture2D
 
 
 func _ready() -> void:
 	layer = -10
 	_sky = load(STAGE + "sky.png") as Texture2D
+	_moon = load(STAGE + "moon.png") as Texture2D
+	_sun = load(STAGE + "sun.png") as Texture2D
 	for strip: Dictionary in STRIPS:
 		_textures.append(load(STAGE + str(strip["file"])) as Texture2D)
 	_painter = Node2D.new()
@@ -67,6 +82,7 @@ func _paint() -> void:
 			color.a = sky_cover
 			var from := floorf(sky_start + band * index)
 			_painter.draw_rect(Rect2(0.0, from, size.x, floorf(sky_start + band * (index + 1)) - from), color)
+	_paint_orbs(size.x, horizon)
 	for index: int in STRIPS.size():
 		var texture := _textures[index]
 		var width := float(texture.get_width())
@@ -76,3 +92,21 @@ func _paint() -> void:
 			_painter.draw_texture(texture, Vector2(x, y))
 			x += width
 	_painter.draw_rect(Rect2(0.0, horizon + 6.0, size.x, size.y), VOID)
+
+
+## O sol e a lua: cada um nasce à esquerda, sobe em arco e se põe à direita,
+## sempre em lados opostos (o sol das 6h às 18h, a lua das 18h às 6h). Quem
+## está abaixo do horizonte some atrás da cidade morta e do chão.
+func _paint_orbs(width: float, horizon: float) -> void:
+	if orbs_hour < 0.0:
+		_painter.draw_texture(_moon, Vector2(STILL_MOON.x, horizon + STILL_MOON.y) - _moon.get_size() * 0.5)
+		return
+	var angle := (orbs_hour - 6.0) / 12.0 * PI
+	var swing := Vector2(-cos(angle) * ORBIT.x, -sin(angle) * ORBIT.y)
+	var center := Vector2(width * 0.5, horizon)
+	if swing.y < 30.0:
+		# Perto do horizonte o sol avermelha.
+		var tone := LOW_SUN.lerp(Color.WHITE, smoothstep(0.0, 0.55, sin(angle)))
+		_painter.draw_texture(_sun, (center + swing - _sun.get_size() * 0.5).round(), tone)
+	if swing.y > -30.0:
+		_painter.draw_texture(_moon, (center - swing - _moon.get_size() * 0.5).round())

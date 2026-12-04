@@ -26,6 +26,12 @@ O mundo aberto tem dia, tarde e noite. Esta é a **versão simples**: muda só o
 
 As cores ficam na tabela `DayCycle.MOMENTS`.
 
+## Sol e lua
+
+O sol e a lua andam pelo céu em arco: nascem no horizonte à esquerda, sobem e se põem à direita. Estão sempre em lados opostos: o sol das 6h às 18h, a lua das 18h às 6h. Perto do horizonte o sol avermelha. Nas missões fechadas a lua fica parada no alto, como antes.
+
+As peças são `assets/stage/moon.png` e `sun.png` (feitas por `tools/art/gen_stage.py`); o arco fica em `StageBackdrop.ORBIT`.
+
 ## Onde fica
 
 - `src/world/lighting/day_cycle.gd` (`DayCycle`): a conta da hora e as cores.

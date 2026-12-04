@@ -6,7 +6,7 @@ Saída em assets/stage/ (+ stage.json com as medidas que o jogo lê):
   horizontal. A linha de cima é onde os atores pisam; para baixo, a
   alvenaria escurece até sumir;
 - ``platform.png`` e ``post.png``: tábuas e esteio dos andaimes (repetem);
-- ``sky.png``: céu fixo, do tamanho da tela;
+- ``sky.png``: céu fixo, do tamanho da tela; ``moon.png`` e ``sun.png``: os astros, que andam;
 - ``far.png`` e ``mid.png``: silhuetas que repetem na horizontal (cidade
   morta ao longe, bosque seco mais perto), para o parallax;
 - ``fore.png``: mato e estacas quase pretos, na frente de tudo;
@@ -145,21 +145,37 @@ def sky(seed: int = 5) -> np.ndarray:
     # Nuvens: faixas largas e baixas que escurecem o céu.
     clouds = fbm(x, y * 4, 90, 0, seed, 4)
     level = level - np.clip((clouds - 0.5) * 5.0, 0, 1.6) * (y < horizon - 6)
-    # A lua doente, com halo.
-    moon = (452.0, 64.0)
-    distance = np.hypot(x - moon[0], (y - moon[1]))
-    level = level + np.clip(1.8 - distance / 46.0, 0, 1.8)
     dithered = np.clip(np.floor(level + BAYER[y % 4, x % 4]), 0, len(palette) - 1).astype(np.int64)
     image = palette[dithered]
-    disc = distance < 17
-    crater = fbm(x, y, 7, 0, seed + 3) > 0.58
-    image[disc] = (196, 204, 150)
-    image[disc & crater] = (160, 170, 118)
-    image[(distance >= 17) & (distance < 18.5)] = (110, 124, 84)
-    # Um fiapo de nuvem passa na frente da lua.
-    wisp = (fbm(x, y * 5, 60, 0, seed + 8, 3) > 0.6) & (distance < 19) & (y > moon[1] + 2)
-    image[wisp] = palette[3]
     return np.dstack([image, np.full((height, width), 255)]).astype(np.uint8)
+
+
+def _orb(radius: float, halo: float, body, shade, rim, glow, seed: int) -> np.ndarray:
+    """Um astro solto (lua ou sol): disco com manchas, aro e halo pontilhado.
+    Fica numa peça só dele porque anda pelo céu com a hora do mundo."""
+    size = int(halo * 2) + 2
+    y, x = np.mgrid[0:size, 0:size]
+    distance = np.hypot(x - size / 2 + 0.5, y - size / 2 + 0.5)
+    rgba = np.zeros((size, size, 4), dtype=np.uint8)
+    # Halo: pontilhado que rareia até sumir.
+    strength = np.clip(1.0 - (distance - radius) / (halo - radius), 0, 1) ** 1.6
+    lit = strength * 1.1 > (BAYER[y % 4, x % 4] + 0.2)
+    rgba[lit & (distance >= radius)] = (*glow, 150)
+    disc = distance < radius
+    rgba[disc] = (*body, 255)
+    rgba[disc & (fbm(x, y, 7, 0, seed) > 0.58)] = (*shade, 255)
+    rgba[(distance >= radius) & (distance < radius + 1.5)] = (*rim, 255)
+    return rgba
+
+
+def moon(seed: int = 8) -> np.ndarray:
+    """A lua doente da praga."""
+    return _orb(17, 40, (196, 204, 150), (160, 170, 118), (110, 124, 84), (86, 104, 84), seed)
+
+
+def sun(seed: int = 12) -> np.ndarray:
+    """O sol pálido atrás da névoa: branco sujo, sem calor."""
+    return _orb(15, 44, (244, 236, 200), (232, 216, 168), (214, 190, 130), (236, 222, 170), seed)
 
 
 # --- Silhuetas --------------------------------------------------------------------
@@ -343,6 +359,8 @@ def main(preview_dir=None) -> None:
     save_png(platform(), OUT / "platform.png")
     save_png(post(), OUT / "post.png")
     save_png(sky(), OUT / "sky.png")
+    save_png(moon(), OUT / "moon.png")
+    save_png(sun(), OUT / "sun.png")
     save_png(far(), OUT / "far.png")
     save_png(mid(), OUT / "mid.png")
     save_png(fore(), OUT / "fore.png")

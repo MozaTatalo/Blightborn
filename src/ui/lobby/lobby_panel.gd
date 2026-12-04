@@ -1,6 +1,6 @@
 extends Control
 ## HUD do Refúgio: nome do lugar ao chegar, quem é o herói (as cinzas ficam no inventário),
-## resultado das incursões, o selo da região ([RegionSeal]) e dica de controles.
+## resultado das incursões, o selo da região ([RegionSeal]). Os controles ficam na tela do Esc.
 
 const TEXT := Color(0.82, 0.78, 0.70)
 const TEXT_DIM := Color(0.55, 0.52, 0.48)
@@ -47,9 +47,6 @@ func _draw() -> void:
 
 	# Da região, só o selo: o resto está no mural do pátio.
 	RegionSeal.draw(self, Vector2(size.x * 0.5, SEAL_TOP), _font, _time, false)
-
-	_text(Controls.hint(false) + "   ·   %s inventário   ·   Esc controles" % Controls.key(&"inventory") + "   ·   F11 tela cheia",
-		Vector2(0, size.y - 10), width, HORIZONTAL_ALIGNMENT_CENTER, 8, Color(TEXT_DIM, 0.8))
 
 
 func _banner_sub() -> String:

@@ -8,7 +8,6 @@ const BLOOD := Color(0.70, 0.12, 0.10)
 const EMBER := Color(0.85, 0.52, 0.22)
 const FRAME := Color(0.04, 0.03, 0.03, 0.9)
 const BANNER_TIME := 3.2
-const HINT_TIME := 10.0
 const BOSS_BAR := Vector2(260.0, 6.0)
 
 @export var map: RoomMap
@@ -18,7 +17,6 @@ var _banner_text: String = ""
 var _banner_sub: String = ""
 var _banner_left: float = 0.0
 var _banner_color: Color = TEXT
-var _hint_left: float = 0.0
 ## Fração de vida mostrada (escoa atrás da real, como a do herói).
 var _boss_ghost: float = 1.0
 var _font: Font
@@ -53,19 +51,11 @@ func _ready() -> void:
 				_banner(map.layout.title.to_upper(), "%s   ·   %s" % [count, map.layout.subtitle], EMBER)
 		else:
 			_banner(map.layout.title.to_upper(), map.layout.subtitle, TEXT)
-		# A dica dos controles só na primeira sala depois do Refúgio.
-		if WorldState.kills == 0 and map.layout.exits.values().any(_leads_to_refuge):
-			_hint_left = HINT_TIME
-
-
-func _leads_to_refuge(exit: RoomExit) -> bool:
-	return exit.to_room == WorldAtlas.REFUGE
 
 
 func _process(delta: float) -> void:
 	_time += delta
 	_banner_left = maxf(_banner_left - delta, 0.0)
-	_hint_left = maxf(_hint_left - delta, 0.0)
 	if _boss() != null:
 		_boss_ghost = maxf(_boss_ghost - delta * 0.4, _boss_ratio())
 	queue_redraw()
@@ -103,13 +93,6 @@ func _draw() -> void:
 		var drop := 26.0 if WorldState.mission() != null else 0.0
 		_text(_banner_text, Vector2(0, 84 + drop), width, HORIZONTAL_ALIGNMENT_CENTER, 16, Color(_banner_color, alpha))
 		_text(_banner_sub, Vector2(0, 98 + drop), width, HORIZONTAL_ALIGNMENT_CENTER, 8, Color(TEXT_DIM, alpha))
-
-	if _hint_left > 0.0:
-		_text(
-			Controls.hint(true) + "   ·   Esc controles",
-			Vector2(0, size.y - 10), width, HORIZONTAL_ALIGNMENT_CENTER, 8,
-			Color(TEXT_DIM, clampf(_hint_left / 2.0, 0.0, 1.0)),
-		)
 
 
 func _draw_boss_bar() -> void:
