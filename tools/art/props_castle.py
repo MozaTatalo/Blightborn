@@ -478,6 +478,19 @@ def beacon(seed: int = 205) -> Sprite:
     return sprite
 
 
+def wall_torch() -> Sprite:
+    """Tocha de parede vista de frente: chapa de ferro pregada no muro, braço
+    curto e o copo onde a chama (posta pelo jogo) arde."""
+    sprite = Sprite(14, 24)
+    sprite.paint(rect(sprite, -2, 2, 0, 16), "iron", 2)  # chapa
+    sprite.paint(rect(sprite, -1, 1, 1, 2) | rect(sprite, -1, 1, 13, 14), "iron", 5, bevel=0)  # cravos
+    sprite.paint(rect(sprite, -1, 1, 6, 18), "wood", 2, bevel=0)  # cabo da tocha
+    sprite.paint(rect(sprite, -5, 5, 16, 19), "iron", 3)  # copo
+    sprite.paint(rect(sprite, -4, 4, 19, 22), "iron", 1, bevel=0)
+    sprite.paint(rect(sprite, -3, 3, 20, 22), "fire", 1, bevel=0)  # brasa no fundo
+    return sprite
+
+
 def bell_frame(seed: int = 210) -> Sprite:
     """Cavalete do sino de alarme (o sino é outra peça: ele balança)."""
     sprite = Sprite(60, 96)

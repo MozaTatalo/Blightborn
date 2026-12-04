@@ -75,7 +75,7 @@ func _ready() -> void:
 		site.prompt_color = Color(0.85, 0.52, 0.22)
 		add_child(site)
 		site.global_position = map.marker_position(&"works")
-		site.mark(map.prop_sprite(&"crate", site.global_position))
+		site.mark(map.prop_sprite(&"crate_stack", site.global_position))
 		site.interacted.connect(works_menu.open)
 	# O farol da praga: além de dizer a faixa pela cor da chama, abre o
 	# retrato inteiro da região (praga, chamado, chefe e obras).

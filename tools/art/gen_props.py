@@ -49,6 +49,8 @@ PIXELLAB_SCALE = {
     "anvil": 0.55, "barrel": 0.5, "grave_cross": 0.6, "bedroll": 0.6, "statue": 0.65,
     "brazier": 0.5, "beacon": 0.55, "banner_war": 0.8, "banner_furled": 0.8,
     "bell_frame": 0.62, "bell": 0.62,
+    "tombstones": 0.5, "dead_tree": 0.9, "buttress": 0.72, "ivy": 0.6, "palisade_patch": 0.62,
+    "weapon_rack": 0.45, "camp_table": 0.42, "gibbet": 0.62, "crate_stack": 0.42,
     "keep_gate": 0.62, "window_lit": 0.42, "window_dark": 0.42, "pennant": 0.42,
 }
 ## Quantas linhas da base de cada peça ficam enterradas atrás do piso. O
@@ -187,6 +189,7 @@ def build_all() -> None:
     register("anvil", castle.anvil())
     register("war_board", castle.war_board(), light={"color": [1.0, 0.7, 0.4], "radius": 80, "energy": 0.8, "height": 24})
     register("beacon", castle.beacon())
+    register("wall_torch", castle.wall_torch())
     register("bell_frame", castle.bell_frame())
     register("bell", castle.bell())
     register("banner_furled", castle.banner(False))

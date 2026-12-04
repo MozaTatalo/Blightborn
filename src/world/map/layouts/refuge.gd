@@ -37,7 +37,11 @@ const BOARD := 1504.0
 const WINDOW_LIFT := 34.0
 const PENNANT_LIFT := 44.0
 ## Onde ficam as bandeirinhas da muralha (x).
-const WALL_PENNANTS: Array[float] = [250.0, 440.0, 2212.0]
+const WALL_PENNANTS: Array[float] = [1770.0]
+## Tochas de parede (x), a altura delas e a da hera, que pende do alto do muro.
+const WALL_TORCHES: Array[float] = [36.0, 256.0, 660.0, 1028.0]
+const TORCH_LIFT := 56.0
+const IVY_LIFT := 17.0
 const SCATTER: Array[StringName] = [
 	&"pebbles_11", &"pebbles_12", &"pebbles_11", &"weeds_0", &"weeds_1", &"weeds_2", &"weeds_1", &"bones_2", &"planks",
 ]
@@ -79,10 +83,18 @@ static func _back_wall(layout: MapLayout, rng: RandomNumberGenerator) -> void:
 			layout.walls[column] = &"rampart_1"
 		else:
 			layout.walls[column] = &"rampart_3"
+	# Encostado na muralha, atrás de tudo: o remendo de paliçada, a hera, a
+	# árvore morta, o contraforte e a torre de vigia.
+	layout.add_prop(&"dead_tree", 600)
+	layout.add_prop(&"palisade_patch", 440)
+	layout.add_prop(&"ivy", 776, IVY_LIFT)
+	layout.add_prop(&"ivy", 1462, IVY_LIFT)
+	layout.add_prop(&"buttress", 1886)
+	layout.add_prop(&"watchtower", 2052)
 	for x: float in WALL_PENNANTS:
 		layout.add_prop(&"pennant", x, PENNANT_LIFT)
-	layout.add_prop(&"window_dark", 1026, WINDOW_LIFT)
-	layout.add_prop(&"window_lit", 1888, WINDOW_LIFT)
+	for x: float in WALL_TORCHES:
+		layout.add_prop(&"wall_torch", x, TORCH_LIFT)
 	# A torre entra antes das peças do pátio: nada dele fica escondido atrás.
 	layout.add_prop(&"keep", KEEP)
 	layout.add_prop(&"keep_gate", KEEP)
@@ -96,33 +108,33 @@ static func _back_wall(layout: MapLayout, rng: RandomNumberGenerator) -> void:
 ## dia) e, logo ao lado, o que é trabalho: o treino, as obras e o sino.
 static func _tents(layout: MapLayout) -> void:
 	layout.add_prop(&"tent_b", 114)
-	layout.add_prop(&"pavilion", 356)
 	layout.add_prop(&"cauldron", 248)
 	layout.add_marker(&"camp_pot", 248)
+	layout.add_prop(&"pavilion", 356)
 	layout.add_prop(&"tent", 528)
 	layout.add_marker(&"camp_tents", 440)
-	# A passagem para o Pátio de Treino.
+	# A passagem para o Pátio de Treino, com as armas de quem treina.
 	layout.add_prop(&"stake_skull", 632)
 	layout.add_marker(&"training", 632)
-	layout.add_prop(&"laundry", 692)
+	layout.add_prop(&"weapon_rack", 680)
 	# O canteiro das obras da região: o que todos erguem juntos.
-	layout.add_prop(&"crate", 734)
-	layout.add_prop(&"barrel", 758)
-	layout.add_prop(&"sacks", 784)
-	layout.add_marker(&"works", 758)
-	layout.add_prop(&"bell_frame", 838)
-	layout.add_marker(&"bell", 838)
+	layout.add_prop(&"crate_stack", 752)
+	layout.add_prop(&"sacks", 800)
+	layout.add_marker(&"works", 752)
+	layout.add_prop(&"bell_frame", 846)
+	layout.add_marker(&"bell", 846)
 
 
-## A capela: o altar debaixo do vitral, a santa que ainda ouve e os mortos.
+## A capela: a fachada com a rosácea, o altar à porta, a santa que ainda
+## ouve e os mortos.
 static func _chapel(layout: MapLayout) -> void:
-	layout.add_prop(&"chapel_wall", CHAPEL)
+	layout.add_prop(&"chapel_front", CHAPEL)
 	layout.add_prop(&"altar", CHAPEL)
 	layout.add_prop(&"candles", CHAPEL - 58)
 	layout.add_prop(&"candles", CHAPEL + 58)
-	layout.add_prop(&"statue", 1066)
-	layout.add_marker(&"shrine", 1066)
-	layout.add_prop(&"grave_cross", 1100)
+	layout.add_prop(&"statue", 1056)
+	layout.add_marker(&"shrine", 1056)
+	layout.add_prop(&"tombstones", 1124)
 
 
 ## O pátio ao pé da torre: a fogueira e tudo o que a região tem a dizer.
@@ -130,6 +142,7 @@ static func _courtyard(layout: MapLayout) -> void:
 	layout.add_prop(&"campfire", CAMP)
 	layout.add_marker(&"campfire", CAMP)
 	layout.add_prop(&"bedroll", CAMP - 44)
+	layout.add_prop(&"camp_table", CAMP + 50)
 	layout.add_prop(&"banner_furled", 1372)
 	layout.add_marker(&"banner", 1372)
 	layout.add_prop(&"beacon", 1636)
@@ -155,7 +168,8 @@ static func _market(layout: MapLayout) -> void:
 	layout.add_marker(&"stall_apothecary", 1966)
 	layout.add_prop(&"stall_2", 2140)
 	layout.add_marker(&"collector", 2056)
-	layout.add_prop(&"cart", 2262)
+	layout.add_prop(&"gibbet", 2206)
+	layout.add_prop(&"cart", 2292)
 
 
 ## A torre do portão fica na frente dos atores: quem sai some por baixo dela.
