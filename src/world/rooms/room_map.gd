@@ -73,8 +73,13 @@ func _ready() -> void:
 	var drawn: Array[Rect2] = solids.duplicate()
 	for border: Rect2 in borders:
 		# A céu aberto o teto é só uma barreira: não se desenha.
-		if not (layout.open_sky and border.end.y <= -layout.size.y):
-			drawn.append(border)
+		if layout.open_sky and border.end.y <= -layout.size.y:
+			continue
+		# Acima de um portão quem aparece é a fachada, não a parede da borda.
+		if layout.gateway.has_area() and border.end.y <= 0.0 and border.end.x <= layout.gateway.end.x \
+				and border.position.x <= layout.gateway.position.x:
+			continue
+		drawn.append(border)
 	terrain.setup(layout, _catalog, drawn)
 	# As paredes de novo, na frente dos atores (ver [member RoomTerrain.front]).
 	var front := RoomTerrain.new()
@@ -87,9 +92,11 @@ func _ready() -> void:
 	solids.append_array(borders)
 	_build_collision(solids)
 	_build_props()
+	_build_gateway_shade()
 	_signs = RoomExitSigns.new()
 	_signs.name = "ExitSigns"
-	_signs.z_index = -8
+	# Com portão, a seta fica por cima da sombra dele para continuar legível.
+	_signs.z_index = FRONT_Z + 2 if layout.gateway.has_area() else -8
 	add_child(_signs)
 	if not layout.sealed:
 		_signs.setup(layout)
@@ -101,6 +108,23 @@ func _ready() -> void:
 		ward.position = layout.ward_at
 		ward.z_index = -9
 		add_child(ward)
+
+
+## Sombra do portão, na frente dos atores: escurece para o lado de fora da
+## sala, e quem entra some no escuro em vez de bater na borda da tela.
+func _build_gateway_shade() -> void:
+	var gap := layout.gateway
+	if not gap.has_area():
+		return
+	var outward := gap.position.x <= 0.0
+	var dark := Color(0.02, 0.02, 0.03, 0.92)
+	var clear := Color(0.02, 0.02, 0.03, 0.0)
+	var shade := Polygon2D.new()
+	shade.name = "GatewayShade"
+	shade.z_index = FRONT_Z + 1
+	shade.polygon = PackedVector2Array([gap.position, Vector2(gap.end.x, gap.position.y), gap.end, Vector2(gap.position.x, gap.end.y)])
+	shade.vertex_colors = PackedColorArray([dark, clear, clear, dark] if outward else [clear, dark, dark, clear])
+	add_child(shade)
 
 
 ## A grade da passagem da frente (sala de missão que ainda não foi limpa).

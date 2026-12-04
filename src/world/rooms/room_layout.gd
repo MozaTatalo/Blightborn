@@ -51,6 +51,10 @@ var props: Array[Dictionary] = []
 ## Miudezas: { "name": StringName, "at": Vector2, "flip": bool }.
 var decals: Array[Dictionary] = []
 var exits: Dictionary[StringName, RoomExit] = {}
+## Vão (coordenadas da sala) de um portão por onde se entra andando: a
+## parede da borda acima dele não se desenha (quem aparece é a fachada) e
+## uma sombra na frente escurece quem entra. Vazio = sala comum.
+var gateway: Rect2 = Rect2()
 ## Sala fechada (missão): as passagens viram parede e ninguém sai por elas.
 var sealed: bool = false
 ## Sala de missão: a passagem da frente, barrada até a sala ser limpa
