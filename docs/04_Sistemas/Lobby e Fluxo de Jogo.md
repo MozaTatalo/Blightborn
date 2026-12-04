@@ -32,7 +32,7 @@ O Refúgio é um **castelo tomado pelos sobreviventes** (2026-12-03): 1792 px de
 | Andar | O que tem | Pontos nomeados |
 |---|---|---|
 | **Canto de trabalho** (no térreo, entre as barracas e a capela; o andaime e a escada saíram em 2026-12-04, a pedido do Italo) | passagem para o Pátio de Treino, canteiro das obras, sino de alarme | `training`, `works`, `bell` |
-| **Térreo** | barracas, capela com a santa (talentos), torre de menagem com a fogueira grande (heróis), mural da região, estandarte, farol, a Brecha (missões), poço, torre do portão (saída) | `camp_tents`, `camp_pot`, `shrine`, `campfire`, `region_board`, `banner`, `beacon`, `arena_gate` |
+| **Térreo** | barracas, capela com a santa (talentos), torre de menagem com a fogueira grande (heróis), estandarte, mural das missões entre dois braseiros (o portal da Brecha saiu a pedido do Italo em 2026-12-04), farol da praga (interagir abre o estado da região), poço, torre do portão (saída) | `camp_tents`, `camp_pot`, `shrine`, `campfire`, `banner`, `mission_board`, `beacon` |
 | **Rua dos lojistas** (no térreo, entre a Brecha e a saída; pedido do Italo em 2026-12-03) | banca da Abigail e duas bancas montadas, ainda sem dono; as bancas ficam com um vão de uns 50 px entre elas (nem coladas, nem longe) | `collector`, `stall_smith`, `stall_apothecary` |
 
 O mapa do palco ([MapLayout]) ganhou para isso: `add_stairs`, `add_cellar` (porão com laje por cima) e `add_hatch` (alçapão de tábuas sobre o vão da laje). A câmera ([SideCamera]) desce a linha do chão quando o herói está no porão (`ArenaMap.camera_floor`). A adega saiu do Refúgio em 2026-12-03 (as lojas embaixo ficavam escondidas); `add_cellar` e `add_hatch` continuam no palco para outros mapas. Vindo do pátio, andar para a esquerda sobe a escada; para ir às barracas, segura-se "baixo" ao passar pelo pé.
@@ -41,7 +41,7 @@ O mapa do palco ([MapLayout]) ganhou para isso: `add_stairs`, `add_cellar` (por�
 
 O que antes era texto no topo da tela (medidor da praga, estado, evento, chefe global) agora mora no pátio:
 
-- **Mural da região** (`RegionBoardMenu`, `src/ui/lobby/region_board_menu.gd`): painel só de leitura com a praga (número, tubo com as faixas e o que a faixa muda), o chamado em curso (meta e relógio), o chefe global e as obras de pé.
+- **Farol da praga** (abre o `RegionBoardMenu`, `src/ui/lobby/region_board_menu.gd`): painel só de leitura com a praga (número, tubo com as faixas e o que a faixa muda), o chamado em curso (meta e relógio), o chefe global e as obras de pé.
 - **Farol da praga** (`PlagueBeacon`): a chama diz a faixa de longe. Quase apagada = Contida; verde = Disputada; vermelha e alta = Tomada.
 - **Sino** (no andaime) e **estandarte de guerra** (`RefugeSignals`): o sino dá três badaladas quando um evento começa ou o chefe global desperta; o estandarte fica solto no mastro enquanto o chefe está de pé.
 - **Na tela** fica só o **selo da região** (`RegionSeal`, `src/ui/hud/region_seal.gd`): um medalhão pequeno no alto, ao centro, com o líquido na cor e na altura da praga, a palavra da faixa e, só quando há, o evento e o chefe. No mundo o selo mostra também a meta e o relógio do evento.
@@ -55,7 +55,6 @@ O que antes era texto no topo da tela (medidor da praga, estado, evento, chefe g
 ## Parâmetros ajustáveis
 | Parâmetro | Valor inicial | Faixa | Observação |
 |-----------|---------------|-------|------------|
-| Alcance da Brecha | 30 px | 20–50 | `ArenaGate.reach` |
 | Escurecer / clarear | 0,45 s / 0,6 s | 0,2–1,0 | `SceneFlow.FADE_OUT` / `FADE_IN` |
 | Semente do Refúgio | 2203 | — | `ArenaMap.layout_seed` na cena do lobby |
 | Comprimento do Refúgio | 2336 px (cresceu para caber as barracas e bancas grandes, 2026-12-04) | — | `RefugeLayout.LENGTH` |

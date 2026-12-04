@@ -5,7 +5,6 @@
 [ext_resource type="PackedScene" path="res://src/actors/heroes/hero.tscn" id="3_hero"]
 [ext_resource type="PackedScene" path="res://src/world/props/brazier.tscn" id="4_brazier"]
 [ext_resource type="PackedScene" path="res://src/world/props/campfire.tscn" id="5_campfire"]
-[ext_resource type="Script" path="res://src/world/lobby/arena_gate.gd" id="6_gate"]
 [ext_resource type="Script" path="res://src/camera/side_camera.gd" id="7_camera"]
 [ext_resource type="Shader" path="res://assets/shaders/atmosphere.gdshader" id="8_shader"]
 [ext_resource type="Script" path="res://src/world/lighting/atmosphere.gd" id="9_atmosphere"]
@@ -69,7 +68,7 @@ script = ExtResource("2_decals")
 [node name="CampfirePoint" type="Area2D" parent="."]
 script = ExtResource("13_interact")
 prompt_title = "Sentar junto ao fogo"
-prompt_detail = "escolher quem atravessa a Brecha"
+prompt_detail = "escolher quem pega a estrada"
 prompt_color = Color(0.85, 0.52, 0.22, 1)
 reach = 28.0
 
@@ -82,10 +81,6 @@ prompt_detail = "gastar pontos e cinzas na árvore do herói"
 script = ExtResource("13_interact")
 prompt_title = "Ir ao pátio de treino"
 prompt_detail = "um boneco de palha, sem custo e sem recarga"
-
-[node name="ArenaGate" type="Area2D" parent="." node_paths=PackedStringArray("map")]
-script = ExtResource("6_gate")
-map = NodePath("../Map")
 
 [node name="WorldBorder" type="Node2D" parent="." node_paths=PackedStringArray("map", "hero")]
 script = ExtResource("22_border")

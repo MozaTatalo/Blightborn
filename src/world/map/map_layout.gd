@@ -50,7 +50,7 @@ var open_right: bool = false
 ## Onde o herói começa (x).
 var hero_start: float = 0.0
 ## Pontos nomeados do mapa, para a cena achar lugares sem números soltos.
-## Ex.: [code]&"arena_gate"[/code] no Refúgio.
+## Ex.: [code]&"mission_board"[/code] no Refúgio.
 var markers: Dictionary[StringName, Vector2] = {}
 
 

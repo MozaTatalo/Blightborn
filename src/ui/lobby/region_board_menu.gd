@@ -1,6 +1,6 @@
 class_name RegionBoardMenu
 extends ListMenu
-## O mural da região, no pátio do Refúgio: tudo o que antes ficava escrito
+## O retrato da região, aberto no farol da praga do Refúgio: tudo o que antes ficava escrito
 ## no topo da tela, num painel só. A praga (medidor, faixa e o que ela
 ## muda), o chamado em curso, o chefe global e as obras de pé.
 ##

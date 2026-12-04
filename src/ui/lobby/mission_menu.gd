@@ -1,6 +1,6 @@
 class_name MissionMenu
 extends ListMenu
-## O mural da Brecha: as missões predefinidas e os Sinais de Socorro acesos.
+## O mural das missões: as missões predefinidas e os Sinais de Socorro acesos.
 ##
 ## Escolher uma missão toca a fala fixa dela e pede a missão ao servidor;
 ## responder a um sinal pede para entrar na missão de outro grupo. Quem

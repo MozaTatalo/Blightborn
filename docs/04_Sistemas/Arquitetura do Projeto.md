@@ -114,7 +114,7 @@ Plataforma 2D em visão lateral: andar para os lados, pular e cair com gravidade
 
 ## Contorno do que é interativo
 
-Tudo com que o herói interage tem um contorno branco de 1 px, sempre visível, que fica cheio e pulsa quando ele está ao alcance. `Interactable.mark(sprite)` liga o ponto ao sprite que o representa (`InteractOutline`, shader `assets/shaders/silhouette.gdshader`); peça do cenário se acha com `ArenaMap.prop_sprite(nome, posição)`. A Brecha é um bloco inteiro de muro, então desenha o próprio contorno em arco (`ArenaGate._draw`), e a Brecha de volta ganha um aro branco. Ponto interativo novo precisa marcar o seu.
+Tudo com que o herói interage tem um contorno branco de 1 px, sempre visível, que fica cheio e pulsa quando ele está ao alcance. `Interactable.mark(sprite)` liga o ponto ao sprite que o representa (`InteractOutline`, shader `assets/shaders/silhouette.gdshader`); peça do cenário se acha com `ArenaMap.prop_sprite(nome, posição)`. A Brecha de volta ganha um aro branco. Ponto interativo novo precisa marcar o seu.
 
 ## Controles configuráveis
 

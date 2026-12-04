@@ -48,7 +48,7 @@ Quem manda é o servidor (`ServerRegion`). A região inteira recebe um evento po
 - Chefe vale 5 abates na meta.
 - O prêmio vai para as cinzas guardadas (não se perde na morte) de quem deu pelo menos um golpe final no evento e está online quando ele acaba.
 - A tela mostra o evento, o relógio e a meta, e avisa quando começa e como termina.
-- No Refúgio, a praga se lê no **mural da região** do pátio (número, tubo com as marcas das faixas em 30 e 70, o estado, a trava de 2 h e o evento em curso), no farol, no sino e no estandarte; na tela fica só o selo pequeno (ver [[Lobby e Fluxo de Jogo]]).
+- No Refúgio, a praga se lê no **farol da praga** do pátio (interagir abre o painel) (número, tubo com as marcas das faixas em 30 e 70, o estado, a trava de 2 h e o evento em curso), no farol, no sino e no estandarte; na tela fica só o selo pequeno (ver [[Lobby e Fluxo de Jogo]]).
 - Na Invasão só abate de Saqueador conta para a meta; nos outros dois, só o de criatura da praga.
 - Todos os números são provisórios e ficam no topo de `src/net/server/server_region.gd`.
 ### Saqueadores (no jogo)
@@ -83,7 +83,7 @@ A segunda facção. Atacam o herói e a praga, e a praga os ataca: cada inimigo 
 - Aparar fica como mecânica de um herói específico.
 
 ### Espólio da região limpa (no jogo)
-Fica no mural da Brecha, abaixo das missões. Quem manda é o servidor.
+Fica no mural das missões, abaixo delas. Quem manda é o servidor.
 
 - **Quem pode:** quem já cumpriu ao menos uma vez cada missão da região (hoje o mundo tem uma região só, o Vale dos Enforcados).
 - **Apoiar:** o jogador marca a região como a que apoia (só uma por vez). O relógio do espólio começa nessa hora.

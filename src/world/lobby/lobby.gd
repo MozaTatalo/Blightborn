@@ -1,7 +1,7 @@
 extends Node2D
 ## Cena do Refúgio (lobby): põe cada coisa no seu ponto do mapa e liga os
 ## pontos de interação aos menus. Não tem regra de jogo: quem decide é o
-## [ArenaGate], os menus e o [code]Profile[/code].
+## servidor, os menus e o [code]Profile[/code].
 
 @export var map: ArenaMap
 @export var hero: Hero
@@ -19,15 +19,15 @@ extends Node2D
 @export var trade_menu: ListMenu
 @export var dialogue: DialogueBox
 
-## O mural da região (criado aqui; ver [RegionBoardMenu]).
+## O retrato da região, aberto no farol da praga (ver [RegionBoardMenu]).
 var region_menu: RegionBoardMenu
 
 
 func _ready() -> void:
 	if map == null or hero == null:
 		return
-	# O mapa já pôs o herói no ponto de partida. Chega olhando para a Brecha.
-	hero.set_facing(hero.global_position.direction_to(map.marker_position(&"arena_gate")))
+	# O mapa já pôs o herói no ponto de partida. Chega olhando para o mural.
+	hero.set_facing(hero.global_position.direction_to(map.marker_position(&"mission_board")))
 	hero.play_animation(&"idle")
 	# No Refúgio a mana não acaba: é onde se experimenta a classe.
 	hero.mana.infinite = true
@@ -45,15 +45,23 @@ func _ready() -> void:
 		training.global_position = map.marker_position(&"training")
 		training.interacted.connect(SceneFlow.go_to_training)
 		training.mark(map.prop_sprite(&"stake_skull", training.global_position))
-	var gate := get_node_or_null(^"ArenaGate") as ArenaGate
-	if gate and trade_menu:
+	# O mural das missões e dos Sinais de Socorro.
+	if trade_menu and map.layout.markers.has(&"mission_board"):
 		var missions := MissionMenu.new()
 		missions.name = "MissionMenu"
 		missions.hero = hero
 		missions.dialogue = dialogue
 		trade_menu.add_sibling(missions)
 		missions.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		gate.interacted.connect(missions.open)
+		var board := Interactable.new()
+		board.name = "MissionBoardPoint"
+		board.prompt_title = "Ler o mural das missões"
+		board.prompt_detail = "missões e sinais de socorro"
+		board.prompt_color = Color(0.85, 0.52, 0.22)
+		add_child(board)
+		board.global_position = map.marker_position(&"mission_board")
+		board.mark(map.prop_sprite(&"war_board", board.global_position))
+		board.interacted.connect(missions.open)
 	if trade_menu and map.layout.markers.has(&"works"):
 		var works_menu := WorksMenu.new()
 		works_menu.name = "WorksMenu"
@@ -69,22 +77,23 @@ func _ready() -> void:
 		site.global_position = map.marker_position(&"works")
 		site.mark(map.prop_sprite(&"crate", site.global_position))
 		site.interacted.connect(works_menu.open)
-	# O mural da região: o que antes ficava escrito no topo da tela.
-	if trade_menu and map.layout.markers.has(&"region_board"):
+	# O farol da praga: além de dizer a faixa pela cor da chama, abre o
+	# retrato inteiro da região (praga, chamado, chefe e obras).
+	if trade_menu and map.layout.markers.has(&"beacon"):
 		region_menu = RegionBoardMenu.new()
 		region_menu.name = "RegionBoardMenu"
 		region_menu.hero = hero
 		trade_menu.add_sibling(region_menu)
 		region_menu.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		var board := Interactable.new()
-		board.name = "RegionBoardPoint"
-		board.prompt_title = "Ler o mural da região"
-		board.prompt_detail = "a praga, o chamado e o chefe do vale"
-		board.prompt_color = Color(0.85, 0.52, 0.22)
-		add_child(board)
-		board.global_position = map.marker_position(&"region_board")
-		board.mark(map.prop_sprite(&"war_board", board.global_position))
-		board.interacted.connect(region_menu.open)
+		var beacon := Interactable.new()
+		beacon.name = "BeaconPoint"
+		beacon.prompt_title = "Olhar o farol da praga"
+		beacon.prompt_detail = "a praga, o chamado e o chefe do vale"
+		beacon.prompt_color = Color(0.9, 0.3, 0.2)
+		add_child(beacon)
+		beacon.global_position = map.marker_position(&"beacon")
+		beacon.mark(map.prop_sprite(&"beacon", beacon.global_position))
+		beacon.interacted.connect(region_menu.open)
 	# Placas das escadas: o que há em cima e embaixo.
 	var signs := RoomExitSigns.new()
 	signs.name = "StairSigns"

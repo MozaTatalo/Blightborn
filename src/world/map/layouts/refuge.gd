@@ -7,15 +7,16 @@ extends RefCounted
 ## a escada saíram a pedido do Italo em 2026-12-04). Da esquerda para a
 ## direita: o bairro das barracas, a passagem para o Pátio de Treino, o
 ## canteiro das obras e o sino de alarme, a capela com a santa (talentos), o
-## pátio da torre de menagem (mural da região, fogueira grande, estandarte e
-## farol), a Brecha (missões), a rua dos lojistas (a banca da Abigail e as
+## pátio da torre de menagem (fogueira grande e estandarte), o mural das
+## missões entre dois braseiros, o farol da praga (que mostra o estado da
+## região), a rua dos lojistas (a banca da Abigail e as
 ## bancas ainda sem dono) e a torre do portão, que é a saída para a Estrada
 ## dos Enforcados.
 ##
-## Pontos nomeados (ver [member MapLayout.markers]): [code]arena_gate[/code],
+## Pontos nomeados (ver [member MapLayout.markers]): [code]mission_board[/code],
 ## [code]campfire[/code], [code]shrine[/code], [code]collector[/code],
-## [code]training[/code], [code]works[/code], [code]region_board[/code],
-## [code]beacon[/code], [code]bell[/code], [code]banner[/code] e as bancas
+## [code]training[/code], [code]works[/code], [code]beacon[/code],
+## [code]bell[/code], [code]banner[/code] e as bancas
 ## sem dono [code]stall_apothecary[/code] e [code]stall_smith[/code].
 
 const LENGTH := 2336.0
@@ -29,9 +30,8 @@ const KEEP_LAST := 41
 const CHAPEL := 944.0
 const CHAPEL_FIRST := 28
 const CHAPEL_LAST := 30
-## Peças do muro do fundo ocupadas pelo arco da Brecha (4 peças).
-const GATE_FIRST := 45
-const GATE_LAST := 48
+## O mural das missões, entre os dois braseiros (onde antes era a Brecha).
+const BOARD := 1504.0
 const SCATTER: Array[StringName] = [
 	&"pebbles_11", &"pebbles_12", &"pebbles_11", &"weeds_0", &"weeds_1", &"weeds_2", &"weeds_1", &"bones_2", &"planks",
 ]
@@ -60,8 +60,6 @@ static func build(layout_seed: int) -> MapLayout:
 ## A muralha: quase inteira, com ameias. Onde caiu, fecharam com paliçada.
 static func _back_wall(layout: MapLayout, rng: RandomNumberGenerator) -> void:
 	for column: int in layout.block_columns():
-		if column >= GATE_FIRST and column <= GATE_LAST:
-			continue  # o arco da Brecha
 		if column >= KEEP_FIRST and column <= KEEP_LAST:
 			continue  # a torre de menagem
 		if column >= CHAPEL_FIRST and column <= CHAPEL_LAST:
@@ -117,8 +115,6 @@ static func _chapel(layout: MapLayout) -> void:
 ## O pátio ao pé da torre: a fogueira e tudo o que a região tem a dizer.
 static func _courtyard(layout: MapLayout) -> void:
 	layout.add_prop(&"keep", KEEP)
-	layout.add_prop(&"war_board", 1186)
-	layout.add_marker(&"region_board", 1186)
 	layout.add_prop(&"campfire", CAMP)
 	layout.add_marker(&"campfire", CAMP)
 	layout.add_prop(&"bedroll", CAMP - 44)
@@ -128,17 +124,15 @@ static func _courtyard(layout: MapLayout) -> void:
 	layout.add_marker(&"beacon", 1636)
 
 
-## A Brecha: o arco, os braseiros que a vigiam e a praga vazando por baixo.
+## O mural das missões e dos Sinais de Socorro, vigiado por dois braseiros.
 static func _gate(layout: MapLayout) -> void:
-	var gate := (GATE_FIRST + GATE_LAST + 1) * 0.5 * MapLayout.BLOCK
-	layout.add_prop(&"gate_arch", gate)
-	layout.add_marker(&"arena_gate", gate)
-	layout.add_prop(&"brazier", gate - 84)
-	layout.add_prop(&"brazier", gate + 84)
-	layout.add_prop(&"blight_small", gate - 52)
+	layout.add_prop(&"war_board", BOARD)
+	layout.add_marker(&"mission_board", BOARD)
+	layout.add_prop(&"brazier", BOARD - 84)
+	layout.add_prop(&"brazier", BOARD + 84)
 
 
-## A rua dos lojistas, no térreo, entre a Brecha e a saída: é a última
+## A rua dos lojistas, no térreo, entre o mural e a saída: é a última
 ## parada de quem vai para a estrada. A banca da Abigail e as bancas ainda
 ## sem dono, à espera de quem as ocupe.
 static func _market(layout: MapLayout) -> void:

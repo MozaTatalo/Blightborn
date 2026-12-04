@@ -8,7 +8,7 @@ status: em-progresso
 Missões predefinidas, repetíveis, com objetivo e falas fixas. São o jeito de enfrentar o que o estado do mundo não está pondo de pé agora. Desenho em [[Mundo Vivo Online]]; rede em [[Arquitetura Online]].
 
 ## Como funciona
-- **Onde:** na Brecha do Refúgio (o arco de pedra). Interagir abre o mural: Sinais de Socorro acesos em cima, missões embaixo.
+- **Onde:** no mural das missões do Refúgio, entre os dois braseiros (até 2026-12-04 era o portal da Brecha, que saiu). Interagir abre o mural: Sinais de Socorro acesos em cima, missões embaixo.
 - **Começar:** escolher uma missão toca o recado fixo da Abigail e o servidor leva o herói para a primeira sala.
 - **Sequência de salas:** cada missão tem de 3 a 6 salas próprias, só do grupo. Não são salas do mundo e não entram no mapa.
 - **Limpar para passar:** a passagem da frente (à direita) fica fechada por uma grade até cair o último morador da sala. Limpou, a grade sobe e o sino toca.
@@ -60,7 +60,7 @@ Entre parênteses, quantas carcaças cada sala tem. Conteúdo provisório: títu
 | `src/world/missions/mission_ward.gd` | O que se defende (a pira) |
 | `src/net/server/server_mission.gd` | Missão em andamento: sala de agora, progresso, sinal |
 | `src/net/server/net_server.gd` (bloco Missões) | Abrir, juntar o grupo na porta, passar de sala, premiar, mural |
-| `src/ui/lobby/mission_menu.gd` | O mural da Brecha |
+| `src/ui/lobby/mission_menu.gd` | O mural das missões |
 | `src/core/app/world_state.gd` | Missão em curso e mural, no cliente |
 
 - Quem manda é o servidor. Pedidos: `mission_start` e `sos_answer` (só no Refúgio), `sos_call` e `mission_leave` (só em missão). Pacotes: `MISSION_GO` (com a marca de "já está na missão, só muda de sala"), `MISSION_END` (cumprida, sem você, abandonada, perdida), `SOS_BOARD` e o acontecimento `EV_GATE` (a grade abriu). Rede versão 42.
