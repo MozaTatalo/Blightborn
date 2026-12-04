@@ -23,8 +23,8 @@ func open() -> void:
 
 
 func _build() -> void:
-	title = "A BRECHA"
-	subtitle = "você atravessa com %d ataduras   ·   quem morre lá perde o que carrega" % mini(
+	title = "MISSÕES"
+	subtitle = "você sai com %d ataduras   ·   quem morre lá perde o que carrega" % mini(
 		Profile.supply_count(SupplyCatalog.BANDAGE), WorldState.bandage_carry())
 	if not WorldState.sos_board.is_empty():
 		add_header("SINAIS DE SOCORRO   ·   quem responde leva %d ataduras e fica até o fim" % ServerMission.helper_bandages(WorldState.bandage_carry()))
