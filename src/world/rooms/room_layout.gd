@@ -51,10 +51,17 @@ var props: Array[Dictionary] = []
 ## Miudezas: { "name": StringName, "at": Vector2, "flip": bool }.
 var decals: Array[Dictionary] = []
 var exits: Dictionary[StringName, RoomExit] = {}
-## Vão (coordenadas da sala) de um portão por onde se entra andando: a
-## parede da borda acima dele não se desenha (quem aparece é a fachada) e
-## uma sombra na frente escurece quem entra. Vazio = sala comum.
-var gateway: Rect2 = Rect2()
+## Portões: passagens laterais por onde se entra andando numa fachada (ver
+## [method add_gateway]). Cada um: { "rect": Rect2 do vão sombreado,
+## "cut": Rect2 da parede da borda que não se desenha (quem aparece ali é a
+## fachada), "side": -1.0 esquerda / 1.0 direita }.
+var gateways: Array[Dictionary] = []
+## Feixes de luz que descem por um vão do teto: { id da passagem: Color }.
+var shaft_lights: Dictionary[StringName, Color] = {}
+## Presságios: luzes que só acendem enquanto um chefe está de pé.
+## { "at": Vector2, "boss": id da sala do chefe (&"" = o chefe global),
+## "color": Color, "radius": float }.
+var omens: Array[Dictionary] = []
 ## Sala fechada (missão): as passagens viram parede e ninguém sai por elas.
 var sealed: bool = false
 ## Sala de missão: a passagem da frente, barrada até a sala ser limpa
@@ -120,6 +127,32 @@ func add_bottom_exit(exit_id: StringName, from_x: float, to_x: float, rim_x: flo
 	exit.arrive = Vector2(rim_x, 0.0)
 	exit.arrive_facing = signf(rim_x - (from_x + to_x) * 0.5)
 	return exit
+
+
+## Faz da porta lateral [param exit_id] um portão: a fachada (um prop posto
+## na borda, cortado por ela) aparece no lugar da parede, e quem entra some
+## numa sombra em vez de bater na beira da tela. [param depth]: quanto o vão
+## escuro entra na sala; [param height]: altura do vão; [param facade]:
+## altura da fachada acima do piso da porta (INF = até o alto da sala).
+func add_gateway(exit_id: StringName, depth: float = 46.0, height: float = 66.0, facade: float = INF) -> void:
+	var exit: RoomExit = exits[exit_id]
+	var left := exit.edge == RoomExit.Edge.LEFT
+	var outside := 16.0
+	var rect := Rect2(-outside if left else size.x - depth, -exit.from - height, depth + outside, height)
+	var top := -size.y - DEPTH if facade == INF else -exit.from - facade
+	var cut := Rect2(-DEPTH if left else size.x, top, DEPTH, -exit.from - top)
+	gateways.append({"rect": rect, "cut": cut, "side": -1.0 if left else 1.0})
+
+
+## Luz que desce pelo vão do teto [param exit_id] (o que há em cima é céu).
+func add_shaft_light(exit_id: StringName, color: Color) -> void:
+	shaft_lights[exit_id] = color
+
+
+## Luz que só existe enquanto o chefe de [param boss_room] está de pé
+## (&"" = o chefe global, enquanto desperto).
+func add_omen(x: float, lift: float, color: Color, boss_room: StringName = &"", radius: float = 90.0) -> void:
+	omens.append({"at": Vector2(x, -lift), "boss": boss_room, "color": color, "radius": radius})
 
 
 func _exit(exit_id: StringName, edge: RoomExit.Edge, from: float, to: float, to_room: StringName,
@@ -307,6 +340,17 @@ func add_back_wall(x: float, base: float, width: float, height: float) -> void:
 
 func add_prop(prop_name: StringName, x: float, lift: float = 0.0, flip: bool = false) -> void:
 	props.append({"name": prop_name, "at": Vector2(x, -lift), "flip": flip})
+
+
+## Peça presa ao teto da sala (correntes, raízes, vigas): o alto dela fica
+## [param drop] px abaixo do teto.
+func add_hanging(prop_name: StringName, x: float, drop: float = 0.0, flip: bool = false) -> void:
+	props.append({"name": prop_name, "at": Vector2(x, -size.y + drop), "flip": flip, "hang": true})
+
+
+## Peça desenhada na frente dos atores (grade caída, beira de poço).
+func add_front_prop(prop_name: StringName, x: float, lift: float = 0.0, flip: bool = false) -> void:
+	props.append({"name": prop_name, "at": Vector2(x, -lift), "flip": flip, "front": true})
 
 
 func add_decal(decal_name: StringName, x: float, lift: float = 0.0, flip: bool = false) -> void:

@@ -60,6 +60,11 @@ static func build() -> RoomLayout:
 	room.add_bottom_exit(&"pit", PIT.x, PIT.y, PIT.x - 26.0, &"ossuary", &"top", "Ossário")
 	room.add_top_exit(&"top", TOP_GAP.x, TOP_GAP.y, &"rampart", &"pit", "Adarve")
 
+	# Lá em cima é o Adarve, a céu aberto: a luz desce pelo vão.
+	room.add_shaft_light(&"top", Color(0.62, 0.7, 0.9, 0.2))
+	# O poço do Ossário respira verde enquanto a Mãe das Carcaças está desperta.
+	room.add_omen((PIT.x + PIT.y) * 0.5, -14.0, Color(0.45, 1.0, 0.3), &"", 150.0)
+
 	room.add_spawn(&"cistern_floor_1", &"husk", 260.0, 0.0, 90.0)
 	room.add_spawn(&"cistern_floor_2", &"husk", 1010.0, 0.0, 110.0)
 	room.add_spawn(&"cistern_slab_2", &"husk", 415.0, step * 2, 50.0)

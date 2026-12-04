@@ -64,7 +64,7 @@ static func build() -> RoomLayout:
 	room.add_wall_row(rng, 52, 60, 2.0, 4.4)
 	# O lado de fora da torre de saída do Refúgio.
 	room.add_prop(&"gate_tower_out", -2.0)
-	room.gateway = Rect2(-16.0, -66.0, 46.0, 66.0)
+	room.add_gateway(&"west", 30.0)
 	room.add_prop(&"ivy", 166.0, 17.0)
 	room.add_prop(&"brazier", 104.0)
 	room.add_prop(&"stake_body", 456.0)

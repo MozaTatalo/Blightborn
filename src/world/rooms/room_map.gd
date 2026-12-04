@@ -20,6 +20,8 @@ const VIEW_BELOW := 98.0
 ## Camada das paredes que passam na frente dos atores (acima do cuspe,
 ## abaixo dos efeitos).
 const FRONT_Z := 10
+## Cor do escuro que engole quem passa por um portão, poço ou vão.
+const SHADE := Color(0.02, 0.02, 0.03, 0.92)
 
 var layout: RoomLayout
 ## Sala a montar. Vazio = a que o [code]WorldState[/code] aponta.
@@ -33,6 +35,7 @@ var _catalog: PropCatalog
 var _scenery: Node2D
 var _gate: RoomGate
 var _signs: RoomExitSigns
+var _omens: Array[FlickerLight] = []
 ## O que se defende no final de uma missão de defesa (só a imagem), se houver.
 var ward: MissionWard
 
@@ -75,11 +78,10 @@ func _ready() -> void:
 		# A céu aberto o teto é só uma barreira: não se desenha.
 		if layout.open_sky and border.end.y <= -layout.size.y:
 			continue
-		# Acima de um portão quem aparece é a fachada, não a parede da borda.
-		if layout.gateway.has_area() and border.end.y <= 0.0 and border.end.x <= layout.gateway.end.x \
-				and border.position.x <= layout.gateway.position.x:
-			continue
 		drawn.append(border)
+	# Onde há portão quem aparece é a fachada, não a parede da borda.
+	for gateway: Dictionary in layout.gateways:
+		drawn = _carve(drawn, gateway["cut"])
 	terrain.setup(layout, _catalog, drawn)
 	# As paredes de novo, na frente dos atores (ver [member RoomTerrain.front]).
 	var front := RoomTerrain.new()
@@ -92,11 +94,13 @@ func _ready() -> void:
 	solids.append_array(borders)
 	_build_collision(solids)
 	_build_props()
-	_build_gateway_shade()
+	_build_gateway_shades()
+	_build_shafts()
+	_build_omens()
 	_signs = RoomExitSigns.new()
 	_signs.name = "ExitSigns"
 	# Com portão, a seta fica por cima da sombra dele para continuar legível.
-	_signs.z_index = FRONT_Z + 2 if layout.gateway.has_area() else -8
+	_signs.z_index = FRONT_Z + 2 if not layout.gateways.is_empty() else -8
 	add_child(_signs)
 	if not layout.sealed:
 		_signs.setup(layout)
@@ -110,21 +114,131 @@ func _ready() -> void:
 		add_child(ward)
 
 
-## Sombra do portão, na frente dos atores: escurece para o lado de fora da
-## sala, e quem entra some no escuro em vez de bater na borda da tela.
-func _build_gateway_shade() -> void:
-	var gap := layout.gateway
-	if not gap.has_area():
-		return
-	var outward := gap.position.x <= 0.0
-	var dark := Color(0.02, 0.02, 0.03, 0.92)
-	var clear := Color(0.02, 0.02, 0.03, 0.0)
+## [param rects] sem o trecho [param cut] (cada retângulo vira até quatro).
+static func _carve(rects: Array[Rect2], cut: Rect2) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	for rect: Rect2 in rects:
+		var hole := rect.intersection(cut)
+		if not hole.has_area():
+			out.append(rect)
+			continue
+		if hole.position.y > rect.position.y:
+			out.append(Rect2(rect.position.x, rect.position.y, rect.size.x, hole.position.y - rect.position.y))
+		if hole.end.y < rect.end.y:
+			out.append(Rect2(rect.position.x, hole.end.y, rect.size.x, rect.end.y - hole.end.y))
+		if hole.position.x > rect.position.x:
+			out.append(Rect2(rect.position.x, hole.position.y, hole.position.x - rect.position.x, hole.size.y))
+		if hole.end.x < rect.end.x:
+			out.append(Rect2(hole.end.x, hole.position.y, rect.end.x - hole.end.x, hole.size.y))
+	return out
+
+
+## Sombra de cada portão, na frente dos atores: escurece para o lado de fora
+## da sala, e quem entra some no escuro em vez de bater na borda da tela.
+func _build_gateway_shades() -> void:
+	for gateway: Dictionary in layout.gateways:
+		var gap: Rect2 = gateway["rect"]
+		var left := float(gateway["side"]) < 0.0
+		_add_shade("GatewayShade", gap, Vector2.LEFT if left else Vector2.RIGHT, SHADE)
+
+
+## Poços e vãos do teto: o escuro engole quem cai ou sobe por eles; onde
+## há céu em cima ([member RoomLayout.shaft_lights]) desce um feixe de luz.
+func _build_shafts() -> void:
+	for exit: RoomExit in layout.exits.values():
+		match exit.edge:
+			RoomExit.Edge.BOTTOM:
+				_add_shade("PitShade", Rect2(exit.from, 2.0, exit.to - exit.from, VIEW_BELOW), Vector2.DOWN, SHADE, 0.45)
+			RoomExit.Edge.TOP:
+				var top := -layout.size.y - VIEW_MARGIN
+				if layout.shaft_lights.has(exit.id):
+					_add_light_shaft(exit, layout.shaft_lights[exit.id])
+				elif not layout.open_sky:
+					_add_shade("GapShade", Rect2(exit.from, top, exit.to - exit.from, VIEW_MARGIN + 44.0), Vector2.UP, SHADE, 0.4)
+
+
+## Degradê escuro em [param rect]: transparente de um lado e [param color]
+## cheio do lado para onde aponta [param toward]. [param solid]: fração do
+## retângulo, do lado escuro, que já é cor cheia.
+func _add_shade(node_name: String, rect: Rect2, toward: Vector2, color: Color, solid: float = 0.0) -> void:
+	var clear := Color(color, 0.0)
+	var a := rect.position
+	var b := Vector2(rect.end.x, rect.position.y)
+	var c := rect.end
+	var d := Vector2(rect.position.x, rect.end.y)
 	var shade := Polygon2D.new()
-	shade.name = "GatewayShade"
+	shade.name = node_name
 	shade.z_index = FRONT_Z + 1
-	shade.polygon = PackedVector2Array([gap.position, Vector2(gap.end.x, gap.position.y), gap.end, Vector2(gap.position.x, gap.end.y)])
-	shade.vertex_colors = PackedColorArray([dark, clear, clear, dark] if outward else [clear, dark, dark, clear])
+	match toward:
+		Vector2.LEFT:
+			var m := lerpf(rect.position.x, rect.end.x, solid)
+			shade.polygon = PackedVector2Array([a, Vector2(m, a.y), b, c, Vector2(m, c.y), d])
+			shade.vertex_colors = PackedColorArray([color, color, clear, clear, color, color])
+		Vector2.RIGHT:
+			var m := lerpf(rect.end.x, rect.position.x, solid)
+			shade.polygon = PackedVector2Array([a, Vector2(m, a.y), b, c, Vector2(m, c.y), d])
+			shade.vertex_colors = PackedColorArray([clear, color, color, color, color, clear])
+		Vector2.DOWN:
+			var m := lerpf(rect.end.y, rect.position.y, solid)
+			shade.polygon = PackedVector2Array([a, b, Vector2(b.x, m), c, d, Vector2(a.x, m)])
+			shade.vertex_colors = PackedColorArray([clear, clear, color, color, color, color])
+		_:
+			var m := lerpf(rect.position.y, rect.end.y, solid)
+			shade.polygon = PackedVector2Array([a, b, Vector2(b.x, m), c, d, Vector2(a.x, m)])
+			shade.vertex_colors = PackedColorArray([color, color, color, clear, clear, color])
 	add_child(shade)
+
+
+## Feixe de luz que desce de um vão do teto, abrindo e sumindo.
+func _add_light_shaft(exit: RoomExit, color: Color) -> void:
+	var top := -layout.size.y - VIEW_MARGIN
+	var reach := minf(layout.size.y * 0.8, 320.0)
+	var spread := 26.0
+	var beam := Polygon2D.new()
+	beam.name = "LightShaft"
+	beam.z_index = FRONT_Z + 1
+	var mat := CanvasItemMaterial.new()
+	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	beam.material = mat
+	beam.polygon = PackedVector2Array([Vector2(exit.from, top), Vector2(exit.to, top),
+		Vector2(exit.to + spread, top + reach), Vector2(exit.from - spread, top + reach)])
+	var lit := Color(color, color.a)
+	var gone := Color(color, 0.0)
+	beam.vertex_colors = PackedColorArray([lit, lit, gone, gone])
+	add_child(beam)
+	var glow := FlickerLight.new()
+	glow.color = Color(color, 1.0)
+	glow.energy = 0.7
+	glow.radius = 110.0
+	glow.flicker = 0.03
+	glow.position = Vector2((exit.from + exit.to) * 0.5, top + 60.0)
+	add_child(glow)
+
+
+## Presságios: luzes que só ficam acesas enquanto o chefe delas está de pé.
+func _build_omens() -> void:
+	if layout.omens.is_empty():
+		return
+	for omen: Dictionary in layout.omens:
+		var light := FlickerLight.new()
+		light.color = omen["color"]
+		light.energy = 1.1
+		light.radius = float(omen["radius"])
+		light.flicker = 0.3
+		light.position = omen["at"]
+		light.set_meta(&"boss", omen["boss"])
+		add_child(light)
+		_omens.append(light)
+	WorldState.global_boss_changed.connect(func(_awake: bool) -> void: _refresh_omens())
+	WorldState.boss_defeated.connect(func(_room: StringName) -> void: _refresh_omens())
+	_refresh_omens()
+
+
+func _refresh_omens() -> void:
+	for light: FlickerLight in _omens:
+		var boss: StringName = light.get_meta(&"boss")
+		light.visible = WorldState.global_boss_awake if boss == &"" else WorldState.boss_alive(boss)
 
 
 ## A grade da passagem da frente (sala de missão que ainda não foi limpa).
@@ -197,7 +311,14 @@ func _build_props() -> void:
 		var sprite := _catalog.make_sprite(prop_name)
 		sprite.position = at.round()
 		sprite.flip_h = prop.get("flip", false)
-		_scenery.add_child(sprite)
+		if prop.get("hang", false):
+			# Presa pelo alto: o topo do desenho fica no ponto dado.
+			sprite.offset.y = 0.0
+		if prop.get("front", false):
+			sprite.z_index = FRONT_Z
+			add_child(sprite)
+		else:
+			_scenery.add_child(sprite)
 		var light := _catalog.prop_light(prop_name)
 		if not light.is_empty():
 			sprite.add_child(_make_light(light))
