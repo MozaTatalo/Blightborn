@@ -19,6 +19,15 @@ const STRIPS: Array[Dictionary] = [
 	{"file": "mid.png", "scroll": 0.3, "sink": 6.0},
 ]
 
+## Céu da hora do mundo, pintado por cima do céu noturno da arte: cor no
+## alto, cor no horizonte e o quanto cobrem (0 = só a arte). Ver [DayTint].
+var sky_top: Color = Color.BLACK
+var sky_low: Color = Color.BLACK
+var sky_cover: float = 0.0
+
+## Faixas em que o céu da hora é pintado (degraus, como na arte).
+const SKY_BANDS := 14
+
 var _painter: Node2D
 var _sky: Texture2D
 var _textures: Array[Texture2D] = []
@@ -48,6 +57,16 @@ func _paint() -> void:
 	var horizon := roundf(size.y * 0.5 - center.y)
 	_painter.draw_rect(Rect2(Vector2.ZERO, size), VOID)
 	_painter.draw_texture(_sky, Vector2(0.0, horizon - SKY_HORIZON))
+	if sky_cover > 0.0:
+		# Do alto da tela ao horizonte, em degraus; o que fica acima da arte
+		# leva a cor do alto.
+		var sky_start := minf(horizon - SKY_HORIZON, 0.0)
+		var band := (horizon + 6.0 - sky_start) / SKY_BANDS
+		for index: int in SKY_BANDS:
+			var color := sky_top.lerp(sky_low, pow(float(index) / (SKY_BANDS - 1), 1.6))
+			color.a = sky_cover
+			var from := floorf(sky_start + band * index)
+			_painter.draw_rect(Rect2(0.0, from, size.x, floorf(sky_start + band * (index + 1)) - from), color)
 	for index: int in STRIPS.size():
 		var texture := _textures[index]
 		var width := float(texture.get_width())

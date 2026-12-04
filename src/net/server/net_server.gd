@@ -21,6 +21,8 @@ const MAX_PACKET := 4096
 const LOGIN_PATIENCE := 360.0
 ## Tentativas de login por conexão.
 const LOGIN_TRIES := 5
+## De quantos em quantos passos o servidor repete a hora do mundo (20 s).
+const CLOCK_EVERY := 60 * 20
 
 ## Só aceita conexão desta máquina (o endereço em que ouve). Vazio = de qualquer lugar.
 var bind_ip: String = ""
@@ -42,6 +44,8 @@ var _next_id: int = 1
 ## sala -> quedas dela (ver [member ServerRoom.fallen]); dura mais que a sala.
 var _fallen: Dictionary[StringName, Dictionary] = {}
 var _local_only: bool = false
+## Adianto (s) do relógio do mundo; só os testes mexem (debug_hour).
+var _clock_offset: float = 0.0
 var _accounts := ServerAccounts.new()
 var _region := ServerRegion.new()
 ## Missões em andamento: nome da sala da missão -> missão.
@@ -116,6 +120,11 @@ func _physics_process(delta: float) -> void:
 			_region_sent = packet
 			for player: ServerPlayer in _players.values():
 				_send_packet(player.peer, packet)
+	# A hora do mundo anda sozinha em cada jogo; isto só a mantém acertada.
+	if tick % CLOCK_EVERY == 0:
+		var clock := _clock_packet()
+		for player: ServerPlayer in _players.values():
+			_send_packet(player.peer, clock)
 	if tick % 60 == 0 and _region.works.changed:
 		_works_changed()
 	if tick % 300 == 0:
@@ -367,6 +376,7 @@ func _welcome(player: ServerPlayer) -> void:
 	_send(player.peer, welcome, true)
 	_send_profile(player)
 	_send_packet(player.peer, _region_packet())
+	_send_packet(player.peer, _clock_packet())
 	_send_packet(player.peer, _board_packet())
 	_send_packet(player.peer, _works_packet())
 
@@ -829,6 +839,13 @@ func _on_request(player: ServerPlayer, buffer: StreamPeerBuffer) -> void:
 			"debug_event":
 				if _local_only:
 					_region.start_event(clampi(int(ask.get("kind", 0)), 0, ServerRegion.Event.size() - 1) as ServerRegion.Event)
+			"debug_hour":
+				if _local_only:
+					# Acerta o relógio do mundo para esta hora (0 a 24).
+					var wanted_hour := clampf(float(ask.get("value", DayCycle.NOON)), 0.0, 24.0)
+					_clock_offset += (wanted_hour - _world_hour()) / 24.0 * DayCycle.CYCLE_SECONDS
+					for other: ServerPlayer in _players.values():
+						_send_packet(other.peer, _clock_packet())
 			"debug_boss":
 				if _local_only:
 					_region.wake_boss()
@@ -847,6 +864,19 @@ func _on_request(player: ServerPlayer, buffer: StreamPeerBuffer) -> void:
 		if player.room != null:
 			player.room.respawn_player(player)
 			_announce(player.room, player)
+
+
+## A hora do mundo agora (0 a 24). Sai do relógio da máquina do servidor:
+## não precisa ser gravada e continua certa depois de um reinício.
+func _world_hour() -> float:
+	return DayCycle.hour_at(Time.get_unix_time_from_system(), _clock_offset)
+
+
+func _clock_packet() -> PackedByteArray:
+	var buffer := StreamPeerBuffer.new()
+	buffer.put_u8(NetProtocol.CLOCK)
+	buffer.put_float(_world_hour())
+	return buffer.data_array
 
 
 ## O estado da região como viaja: praga, faixa, tipo de trava e quanto falta dela.

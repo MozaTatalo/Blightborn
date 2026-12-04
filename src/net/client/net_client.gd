@@ -628,6 +628,8 @@ func _handle_packet(packet: PackedByteArray) -> void:
 		NetProtocol.SOS_BOARD:
 			var board: Variant = JSON.parse_string(buffer.get_utf8_string())
 			WorldState.set_sos_board(board if board is Array else [])
+		NetProtocol.CLOCK:
+			DayCycle.sync(buffer.get_float())
 		NetProtocol.REGION:
 			WorldState.plague = buffer.get_u8()
 			WorldState.plague_band = buffer.get_u8()
@@ -868,6 +870,7 @@ func _go_offline() -> void:
 	_enemies.clear()
 	_release_hero()
 	WorldState.plague = -1
+	DayCycle.forget()
 	WorldState.region_event = 0
 	WorldState.global_boss_awake = false
 	WorldState.set_sos_board([])

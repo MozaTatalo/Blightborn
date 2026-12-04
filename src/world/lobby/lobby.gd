@@ -31,6 +31,8 @@ func _ready() -> void:
 	hero.play_animation(&"idle")
 	# No Refúgio a mana não acaba: é onde se experimenta a classe.
 	hero.mana.infinite = true
+	# A hora do mundo pinta o Refúgio como pinta as salas lá fora.
+	DayTint.attach(self, get_node_or_null(^"Darkness") as CanvasModulate, map)
 	if camera:
 		camera.snap_to_target()
 	# O Refúgio é uma sala do servidor: os outros jogadores aparecem aqui.

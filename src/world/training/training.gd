@@ -20,6 +20,7 @@ func _ready() -> void:
 		return
 	hero.mana.infinite = true
 	hero.free_skills = true
+	DayTint.attach(self, get_node_or_null(^"Darkness") as CanvasModulate, map)
 	hero.set_facing(Vector2.RIGHT)
 	hero.play_animation(&"idle")
 	if dummy:

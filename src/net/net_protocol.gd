@@ -6,7 +6,7 @@ extends RefCounted
 ## Ver docs/04_Sistemas/Arquitetura Online.md.
 
 ## Sobe sempre que uma mensagem ou regra de simulação muda.
-const VERSION := 40
+const VERSION := 41
 const PORT := 24565
 const MAX_PLAYERS := 64
 const TICK_RATE := 60
@@ -71,6 +71,8 @@ const MISSION_ABANDONED := 2
 const SOS_BOARD := 23
 ## As obras da região: quanto falta, quais estão de pé (JSON).
 const WORKS := 24
+## A hora do mundo (0 a 24), igual para todos. Ver [DayCycle].
+const CLOCK := 25
 
 ## Tipos de acontecimento ([constant EVENT]).
 const EV_ENEMY_HIT := 1

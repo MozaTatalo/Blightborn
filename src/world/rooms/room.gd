@@ -29,6 +29,9 @@ func _ready() -> void:
 	var layout := map.layout
 	if darkness:
 		darkness.color = layout.darkness
+	# A hora do mundo só pinta o mundo aberto; a missão fica como foi pintada.
+	if WorldState.mission_id == &"":
+		DayTint.attach(self, darkness, map)
 	# Sala aberta direto (editor, teste): começa uma incursão vazia.
 	if not RunRecord.in_run:
 		RunRecord.begin_run()
