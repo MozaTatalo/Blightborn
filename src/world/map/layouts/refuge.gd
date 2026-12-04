@@ -95,12 +95,12 @@ static func _tents(layout: MapLayout) -> void:
 	layout.add_marker(&"training", 632)
 	layout.add_prop(&"laundry", 702)
 	# O canteiro das obras da região: o que todos erguem juntos.
-	layout.add_prop(&"crate", 774)
-	layout.add_prop(&"barrel", 800)
-	layout.add_prop(&"sacks", 832)
-	layout.add_marker(&"works", 800)
-	layout.add_prop(&"bell_frame", 880)
-	layout.add_marker(&"bell", 880)
+	layout.add_prop(&"crate", 758)
+	layout.add_prop(&"barrel", 784)
+	layout.add_prop(&"sacks", 812)
+	layout.add_marker(&"works", 784)
+	layout.add_prop(&"bell_frame", 860)
+	layout.add_marker(&"bell", 860)
 
 
 ## A capela: o altar debaixo do vitral, a santa que ainda ouve e os mortos.
