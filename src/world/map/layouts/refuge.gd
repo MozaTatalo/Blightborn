@@ -93,14 +93,14 @@ static func _tents(layout: MapLayout) -> void:
 	# A passagem para o Pátio de Treino.
 	layout.add_prop(&"stake_skull", 632)
 	layout.add_marker(&"training", 632)
-	layout.add_prop(&"laundry", 702)
+	layout.add_prop(&"laundry", 692)
 	# O canteiro das obras da região: o que todos erguem juntos.
-	layout.add_prop(&"crate", 758)
-	layout.add_prop(&"barrel", 784)
-	layout.add_prop(&"sacks", 812)
-	layout.add_marker(&"works", 784)
-	layout.add_prop(&"bell_frame", 860)
-	layout.add_marker(&"bell", 860)
+	layout.add_prop(&"crate", 734)
+	layout.add_prop(&"barrel", 758)
+	layout.add_prop(&"sacks", 784)
+	layout.add_marker(&"works", 758)
+	layout.add_prop(&"bell_frame", 838)
+	layout.add_marker(&"bell", 838)
 
 
 ## A capela: o altar debaixo do vitral, a santa que ainda ouve e os mortos.
@@ -122,10 +122,10 @@ static func _courtyard(layout: MapLayout) -> void:
 	layout.add_prop(&"campfire", CAMP)
 	layout.add_marker(&"campfire", CAMP)
 	layout.add_prop(&"bedroll", CAMP - 44)
-	layout.add_prop(&"banner_furled", 1356)
-	layout.add_marker(&"banner", 1356)
-	layout.add_prop(&"beacon", 1394)
-	layout.add_marker(&"beacon", 1394)
+	layout.add_prop(&"banner_furled", 1344)
+	layout.add_marker(&"banner", 1344)
+	layout.add_prop(&"beacon", 1636)
+	layout.add_marker(&"beacon", 1636)
 
 
 ## A Brecha: o arco, os braseiros que a vigiam e a praga vazando por baixo.
@@ -135,7 +135,6 @@ static func _gate(layout: MapLayout) -> void:
 	layout.add_marker(&"arena_gate", gate)
 	layout.add_prop(&"brazier", gate - 84)
 	layout.add_prop(&"brazier", gate + 84)
-	layout.add_prop(&"stake_skull", gate + 104)
 	layout.add_prop(&"blight_small", gate - 52)
 
 
@@ -143,7 +142,7 @@ static func _gate(layout: MapLayout) -> void:
 ## parada de quem vai para a estrada. A banca da Abigail e as bancas ainda
 ## sem dono, à espera de quem as ocupe.
 static func _market(layout: MapLayout) -> void:
-	layout.add_prop(&"well", 1680)
+	layout.add_prop(&"well", 1704)
 	layout.add_prop(&"stall_1", 1806)
 	layout.add_marker(&"stall_smith", 1806)
 	layout.add_prop(&"stall_0", 1966)

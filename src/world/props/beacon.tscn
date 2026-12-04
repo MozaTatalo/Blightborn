@@ -11,11 +11,11 @@ shader = ExtResource("4_tint")
 [node name="Beacon" type="Node2D"]
 script = ExtResource("1_beacon")
 base_prop = &"beacon"
-ember_height = 78.0
+ember_height = 92.0
 
 [node name="Flame" type="Sprite2D" parent="."]
 material = SubResource("Material_flame")
-position = Vector2(0, -62)
+position = Vector2(0, -76)
 scale = Vector2(2.4, 2.4)
 texture = ExtResource("3_flame")
 centered = false
@@ -23,7 +23,7 @@ offset = Vector2(-8, -20)
 hframes = 8
 
 [node name="Fire" type="PointLight2D" parent="."]
-position = Vector2(0, -74)
+position = Vector2(0, -88)
 color = Color(1, 0.6, 0.3, 1)
 energy = 1.5
 script = ExtResource("2_light")

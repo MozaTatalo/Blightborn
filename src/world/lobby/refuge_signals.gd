@@ -8,7 +8,9 @@ extends Node2D
 ## Só mostra: quem decide tudo é o servidor, pelo [code]WorldState[/code].
 
 ## Altura (px) do eixo do sino acima do chão, no cavalete.
-const BELL_HANG := 80.0
+const BELL_HANG := 71.0
+## O sino pende um nada à direita do meio do cavalete (px).
+const BELL_SHIFT := 2.0
 ## Badaladas por chamado e o tempo entre elas (s).
 const TOLLS := 3
 const TOLL_GAP := 1.1
@@ -30,7 +32,7 @@ func setup(map: ArenaMap) -> void:
 	_bell = Node2D.new()
 	_bell.name = "Bell"
 	add_child(_bell)
-	_bell.global_position = map.marker_position(&"bell") + Vector2(0.0, -BELL_HANG)
+	_bell.global_position = map.marker_position(&"bell") + Vector2(BELL_SHIFT, -BELL_HANG)
 	var bronze := catalog.make_sprite(&"bell")
 	bronze.position = Vector2(0.0, catalog.prop_height(&"bell"))
 	_bell.add_child(bronze)
