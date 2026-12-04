@@ -79,13 +79,17 @@ static func build() -> RoomLayout:
 
 	# As três entradas: o arco de serviço (Estrada), o portal do Colosso e
 	# a boca da cripta (Ossário).
-	room.add_facade(&"gate_cistern", -2.0)
-	room.add_gateway(&"west", 30.0, 68.0, false)
-	room.add_facade(&"gate_colossus", SIZE.x + 2.0, step * 8)
+	# Cada porta é a mesma peça dos dois lados, cortada ao meio pela borda:
+	# metade aparece aqui, a outra metade na sala vizinha.
+	room.add_facade(&"gate_aqueduct", 0.0)
+	room.add_gateway(&"west", 30.0, 62.0, false)
+	room.add_facade(&"gate_colossus", SIZE.x, step * 8)
 	room.add_gateway(&"east", 30.0, 82.0, false)
 	# As velas do portal só ardem enquanto o Colosso está de pé.
 	room.add_omen(SIZE.x - 30.0, step * 8 + 50.0, Color(1.0, 0.22, 0.16), &"colossus_nave", 90.0)
 	room.add_prop(&"crypt_hatch", 776.0)
+	# As raízes que se veem do Ossário descem por este poço.
+	room.add_dangling(&"hang_roots", (PIT.x + PIT.y) * 0.5, -4.0)
 	room.add_hanging(&"hang_ladder", (TOP_GAP.x + TOP_GAP.y) * 0.5, -16.0)
 	room.add_prop(&"brazier", 100.0)
 	room.add_prop(&"pillar", 210.0)

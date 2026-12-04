@@ -350,6 +350,12 @@ func add_hanging(prop_name: StringName, x: float, drop: float = 0.0, flip: bool 
 	props.append({"name": prop_name, "at": Vector2(x, -size.y + drop), "flip": flip, "hang": true})
 
 
+## Peça pendurada com o alto a [param lift] px do chão (negativo = abaixo
+## dele: dentro de um poço).
+func add_dangling(prop_name: StringName, x: float, lift: float, flip: bool = false) -> void:
+	props.append({"name": prop_name, "at": Vector2(x, -lift), "flip": flip, "hang": true})
+
+
 ## Fachada de um portão em sala fechada: desenhada por cima das paredes (e
 ## atrás dos atores), para a parede da borda continuar em volta dela.
 func add_facade(prop_name: StringName, x: float, lift: float = 0.0, flip: bool = false) -> void:

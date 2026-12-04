@@ -81,7 +81,7 @@ static func build() -> RoomLayout:
 	room.add_prop(&"dead_tree_0", 1570.0, 44.0)
 	room.add_prop(&"stake_body", 1660.0)
 	# A boca do aqueduto que leva à Cisterna, cortada pela borda.
-	room.add_prop(&"gate_aqueduct", SIZE.x + 2.0)
+	room.add_prop(&"gate_aqueduct", SIZE.x)
 	room.add_gateway(&"east", 30.0, 62.0)
 	room.add_prop(&"brazier", 1812.0)
 	room.add_prop(&"blight_small", 1850.0)

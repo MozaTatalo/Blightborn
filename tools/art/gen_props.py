@@ -53,7 +53,7 @@ PIXELLAB_SCALE = {
     "weapon_rack": 0.45, "camp_table": 0.42, "gibbet": 0.62, "crate_stack": 0.42, "gate_tower": 0.84, "gate_tower_out": 0.84, "tower_hoarding": 0.84, "tower_crest": 0.84,
     "training_dummy": 0.45, "training_dummy_a": 0.45, "stake_skull": 0.5, "stake_body": 0.55,
     "grave_tilted": 0.4, "rubble_1": 0.4,
-    "gate_cistern": 0.8, "gate_colossus": 0.9, "gate_nave": 0.9, "crypt_hatch": 0.8, "trapdoor": 0.6,
+    "gate_cistern": 0.8, "gate_colossus": 0.9, "gate_nave": 0.9, "gate_skulls": 0.9, "crypt_hatch": 0.8, "trapdoor": 0.6,
     "floor_collapse": 0.65, "colossus_skull": 0.7, "hang_roots": 0.84, "hang_ladder": 0.84, "hang_beams": 0.84,
     "keep_gate": 0.62, "window_lit": 0.42, "window_dark": 0.42, "pennant": 0.42,
 }

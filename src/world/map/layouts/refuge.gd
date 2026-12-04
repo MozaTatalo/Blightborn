@@ -173,7 +173,8 @@ static func _market(layout: MapLayout) -> void:
 
 ## A torre do portão fica na frente dos atores: quem sai some por baixo dela.
 static func _exit(layout: MapLayout) -> void:
-	layout.add_prop(&"gate_tower", LENGTH + 42.0)
+	# A mesma peça que se vê do lado de fora, na Estrada.
+	layout.add_prop(&"gate_tower_out", LENGTH + 42.0)
 
 
 static func _scatter(layout: MapLayout, rng: RandomNumberGenerator) -> void:

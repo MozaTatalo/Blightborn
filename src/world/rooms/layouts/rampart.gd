@@ -59,6 +59,9 @@ static func build() -> RoomLayout:
 	room.add_wall_row(rng, 50, 53, 1.0, 2.6)
 	room.add_prop(&"brazier", 70.0)
 	room.add_prop(&"trapdoor", 146.0, 0.0, true)
+	# O que se vê pendurado lá embaixo começa aqui, na boca de cada poço.
+	room.add_dangling(&"hang_ladder", (PIT.x + PIT.y) * 0.5, 14.0)
+	room.add_dangling(&"hang_beams", (DROP.x + DROP.y) * 0.5, -2.0)
 	room.add_prop(&"crate", 326.0)
 	room.add_prop(&"barrel", 352.0)
 	room.add_prop(&"stake_skull", 440.0)

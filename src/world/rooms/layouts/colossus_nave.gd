@@ -39,7 +39,8 @@ static func build() -> RoomLayout:
 
 	room.add_boss(&"colossus", &"colossus", "O Colosso de Carcaças", 770.0)
 
-	room.add_facade(&"gate_nave", -2.0)
+	# O portal do Colosso: a outra metade da peça que se vê na Cisterna.
+	room.add_facade(&"gate_colossus", 0.0)
 	room.add_gateway(&"west", 30.0, 82.0, false)
 	room.add_hanging(&"hang_beams", (TOP_GAP.x + TOP_GAP.y) * 0.5, -16.0)
 	# O troféu do Colosso, pendurado no meio da nave.
