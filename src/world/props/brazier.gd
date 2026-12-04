@@ -20,8 +20,9 @@ var _ember_left: float = 0.0
 func _ready() -> void:
 	_time = randf() * 10.0
 	var base := PropCatalog.shared().make_sprite(base_prop)
+	# A base fica na frente da chama: o fogo sai de dentro do recipiente.
 	add_child(base)
-	move_child(base, 0)
+	move_child(base, _flame.get_index() + 1)
 
 
 func _process(delta: float) -> void:

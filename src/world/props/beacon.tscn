@@ -15,15 +15,15 @@ ember_height = 92.0
 
 [node name="Flame" type="Sprite2D" parent="."]
 material = SubResource("Material_flame")
-position = Vector2(0, -76)
-scale = Vector2(2.4, 2.4)
+position = Vector2(0, -83)
+scale = Vector2(1, 1)
 texture = ExtResource("3_flame")
 centered = false
-offset = Vector2(-8, -20)
+offset = Vector2(-16, -44)
 hframes = 8
 
 [node name="Fire" type="PointLight2D" parent="."]
-position = Vector2(0, -88)
+position = Vector2(0, -92)
 color = Color(1, 0.6, 0.3, 1)
 energy = 1.5
 script = ExtResource("2_light")

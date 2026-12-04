@@ -57,7 +57,7 @@ def ground_bits() -> dict[str, np.ndarray]:
 
 # --- Fogo ----------------------------------------------------------------------------
 
-def flame_sheet(frames: int = 8, width: int = 16, height: int = 20) -> np.ndarray:
+def flame_sheet(frames: int = 8, width: int = 32, height: int = 44) -> np.ndarray:
     """Chama em laço: gota de fogo com línguas que sobem. Âncora na base, ao centro."""
     sheet = np.zeros((height, width * frames, 4), dtype=np.uint8)
     ramp = RAMPS["fire"]
@@ -67,12 +67,12 @@ def flame_sheet(frames: int = 8, width: int = 16, height: int = 20) -> np.ndarra
     for frame in range(frames):
         phase = frame / frames * 2 * np.pi
         sway = 0.22 * np.sin(phase + y * 4.0) * y + 0.1 * np.sin(2 * phase + y * 9.0) * y
-        lick = 0.12 * np.sin(3 * phase + px * 1.3)
+        lick = 0.12 * np.sin(3 * phase + px * 0.65) + 0.05 * np.sin(phase - px * 1.7)
         top = 0.78 + 0.12 * np.sin(phase * 2 + 1.0) + lick
-        half_width = 0.72 * np.sqrt(np.clip(1 - (y / top) ** 1.6, 0, 1)) * (0.55 + 0.45 * np.clip(y * 5, 0, 1))
+        half_width = 0.72 * np.sqrt(np.clip(1 - (y / top) ** 1.6, 0, 1)) * (0.8 + 0.2 * np.clip(y * 6, 0, 1))
         heat = 1 - np.abs(x - sway) / np.maximum(half_width, 1e-3)
         heat = np.where(y < top, heat, -1) - y * 0.35
-        flicker = (hash2(px + frame * 7, py, 3) - 0.5) * 0.18
+        flicker = (hash2(px + frame * 7, py, 3) - 0.5) * 0.14
         level = heat + flicker
         cell = sheet[:, frame * width:(frame + 1) * width]
         for threshold, tone in ((0.0, 2), (0.18, 3), (0.38, 4), (0.58, 5), (0.78, 6)):
@@ -80,7 +80,7 @@ def flame_sheet(frames: int = 8, width: int = 16, height: int = 20) -> np.ndarra
             cell[mask, :3] = ramp[tone]
             cell[mask, 3] = 255
         # Fagulhas soltas acima da chama.
-        spark = (hash2(px + frame * 3, (py + frame * 2) // 1, 9) > 0.992) & (y > 0.55) & (np.abs(x) < 0.5)
+        spark = (hash2(px + frame * 3, (py + frame * 2) // 1, 9) > 0.996) & (y > 0.6) & (np.abs(x) < 0.5)
         cell[spark & (cell[..., 3] == 0)] = (*ramp[4], 255)
     return sheet
 
