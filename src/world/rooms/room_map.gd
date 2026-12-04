@@ -172,6 +172,7 @@ func _build_props() -> void:
 			continue
 		var sprite := _catalog.make_sprite(prop_name)
 		sprite.position = at.round()
+		sprite.flip_h = prop.get("flip", false)
 		_scenery.add_child(sprite)
 		var light := _catalog.prop_light(prop_name)
 		if not light.is_empty():

@@ -301,8 +301,8 @@ func add_back_wall(x: float, base: float, width: float, height: float) -> void:
 	back_walls.append(Rect2(x, -base - height, width, height))
 
 
-func add_prop(prop_name: StringName, x: float, lift: float = 0.0) -> void:
-	props.append({"name": prop_name, "at": Vector2(x, -lift)})
+func add_prop(prop_name: StringName, x: float, lift: float = 0.0, flip: bool = false) -> void:
+	props.append({"name": prop_name, "at": Vector2(x, -lift), "flip": flip})
 
 
 func add_decal(decal_name: StringName, x: float, lift: float = 0.0, flip: bool = false) -> void:
