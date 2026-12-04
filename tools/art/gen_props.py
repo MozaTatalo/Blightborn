@@ -46,30 +46,29 @@ PIXELLAB = Path(__file__).parent / "props_pixellab"
 PIXELLAB_SCALE = {
     "stall_0": 0.7, "stall_1": 0.7, "stall_2": 0.7, "well": 0.62, "altar": 0.55,
     "war_board": 0.65, "cart": 0.6, "laundry": 0.6, "cauldron": 0.7, "sacks": 0.6,
-    "anvil": 0.55, "grave_cross": 0.6, "bedroll": 0.6, "statue": 0.85,
+    "anvil": 0.55, "barrel": 0.5, "crate": 0.5, "grave_cross": 0.6, "bedroll": 0.6, "statue": 0.85,
 }
-## Afundamento fixo de uma peça (linhas da base escondidas pelo chão). Sem
-## entrada aqui, o afundamento é medido no desenho (ver ``_sink``).
-PIXELLAB_SINK: dict[str, int] = {"cart": 0}
-PIXELLAB_SINK_MAX = 12
-## Quantas linhas da base ficam enterradas, cobertas pela borda do piso
-## (as peças são desenhadas atrás dele).
-PIXELLAB_STEP = 5
+## Quantas linhas da base de cada peça ficam enterradas atrás do piso. O
+## Italo quer as peças inteiras, apoiadas em cima da linha do piso (0).
+PIXELLAB_SINK: dict[str, int] = {}
+PIXELLAB_SINK_DEFAULT = 0
+## Peças que vieram do PixelLab com a base torta (estacas e pontas de corda
+## abaixo do corpo, pedestal em leve perspectiva): o que sobra abaixo da
+## primeira linha "cheia" é cortado, para a base ficar reta sobre o piso.
+PIXELLAB_FLAT_BASE = {"tent", "tent_b", "pavilion", "statue"}
+PIXELLAB_FLAT_MAX = 12
 
 
-def _sink(pixels: np.ndarray) -> int:
-    """Quantas linhas da base enterrar para a peça pisar no chão: estacas,
-    pontas de corda e o contorno de baixo ficam sob o piso, e a primeira
-    linha "cheia" do corpo encosta nele."""
+def _loose_rows(pixels: np.ndarray) -> int:
+    """Quantas linhas soltas há abaixo da base cheia da peça."""
     solid = pixels[..., 3] > 127
-    height = solid.shape[0]
     counts = solid.sum(axis=1)[::-1]  # de baixo para cima
-    band = counts[: max(4, height // 4)]
+    band = counts[: max(4, solid.shape[0] // 4)]
     full = band.max() * 0.6
-    for row, count in enumerate(counts[:PIXELLAB_SINK_MAX]):
+    for row, count in enumerate(counts[:PIXELLAB_FLAT_MAX]):
         if count >= full:
-            return row + 1
-    return PIXELLAB_SINK_MAX
+            return row
+    return PIXELLAB_FLAT_MAX
 
 
 def _shrink(image: Image.Image, factor: float) -> Image.Image:
@@ -92,8 +91,8 @@ def _shrink(image: Image.Image, factor: float) -> Image.Image:
 def register_pixellab() -> None:
     """Peças desenhadas no PixelLab (``props_pixellab/<nome>.png``) entram no
     lugar das geradas com o mesmo nome. O recorte é justo; a âncora fica no
-    meio da base, algumas linhas acima do fim do desenho (a peça afunda um
-    pouco no chão). Luz e tipo da peça gerada são mantidos."""
+    meio da base, que apoia em cima da linha do piso. Luz e tipo da peça
+    gerada são mantidos."""
     for path in sorted(PIXELLAB.glob("*.png")):
         name = path.stem
         image = Image.open(path).convert("RGBA")
@@ -106,15 +105,15 @@ def register_pixellab() -> None:
         pixels[..., 3] = np.where(pixels[..., 3] > 127, 255, 0)
         pixels[pixels[..., 3] == 0] = 0
         height, width = pixels.shape[:2]
-        # Corta o que ficaria solto embaixo (estacas, pontas de corda) e
-        # enterra PIXELLAB_STEP linhas da base atrás da borda do piso.
-        sink = PIXELLAB_SINK.get(name, _sink(pixels) - 1)
-        if sink > 0:
-            pixels = pixels[: height - sink]
-            height -= sink
+        if name in PIXELLAB_FLAT_BASE:
+            loose = _loose_rows(pixels)
+            if loose > 0:
+                pixels = pixels[: height - loose]
+                height -= loose
+        sink = PIXELLAB_SINK.get(name, PIXELLAB_SINK_DEFAULT)
         entry = PROPS.get(name, {"kind": "prop"})
-        entry["anchor"] = [width // 2, height - PIXELLAB_STEP]
-        entry["height"] = height - PIXELLAB_STEP
+        entry["anchor"] = [width // 2, height - sink]
+        entry["height"] = height - sink
         SPRITES[name] = pixels.astype(np.uint8)
         PROPS[name] = entry
 

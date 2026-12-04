@@ -31,7 +31,7 @@ O Refúgio é um **castelo tomado pelos sobreviventes** (2026-12-03): 1792 px de
 
 | Andar | O que tem | Pontos nomeados |
 |---|---|---|
-| **Andaime de vigia** (em cima, sobre as barracas; escada na ponta direita, ao lado da capela) | passagem para o Pátio de Treino, canteiro das obras, sino de alarme | `training`, `works`, `bell` |
+| **Canto de trabalho** (no térreo, entre as barracas e a capela; o andaime e a escada saíram em 2026-12-04, a pedido do Italo) | passagem para o Pátio de Treino, canteiro das obras, sino de alarme | `training`, `works`, `bell` |
 | **Térreo** | barracas, capela com a santa (talentos), torre de menagem com a fogueira grande (heróis), mural da região, estandarte, farol, a Brecha (missões), poço, torre do portão (saída) | `camp_tents`, `camp_pot`, `shrine`, `campfire`, `region_board`, `banner`, `beacon`, `arena_gate` |
 | **Rua dos lojistas** (no térreo, entre a Brecha e a saída; pedido do Italo em 2026-12-03) | banca da Abigail e duas bancas montadas, ainda sem dono; as bancas ficam com um vão de uns 50 px entre elas (nem coladas, nem longe) | `collector`, `stall_smith`, `stall_apothecary` |
 

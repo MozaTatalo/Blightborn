@@ -3,24 +3,20 @@ extends RefCounted
 ## Layout "O Refúgio": o castelo que os sobreviventes tomaram (lobby), em
 ## plataforma de lado. É o único lugar seguro: não há inimigos aqui.
 ##
-## Uma muralha com ameias de 73 peças e
-## dois andares ligados por uma escada em rampa (ver [Stairs]):
-## - [b]térreo[/b], da esquerda para a direita: o bairro das barracas, a
-##   escada do andaime, a capela com a santa (talentos), o pátio da torre de
-##   menagem (fogueira grande, mural da região, estandarte e farol), a
-##   Brecha (missões), a rua dos lojistas (a banca da Abigail e as bancas
-##   ainda sem dono) e a torre do portão, que é a saída para a Estrada dos
-##   Enforcados;
-## - [b]andaime de vigia[/b] (em cima, sobre as barracas): a passagem para o
-##   Pátio de Treino, o canteiro das obras e o sino de alarme. Sobe-se pela
-##   ponta direita, ao lado da capela.
+## Uma muralha com ameias de 73 peças, tudo no térreo (o andaime de vigia e
+## a escada saíram a pedido do Italo em 2026-12-04). Da esquerda para a
+## direita: o bairro das barracas, a passagem para o Pátio de Treino, o
+## canteiro das obras e o sino de alarme, a capela com a santa (talentos), o
+## pátio da torre de menagem (mural da região, fogueira grande, estandarte e
+## farol), a Brecha (missões), a rua dos lojistas (a banca da Abigail e as
+## bancas ainda sem dono) e a torre do portão, que é a saída para a Estrada
+## dos Enforcados.
 ##
 ## Pontos nomeados (ver [member MapLayout.markers]): [code]arena_gate[/code],
 ## [code]campfire[/code], [code]shrine[/code], [code]collector[/code],
 ## [code]training[/code], [code]works[/code], [code]region_board[/code],
-## [code]beacon[/code], [code]bell[/code], [code]banner[/code], as bancas
-## sem dono [code]stall_apothecary[/code] e [code]stall_smith[/code], e a
-## placa [code]sign_deck[/code].
+## [code]beacon[/code], [code]bell[/code], [code]banner[/code] e as bancas
+## sem dono [code]stall_apothecary[/code] e [code]stall_smith[/code].
 
 const LENGTH := 2336.0
 ## Centro do pátio: a fogueira grande, ao pé da torre de menagem.
@@ -36,12 +32,6 @@ const CHAPEL_LAST := 30
 ## Peças do muro do fundo ocupadas pelo arco da Brecha (4 peças).
 const GATE_FIRST := 45
 const GATE_LAST := 48
-## Altura do andaime de vigia acima do chão (px): alto o bastante para as
-## barracas grandes caberem embaixo.
-const DECK := 160.0
-## Pé da escada do andaime: na ponta direita dele, colado na capela.
-const DECK_FOOT := 856.0
-
 const SCATTER: Array[StringName] = [
 	&"pebbles_11", &"pebbles_12", &"pebbles_11", &"weeds_0", &"weeds_1", &"weeds_2", &"weeds_1", &"bones_2", &"planks",
 ]
@@ -57,7 +47,6 @@ static func build(layout_seed: int) -> MapLayout:
 	# A ponta direita é aberta: dali sai a estrada para o mundo.
 	layout.open_right = true
 	_back_wall(layout, rng)
-	_deck(layout)
 	_tents(layout)
 	_chapel(layout)
 	_courtyard(layout)
@@ -92,30 +81,8 @@ static func _back_wall(layout: MapLayout, rng: RandomNumberGenerator) -> void:
 			layout.walls[column] = &"palisade_u_%d" % rng.randi_range(0, 1)
 
 
-## O andaime de vigia: sobe-se pela escada da ponta direita, ao lado da
-## capela. Lá em cima fica o que é trabalho: o treino, as obras da região e
-## o sino.
-static func _deck(layout: MapLayout) -> void:
-	var top := layout.add_stairs(DECK_FOOT, 0.0, DECK, -1.0)
-	layout.add_marker(&"sign_deck", DECK_FOOT - 20.0, 44.0)
-	layout.add_platform(8.0, DECK, top - 8.0)
-	# A passagem para o Pátio de Treino.
-	layout.add_prop(&"stake_skull", 128, DECK)
-	layout.add_marker(&"training", 120, DECK)
-	# O canteiro das obras da região: o que todos erguem juntos.
-	layout.add_prop(&"crate", 320, DECK)
-	layout.add_prop(&"barrel", 346, DECK)
-	layout.add_prop(&"sacks", 382, DECK)
-	layout.add_marker(&"works", 330, DECK)
-	layout.add_prop(&"bell_frame", 520, DECK)
-	layout.add_marker(&"bell", 520, DECK)
-	# Debaixo da escada: o varal e o que não coube em lugar nenhum.
-	layout.add_prop(&"laundry", 688)
-	layout.add_prop(&"barrel", 764)
-	layout.add_prop(&"crate", 790)
-
-
-## Onde se dorme, debaixo do andaime: lona, trapo e o panelão de todo dia.
+## O bairro das barracas: onde se dorme (lona, trapo e o panelão de todo
+## dia) e, logo ao lado, o que é trabalho: o treino, as obras e o sino.
 static func _tents(layout: MapLayout) -> void:
 	layout.add_prop(&"tent_b", 114)
 	layout.add_prop(&"pavilion", 356)
@@ -123,6 +90,17 @@ static func _tents(layout: MapLayout) -> void:
 	layout.add_marker(&"camp_pot", 248)
 	layout.add_prop(&"tent", 528)
 	layout.add_marker(&"camp_tents", 440)
+	# A passagem para o Pátio de Treino.
+	layout.add_prop(&"stake_skull", 632)
+	layout.add_marker(&"training", 632)
+	layout.add_prop(&"laundry", 702)
+	# O canteiro das obras da região: o que todos erguem juntos.
+	layout.add_prop(&"crate", 774)
+	layout.add_prop(&"barrel", 800)
+	layout.add_prop(&"sacks", 832)
+	layout.add_marker(&"works", 800)
+	layout.add_prop(&"bell_frame", 880)
+	layout.add_marker(&"bell", 880)
 
 
 ## A capela: o altar debaixo do vitral, a santa que ainda ouve e os mortos.

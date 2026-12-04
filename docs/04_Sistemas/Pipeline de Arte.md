@@ -185,4 +185,4 @@ O Italo achou feias as bancas, as barracas e a santa feitas pelo gerador e autor
 - **Tamanho:** as peças vêm grandes. Reduzir no `PIXELLAB_SCALE` (média por área + paleta da própria peça) segura bem o detalhe e não gasta geração.
 - **Regra do Italo:** mandar a folha das peças para ele aprovar antes de pôr no jogo.
 - Para trocar ou acrescentar uma peça: salvar o PNG na pasta com o nome da peça e rodar `python tools/art/gen_props.py`.
-- **Assentar no chão (pedido do Italo, 2026-12-04):** as peças ficam ATRÁS do piso, como o resto do cenário. O gerador corta o que fica solto embaixo (estacas, pontas de corda; `_sink`) e enterra `PIXELLAB_STEP` (5) linhas da base, que a borda do piso cobre. Testei pôr as peças na frente do piso e ele não quis; a borda do piso também não muda.
+- **Apoio no chão (decisão final do Italo, 2026-12-04):** as peças ficam atrás do piso, como o resto do cenário, INTEIRAS e com a base apoiada exatamente em cima da linha do piso, como na folha de aprovação (`PIXELLAB_SINK_DEFAULT = 0`). Foram testadas e recusadas: peças na frente do piso e peças com a base enterrada.

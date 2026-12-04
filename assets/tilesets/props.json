@@ -3,9 +3,9 @@
 		"altar": {
 			"anchor": [
 				43,
-				64
+				69
 			],
-			"height": 64,
+			"height": 69,
 			"kind": "prop",
 			"region": [
 				0,
@@ -17,12 +17,12 @@
 		"anvil": {
 			"anchor": [
 				19,
-				26
+				31
 			],
-			"height": 26,
+			"height": 31,
 			"kind": "prop",
 			"region": [
-				278,
+				341,
 				889,
 				38,
 				31
@@ -36,7 +36,7 @@
 			"height": 129,
 			"kind": "prop",
 			"region": [
-				307,
+				269,
 				247,
 				15,
 				129
@@ -50,7 +50,7 @@
 			"height": 129,
 			"kind": "prop",
 			"region": [
-				323,
+				285,
 				247,
 				53,
 				129
@@ -58,16 +58,16 @@
 		},
 		"barrel": {
 			"anchor": [
-				11,
-				29
+				14,
+				34
 			],
-			"height": 29,
+			"height": 34,
 			"kind": "prop",
 			"region": [
-				349,
+				198,
 				889,
-				22,
-				29
+				28,
+				34
 			]
 		},
 		"barrel_broken": {
@@ -78,7 +78,7 @@
 			"height": 25,
 			"kind": "prop",
 			"region": [
-				0,
+				21,
 				932,
 				22,
 				25
@@ -101,12 +101,12 @@
 		"bedroll": {
 			"anchor": [
 				23,
-				14
+				19
 			],
-			"height": 14,
+			"height": 19,
 			"kind": "prop",
 			"region": [
-				103,
+				97,
 				932,
 				46,
 				19
@@ -120,8 +120,8 @@
 			"height": 26,
 			"kind": "prop",
 			"region": [
-				473,
-				889,
+				0,
+				932,
 				20,
 				26
 			]
@@ -182,7 +182,7 @@
 				"height": 12
 			},
 			"region": [
-				317,
+				380,
 				889,
 				31,
 				30
@@ -206,7 +206,7 @@
 				"height": 7
 			},
 			"region": [
-				173,
+				167,
 				932,
 				18,
 				18
@@ -234,7 +234,7 @@
 			"height": 13,
 			"kind": "prop",
 			"region": [
-				353,
+				347,
 				932,
 				39,
 				13
@@ -258,7 +258,7 @@
 				"height": 10
 			},
 			"region": [
-				150,
+				144,
 				932,
 				22,
 				19
@@ -267,9 +267,9 @@
 		"cart": {
 			"anchor": [
 				47,
-				81
+				86
 			],
-			"height": 81,
+			"height": 86,
 			"kind": "prop",
 			"region": [
 				140,
@@ -281,9 +281,9 @@
 		"cauldron": {
 			"anchor": [
 				28,
-				45
+				50
 			],
-			"height": 45,
+			"height": 50,
 			"kind": "prop",
 			"light": {
 				"color": [
@@ -318,16 +318,16 @@
 		},
 		"crate": {
 			"anchor": [
-				13,
-				23
+				16,
+				33
 			],
-			"height": 23,
+			"height": 33,
 			"kind": "prop",
 			"region": [
-				23,
-				932,
-				26,
-				23
+				274,
+				889,
+				33,
+				33
 			]
 		},
 		"dead_tree_0": {
@@ -413,9 +413,9 @@
 		"grave_cross": {
 			"anchor": [
 				16,
-				41
+				46
 			],
-			"height": 41,
+			"height": 46,
 			"kind": "prop",
 			"region": [
 				426,
@@ -432,7 +432,7 @@
 			"height": 29,
 			"kind": "prop",
 			"region": [
-				372,
+				412,
 				889,
 				26,
 				29
@@ -446,7 +446,7 @@
 			"height": 28,
 			"kind": "prop",
 			"region": [
-				399,
+				439,
 				889,
 				26,
 				28
@@ -469,9 +469,9 @@
 		"laundry": {
 			"anchor": [
 				47,
-				71
+				76
 			],
-			"height": 71,
+			"height": 76,
 			"kind": "prop",
 			"region": [
 				291,
@@ -539,9 +539,9 @@
 		"pavilion": {
 			"anchor": [
 				81,
-				120
+				125
 			],
-			"height": 120,
+			"height": 125,
 			"kind": "prop",
 			"region": [
 				0,
@@ -656,7 +656,7 @@
 			"height": 13,
 			"kind": "prop",
 			"region": [
-				393,
+				387,
 				932,
 				28,
 				13
@@ -670,7 +670,7 @@
 			"height": 14,
 			"kind": "prop",
 			"region": [
-				314,
+				308,
 				932,
 				38,
 				14
@@ -684,7 +684,7 @@
 			"height": 13,
 			"kind": "prop",
 			"region": [
-				422,
+				416,
 				932,
 				50,
 				13
@@ -693,12 +693,12 @@
 		"sacks": {
 			"anchor": [
 				23,
-				29
+				34
 			],
-			"height": 29,
+			"height": 34,
 			"kind": "prop",
 			"region": [
-				198,
+				227,
 				889,
 				46,
 				34
@@ -712,7 +712,7 @@
 			"height": 28,
 			"kind": "prop",
 			"region": [
-				426,
+				466,
 				889,
 				46,
 				28
@@ -749,9 +749,9 @@
 		"stall_0": {
 			"anchor": [
 				50,
-				91
+				97
 			],
-			"height": 91,
+			"height": 97,
 			"kind": "prop",
 			"light": {
 				"color": [
@@ -767,39 +767,15 @@
 				55,
 				632,
 				100,
-				96
+				97
 			]
 		},
 		"stall_1": {
 			"anchor": [
 				55,
-				90
+				97
 			],
-			"height": 90,
-			"kind": "prop",
-			"light": {
-				"color": [
-					1.0,
-					0.7,
-					0.4
-				],
-				"radius": 70,
-				"energy": 0.7,
-				"height": 38
-			},
-			"region": [
-				265,
-				632,
-				110,
-				95
-			]
-		},
-		"stall_2": {
-			"anchor": [
-				54,
-				91
-			],
-			"height": 91,
+			"height": 97,
 			"kind": "prop",
 			"light": {
 				"color": [
@@ -814,21 +790,45 @@
 			"region": [
 				156,
 				632,
+				110,
+				97
+			]
+		},
+		"stall_2": {
+			"anchor": [
+				54,
+				97
+			],
+			"height": 97,
+			"kind": "prop",
+			"light": {
+				"color": [
+					1.0,
+					0.7,
+					0.4
+				],
+				"radius": 70,
+				"energy": 0.7,
+				"height": 38
+			},
+			"region": [
+				267,
+				632,
 				108,
-				96
+				97
 			]
 		},
 		"statue": {
 			"anchor": [
-				49,
-				130
+				30,
+				135
 			],
-			"height": 130,
+			"height": 135,
 			"kind": "prop",
 			"region": [
 				207,
 				247,
-				99,
+				61,
 				135
 			]
 		},
@@ -854,7 +854,7 @@
 			"height": 15,
 			"kind": "prop",
 			"region": [
-				283,
+				277,
 				932,
 				30,
 				15
@@ -868,7 +868,7 @@
 			"height": 23,
 			"kind": "prop",
 			"region": [
-				50,
+				44,
 				932,
 				52,
 				23
@@ -877,9 +877,9 @@
 		"tent": {
 			"anchor": [
 				82,
-				103
+				108
 			],
-			"height": 103,
+			"height": 108,
 			"kind": "prop",
 			"region": [
 				228,
@@ -891,9 +891,9 @@
 		"tent_b": {
 			"anchor": [
 				103,
-				140
+				145
 			],
-			"height": 140,
+			"height": 145,
 			"kind": "prop",
 			"region": [
 				0,
@@ -910,7 +910,7 @@
 			"height": 128,
 			"kind": "tower",
 			"region": [
-				377,
+				339,
 				247,
 				48,
 				128
@@ -924,7 +924,7 @@
 			"height": 128,
 			"kind": "tower",
 			"region": [
-				426,
+				388,
 				247,
 				48,
 				128
@@ -1050,7 +1050,7 @@
 			"height": 32,
 			"kind": "wall",
 			"region": [
-				245,
+				308,
 				889,
 				32,
 				32
@@ -1106,7 +1106,7 @@
 			"height": 16,
 			"kind": "wall",
 			"region": [
-				192,
+				186,
 				932,
 				32,
 				16
@@ -1120,7 +1120,7 @@
 			"height": 16,
 			"kind": "wall",
 			"region": [
-				225,
+				219,
 				932,
 				32,
 				16
@@ -1134,7 +1134,7 @@
 			"height": 16,
 			"kind": "wall",
 			"region": [
-				258,
+				252,
 				932,
 				24,
 				16
@@ -1143,9 +1143,9 @@
 		"war_board": {
 			"anchor": [
 				47,
-				90
+				95
 			],
-			"height": 90,
+			"height": 95,
 			"kind": "prop",
 			"light": {
 				"color": [
@@ -1167,9 +1167,9 @@
 		"well": {
 			"anchor": [
 				36,
-				83
+				88
 			],
-			"height": 83,
+			"height": 88,
 			"kind": "prop",
 			"region": [
 				66,
