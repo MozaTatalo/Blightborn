@@ -5,7 +5,8 @@ Saídas:
 - assets/tilesets/decals.png + decals.json: mato seco, ossos, pedras e
   ferro largado, vistos de lado. A linha de baixo de cada um assenta no
   chão; o jogo espalha pelo mapa (ver MapGround);
-- assets/vfx/flame.png: a chama em laço dos braseiros e da fogueira.
+- assets/vfx/flame*.png: a chama em laço dos braseiros, da fogueira e do
+  farol (uma folha por cor) e assets/vfx/fire_glow.png, o clarão dela.
 """
 from __future__ import annotations
 
@@ -57,32 +58,102 @@ def ground_bits() -> dict[str, np.ndarray]:
 
 # --- Fogo ----------------------------------------------------------------------------
 
-def flame_sheet(frames: int = 8, width: int = 32, height: int = 44) -> np.ndarray:
-    """Chama em laço: gota de fogo com línguas que sobem. Âncora na base, ao centro."""
-    sheet = np.zeros((height, width * frames, 4), dtype=np.uint8)
-    ramp = RAMPS["fire"]
+#: Quadros do laço e tamanho do quadro da chama (px).
+FLAME_FRAMES = 12
+FLAME_SIZE = (32, 48)
+#: Rampas das chamas, do contorno escuro ao miolo. A cor muda de matiz junto
+#: com a luz (escuro puxa para o frio, claro para o quente), como se pinta
+#: fogo à mão; tingir uma chama laranja de uma cor só fica chapado.
+FLAME_RAMPS = {
+    "flame": ["#6b1a06", "#a03208", "#d2560c", "#f08a1c", "#fbc040", "#fff0a0"],
+    # Praga tomada: do vinho ao sangue, miolo cor de brasa clara.
+    "flame_blood": ["#3a0618", "#6e0a1c", "#a8121e", "#d82a22", "#f4683a", "#ffc890"],
+    # Praga disputada: verde doente, miolo amarelo pálido.
+    "flame_sick": ["#0e2a14", "#1c4a18", "#3a7a1c", "#6aa824", "#a8d048", "#ecf8a8"],
+    # Praga contida: fogo quase morto, azul de cinza.
+    "flame_ash": ["#1c2234", "#2e3a52", "#4a5c7a", "#7088a4", "#a4b8cc", "#e4eef6"],
+}
+
+
+def _loop_noise(px: np.ndarray, py: np.ndarray, cell: float, period: int, seed: int) -> np.ndarray:
+    """Ruído suave que se repete a cada ``period`` células na vertical."""
+    rng = np.random.default_rng(seed)
+    table = rng.random((period, 64))
+    gx, gy = px / cell, py / cell
+    x0, y0 = np.floor(gx).astype(int), np.floor(gy).astype(int)
+    fx, fy = gx - x0, gy - y0
+    fx, fy = fx * fx * (3 - 2 * fx), fy * fy * (3 - 2 * fy)
+
+    def at(ix, iy):
+        return table[iy % period, ix % 64]
+
+    top = at(x0, y0) * (1 - fx) + at(x0 + 1, y0) * fx
+    bottom = at(x0, y0 + 1) * (1 - fx) + at(x0 + 1, y0 + 1) * fx
+    return top * (1 - fy) + bottom * fy
+
+
+def flame_levels(frames: int = FLAME_FRAMES, width: int = FLAME_SIZE[0], height: int = FLAME_SIZE[1]) -> np.ndarray:
+    """Chama em laço, em níveis (0 = vazio, 1..6 = do contorno ao miolo).
+
+    O corpo é uma gota de base redonda (nasce de dentro do recipiente); por
+    cima corre um ruído que sobe sem parar, e é ele que abre as línguas e
+    solta os fiapos no topo. Fagulhas sobem em volta. Âncora na base, ao centro.
+    """
+    levels = np.zeros((frames, height, width), dtype=np.uint8)
     py, px = np.mgrid[0:height, 0:width]
-    x = (px - width / 2 + 0.5) / (width / 2)
-    y = (height - 0.5 - py) / height  # 0 na base, 1 no topo
+    x = px - width / 2 + 0.5
+    v = (height - 0.5 - py) / height  # 0 na base, 1 no topo
+    rise = 36 // frames  # px que o ruído sobe por quadro (36 px = um laço)
     for frame in range(frames):
         phase = frame / frames * 2 * np.pi
-        sway = 0.22 * np.sin(phase + y * 4.0) * y + 0.1 * np.sin(2 * phase + y * 9.0) * y
-        lick = 0.12 * np.sin(3 * phase + px * 0.65) + 0.05 * np.sin(phase - px * 1.7)
-        top = 0.78 + 0.12 * np.sin(phase * 2 + 1.0) + lick
-        half_width = 0.72 * np.sqrt(np.clip(1 - (y / top) ** 1.6, 0, 1)) * (0.8 + 0.2 * np.clip(y * 6, 0, 1))
-        heat = 1 - np.abs(x - sway) / np.maximum(half_width, 1e-3)
-        heat = np.where(y < top, heat, -1) - y * 0.35
-        flicker = (hash2(px + frame * 7, py, 3) - 0.5) * 0.14
-        level = heat + flicker
+        bulb = np.where(v < 0.16, np.sqrt(np.clip(v / 0.16, 0, 1)), np.clip(1 - (v - 0.16) / 0.78, 0, 1) ** 0.7)
+        half = width * 0.40 * bulb
+        sway = (np.sin(phase + v * 4.0) * 0.10 + np.sin(2 * phase - v * 7.0) * 0.05) * v * width
+        body = 1 - (np.abs(x - sway) / np.maximum(half, 1e-3)) ** 1.6
+        body = np.where(half > 0.3, body, -1.0)
+        big = _loop_noise(px, py + frame * rise, 9.0, 4, 11)
+        fine = _loop_noise(px + 40, py + frame * rise * 2, 4.5, 8, 23)
+        noise = 0.62 * big + 0.38 * fine
+        heat = body * (1.14 - 0.26 * v) - (1 - noise) * (0.24 + 1.20 * v) + 0.10
+        cell = levels[frame]
+        for level, threshold in enumerate((0.06, 0.20, 0.36, 0.54, 0.72, 0.88), start=1):
+            cell[heat > threshold] = level
+        # Pontas soltas de 1 px ficam sujas: some com elas.
+        solid = cell > 0
+        lonely = solid & ~(np.roll(solid, 1, 0) | np.roll(solid, -1, 0) | np.roll(solid, 1, 1) | np.roll(solid, -1, 1))
+        cell[lonely] = 0
+        # Fagulhas: sobem do meio da chama e apagam.
+        for spark in range(5):
+            life = (frame / frames + spark * 0.23) % 1.0
+            sx = int(width / 2 + (spark - 2) * 3.2 + np.sin(life * 6.0 + spark) * 2.5)
+            sy = int(height - 1 - (0.45 + 0.55 * life) * (height - 2))
+            if 0 <= sx < width and 0 <= sy < height and cell[sy, sx] == 0 and life < 0.85:
+                cell[sy, sx] = 5 if life < 0.3 else 4 if life < 0.6 else 2
+    return levels
+
+
+def flame_sheet(levels: np.ndarray, ramp: list[str]) -> np.ndarray:
+    """Pinta os níveis de [flame_levels] com uma rampa de 6 tons."""
+    frames, height, width = levels.shape
+    tones = [tuple(int(tone[i:i + 2], 16) for i in (1, 3, 5)) for tone in ramp]
+    sheet = np.zeros((height, width * frames, 4), dtype=np.uint8)
+    for frame in range(frames):
         cell = sheet[:, frame * width:(frame + 1) * width]
-        for threshold, tone in ((0.0, 2), (0.18, 3), (0.38, 4), (0.58, 5), (0.78, 6)):
-            mask = level > threshold
-            cell[mask, :3] = ramp[tone]
+        for level, tone in enumerate(tones, start=1):
+            mask = levels[frame] == level
+            cell[mask, :3] = tone
             cell[mask, 3] = 255
-        # Fagulhas soltas acima da chama.
-        spark = (hash2(px + frame * 3, (py + frame * 2) // 1, 9) > 0.996) & (y > 0.6) & (np.abs(x) < 0.5)
-        cell[spark & (cell[..., 3] == 0)] = (*ramp[4], 255)
     return sheet
+
+
+def glow_sprite(size: int = 64) -> np.ndarray:
+    """Halo redondo e macio, somado por cima do fogo (o clarão da chama)."""
+    py, px = np.mgrid[0:size, 0:size]
+    reach = np.hypot(px - size / 2 + 0.5, py - size / 2 + 0.5) / (size / 2)
+    glow = np.zeros((size, size, 4), dtype=np.uint8)
+    glow[..., :3] = 255
+    glow[..., 3] = (np.clip(1 - reach, 0, 1) ** 2.2 * 255).astype(np.uint8)
+    return glow
 
 
 def main(preview_dir=None) -> None:
@@ -91,8 +162,11 @@ def main(preview_dir=None) -> None:
     atlas, rects = pack_atlas(bits, max_width=128)
     save_png(atlas, ASSETS / "tilesets" / "decals.png")
     save_json({"decals": {name: {"region": rects[name]} for name in sorted(bits)}}, ASSETS / "tilesets" / "decals.json")
-    flame = flame_sheet()
-    save_png(flame, ASSETS / "vfx" / "flame.png")
+    levels = flame_levels()
+    for name, ramp in FLAME_RAMPS.items():
+        save_png(flame_sheet(levels, ramp), ASSETS / "vfx" / f"{name}.png")
+    flame = flame_sheet(levels, FLAME_RAMPS["flame"])
+    save_png(glow_sprite(), ASSETS / "vfx" / "fire_glow.png")
     if preview_dir:
         save_png(atlas, preview_dir / "decals.png")
 
