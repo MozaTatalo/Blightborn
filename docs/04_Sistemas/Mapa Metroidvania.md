@@ -12,9 +12,10 @@ Dar ao mundo uma estrutura de **capítulos**, guiada e feita para co-op, com o d
 
 1. **O jogo é dividido em capítulos.** Cada capítulo é uma área grande, com nome próprio, várias salas interligadas e o seu próprio refúgio. *(decisão do Italo)*
 2. **O mapa aberto do capítulo é 100% aberto.** Não existe sala que só se alcança com um item ou habilidade. *(decisão do Italo)*
-3. **Só duas coisas trancam:** a raid 2 só abre depois da raid 1, e o capítulo seguinte só abre com a chave que as duas raids dão, metade em cada. *(decisão do Italo)*
-4. **Toda sala é abarrotada de inimigos.** A exploração é feita abrindo caminho à força.
-5. **O mundo é de todo mundo.** Um servidor só, até ~50 pessoas por sala, inimigos compartilhados que renascem.
+3. **As missões são as raids.** Não há mais missão no mural: são 3 raids por capítulo, com porta no mapa, todas com chefe no fim e, às vezes, um objetivo junto. *(decisão do Italo)*
+4. **Só duas coisas trancam:** cada raid abre a seguinte, e o capítulo seguinte só abre com a chave que as raids dão, uma parte em cada. *(decisão do Italo)*
+5. **Toda sala é abarrotada de inimigos.** A exploração é feita abrindo caminho à força.
+6. **O mundo é de todo mundo.** Um servidor só, até ~50 pessoas por sala, inimigos compartilhados que renascem.
 
 Reforça os [[Pilares de Design]]: herói em desvantagem, longe de casa, e só fica com o que consegue trazer de volta.
 
@@ -51,8 +52,8 @@ Fontes consultadas estão no fim. Três páginas (PC Gamer, o diário do designe
  CAPÍTULO 1                    CAPÍTULO 2                 CAPÍTULO 3
  Estrada dos Enforcados  ==>   Cisterna Seca       ==>    Adarve          ==>  ...
  refúgio: o Refúgio            refúgio próprio            refúgio próprio
- mapa aberto + 2 raids         mapa aberto + 2 raids      mapa aberto + 2 raids
- chave: metade em cada raid    chave: metade em cada raid
+ mapa aberto + 3 raids         mapa aberto + 3 raids      mapa aberto + 3 raids
+ chave em 3 partes             chave em 3 partes          chave em 3 partes
 ```
 
 ### O que todo capítulo tem
@@ -61,43 +62,44 @@ Fontes consultadas estão no fim. Três páginas (PC Gamer, o diário do designe
 | **Um nome e uma cara** | Área grande com tema, paleta, inimigos e um marco próprios |
 | **Um refúgio** | Zona segura e lobby do capítulo: guarda cinzas, repõe ataduras, tem mural, lojistas e gente. O do capítulo 1 é o Refúgio que já existe |
 | **8 a 10 salas abertas** | Mundo compartilhado, interligadas pelas bordas, abarrotadas. **Todas alcançáveis desde o primeiro minuto** |
-| **Nenhum beco** | Todo caminho termina num objetivo: uma raid, a sala do chefe global ou o portão do próximo capítulo. Não existe sala que não leva a lugar nenhum *(decisão do Italo)* |
-| **3 missões** | As do mural, só do grupo, como já são hoje |
-| **2 raids** | Dungeons com porta **dentro do mundo**: é preciso achar a porta. Sequência de salas, desafio próprio e chefe no fim |
-| **1 chave em duas metades** | O chefe da raid 1 dá a primeira metade, o da raid 2 dá a segunda. Juntas viram um item só, que abre o próximo capítulo |
+| **Nenhum beco** | Todo caminho termina num objetivo: uma raid, a sala do chefe global ou o portão do próximo capítulo *(decisão do Italo)* |
+| **3 raids** | São as missões do jogo *(decisão do Italo)*. Não existe mais missão escolhida no mural: o jogador **vai até a porta da raid**, no mapa, e entra. Toda raid tem chefe no fim, e pode ter um objetivo junto |
+| **1 chave em três partes** | Cada chefe de raid dá uma parte. Juntas viram um item só, que abre o próximo capítulo *(o Italo decidiu a chave em partes, uma por raid; com 3 raids, proponho 3 partes)* |
 | **1 chefe global** | Do mundo aberto, para todos na sala, como a Mãe das Carcaças |
 | **Praga, eventos e obras próprios** | Cada capítulo é uma região do [[Mundo Vivo Online]] |
 
-### As duas únicas trancas *(decisão do Italo)*
-1. **A porta da raid 2 só abre para quem venceu a raid 1.** Sugestão de como mostrar: a primeira metade da chave é o que destranca a porta da raid 2. A sala onde a porta fica é aberta a todos; só a porta espera.
-2. **O portão do próximo capítulo só abre com a chave inteira.**
+### As únicas trancas
+1. **Cada raid abre a seguinte.** A porta da raid 2 só abre para quem venceu a raid 1 *(decisão do Italo)*, e proponho o mesmo da 2 para a 3. Como mostrar: a parte da chave que o chefe dá é o que destranca a porta seguinte. A sala onde a porta fica é aberta a todos; só a porta espera.
+2. **O portão do próximo capítulo só abre com a chave inteira.** *(decisão do Italo)*
 
 Fora isso, o jogador vai aonde quiser no mapa aberto, na ordem que quiser.
 
 ### Todo caminho leva a um objetivo *(decisão do Italo)*
-Saindo do centro do capítulo, cada direção tem um destino claro, e o jogador entende isso andando:
-- **Para cima e à esquerda:** a raid 1.
-- **Por baixo e à direita:** a raid 2.
-- **Para o fundo:** a sala do chefe global. Às vezes ele não está lá, mas a sala é dele.
-- **Uma quarta saída:** o portão do próximo capítulo.
+Saindo do centro do capítulo, cada direção tem um destino claro, e o jogador entende isso andando: três caminhos acabam nas três raids, um na sala do chefe global (às vezes ele não está lá, mas a sala é dele) e um no portão do próximo capítulo.
 
 ### Como se fecha um capítulo
-1. Chegar ao refúgio do capítulo. O mural mostra a **jornada**: as duas raids e a chave pela metade.
-2. Explorar à vontade, fazer missões, **achar a porta da raid 1** (o mural dá rumores, não um ponto no mapa).
-3. Vencer a raid 1: **primeira metade da chave**. A porta da raid 2 passa a abrir.
-4. Vencer a raid 2: **segunda metade**. As duas se juntam num item só.
-5. Levar a chave ao portão do capítulo. Abre o capítulo seguinte, com refúgio novo.
+1. Chegar ao refúgio do capítulo. O mural mostra a **jornada**: as três raids e as partes da chave.
+2. Explorar à vontade e **achar a porta da raid 1** (o mural dá rumores, não um ponto no mapa).
+3. Vencer a raid 1: **primeira parte da chave**. A porta da raid 2 passa a abrir.
+4. Vencer a raid 2: **segunda parte**. A porta da raid 3 passa a abrir.
+5. Vencer a raid 3: **terceira parte**. As três se juntam num item só.
+6. Levar a chave ao portão do capítulo. Abre o capítulo seguinte, com refúgio novo.
 
-No capítulo 1 a sugestão é a **Chave da Comporta**: a haste cai do Carrasco, os dentes caem do Colosso, e ela abre a comporta que desce para a Cisterna Seca.
+No capítulo 1 a sugestão é a **Chave da Comporta**: a argola, a haste e os dentes.
 
 ### O que é uma raid
+- **É a missão do jogo.** As missões do mural deixam de existir como modo separado; o conteúdo delas passa para dentro das raids.
 - **Porta no mundo.** Uma entrada grande e reconhecível numa sala aberta, com um átrio limpo na frente onde o grupo se junta. Depois de achada, aparece no mapa e no mural.
-- **Só do grupo.** Até 6 pessoas (sugestão), com Sinal de Socorro como nas missões. Dentro vale a regra das ataduras contadas.
-- **5 a 6 salas**, cada uma com uma ideia: limpar, atravessar, ondas, um desafio que pede cooperação (duas alavancas, um segura e outro passa), um minichefe no meio e o **chefe no fim**.
-- **Chefe com mecânica**, não só mais vida: é o lugar dos chefes desmontáveis e do chefe parado que fica invulnerável por fases, que o Italo já tinha pedido.
-- **Repetível.** A primeira vitória dá a metade da chave; as seguintes dão o espólio da raid.
-- **Raid 2 em grupo:** cada um precisa ter vencido a raid 1 para passar pela porta. Quem ajuda pelo Sinal de Socorro já venceu, por definição.
-- Tecnicamente é uma missão maior: usa a mesma sequência de salas com grade que já existe.
+- **Só do grupo.** Até 6 pessoas (sugestão), com Sinal de Socorro. Dentro vale a regra das ataduras contadas.
+- **Sempre tem chefe no fim.** *(decisão do Italo)* E chefe com mecânica, não só mais vida: é o lugar dos chefes desmontáveis e do chefe parado que fica invulnerável por fases.
+- **Pode ter um objetivo junto com o chefe.** *(decisão do Italo)* Exemplo dele: defender a fogueira enquanto se enfrenta o chefe. Outros: soltar prisioneiros antes que morram, calar ninhos, levar uma carga até o fim.
+- **3 a 6 salas**, crescendo da raid 1 para a 3: limpar, atravessar, ondas, um desafio que pede cooperação (duas alavancas, um segura e outro passa), um minichefe no meio.
+- **Repetível.** A primeira vitória dá a parte da chave; as seguintes dão o espólio da raid.
+- **Em grupo:** cada um precisa ter vencido a raid anterior para passar pela porta. Quem ajuda pelo Sinal de Socorro já venceu aquela raid, por definição.
+- Tecnicamente é o sistema de missões que já existe (sequência de salas com grade, pira, chefe), com a entrada trocada do mural para uma porta no mundo.
+
+### O mural do refúgio, sem missões
+Deixa de ser onde se começa missão. Passa a mostrar a jornada do capítulo, os rumores das portas e os **Sinais de Socorro** abertos. Responder a um sinal continua levando direto para a raid de quem pediu.
 
 ### Voltar a capítulos antigos
 - De qualquer refúgio aberto viaja-se para outro refúgio aberto.
@@ -114,18 +116,20 @@ Fica uma sugestão só, que não tranca nada:
 
 ## Capítulo 1: Estrada dos Enforcados
 
-Engloba **tudo o que existe hoje** (o castelo, a parte de cima, a de baixo, o chefe) e fica com 8 salas abertas, 2 raids e o Refúgio. São quatro caminhos, e cada um acaba num objetivo. As salas atuais não saem do lugar; três mudam de nome porque o nome delas passa a ser de capítulo.
+Engloba **tudo o que existe hoje** (o castelo, a parte de cima, a de baixo, o chefe) e fica com 9 salas abertas, 3 raids e o Refúgio. São cinco caminhos, e cada um acaba num objetivo. As três missões de hoje viram a base das três raids. As salas atuais não saem do lugar; três mudam de nome porque o nome delas passa a ser de capítulo.
 
 ```
- [RAID 1          ]--[Passadiço ]--[Muralha  ]-----------------.
+ [RAID 2           ]--[Passadiço ]--[Muralha  ]-----------------.
  [Torre do Carrasco]  [dos Corvos]  [Quebrada ]                : queda, só desce
-                                       |                       v
+  (depois da raid 1)                   |                       v
                                        |    .--[Descida das]==> CAPÍTULO 2 (chave inteira)
                                        |   /   [Águas      ]
- [Refúgio]--[Pátio das]--[Poço da Guarda]-----[Ponte Caída]--[Átrio dos ]==[RAID 2             ]
+ [Refúgio]--[Pátio das]--[Poço da Guarda]-----[Ponte Caída]--[Átrio dos ]==[RAID 3             ]
             [Forcas   ]   (centro)                           [Penitentes]  [Catedral do Colosso]
-                               |                                            (depois da raid 1)
-                           [Ossário ☠☠]
+                 |             |                                            (depois da raid 2)
+ [RAID 1   ]--[Campo ]     [Ossário ☠☠]
+ [Últimos  ]  [Santo ]
+ [Ritos    ]
 
  Todas as salas abertas são livres.   ==  porta trancada   ☠☠ chefe global
 ```
@@ -140,20 +144,34 @@ Versão desenhada, com simulador: [Mapa do Blightborn em capítulos](https://cla
 |---|---|---|---|---|
 | Refúgio *(existe)* | Refúgio | — | 0 | O castelo dos sobreviventes; lobby do capítulo |
 | Pátio das Forcas *(é a sala "Estrada dos Enforcados" de hoje)* | Corredor de matança | 3 x 1,2 telas | 16 → 36 | Três pátios de forca, um bando em cada. O caminho de quem sai de casa |
-| Poço da Guarda *(é a "Cisterna Seca" de hoje)* | Centro vertical | 2 x 2,5 | 18 → 40 | O centro do capítulo, de onde saem os quatro caminhos. Um bando por patamar, cuspidores no alto |
+| Poço da Guarda *(é a "Cisterna Seca" de hoje)* | Centro vertical | 2 x 2,5 | 18 → 40 | O centro do capítulo, de onde sai a maioria dos caminhos. Um bando por patamar, cuspidores no alto |
 | Muralha Quebrada *(é o "Adarve" de hoje)* | Ponte | 2,7 x 1,2 | 14 → 30 | Corvos mergulhando, besteiros nas ameias. O rombo do fim é um atalho de queda para o Átrio |
-| Passadiço dos Corvos | Ponte estreita | 2,5 x 1 | 12 → 26 | Pranchas sobre o vazio, ninhos nas vigas. No fim, **a porta da Torre** |
+| Passadiço dos Corvos | Ponte estreita | 2,5 x 1 | 12 → 26 | Pranchas sobre o vazio, ninhos nas vigas. No fim, **a porta da Torre**, fechada para quem não venceu os Últimos Ritos |
+| Campo Santo | Corredor de matança | 2 x 1,2 | 14 → 30 | O cemitério atrás das forcas, perto de casa: covas abertas de onde saem rastejantes. No fim, **a capela dos Últimos Ritos**, a primeira raid |
 | Ossário *(existe)* | Sala do chefe global | 2,5 x 0,8 | 18 → 38 | A sala da Mãe das Carcaças. Quando ela dorme, a sala fica cheia de carcaças e com os sinais de que algo grande mora ali |
 | Ponte Caída | Ponte sobre abismo | 3 x 1,5 | 16 → 34 | Arcos quebrados, pulos curtos de pilar em pilar, cuspidores em cima deles. Ganha uma câmara de ninhos no meio: calar os ninhos deixa a sala quieta |
 | Átrio dos Penitentes | Arena em anéis | 2,5 x 1,5 | 22 → 48 | Bancos como degraus, elites. Ao fundo, **a porta da Catedral**, fechada para quem não venceu a Torre |
 | Descida das Águas | Respiro | 1,5 x 1 | 4 → 10 | A escadaria que desce para a Cisterna, fechada pela comporta. É aqui que se usa a chave |
 
-Sem trancas, o que dá forma ao passeio é a **dificuldade**: perto do Refúgio as salas são mais leves, e as que ficam na porta de cada objetivo (Passadiço, Átrio, Ossário) são as mais duras. Ninguém é barrado; só apanha mais.
+Sem trancas, o que dá forma ao passeio é a **dificuldade**: perto do Refúgio as salas são mais leves, e as que ficam na porta de cada objetivo (Passadiço, Átrio, Ossário) são as mais duras, e o Campo Santo, ao lado de casa, é a mais leve. Ninguém é barrado; só apanha mais.
 
 O rombo da Muralha que cai no Átrio é o único trecho só de ida, e é um atalho entre dois caminhos, não um beco. Se o Italo preferir zero trechos sem volta, ele sai.
 
-### Raid 1: Torre do Carrasco
-Porta no fim do Passadiço dos Corvos. Prêmio da primeira vitória: **a primeira metade da chave** (a haste).
+### Raid 1: Últimos Ritos
+Porta na capela do Campo Santo, ao lado do Pátio das Forcas. Aberta desde o começo. Base: a missão "Últimos Ritos" que já existe. Prêmio da primeira vitória: **a argola da chave**.
+
+**Objetivo junto com o chefe:** manter a Pira dos Mortos acesa.
+
+| # | Sala | Ideia |
+|---|---|---|
+| 1 | Adro | Limpar. Apresenta as covas de onde os bichos saem |
+| 2 | Cripta da Capela | Carregar a brasa até a pira: quem leva não ataca, os outros escoltam |
+| 3 | Pira dos Mortos | Defender a pira das ondas. No fim delas chega **O Coveiro**, que joga terra para apagar a pira enquanto luta. Pira apagada, raid perdida |
+
+### Raid 2: Torre do Carrasco
+Porta no fim do Passadiço dos Corvos. **Só abre para quem venceu os Últimos Ritos.** Base: as salas da missão "Dívida de Ossos", com chefe novo. Prêmio: **a haste da chave**.
+
+**Objetivo junto com o chefe:** soltar os prisioneiros da forca antes que morram.
 
 | # | Sala | Ideia |
 |---|---|---|
@@ -161,10 +179,12 @@ Porta no fim do Passadiço dos Corvos. Prêmio da primeira vitória: **a primeir
 | 2 | Escada das Celas | Subida em espiral; celas que se abrem e soltam bandos |
 | 3 | Sala das Roldanas | Desafio de grupo: duas alavancas ao mesmo tempo sobem a grade. Minichefe **Carcereiro**, que puxa os heróis |
 | 4 | Cadafalso | Ondas num palco estreito com alçapões |
-| 5 | Terraço do Carrasco | **O Carrasco**: laça os heróis com a corrente e, de tempos em tempos, pendura um; os outros têm de cortar a corda |
+| 5 | Terraço do Carrasco | **O Carrasco**: laça os heróis com a corrente e pendura um de tempos em tempos; os outros têm de cortar a corda |
 
-### Raid 2: Catedral do Colosso
-Porta no fundo do Átrio dos Penitentes. **Só abre para quem venceu a Torre.** Prêmio: **a segunda metade da chave** (os dentes).
+### Raid 3: Catedral do Colosso
+Porta no fundo do Átrio dos Penitentes. **Só abre para quem venceu a Torre.** Base: a missão "Um Corpo Só", que já termina no Colosso. Prêmio: **os dentes da chave**, e a chave fica inteira.
+
+**Objetivo junto com o chefe:** calar os sinos que acordam a ninhada.
 
 | # | Sala | Ideia |
 |---|---|---|
@@ -185,8 +205,7 @@ Só a espinha, para mostrar que o formato se repete. Detalhar um de cada vez.
 | **Refúgio** | A Comporta: acampamento num reservatório seco | A Torre de Vigia: sobreviventes entrincheirados num torreão |
 | **Quem mora** | Saqueadores disputando com a praga | Corvos da praga, desertores |
 | **Salas abertas** (ideias) | Galeria das Comportas, Aqueduto Partido, Pedreira dos Saqueadores, Poço das Raízes, Câmara das Águas | Passarelas, torreões em sequência, pontes de corda |
-| **Raid 1** | Barracão do Capataz | Ninho da Rainha |
-| **Raid 2** | Reservatório Negro: chefe parado, invulnerável por fases | Fortaleza do Estandarte: chefe a definir |
+| **Raids** (ideias) | Barracão do Capataz; Reservatório Negro, com chefe parado e invulnerável por fases; a terceira a definir | Ninho da Rainha; Fortaleza do Estandarte; a terceira a definir |
 | **Chave** | A definir | A definir |
 
 ## Salas abarrotadas: como se constrói
@@ -244,9 +263,9 @@ Duplas que se completam: escudeiro + besteiro; cuspidor no alto + rastejantes em
 
 | Questão | Proposta |
 |---|---|
-| **De quem é a chave?** | Da conta. Cada pessoa do grupo que vence a raid ganha a sua metade, inclusive quem entrou pelo Sinal de Socorro e ainda não tinha. |
+| **De quem é a chave?** | Da conta. Cada pessoa do grupo que vence a raid ganha a sua parte, inclusive quem entrou pelo Sinal de Socorro e ainda não tinha. |
 | **Amigos em capítulos diferentes** | Quem está na frente sempre pode voltar e ajudar. Quem está atrás não passa do portão do capítulo. O Sinal de Socorro de qualquer capítulo aparece no mural de todos os refúgios. |
-| **Porta da raid 2 em grupo** | Cada um precisa ter vencido a raid 1. O grupo vê na porta quem ainda não pode entrar. |
+| **Porta de raid em grupo** | Cada um precisa ter vencido a raid anterior. O grupo vê na porta quem ainda não pode entrar. |
 | **Portão de Sangue com gente entrando e saindo** | Só a saída **da frente** tranca; a porta por onde se entra nunca fecha. Quem chega no meio entra na onda em curso. Limpo, fica aberto 5 minutos para todos. Uso raro no mundo aberto; é coisa de raid. |
 | **Sala já acordada por outros** | Entrada limpa (regra acima) + inimigos escolhem o herói mais próximo, com teto de fichas por herói. |
 | **Correr puxando a sala inteira** | A desistência (leash) que já existe resolve; bicho que desiste volta ao bando andando, não some. |
@@ -256,7 +275,7 @@ Duplas que se completam: escudeiro + besteiro; cuspidor no alto + rastejantes em
 ### O mapa (tecla M)
 Soma ao que já existe:
 - **Porta de raid descoberta** fica marcada, com o estado dela (aberta, trancada, vencida).
-- **Jornada do capítulo** no canto: raid 1, raid 2, chave pela metade ou inteira.
+- **Jornada do capítulo** no canto: as três raids e quantas partes da chave a conta já tem.
 - **Sala completa muda de cor** (nada mais para achar ali) e sala quieta aparece marcada.
 
 ## Propostas a mais
@@ -264,7 +283,7 @@ Coisas que ninguém pediu e que acho que valem:
 
 1. **Jornada do capítulo no mural.** Um quadro só com o que falta para fechar o capítulo e um rumor sobre onde fica cada porta de raid. Deixa o jogo guiado sem pôr seta na tela.
 2. **Veterano no mural de novato.** O Sinal de Socorro de qualquer capítulo aparece em todos os refúgios, e quem ajuda em capítulo antigo ganha em moeda do capítulo dele. Com poucos jogadores no começo, é o que impede o capítulo 1 de esvaziar.
-3. **Habilidades de movimento como prêmio, nunca como tranca.** O chefe de raid pode dar, além da metade da chave, um movimento novo para a conta (um gancho, um segundo pulo). Como o mapa não exige nenhum, ele só dá velocidade, rota alternativa e opção de combate. Mantém o gosto de metroidvania sem barrar ninguém.
+3. **Habilidades de movimento como prêmio, nunca como tranca.** O chefe de raid pode dar, além da parte da chave, um movimento novo para a conta (um gancho, um segundo pulo). Como o mapa não exige nenhum, ele só dá velocidade, rota alternativa e opção de combate. Mantém o gosto de metroidvania sem barrar ninguém.
 4. **A praga redesenha rotas.** Com o capítulo Tomado, raízes crescem em pontos marcados e viram plataformas a mais ou um desvio. Nunca fecham o único caminho.
 5. **O Cevado.** Quando alguém morre, o bicho mais próximo come as cinzas largadas e vira uma elite marcada para todos. É a ideia dos túmulos que o Italo curtiu.
 6. **Atalhos grandes como obras.** A ponte que falta na Ponte Caída entra no sistema de obras: sem ela atravessa-se pulando de pilar em pilar; com ela, andando.
@@ -273,10 +292,10 @@ Coisas que ninguém pediu e que acho que valem:
 Nenhuma começa sem o ok do Italo.
 
 1. **Prova do abarrotado** nas 5 salas atuais: bandos, bocas de ninho, fichas de ataque, entrada limpa, Ricochete. Mede servidor e diversão antes de construir sala nova.
-2. **Moldura de capítulo:** jornada no mural, raids vencidas e chave na conta, portão do capítulo, nomes novos das salas.
-3. **Raid 1:** Passadiço, porta da Torre, as 5 salas, o Carrasco, a primeira metade da chave.
+2. **Moldura de capítulo:** as 3 missões de hoje ganham porta no mundo e chefe no fim; o mural vira jornada e Sinais de Socorro; raids vencidas e chave na conta; portão do capítulo; nomes novos das salas.
+3. **Raid 1 e raid 2:** Campo Santo e os Últimos Ritos com o Coveiro; Passadiço e a Torre com o Carrasco.
 4. **Resto do mapa aberto:** Ponte Caída, Átrio, Descida das Águas.
-5. **Raid 2:** Catedral e o Colosso de verdade. Capítulo 1 fechado de ponta a ponta.
+5. **Raid 3:** Catedral e o Colosso de verdade. Capítulo 1 fechado de ponta a ponta.
 6. **Capítulo 2:** refúgio novo, viagem entre refúgios, e o desenho detalhado dele.
 
 ## Parâmetros ajustáveis
@@ -290,8 +309,8 @@ Nenhuma começa sem o ok do Italo.
 | Sala calada | 5 min | 2–15 | Para todos |
 | Entrada limpa | 120 px | 80–200 | Sem inimigo nem ninho |
 | Salas abertas por capítulo | 8–10 | 6–12 | Fora o refúgio e as raids; nenhum beco |
-| Raids por capítulo | 2 | 1–2 | Decisão do Italo |
-| Salas por raid | 5–6 | 4–8 | Chefe na última |
+| Raids por capítulo | 3 | — | Decisão do Italo |
+| Salas por raid | 3–6 | 3–8 | Chefe na última, sempre |
 | Grupo de raid | até 6 | 4–8 | Missão hoje é até 4 |
 
 ## Notas técnicas
@@ -300,16 +319,18 @@ Só o que a proposta pediria do código, para dimensionar:
 - Servidor: bandos e ninhos em `ServerRoom`; fichas de ataque por herói; escala por jogadores presentes.
 - Herói: o Ricochete é uma variação do `grave_stab` aéreo, na [[Maquina de Estados do Heroi]].
 - Portão de Sangue reaproveita a grade das missões (`room_gate.gd`).
-- Raid = missão maior: mesma sequência de salas (`MissionRooms`, `ServerMission`), com porta no mundo em vez de só o mural.
-- Capítulo: um atlas por capítulo no `WorldAtlas`; refúgio por capítulo; raids vencidas, metades da chave e capítulos abertos em `AccountState`; praga, eventos, obras e chefe global por capítulo (`ServerRegion` já é por região).
+- Raid = o sistema de missões de hoje (`MissionRooms`, `ServerMission`, `MissionData.goal`), com a entrada numa porta do mundo em vez do mural, e objetivo BOSS podendo somar com DEFEND na mesma sala.
+- Capítulo: um atlas por capítulo no `WorldAtlas`; refúgio por capítulo; raids vencidas, partes da chave e capítulos abertos em `AccountState`; praga, eventos, obras e chefe global por capítulo (`ServerRegion` já é por região).
 
 ## Questões em aberto
 Decisões do Italo:
 - **Nomes.** Se o capítulo 1 se chama Estrada dos Enforcados e os próximos Cisterna Seca e Adarve, as salas de hoje com esses nomes precisam de outro. Sugestão no texto: Pátio das Forcas, Poço da Guarda e Muralha Quebrada.
 - **Tamanho do grupo de raid:** até 6 (sugestão), 4 como as missões, ou mais?
 - **Raid sozinho:** pode entrar sozinho, com a dificuldade ajustada? Sugiro que sim enquanto o servidor tiver pouca gente.
-- **O Colosso** vira o chefe da segunda raid do capítulo 1? Hoje ele é chefe de sala aberta e também o final da missão "Um Corpo Só", que precisaria de outro final.
-- **Missões:** ficam opcionais para fechar o capítulo (só as raids dão a chave)? Foi assim que entendi a última mensagem.
+- **Ordem das 3 raids:** em fila (1 abre a 2, 2 abre a 3), como proponho, ou as duas primeiras em qualquer ordem e só a terceira trancada?
+- **Chave em 3 partes**, uma por raid?
+- **As 3 missões de hoje viram as 3 raids** do capítulo 1 (Últimos Ritos; Dívida de Ossos como base da Torre do Carrasco; Um Corpo Só como a Catedral do Colosso)? O Colosso deixa de ser chefe de sala aberta.
+- **Sinal de Socorro** continua sendo respondido pelo mural, levando direto para a raid?
 - **Habilidades de movimento como prêmio** (ver "Propostas a mais"): quer ou não?
 - **A queda da Muralha para o Átrio** fica como atalho, ou sai também?
 - Capítulos 2 e 3 são só esboço; o 4 em diante está em branco.
