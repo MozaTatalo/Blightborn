@@ -35,7 +35,7 @@ static func build() -> RoomLayout:
 	room.add_ground(PIT.y, SIZE.x)
 
 	# Subida até a porta do leste (degraus 1 a 8).
-	room.add_platform(236.0, step * 1, 100.0)
+	room.add_platform(140.0, step * 1, 150.0)
 	room.add_block(330.0, step * 2, 170.0)
 	room.add_platform(540.0, step * 3, 210.0)
 	room.add_block(790.0, step * 4, 190.0)
@@ -84,9 +84,9 @@ static func build() -> RoomLayout:
 	# a boca da cripta (Ossário).
 	# Cada porta é a mesma peça dos dois lados, cortada ao meio pela borda:
 	# metade aparece aqui, a outra metade na sala vizinha.
-	# A encosta do morro continua deste lado, espelhada.
-	room.add_facade(&"rock_slope", 140.0, 0.0, true)
-	room.add_facade(&"gate_aqueduct", 0.0)
+	# Aqui dentro o aqueduto aparece sem o morro: só a alvenaria (arco,
+	# calha e fuste), encaixada na parede de tijolo.
+	room.add_facade(&"gate_aqueduct_in", 0.0)
 	room.add_gateway(&"west", 30.0, 62.0, false, 251.0)
 	room.add_facade(&"gate_colossus", SIZE.x, step * 8)
 	room.add_gateway(&"east", 30.0, 82.0, false, 151.0)
@@ -97,8 +97,8 @@ static func build() -> RoomLayout:
 	room.add_dangling(&"hang_roots", (PIT.x + PIT.y) * 0.5, -3.0, false, true)
 	# A escada desce do Adarve até o andaime de cima.
 	room.add_hanging(&"hang_ladder", (TOP_GAP.x + TOP_GAP.y) * 0.5, -36.0)
-	room.add_prop(&"brazier", 300.0)
-	room.add_prop(&"pillar", 350.0)
+	room.add_prop(&"brazier", 100.0)
+	room.add_prop(&"pillar", 210.0)
 	room.add_prop(&"well", 470.0)
 	room.add_prop(&"skull_pile", 560.0)
 	room.add_prop(&"rubble_1", 846.0)
