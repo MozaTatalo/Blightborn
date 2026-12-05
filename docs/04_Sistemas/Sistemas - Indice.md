@@ -26,8 +26,10 @@ Sistemas de jogo e seu status.
 | Mapa e cenário        | em-progresso | [[Mapa e Cenario]] |
 | Lobby e fluxo de jogo | em-progresso | [[Lobby e Fluxo de Jogo]] |
 | Mundo e salas         | em-progresso | [[Mundo e Salas]] |
+| Mapa metroidvania (proposta) | rascunho | [[Mapa Metroidvania]] |
 
 ## Notas
+- [[Mapa Metroidvania]] — estudo dos melhores metroidvanias, relíquias de travessia, mapa de 20 salas e regras de sala abarrotada (proposta)
 - [[Arquitetura do Projeto]] — engine, configuração, pastas e princípios de código
 - [[Visao Lateral]] — câmera de lado, pulo, gravidade, plataformas e controles
 - [[Maquina de Estados do Heroi]] — Idle, Move, Air, Attack (combo), Skill, Dodge, Hurt, Dead
