@@ -202,6 +202,7 @@ func _spawn_enemy(index: int, spawn: RoomSpawn) -> void:
 	enemy.name = "Enemy_%d" % index
 	enemy.roam_radius = spawn.roam
 	enemy.position = _map.to_global(spawn.at)
+	enemy.fall_floor = _map.to_global(Vector2(0.0, RoomLayout.DEPTH)).y
 	if mission and enemy.aggro_range > 0.0:
 		# Em missão é preciso derrubar todos: quem está no alto também nota
 		# o grupo e desce, em vez de ficar esperando lá em cima.

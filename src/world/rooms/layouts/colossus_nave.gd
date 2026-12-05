@@ -41,7 +41,7 @@ static func build() -> RoomLayout:
 
 	# O portal do Colosso: a outra metade da peça que se vê na Cisterna.
 	room.add_facade(&"gate_colossus", 0.0)
-	room.add_gateway(&"west", 30.0, 82.0, false)
+	room.add_gateway(&"west", 30.0, 82.0, false, 151.0)
 	room.add_hanging(&"hang_beams", (TOP_GAP.x + TOP_GAP.y) * 0.5, -16.0)
 	# O troféu do Colosso, pendurado no meio da nave.
 	room.add_hanging(&"colossus_skull", 700.0)

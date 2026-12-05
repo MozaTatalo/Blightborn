@@ -122,6 +122,10 @@ var strafe_sign: float = 1.0
 var alerted: bool = false
 ## Onde mora (posição global ao surgir): para onde volta ao desistir.
 var home: Vector2 = Vector2.ZERO
+## Altura (y global) abaixo da qual o inimigo caiu para fora da sala (num
+## poço que leva à sala vizinha): volta para o seu lugar em vez de cair
+## para sempre. INF = sem limite.
+var fall_floor: float = INF
 
 ## Boneco: só mostra o que o servidor manda (ver [method make_puppet]).
 var puppet: bool = false
@@ -443,6 +447,9 @@ func velocity_toward(screen_dir: Vector2, speed: float) -> Vector2:
 func step(delta: float) -> void:
 	velocity.y = minf(velocity.y + gravity * delta, max_fall_speed)
 	move_and_slide()
+	if global_position.y > fall_floor:
+		global_position = home
+		velocity = Vector2.ZERO
 	_jump_left = maxf(_jump_left - delta, 0.0)
 	_show_air(delta)
 	for id: StringName in _cooldowns:

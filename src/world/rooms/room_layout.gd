@@ -136,14 +136,19 @@ func add_bottom_exit(exit_id: StringName, from_x: float, to_x: float, rim_x: flo
 ## a céu aberto, a parede da borda acima da porta dá lugar à fachada (posta
 ## com [method add_prop]); em sala fechada a parede fica, e a fachada é
 ## posta por cima dela com [method add_facade].
-func add_gateway(exit_id: StringName, depth: float = 46.0, height: float = 66.0, facade: bool = true) -> void:
+## [param facade_height]: em sala fechada, altura da fachada acima do piso
+## da porta; nesse trecho a parede da borda não passa na frente dela.
+func add_gateway(exit_id: StringName, depth: float = 46.0, height: float = 66.0, facade: bool = true,
+		facade_height: float = 0.0) -> void:
 	var exit: RoomExit = exits[exit_id]
 	var left := exit.edge == RoomExit.Edge.LEFT
 	var outside := 16.0
 	var rect := Rect2(-outside if left else size.x - depth, -exit.from - height, depth + outside, height)
 	var top := -size.y - DEPTH
 	var cut := Rect2(-DEPTH if left else size.x, top, DEPTH, -exit.from - top) if facade else Rect2()
-	gateways.append({"rect": rect, "cut": cut, "side": -1.0 if left else 1.0})
+	var front_cut := Rect2(cut.position.x if facade else (-DEPTH if left else size.x), -exit.from - facade_height,
+		DEPTH, facade_height)
+	gateways.append({"rect": rect, "cut": cut, "front_cut": front_cut, "side": -1.0 if left else 1.0})
 
 
 ## Luz que desce pelo vão do teto [param exit_id] (o que há em cima é céu).
@@ -352,8 +357,9 @@ func add_hanging(prop_name: StringName, x: float, drop: float = 0.0, flip: bool 
 
 ## Peça pendurada com o alto a [param lift] px do chão (negativo = abaixo
 ## dele: dentro de um poço).
-func add_dangling(prop_name: StringName, x: float, lift: float, flip: bool = false) -> void:
-	props.append({"name": prop_name, "at": Vector2(x, -lift), "flip": flip, "hang": true})
+## [param over]: por cima das paredes (raízes agarradas à beira do poço).
+func add_dangling(prop_name: StringName, x: float, lift: float, flip: bool = false, over: bool = false) -> void:
+	props.append({"name": prop_name, "at": Vector2(x, -lift), "flip": flip, "hang": true, "over": over})
 
 
 ## Fachada de um portão em sala fechada: desenhada por cima das paredes (e

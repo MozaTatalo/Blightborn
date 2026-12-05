@@ -67,6 +67,7 @@ func _spawn(layout: RoomLayout, spawn: RoomSpawn) -> void:
 	enemy.name = String(spawn.id)
 	enemy.roam_radius = spawn.roam
 	enemy.position = spawn_parent.to_local(map.to_global(spawn.at))
+	enemy.fall_floor = map.to_global(Vector2(0.0, RoomLayout.DEPTH)).y
 	enemy.died.connect(_on_enemy_died.bind(layout.id, spawn))
 	spawn_parent.add_child(enemy)
 	if spawn.is_boss:

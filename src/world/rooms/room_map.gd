@@ -90,7 +90,13 @@ func _ready() -> void:
 	front.front = true
 	front.z_index = FRONT_Z
 	add_child(front)
-	front.setup(layout, _catalog, drawn)
+	# A fachada de um portão fechado fica por cima da parede do fundo, e a
+	# parede da frente não passa por cima dela.
+	var drawn_front := drawn
+	for gateway: Dictionary in layout.gateways:
+		if (gateway["front_cut"] as Rect2).has_area():
+			drawn_front = _carve(drawn_front, gateway["front_cut"])
+	front.setup(layout, _catalog, drawn_front)
 
 	solids.append_array(borders)
 	_build_collision(solids)

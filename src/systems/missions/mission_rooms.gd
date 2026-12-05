@@ -84,7 +84,7 @@ static func frame(mission: MissionData, stage: int, title: String, subtitle: Str
 		room.add_side_exit(EXIT, RoomExit.Edge.RIGHT, out_height, room_id(mission.id, stage + 1), ENTRY, "adiante")
 		room.gate = EXIT
 		room.add_facade(DOOR_FINAL if stage + 1 == last else DOOR, size.x, out_height)
-		room.add_gateway(EXIT, 30.0, 68.0, false)
+		room.add_gateway(EXIT, 30.0, 68.0, false, 151.0)
 	return room
 
 
