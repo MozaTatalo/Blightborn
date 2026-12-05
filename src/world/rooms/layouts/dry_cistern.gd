@@ -35,7 +35,7 @@ static func build() -> RoomLayout:
 	room.add_ground(PIT.y, SIZE.x)
 
 	# Subida até a porta do leste (degraus 1 a 8).
-	room.add_platform(140.0, step * 1, 150.0)
+	room.add_platform(236.0, step * 1, 100.0)
 	room.add_block(330.0, step * 2, 170.0)
 	room.add_platform(540.0, step * 3, 210.0)
 	room.add_block(790.0, step * 4, 190.0)
@@ -85,7 +85,7 @@ static func build() -> RoomLayout:
 	# Cada porta é a mesma peça dos dois lados, cortada ao meio pela borda:
 	# metade aparece aqui, a outra metade na sala vizinha.
 	# A encosta do morro continua deste lado, espelhada.
-	room.add_prop(&"rock_slope", 164.0, 0.0, true)
+	room.add_facade(&"rock_slope", 140.0, 0.0, true)
 	room.add_facade(&"gate_aqueduct", 0.0)
 	room.add_gateway(&"west", 30.0, 62.0, false, 251.0)
 	room.add_facade(&"gate_colossus", SIZE.x, step * 8)
