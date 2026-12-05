@@ -29,7 +29,7 @@ Sistemas de jogo e seu status.
 | Mapa metroidvania (proposta) | rascunho | [[Mapa Metroidvania]] |
 
 ## Notas
-- [[Mapa Metroidvania]] — estudo dos melhores metroidvanias, capítulos com refúgio e 2 raids, relíquias de travessia e regras de sala abarrotada (proposta)
+- [[Mapa Metroidvania]] — estudo dos melhores metroidvanias, capítulos de mapa aberto com refúgio, 2 raids e chave em duas metades, e regras de sala abarrotada (proposta)
 - [[Arquitetura do Projeto]] — engine, configuração, pastas e princípios de código
 - [[Visao Lateral]] — câmera de lado, pulo, gravidade, plataformas e controles
 - [[Maquina de Estados do Heroi]] — Idle, Move, Air, Attack (combo), Skill, Dodge, Hurt, Dead
