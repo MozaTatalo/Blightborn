@@ -156,10 +156,78 @@ def castle_small(width: int = 240, height: int = 101) -> np.ndarray:
     return np.dstack([out, alpha]).astype(np.uint8)
 
 
+def castle_near() -> np.ndarray:
+    """O castelo visto do pé do portão: o MESMO desenho de castle_far, maior.
+
+    O PixelLab (``image-to-pixelart``, modo fiel) redesenhou o castelo da
+    muralha (x 84..380) a 1,73x, sobre o azul do céu
+    (pixellab_raw/vistas/castle_near_raw.png). Aqui o céu sai e as cores voltam
+    para as do castle_far: muda o tamanho, não a cara.
+    """
+    raw = np.array(Image.open(RAW / "castle_near_raw.png").convert("RGB")).astype(np.float64)
+    sky = np.array([51.0, 55.0, 76.0])
+    alpha = np.where(np.abs(raw - sky).max(-1) > 7, 255, 0)
+    far = np.array(Image.open(OUT / "castle_far.png").convert("RGBA"))
+    colors = np.unique(far[far[..., 3] > 0][:, :3], axis=0).astype(np.float64)
+    distance = ((raw[..., None, :] - colors[None, None]) ** 2).sum(-1)
+    out = colors[distance.argmin(-1)]
+    return np.dstack([out, alpha]).astype(np.uint8)
+
+
+#: Estandarte dos saqueadores fincado nos telhados da vila (ver StageBackdrop).
+BANNER = (9, 18)
+
+
+def raider_banner() -> np.ndarray:
+    """O estandarte do PixelLab (pixellab_raw/vistas/raider_banner_raw.png) no tamanho da vila.
+
+    Reduzido sem cores novas e escurecido para a névoa da distância, mas com o
+    vermelho ainda lendo: é o sinal de que os saqueadores tomaram a vila.
+    """
+    source = Image.open(RAW / "raider_banner_raw.png").convert("RGBA")
+    original = np.array(source)
+    colors = np.unique(original[original[..., 3] > 0][:, :3], axis=0).astype(np.float64)
+    small = np.array(source.resize(BANNER, Image.LANCZOS)).astype(np.float64)
+    distance = ((small[..., None, :3] - colors[None, None]) ** 2).sum(-1)
+    out = colors[distance.argmin(-1)] * 0.62
+    alpha = np.where(small[..., 3] > 90, 255, 0)
+    return np.dstack([out, alpha]).astype(np.uint8)
+
+
+def miasma(width: int = 800, height: int = 112, seed: int = 17) -> np.ndarray:
+    """Névoa da praga por cima da vila (ver StageBackdrop): fiapos compridos, em
+    pixel (pontilhado de Bayer, 4 níveis), repetindo na horizontal sem costura.
+    Branca: o jogo pinta com a cor e o quanto a praga manda.
+    """
+    rng = np.random.default_rng(seed)
+    x = np.arange(width)[None, :] / width * 2 * np.pi
+    y = np.arange(height)[:, None] / height
+    field = np.zeros((height, width))
+    for _ in range(14):
+        k = rng.integers(1, 7)
+        band = rng.uniform(0.1, 0.9)
+        thick = rng.uniform(0.04, 0.12)
+        wave = np.sin(k * x + rng.uniform(0, 2 * np.pi)) * 0.5 + 0.5
+        drift = np.sin(rng.integers(1, 4) * x + rng.uniform(0, 2 * np.pi)) * 0.06
+        field += np.exp(-(((y - band - drift) / thick) ** 2)) * wave ** 2
+    # Mais densa embaixo (sobe do chão) e some no alto.
+    field *= 0.35 + 0.65 * y
+    field = np.clip(field / np.percentile(field, 97), 0, 1)
+    bayer = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16.0
+    level = np.floor(field * 4 + np.tile(bayer, (height // 4 + 1, width // 4 + 1))[:height, :width]) / 4
+    out = np.zeros((height, width, 4), dtype=np.uint8)
+    out[..., :3] = 255
+    out[..., 3] = (np.clip(level, 0, 1) * 255).astype(np.uint8)
+    return out
+
+
 def main() -> None:
     print("Vistas:")
     save_png(castle_far(), OUT / "castle_far.png")
     save_png(castle_small(), OUT / "castle_small.png")
+    save_png(castle_near(), OUT / "castle_near.png")
+    save_png(raider_banner(), OUT / "raider_banner.png")
+    save_png(miasma(), OUT / "miasma.png")
     save_png(window_frame(), OUT / "window_frame.png")
     save_png(village(), OUT / "village.png")
     save_png(merlons(), OUT / "merlons.png")

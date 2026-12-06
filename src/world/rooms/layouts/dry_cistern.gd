@@ -84,7 +84,7 @@ static func build() -> RoomLayout:
 	room.add_platform(PIT.x, 0.0, PIT.y - PIT.x)
 
 	room.add_side_exit(&"west", RoomExit.Edge.LEFT, 0.0, &"hanged_road", &"east", "Pátio das Forcas")
-	room.add_side_exit(&"east", RoomExit.Edge.RIGHT, TIER * 3.0, &"colossus_nave", &"west", "Nave do Colosso")
+	room.add_side_exit(&"east", RoomExit.Edge.RIGHT, TIER * 3.0, &"colossus_nave", &"west", "Portão do Castelo")
 	room.add_bottom_exit(&"pit", PIT.x, PIT.y, PIT.x - 26.0, &"ossuary", &"top", "Ossário")
 	room.add_top_exit(&"top", TOP_GAP.x, TOP_GAP.y, &"rampart", &"pit", "Muralha Quebrada")
 

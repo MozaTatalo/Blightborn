@@ -46,3 +46,4 @@ func _apply() -> void:
 		backdrop.sky_low = look["low"]
 		backdrop.sky_cover = look["sky"]
 		backdrop.orbs_hour = hour
+		backdrop.plague_band = WorldState.plague_band

@@ -4,6 +4,7 @@ extends SceneTree
 ## conferir a construção (plataformas, peças, onde moram os inimigos).
 ##
 ## Uso: xvfb-run -a godot --rendering-driver opengl3 -s tools/tests/room_shots.gd -- --room=hanged_road --out=/tmp/sala
+## --plague=N fixa a faixa da praga (vila do fundo).
 ## As capturas saem como x<coluna>_y<linha>.png; juntar com tools/tests/room_stitch.py.
 
 const VIEW := Vector2(640.0, 360.0)
@@ -17,6 +18,8 @@ var _index: int = -1
 var _wait: int = 0
 var _probe: Node2D
 var _bounds: Rect2
+## --plague=N: faixa da praga a mostrar (0 Contida, 1 Disputada, 2 Tomada).
+var _plague: int = -1
 
 
 func _initialize() -> void:
@@ -25,6 +28,8 @@ func _initialize() -> void:
 			_room = StringName(argument.trim_prefix("--room="))
 		elif argument.begins_with("--out="):
 			_out = argument.trim_prefix("--out=")
+		elif argument.begins_with("--plague="):
+			_plague = int(argument.trim_prefix("--plague="))
 	DirAccess.make_dir_recursive_absolute(_out)
 	root.get_node(^"WorldState").set(&"room_id", _room)
 	change_scene_to_file("res://src/world/rooms/room.tscn")
@@ -36,6 +41,8 @@ func _on_frame() -> void:
 	if scene == null or scene.get(&"map") == null:
 		return
 	var map: Node2D = scene.get(&"map")
+	if _plague >= 0:
+		root.get_node(^"WorldState").set(&"plague_band", _plague)
 	var camera: Camera2D = scene.get(&"camera")
 	if _probe == null:
 		_probe = Node2D.new()

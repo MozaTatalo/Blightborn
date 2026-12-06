@@ -36,13 +36,34 @@ const VISTAS: Dictionary[StringName, Array] = {
 		{"file": "castle_far.png", "scroll": 0.12, "sink": 30.0, "anchor": 0.5},
 		{"file": "village.png", "scroll": 0.3, "sink": 150.0},
 	],
+	# Ao pé do portão: o mesmo castelo, enorme, cortado pela borda da tela.
+	&"gate": [
+		{"file": "castle_near.png", "scroll": 0.1, "sink": 0.0, "anchor": 0.5},
+	],
 }
+
+## A vila muda com a praga da região, por cima da MESMA arte: Tomada, uma
+## névoa doente cobre os telhados; Disputada, a névoa rala e os primeiros
+## estandartes dos saqueadores; Contida, sem névoa e estandarte por toda
+## parte (até na torre). A vila não se salva: muda só quem manda nela.
+const VILLAGE := "village.png"
+## Onde se finca cada estandarte (x na arte da vila), na ordem em que
+## aparecem; Disputada mostra os [constant BANNERS_CONTESTED] primeiros.
+const BANNER_SPOTS: Array[int] = [135, 505, 755, 298, 38, 665, 216, 582, 400]
+const BANNERS_CONTESTED := 3
+## Névoa da praga: cor e quanto cobre na Disputada e na Tomada.
+const MIASMA := Color(0.36, 0.44, 0.3)
+const MIASMA_COVER: Array[float] = [0.0, 0.25, 0.45]
 
 ## Qual vista e onde fica o horizonte (ver [RoomLayout]).
 var vista: StringName = &"road"
 var horizon_lift: float = 0.0
 ## Largura da sala, para pôr os marcos.
 var room_width: float = 640.0
+## Faixa da praga da região (0 Contida, 1 Disputada, 2 Tomada; ver
+## [code]WorldState.plague_band[/code]). Quem atualiza é o [DayTint];
+## negativa = nada por cima da vila (missões).
+var plague_band: int = -1
 
 ## Céu da hora do mundo, pintado por cima do céu noturno da arte: cor no
 ## alto, cor no horizonte e o quanto cobrem (0 = só a arte). Ver [DayTint].
@@ -83,6 +104,11 @@ var _textures: Array[Texture2D] = []
 var _floor_sink: float = 6.0
 var _moon: Texture2D
 var _sun: Texture2D
+var _banner: Texture2D
+var _miasma: Texture2D
+## Linha do telhado em cada estandarte (px do alto da arte da vila).
+var _banner_roofs: Array[int] = []
+var _time: float = 0.0
 
 
 func _ready() -> void:
@@ -92,15 +118,31 @@ func _ready() -> void:
 	_sun = load(STAGE + "sun.png") as Texture2D
 	_strips = VISTAS.get(vista, VISTAS[&"road"])
 	for strip: Dictionary in _strips:
-		_textures.append(load(STAGE + str(strip["file"])) as Texture2D)
+		var texture := load(STAGE + str(strip["file"])) as Texture2D
+		_textures.append(texture)
 		_floor_sink = maxf(_floor_sink, float(strip["sink"]))
+		if str(strip["file"]) == VILLAGE:
+			_find_roofs(texture)
 	_painter = Node2D.new()
 	_painter.name = "Painter"
 	_painter.draw.connect(_paint)
 	add_child(_painter)
 
 
+## O alto do telhado em cada ponto de estandarte: a 1ª linha opaca da arte.
+func _find_roofs(village: Texture2D) -> void:
+	_banner = load(STAGE + "raider_banner.png") as Texture2D
+	_miasma = load(STAGE + "miasma.png") as Texture2D
+	var image := village.get_image()
+	for spot: int in BANNER_SPOTS:
+		var roof := 0
+		while roof < image.get_height() - 1 and image.get_pixel(spot, roof).a < 0.5:
+			roof += 1
+		_banner_roofs.append(roof)
+
+
 func _process(delta: float) -> void:
+	_time += delta
 	_fly_crows(delta)
 	_painter.queue_redraw()
 
@@ -164,8 +206,34 @@ func _paint() -> void:
 		var x := -fposmod(roundf(center.x * scroll), width)
 		while x < size.x:
 			_painter.draw_texture(texture, Vector2(x, y))
+			if str(strip["file"]) == VILLAGE:
+				_paint_village_plague(Vector2(x, y), texture.get_height())
 			x += width
 	_painter.draw_rect(Rect2(0.0, horizon + _floor_sink, size.x, size.y), VOID)
+
+
+## O que a praga fez da vila, por cima de uma cópia da arte em [param at].
+func _paint_village_plague(at: Vector2, height: float) -> void:
+	if plague_band < 0 or _banner == null:
+		return
+	var band := clampi(plague_band, 0, 2)
+	var count := 0 if band == 2 else (BANNERS_CONTESTED if band == 1 else BANNER_SPOTS.size())
+	for index: int in count:
+		var foot := at + Vector2(BANNER_SPOTS[index] - floorf(_banner.get_width() * 0.5), _banner_roofs[index] + 2)
+		_painter.draw_texture(_banner, foot - Vector2(0.0, _banner.get_height()))
+	var cover := MIASMA_COVER[band]
+	if cover <= 0.0:
+		return
+	# Duas camadas da mesma névoa correndo devagar em sentidos opostos,
+	# do chão aos telhados (dão a volta na arte, que repete).
+	var y := at.y + height - 40.0 - _miasma.get_height()
+	for layer: int in 2:
+		var color := MIASMA
+		color.a = cover * (1.0 if layer == 0 else 0.6)
+		var speed := 3.0 if layer == 0 else -2.0
+		var shift := roundf(fposmod(_time * speed + layer * 333.0, 800.0))
+		_painter.draw_texture(_miasma, Vector2(at.x + shift - 800.0, y), color)
+		_painter.draw_texture(_miasma, Vector2(at.x + shift, y), color)
 
 
 ## O sol e a lua: cada um nasce à esquerda, sobe em arco e se põe à direita,
