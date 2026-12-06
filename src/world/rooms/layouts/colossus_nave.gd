@@ -38,8 +38,8 @@ static func build() -> RoomLayout:
 	room.add_hops(460.0, 0.0, TIER, -1.0)
 	room.add_hops(1198.0, 0.0, TIER, 1.0)
 
-	room.add_side_exit(&"west", RoomExit.Edge.LEFT, 0.0, &"dry_cistern", &"east", "Cisterna Seca")
-	room.add_top_exit(&"top", TOP_GAP.x, TOP_GAP.y, &"rampart", &"drop", "Adarve")
+	room.add_side_exit(&"west", RoomExit.Edge.LEFT, 0.0, &"dry_cistern", &"east", "Poço da Guarda")
+	room.add_top_exit(&"top", TOP_GAP.x, TOP_GAP.y, &"rampart", &"drop", "Muralha Quebrada")
 
 	room.add_shaft_light(&"top", Color(0.62, 0.7, 0.9, 0.2))
 

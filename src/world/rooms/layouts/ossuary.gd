@@ -47,7 +47,7 @@ static func build() -> RoomLayout:
 	room.add_platform(1680.0, TIER, 340.0)
 	room.add_hops(2060.0, 0.0, TIER, -1.0)
 
-	room.add_top_exit(&"top", TOP_GAP.x, TOP_GAP.y, &"dry_cistern", &"pit", "Cisterna Seca")
+	room.add_top_exit(&"top", TOP_GAP.x, TOP_GAP.y, &"dry_cistern", &"pit", "Poço da Guarda")
 
 	# A torre é limpa (é a chegada); os bandos moram nas alas.
 	room.add_pack(&"west_floor", &"husk",

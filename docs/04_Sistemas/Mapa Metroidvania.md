@@ -91,6 +91,7 @@ No capítulo 1 é a **chave do castelo**: a argola, a haste e os dentes.
 - A raid tem a **sua própria área de entrada**, alcançada por uma saída comum da sala aberta. Exemplo: no Campo Santo, uma saída para a esquerda leva à entrada do Coveiro.
 - Nessa área há uma **porta grande ou um buraco grande** que deixa claro que é ali, e **uma fogueira**. O jogador **interage (tecla de interagir) e senta na fogueira**; várias pessoas podem sentar juntas.
 - Sentado, abre o **painel de salas da raid**: criar a própria sala ou entrar numa sala aberta. Quando a sala está pronta, o grupo entra na raid.
+- **A área de entrada é zona segura:** nenhum inimigo, só a fogueira (e a porta). Os jogadores podem ficar lá esperando grupo à vontade. Não tem loja *(Italo)*.
 - Vale para as três raids (Coveiro no Campo Santo, Carrasco no fim do Passadiço, Colosso no fundo da Barbacã).
 
 ### O que é uma raid

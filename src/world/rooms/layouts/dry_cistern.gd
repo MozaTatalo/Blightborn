@@ -1,6 +1,8 @@
 class_name DryCistern
 extends RefCounted
-## Sala "Cisterna Seca": o grande poço vertical no meio do mundo.
+## Sala "Poço da Guarda" (era "Cisterna Seca"): a torre-cisterna da muralha,
+## no meio do mundo. Da metade para cima a parede acaba em ameias e se vê a
+## vila lá embaixo e o castelo ao fundo: está-se no alto da muralha.
 ##
 ## Um poço largo de seis andares (138 px cada), com um vão livre no meio:
 ## galerias de andaime dos dois lados, saliências de pedra presas às
@@ -11,6 +13,8 @@ extends RefCounted
 
 const SIZE := Vector2(1920.0, 880.0)
 const TIER := 138.0
+## Altura em que a parede do fundo acaba em ameias.
+const WALL_TOP := TIER * 2.5
 const PIT := Vector2(860.0, 964.0)
 const TOP_GAP := Vector2(1160.0, 1264.0)
 const SCATTER: Array[StringName] = [
@@ -23,11 +27,16 @@ static func build() -> RoomLayout:
 	rng.seed = 4102
 	var room := RoomLayout.new()
 	room.id = &"dry_cistern"
-	room.title = "Cisterna Seca"
-	room.subtitle = "a água se foi; o que bebia dela, não"
+	room.title = "Poço da Guarda"
+	room.subtitle = "a guarda dormia aqui; ninguém voltou para os catres"
 	room.size = SIZE
 	room.darkness = Color(0.5, 0.52, 0.64)
-	room.add_back_wall(0.0, -100.0, SIZE.x, SIZE.y + 100.0)
+	# No alto da muralha: a parede do fundo vai até a metade e acaba em
+	# ameias; acima dela, o céu, a vila lá embaixo e o castelo ao fundo.
+	room.open_sky = true
+	room.vista = &"high"
+	room.horizon_lift = WALL_TOP + 60.0
+	room.add_back_wall(0.0, -100.0, SIZE.x, WALL_TOP + 100.0, true)
 
 	room.add_ground(0.0, PIT.x)
 	room.add_ground(PIT.y, SIZE.x)
@@ -67,13 +76,11 @@ static func build() -> RoomLayout:
 	# Tábuas sobre a boca do poço: fica-se em cima; baixo + pulo desce.
 	room.add_platform(PIT.x, 0.0, PIT.y - PIT.x)
 
-	room.add_side_exit(&"west", RoomExit.Edge.LEFT, 0.0, &"hanged_road", &"east", "Estrada dos Enforcados")
+	room.add_side_exit(&"west", RoomExit.Edge.LEFT, 0.0, &"hanged_road", &"east", "Pátio das Forcas")
 	room.add_side_exit(&"east", RoomExit.Edge.RIGHT, TIER * 3.0, &"colossus_nave", &"west", "Nave do Colosso")
 	room.add_bottom_exit(&"pit", PIT.x, PIT.y, PIT.x - 26.0, &"ossuary", &"top", "Ossário")
-	room.add_top_exit(&"top", TOP_GAP.x, TOP_GAP.y, &"rampart", &"pit", "Adarve")
+	room.add_top_exit(&"top", TOP_GAP.x, TOP_GAP.y, &"rampart", &"pit", "Muralha Quebrada")
 
-	# Lá em cima é o Adarve, a céu aberto: a luz desce pelo vão.
-	room.add_shaft_light(&"top", Color(0.62, 0.7, 0.9, 0.2))
 	# O poço do Ossário respira verde enquanto a Mãe das Carcaças está desperta.
 	room.add_omen((PIT.x + PIT.y) * 0.5, -14.0, Color(0.45, 1.0, 0.3), &"", 110.0)
 

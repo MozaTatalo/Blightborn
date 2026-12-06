@@ -3,6 +3,11 @@ extends CanvasLayer
 ## Fundo do palco em parallax: céu fixo, cidade morta ao longe e bosque seco
 ## mais perto. Cada faixa anda uma fração do que a câmera anda.
 ##
+## A [member vista] escolhe as faixas (ver [member RoomLayout.vista]): fora
+## dos muros o castelo surge ao leste conforme se anda; no alto da muralha a
+## vila fica lá embaixo e o castelo ao fundo. Um marco ([code]anchor[/code])
+## não repete: fica no meio da tela quando a câmera está no x dado.
+##
 ## Fica numa camada própria, atrás do mundo: não recebe a escuridão nem as
 ## luzes da cena (as cores já vêm prontas da arte).
 
@@ -12,12 +17,32 @@ const SKY_HORIZON := 222.0
 ## Abaixo do horizonte, atrás do chão, é só escuro.
 const VOID := Color(0.02, 0.016, 0.027)
 
-## Faixas, da mais distante para a mais próxima: arquivo, fração do
-## movimento da câmera e quanto o pé da faixa fica abaixo do horizonte (px).
-const STRIPS: Array[Dictionary] = [
-	{"file": "far.png", "scroll": 0.08, "sink": 0.0},
-	{"file": "mid.png", "scroll": 0.3, "sink": 6.0},
-]
+## Faixas de cada vista, da mais distante para a mais próxima: arquivo,
+## fração do movimento da câmera e quanto o pé da faixa fica abaixo do
+## horizonte (px). [code]anchor[/code]: marco que não repete, no x da sala
+## dado em fração da largura (1.0 = ponta leste).
+const VISTAS: Dictionary[StringName, Array] = {
+	&"road": [
+		{"file": "far.png", "scroll": 0.08, "sink": 0.0},
+		{"file": "mid.png", "scroll": 0.3, "sink": 6.0},
+	],
+	&"approach": [
+		{"file": "far.png", "scroll": 0.08, "sink": 0.0},
+		{"file": "castle.png", "scroll": 0.22, "sink": 4.0, "anchor": 1.0},
+		{"file": "mid.png", "scroll": 0.3, "sink": 6.0},
+	],
+	&"high": [
+		{"file": "far.png", "scroll": 0.06, "sink": -40.0},
+		{"file": "castle_keep.png", "scroll": 0.12, "sink": 60.0, "anchor": 0.5},
+		{"file": "village.png", "scroll": 0.3, "sink": 130.0},
+	],
+}
+
+## Qual vista e onde fica o horizonte (ver [RoomLayout]).
+var vista: StringName = &"road"
+var horizon_lift: float = 0.0
+## Largura da sala, para pôr os marcos.
+var room_width: float = 640.0
 
 ## Céu da hora do mundo, pintado por cima do céu noturno da arte: cor no
 ## alto, cor no horizonte e o quanto cobrem (0 = só a arte). Ver [DayTint].
@@ -41,7 +66,9 @@ const SKY_BANDS := 14
 
 var _painter: Node2D
 var _sky: Texture2D
+var _strips: Array = []
 var _textures: Array[Texture2D] = []
+var _floor_sink: float = 6.0
 var _moon: Texture2D
 var _sun: Texture2D
 
@@ -51,8 +78,10 @@ func _ready() -> void:
 	_sky = load(STAGE + "sky.png") as Texture2D
 	_moon = load(STAGE + "moon.png") as Texture2D
 	_sun = load(STAGE + "sun.png") as Texture2D
-	for strip: Dictionary in STRIPS:
+	_strips = VISTAS.get(vista, VISTAS[&"road"])
+	for strip: Dictionary in _strips:
 		_textures.append(load(STAGE + str(strip["file"])) as Texture2D)
+		_floor_sink = maxf(_floor_sink, float(strip["sink"]))
 	_painter = Node2D.new()
 	_painter.name = "Painter"
 	_painter.draw.connect(_paint)
@@ -69,7 +98,7 @@ func _paint() -> void:
 	var size := viewport.get_visible_rect().size
 	var center := camera.get_screen_center_position() if camera else size * 0.5
 	# Onde o y = 0 do mundo (o chão) cai na tela.
-	var horizon := roundf(size.y * 0.5 - center.y)
+	var horizon := roundf(size.y * 0.5 - center.y - horizon_lift)
 	_painter.draw_rect(Rect2(Vector2.ZERO, size), VOID)
 	_painter.draw_texture(_sky, Vector2(0.0, horizon - SKY_HORIZON))
 	if sky_cover > 0.0:
@@ -83,15 +112,22 @@ func _paint() -> void:
 			var from := floorf(sky_start + band * index)
 			_painter.draw_rect(Rect2(0.0, from, size.x, floorf(sky_start + band * (index + 1)) - from), color)
 	_paint_orbs(size.x, horizon)
-	for index: int in STRIPS.size():
+	for index: int in _strips.size():
+		var strip: Dictionary = _strips[index]
 		var texture := _textures[index]
 		var width := float(texture.get_width())
-		var y := horizon + float(STRIPS[index]["sink"]) - texture.get_height()
-		var x := -fposmod(roundf(center.x * float(STRIPS[index]["scroll"])), width)
+		var y := horizon + float(strip["sink"]) - texture.get_height()
+		var scroll := float(strip["scroll"])
+		if strip.has("anchor"):
+			var anchor := room_width * float(strip["anchor"])
+			var x0 := roundf(size.x * 0.5 - width * 0.5 + (anchor - center.x) * scroll)
+			_painter.draw_texture(texture, Vector2(x0, y))
+			continue
+		var x := -fposmod(roundf(center.x * scroll), width)
 		while x < size.x:
 			_painter.draw_texture(texture, Vector2(x, y))
 			x += width
-	_painter.draw_rect(Rect2(0.0, horizon + 6.0, size.x, size.y), VOID)
+	_painter.draw_rect(Rect2(0.0, horizon + _floor_sink, size.x, size.y), VOID)
 
 
 ## O sol e a lua: cada um nasce à esquerda, sobe em arco e se põe à direita,

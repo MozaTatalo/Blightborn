@@ -7,6 +7,8 @@ extends Node2D
 ## específica: a sala montada é a que o [code]WorldState[/code] aponta.
 
 const BACKWALL := preload("res://assets/stage/backwall.png")
+## Coroa de ameias da parede do fundo que não vai até o teto.
+const MERLONS := preload("res://assets/stage/merlons.png")
 const PLATFORM_THICKNESS := 6.0
 ## Cenas usadas no lugar do sprite simples, por nome de peça.
 const PROP_SCENES: Dictionary[StringName, PackedScene] = {
@@ -57,6 +59,9 @@ func _ready() -> void:
 
 	var backdrop := StageBackdrop.new()
 	backdrop.name = "Backdrop"
+	backdrop.vista = layout.vista
+	backdrop.horizon_lift = layout.horizon_lift
+	backdrop.room_width = layout.size.x
 	add_child(backdrop)
 	var back := Node2D.new()
 	back.name = "BackWall"
@@ -400,3 +405,12 @@ func _paint_back_wall(canvas: Node2D) -> void:
 					Rect2(left - x, top - y, right - left, bottom - top))
 				x += size.x
 			y += size.y
+	# Ameias em cima de cada parede que acaba antes do teto.
+	var crown := Vector2(MERLONS.get_size())
+	for rect: Rect2 in layout.crowned_walls:
+		var x := rect.position.x
+		while x < rect.end.x:
+			var width := minf(crown.x, rect.end.x - x)
+			canvas.draw_texture_rect_region(MERLONS, Rect2(x, rect.position.y - crown.y, width, crown.y),
+				Rect2(0.0, 0.0, width, crown.y))
+			x += crown.x

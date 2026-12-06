@@ -61,7 +61,7 @@ static func refuge_exit() -> RoomExit:
 	exit.edge = RoomExit.Edge.RIGHT
 	exit.to_room = &"hanged_road"
 	exit.to_exit = &"west"
-	exit.label = "Estrada dos Enforcados"
+	exit.label = "Pátio das Forcas"
 	return exit
 
 

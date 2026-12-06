@@ -39,6 +39,14 @@ var size: Vector2 = Vector2(1280.0, 720.0)
 var floor: StringName = &"stone"
 ## Sala a céu aberto: sem teto desenhado e com o céu de fundo.
 var open_sky: bool = false
+## Fundo do palco (ver [StageBackdrop]): [code]&"road"[/code] a estrada e a
+## cidade morta; [code]&"approach"[/code] idem, com o castelo e a muralha
+## surgindo do lado leste conforme se anda; [code]&"high"[/code] no alto da
+## muralha, com a vila lá embaixo e o castelo ao fundo.
+var vista: StringName = &"road"
+## Altura do horizonte do fundo acima do piso (px). Numa sala alta "no alto
+## da muralha", sobe para o horizonte ficar na altura dos andares de cima.
+var horizon_lift: float = 0.0
 ## Cor da escuridão da sala (CanvasModulate).
 var darkness: Color = Color(0.6, 0.62, 0.72)
 var solids: Array[Rect2] = []
@@ -46,6 +54,9 @@ var solids: Array[Rect2] = []
 var platforms: Array[Dictionary] = []
 ## Trechos cobertos pela parede do fundo.
 var back_walls: Array[Rect2] = []
+## Trechos da parede do fundo que acabam em ameias (a parede não vai até o
+## teto: acima dela é céu).
+var crowned_walls: Array[Rect2] = []
 ## Props: { "name": StringName, "at": Vector2 }.
 var props: Array[Dictionary] = []
 ## Miudezas: { "name": StringName, "at": Vector2, "flip": bool }.
@@ -380,8 +391,12 @@ func boss() -> RoomSpawn:
 # --- Cenário ---------------------------------------------------------------------
 
 ## Cobre de parede do fundo o trecho dado (x, altura da base, largura, altura).
-func add_back_wall(x: float, base: float, width: float, height: float) -> void:
-	back_walls.append(Rect2(x, -base - height, width, height))
+## [param crowned]: a parede acaba em ameias e acima dela aparece o céu.
+func add_back_wall(x: float, base: float, width: float, height: float, crowned: bool = false) -> void:
+	var rect := Rect2(x, -base - height, width, height)
+	back_walls.append(rect)
+	if crowned:
+		crowned_walls.append(rect)
 
 
 func add_prop(prop_name: StringName, x: float, lift: float = 0.0, flip: bool = false) -> void:

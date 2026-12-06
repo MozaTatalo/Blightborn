@@ -1,6 +1,7 @@
 class_name Rampart
 extends RefCounted
-## Sala "Adarve": o alto da muralha, a céu aberto, em cima da Cisterna.
+## Sala "Muralha Quebrada" (era "Adarve"): o alto da muralha, a céu aberto,
+## em cima do Poço da Guarda. Do alto se vê a vila lá embaixo e o castelo.
 ##
 ## Chega-se subindo pelo poço da esquerda. Comprido e em andares: o chão da
 ## muralha, as ameias (um e dois degraus), as galerias de madeira dos
@@ -23,10 +24,12 @@ static func build() -> RoomLayout:
 	var step := RoomLayout.STEP
 	var room := RoomLayout.new()
 	room.id = &"rampart"
-	room.title = "Adarve"
-	room.subtitle = "a muralha continua de pé, sem ninguém para guardar"
+	room.title = "Muralha Quebrada"
+	room.subtitle = "daqui atiravam em quem fugia pela estrada"
 	room.size = SIZE
 	room.open_sky = true
+	room.vista = &"high"
+	room.horizon_lift = 100.0
 	room.darkness = Color(0.62, 0.64, 0.74)
 
 	room.add_ground(0.0, PIT.x)
@@ -62,7 +65,7 @@ static func build() -> RoomLayout:
 	room.add_platform(PIT.x, 0.0, PIT.y - PIT.x)
 	room.add_platform(DROP.x, 0.0, DROP.y - DROP.x)
 
-	room.add_bottom_exit(&"pit", PIT.x, PIT.y, PIT.y + 28.0, &"dry_cistern", &"top", "Cisterna Seca")
+	room.add_bottom_exit(&"pit", PIT.x, PIT.y, PIT.y + 28.0, &"dry_cistern", &"top", "Poço da Guarda")
 	room.add_bottom_exit(&"drop", DROP.x, DROP.y, DROP.x - 28.0, &"colossus_nave", &"top", "Nave do Colosso")
 
 	# Sentinelas: um bando por andar. A chegada (o poço da esquerda) é limpa.
