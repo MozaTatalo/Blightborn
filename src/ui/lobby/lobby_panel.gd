@@ -1,6 +1,6 @@
 extends Control
 ## HUD do Refúgio: nome do lugar ao chegar, quem é o herói (as cinzas ficam no inventário),
-## resultado das incursões, o selo da região ([RegionSeal]). Os controles ficam na tela do Esc.
+## o recorde da arena, o selo da região ([RegionSeal]). Os controles ficam na tela do Esc.
 
 const TEXT := Color(0.82, 0.78, 0.70)
 const TEXT_DIM := Color(0.55, 0.52, 0.48)
@@ -39,11 +39,6 @@ func _draw() -> void:
 	if Profile.best_wave > 0:
 		_text("MAIS LONGE  onda %d · %d abates" % [Profile.best_wave, Profile.best_kills],
 			Vector2(right, 14), 300, HORIZONTAL_ALIGNMENT_RIGHT, 8, TEXT_DIM)
-	if RunRecord.has_runs():
-		# Incursão pelo mundo não tem onda: só a da arena mostra.
-		var wave := "onda %d · " % RunRecord.last_wave if RunRecord.last_wave > 0 else ""
-		_text("ÚLTIMA INCURSÃO  %s%d abates · %s" % [wave, RunRecord.last_kills, _last_ashes()],
-			Vector2(right, 24), 300, HORIZONTAL_ALIGNMENT_RIGHT, 8, TEXT_DIM)
 
 	# Da região, só o selo: o resto está no mural do pátio.
 	RegionSeal.draw(self, Vector2(size.x * 0.5, SEAL_TOP), _font, _time, false)
@@ -62,12 +57,6 @@ func _banner_sub() -> String:
 	if RunRecord.last_survived:
 		return "você voltou inteiro. por enquanto"
 	return "arrastaram você de volta. as cinzas ficaram lá"
-
-
-func _last_ashes() -> String:
-	if RunRecord.last_ashes_kept > 0:
-		return "+%d cinzas" % RunRecord.last_ashes_kept
-	return "%d cinzas perdidas" % RunRecord.last_ashes_lost
 
 
 ## O que há no estoque do Refúgio, em uma linha.
