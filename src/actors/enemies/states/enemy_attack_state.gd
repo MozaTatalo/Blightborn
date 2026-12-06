@@ -16,6 +16,10 @@ enum Phase { WINDUP, ACTIVE, GAP, RECOVERY }
 
 ## A mira para de acompanhar o alvo este tempo (s) antes do golpe.
 const AIM_LOCK_TIME := 0.2
+## Afundar (&"burrow"): fração da antecipação gasta descendo; depois disso o
+## monte de terra corre atrás do alvo a esta velocidade (px/s).
+const BURROW_SINK := 0.4
+const BURROW_SPEED := 170.0
 
 var _move: EnemyMove
 var _phase: Phase = Phase.WINDUP
@@ -25,6 +29,10 @@ var _windup: float = 0.5
 var _aim_point: Vector2 = Vector2.ZERO
 ## Golpes (ou gotas) da sequência que já saíram.
 var _done: int = 0
+## Dano levado durante a antecipação (golpe que se interrompe).
+var _taken: int = 0
+## Afundado (&"burrow"): some até surgir embaixo do alvo.
+var _hidden: bool = false
 
 
 func enter(msg: Dictionary = {}) -> void:
@@ -33,10 +41,16 @@ func enter(msg: Dictionary = {}) -> void:
 	enemy.velocity.x = 0.0
 	enemy.rest_move(_move)
 	_done = 0
+	_taken = 0
+	if _move.interrupt_damage > 0 and not enemy.health.damaged.is_connected(_on_damaged):
+		enemy.health.damaged.connect(_on_damaged)
 	_start_phase(Phase.WINDUP)
 
 
 func exit() -> void:
+	if enemy.health.damaged.is_connected(_on_damaged):
+		enemy.health.damaged.disconnect(_on_damaged)
+	_set_hidden(false)
 	enemy.remove_from_group(&"enemy_attacking")
 	enemy.remove_from_group(&"enemy_spitting")
 	enemy.hitbox.deactivate()
@@ -50,7 +64,18 @@ func physics_update(delta: float) -> void:
 	match _phase:
 		Phase.WINDUP:
 			enemy.windup_progress = 1.0 - clampf(_phase_time_left / _windup, 0.0, 1.0)
-			if _phase_time_left > AIM_LOCK_TIME and enemy.has_target():
+			if _move.special == &"bury_ward":
+				var pyre := enemy.ward()
+				if pyre != null:
+					enemy.set_facing(pyre.global_position - enemy.global_position)
+			elif _move.special == &"burrow":
+				# Afunda; embaixo da terra, o monte corre atrás do alvo (é o aviso).
+				if enemy.windup_progress >= BURROW_SINK:
+					_set_hidden(true)
+					if enemy.has_target() and _phase_time_left > AIM_LOCK_TIME:
+						var gap := enemy.target_position().x - enemy.global_position.x
+						enemy.global_position.x += signf(gap) * minf(absf(gap), BURROW_SPEED * delta)
+			elif _phase_time_left > AIM_LOCK_TIME and enemy.has_target():
 				enemy.set_facing(enemy.to_target())
 				_aim_point = enemy.target_position()
 			enemy.apply_friction(delta)
@@ -88,11 +113,14 @@ func _start_phase(phase: Phase) -> void:
 			_windup = maxf(enemy.attack_windup * _move.windup_scale, 0.05)
 			_phase_time_left = _windup
 			_aim_point = enemy.target_position() if enemy.has_target() else enemy.global_position + enemy.facing * _move.engage
-			enemy.play_animation(&"spit_windup" if _move.spit else _anim(&"windup"))
+			enemy.play_animation(_windup_animation())
 			Sfx.play(&"growl", -6.0)
 		Phase.ACTIVE:
 			_phase_time_left = _move.active
 			enemy.windup_progress = 0.0
+			if _move.special != &"":
+				_cast()
+				return
 			if _move.spit:
 				if _done < _move.spit_count - 1:
 					_phase_time_left = _move.spit_gap
@@ -119,7 +147,59 @@ func _start_phase(phase: Phase) -> void:
 			enemy.hitbox.use_box(Rect2())
 			if _move.recoil > 0.0 and enemy.is_on_floor():
 				enemy.leap_back(_move.recoil)
-			enemy.play_animation(_anim(&"recover"))
+			# Quem surgiu da terra termina de sair dela em vez de recuar.
+			if _move.special != &"burrow":
+				enemy.play_animation(_anim(&"recover"))
+
+
+func _windup_animation() -> StringName:
+	match _move.special:
+		&"bury_ward":
+			return &"spit_windup"
+		&"raise_dead":
+			return &"raise"
+		&"burrow":
+			return &"burrow"
+	return &"spit_windup" if _move.spit else _anim(&"windup")
+
+
+## O golpe especial faz efeito (fim da antecipação).
+func _cast() -> void:
+	match _move.special:
+		&"bury_ward":
+			enemy.play_animation(&"spit_mid")
+			var pyre := enemy.ward()
+			if pyre != null:
+				pyre.health.take_damage(roundi(pyre.health.max_health * _move.ward_damage), enemy)
+		&"raise_dead":
+			enemy.special_cast.emit(&"raise_dead")
+		&"burrow":
+			# O monte de terra chegou: surge ali e o golpe pega quem está em cima.
+			_set_hidden(false)
+			enemy.play_animation(&"spawn")
+			enemy.hitbox.knockdown = true
+			enemy.hitbox.use_box(Rect2(-48.0, -96.0, 96.0, 96.0))
+			enemy.hitbox.activate(roundi(enemy.attack_damage * _move.damage_scale),
+				enemy.attack_knockback * _move.knockback_scale)
+			Vfx.dust(enemy.global_position, 6)
+	if _move.special != &"raise_dead":
+		enemy.special_cast.emit(_move.special)
+
+
+## Afundado: sem corpo para acertar até surgir.
+func _set_hidden(hidden: bool) -> void:
+	if _hidden == hidden:
+		return
+	_hidden = hidden
+	enemy.hurtbox.set_invulnerable(&"burrow", hidden)
+
+
+func _on_damaged(amount: int, _source: Node) -> void:
+	if _phase != Phase.WINDUP or _hidden:
+		return
+	_taken += amount
+	if _taken >= _move.interrupt_damage:
+		transition_to(&"Stagger")
 
 
 ## Animação da fase [param phase] para o golpe atual: a própria do golpe

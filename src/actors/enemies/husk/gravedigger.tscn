@@ -4,6 +4,11 @@
 [ext_resource type="Script" path="res://src/actors/enemies/moves/enemy_move.gd" id="2_move"]
 [ext_resource type="Resource" path="res://src/actors/enemies/moves/gravedigger_sweep.tres" id="3_sweep"]
 [ext_resource type="Resource" path="res://src/actors/enemies/moves/gravedigger_slam.tres" id="4_slam"]
+[ext_resource type="Resource" path="res://src/actors/enemies/moves/gravedigger_bury.tres" id="5_bury"]
+[ext_resource type="Resource" path="res://src/actors/enemies/moves/gravedigger_raise.tres" id="6_raise"]
+[ext_resource type="Resource" path="res://src/actors/enemies/moves/gravedigger_raise_rage.tres" id="7_raise_rage"]
+[ext_resource type="Resource" path="res://src/actors/enemies/moves/gravedigger_burrow.tres" id="8_burrow"]
+[ext_resource type="Resource" path="res://src/actors/enemies/moves/gravedigger_sweep_rage.tres" id="9_sweep_rage"]
 
 [sub_resource type="RectangleShape2D" id="Shape_body"]
 size = Vector2(28, 96)
@@ -13,7 +18,7 @@ size = Vector2(64, 136)
 
 [node name="Gravedigger" instance=ExtResource("1_colossus")]
 move_speed = 46.0
-moves = Array[ExtResource("2_move")]([ExtResource("4_slam"), ExtResource("3_sweep")])
+moves = Array[ExtResource("2_move")]([ExtResource("8_burrow"), ExtResource("5_bury"), ExtResource("7_raise_rage"), ExtResource("6_raise"), ExtResource("4_slam"), ExtResource("9_sweep_rage"), ExtResource("3_sweep")])
 attack_damage = 18
 xp_reward = 60
 

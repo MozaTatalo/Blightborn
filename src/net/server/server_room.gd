@@ -151,6 +151,8 @@ func _populate() -> void:
 		if spawn.global_boss:
 			_populate_global_boss(index, spawn)
 			continue
+		if spawn.summon:
+			continue
 		if enemies.has(index):
 			continue
 		# Onda de defesa: só chega na hora dela.
@@ -250,6 +252,20 @@ func _spawn_enemy(index: int, spawn: RoomSpawn) -> void:
 	enemy.health.damaged.connect(_on_enemy_damaged.bind(index, enemy))
 	enemy.died.connect(_on_enemy_died.bind(index))
 	enemy.tree_exiting.connect(_on_enemy_gone.bind(index, enemy))
+	enemy.special_cast.connect(_on_special_cast)
+
+
+## Golpe especial de chefe que mexe na sala: "levantar os mortos" põe de pé,
+## em volta da cova, os mortos guardados que não estão de pé.
+func _on_special_cast(special: StringName) -> void:
+	if special != &"raise_dead":
+		return
+	for index: int in layout.spawns.size():
+		var spawn := layout.spawns[index]
+		if not spawn.summon or enemies.has(index):
+			continue
+		fallen.erase(index)
+		_spawn_enemy(index, spawn)
 
 
 func _on_enemy_animation(animation: StringName, index: int) -> void:
@@ -342,13 +358,17 @@ func _event(kind: int) -> StreamPeerBuffer:
 func stage_total() -> int:
 	var count := 0
 	for spawn: RoomSpawn in layout.spawns:
-		if spawn.kind != RoomSpawn.RAIDER and not spawn.global_boss:
+		if spawn.kind != RoomSpawn.RAIDER and not spawn.global_boss and not spawn.summon:
 			count += 1
 	return count
 
 
 func stage_fallen() -> int:
-	return fallen.size()
+	var count := 0
+	for index: int in fallen:
+		if not layout.spawns[index].summon:
+			count += 1
+	return count
 
 
 ## A sala foi limpa: a passagem da frente abre para todos que estão nela.

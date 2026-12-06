@@ -1,11 +1,15 @@
 extends SceneTree
-## Confere os golpes do Coveiro: põe um na Estrada dos Enforcados e segura o
-## herói a 60 px; ele tem que alternar a pá varrida e a pá cravada.
+## Confere os golpes do Coveiro: põe um na Estrada dos Enforcados, com uma
+## pira, e segura o herói a 60 px. Fase 1: varrida, cravada, terra na pira e
+## levantar os mortos. Fase 2 (vida abaixo da metade, herói a 260 px): afunda
+## e surge embaixo dele.
 ##
 ## Uso: godot --headless --fixed-fps 60 -s tools/tests/gravedigger_moves.gd
 ## Com uma pasta depois de "--", grava capturas (xvfb-run, opengl3).
 
-const STEPS := 2400
+const STEPS := 3600
+var _ward: Node2D
+var _ward_start: int = 0
 const AT := Vector2(300.0, 0.0)
 
 var _frame: int = 0
@@ -37,6 +41,9 @@ func _on_physics_frame() -> void:
 		_boss = load("res://src/actors/enemies/husk/gravedigger.tscn").instantiate()
 		_hero.get_parent().add_child(_boss)
 		_boss.global_position = AT
+		_ward = load("res://src/world/missions/mission_ward.gd").new()
+		_hero.get_parent().add_child(_ward)
+		_ward.global_position = AT + Vector2(220.0, 0.0)
 		_boss.animation_requested.connect(func(animation: StringName) -> void: _log.append([_frame, animation]))
 		_hero.health.damaged.connect(func(_amount: int, _source: Node) -> void:
 			if _frame < 800:
@@ -54,8 +61,14 @@ func _on_physics_frame() -> void:
 	if _frame == 200:
 		# Os golpes nascem com espera sorteada: o teste começa com todos prontos.
 		(_boss.get(&"_cooldowns") as Dictionary).clear()
-	_hero.global_position = Vector2(maxf(_boss.global_position.x - 60.0, 60.0), 0.0)
+	if _frame == 1800:
+		var health: Node = _boss.get(&"health")
+		health.set(&"current_health", int(health.get(&"max_health")) * 2 / 5)
+		(_boss.get(&"_cooldowns") as Dictionary).clear()
+	var gap := 60.0 if _frame < 1800 else 260.0
+	_hero.global_position = Vector2(maxf(_boss.global_position.x - gap, 60.0), 0.0)
 	_hero.velocity = Vector2.ZERO
+	(_ward.get(&"health") as Node).set(&"current_health", 320) if _frame < 1800 else null
 	if _shots != "" and _frame % 4 == 0:
 		root.get_texture().get_image().save_png("%s/%04d.png" % [_shots, _frame / 4])
 
@@ -83,7 +96,9 @@ func _report() -> void:
 	print(_log)
 	var ok := true
 	for check: Array in [["pá varrida saiu", _count(&"strike") > 0], ["pá cravada saiu", _count(&"slam_strike") > 0],
-			["acertou o herói", _far_hits + _near_hits > 0]]:
+			["acertou o herói", _far_hits + _near_hits > 0],
+			["jogou terra na pira", _count(&"spit_mid") > 0], ["levantou os mortos", _count(&"raise") > 0],
+			["afundou", _count(&"burrow") > 0], ["surgiu", _count(&"spawn") > 0]]:
 		print("%s %s" % ["ok   " if check[1] else "FALHA", check[0]])
 		ok = ok and check[1]
 	print("PASSOU" if ok else "FALHOU")

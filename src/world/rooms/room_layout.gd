@@ -396,6 +396,13 @@ func add_boss(spawn_id: StringName, kind: StringName, title_text: String, x: flo
 	return spawn
 
 
+## Morto que o chefe levanta (ver [member RoomSpawn.summon]).
+func add_summon(spawn_id: StringName, kind: StringName, x: float, height: float = 0.0) -> RoomSpawn:
+	var spawn := add_spawn(spawn_id, kind, x, height, 0.0)
+	spawn.summon = true
+	return spawn
+
+
 ## Final de defesa: um morador que só chega [param at_time] segundos depois
 ## de a defesa começar.
 func add_wave(spawn_id: StringName, kind: StringName, at_time: float, x: float, height: float = 0.0) -> RoomSpawn:

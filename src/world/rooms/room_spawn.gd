@@ -30,3 +30,7 @@ var wave_at: float = -1.0
 ## Bando a que pertence (vazio = sozinho). O bando inteiro caído volta junto,
 ## e mais depressa do que um morador solto (ver [ServerRoom]).
 var pack: StringName = &""
+## Morto guardado para o chefe levantar ("levantar os mortos"): não fica de
+## pé sozinho, só quando o chefe chama, e pode voltar a cada chamado. Não
+## conta para limpar a sala.
+var summon: bool = false

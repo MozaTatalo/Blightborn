@@ -19,7 +19,21 @@ extends Resource
 ## ([BoneShard], o tiro do Vigia).
 @export var shard: bool = false
 
+@export_group("Especial")
+## Golpe que não é do corpo nem cuspe (chefes). &"bury_ward": joga terra no que
+## o grupo defende (a pira); &"raise_dead": levanta os mortos guardados na sala
+## ([member RoomSpawn.summon]); &"burrow": afunda e surge embaixo do alvo.
+@export var special: StringName = &""
+## Dano que, levado durante a antecipação, interrompe o golpe (e ele cambaleia).
+## 0 = não se interrompe.
+@export var interrupt_damage: int = 0
+## Fração da vida da pira que a terra apaga (só &"bury_ward").
+@export var ward_damage: float = 0.25
+
 @export_group("Quando usar")
+## Só sai com a vida do inimigo nesta faixa (fração): fases de chefe.
+@export_range(0.0, 1.0, 0.05) var health_above: float = 0.0
+@export_range(0.0, 1.0, 0.05) var health_below: float = 1.0
 ## Faixa de distância horizontal (px) até o alvo em que este golpe sai.
 @export var min_range: float = 0.0
 @export var max_range: float = 30.0

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="EnemyMove" format=3]
+
+[ext_resource type="Script" path="res://src/actors/enemies/moves/enemy_move.gd" id="1_move"]
+
+[resource]
+script = ExtResource("1_move")
+id = &"burrow"
+special = &"burrow"
+health_below = 0.5
+min_range = 120.0
+max_range = 600.0
+cooldown = 9.0
+windup_scale = 3.5
+active = 0.25
+recovery_scale = 1.2
+damage_scale = 1.4
+knockback_scale = 1.2

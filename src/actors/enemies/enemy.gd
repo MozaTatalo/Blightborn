@@ -9,6 +9,9 @@ extends CharacterBody2D
 
 signal animation_requested(animation: StringName)
 signal died(enemy: Enemy)
+## Um golpe especial de chefe fez efeito (ver [member EnemyMove.special]): a
+## sala do servidor faz o que é dela (levantar os mortos).
+signal special_cast(special: StringName)
 
 ## Camada de física "enemy_hurtbox".
 const ENEMY_HURTBOX_LAYER := 16
@@ -246,6 +249,15 @@ func _nearest_target() -> CharacterBody2D:
 	return best
 
 
+## O que o grupo defende na sala (a pira), de pé; null se não há.
+func ward() -> MissionWard:
+	for node: Node in Scope.nodes(self, MissionWard.GROUP):
+		var found := node as MissionWard
+		if found != null and not found.health.is_dead:
+			return found
+	return null
+
+
 ## Vetor (em tela) até o alvo. Chame só se [method has_target].
 func to_target() -> Vector2:
 	return _target.global_position - global_position
@@ -377,7 +389,14 @@ func repertoire() -> Array[EnemyMove]:
 ## do bando cospe de cada vez.
 func pick_move(offset: Vector2) -> EnemyMove:
 	var distance := absf(offset.x)
+	var ratio := float(health.current_health) / float(maxi(health.max_health, 1))
 	for move: EnemyMove in repertoire():
+		if ratio < move.health_above or ratio > move.health_below:
+			continue
+		if move.special == &"bury_ward":
+			if move_ready(move) and ward() != null:
+				return move
+			continue
 		if distance < move.min_range or distance > move.max_range or not move_ready(move):
 			continue
 		if absf(offset.y) > (move.height if move.height > 0.0 else height_tolerance):

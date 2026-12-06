@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="EnemyMove" format=3]
+
+[ext_resource type="Script" path="res://src/actors/enemies/moves/enemy_move.gd" id="1_move"]
+
+[resource]
+script = ExtResource("1_move")
+id = &"bury"
+special = &"bury_ward"
+interrupt_damage = 60
+ward_damage = 0.2
+cooldown = 14.0
+windup_scale = 3.0
+active = 0.5
+recovery_scale = 1.0

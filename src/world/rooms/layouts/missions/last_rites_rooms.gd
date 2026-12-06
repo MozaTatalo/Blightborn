@@ -115,6 +115,10 @@ static func _pyre(mission: MissionData, stage: int, rng: RandomNumberGenerator) 
 	for at: float in [92.0, 112.0, 132.0, 152.0, 172.0, 192.0, 212.0, 232.0]:
 		MissionRooms.wave(room, at, [60.0, 1240.0])
 	room.add_boss(&"gravedigger", &"gravedigger", "O Coveiro", 1000.0)
+	# Os que ele levanta das covas quando crava a pá ("levantar os mortos"):
+	# saem das covas dos dois lados da pira e vão direto para ela.
+	for slot: int in 4:
+		room.add_summon(StringName("raised_%d" % slot), &"husk", [380.0, 520.0, 780.0, 920.0][slot])
 	room.add_wall_row(rng, 0, 6, 2.0, 4.4)
 	room.add_wall_row(rng, 35, 41, 2.0, 4.4)
 	room.add_prop(&"dead_tree_0", 150.0)

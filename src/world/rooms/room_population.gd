@@ -54,7 +54,7 @@ func _ready() -> void:
 	var state := WorldState.room_state(layout.id)
 	for spawn: RoomSpawn in layout.spawns:
 		# Os Saqueadores dependem do estado da região: só o servidor os põe de pé.
-		if spawn.kind == RoomSpawn.RAIDER or spawn.global_boss:
+		if spawn.kind == RoomSpawn.RAIDER or spawn.global_boss or spawn.summon:
 			continue
 		if spawn.is_boss:
 			if WorldState.boss_alive(layout.id):
