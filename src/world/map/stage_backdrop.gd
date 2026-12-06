@@ -28,12 +28,12 @@ const VISTAS: Dictionary[StringName, Array] = {
 	],
 	&"approach": [
 		{"file": "far.png", "scroll": 0.08, "sink": 0.0},
-		{"file": "castle.png", "scroll": 0.22, "sink": 4.0, "anchor": 1.0},
+		{"file": "castle_far.png", "scroll": 0.22, "sink": 10.0, "anchor": 1.0},
 		{"file": "mid.png", "scroll": 0.3, "sink": 6.0},
 	],
 	&"high": [
 		{"file": "far.png", "scroll": 0.06, "sink": -40.0},
-		{"file": "castle_keep.png", "scroll": 0.12, "sink": 60.0, "anchor": 0.5},
+		{"file": "castle_far.png", "scroll": 0.12, "sink": 30.0, "anchor": 0.5},
 		{"file": "village.png", "scroll": 0.3, "sink": 130.0},
 	],
 }

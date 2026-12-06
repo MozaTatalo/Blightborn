@@ -1,8 +1,9 @@
 class_name DryCistern
 extends RefCounted
 ## Sala "Poço da Guarda" (era "Cisterna Seca"): a torre-cisterna da muralha,
-## no meio do mundo. Da metade para cima a parede acaba em ameias e se vê a
-## vila lá embaixo e o castelo ao fundo: está-se no alto da muralha.
+## no meio do mundo. Nos andares de cima a parede tem arcos abertos, e por
+## eles se vê a vila lá embaixo e o castelo ao fundo: está-se no alto da
+## muralha.
 ##
 ## Um poço largo de seis andares (138 px cada), com um vão livre no meio:
 ## galerias de andaime dos dois lados, saliências de pedra presas às
@@ -13,8 +14,10 @@ extends RefCounted
 
 const SIZE := Vector2(1920.0, 880.0)
 const TIER := 138.0
-## Altura em que a parede do fundo acaba em ameias.
-const WALL_TOP := TIER * 2.5
+## Altura do peitoril dos arcos abertos na parede do fundo.
+const WINDOW_SILL := TIER * 3.0 + 12.0
+## Onde ficam os arcos (x da ponta esquerda de cada um).
+const WINDOWS: Array[float] = [100.0, 470.0, 840.0, 1300.0]
 const PIT := Vector2(860.0, 964.0)
 const TOP_GAP := Vector2(1160.0, 1264.0)
 const SCATTER: Array[StringName] = [
@@ -31,12 +34,13 @@ static func build() -> RoomLayout:
 	room.subtitle = "a guarda dormia aqui; ninguém voltou para os catres"
 	room.size = SIZE
 	room.darkness = Color(0.5, 0.52, 0.64)
-	# No alto da muralha: a parede do fundo vai até a metade e acaba em
-	# ameias; acima dela, o céu, a vila lá embaixo e o castelo ao fundo.
-	room.open_sky = true
+	# No alto da muralha: pelos arcos dos andares de cima se vê a vila lá
+	# embaixo e o castelo ao fundo.
 	room.vista = &"high"
-	room.horizon_lift = WALL_TOP + 60.0
-	room.add_back_wall(0.0, -100.0, SIZE.x, WALL_TOP + 100.0, true)
+	room.horizon_lift = WINDOW_SILL + 70.0
+	room.add_back_wall(0.0, -100.0, SIZE.x, SIZE.y + 100.0)
+	for x: float in WINDOWS:
+		room.add_window(x, WINDOW_SILL)
 
 	room.add_ground(0.0, PIT.x)
 	room.add_ground(PIT.y, SIZE.x)
@@ -72,6 +76,9 @@ static func build() -> RoomLayout:
 	room.add_hops(960.0, TIER * 4.0, TIER * 5.0, 1.0)
 	# O último lance, até o vão do teto: do alto dele o pulo passa pelo vão.
 	room.add_hops(1110.0, TIER * 5.0, TIER * 6.0, 1.0)
+
+	# Lá em cima é a Muralha Quebrada, a céu aberto: a luz desce pelo vão.
+	room.add_shaft_light(&"top", Color(0.62, 0.7, 0.9, 0.2))
 
 	# Tábuas sobre a boca do poço: fica-se em cima; baixo + pulo desce.
 	room.add_platform(PIT.x, 0.0, PIT.y - PIT.x)

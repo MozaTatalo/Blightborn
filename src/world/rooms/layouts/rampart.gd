@@ -29,7 +29,7 @@ static func build() -> RoomLayout:
 	room.size = SIZE
 	room.open_sky = true
 	room.vista = &"high"
-	room.horizon_lift = 100.0
+	room.horizon_lift = 40.0
 	room.darkness = Color(0.62, 0.64, 0.74)
 
 	room.add_ground(0.0, PIT.x)

@@ -1,15 +1,17 @@
-"""Vistas do capítulo 1: o castelo ao longe, a vila vista do alto e as ameias.
+"""Vistas do capítulo 1: a vila vista do alto, as ameias e os arcos da parede.
+
+O castelo ao longe (``assets/stage/castle_far.png``) veio do PixelLab
+(``create-image-pixflux-background``, 400x224, fundo transparente; o
+original está em tools/art/pixellab_raw/vistas/).
 
 Saída em assets/stage/:
 
-- ``castle.png``: o castelo no morro, cercado pela muralha da vila. Não
-  repete: é um marco, que o fundo desenha uma vez só (ver StageBackdrop);
-- ``castle_keep.png``: o mesmo castelo sem a muralha da vila, para quem
-  está em cima dela;
 - ``village.png``: telhados da vila vistos do alto da muralha. Repete na
   horizontal e desce abaixo do horizonte;
 - ``merlons.png``: a coroa de ameias que fecha em cima a parede do fundo
-  quando ela não vai até o teto (sala "em cima da muralha"). Repete.
+  quando ela não vai até o teto (sala "em cima da muralha"). Repete;
+- ``window_frame.png``: a moldura de pedra de um arco aberto na parede do
+  fundo (ver RoomLayout.add_window): vão de 112 px com arco redondo em cima.
 
 Tudo determinístico. Rodar: ``python tools/art/gen_vistas.py``.
 """
@@ -18,7 +20,7 @@ from __future__ import annotations
 import numpy as np
 from PIL import Image, ImageDraw
 
-from common import ASSETS, value_noise, save_png
+from common import ASSETS, RAMPS, hash2, value_noise, save_png
 from gen_stage import BAYER, _wrapped, backwall
 
 OUT = ASSETS / "stage"
@@ -40,78 +42,6 @@ def _haze(image: np.ndarray, start: int, depth: int, color) -> None:
     level = np.clip((y - start) / float(depth), 0, 1)
     veil = (level > BAYER[y % 4, x % 4]) & (image[..., 3] > 0)
     image[veil] = color
-
-
-def _tower(draw: ImageDraw.ImageDraw, x: int, top: int, base: int, w: int, color, roof: str, rng) -> None:
-    draw.rectangle([x, top, x + w, base], fill=color)
-    if roof == "spire":
-        draw.polygon([(x - 2, top), (x + w // 2, top - int(w * 1.7)), (x + w + 2, top)], fill=color)
-        cx, cy = x + w // 2, top - int(w * 1.7)
-        draw.line([(cx, cy), (cx, cy - 6)], fill=color)
-    elif roof == "broken":
-        for step in range(0, w, 3):
-            draw.rectangle([x + step, top - int(rng.integers(0, 8)), x + step + 2, top], fill=color)
-    else:
-        draw.rectangle([x - 2, top - 3, x + w + 2, top], fill=color)
-        for step in range(-2, w + 1, 6):
-            draw.rectangle([x + step, top - 7, x + step + 3, top - 3], fill=color)
-
-
-def castle(seed: int = 7, town_wall: bool = True) -> np.ndarray:
-    """O castelo no morro, atrás da muralha da vila. 720 x 270, o pé no fim.
-
-    [town_wall] falso: sem a muralha da vila na frente (visto de cima dela).
-    """
-    width, height = 720, 270
-    rng = np.random.default_rng(seed)
-    canvas = Image.new("RGBA", (width, height), (0, 0, 0, 0))
-    draw = ImageDraw.Draw(canvas)
-    # O morro.
-    xs = np.arange(width)
-    crest = 190 - 46 * np.exp(-((xs - width * 0.5) / 190.0) ** 2) + value_noise(xs, 0, 40, 0, seed) * 8
-    for px in range(width):
-        draw.line([(px, int(crest[px])), (px, height)], fill=CASTLE_FAR)
-    # Torreões do fundo, mais apagados.
-    for x, h, w, roof in ((250, 92, 16, "spire"), (440, 84, 14, "spire"), (300, 70, 22, "crown"), (410, 64, 20, "broken")):
-        _tower(draw, x, int(crest[x]) - h, int(crest[x]) + 4, w, CASTLE_FAR, roof, rng)
-    # Torre de menagem.
-    keep_x, keep_w = 330, 64
-    keep_base = int(crest[keep_x + keep_w // 2]) + 6
-    _tower(draw, keep_x, keep_base - 120, keep_base, keep_w, CASTLE, "crown", rng)
-    _tower(draw, keep_x - 8, keep_base - 142, keep_base - 112, 14, CASTLE, "spire", rng)
-    _tower(draw, keep_x + keep_w - 6, keep_base - 136, keep_base - 112, 14, CASTLE, "spire", rng)
-    _tower(draw, keep_x + 24, keep_base - 150, keep_base - 118, 16, CASTLE, "spire", rng)
-    # Muralha do castelo, abraçando o morro, com torres.
-    wall_top = keep_base - 36
-    draw.rectangle([226, wall_top, 494, keep_base + 20], fill=CASTLE)
-    for step in range(226, 494, 7):
-        draw.rectangle([step, wall_top - 4, step + 3, wall_top], fill=CASTLE)
-    for tx in (218, 290, 404, 486):
-        _tower(draw, tx, wall_top - 22, keep_base + 20, 18, CASTLE, "crown" if tx != 290 else "broken", rng)
-    # O portão do castelo: o arco escuro no meio da muralha.
-    gate_x = 352
-    draw.rectangle([gate_x - 4, wall_top - 30, gate_x + 24, keep_base + 20], fill=CASTLE)
-    draw.ellipse([gate_x + 3, keep_base - 10, gate_x + 17, keep_base + 4], fill=(8, 9, 12, 255))
-    draw.rectangle([gate_x + 3, keep_base - 3, gate_x + 17, keep_base + 20], fill=(8, 9, 12, 255))
-    # Janelas: quase todas mortas, umas poucas com a luz verde da praga.
-    for wx, wy, glow in ((350, keep_base - 98, True), (372, keep_base - 98, False), (360, keep_base - 72, True),
-                         (338, keep_base - 52, False), (382, keep_base - 52, False), (256, int(crest[256]) - 70, True)):
-        draw.rectangle([wx, wy, wx + 2, wy + 5], fill=BLIGHT_GLOW if glow else (8, 9, 12, 255))
-    # Muralha da vila, mais baixa e na frente, de ponta a ponta.
-    if not town_wall:
-        image = np.array(canvas)
-        _haze(image, height - 50, 50, (36, 46, 43, 255))
-        return image
-    town_top = height - 44
-    draw.rectangle([0, town_top, width, height], fill=CASTLE)
-    for step in range(0, width, 8):
-        draw.rectangle([step, town_top - 5, step + 4, town_top], fill=CASTLE)
-    for tx in range(24, width, 118):
-        jitter = int(rng.integers(-10, 10))
-        _tower(draw, tx + jitter, town_top - 30, height, 22, CASTLE, "broken" if rng.random() < 0.35 else "crown", rng)
-    image = np.array(canvas)
-    _haze(image, height - 30, 30, (36, 46, 43, 255))
-    return image
 
 
 def village(seed: int = 19) -> np.ndarray:
@@ -176,10 +106,50 @@ def merlons(seed: int = 73) -> np.ndarray:
     return out
 
 
+#: Arco aberto na parede do fundo: tamanho, margem do vão e raio do arco.
+WINDOW = (160, 280)
+WINDOW_MARGIN = 24
+WINDOW_TOP = 20
+
+
+def window_frame(seed: int = 91) -> np.ndarray:
+    """Moldura de um arco na parede do fundo: aduelas no arco, ombreiras e peitoril."""
+    width, height = WINDOW
+    radius = (width - WINDOW_MARGIN * 2) / 2.0
+    cx, cy = width / 2.0, WINDOW_TOP + radius
+    y, x = np.mgrid[0:height, 0:width].astype(np.float64)
+    px, py = x + 0.5, y + 0.5
+    # Distância de cada pixel para fora do vão (0 dentro).
+    in_arch = py < cy
+    dist_arch = np.hypot(px - cx, py - cy) - radius
+    dist_side = np.maximum(WINDOW_MARGIN - px, px - (width - WINDOW_MARGIN))
+    dist = np.where(in_arch, dist_arch, dist_side)
+    band = (dist >= 0) & (dist < 8)
+    rng = np.random.default_rng(seed)
+    out = np.zeros((height, width, 4), dtype=np.uint8)
+    ramp = RAMPS["stone"]
+    # Aduelas: blocos ao longo do arco (pelo ângulo) e fiadas nas ombreiras.
+    angle = np.arctan2(py - cy, px - cx)
+    block = np.where(in_arch, np.floor((angle + np.pi) / (np.pi / 9)), np.floor(py / 18) + 40)
+    tone = 2 + (hash2(block.astype(np.int64), 0, seed) * 2.2).astype(np.int64)
+    tone = tone + (dist < 1.5).astype(np.int64)  # aresta de dentro, que pega a luz do céu
+    joint = np.where(in_arch, ((angle + np.pi) % (np.pi / 9)) < 0.03, (py % 18) < 1)
+    tone[joint] = 0
+    colors = np.array(ramp)[np.clip(tone, 0, len(ramp) - 1)]
+    out[band, :3] = (colors[band] * 0.62).astype(np.uint8)
+    out[band, 3] = 255
+    # Peitoril: laje na base do vão, um pouco mais larga que ele.
+    sill = (py >= height - 12) & (px >= WINDOW_MARGIN - 10) & (px <= width - WINDOW_MARGIN + 10)
+    sill_tone = np.where(py < height - 10, 4, 2)
+    out[sill, :3] = (np.array(ramp)[sill_tone[sill]] * 0.62).astype(np.uint8)
+    out[sill, 3] = 255
+    del rng
+    return out
+
+
 def main() -> None:
     print("Vistas:")
-    save_png(castle(), OUT / "castle.png")
-    save_png(castle(town_wall=False), OUT / "castle_keep.png")
+    save_png(window_frame(), OUT / "window_frame.png")
     save_png(village(), OUT / "village.png")
     save_png(merlons(), OUT / "merlons.png")
 

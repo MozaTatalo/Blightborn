@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b1hm218jv1xr6"
-path="res://.godot/imported/castle.png-9360c9c4d1f6aebf7f533ba6d0865e99.ctex"
+uid="uid://56giyb0uvwhe"
+path="res://.godot/imported/castle_far.png-63bbac5a53e8076448f62d2382f7c527.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/stage/castle.png"
-dest_files=["res://.godot/imported/castle.png-9360c9c4d1f6aebf7f533ba6d0865e99.ctex"]
+source_file="res://assets/stage/castle_far.png"
+dest_files=["res://.godot/imported/castle_far.png-63bbac5a53e8076448f62d2382f7c527.ctex"]
 
 [params]
 

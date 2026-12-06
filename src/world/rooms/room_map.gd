@@ -7,6 +7,8 @@ extends Node2D
 ## específica: a sala montada é a que o [code]WorldState[/code] aponta.
 
 const BACKWALL := preload("res://assets/stage/backwall.png")
+## Moldura de pedra dos arcos abertos na parede do fundo.
+const WINDOW_FRAME := preload("res://assets/stage/window_frame.png")
 ## Coroa de ameias da parede do fundo que não vai até o teto.
 const MERLONS := preload("res://assets/stage/merlons.png")
 const PLATFORM_THICKNESS := 6.0
@@ -66,6 +68,7 @@ func _ready() -> void:
 	var back := Node2D.new()
 	back.name = "BackWall"
 	back.z_index = -14
+	back.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	back.draw.connect(_paint_back_wall.bind(back))
 	add_child(back)
 	_scenery = Node2D.new()
@@ -392,7 +395,10 @@ func _make_light(data: Dictionary) -> FlickerLight:
 
 func _paint_back_wall(canvas: Node2D) -> void:
 	var size := Vector2(BACKWALL.get_size())
-	for rect: Rect2 in layout.back_walls:
+	var walls := layout.back_walls.duplicate()
+	for window: Rect2 in layout.windows:
+		walls = _carve(walls, window)
+	for rect: Rect2 in walls:
 		var y := floorf(rect.position.y / size.y) * size.y
 		while y < rect.end.y:
 			var top := maxf(y, rect.position.y)
@@ -405,6 +411,8 @@ func _paint_back_wall(canvas: Node2D) -> void:
 					Rect2(left - x, top - y, right - left, bottom - top))
 				x += size.x
 			y += size.y
+	for window: Rect2 in layout.windows:
+		_paint_window(canvas, window, size)
 	# Ameias em cima de cada parede que acaba antes do teto.
 	var crown := Vector2(MERLONS.get_size())
 	for rect: Rect2 in layout.crowned_walls:
@@ -414,3 +422,30 @@ func _paint_back_wall(canvas: Node2D) -> void:
 			canvas.draw_texture_rect_region(MERLONS, Rect2(x, rect.position.y - crown.y, width, crown.y),
 				Rect2(0.0, 0.0, width, crown.y))
 			x += crown.x
+
+
+## Um arco aberto na parede do fundo: a parede em volta do vão (duas metades,
+## cada uma um polígono simples com a textura repetida no lugar certo) e a
+## moldura de pedra por cima. Pelo vão aparece o fundo do palco.
+func _paint_window(canvas: Node2D, window: Rect2, tile: Vector2) -> void:
+	var radius := (window.size.x - RoomLayout.WINDOW_MARGIN * 2.0) * 0.5
+	var center := Vector2(window.get_center().x, window.position.y + RoomLayout.WINDOW_TOP + radius)
+	for side: float in [-1.0, 1.0]:
+		var outer := window.get_center().x + side * window.size.x * 0.5
+		var points := PackedVector2Array([
+			Vector2(outer, window.position.y),
+			Vector2(center.x, window.position.y),
+		])
+		var steps := 12
+		for index: int in steps + 1:
+			var angle := -PI * 0.5 + side * float(index) / steps * PI * 0.5
+			points.append(center + Vector2(cos(angle), sin(angle)) * radius)
+		points.append(Vector2(center.x + side * radius, window.end.y))
+		points.append(Vector2(outer, window.end.y))
+		if side > 0.0:
+			points.reverse()
+		var uvs := PackedVector2Array()
+		for point: Vector2 in points:
+			uvs.append(point / tile)
+		canvas.draw_polygon(points, PackedColorArray([Color.WHITE]), uvs, BACKWALL)
+	canvas.draw_texture(WINDOW_FRAME, window.position)

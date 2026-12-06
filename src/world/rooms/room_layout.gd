@@ -54,6 +54,9 @@ var solids: Array[Rect2] = []
 var platforms: Array[Dictionary] = []
 ## Trechos cobertos pela parede do fundo.
 var back_walls: Array[Rect2] = []
+## Arcos abertos na parede do fundo, por onde se vê o céu e o fundo do palco
+## (ver [method add_window]).
+var windows: Array[Rect2] = []
 ## Trechos da parede do fundo que acabam em ameias (a parede não vai até o
 ## teto: acima dela é céu).
 var crowned_walls: Array[Rect2] = []
@@ -397,6 +400,18 @@ func add_back_wall(x: float, base: float, width: float, height: float, crowned: 
 	back_walls.append(rect)
 	if crowned:
 		crowned_walls.append(rect)
+
+
+## Tamanho de um arco aberto na parede do fundo, a margem de pedra de cada
+## lado do vão e onde começa o arco (as mesmas medidas de window_frame.png).
+const WINDOW_SIZE := Vector2(160.0, 280.0)
+const WINDOW_MARGIN := 24.0
+const WINDOW_TOP := 20.0
+
+
+## Abre um arco na parede do fundo: x da ponta esquerda e altura do peitoril.
+func add_window(x: float, base: float) -> void:
+	windows.append(Rect2(x, -base - WINDOW_SIZE.y, WINDOW_SIZE.x, WINDOW_SIZE.y))
 
 
 func add_prop(prop_name: StringName, x: float, lift: float = 0.0, flip: bool = false) -> void:
