@@ -1,13 +1,17 @@
 """Vistas do capítulo 1: a vila vista do alto, as ameias e os arcos da parede.
 
-O castelo ao longe (``assets/stage/castle_far.png``) veio do PixelLab
+O castelo ao longe veio do PixelLab, em dois tamanhos: ``castle_small.png``
+(240x132, visto da estrada, bem longe) e ``castle_far.png`` (400x224, visto
+da muralha). Cresce conforme se chega perto; o das salas da vila será um
+terceiro, maior. Os dois vieram
 (``create-image-pixflux-background``, 400x224, fundo transparente; o
 original está em tools/art/pixellab_raw/vistas/).
 
 Saída em assets/stage/:
 
-- ``village.png``: telhados da vila vistos do alto da muralha. Repete na
-  horizontal e desce abaixo do horizonte;
+- ``village.png``: a vila vista do alto da muralha, tratada a partir de uma
+  geração do PixelLab (village_raw.png). Repete na horizontal e desce abaixo
+  do horizonte;
 - ``merlons.png``: a coroa de ameias que fecha em cima a parede do fundo
   quando ela não vai até o teto (sala "em cima da muralha"). Repete;
 - ``window_frame.png``: a moldura de pedra de um arco aberto na parede do
@@ -20,72 +24,40 @@ from __future__ import annotations
 import numpy as np
 from PIL import Image, ImageDraw
 
-from common import ASSETS, RAMPS, hash2, value_noise, save_png
-from gen_stage import BAYER, _wrapped, backwall
+from common import ASSETS, RAMPS, hash2, save_png
+from gen_stage import backwall
 
 OUT = ASSETS / "stage"
+RAW = ASSETS.parent / "tools" / "art" / "pixellab_raw" / "vistas"
 
-#: Tons das silhuetas, do mais longe ao mais perto (o céu do horizonte é ~(43,54,46)).
-CASTLE = (19, 24, 29, 255)
-CASTLE_FAR = (26, 33, 36, 255)
-ROOF_BACK = (21, 26, 30, 255)
-ROOF_FRONT = (13, 16, 20, 255)
-#: Janela com luz doente da praga e brasa de casa queimada.
-BLIGHT_GLOW = (88, 120, 62, 255)
-EMBER = (150, 70, 28, 255)
+#: Brasa: casa ainda queimando.
+EMBER = (118, 62, 28, 255)
 
 
-def _haze(image: np.ndarray, start: int, depth: int, color) -> None:
-    """Névoa pontilhada do pé para cima: some no tom do horizonte."""
-    height, width = image.shape[:2]
-    y, x = np.mgrid[0:height, 0:width]
-    level = np.clip((y - start) / float(depth), 0, 1)
-    veil = (level > BAYER[y % 4, x % 4]) & (image[..., 3] > 0)
-    image[veil] = color
+def village(seed: int = 3) -> np.ndarray:
+    """Telhados da vila, a partir da geração do PixelLab (pixellab_raw/vistas/village_raw.png).
 
-
-def village(seed: int = 19) -> np.ndarray:
-    """Telhados da vila vistos do alto da muralha: duas fileiras e uma ou outra brasa."""
-    width, height = 512, 190
+    Desbota para o cinza-azulado frio do fundo, apaga quase todas as janelas
+    (a vila está abandonada; ficam três brasas) e emenda a imagem com o seu
+    espelho, para a faixa repetir sem costura. Embaixo, chão escuro.
+    """
+    raw = np.array(Image.open(RAW / "village_raw.png").convert("RGBA")).astype(np.float64)
+    raw = raw[:137]
+    rgb, alpha = raw[..., :3], raw[..., 3]
+    lum = (0.3 * rgb[..., 0] + 0.59 * rgb[..., 1] + 0.11 * rgb[..., 2]) / 255.0
+    dark, light = np.array([16.0, 20.0, 25.0]), np.array([58.0, 66.0, 72.0])
+    out = dark + (light - dark) * np.clip(lum * 1.3, 0, 1)[..., None]
+    warm = (rgb[..., 0] > rgb[..., 2] + 25) & (rgb[..., 0] > 120)
+    out[warm] = (10, 12, 15)
     rng = np.random.default_rng(seed)
-
-    def row(color, base: int, count: int, scale: float):
-        def paint(draw: ImageDraw.ImageDraw, period: int) -> None:
-            # Massa contínua de casas por baixo: nada de céu entre elas.
-            draw.rectangle([0, base, period * 3, height], fill=color)
-            for _ in range(count):
-                x = period + int(rng.integers(0, period))
-                w = int(rng.integers(20, 46) * scale)
-                h = int(rng.integers(14, 30) * scale)
-                top = base - h + int(rng.integers(-6, 6))
-                draw.rectangle([x, top, x + w, height], fill=color)
-                kind = rng.random()
-                if kind < 0.6:  # duas águas
-                    draw.polygon([(x - 3, top), (x + w // 2, top - int(w * 0.55)), (x + w + 3, top)], fill=color)
-                elif kind < 0.82:  # telhado desabado
-                    for step in range(0, w, 4):
-                        draw.rectangle([x + step, top - int(rng.integers(0, 10)), x + step + 3, top], fill=color)
-                else:  # torre de igreja
-                    draw.rectangle([x + w // 3, top - 26, x + w // 3 + 8, top], fill=color)
-                    draw.polygon([(x + w // 3 - 1, top - 26), (x + w // 3 + 4, top - 42), (x + w // 3 + 9, top - 26)], fill=color)
-                if rng.random() < 0.5:  # chaminé
-                    cx = x + int(rng.integers(4, max(w - 6, 5)))
-                    draw.rectangle([cx, top - 10, cx + 3, top], fill=color)
-                if rng.random() < 0.1:  # brasa: casa ainda queimando
-                    ex = x + int(rng.integers(3, max(w - 5, 4)))
-                    draw.rectangle([ex, top + 6, ex + 2, top + 9], fill=EMBER)
-                elif rng.random() < 0.35:  # janela vazia
-                    ex = x + int(rng.integers(3, max(w - 5, 4)))
-                    draw.rectangle([ex, top + 6, ex + 2, top + 10], fill=(6, 7, 9, 255))
-        return _wrapped(width, height, paint)
-
-    back = row(ROOF_BACK, 74, 34, 0.8)
-    # Fumaça baixa engolindo o pé da fileira de trás.
-    _haze(back, 60, 50, (30, 38, 39, 255))
-    front = row(ROOF_FRONT, 128, 26, 1.0)
-    mask = front[..., 3] > 0
-    back[mask] = front[mask]
-    return back
+    columns = np.arange(warm.shape[1])[None, :] // 8
+    for column in rng.choice(np.unique(np.nonzero(warm)[1] // 8), size=3, replace=False):
+        out[warm & (columns == column)] = EMBER[:3]
+    half = np.dstack([out, alpha]).clip(0, 255).astype(np.uint8)
+    ground = np.zeros((40, half.shape[1], 4), dtype=np.uint8)
+    ground[:] = (16, 20, 25, 255)
+    half = np.vstack([half, ground])
+    return np.hstack([half, half[:, ::-1]])
 
 
 def merlons(seed: int = 73) -> np.ndarray:

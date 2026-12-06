@@ -6,7 +6,8 @@ extends CanvasLayer
 ## A [member vista] escolhe as faixas (ver [member RoomLayout.vista]): fora
 ## dos muros o castelo surge ao leste conforme se anda; no alto da muralha a
 ## vila fica lá embaixo e o castelo ao fundo. Um marco ([code]anchor[/code])
-## não repete: fica no meio da tela quando a câmera está no x dado.
+## não repete: fica no meio da tela quando a câmera está no x dado. O castelo
+## cresce conforme se chega perto: pequeno na estrada, maior da muralha.
 ##
 ## Fica numa camada própria, atrás do mundo: não recebe a escuridão nem as
 ## luzes da cena (as cores já vêm prontas da arte).
@@ -28,13 +29,12 @@ const VISTAS: Dictionary[StringName, Array] = {
 	],
 	&"approach": [
 		{"file": "far.png", "scroll": 0.08, "sink": 0.0},
-		{"file": "castle_far.png", "scroll": 0.22, "sink": 10.0, "anchor": 1.0},
+		{"file": "castle_small.png", "scroll": 0.22, "sink": 8.0, "anchor": 1.0},
 		{"file": "mid.png", "scroll": 0.3, "sink": 6.0},
 	],
 	&"high": [
-		{"file": "far.png", "scroll": 0.06, "sink": -40.0},
 		{"file": "castle_far.png", "scroll": 0.12, "sink": 30.0, "anchor": 0.5},
-		{"file": "village.png", "scroll": 0.3, "sink": 130.0},
+		{"file": "village.png", "scroll": 0.3, "sink": 150.0},
 	],
 }
 
