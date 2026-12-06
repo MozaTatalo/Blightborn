@@ -7,12 +7,14 @@ extends RefCounted
 ## [RoomExit]). O Refúgio não é uma sala destas: é a cena do lobby, que
 ## participa do mundo pela ponta direita ([constant REFUGE_EXIT]).
 ##
+## Capítulo 1 até a Falha na Muralha (decisão do Italo, 2026-12-06). O
+## que fica além da grade só abre vencendo a raid ([WorldKeys]).
 ## [codeblock]
-##                          [Adarve]----------.
-##                             |              | (queda, só desce)
-## [Refúgio]--[Estrada]--[Cisterna]--[Nave do Colosso]
-##                             |
-##                         [Ossário]
+##                                    [Passarela da Muralha]--[Falha na Muralha]
+##                                       # (grade: vencer o Coveiro)
+## [Refúgio]--[Arredores da Muralha]--[Posto Avançado]
+##                   |                      |
+## [Área do Coveiro]--[Cemitério]        [Túneis]
 ## [/codeblock]
 
 const REFUGE := &"refuge"
@@ -25,7 +27,9 @@ const FIRST_ROOM := &"hanged_road"
 const GLOBAL_BOSS_TITLE := "A Mãe das Carcaças"
 const GLOBAL_BOSS_ROOM := &"ossuary"
 
-const ROOMS: Array[StringName] = [&"hanged_road", &"dry_cistern", &"ossuary", &"rampart", &"colossus_nave"]
+const ROOMS: Array[StringName] = [
+	&"hanged_road", &"cemetery", &"gravedigger_yard", &"dry_cistern", &"ossuary", &"rampart", &"wall_breach",
+]
 
 
 ## [param sealed]: sala de missão, com as passagens fechadas.
@@ -40,8 +44,12 @@ static func build(room_id: StringName, sealed: bool = false) -> RoomLayout:
 			layout = Ossuary.build()
 		&"rampart":
 			layout = Rampart.build()
-		&"colossus_nave":
-			layout = ColossusNave.build()
+		&"cemetery":
+			layout = Cemetery.build()
+		&"gravedigger_yard":
+			layout = GravediggerYard.build()
+		&"wall_breach":
+			layout = WallBreach.build()
 		_:
 			# As salas de missão não são do mundo: moram em [MissionRooms].
 			layout = MissionRooms.build(room_id)

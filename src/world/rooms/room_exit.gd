@@ -25,6 +25,8 @@ var arrive: Vector2
 var arrive_facing: float = 1.0
 ## Nome do lugar do outro lado, para a placa da passagem.
 var label: String = ""
+## Chave que abre esta passagem ([WorldKeys]); vazia = sempre aberta.
+var requires: StringName = &""
 
 
 func is_side() -> bool:

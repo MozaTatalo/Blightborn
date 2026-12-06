@@ -10,9 +10,12 @@ extends RefCounted
 ## só briga com ele quando sobe a escada. Pelos andaimes dá para cruzar
 ## a sala quase inteira por cima; pelo chão, o caminho é mais cheio.
 ## As duas pontas da sala são limpas: ninguém toma golpe ao chegar.
-## Oeste: o Refúgio. Leste: a Cisterna Seca.
+## Oeste: o Refúgio. Leste: o Posto Avançado. Entre as covas e o aqueduto,
+## a vala comum desce para o Cemitério.
 
 const SIZE := Vector2(3200.0, 600.0)
+## A vala que desce para o Cemitério (tábuas por cima: baixo + pulo desce).
+const GRAVE_PIT := Vector2(2320.0, 2424.0)
 ## Altura de um andar acima do piso em que ele se apoia (três degraus):
 ## os postes do andaime alcançam e a escada de mão não cansa.
 const TIER := 138.0
@@ -34,7 +37,9 @@ static func build() -> RoomLayout:
 	room.vista = &"approach"
 	room.darkness = Color(0.6, 0.62, 0.72)
 
-	room.add_ground(0.0, SIZE.x)
+	room.add_ground(0.0, GRAVE_PIT.x)
+	room.add_ground(GRAVE_PIT.y, SIZE.x)
+	room.add_platform(GRAVE_PIT.x, 0.0, GRAVE_PIT.y - GRAVE_PIT.x)
 	# O morro do meio e o campo das covas, mais adiante.
 	room.add_ground(1100.0, 1180.0, 46.0)
 	room.add_ground(1180.0, 1640.0, 92.0)
@@ -61,6 +66,7 @@ static func build() -> RoomLayout:
 
 	room.add_side_exit(&"west", RoomExit.Edge.LEFT, 0.0, WorldAtlas.REFUGE, WorldAtlas.REFUGE_EXIT, "Refúgio")
 	room.add_side_exit(&"east", RoomExit.Edge.RIGHT, 0.0, &"dry_cistern", &"west", "Posto Avançado")
+	room.add_bottom_exit(&"grave_pit", GRAVE_PIT.x, GRAVE_PIT.y, GRAVE_PIT.x - 26.0, &"cemetery", &"top", "Cemitério")
 
 	# Os bandos: Vector3(x, altura, quanto vagueia).
 	room.add_pack(&"yard", &"husk",
@@ -72,14 +78,14 @@ static func build() -> RoomLayout:
 	room.add_pack(&"hill_top", &"husk",
 			[Vector3(1400.0, 92.0 + TIER, 70.0), Vector3(1530.0, 92.0 + TIER, 50.0)])
 	room.add_pack(&"graves", &"husk",
-			[Vector3(1900.0, 0.0, 60.0), Vector3(2080.0, 46.0, 60.0), Vector3(2220.0, 46.0, 60.0), Vector3(2420.0, 0.0, 70.0)])
+			[Vector3(1900.0, 0.0, 60.0), Vector3(2080.0, 46.0, 60.0), Vector3(2220.0, 46.0, 60.0), Vector3(2540.0, 0.0, 60.0)])
 	room.add_pack(&"graves_top", &"husk",
 			[Vector3(2090.0, 46.0 + TIER, 60.0), Vector3(2220.0, 46.0 + TIER, 50.0)])
 	room.add_pack(&"aqueduct", &"husk",
 			[Vector3(2470.0, TIER, 60.0), Vector3(2600.0, TIER, 60.0)])
 	# Na Invasão eles chegam até a porta do Refúgio.
 	room.add_raider(&"road_raider_1", 1020.0, 0.0, 80.0, true)
-	room.add_raider(&"road_raider_2", 2350.0, 0.0, 80.0, true)
+	room.add_raider(&"road_raider_2", 2560.0, 0.0, 80.0, true)
 
 	# A muralha do Refúgio ainda de pé junto do portão; o resto é o muro
 	# velho da estrada, cada vez mais roído.
@@ -119,7 +125,7 @@ static func build() -> RoomLayout:
 	room.add_prop(&"grave_tilted", 2076.0, 46.0)
 	room.add_prop(&"grave_cross", 2180.0, 46.0)
 	room.add_prop(&"dead_tree_0", 2260.0, 46.0)
-	room.add_prop(&"grave_tilted", 2330.0)
+	room.add_prop(&"grave_tilted", 2290.0)
 	room.add_prop(&"gibbet", 2500.0, TIER)
 	room.add_prop(&"stake_body", 2760.0)
 	room.add_prop(&"dead_tree_1", 2900.0)
@@ -134,5 +140,6 @@ static func build() -> RoomLayout:
 	room.scatter(rng, SCATTER, 1186.0, 1634.0, 10, 92.0)
 	room.scatter(rng, SCATTER, 1726.0, 1994.0, 7)
 	room.scatter(rng, SCATTER, 2006.0, 2294.0, 7, 46.0)
-	room.scatter(rng, SCATTER, 2306.0, SIZE.x - 12.0, 20)
+	room.scatter(rng, SCATTER, 2306.0, GRAVE_PIT.x - 8.0, 2)
+	room.scatter(rng, SCATTER, GRAVE_PIT.y + 8.0, SIZE.x - 12.0, 18)
 	return room

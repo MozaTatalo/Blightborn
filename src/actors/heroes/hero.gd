@@ -218,6 +218,8 @@ func _enter_tree() -> void:
 	_tuning = [hurt_mercy, dodge_speed, perfect_dodge_mana]
 	stats = HeroStats.compute(data, loadout)
 	_apply_data()
+	# As trancas do mapa que ainda prendem este herói ([WorldKeys]).
+	collision_mask |= loadout.lock_mask if loadout != null else WorldKeys.lock_mask(Profile.state)
 
 
 func _ready() -> void:

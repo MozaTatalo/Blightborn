@@ -55,6 +55,7 @@ func _ready() -> void:
 		_build_collision(walls)
 		_build_ladders()
 		_build_gate()
+		_build_locks()
 		return
 	add_to_group(&"room_map")
 	_catalog = PropCatalog.shared()
@@ -131,6 +132,7 @@ func _ready() -> void:
 	if not layout.sealed:
 		_signs.setup(layout)
 	_build_gate()
+	_build_locks()
 	if layout.has_ward():
 		ward = MissionWard.new()
 		ward.name = "Ward"
@@ -306,6 +308,19 @@ func _build_gate() -> void:
 	_gate.z_index = FRONT_Z + 1
 	add_child(_gate)
 	_gate.setup(rect)
+
+
+## As trancas do mapa aberto ([WorldKeys]): uma grade por passagem trancada.
+func _build_locks() -> void:
+	if layout.sealed:
+		return
+	for exit: RoomExit in layout.locks():
+		var lock := RoomLock.new()
+		lock.name = "Lock_%s" % exit.id
+		lock.collision_only = collision_only
+		lock.z_index = FRONT_Z + 1
+		add_child(lock)
+		lock.setup(layout.lock_rect(exit), exit.requires, not exit.is_side())
 
 
 ## A sala foi limpa: a passagem da frente abre. [param instant]: já estava

@@ -194,6 +194,35 @@ func add_gateway(exit_id: StringName, depth: float = 46.0, height: float = 66.0,
 	gateways.append({"rect": rect, "cut": cut, "front_cut": front_cut, "side": -1.0 if left else 1.0})
 
 
+## Tranca a passagem [param exit_id] com a chave [param key] ([WorldKeys]):
+## uma barreira na boca dela segura quem ainda não venceu a raid.
+func add_lock(exit_id: StringName, key: StringName) -> void:
+	(exits[exit_id] as RoomExit).requires = key
+
+
+## A barreira de uma passagem trancada, em coordenadas da sala: grade no vão
+## do teto, no poço ou na porta lateral.
+func lock_rect(exit: RoomExit) -> Rect2:
+	match exit.edge:
+		RoomExit.Edge.TOP:
+			return Rect2(exit.from - 8.0, -size.y - 6.0, exit.to - exit.from + 16.0, 14.0)
+		RoomExit.Edge.BOTTOM:
+			return Rect2(exit.from - 8.0, -4.0, exit.to - exit.from + 16.0, 14.0)
+		RoomExit.Edge.LEFT:
+			return Rect2(-4.0, -exit.to - 40.0, 14.0, exit.to - exit.from + 40.0)
+		_:
+			return Rect2(size.x - 10.0, -exit.to - 40.0, 14.0, exit.to - exit.from + 40.0)
+
+
+## As passagens trancadas da sala.
+func locks() -> Array[RoomExit]:
+	var found: Array[RoomExit] = []
+	for exit: RoomExit in exits.values():
+		if exit.requires != &"":
+			found.append(exit)
+	return found
+
+
 ## Luz que desce pelo vão do teto [param exit_id] (o que há em cima é céu).
 func add_shaft_light(exit_id: StringName, color: Color) -> void:
 	shaft_lights[exit_id] = color

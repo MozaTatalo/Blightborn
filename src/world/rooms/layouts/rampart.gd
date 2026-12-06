@@ -6,13 +6,12 @@ extends RefCounted
 ## Chega-se subindo pelo poço da esquerda. Comprido e em andares: o chão da
 ## muralha, as ameias (um e dois degraus), as galerias de madeira dos
 ## vigias 138 px acima e um mirante. Cada bando guarda um andar. No fim, à
-## direita, o piso cedeu: a queda dá direto na Nave do Colosso, por cima do
-## chefe. Só desce.
+## direita, segue-se para a Falha na Muralha. Só se chega aqui depois de
+## vencer o Coveiro (a grade do Posto Avançado; ver [WorldKeys]).
 
 const SIZE := Vector2(3000.0, 600.0)
 const TIER := 138.0
 const PIT := Vector2(200.0, 304.0)
-const DROP := Vector2(2780.0, 2884.0)
 const SCATTER: Array[StringName] = [
 	&"pebbles_11", &"pebbles_12", &"pebbles_11", &"bones_2", &"planks", &"sword_broken", &"shield_broken", &"weeds_0",
 ]
@@ -33,8 +32,7 @@ static func build() -> RoomLayout:
 	room.darkness = Color(0.62, 0.64, 0.74)
 
 	room.add_ground(0.0, PIT.x)
-	room.add_ground(PIT.y, DROP.x)
-	room.add_ground(DROP.y, SIZE.x)
+	room.add_ground(PIT.y, SIZE.x)
 	# Ameias: a grande, no meio do caminho, e a baixa, mais adiante.
 	room.add_ground(700.0, 800.0, step)
 	room.add_ground(800.0, 1200.0, step * 2.0)
@@ -63,10 +61,9 @@ static func build() -> RoomLayout:
 
 	# Tábuas sobre os dois poços: fica-se em cima; baixo + pulo desce.
 	room.add_platform(PIT.x, 0.0, PIT.y - PIT.x)
-	room.add_platform(DROP.x, 0.0, DROP.y - DROP.x)
 
 	room.add_bottom_exit(&"pit", PIT.x, PIT.y, PIT.y + 28.0, &"dry_cistern", &"top", "Posto Avançado")
-	room.add_bottom_exit(&"drop", DROP.x, DROP.y, DROP.x - 28.0, &"colossus_nave", &"top", "Portão do Castelo")
+	room.add_side_exit(&"east", RoomExit.Edge.RIGHT, 0.0, &"wall_breach", &"west", "Falha na Muralha")
 
 	# Sentinelas: um bando por andar. A chegada (o poço da esquerda) é limpa.
 	room.add_pack(&"gate", &"husk",
@@ -101,7 +98,6 @@ static func build() -> RoomLayout:
 	room.add_prop(&"trapdoor", PIT.x - 54.0, 0.0, true)
 	# O que se vê pendurado lá embaixo começa aqui, na boca de cada poço.
 	room.add_dangling(&"hang_ladder", (PIT.x + PIT.y) * 0.5, -5.0)
-	room.add_dangling(&"hang_beams", (DROP.x + DROP.y) * 0.5, -5.0)
 	room.add_prop(&"crate", 326.0)
 	room.add_prop(&"barrel", 352.0)
 	room.add_prop(&"stake_skull", 640.0)
@@ -114,7 +110,6 @@ static func build() -> RoomLayout:
 	room.add_prop(&"rubble_1", 2060.0, step)
 	room.add_prop(&"brazier", 2280.0, step)
 	room.add_prop(&"gibbet", 2520.0, TIER)
-	room.add_prop(&"floor_collapse", DROP.x - 56.0)
 	room.add_prop(&"brazier", SIZE.x - 60.0)
 	room.add_prop(&"stake_body", SIZE.x - 24.0)
 	room.scatter(rng, SCATTER, 12.0, PIT.x - 8.0, 4)
@@ -122,5 +117,5 @@ static func build() -> RoomLayout:
 	room.scatter(rng, SCATTER, 806.0, 1194.0, 8, step * 2.0)
 	room.scatter(rng, SCATTER, 1306.0, 1894.0, 12)
 	room.scatter(rng, SCATTER, 1906.0, 2294.0, 8, step)
-	room.scatter(rng, SCATTER, 2306.0, DROP.x - 8.0, 9)
+	room.scatter(rng, SCATTER, 2306.0, SIZE.x - 12.0, 11)
 	return room

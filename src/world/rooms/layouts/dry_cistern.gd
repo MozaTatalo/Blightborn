@@ -1,16 +1,16 @@
 class_name DryCistern
 extends RefCounted
-## Sala "Posto Avançado" (era "Cisterna Seca"): a torre-cisterna da muralha,
-## no meio do mundo. Nos andares de cima a parede tem arcos abertos, e por
-## eles se vê a vila lá embaixo e o castelo ao fundo: está-se no alto da
-## muralha.
+## Sala "Posto Avançado" (era "Cisterna Seca"): o posto da guarda do lado de
+## fora da muralha, colado nela; o centro do capítulo. Nos andares de cima a
+## parede tem arcos abertos, e por eles se vê o castelo além da muralha.
 ##
 ## Um poço largo de seis andares (138 px cada), com um vão livre no meio:
 ## galerias de andaime dos dois lados, saliências de pedra presas às
 ## paredes e duas pontes de tábua. Sobe-se pulando por tábuas soltas, com uma
 ## escada de mão a cada dois andares; cada andar tem o seu bando. Do chão, o poço do meio
-## leva ao Ossário; a porta do leste (Nave do Colosso) fica no 3º andar e o
-## vão do teto (Adarve) em cima da galeria da direita.
+## leva aos Túneis e o vão do teto, em cima da galeria da direita, sobe para a
+## Passarela da Muralha: trancado com uma grade até vencer o Coveiro
+## ([WorldKeys]).
 
 const SIZE := Vector2(1920.0, 880.0)
 const TIER := 138.0
@@ -84,9 +84,9 @@ static func build() -> RoomLayout:
 	room.add_platform(PIT.x, 0.0, PIT.y - PIT.x)
 
 	room.add_side_exit(&"west", RoomExit.Edge.LEFT, 0.0, &"hanged_road", &"east", "Arredores da Muralha")
-	room.add_side_exit(&"east", RoomExit.Edge.RIGHT, TIER * 3.0, &"colossus_nave", &"west", "Portão do Castelo")
 	room.add_bottom_exit(&"pit", PIT.x, PIT.y, PIT.x - 26.0, &"ossuary", &"top", "Túneis")
 	room.add_top_exit(&"top", TOP_GAP.x, TOP_GAP.y, &"rampart", &"pit", "Passarela da Muralha")
+	room.add_lock(&"top", &"gravedigger")
 
 	# O poço do Ossário respira verde enquanto a Mãe das Carcaças está desperta.
 	room.add_omen((PIT.x + PIT.y) * 0.5, -14.0, Color(0.45, 1.0, 0.3), &"", 110.0)
@@ -116,18 +116,13 @@ static func build() -> RoomLayout:
 	room.add_raider(&"cistern_raider_2", 1100.0)
 	room.add_raider(&"cistern_raider_3", 1760.0, 0.0, 80.0, true)
 
-	# As três entradas: o arco de serviço (Estrada), o portal do Colosso e
-	# a boca da cripta (Ossário).
+	# As entradas: o arco de serviço (Arredores) e a boca dos Túneis.
 	# Cada porta é a mesma peça dos dois lados, cortada ao meio pela borda:
 	# metade aparece aqui, a outra metade na sala vizinha.
 	# Aqui dentro o aqueduto aparece sem o morro: só a alvenaria (arco,
 	# calha e fuste), encaixada na parede de tijolo.
 	room.add_facade(&"gate_aqueduct_in", 0.0)
 	room.add_gateway(&"west", 30.0, 62.0, false, 251.0)
-	room.add_facade(&"gate_colossus", SIZE.x, TIER * 3.0)
-	room.add_gateway(&"east", 30.0, 82.0, false, 151.0)
-	# As velas do portal só ardem enquanto o Colosso está de pé.
-	room.add_omen(SIZE.x - 30.0, TIER * 3.0 + 50.0, Color(1.0, 0.22, 0.16), &"colossus_nave", 90.0)
 	room.add_prop(&"crypt_hatch", PIT.y + 52.0)
 	# As raízes que se veem do Ossário descem por este poço.
 	room.add_dangling(&"hang_roots", (PIT.x + PIT.y) * 0.5, -3.0, false, true)

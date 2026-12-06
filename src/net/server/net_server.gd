@@ -481,6 +481,8 @@ func _may_enter(player: ServerPlayer, room_id: StringName, exit_id: StringName) 
 	if room_id not in WorldAtlas.ROOMS:
 		return false
 	var taken := player.exit_taken
+	if taken != null and not WorldKeys.has(player.state(), taken.requires):
+		return false
 	return taken != null and taken.to_room == room_id and taken.to_exit == exit_id
 
 

@@ -39,7 +39,7 @@ func _on_frame() -> void:
 			_press(&"move_left")
 		60:
 			_shot("mapa-selecao")
-			for room: StringName in [&"hanged_road", &"ossuary", &"rampart", &"colossus_nave"]:
+			for room: StringName in [&"hanged_road", &"cemetery", &"ossuary", &"rampart", &"wall_breach"]:
 				profile.call(&"explore", room)
 			root.get_node(^"WorldState").call(&"apply_global_boss", true, 64)
 		80:

@@ -1,6 +1,7 @@
 class_name Ossuary
 extends RefCounted
-## Sala "Túneis": a cripta debaixo da Cisterna. Beco sem saída.
+## Sala "Túneis" (era "Ossário"): os túneis por baixo do Posto Avançado. A
+## Mãe das Carcaças, que não é do castelo, veio de fora por eles.
 ##
 ## Baixa e bem comprida, em dois andares. Chega-se caindo pelo vão do teto,
 ## em cima de uma torre de andaimes de três lances no meio (limpa: é a

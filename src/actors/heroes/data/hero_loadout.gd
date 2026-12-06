@@ -18,6 +18,8 @@ var skill_levels: Dictionary[StringName, int] = {}
 var supplies: Array[StringName] = []
 ## Peças de equipamento vestidas.
 var gear: Array[StringName] = []
+## Barreiras do mapa que ainda prendem este herói ([WorldKeys.lock_mask]).
+var lock_mask: int = 0
 
 
 ## A ficha do herói escolhido nesta máquina, como está agora.
@@ -35,6 +37,7 @@ static func local() -> HeroLoadout:
 		loadout.skill_levels[skill.id] = Profile.skill_level(data.id, hero_class.id, skill)
 	for piece: GearData in Profile.state.equipped_gear(data.id):
 		loadout.gear.append(piece.id)
+	loadout.lock_mask = WorldKeys.lock_mask(Profile.state)
 	return loadout
 
 
@@ -54,6 +57,7 @@ static func from_account(account: AccountState) -> HeroLoadout:
 		loadout.skill_levels[skill.id] = clampi(1 + owned, 1, skill.max_level())
 	for piece: GearData in account.equipped_gear(data.id):
 		loadout.gear.append(piece.id)
+	loadout.lock_mask = WorldKeys.lock_mask(account)
 	return loadout
 
 

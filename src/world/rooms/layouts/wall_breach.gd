@@ -1,0 +1,85 @@
+class_name WallBreach
+extends RefCounted
+## Sala "Falha na Muralha": o trecho onde a muralha cedeu, no fim da
+## Passarela. Só se chega aqui depois de vencer o Coveiro (a Passarela é
+## trancada; ver [WorldKeys]).
+##
+## No alto do muro, a céu aberto, com o reino lá embaixo. No meio, o rombo:
+## o chão desabou e se vê o caminho para dentro dos muros, para as Casas do
+## Reino, fechado por uma grade até vencer o Carrasco. No leste, a porta da
+## Torre do Carrasco (a raid 2), que por ora não abre. As duas saídas ainda
+## não têm sala do outro lado: aparecem como portas fechadas.
+
+const SIZE := Vector2(2200.0, 600.0)
+const TIER := 138.0
+const STEP := RoomLayout.STEP
+## O rombo no chão do muro (não se cai por ele: há tábuas por cima).
+const BREACH := Vector2(1040.0, 1240.0)
+const SCATTER: Array[StringName] = [
+	&"pebbles_11", &"pebbles_12", &"planks", &"sword_broken", &"shield_broken", &"bones_2", &"weeds_0",
+]
+
+
+static func build() -> RoomLayout:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4113
+	var room := RoomLayout.new()
+	room.id = &"wall_breach"
+	room.title = "Falha na Muralha"
+	room.subtitle = "o muro cedeu; o reino está logo ali embaixo"
+	room.size = SIZE
+	room.open_sky = true
+	room.vista = &"high"
+	room.horizon_lift = 40.0
+	room.darkness = Color(0.6, 0.62, 0.72)
+
+	room.add_ground(0.0, BREACH.x)
+	room.add_ground(BREACH.y, SIZE.x)
+	# Os dois lados do rombo ficaram tortos: um degrau de pedra de cada lado.
+	room.add_ground(BREACH.x - 120.0, BREACH.x, STEP)
+	room.add_ground(BREACH.y, BREACH.y + 120.0, STEP)
+	# Tábuas por cima do rombo: a grade das Casas do Reino fica embaixo delas.
+	room.add_platform(BREACH.x, STEP, BREACH.y - BREACH.x)
+
+	# As galerias de madeira dos vigias e a torre do Carrasco no leste.
+	room.add_platform(360.0, TIER, 340.0)
+	room.add_hops(320.0, 0.0, TIER, 1.0)
+	room.add_platform(1400.0, TIER, 300.0)
+	room.add_hops(1760.0, 0.0, TIER, -1.0)
+	room.add_platform(1480.0, TIER * 2.0, 140.0)
+	room.add_ladder(1600.0, TIER, TIER * 2.0)
+
+	room.add_side_exit(&"west", RoomExit.Edge.LEFT, 0.0, &"rampart", &"east", "Passarela da Muralha")
+
+	# Mais duro que a Passarela: é a porta de dois objetivos.
+	room.add_pack(&"approach", &"husk",
+			[Vector3(500.0, 0.0, 60.0), Vector3(660.0, 0.0, 60.0), Vector3(820.0, 0.0, 50.0)])
+	room.add_pack(&"gallery_west", &"husk",
+			[Vector3(460.0, TIER, 50.0), Vector3(600.0, TIER, 50.0)])
+	room.add_pack(&"breach", &"husk",
+			[Vector3(1080.0, STEP, 40.0), Vector3(1150.0, STEP, 40.0), Vector3(1210.0, STEP, 30.0)])
+	room.add_pack(&"tower_yard", &"husk",
+			[Vector3(1500.0, 0.0, 60.0), Vector3(1700.0, 0.0, 60.0), Vector3(1880.0, 0.0, 50.0)])
+	room.add_pack(&"tower_gallery", &"husk",
+			[Vector3(1460.0, TIER, 50.0), Vector3(1620.0, TIER, 50.0)])
+	room.add_raider(&"breach_raider_1", 900.0)
+
+	# O parapeito falhado, as torres e a porta da Torre do Carrasco.
+	room.add_wall_row(rng, 0, 8, 0.0, 2.0)
+	room.add_wall_row(rng, 12, 30, 0.0, 1.6)
+	room.add_wall_row(rng, 40, 46, 0.0, 2.4)
+	room.add_prop(&"tower_crest", 620.0)
+	room.add_prop(&"brazier", 80.0)
+	room.add_prop(&"stake_body", 240.0)
+	room.add_prop(&"gibbet", 540.0, TIER)
+	room.add_prop(&"rubble_1", BREACH.x - 60.0, STEP)
+	room.add_prop(&"rubble_2", BREACH.y + 60.0, STEP)
+	room.add_prop(&"floor_collapse", (BREACH.x + BREACH.y) * 0.5 - 56.0, STEP)
+	room.add_prop(&"brazier", 1540.0, TIER * 2.0)
+	room.add_prop(&"gibbet", 1660.0, TIER)
+	room.add_prop(&"tower_hoarding", 2040.0)
+	room.add_prop(&"gate_tower", SIZE.x)
+	room.add_prop(&"brazier", SIZE.x - 140.0)
+	room.scatter(rng, SCATTER, 12.0, BREACH.x - 128.0, 14)
+	room.scatter(rng, SCATTER, BREACH.y + 128.0, SIZE.x - 12.0, 14)
+	return room

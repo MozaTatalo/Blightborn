@@ -5,14 +5,14 @@ extends SceneTree
 ## RoomLayout.add_hops] dão mesmo para subir com o pulo do jogo.
 ##
 ## Uso: BLIGHTBORN_CALM=1 godot --headless -s tools/tests/hop_climb.gd -- --route=cistern
+## Com [code]--locked[/code] a conta não venceu o Coveiro: a rota da Cisterna
+## tem de ficar presa na grade do vão do teto (tranca de [WorldKeys]).
 
 const ROUTES := {
 	"cistern": {"room": &"dry_cistern", "exit_to": &"rampart", "points": [
 		[220, 46], [280, 92], [400, 138], [760, 184], [700, 230], [600, 276],
 		[1100, 322], [1160, 368], [1300, 414], [1200, 460], [1260, 506], [1400, 552],
 		[960, 598], [1020, 644], [1100, 690], [1110, 736], [1170, 782], [1212, 828]]},
-	"nave": {"room": &"colossus_nave", "points": [
-		[460, 46], [400, 92], [300, 138], [700, 0], [1198, 46], [1258, 92], [1380, 138]]},
 	"ossuary": {"room": &"ossuary", "points": [
 		[700, 0], [860, 46], [920, 92], [1100, 138], [1440, 184], [1380, 230], [1200, 276],
 		[1300, 138], [1700, 0], [1540, 46], [1480, 92], [1300, 138], [600, 0], [340, 46], [400, 92], [500, 138],
@@ -29,6 +29,8 @@ var _i := 0
 var _frame := 0
 var _jump_frames := 0
 var _stuck := 0
+var _locked := false
+var _waited := 0
 
 
 func _initialize() -> void:
@@ -36,6 +38,8 @@ func _initialize() -> void:
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--route="):
 			key = argument.trim_prefix("--route=")
+		elif argument == "--locked":
+			_locked = true
 	_route = ROUTES[key]
 	_points = _route["points"]
 	root.get_node(^"WorldState").set(&"room_id", _route["room"])
@@ -48,10 +52,18 @@ func _on_physics_frame() -> void:
 	if hero == null:
 		return
 	_frame += 1
+	if _frame == 1 and not _locked:
+		# Conta que venceu o Coveiro: a grade deixa de prender o herói.
+		root.get_node(^"Profile").get(&"state").call(&"complete_mission", &"last_rites")
+		hero.collision_mask &= ~int(load("res://src/world/rooms/world_keys.gd").call(&"bit", &"gravedigger"))
 	if _frame == 1:
 		hero.global_position = Vector2(_points[0][0] - 120.0 if _points[0][1] > 0 else _points[0][0], 0.0)
 	var world_room: StringName = root.get_node(^"WorldState").get(&"room_id")
 	if _route.has("exit_to") and world_room == _route["exit_to"]:
+		if _locked:
+			print("FALHOU: passou pela grade trancada para %s" % world_room)
+			quit(1)
+			return
 		print("OK: saiu pelo vão do teto para %s" % world_room)
 		quit(0)
 		return
@@ -64,6 +76,10 @@ func _on_physics_frame() -> void:
 		if _route.has("exit_to"):
 			_press_jump(hero, floor_ok)
 			_dir(0)
+			_waited += 1
+			if _locked and _waited > 600:
+				print("OK: a grade trancada segurou o herói em %s" % at.round())
+				quit(0)
 		else:
 			print("OK: %d pontos" % _points.size())
 			quit(0)
