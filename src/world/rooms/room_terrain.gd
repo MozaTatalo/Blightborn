@@ -6,14 +6,19 @@ extends Node2D
 const BLOCK := preload("res://assets/stage/block.png")
 const PLANKS := preload("res://assets/stage/platform.png")
 const POST := preload("res://assets/stage/post.png")
+const BRACE_ART := preload("res://assets/stage/brace.png")
 ## Altura (px) da faixa do chão que serve de capa: o trecho iluminado, antes
 ## de a textura sumir no escuro.
 const CAP_HEIGHT := 64.0
-## Um esteio só desce até o apoio se ele estiver a esta distância (px);
-## senão o andaime fica preso por mãos-francesas curtas.
+## A céu aberto não há parede atrás: a viga desce em dois esteios (só nas
+## pontas) até um apoio a esta distância (px); senão, mãos-francesas.
 const POST_REACH := 150.0
-const BRACE := 14.0
-const POST_SPACING := 64.0
+## Viga comprida ganha mais um par de mãos-francesas a cada tanto (px).
+const BRACE_SPACING := 260.0
+## Uma ponta a esta distância (px) de um maciço ou da borda entra na parede.
+const WALL_GAP := 6.0
+## Laje de pedra: espessura (px) e sombra de baixo.
+const LEDGE_THICKNESS := 14.0
 const SINK := 1.0
 const EDGE := Color(0.03, 0.03, 0.04)
 ## Na camada da frente, quanto do topo de cada maciço fica de fora (px): pés
@@ -54,7 +59,13 @@ func _draw() -> void:
 	if front:
 		return
 	for platform: Dictionary in _layout.platforms:
-		_draw_platform(float(platform["x"]), -float(platform["height"]), float(platform["width"]))
+		var left := float(platform["x"])
+		var top := -float(platform["height"])
+		var width := float(platform["width"])
+		if platform.get("style", &"beam") == &"ledge":
+			_draw_ledge(left, top, width)
+		else:
+			_draw_platform(left, top, width)
 	for decal: Dictionary in _layout.decals:
 		var region := _catalog.decal_region(decal["name"])
 		var at: Vector2 = decal["at"]
@@ -101,14 +112,63 @@ func _support_below(x: float, y: float) -> float:
 	return best
 
 
+## Viga de madeira: o tabuado e, por baixo, só o que a segura. Ponta que
+## encosta numa parede entra nela; a ponta solta leva uma mão-francesa
+## (ou, a céu aberto, um esteio até o chão, se houver chão perto).
 func _draw_platform(x: float, top: float, width: float) -> void:
-	var posts := maxi(roundi(width / POST_SPACING), 1) + 1
-	for index: int in posts:
-		var post_x := roundf(x + 6.0 + (width - 12.0 - POST.get_width()) * index / (posts - 1))
-		var support := _support_below(post_x + POST.get_width() * 0.5, top)
-		var length := support - top - 4.0 if support - top <= POST_REACH else BRACE
-		draw_texture_rect(POST, Rect2(post_x, top + 4.0, POST.get_width(), length), true)
+	var ends: Array[float] = []
+	if not _against_wall(x - WALL_GAP, top):
+		ends.append(1.0)
+	if not _against_wall(x + width + WALL_GAP, top):
+		ends.append(-1.0)
+	for side: float in ends:
+		var edge := x + 4.0 if side > 0.0 else x + width - 4.0 - POST.get_width()
+		var support := _support_below(edge + POST.get_width() * 0.5, top)
+		if _layout.open_sky and support - top <= POST_REACH:
+			draw_texture_rect(POST, Rect2(edge, top + 4.0, POST.get_width(), support - top - 4.0), true)
+		else:
+			_draw_brace(x + 2.0 if side > 0.0 else x + width - 2.0, top, side)
+	# Viga comprida: mãos-francesas no meio, em pares de costas.
+	var pairs := floori(width / BRACE_SPACING)
+	for index: int in range(1, pairs + 1):
+		var mid := roundf(x + width * index / float(pairs + 1))
+		_draw_brace(mid - 3.0, top, -1.0)
+		_draw_brace(mid + 3.0, top, 1.0)
 	_tile(PLANKS, x, x + width, top, PLANKS.get_height())
+
+
+## Mão-francesa debaixo do tabuado em [param at] (x da quina), virada para
+## dentro da viga ([param side] 1 = a viga segue à direita).
+func _draw_brace(at: float, top: float, side: float) -> void:
+	var size := BRACE_ART.get_size()
+	var y := top + PLANKS.get_height() - 4.0
+	if side > 0.0:
+		draw_texture_rect(BRACE_ART, Rect2(roundf(at), y, size.x, size.y), false)
+	else:
+		draw_texture_rect(BRACE_ART, Rect2(roundf(at), y, -size.x, size.y), false)
+
+
+## Laje de pedra saindo da parede do fundo: alvenaria com a capa do piso e
+## a face de baixo em sombra, sem nenhum esteio.
+func _draw_ledge(x: float, top: float, width: float) -> void:
+	var rect := Rect2(x, top, width, LEDGE_THICKNESS)
+	# A sombra que a laje joga na parede, para ela sair da parede e não boiar.
+	draw_rect(Rect2(x + 3.0, rect.end.y, width - 3.0, 4.0), Color(0.0, 0.0, 0.0, 0.35))
+	_fill(BLOCK, rect)
+	_tile(_catalog.floor_texture(_layout.floor), x, x + width, top, LEDGE_THICKNESS)
+	draw_rect(Rect2(x, rect.end.y - 2.0, width, 2.0), EDGE)
+	draw_rect(Rect2(x, top, 1.0, LEDGE_THICKNESS), EDGE)
+	draw_rect(Rect2(x + width - 1.0, top, 1.0, LEDGE_THICKNESS), EDGE)
+
+
+## Há maciço (ou a borda da sala) encostado no ponto, à altura do tabuado.
+func _against_wall(x: float, top: float) -> bool:
+	if x <= 0.0 or x >= _layout.size.x:
+		return true
+	for solid: Rect2 in _solids:
+		if solid.grow(1.0).has_point(Vector2(x, top + 6.0)):
+			return true
+	return false
 
 
 ## Repete [param texture] na horizontal de [param from] a [param to], com o

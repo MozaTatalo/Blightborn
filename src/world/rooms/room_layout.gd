@@ -95,9 +95,12 @@ func add_block(x: float, top: float, width: float, thickness: float = 16.0) -> v
 	solids.append(Rect2(x, -top, width, thickness))
 
 
-## Andaime de madeira (sobe-se pulando por baixo; baixo + pulo desce).
-func add_platform(x: float, height: float, width: float) -> void:
-	platforms.append({"x": x, "height": height, "width": width})
+## Plataforma (sobe-se pulando por baixo; baixo + pulo desce). O
+## [param style] só muda o desenho: [code]&"beam"[/code] é a viga de madeira
+## presa por mãos-francesas (ou encaixada na parede, se encostar numa);
+## [code]&"ledge"[/code] é uma laje de pedra saindo da parede do fundo.
+func add_platform(x: float, height: float, width: float, style: StringName = &"beam") -> void:
+	platforms.append({"x": x, "height": height, "width": width, "style": style})
 
 
 ## Degraus de tábua para subir pulando, de [param base] até [param top] px
@@ -111,7 +114,7 @@ func add_hops(x: float, base: float, top: float, dir: float = 1.0, width: float 
 	var count := ceili((top - base) / STEP) - 1
 	var rise := (top - base) / float(count + 1)
 	for i: int in count:
-		add_platform(x + dir * spacing * i - width * 0.5, base + rise * (i + 1), width)
+		add_platform(x + dir * spacing * i - width * 0.5, base + rise * (i + 1), width, &"ledge")
 
 
 ## Escada de mão em [param x], do andar a [param base] px do chão até o
