@@ -51,7 +51,7 @@ static func build() -> RoomLayout:
 
 	# A pilha: os corpos que ninguém queimou.
 	room.add_prop(&"stake_body", 30.0)
-	room.add_prop(&"body_pile", 110.0)
+	room.add_prop(&"corpse_cart", 110.0)
 	room.add_prop(&"skull_pile", 250.0)
 	room.add_prop(&"stake_skull", 300.0)
 	room.add_prop(&"dead_tree_0", 600.0)

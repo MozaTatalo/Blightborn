@@ -766,7 +766,7 @@ func _on_profile(buffer: StreamPeerBuffer) -> void:
 func _wants_intro() -> bool:
 	var scene := get_tree().current_scene
 	# Scripts de teste (-s) abrem a sala que querem: nada de introdução.
-	if OS.get_cmdline_args().has("-s") or OS.get_cmdline_args().has("--script"):
+	if get_tree().get_script() != null:
 		return false
 	return not bot and scene != null and scene.scene_file_path == "res://src/world/lobby/lobby.tscn" \
 		and WorldState.room_id == WorldAtlas.REFUGE and not RunRecord.in_run \

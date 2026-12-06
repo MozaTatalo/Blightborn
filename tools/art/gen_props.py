@@ -44,7 +44,7 @@ PIXELLAB = Path(__file__).parent / "props_pixellab"
 ## Redução de cada peça do PixelLab (1.0 = como veio). As peças saem do
 ## PixelLab grandes; as que precisam caber no castelo são reduzidas aqui.
 PIXELLAB_SCALE = {
-    "body_pile": 0.8,
+    "body_pile": 0.8, "corpse_cart": 0.75,
     "stall_0": 0.7, "stall_1": 0.7, "stall_2": 0.7, "well": 0.62, "altar": 0.55,
     "war_board": 0.5, "cart": 0.6, "laundry": 0.6, "cauldron": 0.7, "sacks": 0.6,
     "anvil": 0.55, "barrel": 0.5, "grave_cross": 0.6, "bedroll": 0.6, "statue": 0.65,
@@ -65,7 +65,7 @@ PIXELLAB_SINK_DEFAULT = 0
 ## Peças que vieram do PixelLab com a base torta (estacas e pontas de corda
 ## abaixo do corpo, pedestal em leve perspectiva): o que sobra abaixo da
 ## primeira linha "cheia" é cortado, para a base ficar reta sobre o piso.
-PIXELLAB_FLAT_BASE = {"body_pile", "tent", "tent_b", "pavilion", "statue", "rubble_1", "grave_tilted"}
+PIXELLAB_FLAT_BASE = {"body_pile", "corpse_cart", "tent", "tent_b", "pavilion", "statue", "rubble_1", "grave_tilted"}
 PIXELLAB_FLAT_MAX = 12
 
 
