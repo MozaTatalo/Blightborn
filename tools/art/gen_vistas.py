@@ -1,7 +1,7 @@
 """Vistas do capítulo 1: a vila vista do alto, as ameias e os arcos da parede.
 
-O castelo ao longe (``castle_far.png``, 400x224, visto da muralha) veio do
-PixelLab. O da estrada (``castle_small.png``) é o MESMO desenho reduzido aqui
+O castelo ao longe (``castle_far.png``, visto da muralha) veio do PixelLab
+e é aparado aqui (``castle_far()``: sem as nuvens do pé). O da estrada (``castle_small.png``) é o MESMO desenho reduzido aqui
 (``castle_small()``), com as cores do original: o castelo cresce conforme se
 chega perto sem mudar de cara. Veio
 (``create-image-pixflux-background``, 400x224, fundo transparente; o
@@ -119,7 +119,32 @@ def window_frame(seed: int = 91) -> np.ndarray:
     return out
 
 
-def castle_small(width: int = 240, height: int = 134) -> np.ndarray:
+def castle_far() -> np.ndarray:
+    """O castelo e o morro, da geração do PixelLab (pixellab_raw/vistas/castle_1.png).
+
+    Sem as nuvens do pé (cortavam sem continuação) e sem o castelo apagado da
+    esquerda: corta acima das nuvens e apara o morro em duas encostas.
+    """
+    raw = np.array(Image.open(RAW / "castle_1.png").convert("RGBA"))
+    image = raw[:CASTLE_CUT].copy()
+    height, width = image.shape[:2]
+    y, x = np.mgrid[0:height, 0:width]
+    light = image[..., :3].astype(np.int64).sum(-1) > 80
+    image[light & (x < 140) & (image[..., 3] > 0)] = 0
+    cx, start, top_half, slope = CASTLE_HILL
+    half = top_half + np.clip(y - start, 0, None) * slope
+    image[(np.abs(x - cx) > half) & (y >= start)] = 0
+    rim = (np.abs(np.abs(x - cx) - half) < 1.0) & (y >= start) & (image[..., 3] > 0)
+    image[rim, :3] = (7, 7, 13)
+    return image
+
+
+#: Linha acima das nuvens e o morro aparado: centro, começo, meia largura e inclinação.
+CASTLE_CUT = 168
+CASTLE_HILL = (225, 110, 96, 1.1)
+
+
+def castle_small(width: int = 240, height: int = 101) -> np.ndarray:
     """O castelo da muralha reduzido, sem cores novas: cada pixel vira a cor do original mais próxima."""
     source = Image.open(OUT / "castle_far.png").convert("RGBA")
     original = np.array(source)
@@ -133,6 +158,7 @@ def castle_small(width: int = 240, height: int = 134) -> np.ndarray:
 
 def main() -> None:
     print("Vistas:")
+    save_png(castle_far(), OUT / "castle_far.png")
     save_png(castle_small(), OUT / "castle_small.png")
     save_png(window_frame(), OUT / "window_frame.png")
     save_png(village(), OUT / "village.png")
