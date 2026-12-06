@@ -115,6 +115,8 @@ static func build() -> RoomLayout:
 	room.add_prop(&"gibbet", 900.0, TIER)
 	room.add_prop(&"brazier", 1030.0, TIER)
 	room.add_prop(&"dead_tree_1", 780.0)
+	room.add_prop(&"corpse_peasant_a", 540.0)
+	room.add_prop(&"corpse_guard_b", 1700.0, 0.0, true)
 	room.add_prop(&"rubble_1", 1140.0, 46.0)
 	room.add_prop(&"brazier", 1200.0, 92.0)
 	room.add_prop(&"gibbet", 1350.0, 92.0)

@@ -65,7 +65,7 @@ PIXELLAB_SINK_DEFAULT = 0
 ## Peças que vieram do PixelLab com a base torta (estacas e pontas de corda
 ## abaixo do corpo, pedestal em leve perspectiva): o que sobra abaixo da
 ## primeira linha "cheia" é cortado, para a base ficar reta sobre o piso.
-PIXELLAB_FLAT_BASE = {"body_pile", "corpse_cart", "tent", "tent_b", "pavilion", "statue", "rubble_1", "grave_tilted"}
+PIXELLAB_FLAT_BASE = {"body_pile", "corpse_cart", "corpse_peasant_a", "corpse_peasant_b", "corpse_guard_a", "corpse_guard_b", "tent", "tent_b", "pavilion", "statue", "rubble_1", "grave_tilted"}
 PIXELLAB_FLAT_MAX = 12
 
 
