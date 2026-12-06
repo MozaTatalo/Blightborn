@@ -114,11 +114,35 @@ func _ready() -> void:
 	add_child(murmur)
 	for marker: StringName in [&"campfire", &"collector", &"camp_tents", &"camp_pot"]:
 		murmur.spots.append(map.marker_position(marker))
+	_spawn_survivors()
 	if collector:
 		collector.global_position = map.marker_position(&"collector")
 		var talk := collector.get_node(^"Talk") as Interactable
 		talk.interacted.connect(_talk_to_collector)
 		talk.mark((collector.get_node(^"Visual") as SheetVisual).body)
+
+
+## Os sobreviventes de fundo: os mesmos rostos dos corpos lá fora, ainda
+## vivos. Cada um com o seu trecho do acampamento (x em volta do marcador).
+const SURVIVORS := [
+	[&"washer", &"camp_pot", -60.0, 60.0],
+	[&"peasant", &"camp_tents", -110.0, 90.0],
+	[&"woman", &"camp_tents", -40.0, 160.0],
+	[&"elder", &"shrine", 40.0, 40.0],
+	[&"smith", &"stall_smith", -30.0, 30.0],
+	[&"guard", &"collector", 80.0, 230.0],
+]
+
+
+func _spawn_survivors() -> void:
+	var entities := hero.get_parent()
+	for entry: Array in SURVIVORS:
+		if not map.layout.markers.has(entry[1]):
+			continue
+		var base := map.marker_position(entry[1])
+		var start := base + Vector2(randf_range(entry[2], entry[3]), 0.0)
+		var span := Vector2(base.x + entry[2], base.x + entry[3])
+		entities.add_child(RefugeSurvivor.make(entry[0], start, span))
 
 
 ## Põe o ponto no marcador, liga o menu e contorna a peça [param prop] dali.

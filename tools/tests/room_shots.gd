@@ -20,6 +20,8 @@ var _probe: Node2D
 var _bounds: Rect2
 ## --plague=N: faixa da praga a mostrar (0 Contida, 1 Disputada, 2 Tomada).
 var _plague: int = -1
+## --scene=res://...: abre outra cena com mapa (ex.: o Refúgio, lobby.tscn).
+var _scene: String = "res://src/world/rooms/room.tscn"
 
 
 func _initialize() -> void:
@@ -28,11 +30,13 @@ func _initialize() -> void:
 			_room = StringName(argument.trim_prefix("--room="))
 		elif argument.begins_with("--out="):
 			_out = argument.trim_prefix("--out=")
+		elif argument.begins_with("--scene="):
+			_scene = argument.trim_prefix("--scene=")
 		elif argument.begins_with("--plague="):
 			_plague = int(argument.trim_prefix("--plague="))
 	DirAccess.make_dir_recursive_absolute(_out)
 	root.get_node(^"WorldState").set(&"room_id", _room)
-	change_scene_to_file("res://src/world/rooms/room.tscn")
+	change_scene_to_file(_scene)
 	process_frame.connect(_on_frame)
 
 
@@ -52,7 +56,12 @@ func _on_frame() -> void:
 		var hero: Node2D = scene.get(&"hero")
 		hero.visible = false
 		hero.remove_from_group(&"hero")
-		var bounds: Rect2 = map.call(&"camera_bounds")
+		var bounds: Rect2
+		if map.has_method(&"camera_bounds"):
+			bounds = map.call(&"camera_bounds")
+		else:  # o Refúgio (ArenaMap): uma faixa só, do comprimento do mapa
+			var length: float = map.get(&"layout").get(&"length")
+			bounds = Rect2(map.global_position + Vector2(0.0, -VIEW.y + 60.0), Vector2(length, VIEW.y))
 		var columns := maxi(ceili(bounds.size.x / VIEW.x), 1)
 		var rows := maxi(ceili(bounds.size.y / VIEW.y), 1)
 		for row: int in rows:
@@ -69,6 +78,11 @@ func _on_frame() -> void:
 		print("sala %s: %s, %d capturas" % [_room, bounds.size, _spots.size()])
 		_next()
 		return
+	# O pedido de apelido (Refúgio) aparece depois de conectar: some com ele.
+	for node: Node in root.find_children("*", "", true, false):
+		var script: Script = node.get_script()
+		if script != null and script.resource_path.ends_with("nick_prompt.gd"):
+			node.queue_free()
 	_wait -= 1
 	if _wait > 0:
 		return
