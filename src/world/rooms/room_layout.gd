@@ -82,6 +82,8 @@ var sealed: bool = false
 ## (vazio = nenhuma: é a última sala). Só vale em sala fechada.
 var gate: StringName = &""
 var gate_open: bool = false
+## Fogueira de raid desta sala: { mission, at } ({} = não há). Ver [method add_raid_fire].
+var raid_fire: Dictionary = {}
 ## Final de defesa: onde fica o que o grupo defende (pés, coordenadas da
 ## sala) e como se chama. [constant Vector2.INF] = nada a defender.
 var ward_at: Vector2 = Vector2.INF
@@ -397,6 +399,14 @@ func add_wave(spawn_id: StringName, kind: StringName, at_time: float, x: float, 
 
 
 ## Final de defesa: o que o grupo guarda, de pé em [param x].
+## Fogueira da raid [param mission_id] no ponto [param x] (piso a
+## [param height]): o grupo senta nela para descer junto. A peça da fogueira
+## vem junto. Ver [ServerRaidFires].
+func add_raid_fire(mission_id: StringName, x: float, height: float = 0.0) -> void:
+	raid_fire = {"mission": mission_id, "at": Vector2(x, -height)}
+	add_prop(&"campfire", x, height)
+
+
 func add_ward(title_text: String, x: float, height: float = 0.0) -> void:
 	ward_at = Vector2(x, -height)
 	ward_title = title_text

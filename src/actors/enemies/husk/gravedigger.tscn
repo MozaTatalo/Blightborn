@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://src/actors/enemies/husk/husk_colossus.tscn" id="1_colossus"]
+
+[sub_resource type="RectangleShape2D" id="Shape_body"]
+size = Vector2(20, 60)
+
+[sub_resource type="RectangleShape2D" id="Shape_hurtbox"]
+size = Vector2(46, 84)
+
+[node name="Gravedigger" instance=ExtResource("1_colossus")]
+move_speed = 52.0
+attack_damage = 18
+xp_reward = 60
+
+[node name="Visual" parent="." index="0"]
+modulate = Color(0.55, 0.58, 0.5, 1)
+scale = Vector2(1.45, 1.45)
+
+[node name="BodyShape" parent="." index="1"]
+position = Vector2(0, -30)
+shape = SubResource("Shape_body")
+
+[node name="HealthComponent" parent="." index="2"]
+max_health = 420
+
+[node name="Shape" parent="Hurtbox" index="0"]
+position = Vector2(0, -42)
+shape = SubResource("Shape_hurtbox")

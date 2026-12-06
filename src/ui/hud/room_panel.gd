@@ -135,14 +135,11 @@ func _carried_line() -> String:
 	return "   ·   ".join(parts)
 
 
-## A missão em uma linha: objetivo, progresso e o Sinal de Socorro.
+## A raid em uma linha: sala, objetivo e progresso.
 func _mission_line() -> String:
 	var mission := WorldState.mission()
-	var line := "MISSÃO · sala %d de %d · %s" % [WorldState.mission_stage, mission.rooms, _stage_line(mission)]
-	if WorldState.mission_sos:
-		line += "   ·   sinal de socorro aceso"
-	else:
-		line += "   ·   %s sinal de socorro" % Controls.key(&"sos")
+	var line := "RAID · %s · sala %d de %d · %s" % [mission.title.to_upper(), WorldState.mission_stage, mission.rooms,
+		_stage_line(mission)]
 	return line + "   ·   %s abandonar" % Controls.key(&"leave_mission")
 
 

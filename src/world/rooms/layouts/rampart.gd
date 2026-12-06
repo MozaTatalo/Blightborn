@@ -80,6 +80,9 @@ static func build() -> RoomLayout:
 			[Vector3(1980.0, step, 50.0), Vector3(2110.0, step, 60.0), Vector3(2230.0, step, 50.0)])
 	room.add_pack(&"low_wall_top", &"husk",
 			[Vector3(2020.0, step + TIER, 50.0), Vector3(2150.0, step + TIER, 50.0)])
+	# Vigias no alto do parapeito, um de cada lado.
+	room.add_spawn(&"battlement_watcher", &"watcher", 1050.0, step * 2.0 + TIER, 40.0).pack = &"battlement_top"
+	room.add_spawn(&"low_wall_watcher", &"watcher", 2090.0, step + TIER, 40.0).pack = &"low_wall_top"
 	room.add_pack(&"breach", &"husk",
 			[Vector3(2440.0, 0.0, 60.0), Vector3(2600.0, 0.0, 60.0), Vector3(2480.0, TIER, 50.0)])
 	room.add_raider(&"rampart_raider_1", 1360.0)

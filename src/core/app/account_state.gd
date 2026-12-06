@@ -164,7 +164,7 @@ func unequip(hero_id: StringName, slot: int) -> bool:
 
 ## Já cumpriu ao menos uma vez cada missão da região.
 func cleared_missions() -> bool:
-	for mission: MissionData in MissionCatalog.all():
+	for mission: MissionData in MissionCatalog.raids():
 		if mission_count(mission.id) <= 0:
 			return false
 	return true

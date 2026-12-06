@@ -45,7 +45,7 @@ func _ready() -> void:
 		training.global_position = map.marker_position(&"training")
 		training.interacted.connect(SceneFlow.go_to_training)
 		training.mark(map.prop_sprite(&"training_dummy_a", training.global_position))
-	# O mural das missões e dos Sinais de Socorro.
+	# O mural: a jornada do capítulo (as raids e as fogueiras delas).
 	if trade_menu and map.layout.markers.has(&"mission_board"):
 		var missions := MissionMenu.new()
 		missions.name = "MissionMenu"
@@ -55,8 +55,8 @@ func _ready() -> void:
 		missions.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		var board := Interactable.new()
 		board.name = "MissionBoardPoint"
-		board.prompt_title = "Ler o mural das missões"
-		board.prompt_detail = "missões e sinais de socorro"
+		board.prompt_title = "Ler o mural"
+		board.prompt_detail = "as raids do capítulo e onde ficam as fogueiras"
 		board.prompt_color = Color(0.85, 0.52, 0.22)
 		add_child(board)
 		board.global_position = map.marker_position(&"mission_board")

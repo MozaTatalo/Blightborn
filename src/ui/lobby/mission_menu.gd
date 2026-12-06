@@ -1,18 +1,16 @@
 class_name MissionMenu
 extends ListMenu
-## O mural das missões: as missões predefinidas e os Sinais de Socorro acesos.
-##
-## Escolher uma missão toca a fala fixa dela e pede a missão ao servidor;
-## responder a um sinal pede para entrar na missão de outro grupo. Quem
-## leva o herói é o servidor ([method WorldState.start_mission]).
+## O mural do Refúgio: a jornada do capítulo. As raids já não começam aqui
+## (decisão do Italo, 2026-12-05): cada uma tem uma fogueira no mapa, e o
+## mural diz onde fica, o que se enfrenta e o que já foi cumprido. Embaixo,
+## o espólio da região limpa. O Sinal de Socorro saiu do jogo (2026-12-06).
 
-## Caixa em que a Coletora dá o recado da missão (opcional).
+## Caixa de diálogo do Refúgio (a Abigail conta o boato da raid).
 var dialogue: DialogueBox
 
 
 func _ready() -> void:
 	super()
-	WorldState.sos_board_changed.connect(_on_board_changed)
 	Profile.changed.connect(_on_board_changed)
 
 
@@ -23,26 +21,17 @@ func open() -> void:
 
 
 func _build() -> void:
-	title = "MISSÕES"
-	subtitle = "você sai com %d ataduras   ·   quem morre lá perde o que carrega" % mini(
-		Profile.supply_count(SupplyCatalog.BANDAGE), WorldState.bandage_carry())
-	if not WorldState.sos_board.is_empty():
-		add_header("SINAIS DE SOCORRO   ·   quem responde leva %d ataduras e fica até o fim" % ServerMission.helper_bandages(WorldState.bandage_carry()))
-		for entry: Variant in WorldState.sos_board:
-			var mission := MissionCatalog.find(StringName(str(entry.get("mission", ""))))
-			if mission == null:
-				continue
-			add_row({"sos": str(entry.get("key", ""))}, "%s pede socorro" % str(entry.get("caller", "alguém")),
-				"%s   ·   sala %d de %d   ·   %d de %d no grupo" % [mission.title, int(entry.get("stage", 1)), mission.rooms,
-					int(entry.get("players", 1)), ServerMission.GROUP_MAX],
-				"responder", not Net.is_online())
-	add_header("MISSÕES   ·   podem ser repetidas")
-	for mission: MissionData in MissionCatalog.all():
+	title = "MURAL"
+	subtitle = "as raids se fazem nas fogueiras do mapa   ·   grupo de até %d" % ServerMission.GROUP_MAX
+	add_header("RAIDS DO CAPÍTULO 1   ·   uma abre a outra")
+	for mission: MissionData in MissionCatalog.raids():
 		var times := Profile.state.mission_count(mission.id)
+		var open := mission.unlocked(Profile.state)
+		var where := WorldAtlas.title_of(mission.fire_room)
 		add_row({"mission": String(mission.id)}, mission.title,
-			"%s   ·   %d salas, %s%s" % [mission.objective, mission.rooms, mission.goal_text(),
+			"%s   ·   fogueira: %s   ·   %s%s" % [mission.objective, where, mission.goal_text(),
 				"   ·   cumprida %dx" % times if times > 0 else ""],
-			"%d cinzas" % mission.ashes, not Net.is_online())
+			"" if open else "trancada", not open)
 	_add_spoil_row()
 
 
@@ -74,18 +63,15 @@ func _choose(row: Dictionary) -> void:
 			else {"do": "spoil_collect"})
 		Sfx.play(&"bell", -6.0)
 		return
-	close()
-	if id.has("sos"):
-		Net.request({"do": "sos_answer", "key": id["sos"]})
+	# Uma raid: a Abigail conta o que se diz dela no Refúgio.
+	var mission := MissionCatalog.find(StringName(str(id.get("mission", ""))))
+	if mission == null or dialogue == null or mission.briefing.is_empty():
 		return
-	var mission := MissionCatalog.find(StringName(str(id["mission"])))
-	if dialogue != null and not mission.briefing.is_empty():
-		var lines: Array[Dictionary] = []
-		for text: String in mission.briefing:
-			lines.append(DialogueBox.line(&"collector", text))
-		dialogue.play(lines)
-		await dialogue.finished
-	Net.request({"do": "mission_start", "id": String(mission.id)})
+	close()
+	var lines: Array[Dictionary] = []
+	for text: String in mission.briefing:
+		lines.append(DialogueBox.line(&"collector", text))
+	dialogue.play(lines)
 
 
 func _on_board_changed() -> void:

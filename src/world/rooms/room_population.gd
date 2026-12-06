@@ -22,6 +22,9 @@ const SCENES: Dictionary[StringName, PackedScene] = {
 	&"plague_mother": preload("res://src/actors/enemies/husk/plague_mother.tscn"),
 	# Missões: o chefe provisório do ossário e as carcaças das ondas de defesa.
 	&"warden": preload("res://src/actors/enemies/husk/husk_warden.tscn"),
+	# Raid 1: o Coveiro. Corpo PROVISÓRIO (o do Colosso, escurecido) até a
+	# arte dele no PixelLab ser aprovada.
+	&"gravedigger": preload("res://src/actors/enemies/husk/gravedigger.tscn"),
 	&"husk_swarm": preload("res://src/actors/enemies/husk/husk.tscn"),
 }
 

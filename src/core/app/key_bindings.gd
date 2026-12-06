@@ -27,7 +27,6 @@ const ACTIONS: Array[Dictionary] = [
 	{"action": &"interact", "label": "Interagir"},
 	{"action": &"map", "label": "Mapa da região"},
 	{"action": &"inventory", "label": "Inventário"},
-	{"action": &"sos", "label": "Sinal de Socorro (em missão)"},
 	{"action": &"leave_mission", "label": "Abandonar a missão (duas vezes)"},
 	{"action": &"emote_1", "label": "Gesto 1: guarda baixa"},
 	{"action": &"emote_2", "label": "Gesto 2: sentar e descansar"},

@@ -331,7 +331,7 @@ func _process(delta: float) -> void:
 ## Teste: joga sozinho. No Refúgio anda para a saída; lá fora vai até o
 ## inimigo mais perto, bate e esquiva quando o aviso do golpe está no fim.
 ## [code]--net-bot=tank[/code] não esquiva; [code]--net-bot=dodge[/code] não bate;
-## [code]--net-bot=wait[/code] não sai do Refúgio por conta própria (missões);
+## [code]--net-bot=wait[/code] não sai do Refúgio nem da fogueira por conta própria (raids);
 ## [code]--net-bot=skills[/code] não esquiva e usa as habilidades I e III.
 func _bot_input() -> HeroInput:
 	var input := HeroInput.new()
@@ -339,8 +339,9 @@ func _bot_input() -> HeroInput:
 	if bot_mode == "return" and (WorldState.kills >= 2 or RunRecord.runs > 0):
 		# Já matou dois: volta andando ao Refúgio com o que juntou e fica lá.
 		side = -1.0 if _room_id != WorldAtlas.REFUGE else 0.0
-	elif bot_mode == "wait" and _room_id == WorldAtlas.REFUGE:
-		# Fica no Refúgio: só sai chamado para uma missão.
+	elif bot_mode == "wait" and WorldState.mission_id == &"" \
+			and (_room_id == WorldAtlas.REFUGE or MissionCatalog.at_fire(_room_id) != null):
+		# Fica no Refúgio ou sentado na fogueira: só sai chamado para uma raid.
 		side = 0.0
 	elif _room_id != WorldAtlas.REFUGE:
 		var enemy := _enemies.nearest(_hero.global_position)
@@ -639,9 +640,9 @@ func _handle_packet(packet: PackedByteArray) -> void:
 		NetProtocol.WORKS:
 			var works: Variant = JSON.parse_string(buffer.get_utf8_string())
 			WorldState.set_works(works if works is Array else [])
-		NetProtocol.SOS_BOARD:
+		NetProtocol.RAID_BOARD:
 			var board: Variant = JSON.parse_string(buffer.get_utf8_string())
-			WorldState.set_sos_board(board if board is Array else [])
+			WorldState.set_raid_board(board if board is Array else [])
 		NetProtocol.CLOCK:
 			DayCycle.sync(buffer.get_float())
 		NetProtocol.REGION:
@@ -901,7 +902,7 @@ func _go_offline() -> void:
 	DayCycle.forget()
 	WorldState.region_event = 0
 	WorldState.global_boss_awake = false
-	WorldState.set_sos_board([])
+	WorldState.set_raid_board([])
 	WorldState.set_works([])
 	_api.multiplayer_peer = null
 	_refresh_label()

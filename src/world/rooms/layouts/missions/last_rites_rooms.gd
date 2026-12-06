@@ -1,8 +1,10 @@
 class_name LastRitesRooms
 extends RefCounted
-## As salas da missão "Últimos Ritos": um trecho de estrada a céu aberto,
-## a vala onde jogaram os corpos e, no fim, a pira que os queima.
-## A missão mais curta, para aprender o ritmo: limpar, passar, defender.
+## As salas da raid "Últimos Ritos" (raid 1 do capítulo 1): um trecho de
+## estrada a céu aberto, a vala onde jogaram os corpos e, no fim, a pira e
+## o Coveiro. Ele levanta os mortos em ondas; enquanto a pira arder eles
+## caem de novo, e se ela apagar a raid está perdida. Vence quem derruba o
+## Coveiro.
 
 const SCATTER: Array[StringName] = [
 	&"pebbles_11", &"pebbles_12", &"bones_0", &"bones_2", &"weeds_0", &"weeds_1", &"weeds_2", &"planks", &"skull",
@@ -92,10 +94,11 @@ static func _pit(mission: MissionData, stage: int, rng: RandomNumberGenerator) -
 	return room
 
 
-## 3: a pira. Ela arde no meio; as carcaças chegam em ondas pelos dois lados.
+## 3: a pira e o Coveiro. Ela arde no meio; ele espera do outro lado e
+## manda os mortos em ondas pelos dois lados até cair.
 static func _pyre(mission: MissionData, stage: int, rng: RandomNumberGenerator) -> RoomLayout:
 	var size := Vector2(1300.0, 440.0)
-	var room := MissionRooms.frame(mission, stage, "A Pira dos Mortos", "enquanto arder, eles não se levantam", size)
+	var room := MissionRooms.frame(mission, stage, "A Pira dos Mortos", "o Coveiro quer os dele de volta", size)
 	room.floor = &"earth"
 	room.open_sky = true
 	room.darkness = Color(0.5, 0.5, 0.62)
@@ -108,6 +111,10 @@ static func _pyre(mission: MissionData, stage: int, rng: RandomNumberGenerator) 
 	MissionRooms.wave(room, 36.0, [60.0, 1190.0, 1240.0])
 	MissionRooms.wave(room, 54.0, [60.0, 110.0, 1190.0, 1240.0])
 	MissionRooms.wave(room, 72.0, [60.0, 110.0, 1240.0])
+	# Ele não para de levantar enquanto estiver de pé.
+	for at: float in [92.0, 112.0, 132.0, 152.0, 172.0, 192.0, 212.0, 232.0]:
+		MissionRooms.wave(room, at, [60.0, 1240.0])
+	room.add_boss(&"gravedigger", &"gravedigger", "O Coveiro", 1000.0)
 	room.add_wall_row(rng, 0, 6, 2.0, 4.4)
 	room.add_wall_row(rng, 35, 41, 2.0, 4.4)
 	room.add_prop(&"dead_tree_0", 150.0)

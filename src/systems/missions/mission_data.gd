@@ -27,6 +27,13 @@ var ashes: int
 var xp: int
 ## O que a Abigail diz antes de o herói atravessar, sempre igual.
 var briefing: Array[String] = []
+## Sala do mundo aberto com a fogueira desta raid (&"" = ainda sem porta no
+## mapa: a raid existe, mas ninguém chega a ela).
+var fire_room: StringName = &""
+## Raid que precisa estar cumprida antes desta (as raids vão em fila).
+var after: StringName = &""
+## Quem se vence no fim, para a fogueira e as placas.
+var boss_title: String = ""
 
 
 static func make(mission_id: StringName, mission_title: String, mission_objective: String, mission_rooms: int,
@@ -43,6 +50,11 @@ static func make(mission_id: StringName, mission_title: String, mission_objectiv
 	return mission
 
 
+## Pode-se fazer esta raid com a conta [param state]? (a anterior da fila cumprida)
+func unlocked(state: AccountState) -> bool:
+	return after == &"" or (state != null and state.mission_count(after) > 0)
+
+
 ## Nome da sala de número [param stage] (0 = a primeira).
 func room_id(stage: int) -> StringName:
 	return MissionRooms.room_id(id, stage)
@@ -50,4 +62,6 @@ func room_id(stage: int) -> StringName:
 
 ## O final em poucas palavras, para o mural.
 func goal_text() -> String:
+	if goal == Goal.BOSS and boss_title != "":
+		return "chefe: %s" % boss_title
 	return "chefe no fim" if goal == Goal.BOSS else "defesa no fim"

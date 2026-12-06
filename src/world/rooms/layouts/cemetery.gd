@@ -65,6 +65,7 @@ static func build() -> RoomLayout:
 			[Vector3(1500.0, STEP, 50.0), Vector3(1640.0, 0.0, 60.0), Vector3(1770.0, STEP, 40.0)])
 	room.add_pack(&"vaults", &"husk",
 			[Vector3(1150.0, TIER, 60.0), Vector3(1260.0, TIER, 50.0)])
+	room.add_spawn(&"vaults_watcher", &"watcher", 1200.0, TIER, 40.0).pack = &"vaults"
 	room.add_pack(&"vaults_floor", &"husk",
 			[Vector3(1000.0, 0.0, 60.0), Vector3(1220.0, 0.0, 60.0)])
 	room.add_pack(&"chapel_path", &"husk",

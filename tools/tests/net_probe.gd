@@ -32,12 +32,12 @@ func _process(delta: float) -> void:
 	if _elapsed >= _next:
 		_next += 2.0
 		var hero := get_tree().get_first_node_in_group(&"hero") as Node2D
-		print("SONDA t=%.0f status=%d id=%d sala=%s correcoes=%d outros=%d inimigos=%d heroi=%s vida=%s mana=%s abates=%d cinzas=%s guardadas=%d nivel=%d xp=%d ataduras=%d regiao=[%s] evento=[%s] missao=[%s sala=%d %d/%d aberta=%s porta=%d/%d pira=%d sos=%s] mural=%d chefe=[%s]" % [
+		print("SONDA t=%.0f status=%d id=%d sala=%s correcoes=%d outros=%d inimigos=%d heroi=%s vida=%s mana=%s abates=%d cinzas=%s guardadas=%d nivel=%d xp=%d ataduras=%d regiao=[%s] evento=[%s] missao=[%s sala=%d %d/%d aberta=%s porta=%d/%d pira=%d] fogueira=%d grupo=%s chefe=[%s]" % [
 			_elapsed, Net.status, Net.my_id, WorldState.room_id, Net.corrections, Net.others_in_room(),
 			Net.enemies_in_room(), hero.global_position.round() if hero else Vector2.ZERO,
 			hero.get(&"health").current_health if hero else 0, roundi(hero.get(&"mana").current) if hero else 0,
 			WorldState.kills, RunRecord.carried_ashes, Profile.ashes, HeroProgress.level(Profile.selected_hero),
-			HeroProgress.xp(Profile.selected_hero), RunRecord.bandages, WorldState.plague_line(), WorldState.event_line(), WorldState.mission_id, WorldState.mission_stage, WorldState.mission_progress, WorldState.mission_total, WorldState.mission_open, WorldState.mission_at_gate, WorldState.mission_group, WorldState.mission_ward, WorldState.mission_sos, WorldState.sos_board.size(), WorldState.global_boss_line(),
+			HeroProgress.xp(Profile.selected_hero), RunRecord.bandages, WorldState.plague_line(), WorldState.event_line(), WorldState.mission_id, WorldState.mission_stage, WorldState.mission_progress, WorldState.mission_total, WorldState.mission_open, WorldState.mission_at_gate, WorldState.mission_group, WorldState.mission_ward, WorldState.raid_board.size(), WorldState.my_party().get("nicks", []), WorldState.global_boss_line(),
 		])
 		if not asks.is_empty():
 			var ask: Variant = JSON.parse_string(asks[0])
@@ -46,6 +46,12 @@ func _process(delta: float) -> void:
 				if ask.has("map"):
 					# Teste do gesto do mapa: abre ou fecha o mapa da região.
 					MapLayer.call(&"open" if ask["map"] else &"close")
+				elif ask.has("warp"):
+					# Teste: pula para uma sala do mundo (o servidor da máquina
+					# aceita depois de um debug_warp).
+					WorldState.room_id = StringName(str(ask["warp"]))
+					WorldState.arrival_exit = &""
+					SceneFlow.go_to_room()
 				elif ask.has("open"):
 					# Teste de tela: abre o menu com este nome na cena.
 					var menu := get_tree().current_scene.find_child(str(ask["open"]), true, false)

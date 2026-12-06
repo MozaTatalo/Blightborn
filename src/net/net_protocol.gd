@@ -70,8 +70,8 @@ const MISSION_MISSED := 0
 const MISSION_WON := 1
 const MISSION_ABANDONED := 2
 const MISSION_FAILED := 3
-## O mural do Refúgio: os Sinais de Socorro acesos (JSON).
-const SOS_BOARD := 23
+## As fogueiras das raids: os grupos sentados em cada uma (JSON).
+const RAID_BOARD := 23
 ## As obras da região: quanto falta, quais estão de pé (JSON).
 const WORKS := 24
 ## A hora do mundo (0 a 24), igual para todos. Ver [DayCycle].

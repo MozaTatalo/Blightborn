@@ -99,10 +99,6 @@ inventory={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,"device":-1,"physical_keycode":73)]
 }
-sos={
-"deadzone": 0.5,
-"events": [Object(InputEventKey,"device":-1,"physical_keycode":86)]
-}
 skill_1={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,"device":-1,"physical_keycode":65), Object(InputEventJoypadButton,"device":-1,"button_index":10)]

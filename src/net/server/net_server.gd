@@ -51,6 +51,8 @@ var _region := ServerRegion.new()
 ## Missões em andamento: nome da sala da missão -> missão.
 var _missions: Dictionary[StringName, ServerMission] = {}
 var _mission_serial: int = 0
+## Os grupos sentados nas fogueiras das raids.
+var _fires := ServerRaidFires.new()
 ## O último estado da região mandado aos jogadores (só manda quando muda).
 var _region_sent: PackedByteArray = []
 ## Identidades conectadas agora (uma conta, uma conexão).
@@ -422,7 +424,9 @@ func _on_enter_room(player: ServerPlayer, buffer: StreamPeerBuffer) -> void:
 			_call_to_mission(player, quest, player.helper, true)
 		return
 	_leave_room(player)
-	if called != null and called.open() and not player.in_run and MissionRooms.has(room_id):
+	var from_fire := player.from_fire
+	player.from_fire = false
+	if called != null and called.open() and (not player.in_run or from_fire) and MissionRooms.has(room_id):
 		_enter_mission(player, called, as_helper, serial, room_id)
 		return
 	if not _may_enter(player, room_id, exit_id):
@@ -503,6 +507,9 @@ func _announce(room: ServerRoom, player: ServerPlayer) -> void:
 
 
 func _leave_room(player: ServerPlayer) -> void:
+	# Saiu da sala da fogueira: levanta do grupo em que estava.
+	if _fires.leave(player.id):
+		_board_changed()
 	var room := player.room
 	if room == null:
 		return
@@ -527,11 +534,8 @@ func _leave_room(player: ServerPlayer) -> void:
 
 # --- Missões -----------------------------------------------------------------------
 
-## Abre uma missão para [param player] e o chama para ela. Só do Refúgio.
-func _start_mission(player: ServerPlayer, mission_id: StringName) -> void:
-	var data := MissionCatalog.find(mission_id)
-	if data == null or player.in_run:
-		return
+## Abre a raid [param data] (a primeira sala dela já de pé).
+func _new_mission(data: MissionData) -> ServerMission:
 	_mission_serial += 1
 	var mission := ServerMission.new()
 	mission.key = StringName("mission_%d" % _mission_serial)
@@ -539,7 +543,61 @@ func _start_mission(player: ServerPlayer, mission_id: StringName) -> void:
 	mission.created_at = ServerRoom.now()
 	_open_stage(mission, 0)
 	_missions[mission.key] = mission
-	_call_to_mission(player, mission, false)
+	return mission
+
+
+# --- Fogueiras das raids -----------------------------------------------------------
+
+## Pedidos da fogueira: acender um grupo, sentar num, levantar e descer.
+## Só vale para quem está vivo, na sala da fogueira daquela raid e fora de
+## qualquer missão.
+func _raid_request(player: ServerPlayer, ask: Dictionary) -> void:
+	var what := str(ask.get("do", ""))
+	if what == "raid_leave":
+		if _fires.leave(player.id):
+			_board_changed()
+		return
+	if player.room == null or player.mission != null or not is_instance_valid(player.hero) \
+			or player.hero.health.is_dead:
+		return
+	match what:
+		"raid_create":
+			var data := MissionCatalog.find(StringName(str(ask.get("id", ""))))
+			if _at_fire(player, data):
+				_fires.create(data, player.id)
+				_board_changed()
+		"raid_join":
+			var party := _fires.find(StringName(str(ask.get("key", "")))) if str(ask.get("key", "")) != "" \
+				else _fires.first_open(player.room.room_id)
+			if party != null and _at_fire(player, party.mission) and _fires.join(party.key, player.id):
+				_board_changed()
+		"raid_go":
+			var party := _fires.party_of(player.id)
+			if party != null and party.leader() == player.id and _at_fire(player, party.mission):
+				_raid_go(party)
+
+
+## [param player] está na fogueira da raid [param data] e já pode fazê-la
+## (as raids vão em fila: cada uma pede a anterior cumprida).
+func _at_fire(player: ServerPlayer, data: MissionData) -> bool:
+	return data != null and data.fire_room != &"" and player.room.room_id == data.fire_room \
+		and data.unlocked(player.state())
+
+
+## O líder mandou descer: a raid nasce e quem ainda está sentado vai junto,
+## com o que carrega (a fogueira não reabastece: isso é só no Refúgio).
+func _raid_go(party: ServerRaidFires.Party) -> void:
+	_fires.disband(party.key)
+	var mission := _new_mission(party.mission)
+	for member_id: int in party.members:
+		var member: ServerPlayer = _players.get(member_id)
+		if member == null or member.room == null or member.room.room_id != party.mission.fire_room:
+			continue
+		if not is_instance_valid(member.hero) or member.hero.health.is_dead:
+			continue
+		member.from_fire = true
+		_call_to_mission(member, mission, false)
+	_board_changed()
 
 
 ## Cria a sala de número [param stage] da missão e passa a missão para ela.
@@ -586,16 +644,6 @@ func _advance_mission(mission: ServerMission) -> void:
 	_board_changed()
 
 
-## Responde a um Sinal de Socorro ([param key] vazio = o primeiro aceso).
-func _answer_sos(player: ServerPlayer, key: StringName) -> void:
-	if player.in_run:
-		return
-	for mission: ServerMission in _missions.values():
-		if mission.sos and mission.open() and (key == &"" or mission.key == key):
-			_call_to_mission(player, mission, true)
-			return
-
-
 ## Diz ao jogo de [param player] para ir à sala em que a missão está; ele
 ## chega pelo pedido de entrada de sempre. [param moving]: ele já está na
 ## missão e só muda de sala (segue com a vida e as ataduras que tem).
@@ -623,12 +671,15 @@ func _bandages_for(helper: bool) -> int:
 ## está. Se o grupo passou de sala enquanto ele vinha ([param asked] já não
 ## é a sala de agora), é chamado para a certa.
 func _enter_mission(player: ServerPlayer, mission: ServerMission, helper: bool, serial: int, asked: StringName) -> void:
-	player.begin_run(_bandages_for(helper))
+	# Da fogueira desce-se no meio da incursão, com o que se carrega; do
+	# Refúgio (missão antiga, testes) começa-se uma nova.
+	if not player.in_run:
+		player.begin_run(_bandages_for(helper))
+		player.loadout = HeroLoadout.from_account(player.state())
+		player.loadout.supplies = player.run_supplies.duplicate()
+		player.carry = {}
 	player.mission = mission
 	player.helper = helper
-	player.loadout = HeroLoadout.from_account(player.state())
-	player.loadout.supplies = player.run_supplies.duplicate()
-	player.carry = {}
 	if asked != mission.room.room_id:
 		_call_to_mission(player, mission, helper, true)
 		return
@@ -643,19 +694,8 @@ func _join_mission_room(player: ServerPlayer, mission: ServerMission, serial: in
 	_send_joined(player, mission.room)
 	_announce(mission.room, player)
 	# A defesa começa quando o primeiro do grupo pisa na última sala.
-	if mission.defending() and mission.room.defence_clock < 0.0:
+	if mission.last_stage() and mission.room.ward != null and mission.room.defence_clock < 0.0:
 		mission.room.defence_clock = 0.0
-	_touch_mission(mission)
-	_board_changed()
-
-
-## O grupo acende o Sinal de Socorro: a missão vai para o mural do Refúgio.
-func _call_sos(player: ServerPlayer) -> void:
-	var mission := player.mission
-	if mission == null or mission.done or mission.sos or player.room != mission.room:
-		return
-	mission.sos = true
-	mission.caller = player.nick
 	_touch_mission(mission)
 	_board_changed()
 
@@ -700,7 +740,6 @@ func _tick_missions() -> void:
 ## e é mandado de volta ao Refúgio.
 func _finish_mission(mission: ServerMission) -> void:
 	mission.done = true
-	mission.sos = false
 	for player: ServerPlayer in mission.room.players.values():
 		var alive := is_instance_valid(player.hero) and not player.hero.health.is_dead
 		if alive:
@@ -719,7 +758,6 @@ func _fail_mission(mission: ServerMission) -> void:
 	if mission.done:
 		return
 	mission.done = true
-	mission.sos = false
 	mission.room.end_defence()
 	for player: ServerPlayer in mission.room.players.values():
 		if is_instance_valid(player.hero) and not player.hero.health.is_dead:
@@ -793,14 +831,20 @@ func _expire_missions() -> void:
 		_board_changed()
 
 
-## O mural: os Sinais de Socorro acesos com lugar no grupo.
+## As fogueiras das raids: os grupos sentados, para quem está perto delas
+## escolher onde sentar.
 func _board_packet() -> PackedByteArray:
 	var entries: Array[Dictionary] = []
-	for mission: ServerMission in _missions.values():
-		if mission.sos and mission.open() and not mission.room.players.is_empty():
-			entries.append(mission.board_entry())
+	for party: ServerRaidFires.Party in _fires.all():
+		var nicks: Array[String] = []
+		for member_id: int in party.members:
+			var member: ServerPlayer = _players.get(member_id)
+			nicks.append(member.nick if member != null else "?")
+		entries.append({"key": String(party.key), "mission": String(party.mission.id),
+			"room": String(party.mission.fire_room), "leader": party.leader(), "members": party.members,
+			"nicks": nicks})
 	var buffer := StreamPeerBuffer.new()
-	buffer.put_u8(NetProtocol.SOS_BOARD)
+	buffer.put_u8(NetProtocol.RAID_BOARD)
 	buffer.put_utf8_string(JSON.stringify(entries))
 	return buffer.data_array
 
@@ -916,8 +960,17 @@ func _on_request(player: ServerPlayer, buffer: StreamPeerBuffer) -> void:
 	var ask: Dictionary = parsed
 	var state := player.state()
 	var hero_id := StringName(str(ask.get("hero", "")))
-	if str(ask.get("do", "")) == "sos_call":
-		_call_sos(player)
+	if str(ask.get("do", "")).begins_with("raid_"):
+		_raid_request(player, ask)
+	if str(ask.get("do", "")) == "debug_warp" and _local_only:
+		# Teste: deixa entrar direto numa sala do mundo, como se tivesse vindo andando.
+		var warp := StringName(str(ask.get("room", "")))
+		if warp in WorldAtlas.ROOMS:
+			var layout := WorldAtlas.build(warp)
+			_leave_room(player)
+			player.exit_taken = RoomExit.new()
+			player.exit_taken.to_room = warp
+			player.exit_taken.to_exit = layout.exits.keys()[0]
 	if str(ask.get("do", "")) == "mission_leave":
 		_leave_mission(player)
 	if player.room == null or player.room.layout == null:
@@ -935,10 +988,6 @@ func _on_request(player: ServerPlayer, buffer: StreamPeerBuffer) -> void:
 						state.complete_mission(mission.id)
 			"work_give":
 				_give_to_work(player, StringName(str(ask.get("id", ""))), int(ask.get("amount", 0)))
-			"mission_start":
-				_start_mission(player, StringName(str(ask.get("id", ""))))
-			"sos_answer":
-				_answer_sos(player, StringName(str(ask.get("key", ""))))
 			"hero":
 				state.select_hero(hero_id)
 			"class":

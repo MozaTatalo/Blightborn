@@ -62,6 +62,9 @@ static func build() -> RoomLayout:
 			[Vector3(1500.0, 0.0, 60.0), Vector3(1700.0, 0.0, 60.0), Vector3(1880.0, 0.0, 50.0)])
 	room.add_pack(&"tower_gallery", &"husk",
 			[Vector3(1460.0, TIER, 50.0), Vector3(1620.0, TIER, 50.0)])
+	# Vigias (poucos, regra do Italo): atiram do alto das galerias.
+	room.add_spawn(&"gallery_west_watcher", &"watcher", 540.0, TIER, 40.0).pack = &"gallery_west"
+	room.add_spawn(&"tower_gallery_watcher", &"watcher", 1540.0, TIER, 40.0).pack = &"tower_gallery"
 	room.add_raider(&"breach_raider_1", 900.0)
 
 	# O parapeito falhado, as torres e a porta da Torre do Carrasco.

@@ -33,7 +33,7 @@ static func build() -> RoomLayout:
 	room.add_prop(&"crypt_hatch", 110.0, RoomLayout.STEP)
 	room.add_prop(&"skull_pile", 190.0, RoomLayout.STEP)
 	room.add_prop(&"grave_slab", 260.0)
-	room.add_prop(&"campfire", 480.0)
+	room.add_raid_fire(&"last_rites", 480.0)
 	room.add_prop(&"bedroll", 400.0)
 	room.add_prop(&"bedroll", 560.0, 0.0, true)
 	room.add_prop(&"tombstones", 700.0)

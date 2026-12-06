@@ -53,6 +53,7 @@ func _ready() -> void:
 	WorldState.mission_failed.connect(_on_mission_failed)
 	# A sala é do servidor: os inimigos e o que acontece com o herói vêm dele.
 	Net.enter_room(layout.id, hero, entry.id)
+	_build_raid_fire()
 	if camera:
 		camera.set_bounds(map.camera_bounds())
 		camera.snap_to_target()
@@ -80,11 +81,35 @@ func _physics_process(_delta: float) -> void:
 		hero.velocity = Vector2.ZERO
 
 
-## Em missão, a tecla do Sinal de Socorro chama quem está no Refúgio.
+## A fogueira da raid, se a sala tem uma: sentar nela abre os grupos.
+func _build_raid_fire() -> void:
+	var fire := map.layout.raid_fire
+	if fire.is_empty() or WorldState.mission_id != &"":
+		return
+	var mission := MissionCatalog.find(fire["mission"])
+	var hud := get_node_or_null(^"HUD")
+	if mission == null or hud == null:
+		return
+	var menu := RaidFireMenu.new()
+	menu.name = "RaidFireMenu"
+	menu.hero = hero
+	menu.mission = mission
+	menu.room_id = map.layout.id
+	hud.add_child(menu)
+	menu.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var point := Interactable.new()
+	point.name = "RaidFirePoint"
+	point.prompt_title = "Sentar na fogueira"
+	point.prompt_detail = "%s   ·   %s" % [mission.title, mission.goal_text()]
+	point.prompt_color = Color(0.9, 0.5, 0.2)
+	add_child(point)
+	point.global_position = map.to_global(fire["at"])
+	point.mark(map.prop_sprite(&"campfire", point.global_position))
+	point.interacted.connect(menu.open)
+
+
+## Em raid, dois apertos da tecla de abandonar voltam ao Refúgio.
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"sos") and WorldState.mission_id != &"" and not WorldState.mission_sos:
-		Net.request({"do": "sos_call"})
-		Sfx.play(&"bell", -4.0)
 	if event.is_action_pressed(&"leave_mission") and WorldState.mission_id != &"" and not _leaving \
 			and hero != null and not hero.health.is_dead:
 		var now := Time.get_ticks_msec() / 1000.0

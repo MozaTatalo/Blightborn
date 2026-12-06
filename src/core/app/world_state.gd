@@ -31,7 +31,7 @@ signal mission_abandoned
 ## O jogador apertou a tecla de abandonar uma vez: a tela pede o segundo aperto.
 signal abandon_asked
 ## O mural de Sinais de Socorro mudou.
-signal sos_board_changed
+signal raid_board_changed
 ## O estado das obras da região mudou.
 signal works_changed
 
@@ -62,7 +62,6 @@ var region_event_goal: int = 0
 var mission_id: StringName = &""
 var mission_progress: int = 0
 var mission_total: int = 0
-var mission_sos: bool = false
 var mission_helper: bool = false
 ## Em que sala da missão o grupo está (1 = a primeira) e se a passagem da
 ## frente dela já abriu.
@@ -77,7 +76,7 @@ var mission_ward: int = -1
 ## passou de sala e este herói vai junto (ver [method follow_mission]).
 var mission_wanted: StringName = &""
 ## O mural do Refúgio: [{ "key", "mission", "caller", "players" }].
-var sos_board: Array = []
+var raid_board: Array = []
 ## O chefe global da região: desperto, minutos até ir embora e vida que lhe resta (%).
 var global_boss_awake: bool = false
 var global_boss_health: int = 0
@@ -123,16 +122,23 @@ func travel(exit: RoomExit, hero: Hero) -> void:
 
 ## O servidor chamou para uma missão: sai do Refúgio direto para a sala dela.
 func start_mission(id: StringName, room: StringName, entry: StringName, bandages: int) -> void:
-	if SceneFlow.is_busy() or room_id != WorldAtlas.REFUGE:
+	var data := MissionCatalog.find(id)
+	var from_fire := data != null and data.fire_room != &"" and room_id == data.fire_room
+	if SceneFlow.is_busy() or (room_id != WorldAtlas.REFUGE and not from_fire):
 		return
 	mission_id = id
 	mission_progress = 0
 	mission_total = 0
-	mission_sos = false
 	mission_stage = 1
 	mission_open = false
 	mission_ward = -1
 	mission_wanted = &""
+	if from_fire:
+		# Desce da fogueira no meio da incursão: a sala leva até a raid
+		# ([method follow_mission]) com a vida e o que carrega.
+		kills = 0
+		mission_wanted = room
+		return
 	room_id = room
 	arrival_exit = entry
 	_carry = {}
@@ -176,7 +182,6 @@ func apply_mission(data: Dictionary) -> void:
 	mission_id = StringName(str(data.get("id", mission_id)))
 	mission_progress = int(data.get("progress", 0))
 	mission_total = int(data.get("total", 0))
-	mission_sos = bool(data.get("sos", false))
 	mission_helper = bool(data.get("helper", false))
 	mission_stage = int(data.get("stage", 1))
 	mission_open = bool(data.get("open", false))
@@ -220,9 +225,28 @@ func bandage_carry() -> int:
 	return SupplyCatalog.BANDAGE_CARRY + (WorkCatalog.FIRE_BANDAGES if work_active(WorkCatalog.FORWARD_FIRE) else 0)
 
 
-func set_sos_board(entries: Array) -> void:
-	sos_board = entries
-	sos_board_changed.emit()
+func set_raid_board(entries: Array) -> void:
+	raid_board = entries
+	raid_board_changed.emit()
+
+
+## Os grupos sentados na fogueira da sala [param room] (ver [ServerRaidFires]).
+func fire_parties(room: StringName) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for entry: Variant in raid_board:
+		if entry is Dictionary and StringName(str(entry.get("room", ""))) == room:
+			out.append(entry)
+	return out
+
+
+## O grupo da fogueira em que o jogador local está sentado ({} = nenhum).
+func my_party() -> Dictionary:
+	for entry: Variant in raid_board:
+		if entry is Dictionary:
+			for member: Variant in entry.get("members", []):
+				if int(member) == Net.my_id:
+					return entry
+	return {}
 
 
 ## O herói chegou ao Refúgio com vida: o mundo lá fora se refaz.

@@ -1,19 +1,17 @@
 class_name ServerMission
 extends RefCounted
-## Uma missão em andamento no servidor: a sala em que o grupo está, o
-## progresso e o Sinal de Socorro.
+## Uma raid em andamento no servidor: a sala em que o grupo está e o
+## progresso.
 ##
 ## A missão é uma fila de salas ([MissionRooms]), uma viva por vez
 ## ([member room]). Limpa a sala, a passagem da frente abre; quando todos os
 ## vivos do grupo se juntam nela, a sala seguinte nasce e vão todos juntos. A
 ## última guarda o final: um chefe, ou uma defesa contra o relógio.
 ##
-## Quem pede a missão entra com as ataduras contadas de sempre. Se o grupo
-## acende o Sinal de Socorro, a missão aparece no mural do Refúgio; quem
-## responde entra com metade das ataduras, na sala em que o grupo estiver,
-## e fica até o fim.
+## O grupo se junta numa fogueira do mundo aberto ([ServerRaidFires]) e desce
+## com o que carrega.
 
-## Quantos cabem numa missão, contando quem respondeu ao sinal.
+## Quantos cabem numa raid.
 const GROUP_MAX := 4
 ## Missão sem ninguém (o jogo fechou no caminho) é desfeita depois disto (s).
 const EMPTY_PATIENCE := 30.0
@@ -23,9 +21,6 @@ var data: MissionData
 ## Sala em que a missão está agora e o número dela (0 = a primeira).
 var room: ServerRoom
 var stage: int = 0
-## O Sinal de Socorro está aceso, e quem o acendeu.
-var sos: bool = false
-var caller: String = ""
 var done: bool = false
 var created_at: float = 0.0
 ## Desde quando (s) não há ninguém nela (0 = há alguém).
@@ -86,19 +81,13 @@ func open() -> bool:
 	return not done and room.players.size() < GROUP_MAX
 
 
-## A missão como aparece no mural do Refúgio.
-func board_entry() -> Dictionary:
-	return {"key": String(key), "mission": String(data.id), "caller": caller, "players": room.players.size(),
-		"stage": stage + 1}
-
-
 ## A missão como viaja para quem está nela.
 func state(helper: bool) -> Dictionary:
 	var out := {
-		"id": String(data.id), "stage": stage + 1, "progress": progress(), "total": total(), "sos": sos,
+		"id": String(data.id), "stage": stage + 1, "progress": progress(), "total": total(),
 		"helper": helper, "open": room.layout != null and room.layout.gate_open,
 		"at_gate": at_gate.x, "group": at_gate.y,
 	}
-	if defending() and room.ward != null:
+	if last_stage() and room.ward != null:
 		out["ward"] = roundi(room.ward.ratio() * 100.0)
 	return out

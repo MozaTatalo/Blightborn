@@ -37,6 +37,8 @@ var sealed: bool = false
 
 var _catalog: PropCatalog
 var _scenery: Node2D
+## As peças postas: { name, node } (para contornar o que é interativo).
+var _placed: Array[Dictionary] = []
 var _gate: RoomGate
 var _signs: RoomExitSigns
 var _omens: Array[FlickerLight] = []
@@ -386,6 +388,7 @@ func _build_props() -> void:
 			var node := PROP_SCENES[prop_name].instantiate() as Node2D
 			node.position = at
 			_scenery.add_child(node)
+			_placed.append({"name": prop_name, "node": node})
 			continue
 		var sprite := _catalog.make_sprite(prop_name)
 		sprite.position = at.round()
@@ -401,9 +404,29 @@ func _build_props() -> void:
 			add_child(sprite)
 		else:
 			_scenery.add_child(sprite)
+		_placed.append({"name": prop_name, "node": sprite})
 		var light := _catalog.prop_light(prop_name)
 		if not light.is_empty():
 			sprite.add_child(_make_light(light))
+
+
+## Sprite da peça [param prop_name] mais perto de [param near] (global), ou
+## [code]null[/code]. Peça que é cena (fogueira) devolve a base dela. Serve
+## para contornar o que é interativo ([method Interactable.mark]).
+func prop_sprite(prop_name: StringName, near: Vector2) -> Sprite2D:
+	var best: Node2D = null
+	for entry: Dictionary in _placed:
+		var node: Node2D = entry["node"]
+		if entry["name"] == prop_name and (best == null
+				or absf(node.global_position.x - near.x) < absf(best.global_position.x - near.x)):
+			best = node
+	if best == null or best is Sprite2D:
+		return best as Sprite2D
+	for child: Node in best.get_children():
+		var sprite := child as Sprite2D
+		if sprite != null and sprite.region_enabled:
+			return sprite
+	return null
 
 
 func _make_light(data: Dictionary) -> FlickerLight:

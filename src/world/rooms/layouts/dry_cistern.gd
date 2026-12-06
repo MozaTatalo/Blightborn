@@ -111,6 +111,9 @@ static func build() -> RoomLayout:
 			[Vector3(600.0, TIER * 4.0, 70.0), Vector3(900.0, TIER * 4.0, 60.0), Vector3(1220.0, TIER * 4.0, 60.0)])
 	room.add_pack(&"fifth", &"husk",
 			[Vector3(560.0, TIER * 5.0, 50.0), Vector3(690.0, TIER * 5.0, 50.0)])
+	# Vigias nos andares altos: atiram em quem sobe pelo vão do meio.
+	room.add_spawn(&"second_watcher", &"watcher", 1100.0, TIER * 2.0, 40.0).pack = &"second"
+	room.add_spawn(&"fourth_watcher", &"watcher", 760.0, TIER * 4.0, 40.0).pack = &"fourth"
 	# Saqueadores: a cisterna é passagem, e eles disputam o chão com a praga.
 	room.add_raider(&"cistern_raider_1", 760.0)
 	room.add_raider(&"cistern_raider_2", 1100.0)

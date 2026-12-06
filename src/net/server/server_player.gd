@@ -22,6 +22,8 @@ var helper: bool = false
 ## Missão para a qual foi chamado e ainda não chegou ("" = nenhuma).
 var pending_mission: StringName = &""
 var pending_helper: bool = false
+## Foi chamado para a raid pela fogueira: desce no meio da incursão.
+var from_fire: bool = false
 ## A conta ou a incursão mudou: o cliente precisa saber.
 var profile_dirty: bool = true
 ## O botão da atadura estava apertado no passo anterior.

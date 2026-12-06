@@ -62,6 +62,18 @@ static func build(room_id: StringName, sealed: bool = false) -> RoomLayout:
 	return layout
 
 
+static var _titles: Dictionary[StringName, String] = {}
+
+
+## O nome da sala [param room_id] como aparece na tela (guardado depois da 1ª vez).
+static func title_of(room_id: StringName) -> String:
+	if room_id == REFUGE:
+		return "Refúgio"
+	if not _titles.has(room_id):
+		_titles[room_id] = build(room_id).title if room_id in ROOMS else String(room_id)
+	return _titles[room_id]
+
+
 ## A passagem que o Refúgio oferece para o mundo.
 static func refuge_exit() -> RoomExit:
 	var exit := RoomExit.new()
