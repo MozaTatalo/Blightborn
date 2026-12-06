@@ -28,17 +28,15 @@ SHAFT_DARK = (34, 24, 18)
 FLETCH = (138, 132, 120)
 FLETCH_DARK = (84, 78, 70)
 
-## Quem ganha o quê. "blood": mancha na roupa + poça; "arrows": N flechas
-## cravadas nas costas/peito com um pouco de sangue em volta.
+## Variações que cada corpo ganha (Italo, 2026-12-06: misturar só sangue,
+## 1 flecha, às vezes 2, e sangue + flecha). Nome do arquivo:
+## corpse_<quem>_<a|b>_<variação>.png.
+WHO = ["peasant", "guard", "woman", "smith", "elder", "washer"]
 VARIANTS = {
-    "corpse_guard_a": [("arrows", 3)],
-    "corpse_guard_b": [("arrows", 2)],
-    "corpse_peasant_a": [("blood", 0)],
-    "corpse_peasant_b": [("arrows", 1)],
-    "corpse_woman_b": [("blood", 0)],
-    "corpse_smith_a": [("arrows", 2)],
-    "corpse_washer_a": [("arrows", 2)],
-    "corpse_elder_b": [("blood", 0)],
+    "blood": [("blood", 0)],
+    "arrow1": [("arrows", 1)],
+    "arrow2": [("arrows", 2)],
+    "mixed": [("blood", 0), ("arrows", 1)],
 }
 
 
@@ -110,9 +108,15 @@ def _arrow(pixels: np.ndarray, x: int, y: int, lean: int, length: int) -> None:
                 pixels[py, fx] = (*col, 255)
 
 
-def wound(name: str, kind: str, count: int) -> Image.Image:
-    rng = random.Random(name + kind)
+def wound(name: str, steps: list[tuple[str, int]]) -> Image.Image:
     pixels = np.asarray(Image.open(PIXELLAB / f"{name}.png").convert("RGBA")).copy()
+    for kind, count in steps:
+        _apply(pixels, name, kind, count)
+    return Image.fromarray(pixels, "RGBA")
+
+
+def _apply(pixels: np.ndarray, name: str, kind: str, count: int) -> None:
+    rng = random.Random(name + kind + str(count))
     x0, y0, x1, y1 = _body(pixels)
     span = x1 - x0
     if kind == "blood":
@@ -127,15 +131,15 @@ def wound(name: str, kind: str, count: int) -> Image.Image:
             top = int(column.min()) if column.size else y0
             _stain(pixels, ax, top + 2, 2.5, 2.0, rng)
             _arrow(pixels, ax, top + 1, lean, rng.randint(10, 13))
-    return Image.fromarray(pixels, "RGBA")
 
 
 def main() -> None:
-    for name, variants in VARIANTS.items():
-        for kind, count in variants:
-            out = PIXELLAB / f"{name}_{kind}.png"
-            wound(name, kind, count).save(out)
-            print(out.name)
+    for who in WHO:
+        for pose in "ab":
+            name = f"corpse_{who}_{pose}"
+            for variant, steps in VARIANTS.items():
+                wound(name, steps).save(PIXELLAB / f"{name}_{variant}.png")
+    print(f"{len(WHO) * 2 * len(VARIANTS)} variações gravadas")
 
 
 if __name__ == "__main__":

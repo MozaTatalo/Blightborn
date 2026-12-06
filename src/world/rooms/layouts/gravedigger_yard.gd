@@ -33,7 +33,7 @@ static func build() -> RoomLayout:
 	room.add_prop(&"crypt_hatch", 110.0, RoomLayout.STEP)
 	# O que ele junta para levantar: a pilha ao lado do buraco.
 	room.add_prop(&"corpse_cart", 300.0)
-	room.add_prop(&"corpse_peasant_b", 635.0)
+	room.add_prop(&"corpse_peasant_b_arrow2", 635.0)
 	room.add_prop(&"grave_slab", 260.0)
 	room.add_raid_fire(&"last_rites", 480.0)
 	room.add_prop(&"bedroll", 400.0)
