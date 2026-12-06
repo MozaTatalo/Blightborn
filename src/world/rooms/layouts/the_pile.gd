@@ -50,9 +50,9 @@ static func build() -> RoomLayout:
 	room.add_hint(1370.0, 120.0, "{dodge}  também esquiva\nde golpes")
 
 	# A pilha: os corpos que ninguém queimou.
-	room.add_prop(&"skull_pile", 70.0)
-	room.add_prop(&"stake_body", 40.0)
-	room.add_prop(&"skull_pile", 210.0)
+	room.add_prop(&"stake_body", 30.0)
+	room.add_prop(&"body_pile", 110.0)
+	room.add_prop(&"skull_pile", 250.0)
 	room.add_prop(&"stake_skull", 300.0)
 	room.add_prop(&"dead_tree_0", 600.0)
 	room.add_prop(&"grave_tilted", 880.0, TIER)
