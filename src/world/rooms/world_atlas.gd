@@ -20,6 +20,10 @@ extends RefCounted
 const REFUGE := &"refuge"
 ## Passagem do Refúgio para o mundo (ponta direita do acampamento).
 const REFUGE_EXIT := &"east"
+## Por onde se chega ao Refúgio vindo da introdução (o lado oeste, o da estrada da Pilha).
+const REFUGE_WEST := &"west"
+## A introdução: quem nunca jogou acorda na primeira e chega ao Refúgio pela segunda.
+const INTRO: Array[StringName] = [&"the_pile", &"pile_gate"]
 ## Sala usada quando o jogo abre direto numa sala (editor, teste).
 const FIRST_ROOM := &"hanged_road"
 
@@ -28,7 +32,7 @@ const GLOBAL_BOSS_TITLE := "A Mãe das Carcaças"
 const GLOBAL_BOSS_ROOM := &"ossuary"
 
 const ROOMS: Array[StringName] = [
-	&"hanged_road", &"cemetery", &"gravedigger_yard", &"dry_cistern", &"ossuary", &"rampart", &"wall_breach",
+	&"the_pile", &"pile_gate", &"hanged_road", &"cemetery", &"gravedigger_yard", &"dry_cistern", &"ossuary", &"rampart", &"wall_breach",
 ]
 
 
@@ -50,6 +54,10 @@ static func build(room_id: StringName, sealed: bool = false) -> RoomLayout:
 			layout = GravediggerYard.build()
 		&"wall_breach":
 			layout = WallBreach.build()
+		&"the_pile":
+			layout = ThePile.build()
+		&"pile_gate":
+			layout = PileGate.build()
 		_:
 			# As salas de missão não são do mundo: moram em [MissionRooms].
 			layout = MissionRooms.build(room_id)
@@ -100,7 +108,8 @@ static func check() -> PackedStringArray:
 			ids[spawn.id] = true
 		for exit: RoomExit in layouts[room_id].exits.values():
 			if exit.to_room == REFUGE:
-				if exit.to_exit != REFUGE_EXIT:
+				# Pelo oeste só se chega da introdução (não há volta por ali).
+				if exit.to_exit != REFUGE_EXIT and not (exit.to_exit == REFUGE_WEST and room_id in INTRO):
 					problems.append("%s/%s: o Refúgio só tem a passagem '%s'" % [room_id, exit.id, REFUGE_EXIT])
 				continue
 			if not layouts.has(exit.to_room):

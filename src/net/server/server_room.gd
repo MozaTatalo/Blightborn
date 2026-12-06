@@ -395,10 +395,14 @@ func add_player(player: ServerPlayer, exit_id: StringName) -> void:
 			side = -1.0
 	else:
 		var entry: RoomExit = layout.exits.get(exit_id)
-		if entry == null:
-			entry = layout.exits.values()[0]
-		at = _map.to_global(layout.arrival_point(entry))
-		side = entry.arrive_facing
+		if entry == null and layout.start != Vector2.INF:
+			# Sala de começo (a introdução): nasce-se no ponto dela.
+			at = _map.to_global(layout.start)
+		else:
+			if entry == null:
+				entry = layout.exits.values()[0]
+			at = _map.to_global(layout.arrival_point(entry))
+			side = entry.arrive_facing
 	_spawn_hero(player, at, side)
 
 

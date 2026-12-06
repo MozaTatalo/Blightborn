@@ -21,7 +21,8 @@ func _ready() -> void:
 	if map == null or hero == null:
 		return
 	var walked_in := WorldState.arrival_exit == WorldAtlas.REFUGE_EXIT
-	if RunRecord.in_run and walked_in:
+	# Da introdução chega-se pelo oeste: a incursão dela fecha do mesmo jeito.
+	if RunRecord.in_run and (walked_in or WorldState.arrival_exit == WorldAtlas.REFUGE_WEST):
 		WorldState.note_deed(&"returned")
 		RunRecord.finish(0, WorldState.kills, true)
 	WorldState.rest()

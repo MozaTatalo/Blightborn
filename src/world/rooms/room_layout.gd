@@ -82,6 +82,12 @@ var sealed: bool = false
 ## (vazio = nenhuma: é a última sala). Só vale em sala fechada.
 var gate: StringName = &""
 var gate_open: bool = false
+## Onde nasce quem chega sem passagem (a introdução: o herói acorda aqui).
+## [constant Vector2.INF] = nasce-se na primeira passagem.
+var start: Vector2 = Vector2.INF
+## Dicas pintadas no cenário, estilo cartaz: { at, text }. No texto,
+## [code]{acao}[/code] vira a tecla atual da ação ([method add_hint]).
+var hints: Array[Dictionary] = []
 ## Fogueira de raid desta sala: { mission, at } ({} = não há). Ver [method add_raid_fire].
 var raid_fire: Dictionary = {}
 ## Final de defesa: onde fica o que o grupo defende (pés, coordenadas da
@@ -399,6 +405,13 @@ func add_wave(spawn_id: StringName, kind: StringName, at_time: float, x: float, 
 
 
 ## Final de defesa: o que o grupo guarda, de pé em [param x].
+## Dica pintada no cenário em [param x], [param lift] px acima do chão
+## (introdução). [code]{jump}[/code], [code]{dodge}[/code] etc. viram a tecla
+## que o jogador usa agora; quebra de linha com [code]\n[/code].
+func add_hint(x: float, lift: float, text: String) -> void:
+	hints.append({"at": Vector2(x, -lift), "text": text})
+
+
 ## Fogueira da raid [param mission_id] no ponto [param x] (piso a
 ## [param height]): o grupo senta nela para descer junto. A peça da fogueira
 ## vem junto. Ver [ServerRaidFires].

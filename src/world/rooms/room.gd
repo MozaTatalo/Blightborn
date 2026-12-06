@@ -40,10 +40,16 @@ func _ready() -> void:
 	if WorldState.mission_id == &"":
 		Profile.explore(layout.id)
 	var entry: RoomExit = layout.exits.get(WorldState.arrival_exit)
-	if entry == null:
-		entry = layout.exits.values()[0]
-	hero.global_position = map.to_global(layout.arrival_point(entry))
-	hero.set_facing(Vector2(entry.arrive_facing, 0.0))
+	var waking := entry == null and layout.start != Vector2.INF
+	if waking:
+		# Sala de começo (a introdução): o herói acorda no ponto dela.
+		hero.global_position = map.to_global(layout.start)
+		hero.set_facing(Vector2.RIGHT)
+	else:
+		if entry == null:
+			entry = layout.exits.values()[0]
+		hero.global_position = map.to_global(layout.arrival_point(entry))
+		hero.set_facing(Vector2(entry.arrive_facing, 0.0))
 	hero.play_animation(&"idle")
 	_safe_point = hero.global_position
 	WorldState.restore_hero(hero)
@@ -52,7 +58,7 @@ func _ready() -> void:
 	WorldState.mission_abandoned.connect(_on_mission_abandoned)
 	WorldState.mission_failed.connect(_on_mission_failed)
 	# A sala é do servidor: os inimigos e o que acontece com o herói vêm dele.
-	Net.enter_room(layout.id, hero, entry.id)
+	Net.enter_room(layout.id, hero, &"" if waking else entry.id)
 	_build_raid_fire()
 	if camera:
 		camera.set_bounds(map.camera_bounds())

@@ -751,9 +751,23 @@ func _on_profile(buffer: StreamPeerBuffer) -> void:
 	# A conta do servidor tem outro herói ou outra classe que a desta máquina:
 	# o herói que está na tela foi montado com a ficha errada. Monta de novo.
 	var differs := Profile.selected_hero != hero_before or Profile.selected_class(Profile.selected_hero) != class_before
-	if not _got_profile and differs and _room_id == WorldAtlas.REFUGE:
+	if not _got_profile and _wants_intro():
+		# Nunca jogou: acorda na Pilha, fora dos muros, e chega ao Refúgio andando.
+		WorldState.room_id = WorldAtlas.INTRO[0]
+		WorldState.arrival_exit = &""
+		SceneFlow.go_to_room()
+	elif not _got_profile and differs and _room_id == WorldAtlas.REFUGE:
 		SceneFlow.go_to_lobby()
 	_got_profile = true
+
+
+## A conta ainda não passou pela introdução, e o jogo está no Refúgio
+## esperando (robôs de teste e o ataque direto ao mapa pulam a introdução).
+func _wants_intro() -> bool:
+	var scene := get_tree().current_scene
+	return not bot and scene != null and scene.scene_file_path == "res://src/world/lobby/lobby.tscn" \
+		and WorldState.room_id == WorldAtlas.REFUGE and not RunRecord.in_run \
+		and not Profile.state.has_explored(WorldAtlas.INTRO[0]) and not OS.get_cmdline_user_args().has("--no-intro")
 
 
 ## Algo aconteceu na sala: aqui só se mostra (som, sangue, números) e se

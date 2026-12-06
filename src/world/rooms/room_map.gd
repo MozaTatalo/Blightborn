@@ -133,6 +133,12 @@ func _ready() -> void:
 	add_child(_signs)
 	if not layout.sealed:
 		_signs.setup(layout)
+	if not layout.hints.is_empty():
+		var hints := RoomHints.new()
+		hints.name = "Hints"
+		hints.z_index = -8
+		add_child(hints)
+		hints.setup(layout)
 	_build_gate()
 	_build_locks()
 	if layout.has_ward():

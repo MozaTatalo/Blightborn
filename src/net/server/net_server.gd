@@ -484,6 +484,9 @@ func _may_enter(player: ServerPlayer, room_id: StringName, exit_id: StringName) 
 		return true
 	if room_id not in WorldAtlas.ROOMS:
 		return false
+	# A introdução começa sem passagem (o herói acorda na Pilha).
+	if room_id == WorldAtlas.INTRO[0] and exit_id == &"":
+		return true
 	var taken := player.exit_taken
 	if taken != null and not WorldKeys.has(player.state(), taken.requires):
 		return false
