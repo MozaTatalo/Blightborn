@@ -3,7 +3,7 @@ extends RefCounted
 ## Sala "Nave do Colosso": a sala do chefe.
 ##
 ## Chão liso e largo, para a luta caber; nas duas pontas, uma galeria de
-## andaime 138 px acima, com escada de mão, para respirar e para ver o
+## andaime 138 px acima, que se alcança pulando por duas tábuas, para respirar e para ver o
 ## chefe de cima (ele alcança quem fica lá parado: é fôlego, não abrigo). Entra-se pela porta do oeste (Cisterna) ou caindo pelo
 ## rombo do teto (Adarve), que daqui de baixo não se alcança.
 ##
@@ -33,8 +33,10 @@ static func build() -> RoomLayout:
 	room.add_ground(0.0, SIZE.x)
 	room.add_platform(150.0, TIER, 260.0)
 	room.add_platform(1250.0, TIER, 260.0)
-	room.add_ladder(385.0, 0.0, TIER)
-	room.add_ladder(1275.0, 0.0, TIER)
+	# Sobe-se às galerias pulando, por duas tábuas: na arena do chefe não
+	# há escada (ficar preso nela, com o Colosso embaixo, é morte certa).
+	room.add_hops(460.0, 0.0, TIER, -1.0)
+	room.add_hops(1198.0, 0.0, TIER, 1.0)
 
 	room.add_side_exit(&"west", RoomExit.Edge.LEFT, 0.0, &"dry_cistern", &"east", "Cisterna Seca")
 	room.add_top_exit(&"top", TOP_GAP.x, TOP_GAP.y, &"rampart", &"drop", "Adarve")

@@ -4,12 +4,12 @@ extends RefCounted
 ##
 ## Um poço largo de seis andares (138 px cada), com um vão livre no meio:
 ## galerias de andaime dos dois lados, saliências de pedra presas às
-## paredes e duas pontes de tábua. Sobe-se por escadas de mão, que trocam de
-## lado a cada andar; cada andar tem o seu bando. Do chão, o poço do meio
+## paredes e duas pontes de tábua. Sobe-se pulando por tábuas soltas, com uma
+## escada de mão a cada dois andares; cada andar tem o seu bando. Do chão, o poço do meio
 ## leva ao Ossário; a porta do leste (Nave do Colosso) fica no 3º andar e o
 ## vão do teto (Adarve) em cima da galeria da direita.
 
-const SIZE := Vector2(1920.0, 900.0)
+const SIZE := Vector2(1920.0, 880.0)
 const TIER := 138.0
 const PIT := Vector2(860.0, 964.0)
 const TOP_GAP := Vector2(1160.0, 1264.0)
@@ -49,18 +49,20 @@ static func build() -> RoomLayout:
 	room.add_block(0.0, TIER * 4.0, 260.0)
 	room.add_block(1640.0, TIER * 3.0, 280.0)
 
-	# Escadas: duas por andar, em lados trocados.
-	room.add_ladder(300.0, 0.0, TIER)
+	# Sobe-se quase tudo pulando, por tábuas soltas (duas por andar); três
+	# lances, em lados trocados, são de escada de mão.
+	room.add_hops(220.0, 0.0, TIER, 1.0)
 	room.add_ladder(1660.0, 0.0, TIER)
-	room.add_ladder(780.0, TIER, TIER * 2.0)
-	room.add_ladder(1040.0, TIER, TIER * 2.0)
+	room.add_hops(760.0, TIER, TIER * 2.0, -1.0)
+	room.add_hops(1600.0, TIER, TIER * 2.0, -1.0)
 	room.add_ladder(400.0, TIER * 2.0, TIER * 3.0)
-	room.add_ladder(1520.0, TIER * 2.0, TIER * 3.0)
-	room.add_ladder(740.0, TIER * 3.0, TIER * 4.0)
-	room.add_ladder(1080.0, TIER * 3.0, TIER * 4.0)
+	room.add_hops(1100.0, TIER * 2.0, TIER * 3.0, 1.0)
+	room.add_hops(700.0, TIER * 3.0, TIER * 4.0, -1.0)
+	room.add_hops(1200.0, TIER * 3.0, TIER * 4.0, 1.0)
 	room.add_ladder(460.0, TIER * 4.0, TIER * 5.0)
-	room.add_ladder(1360.0, TIER * 4.0, TIER * 5.0)
-	room.add_ladder(1180.0, TIER * 5.0, TIER * 6.0)
+	room.add_hops(960.0, TIER * 4.0, TIER * 5.0, 1.0)
+	# O último lance, até o vão do teto: do alto dele o pulo passa pelo vão.
+	room.add_hops(1110.0, TIER * 5.0, TIER * 6.0, 1.0)
 
 	# Tábuas sobre a boca do poço: fica-se em cima; baixo + pulo desce.
 	room.add_platform(PIT.x, 0.0, PIT.y - PIT.x)

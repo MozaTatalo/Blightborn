@@ -40,21 +40,23 @@ static func build() -> RoomLayout:
 
 	# As galerias dos vigias: o caminho de cima, de ponta a ponta.
 	room.add_platform(420.0, TIER, 260.0)
-	room.add_platform(700.0, step + TIER, 100.0)
+	room.add_platform(700.0, step + TIER, 160.0)
 	room.add_platform(840.0, step * 2.0 + TIER, 340.0)
-	room.add_platform(1220.0, step + TIER, 80.0)
+	room.add_platform(1160.0, step + TIER, 140.0)
+	room.add_platform(1090.0, TIER, 70.0)
 	room.add_platform(1420.0, TIER, 460.0)
 	room.add_platform(1920.0, step + TIER, 340.0)
 	room.add_platform(2380.0, TIER, 260.0)
 	# O mirante.
 	room.add_platform(1500.0, TIER * 2.0, 160.0)
 
-	room.add_ladder(445.0, 0.0, TIER)
-	room.add_ladder(865.0, step * 2.0, step * 2.0 + TIER)
-	room.add_ladder(1445.0, 0.0, TIER)
+	# Quase tudo se sobe pulando: as ameias são degraus e umas tábuas soltas
+	# fazem o resto. Escada de mão, só no mirante e na galeria da ameia baixa.
+	room.add_platform(650.0, step * 2.0, 70.0)
+	room.add_platform(1300.0, step * 2.0, 140.0)
+	room.add_platform(2280.0, step * 2.0, 120.0)
 	room.add_ladder(1635.0, TIER, TIER * 2.0)
 	room.add_ladder(2235.0, step, step + TIER)
-	room.add_ladder(2615.0, 0.0, TIER)
 
 	# Tábuas sobre os dois poços: fica-se em cima; baixo + pulo desce.
 	room.add_platform(PIT.x, 0.0, PIT.y - PIT.x)

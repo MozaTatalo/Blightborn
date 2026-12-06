@@ -4,7 +4,7 @@ extends RefCounted
 ##
 ## Baixa e bem comprida, em dois andares. Chega-se caindo pelo vão do teto,
 ## em cima de uma torre de andaimes de três lances no meio (limpa: é a
-## chegada); sai-se subindo por ela, de escada. Os bandos moram nas duas
+## chegada); sai-se subindo por ela, quase toda no pulo. Os bandos moram nas duas
 ## alas, no chão e nas galerias. É a sala do chefe global.
 
 const SIZE := Vector2(2400.0, 468.0)
@@ -32,18 +32,20 @@ static func build() -> RoomLayout:
 	room.add_platform(900.0, TIER, 600.0)
 	room.add_platform(1000.0, TIER * 2.0, 400.0)
 	room.add_platform(1138.0, TIER * 3.0, 124.0)
-	room.add_ladder(930.0, 0.0, TIER)
-	room.add_ladder(1470.0, 0.0, TIER)
+	# Sobe-se quase tudo pulando, por tábuas; só o 2º lance (oeste) e o
+	# último, até a boca do poço, são de escada.
+	room.add_hops(860.0, 0.0, TIER, 1.0)
+	room.add_hops(1540.0, 0.0, TIER, -1.0)
 	room.add_ladder(1030.0, TIER, TIER * 2.0)
-	room.add_ladder(1370.0, TIER, TIER * 2.0)
+	room.add_hops(1440.0, TIER, TIER * 2.0, -1.0)
 	room.add_ladder(1200.0, TIER * 2.0, TIER * 3.0)
 	# As duas alas: uma saliência de pedra na parede e uma galeria.
 	room.add_block(0.0, TIER, 300.0)
 	room.add_platform(380.0, TIER, 340.0)
-	room.add_ladder(410.0, 0.0, TIER)
+	room.add_hops(340.0, 0.0, TIER, 1.0)
 	room.add_block(2100.0, TIER, 300.0)
 	room.add_platform(1680.0, TIER, 340.0)
-	room.add_ladder(1990.0, 0.0, TIER)
+	room.add_hops(2060.0, 0.0, TIER, -1.0)
 
 	room.add_top_exit(&"top", TOP_GAP.x, TOP_GAP.y, &"dry_cistern", &"pit", "Cisterna Seca")
 

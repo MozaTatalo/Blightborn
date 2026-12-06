@@ -100,6 +100,20 @@ func add_platform(x: float, height: float, width: float) -> void:
 	platforms.append({"x": x, "height": height, "width": width})
 
 
+## Degraus de tábua para subir pulando, de [param base] até [param top] px
+## do chão: uma tábua a cada [constant STEP] px de altura (o pulo cheio sobe
+## ~70), a primeira centrada em [param x] e as seguintes andando
+## [param spacing] px para o lado [param dir] (1 = direita, -1 = esquerda).
+## A última fica a um degrau do andar de cima: ponha-a debaixo da beira dele
+## ou a um passo dela. É o jeito comum de subir; escada de mão é exceção.
+func add_hops(x: float, base: float, top: float, dir: float = 1.0, width: float = 64.0,
+		spacing: float = 60.0) -> void:
+	var count := ceili((top - base) / STEP) - 1
+	var rise := (top - base) / float(count + 1)
+	for i: int in count:
+		add_platform(x + dir * spacing * i - width * 0.5, base + rise * (i + 1), width)
+
+
 ## Escada de mão em [param x], do andar a [param base] px do chão até o
 ## andar a [param top] px. O topo precisa dar num andaime: com
 ## [param landing] > 0 a escada traz o próprio patamar de madeira, dessa
