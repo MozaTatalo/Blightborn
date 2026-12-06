@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="EnemyMove" format=3]
+
+[ext_resource type="Script" path="res://src/actors/enemies/moves/enemy_move.gd" id="1_move"]
+
+[resource]
+script = ExtResource("1_move")
+id = &"bone_shot"
+spit = true
+shard = true
+min_range = 90.0
+max_range = 300.0
+height = 160.0
+engage = 200.0
+cooldown = 2.4
+windup_scale = 1.3
+active = 0.1
+recovery_scale = 0.8
+lunge = 0.0
+damage_scale = 1.0
+knockback_scale = 0.6

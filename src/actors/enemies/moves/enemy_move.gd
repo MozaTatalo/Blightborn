@@ -11,6 +11,9 @@ extends Resource
 @export var id: StringName = &"claw"
 ## Cuspe: em vez de ligar o golpe do corpo, solta um [AcidSpit].
 @export var spit: bool = false
+## Com [member spit]: em vez da gota em arco, uma lasca de osso em linha reta
+## ([BoneShard], o tiro do Vigia).
+@export var shard: bool = false
 
 @export_group("Quando usar")
 ## Faixa de distância horizontal (px) até o alvo em que este golpe sai.
@@ -31,6 +34,11 @@ extends Resource
 @export var lunge: float = 0.0
 @export var damage_scale: float = 1.0
 @export var knockback_scale: float = 1.0
+
+## Depois de acertar, salta para trás com esta velocidade (px/s): a
+## estocada do Vigia o joga para longe do alvo, já com o tiro pronto.
+## 0 = fica onde está.
+@export var recoil: float = 0.0
 
 @export_group("Sequência")
 ## Quantos golpes do corpo saem em sequência (a garra tripla do Colosso).

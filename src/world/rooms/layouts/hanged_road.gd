@@ -75,8 +75,10 @@ static func build() -> RoomLayout:
 			[Vector3(740.0, TIER, 70.0), Vector3(960.0, TIER, 60.0)])
 	room.add_pack(&"hill", &"husk",
 			[Vector3(1300.0, 92.0, 60.0), Vector3(1430.0, 92.0, 70.0), Vector3(1560.0, 92.0, 50.0)])
-	room.add_pack(&"hill_top", &"husk",
-			[Vector3(1400.0, 92.0 + TIER, 70.0), Vector3(1530.0, 92.0 + TIER, 50.0)])
+	room.add_pack(&"hill_top", &"husk", [Vector3(1400.0, 92.0 + TIER, 70.0)])
+	# Um Vigia (atira lascas de osso) no alto do morro: obriga a subir. Pouco
+	# Vigia por sala (Italo, 2026-12-06: ~1 em cada 4 de antes; juntos dão dano demais).
+	room.add_spawn(&"hill_top_2", &"watcher", 1530.0, 92.0 + TIER, 50.0).pack = &"hill_top"
 	room.add_pack(&"graves", &"husk",
 			[Vector3(1900.0, 0.0, 60.0), Vector3(2080.0, 46.0, 60.0), Vector3(2220.0, 46.0, 60.0), Vector3(2540.0, 0.0, 60.0)])
 	room.add_pack(&"graves_top", &"husk",

@@ -1,0 +1,119 @@
+{
+	"frame": [
+		84,
+		84
+	],
+	"pivot": [
+		42,
+		71
+	],
+	"directions": 1,
+	"columns": 69,
+	"animations": {
+		"idle": {
+			"start": 0,
+			"count": 8,
+			"fps": 7,
+			"loop": true
+		},
+		"jump": {
+			"start": 8,
+			"count": 3,
+			"fps": 10,
+			"loop": false
+		},
+		"dead": {
+			"start": 11,
+			"count": 8,
+			"fps": 10,
+			"loop": false
+		},
+		"spawn": {
+			"start": 19,
+			"count": 8,
+			"fps": 10,
+			"loop": false
+		},
+		"chase": {
+			"start": 27,
+			"count": 8,
+			"fps": 9,
+			"loop": true
+		},
+		"windup": {
+			"start": 35,
+			"count": 3,
+			"fps": 6,
+			"loop": false
+		},
+		"strike": {
+			"start": 38,
+			"count": 2,
+			"fps": 20,
+			"loop": false
+		},
+		"recover": {
+			"start": 40,
+			"count": 3,
+			"fps": 8,
+			"loop": false
+		},
+		"stagger": {
+			"start": 43,
+			"count": 3,
+			"fps": 8,
+			"loop": false
+		},
+		"fall": {
+			"start": 46,
+			"count": 2,
+			"fps": 8,
+			"loop": true
+		},
+		"getup": {
+			"start": 48,
+			"count": 4,
+			"fps": 8,
+			"loop": false
+		},
+		"knockdown": {
+			"start": 52,
+			"count": 2,
+			"fps": 8,
+			"loop": false
+		},
+		"knockdown_air": {
+			"start": 54,
+			"count": 2,
+			"fps": 10,
+			"loop": false
+		},
+		"leap": {
+			"start": 56,
+			"count": 7,
+			"fps": 12,
+			"loop": false
+		},
+		"spit_mid": {
+			"start": 63,
+			"count": 3,
+			"fps": 12,
+			"loop": false
+		},
+		"spit_windup": {
+			"start": 66,
+			"count": 3,
+			"fps": 5,
+			"loop": false
+		}
+	},
+	"wrap": 48,
+	"strikes": {
+		"strike": [
+			-10,
+			-58,
+			39,
+			58
+		]
+	}
+}

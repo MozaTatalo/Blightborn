@@ -15,6 +15,8 @@ const GROUP := &"room_population"
 ## Tipo de morador -> cena.
 const SCENES: Dictionary[StringName, PackedScene] = {
 	&"husk": preload("res://src/actors/enemies/husk/husk_roamer.tscn"),
+	# Vigia: ex-guarda da muralha, atira lascas de osso de longe.
+	&"watcher": preload("res://src/actors/enemies/husk/watcher.tscn"),
 	&"colossus": preload("res://src/actors/enemies/husk/husk_colossus.tscn"),
 	&"raider": preload("res://src/actors/enemies/raider/raider.tscn"),
 	&"plague_mother": preload("res://src/actors/enemies/husk/plague_mother.tscn"),
