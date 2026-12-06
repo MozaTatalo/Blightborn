@@ -159,10 +159,12 @@ Versão desenhada: [Mapa do Blightborn em capítulos](https://claude.ai/artifact
 | Muralha Quebrada | **Passarela da Muralha** | sobe-se do Posto Avançado |
 | Passadiço dos Corvos | **Falha na Muralha** | duas saídas: Torre do Carrasco e Casas do Reino (trancada até vencer o Carrasco) |
 | Praça do Mercado | **Casas do Reino** | já dentro da muralha |
-| Ponte do Fosso | **Praça Principal** | a praça do reino |
-| Barbacã | **Entrada do Castelo** | embaixo da Praça Principal: a escadaria; a raid 3 fica aqui. Vencida, sobe-se a escadaria e o capítulo 2 começa na porta do castelo |
+| Ponte do Fosso | **Praça do Reino** | a praça do reino |
+| Barbacã | **Escadarias do Castelo** | embaixo da Praça do Reino: a escadaria; a raid 3 fica aqui. Vencida, sobe-se a escadaria e o capítulo 2 começa na porta do castelo |
 
-O resto deste documento já usa os nomes novos onde a troca foi direta; Barbacã e Ossário seguem com o nome antigo nas seções abaixo até a decisão final.
+**Regra dos nomes (Italo):** são os nomes simples que o povo do Refúgio deu aos lugares, não nomes épicos. Nada de "Cemitérios Esquecidos": é só "Cemitério".
+
+O resto deste documento já usa os nomes novos onde a troca foi direta; Barbacã (Escadarias do Castelo) e Ossário seguem com o nome antigo nas seções abaixo até a decisão final.
 
 ### Introdução: A Pilha (2 telas)
 Rápida, para o jogador logo chegar ao Refúgio *(decisão do Italo: 2 ou 3 telas no máximo, várias mecânicas por tela)*. O texto de cada tecla aparece escrito no cenário, estilo Cuphead. Um guia (personagem que o Italo vai criar) fala com o herói o caminho todo.
@@ -185,7 +187,7 @@ Proposta: deixa de ser "castelo tomado" e vira **o forte de guarda da estrada, f
 | Muralha | **Falha na Muralha** | nova | Os corvos comem quem ficou pendurado no caminho da torre | Pranchas sobre o vazio, ninhos nas vigas. No fim, a porta da Torre do Carrasco |
 | Muralha | **Ossário** | sala "Ossário" | A vala da guarnição, debaixo da muralha. Morada da Mãe das Carcaças, que **veio de fora**, subindo pelos esgotos | Ossos de gente que não é do castelo: roupas estrangeiras, marcas de outras terras |
 | Vila | **Casas do Reino** | nova | A vila que o castelo deixou para trás quando fechou o portão | Bancas viradas, casas pregadas por fora, recados nas portas |
-| Vila | **Praça Principal** | nova *(era "Ponte Caída")* | A ponte sobre o fosso do castelo, com a multidão que pedia para entrar | Arcos quebrados, pilares, corpos no fosso |
+| Vila | **Praça do Reino** | nova *(era "Ponte Caída")* | A ponte sobre o fosso do castelo, com a multidão que pedia para entrar | Arcos quebrados, pilares, corpos no fosso |
 | Vila | **Barbacã** | nova *(era "Átrio dos Penitentes")* | A praça fortificada na frente do portão: o último lugar onde a guarda resistiu | Barricadas, armas cravadas, elites. Ao fundo, a porta da raid 3 |
 
 **A vila fica trancada até vencer o Carrasco** *(decisão do Italo, 2026-12-06)*. O Falha na Muralha tem **duas saídas**: uma para a Torre do Carrasco (a raid 2) e outra para a Casas do Reino, que fica **trancada para quem ainda não venceu o Carrasco**. A tranca tem de se explicar sozinha: um portão fechado, ou um vão sem chão, que se abre (ou cujo chão cai e vira passagem) para quem já venceu. Proposta: o portão de grade da vila, que o Carrasco fechava; vencido ele, a grade fica levantada para aquela conta.
@@ -377,7 +379,7 @@ Coisas que ninguém pediu e que acho que valem:
 3. **Habilidades de movimento como prêmio, nunca como tranca.** O chefe de raid pode dar, além da parte da chave, um movimento novo para a conta (um gancho, um segundo pulo). Como o mapa não exige nenhum, ele só dá velocidade, rota alternativa e opção de combate. Mantém o gosto de metroidvania sem barrar ninguém.
 4. **A praga redesenha rotas.** Com o capítulo Tomado, raízes crescem em pontos marcados e viram plataformas a mais ou um desvio. Nunca fecham o único caminho.
 5. **O Cevado.** Quando alguém morre, o bicho mais próximo come as cinzas largadas e vira uma elite marcada para todos. É a ideia dos túmulos que o Italo curtiu.
-6. **Atalhos grandes como obras.** A ponte que falta na Praça Principal entra no sistema de obras: sem ela atravessa-se pulando de pilar em pilar; com ela, andando.
+6. **Atalhos grandes como obras.** A ponte que falta na Praça do Reino entra no sistema de obras: sem ela atravessa-se pulando de pilar em pilar; com ela, andando.
 
 ## Etapas sugeridas
 Nenhuma começa sem o ok do Italo.
@@ -385,7 +387,7 @@ Nenhuma começa sem o ok do Italo.
 1. **Prova do abarrotado** nas 5 salas atuais: bandos, bocas de ninho, fichas de ataque, entrada limpa, Ricochete. Mede servidor e diversão antes de construir sala nova.
 2. **Moldura de capítulo:** as 3 missões de hoje ganham porta no mundo e chefe no fim; o mural vira jornada; o Sinal de Socorro sai; raids vencidas e chave na conta; portão do capítulo; nomes novos das salas.
 3. **Raid 1 e raid 2:** Cemitério e os Últimos Ritos com o Coveiro; Passadiço e a Torre com o Carrasco.
-4. **A vila:** Casas do Reino, Praça Principal, Barbacã.
+4. **A vila:** Casas do Reino, Praça do Reino, Barbacã.
 5. **Raid 3:** Portão do Castelo e o Colosso de verdade. Capítulo 1 fechado de ponta a ponta.
 6. **Capítulo 2:** refúgio novo, viagem entre refúgios, e o desenho detalhado dele.
 
