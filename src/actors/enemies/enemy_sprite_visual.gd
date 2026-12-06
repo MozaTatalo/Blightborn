@@ -26,6 +26,16 @@ const BLIGHT_GLOW := Color(0.8, 0.95, 0.35)
 const CLAW_TRAIL := Color(0.85, 0.9, 0.5)
 
 @export var enemy: Enemy
+## Efeitos (folhas do PixelLab VFX, ver docs/04_Sistemas/Padrao de Efeitos.md)
+## que nascem quando uma animação começa: animação -> [id, deslocamento]
+## (deslocamento a partir dos pés, olhando para a direita).
+@export var animation_fx: Dictionary = {}
+## Efeito repetido enquanto a animação [member trail_animation] está parada no
+## último quadro (o monte de terra que corre embaixo do chão).
+@export var trail_fx: StringName = &""
+@export var trail_animation: StringName = &""
+const TRAIL_EVERY := 0.28
+var _trail_wait: float = 0.0
 
 var _animation: StringName = &"spawn"
 ## Animação pedida pelo inimigo (a tocada pode ser uma substituta).
@@ -69,6 +79,27 @@ func _process(delta: float) -> void:
 	tint.a = _alpha()
 	body.modulate = tint
 	_update_effects()
+	_update_trail(delta)
+
+
+func _update_trail(delta: float) -> void:
+	if trail_fx == &"" or _animation != trail_animation:
+		return
+	if _current_frame() < sheet.frame_count(_animation) - 1:
+		return
+	_trail_wait -= delta
+	if _trail_wait <= 0.0:
+		_trail_wait = TRAIL_EVERY
+		Vfx.sheet(trail_fx, global_position, -1.0 if facing_left else 1.0)
+
+
+func _play_animation_fx(animation: StringName) -> void:
+	if not animation_fx.has(animation):
+		return
+	var entry: Array = animation_fx[animation]
+	var side := -1.0 if enemy.facing.x < 0.0 else 1.0
+	var offset: Vector2 = entry[1] if entry.size() > 1 else Vector2.ZERO
+	Vfx.sheet(entry[0], global_position + Vector2(offset.x * side, offset.y), side)
 
 
 ## Barra de vida acima da cabeça (só depois de levar dano).
@@ -150,6 +181,7 @@ func _on_animation_requested(animation: StringName) -> void:
 				global_position + marker_at(&"weapon_tip", &"windup", last))
 	_animation = animation
 	_animation_time = 0.0
+	_play_animation_fx(animation)
 	match animation:
 		&"stagger":
 			if _asked == &"stagger":

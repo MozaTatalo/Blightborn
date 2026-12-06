@@ -35,6 +35,8 @@ RAMPS = {
     "rot": ["0d1004", "161b06", "232a0c", "333d14", "4a5a1c", "5f7226"],
     "bone": ["2b2620", "4a4236", "6b604c", "9c9076", "c2b693", "dbd1ad", "8c9e52", "5d6b33"],
     "spark": ["7a3410", "c8580e", "ff9a3c", "ffdc8c", "fff6d8"],
+    # terra de cova (pá do Coveiro): marrons apagados, pedrisco claro no topo
+    "earth": ["1a120c", "2e2016", "45301f", "5e432b", "7a5a3a", "9a7a55", "8a8478"],
 }
 
 
