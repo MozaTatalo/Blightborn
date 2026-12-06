@@ -13,17 +13,26 @@ const EMBER := Color(1.0, 0.55, 0.15)
 const SPORE := Color(0.72, 0.85, 0.3)
 
 
-## Faíscas de impacto, na direção do golpe.
+## Faíscas de impacto, na direção do golpe: o clarão do PixelLab (hit_spark)
+## e umas poucas fagulhas soltas por cima.
 func sparks(at: Vector2, direction: Vector2, count: int = 6) -> void:
+	sheet(&"hit_spark", at, _facing(direction))
 	var burst := _burst(at)
 	if burst == null:
 		return
 	burst.unshaded = true
-	burst.emit(count, SPARK, direction, 0.9, Vector2(60, 150), Vector2(20, 70), 260.0, Vector2(0.12, 0.25))
+	burst.emit(maxi(count / 2, 1), SPARK, direction, 0.9, Vector2(60, 150), Vector2(20, 70), 260.0, Vector2(0.12, 0.25))
 
 
-## Jorro de sangue; as gotas mancham o chão ao cair.
+## Jorro de sangue; as gotas mancham o chão ao cair. Leva o respingo do
+## PixelLab (blood_splash, ou blood_splash_rot no sangue verde da praga) e
+## menos gotas soltas.
 func blood(at: Vector2, direction: Vector2, count: int = 8, color: Color = BLOOD) -> void:
+	if count >= 4 and color.a > 0.9:
+		# Sangue que puxa para o verde é o podre da praga; o resto, vermelho.
+		var rot := color.g > color.r
+		sheet(&"blood_splash_rot" if rot else &"blood_splash", at, _facing(direction))
+		count = maxi(count / 2, 2)
 	var burst := _burst(at)
 	if burst == null:
 		return
@@ -122,6 +131,35 @@ func skill(kind: StringName, at: Vector2, side: float, color: Color, radius: flo
 			low.tall = 0.5
 			low.light_energy = 1.2
 			nodes.append(low)
+		# Fogos próprios de cada habilidade do Aurélio, feitos no PixelLab VFX
+		# (artist pro). Ver docs/04_Sistemas/Padrao de Efeitos.md.
+		&"fire_halfmoon":
+			# II · Meia-Lua: a lua de fogo que fecha em anel e deixa chamas no
+			# chão. A folha toca no ritmo do giro (0,48 s).
+			var ring := _fire_sheet(&"aurelio_half_moon", Vector2.ZERO, 1.35)
+			ring.light_energy = 1.6
+			nodes.append(ring)
+		&"fire_x":
+			# I · Corte de Passagem (nível 3): o X de fogo que fica no ar e
+			# estoura. [param time] = quando estoura (o quadro 6 da folha).
+			var cross := _fire_sheet(&"aurelio_passing_x", Vector2(distance + 10.0, SideView.CHEST.y),
+				0.426 / time if time > 0.0 else 1.0)
+			cross.light_energy = 1.2
+			nodes.append(cross)
+			time = 0.0
+		&"fire_grave":
+			# III · Sete Covas: o risco em brasa de sempre, e no estouro dele
+			# sobe a chama de vela de cova (a folha a partir do quadro 3).
+			var wait := time if time > 0.0 else 0.6
+			var ember_line := ScarFx.new()
+			ember_line.fire = true
+			_skill_fx(ember_line, at, side, color, radius, distance, heavy, wait)
+			var candle := _fire_sheet(&"aurelio_grave_burst", Vector2(distance, SideView.CHEST.y))
+			candle.first_frame = 3
+			candle.delay = maxf(wait - ScarFx.BURST, 0.0)
+			candle.light_energy = 0.9
+			nodes.append(candle)
+			time = 0.0
 		&"quake":
 			nodes.append(QuakeFx.new())
 		&"pyre":
@@ -143,6 +181,37 @@ func skill(kind: StringName, at: Vector2, side: float, color: Color, radius: flo
 			nodes.append(QuakeFx.new())
 	for node: SkillFx in nodes:
 		_skill_fx(node, at, side, color, radius, distance, heavy, time)
+
+
+## Toca a folha [param id] do PixelLab VFX (ver [SheetFx]) com o ponto de
+## ancoragem em [param at]. [param side] espelha. Devolve o nó (ou null).
+func sheet(id: StringName, at: Vector2, side: float = 1.0, origin: Vector2 = Vector2.ZERO,
+		delay: float = 0.0, speed: float = 1.0) -> SheetFx:
+	var layer := _layer(&"vfx_layer")
+	if layer == null or not SheetFx.has_sheet(id):
+		return null
+	var node := SheetFx.new()
+	node.sheet_id = id
+	node.side = side
+	node.origin = origin
+	node.delay = delay
+	node.speed = speed
+	layer.add_child(node)
+	node.global_position = at
+	return node
+
+
+func _facing(direction: Vector2) -> float:
+	return -1.0 if direction.x < 0.0 else 1.0
+
+
+func _fire_sheet(id: StringName, origin: Vector2, speed: float = 1.0) -> SheetFx:
+	var node := SheetFx.new()
+	node.sheet_id = id
+	node.origin = origin
+	node.speed = speed
+	node.light_color = PyreFx.FLAME
+	return node
 
 
 ## Fagulhas puxadas para o herói durante [param time] segundos de carga.

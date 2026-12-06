@@ -88,8 +88,9 @@ static func _passing_cut(level: int) -> SkillData:
 	if level >= 2:
 		strikes.append(SkillKit.look(SkillKit.front(14, 16.0, 16.0, 120.0, false, &"", 0.09), &"rising"))
 	if level >= 3:
-		strikes.append(SkillKit.look(SkillKit.front(0, 4.0, 24.0, 0.0, false, &"", 0.02), &"scar", 0.50))
-		strikes.append(SkillKit.look(SkillKit.front(0, 22.0, 24.0, 0.0, false, &"", 0.10), &"scar", 0.42))
+		# Os dois cortes deixam um X de fogo no ar que estoura junto com o
+		# último acerto (folha do PixelLab, ver Vfx "fire_x").
+		strikes.append(SkillKit.look(SkillKit.front(0, 4.0, 24.0, 0.0, false, &"", 0.02), &"fire_x", 0.50))
 		strikes.append(SkillKit.look(SkillKit.front(16, 12.0, 26.0, 160.0, true, &"", 0.50), &"none"))
 	var text: String = [
 		"Avança cortando quem estiver no caminho.",
@@ -107,10 +108,10 @@ static func _half_moon(level: int) -> SkillData:
 	var beats: Array[AttackData] = [
 		# Um giro completo do corpo, com dois acertos em volta.
 		SkillKit.beat(SPIN, Vector3(0.08, 0.30, 0.10 if level > 1 else 0.24), 30.0, [
-			SkillKit.around(18, 34.0, 160.0, false, &"", 0.04),
-			SkillKit.look(SkillKit.around(22, 40.0, 200.0, true, &"", 0.18), &"moon"),
-			# O giro deixa uma roda de chamas baixas no chão (só cenografia).
-			SkillKit.look(SkillKit.around(0, 40.0, 0.0, false, &"", 0.12), &"fire_trail", 0.6),
+			# A lua de fogo acompanha o giro inteiro, fecha num anel em volta
+			# dele e deixa chamas no chão (folha do PixelLab, Vfx "fire_halfmoon").
+			SkillKit.look(SkillKit.around(18, 34.0, 160.0, false, &"", 0.04), &"fire_halfmoon"),
+			SkillKit.look(SkillKit.around(22, 40.0, 200.0, true, &"", 0.18), &"none"),
 		], true),
 	]
 	if level >= 3:
@@ -155,7 +156,8 @@ static func _seven_graves(level: int) -> SkillData:
 			var wait := (cuts - 1 - index) * cut_time + CUT.y + CUT.z + DRAW + ScarFx.BURST
 			if hold > 0.0:
 				wait += hold + POSE_TAIL
-			strikes.append(SkillKit.look(SkillKit.front(0, 16.0 + 11.0 * index, 26.0, 0.0), &"scar", wait))
+			# Risco em brasa que, no estouro, vira uma chama de vela de cova.
+			strikes.append(SkillKit.look(SkillKit.front(0, 16.0 + 11.0 * index, 26.0, 0.0), &"fire_grave", wait))
 		beats.append(SkillKit.beat(A1 if index % 2 == 0 else A2, CUT, 55.0, strikes))
 	if hold > 0.0:
 		beats.append(_pose(SHEATH, hold, &"blade"))

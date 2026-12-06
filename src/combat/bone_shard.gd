@@ -44,6 +44,9 @@ var _angle: float = 0.0
 var _trail: float = 0.0
 ## Estilhaçou em alguém: não desenha mais (o nó ainda vive para o servidor).
 var _shattered: bool = false
+## A lasca em voo, feita no PixelLab VFX (shard_flight); sem a folha, a lasca
+## é desenhada à mão no [method _draw].
+var _flight: SheetFx
 
 
 ## De onde a lasca sai quando [param from] atira para o lado [param side].
@@ -105,6 +108,12 @@ static func spawn(from: Enemy, aim: Vector2, damage: int, knockback: float, cosm
 
 func _ready() -> void:
 	z_index = 5
+	if SheetFx.has_sheet(&"shard_flight"):
+		_flight = SheetFx.new()
+		_flight.sheet_id = &"shard_flight"
+		_flight.loop = true
+		_flight.angle = _angle
+		add_child(_flight)
 
 
 func _physics_process(delta: float) -> void:
@@ -126,7 +135,7 @@ func _physics_process(delta: float) -> void:
 	global_position += step
 	_trail -= delta
 	if _trail <= 0.0:
-		_trail = 0.05
+		_trail = 0.05 if _flight == null else 0.12
 		Vfx.blood(global_position, -velocity.normalized(), 1, MARROW)
 	if _age >= LIFE:
 		queue_free()
@@ -134,7 +143,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _draw() -> void:
-	if _shattered:
+	if _shattered or (_flight != null and not _stuck):
 		return
 	var fade := 1.0
 	if _stuck:
@@ -170,6 +179,11 @@ func _stop(in_wall: bool) -> void:
 	_stuck_age = 0.0
 	velocity = Vector2.ZERO
 	_shattered = not in_wall
+	if _flight != null:
+		_flight.queue_free()
+		_flight = null
+	if _shattered:
+		Vfx.sheet(&"shard_shatter", global_position, -1.0 if _angle > PI * 0.5 or _angle < -PI * 0.5 else 1.0)
 	get_tree().create_timer(0.05, false, true).timeout.connect(_hitbox.deactivate)
 	Vfx.blood(global_position, Vector2.UP, 5 if in_wall else 3, BONE)
 	if in_wall:

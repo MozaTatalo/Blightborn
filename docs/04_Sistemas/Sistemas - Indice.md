@@ -35,6 +35,7 @@ Sistemas de jogo e seu status.
 - [[Maquina de Estados do Heroi]] — Idle, Move, Air, Attack (combo), Skill, Dodge, Hurt, Dead
 - [[Classes e Habilidades]] — quatro classes por herói, orçamento de equilíbrio, mana e as quatro habilidades
 - [[Game Feel e Impacto]] — pesquisa, hitstop, tremor, sons e atmosfera
+- [[Padrao de Efeitos]] — padrão de estética e caminho dos efeitos do PixelLab VFX
 - [[IA de Inimigos]] — estados, aviso de ataque, fila de ataque e ondas
 - [[Pipeline de Arte]] — especificações de sprites e tiles, paleta e como regerar a arte
 - [[Retratos e Dialogos]] — retrato na HUD, caixa de diálogo, onde pôr cada imagem e como é o rosto de cada personagem
