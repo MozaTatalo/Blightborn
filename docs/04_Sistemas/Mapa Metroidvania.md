@@ -155,7 +155,7 @@ Versão desenhada: [Mapa do Blightborn em capítulos](https://claude.ai/artifact
 | Pátio das Forcas | **Arredores da Muralha** | fora dos muros |
 | Campo Santo | **Cemitério** | a raid do Coveiro fica dentro dele |
 | Poço da Guarda | **Posto Avançado** | um posto da guarda **fora** da muralha (passa para o anel de fora) |
-| Ossário | *a definir* | "ossário não é legal"; sala embaixo do Posto, morada da Mãe das Carcaças |
+| Ossário | **Túneis** | sala embaixo do Posto, morada da Mãe das Carcaças, que veio de fora por eles |
 | Muralha Quebrada | **Passarela da Muralha** | sobe-se do Posto Avançado |
 | Passadiço dos Corvos | **Falha na Muralha** | duas saídas: Torre do Carrasco e Casas do Reino (trancada até vencer o Carrasco) |
 | Praça do Mercado | **Casas do Reino** | já dentro da muralha |
@@ -164,7 +164,7 @@ Versão desenhada: [Mapa do Blightborn em capítulos](https://claude.ai/artifact
 
 **Regra dos nomes (Italo):** são os nomes simples que o povo do Refúgio deu aos lugares, não nomes épicos. Nada de "Cemitérios Esquecidos": é só "Cemitério".
 
-O resto deste documento já usa os nomes novos onde a troca foi direta; Barbacã (Escadarias do Castelo) e Ossário seguem com o nome antigo nas seções abaixo até a decisão final.
+O resto deste documento já usa os nomes novos onde a troca foi direta; Barbacã (Escadarias do Castelo) e Ossário (Túneis) seguem com o nome antigo nas seções abaixo até a decisão final.
 
 ### Introdução: A Pilha (2 telas)
 Rápida, para o jogador logo chegar ao Refúgio *(decisão do Italo: 2 ou 3 telas no máximo, várias mecânicas por tela)*. O texto de cada tecla aparece escrito no cenário, estilo Cuphead. Um guia (personagem que o Italo vai criar) fala com o herói o caminho todo.
