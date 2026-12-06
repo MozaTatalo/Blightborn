@@ -18,6 +18,10 @@ const ENEMY_HURTBOX_LAYER := 16
 const BACK_OFF_LIMIT := 1.6
 const BACK_OFF_REST := 2.5
 const AIR_GRACE := 0.07
+## Quantos Vigias atiram ao mesmo tempo no mesmo alvo.
+const SHOOTERS := 2
+## Depois do salto para trás, o tiro fica pronto em no máximo este tempo (s).
+const LEAP_SHOT_DELAY := 0.5
 
 ## Facção: quem é de facções diferentes se ataca (a praga e os Saqueadores
 ## brigam entre si), e todos atacam o herói.
@@ -55,6 +59,9 @@ const AIR_GRACE := 0.07
 ## O golpe derruba o herói (cai de costas) mesmo com ele no chão. No ar,
 ## qualquer golpe derruba.
 @export var attack_knocks_down: bool = false
+## Distância (px) que faz questão de manter do alvo quando não tem tiro
+## pronto (o Vigia foge de quem chega perto). 0 = sem isso: chega para bater.
+@export var keep_away: float = 0.0
 ## Quantos inimigos podem atacar ao mesmo tempo (os outros cercam e esperam).
 @export var max_simultaneous_attackers: int = 2
 ## Repertório de golpes, do mais curto ao mais longo ([EnemyMove]). Vazio =
@@ -326,6 +333,19 @@ func can_start_attack() -> bool:
 	return _busy(&"enemy_attacking") < max_simultaneous_attackers
 
 
+## Pode atirar agora? Cuspe: um do bando de cada vez. Lasca de osso: até
+## [constant SHOOTERS] Vigias juntos (atirar é o ofício deles), e um não
+## tira a vez do cuspe da Carcaça.
+func _spit_slot() -> bool:
+	var shards := shoots_shards()
+	var busy := 0
+	for node: Node in Scope.nodes(self, &"enemy_spitting"):
+		var other := node as Enemy
+		if other._target == _target and other.shoots_shards() == shards:
+			busy += 1
+	return busy < (SHOOTERS if shards else 1)
+
+
 func _busy(group: StringName) -> int:
 	var busy := 0
 	for node: Node in Scope.nodes(self, group):
@@ -362,12 +382,28 @@ func pick_move(offset: Vector2) -> EnemyMove:
 			continue
 		if absf(offset.y) > (move.height if move.height > 0.0 else height_tolerance):
 			continue
-		if move.spit and (_busy(&"enemy_spitting") > 0 or not _spit_clear()):
+		if move.spit and (not _spit_slot() or not _spit_clear()):
 			continue
 		if not move.spit and not can_start_attack():
 			continue
 		return move
 	return null
+
+
+## Atira lascas de osso ([BoneShard]) em vez de cuspir ([AcidSpit]).
+func shoots_shards() -> bool:
+	for move: EnemyMove in repertoire():
+		if move.spit:
+			return move.shard
+	return false
+
+
+## Diferença de altura (px) de onde ainda atira (0 = não atira).
+func shot_height() -> float:
+	for move: EnemyMove in repertoire():
+		if move.spit:
+			return move.height if move.height > 0.0 else height_tolerance
+	return 0.0
 
 
 ## Tamanho da gota que este inimigo cospe (o do cuspe do seu repertório).
@@ -381,7 +417,8 @@ func spit_scale() -> float:
 ## Nada sólido entre a boca e o alvo (andaime não conta: a gota atravessa).
 func _spit_clear() -> bool:
 	var side := -1.0 if to_target().x < 0.0 else 1.0
-	var query := PhysicsRayQueryParameters2D.create(AcidSpit.mouth_of(self, side),
+	var from := BoneShard.muzzle_of(self, side) if shoots_shards() else AcidSpit.mouth_of(self, side)
+	var query := PhysicsRayQueryParameters2D.create(from,
 		target_position() + Vector2(0.0, -AcidSpit.AIM_HEIGHT), 1)
 	return get_world_2d().direct_space_state.intersect_ray(query).is_empty()
 
@@ -408,11 +445,14 @@ func stand_off(has_slot: bool, distance: float) -> float:
 	for move: EnemyMove in repertoire():
 		if move.spit:
 			far = move.engage
-			if move_ready(move) and distance >= move.min_range and _busy(&"enemy_spitting") == 0:
+			if move_ready(move) and distance >= move.min_range and _spit_slot():
 				return clampf(distance, move.min_range + 8.0, move.max_range - 8.0)
 		elif move_ready(move) or not found:
 			close = move.engage
 			found = true
+	# Atirador: sem tiro pronto, mantém distância em vez de chegar para bater.
+	if keep_away > 0.0:
+		return keep_away
 	if has_slot:
 		return close
 	return far if far > 0.0 else close * 2.2
@@ -424,7 +464,7 @@ func stand_off(has_slot: bool, distance: float) -> float:
 ## colado, parede atrás), desiste por [constant BACK_OFF_REST] e volta a bater.
 func back_off(distance: float, delta: float) -> float:
 	for move: EnemyMove in repertoire():
-		if not move.spit or not move_ready(move) or _busy(&"enemy_spitting") > 0:
+		if not move.spit or not move_ready(move) or not _spit_slot():
 			continue
 		if distance >= move.min_range:
 			break
@@ -435,6 +475,16 @@ func back_off(distance: float, delta: float) -> float:
 		return move.min_range + 12.0
 	_back_off_time = 0.0
 	return 0.0
+
+
+## Salta para trás (longe de onde está virado) a [param speed] px/s e deixa
+## o tiro pronto logo depois de pousar: o recuo da estocada do Vigia.
+func leap_back(speed: float) -> void:
+	velocity = Vector2(-facing.x * speed, -jump_speed * 0.55)
+	Vfx.dust(global_position, 4)
+	for move: EnemyMove in repertoire():
+		if move.spit:
+			_cooldowns[move.id] = minf(_cooldowns.get(move.id, 0.0), LEAP_SHOT_DELAY)
 
 
 ## Velocidade para andar para o lado de [param screen_dir], mantendo a queda.

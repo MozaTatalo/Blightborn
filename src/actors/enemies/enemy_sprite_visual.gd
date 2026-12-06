@@ -9,6 +9,8 @@ const DANGER := Color(0.85, 0.12, 0.08)
 const DANGER_TINT := Color(1.0, 0.55, 0.5)
 ## Aviso do cuspe: o corpo esverdeia em vez de avermelhar.
 const ACID_TINT := Color(0.62, 1.0, 0.45)
+## Aviso do tiro de osso (Vigia): o corpo clareia, cor de osso.
+const BONE_TINT := Color(1.0, 0.95, 0.7)
 ## Animações que a folha pode não ter: toca esta outra no lugar.
 ## O cuspe ainda não tem desenho próprio: recua (o atordoado, ao contrário)
 ## e solta o corpo para a frente (o começo da recuperação).
@@ -60,7 +62,9 @@ func _process(delta: float) -> void:
 	super(delta)
 	_animation_time += delta
 	show_frame(_animation, _current_frame(), enemy.facing)
-	var warning := ACID_TINT if _asked == &"spit_windup" else DANGER_TINT
+	var warning := DANGER_TINT
+	if _asked == &"spit_windup":
+		warning = BONE_TINT if enemy.shoots_shards() else ACID_TINT
 	var tint := Color.WHITE.lerp(warning, enemy.windup_progress)
 	tint.a = _alpha()
 	body.modulate = tint

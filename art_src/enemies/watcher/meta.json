@@ -1,0 +1,66 @@
+{
+  "pivot": [
+    42,
+    71
+  ],
+  "animations": {
+    "idle": {
+      "fps": 7
+    },
+    "chase": {
+      "fps": 9
+    },
+    "spit_windup": {
+      "fps": 5,
+      "loop": false
+    },
+    "spit_mid": {
+      "fps": 12,
+      "loop": false
+    },
+    "windup": {
+      "fps": 6,
+      "loop": false
+    },
+    "strike": {
+      "fps": 20,
+      "loop": false
+    },
+    "recover": {
+      "fps": 8,
+      "loop": false
+    },
+    "stagger": {
+      "fps": 8,
+      "loop": false
+    },
+    "dead": {
+      "fps": 10,
+      "loop": false
+    },
+    "spawn": {
+      "fps": 10,
+      "loop": false
+    },
+    "jump": {
+      "fps": 10,
+      "loop": false
+    },
+    "fall": {
+      "fps": 8,
+      "loop": true
+    },
+    "knockdown_air": {
+      "fps": 10,
+      "loop": false
+    },
+    "knockdown": {
+      "fps": 8,
+      "loop": false
+    },
+    "getup": {
+      "fps": 8,
+      "loop": false
+    }
+  }
+}

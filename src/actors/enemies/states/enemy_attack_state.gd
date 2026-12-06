@@ -72,7 +72,11 @@ func physics_update(delta: float) -> void:
 			if _phase_time_left <= 0.0:
 				_start_phase(Phase.ACTIVE)
 		Phase.RECOVERY:
-			enemy.apply_friction(delta)
+			# Saltando para trás (recuo da estocada): segue o embalo até pousar.
+			if _move.recoil > 0.0 and not enemy.is_on_floor():
+				enemy.step(delta)
+			else:
+				enemy.apply_friction(delta)
 			if _phase_time_left <= 0.0:
 				transition_to(&"Chase")
 
@@ -113,6 +117,8 @@ func _start_phase(phase: Phase) -> void:
 			_phase_time_left = enemy.attack_recovery * _move.recovery_scale
 			enemy.hitbox.deactivate()
 			enemy.hitbox.use_box(Rect2())
+			if _move.recoil > 0.0 and enemy.is_on_floor():
+				enemy.leap_back(_move.recoil)
 			enemy.play_animation(&"recover")
 
 
@@ -125,8 +131,13 @@ func _spit() -> void:
 		point = enemy.target_position()
 		enemy.set_facing(enemy.to_target())
 	# Arredondada ao passo do retrato: o cliente desenha a mesma gota.
-	enemy.spit_aim = (AcidSpit.aim_at(enemy, point, _move.spit_loft) / NetProtocol.SPIT_AIM_STEP).round() * NetProtocol.SPIT_AIM_STEP
-	AcidSpit.spawn(enemy, enemy.spit_aim, roundi(enemy.attack_damage * _move.damage_scale),
-		enemy.attack_knockback * _move.knockback_scale)
+	var aim := BoneShard.aim_at(enemy, point) if _move.shard else AcidSpit.aim_at(enemy, point, _move.spit_loft)
+	enemy.spit_aim = (aim / NetProtocol.SPIT_AIM_STEP).round() * NetProtocol.SPIT_AIM_STEP
+	var damage := roundi(enemy.attack_damage * _move.damage_scale)
+	var knockback := enemy.attack_knockback * _move.knockback_scale
+	if _move.shard:
+		BoneShard.spawn(enemy, enemy.spit_aim, damage, knockback)
+	else:
+		AcidSpit.spawn(enemy, enemy.spit_aim, damage, knockback)
 	enemy.play_animation(AcidSpit.ANIMATION)
 	Sfx.play(&"enemy_swing", -10.0)

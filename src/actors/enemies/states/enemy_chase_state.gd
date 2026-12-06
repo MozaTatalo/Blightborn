@@ -81,6 +81,9 @@ func physics_update(delta: float) -> void:
 func _seek_height(to_target: Vector2, delta: float) -> bool:
 	_ledge_left -= delta
 	var level := absf(to_target.y) <= enemy.height_tolerance
+	# Atirador (Vigia): de onde está ainda acerta o alvo; fica no seu andar.
+	if enemy.keep_away > 0.0 and absf(to_target.y) <= enemy.shot_height():
+		level = true
 	if level or not enemy.target_grounded():
 		_ledge_side = 0.0
 		return false

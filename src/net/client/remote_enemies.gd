@@ -149,7 +149,10 @@ func _play(enemy: Enemy, animation: StringName, first: bool) -> void:
 		return
 	# O cuspe: a gota aqui é só desenho; o dano vem do servidor.
 	if animation == AcidSpit.ANIMATION:
-		AcidSpit.spawn(enemy, enemy.spit_aim, 0, 0.0, true)
+		if enemy.shoots_shards():
+			BoneShard.spawn(enemy, enemy.spit_aim, 0, 0.0, true)
+		else:
+			AcidSpit.spawn(enemy, enemy.spit_aim, 0, 0.0, true)
 	if SOUNDS.has(animation):
 		Sfx.play(SOUNDS[animation][0], SOUNDS[animation][1])
 	if animation == &"spawn":

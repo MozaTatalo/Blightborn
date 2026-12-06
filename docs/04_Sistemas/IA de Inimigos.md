@@ -65,6 +65,13 @@ Pedido do Italo em 2026-12-03: o inimigo não espera ficar colado, tem mais de u
   - Alcança 90 px de altura.
 - Todos os números são provisórios.
 
+## Atirador (Vigia)
+Espelho da Carcaça: prioriza o tiro, bate de perto só por oportunidade (ver [[Vigia]]).
+- `EnemyMove.shard`: o "cuspe" vira lasca de osso em linha reta (`BoneShard`), mesma rede do cuspe (`spit_aim`, animação `spit_mid`; o cliente desenha a lasca se `Enemy.shoots_shards()`).
+- `Enemy.keep_away`: sem tiro pronto, quer ficar a essa distância em vez de chegar perto. Não desce de andar enquanto acerta dali (`shot_height`).
+- `EnemyMove.recoil`: depois do golpe salta para trás e deixa o tiro pronto em até 0,5 s (`Enemy.leap_back`).
+- Vez de atirar: até 2 lascas ao mesmo tempo por alvo; o cuspe segue um de cada vez e um não tira a vez do outro (`Enemy._spit_slot`).
+
 ## Derrubada e ar
 Pedido do Italo em 2026-12-03: alguns golpes do herói derrubam o inimigo.
 - **Quem derruba** é o golpe, não o inimigo: `knocks_down` e `launch` (px/s para cima) em `AttackData` e `SkillStrike` (`SkillKit.fell(golpe, launch)`). Hoje no Aurélio: ↑↑ (lança 300), ↓↓, o fim das Sete Covas, a erupção da Pira (lança 340) e o final do inferno.

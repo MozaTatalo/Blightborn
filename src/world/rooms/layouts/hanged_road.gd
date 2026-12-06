@@ -65,11 +65,12 @@ static func build() -> RoomLayout:
 	# Os bandos: Vector3(x, altura, quanto vagueia).
 	room.add_pack(&"yard", &"husk",
 			[Vector3(470.0, 0.0, 60.0), Vector3(700.0, 0.0, 70.0), Vector3(900.0, 0.0, 70.0)])
-	room.add_pack(&"gallows", &"husk",
+	# Vigias (atiram lascas de osso) no alto: obrigam a subir.
+	room.add_pack(&"gallows", &"watcher",
 			[Vector3(740.0, TIER, 70.0), Vector3(960.0, TIER, 60.0)])
 	room.add_pack(&"hill", &"husk",
 			[Vector3(1300.0, 92.0, 60.0), Vector3(1430.0, 92.0, 70.0), Vector3(1560.0, 92.0, 50.0)])
-	room.add_pack(&"hill_top", &"husk",
+	room.add_pack(&"hill_top", &"watcher",
 			[Vector3(1400.0, 92.0 + TIER, 70.0), Vector3(1530.0, 92.0 + TIER, 50.0)])
 	room.add_pack(&"graves", &"husk",
 			[Vector3(1900.0, 0.0, 60.0), Vector3(2080.0, 46.0, 60.0), Vector3(2220.0, 46.0, 60.0), Vector3(2420.0, 0.0, 70.0)])
