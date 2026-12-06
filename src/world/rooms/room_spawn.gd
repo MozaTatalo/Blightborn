@@ -27,3 +27,9 @@ var title: String = ""
 ## Final de defesa: só aparece este tempo (s) depois de a defesa começar
 ## (negativo = morador comum, de pé desde o começo).
 var wave_at: float = -1.0
+## Bando a que pertence (vazio = sozinho). O bando inteiro caído volta junto,
+## e mais depressa do que um morador solto (ver [ServerRoom]).
+var pack: StringName = &""
+## Só aparece com pelo menos este número de jogadores na sala: é assim que
+## o bando cresce quando chega mais gente.
+var min_players: int = 1

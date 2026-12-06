@@ -51,3 +51,4 @@ Para documentar um sistema, use [[Template - Sistema]].
 ## Relacionados
 - [[Home]]
 - [[GDD - Visao Geral]]
+- [[Escada de Mao]]: escada de mão entre andares (subir, descer, soltar) e como montar sala com ela

@@ -43,13 +43,16 @@ func _ready() -> void:
 	if not map.is_node_ready():
 		await map.ready
 	# Online, os moradores são do servidor e chegam pelos retratos da sala.
-	if Net.is_online():
+	if Net.is_online() or OS.has_environment(ServerRoom.CALM):
 		return
 	var layout := map.layout
 	var state := WorldState.room_state(layout.id)
 	for spawn: RoomSpawn in layout.spawns:
 		# Os Saqueadores dependem do estado da região: só o servidor os põe de pé.
 		if spawn.kind == RoomSpawn.RAIDER or spawn.global_boss:
+			continue
+		# Reforço de bando: só com mais gente, e fora da rede se está só.
+		if spawn.min_players > 1:
 			continue
 		if spawn.is_boss:
 			if WorldState.boss_alive(layout.id):

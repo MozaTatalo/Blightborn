@@ -161,6 +161,14 @@
       "fps": 12,
       "loop": false
     },
-    "getup": {}
+    "getup": {},
+    "climb": {
+      "fps": 10,
+      "loop": true
+    },
+    "climb_idle": {
+      "fps": 1,
+      "loop": true
+    }
   }
 }

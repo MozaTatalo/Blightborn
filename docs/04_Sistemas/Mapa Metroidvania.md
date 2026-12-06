@@ -260,6 +260,27 @@ A Carcaça sozinha não segura sala cheia. Funções que faltam (os desenhos fic
 
 Duplas que se completam: escudeiro + besteiro; cuspidor no alto + rastejantes embaixo; inchado no meio de carcaças; corvos sobre ponte estreita.
 
+## Sala grande em andares (lição do Blasphemous)
+
+> [!info] Estado
+> Primeira sala feita assim: a Estrada dos Enforcados (Pátio das Forcas), na branch `claude/project-thread-wepczq`, aguardando o Italo.
+
+No Blasphemous a tela vive cheia, mas quase nunca se luta com mais de três ou quatro de uma vez. O truque é a construção: a sala é empilhada em dois ou três andares ligados por escada de mão, e cada grupo de inimigos é dono do seu andar. Quem está embaixo vê o que o espera em cima, escolhe a hora de subir, e a escada vira o momento de tensão.
+
+Regras que passam a valer para toda sala do mundo aberto:
+
+1. **Tamanho**: de 4 a 6 telas de largura e pelo menos dois andares (a Estrada foi de 1920 x 440 para 3200 x 600).
+2. **Andares de 138 px** (três degraus), sempre de andaime ou de terreno, nunca laje solta no ar.
+3. **Dois caminhos**: o de baixo, mais cheio, e o de cima, pelos andaimes, que cruza a sala quase inteira com passos de um degrau. Toda escada fecha um laço (sobe por ela, desce pulando).
+4. **Um bando por andar** (`RoomLayout.add_pack`): 2 a 4 moradores, mais um por jogador a mais na sala. O bando só volta inteiro, 50 s depois de o último cair.
+5. **Pontas limpas**: nada de inimigo nos primeiros 330 px nem nos últimos 150 px.
+6. **Mirante**: cada sala tem um ponto alto sem inimigo, com vista. É onde entra recompensa, segredo ou fogueira de encontro.
+7. **Fichas de ataque** (já existiam): no máximo 2 atacando o mesmo herói ao mesmo tempo e 1 cuspindo; o resto cerca.
+
+Na Estrada: 18 carcaças sozinho (eram 5), em 7 bandos; com 4 jogadores, 32. A mecânica da escada está em [[Escada de Mao]].
+
+Ferramenta para ver a sala inteira: `tools/tests/room_shots.gd` + `tools/tests/room_stitch.py`.
+
 ## O que muda por ser online
 
 | Questão | Proposta |

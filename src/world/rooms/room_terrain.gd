@@ -92,6 +92,12 @@ func _support_below(x: float, y: float) -> float:
 	for solid: Rect2 in _solids:
 		if x >= solid.position.x and x <= solid.end.x and solid.position.y >= y:
 			best = minf(best, solid.position.y)
+	# Um andaime mais baixo também serve de apoio (andaime sobre andaime).
+	for platform: Dictionary in _layout.platforms:
+		var left := float(platform["x"])
+		var deck := -float(platform["height"])
+		if x >= left and x <= left + float(platform["width"]) and deck > y:
+			best = minf(best, deck)
 	return best
 
 
