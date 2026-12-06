@@ -43,7 +43,7 @@ static func build() -> RoomLayout:
 	room.add_prop(&"dead_tree_0", 520.0)
 	room.add_prop(&"corpse_woman_a", 250.0)
 	room.add_prop(&"corpse_elder_a", 860.0, 0.0, true)
-	room.add_prop(&"corpse_guard_a", 760.0, 0.0, true)
+	room.add_prop(&"corpse_guard_a_arrows", 760.0, 0.0, true)
 	room.add_wall_row(rng, 0, 6, 0.0, 2.0)
 	room.scatter(rng, SCATTER, 20.0, 250.0, 6)
 	room.scatter(rng, SCATTER, 390.0, 940.0, 12)

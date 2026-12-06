@@ -115,7 +115,7 @@ def register_pixellab() -> None:
         pixels[..., 3] = np.where(pixels[..., 3] > 127, 255, 0)
         pixels[pixels[..., 3] == 0] = 0
         height, width = pixels.shape[:2]
-        if name in PIXELLAB_FLAT_BASE:
+        if name in PIXELLAB_FLAT_BASE or name.startswith("corpse_"):
             loose = _loose_rows(pixels)
             if loose > 0:
                 pixels = pixels[: height - loose]

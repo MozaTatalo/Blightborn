@@ -1,0 +1,142 @@
+"""Ferimentos pintados por cima dos corpos do PixelLab.
+
+Os corpos (``props_pixellab/corpse_<quem>_<a|b>.png``) saem da animação de
+morte dos sobreviventes vivos. Este script grava variações com sangue na
+roupa, poça no chão e flechas cravadas, sem gastar geração: tudo é pintado
+pixel a pixel na paleta escura do jogo.
+
+    python tools/art/corpse_wounds.py
+
+Depois rode ``python tools/art/gen_props.py`` para remontar o atlas.
+"""
+
+from __future__ import annotations
+
+import random
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+PIXELLAB = Path(__file__).parent / "props_pixellab"
+
+# Rampa do sangue seco, do escuro para o claro (casada com a carroça).
+BLOOD = np.array([[30, 8, 10], [48, 12, 14], [66, 18, 18], [82, 24, 22]], dtype=np.float32)
+POOL = [(36, 9, 11), (50, 13, 15), (70, 22, 22)]
+SHAFT = (74, 56, 40)
+SHAFT_DARK = (34, 24, 18)
+FLETCH = (138, 132, 120)
+FLETCH_DARK = (84, 78, 70)
+
+## Quem ganha o quê. "blood": mancha na roupa + poça; "arrows": N flechas
+## cravadas nas costas/peito com um pouco de sangue em volta.
+VARIANTS = {
+    "corpse_guard_a": [("arrows", 3)],
+    "corpse_guard_b": [("arrows", 2)],
+    "corpse_peasant_a": [("blood", 0)],
+    "corpse_peasant_b": [("arrows", 1)],
+    "corpse_woman_b": [("blood", 0)],
+    "corpse_smith_a": [("arrows", 2)],
+    "corpse_washer_a": [("arrows", 2)],
+    "corpse_elder_b": [("blood", 0)],
+}
+
+
+def _body(pixels: np.ndarray) -> tuple[int, int, int, int]:
+    ys, xs = np.nonzero(pixels[..., 3] > 127)
+    return xs.min(), ys.min(), xs.max(), ys.max()
+
+
+def _stain(pixels: np.ndarray, cx: float, cy: float, rx: float, ry: float, rng: random.Random) -> None:
+    """Mancha irregular: tinge só pixels já opacos, preservando a sombra
+    (luminância vira degrau da rampa) e o contorno (os mais escuros)."""
+    h, w = pixels.shape[:2]
+    bumps = [(rng.uniform(-rx, rx) * 0.7, rng.uniform(-ry, ry) * 0.7, rng.uniform(0.5, 1.0)) for _ in range(4)]
+    for y in range(h):
+        for x in range(w):
+            if pixels[y, x, 3] < 128:
+                continue
+            inside = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 < 1.0
+            for bx, by, s in bumps:
+                inside |= ((x - cx - bx) / (rx * s * 0.6)) ** 2 + ((y - cy - by) / (ry * s * 0.6)) ** 2 < 1.0
+            if not inside:
+                continue
+            lum = pixels[y, x, :3].astype(np.float32).mean()
+            if lum < 22:  # contorno
+                continue
+            edge = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2
+            if edge > 0.45 and rng.random() < 0.45:
+                continue  # borda roída: tecido encharcado, não pintado
+            step = int(np.clip(lum / 40.0, 0, 3))
+            pixels[y, x, :3] = BLOOD[step]
+
+
+def _pool(pixels: np.ndarray, x0: int, x1: int, y1: int, rng: random.Random) -> None:
+    """Poça rasa nas duas linhas da base, passando um pouco das pontas do
+    corpo; só onde está vazio (fica atrás do corpo)."""
+    w = pixels.shape[1]
+    span = x1 - x0
+    left = max(0, x0 + int(span * rng.uniform(0.1, 0.25)) - 12)
+    right = min(w - 1, x0 + int(span * rng.uniform(0.65, 0.8)) + 12)
+    for row, shrink, col in ((y1, 0, POOL[0]), (y1 - 1, 4, POOL[1]), (y1 - 2, 9, POOL[2])):
+        for x in range(left + shrink + rng.randint(0, 3), right - shrink - rng.randint(0, 3)):
+            if pixels[row, x, 3] < 128:
+                pixels[row, x] = (*col, 255)
+
+
+def _arrow(pixels: np.ndarray, x: int, y: int, lean: int, length: int) -> None:
+    """Flecha cravada: ponta escondida no corpo em (x, y), haste subindo
+    inclinada para o lado ``lean`` (-1 ou 1), penas na ponta de cima."""
+    pts = []
+    for i in range(length):
+        px = x + lean * round(i * 0.55)
+        py = y - i
+        pts.append((px, py))
+    for i, (px, py) in enumerate(pts):
+        if not (0 <= py < pixels.shape[0] and 0 <= px < pixels.shape[1]):
+            continue
+        if i < 2 and pixels[py, px, 3] > 127:
+            continue  # a ponta fica dentro do corpo
+        pixels[py, px] = (*SHAFT, 255)
+        side = px - lean
+        if 0 <= side < pixels.shape[1] and pixels[py, side, 3] < 128:
+            pixels[py, side] = (*SHAFT_DARK, 255)
+    # Penas: 3 pixels dos dois lados das últimas linhas da haste.
+    for i in range(length - 4, length):
+        px, py = pts[i]
+        for dx, col in ((-1, FLETCH), (1, FLETCH_DARK)):
+            fx = px + dx
+            if 0 <= py < pixels.shape[0] and 0 <= fx < pixels.shape[1]:
+                pixels[py, fx] = (*col, 255)
+
+
+def wound(name: str, kind: str, count: int) -> Image.Image:
+    rng = random.Random(name + kind)
+    pixels = np.asarray(Image.open(PIXELLAB / f"{name}.png").convert("RGBA")).copy()
+    x0, y0, x1, y1 = _body(pixels)
+    span = x1 - x0
+    if kind == "blood":
+        cx = x0 + span * rng.uniform(0.4, 0.6)
+        _stain(pixels, cx, (y0 + y1) / 2 + 1, span * 0.1, (y1 - y0) * 0.45, rng)
+        _pool(pixels, x0, x1, y1, rng)
+    else:
+        lean = rng.choice((-1, 1))
+        for i in range(count):
+            ax = int(x0 + span * (0.3 + 0.45 * (i + 0.5) / count) + rng.randint(-2, 2))
+            column = np.nonzero(pixels[:, ax, 3] > 127)[0]
+            top = int(column.min()) if column.size else y0
+            _stain(pixels, ax, top + 2, 2.5, 2.0, rng)
+            _arrow(pixels, ax, top + 1, lean, rng.randint(10, 13))
+    return Image.fromarray(pixels, "RGBA")
+
+
+def main() -> None:
+    for name, variants in VARIANTS.items():
+        for kind, count in variants:
+            out = PIXELLAB / f"{name}_{kind}.png"
+            wound(name, kind, count).save(out)
+            print(out.name)
+
+
+if __name__ == "__main__":
+    main()

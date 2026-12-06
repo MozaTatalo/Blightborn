@@ -74,9 +74,9 @@ static func build() -> RoomLayout:
 	# Covas, cruzes e lápides; as criptas dos jazigos; a capela no oeste.
 	room.add_prop(&"grave_cross", 2290.0)
 	room.add_prop(&"tombstones", 2350.0)
-	room.add_prop(&"corpse_peasant_b", 2200.0, 0.0, true)
-	room.add_prop(&"corpse_elder_b", 1570.0)
-	room.add_prop(&"corpse_woman_b", 2100.0, 0.0, true)
+	room.add_prop(&"corpse_peasant_b_arrows", 2200.0, 0.0, true)
+	room.add_prop(&"corpse_elder_b_blood", 1390.0)
+	room.add_prop(&"corpse_woman_b_blood", 2100.0, 0.0, true)
 	room.add_prop(&"grave_tilted", 1500.0, STEP)
 	room.add_prop(&"grave_cross", 1530.0, STEP)
 	room.add_prop(&"grave_slab", 1610.0)
