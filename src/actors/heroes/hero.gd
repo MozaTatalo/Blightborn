@@ -464,10 +464,18 @@ func start_dodge_cooldown() -> void:
 ## Dano do golpe com os bônus do herói. [param bonus_stat] é a chave do
 ## bônus do jeito como o golpe saiu (correndo, no ar), se houver.
 func attack_damage(attack: AttackData, bonus_stat: StringName = &"") -> int:
-	var mult := 1.0 + stats.value(&"damage_mult") + stats.value(bonus_stat)
+	var mult := 1.0 + stats.value(&"damage_mult") + stats.value(bonus_stat) + _directional_bonus(attack)
 	if attack.heavy:
 		mult += stats.value(&"heavy_mult")
 	return roundi(attack.damage * mult)
+
+
+## Dano a mais (fração) se [param attack] é um golpe direcional evoluído.
+func _directional_bonus(attack: AttackData) -> float:
+	for key: StringName in directionals:
+		if directionals[key] == attack:
+			return stats.directional_bonus(key)
+	return 0.0
 
 
 func attack_knockback(attack: AttackData) -> float:
@@ -586,13 +594,17 @@ func _apply_data() -> void:
 	combo = _build_combo(c)
 	directionals.clear()
 	for key: StringName in c.directionals:
-		directionals[key] = _paced([c.directionals[key]])[0]
+		# Golpe direcional só existe depois de liberado na aba Combos.
+		if stats.directional_rank(key) > 0:
+			directionals[key] = _paced([c.directionals[key]])[0]
 	move_speed = c.move_speed
 	hurt_mercy = _tuning[0] + stats.value(&"mercy")
 	dodge_speed = _tuning[1] * (1.0 + stats.value(&"dodge_reach"))
 	perfect_dodge_mana = _tuning[2] + stats.value(&"perfect_mana")
 	(get_node(^"Visual") as SheetVisual).sheet_path = c.sheet_path
-	(get_node(^"HealthComponent") as HealthComponent).max_health = c.max_health + roundi(stats.value(&"max_health"))
+	var health_node := get_node(^"HealthComponent") as HealthComponent
+	health_node.max_health = c.max_health + roundi(stats.value(&"max_health"))
+	health_node.damage_taken_mult = stats.damage_taken_mult()
 	(get_node(^"Hitbox") as Hitbox).reach = c.reach
 	var hit_shape := get_node(^"Hitbox/Shape") as CollisionShape2D
 	var circle := CircleShape2D.new()
@@ -631,6 +643,8 @@ func _spawn_strike(attack: AttackData, strike: SkillStrike, animation: StringNam
 	var basic := attack in combo or attack in directionals.values()
 	if not basic:
 		mult += stats.value(&"skill_mult")
+	else:
+		mult += _directional_bonus(attack)
 	if animation == &"":
 		animation = attack.animation
 	var area := StrikeArea.spawn(self, strike, facing, roundi(strike.damage * mult),

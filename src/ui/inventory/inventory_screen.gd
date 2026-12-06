@@ -319,6 +319,7 @@ func _draw_sheet(rect: Rect2) -> void:
 	var rows: Array[Array] = [
 		["Vida máxima", str(hero_class.max_health + roundi(stats.value(&"max_health")))],
 		["Dano", _percent(stats.value(&"damage_mult"))],
+		["Dano recebido", _percent(stats.damage_taken_mult() - 1.0)],
 		["Dano das habilidades", _percent(stats.value(&"skill_mult"))],
 		["Velocidade de golpe", _percent(stats.value(&"attack_speed"))],
 		["Movimento", str(roundi(hero_class.move_speed))],

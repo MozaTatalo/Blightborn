@@ -65,7 +65,7 @@ stateDiagram-v2
 
 ### Golpes direcionais (dois toques numa seta no combo)
 
-Durante qualquer golpe do combo (no meio ou no fim), dois toques rápidos numa seta ficam guardados e emendam um golpe extra assim que metade da recuperação passou.
+Cada golpe direcional precisa ser **liberado na aba Combos** da árvore (ver [[Niveis e Arvore de Habilidades]]); o combo do Z tem quatro golpes de base. Durante qualquer golpe do combo (no meio ou no fim), dois toques rápidos numa seta ficam guardados e emendam um golpe extra assim que metade da recuperação passou.
 
 | Toques | Golpe | O que faz |
 |---|---|---|

@@ -9,6 +9,8 @@ signal healed(amount: int)
 signal died
 
 @export var max_health: int = 100
+## Multiplica todo dano recebido (defesa do herói; 1 = dano cheio).
+var damage_taken_mult: float = 1.0
 
 var current_health: int
 var is_dead: bool:
@@ -21,9 +23,11 @@ func _ready() -> void:
 
 
 ## Aplica dano. Ignorado se já estiver morto ou se [param amount] <= 0.
+## A defesa ([member damage_taken_mult]) abate, mas todo golpe tira ao menos 1.
 func take_damage(amount: int, source: Node = null) -> void:
 	if is_dead or amount <= 0:
 		return
+	amount = maxi(roundi(amount * damage_taken_mult), 1)
 	current_health = maxi(current_health - amount, 0)
 	damaged.emit(amount, source)
 	if is_dead:

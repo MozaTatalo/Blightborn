@@ -36,15 +36,16 @@ Total do 1 ao 80: cerca de 388 mil XP. Os primeiros níveis vêm rápido (uma in
 
 ### Cinzas
 Decisão do Italo (2026-12-02): **o nível libera, as cinzas pagam**. O nível destrava o nó e dá o ponto; pegar o grau ainda custa cinzas, como eram os talentos.
-- Preço de um grau: `(8 + nível mínimo) × pontos do grau`. Um nó de nível 2 custa 10 cinzas; o Quarto Golpe (nível 8, 2 pontos), 32; o último nível da Pira da Vila (nível 60, 3 pontos), 204.
+- Preço de um grau: `(8 + nível mínimo) × pontos do grau`. Um nó de nível 2 custa 10 cinzas; o Pulo Duplo (nível 8, 2 pontos), 32; o último nível da Pira da Vila (nível 60, 3 pontos), 204.
 - A árvore inteira do Aurélio custa 1.336 cinzas.
 - **Refazer a árvore** (última linha da tela) devolve todos os pontos e **metade** das cinzas pagas.
 - Quem tinha comprado talento ou nível de habilidade no sistema antigo recebeu 15 cinzas por grau de volta.
 
-### A árvore (Aurélio · General)
-Quatro ramos. O jogador pode pôr tudo num ramo só ou espalhar.
+### A árvore em três abas (Aurélio · General)
+A tela da santa tem três abas (pedido do Italo, 2026-12-06). Os pontos são **os mesmos** para as três: um por nível. ← → trocam de coluna e, passando da última, de aba; um ponto verde na aba avisa que ali há grau para pegar.
 
-**Habilidades** — as quatro habilidades (A S D F). Cada uma tem dois graus: o primeiro leva ao nível 2, o segundo ao nível 3.
+#### Aba Habilidades
+**Habilidades** — as quatro (A S D F). Cada uma tem dois graus: o primeiro leva ao nível 2, o segundo ao nível 3.
 
 | Nó | Nível 2 (nível mín. / custo) | Nível 3 (nível mín. / custo) |
 |---|---|---|
@@ -52,31 +53,6 @@ Quatro ramos. O jogador pode pôr tudo num ramo só ou espalhar.
 | II · Meia-Lua | 10 / 1 | 40 / 2 |
 | III · Sete Covas | 15 / 2 | 50 / 3 |
 | IV · Pira da Vila | 20 / 2 | 60 / 3 |
-
-**Lâmina** — o combo do Z.
-
-| Nó | Efeito | Graus | Nível mín. | Custo | Exige |
-|---|---|---|---|---|---|
-| Fio Cuidado | +6% de dano em todos os golpes | 5 | 2 | 1 | — |
-| Mãos Rápidas | golpes do combo 5% mais rápidos | 3 | 4 | 1 | — |
-| Investida Longa | +25% de dano no golpe correndo | 2 | 6 | 1 | — |
-| Quarto Golpe | **o combo ganha um giro final** depois do golpe pesado | 1 | 8 | 2 | Fio Cuidado |
-| Queda de Lâmina | +25% de dano no golpe no ar | 2 | 10 | 1 | — |
-| Golpe de Misericórdia | +15% de dano nos golpes pesados | 3 | 12 | 1 | Quarto Golpe |
-
-**Estrada** — movimento e sobrevivência.
-
-| Nó | Efeito | Graus | Nível mín. | Custo | Exige |
-|---|---|---|---|---|---|
-| Couro Curtido | +10 de vida máxima | 5 | 2 | 1 | — |
-| Passo de Lado | a esquiva recarrega 12% mais rápido | 3 | 2 | 1 | — |
-| Passo Largo | a esquiva vai 10% mais longe | 2 | 4 | 1 | — |
-| Teimosia | +0,2 s sem levar dano depois de apanhar | 2 | 6 | 1 | — |
-| Pulo Duplo | **um segundo pulo no ar** | 1 | 8 | 2 | — |
-| Preço de Sangue | recupera 2 de vida a cada abate | 2 | 10 | 1 | Couro Curtido |
-| Reflexo de Quem Sobrou | esquiva perfeita rende +10 de mana | 2 | 12 | 1 | Passo de Lado |
-
-Nenhum nó mexe em fôlego: a barra de fôlego está saindo do jogo.
 
 **Brasa** — mana e habilidades.
 
@@ -87,7 +63,51 @@ Nenhum nó mexe em fôlego: a barra de fôlego está saindo do jogo.
 | Recarga Curta | habilidades recarregam 6% mais rápido | 3 | 9 | 1 | Brasa Guardada |
 | Primeira Brasa | começa a incursão com mais um quarto de mana | 1 | 14 | 1 | — |
 
-Somando tudo: **63 pontos** de nós hoje, contra 79 pontos no nível 80. A meta é a árvore passar de 79 (com os nós da lista abaixo) para o jogador **não** conseguir pegar tudo e existir "build".
+#### Aba Combos
+O combo do Z tem **quatro golpes de base** (corte, revés, pesado e o giro que varre em volta); o antigo nó "Quarto Golpe" deixou de existir. No alto da aba, uma faixa mostra os quatro Z e os três golpes direcionais, acesos os liberados.
+
+**Golpes direcionais** — nascem **trancados**. O primeiro grau libera o golpe; cada grau a mais dá +15% de dano naquele golpe.
+
+| Nó | Entrada | Nível mín. dos graus | Custo dos graus |
+|---|---|---|---|
+| Corte de Lado | ←← ou →→ no meio do combo | 2 / 12 / 24 | 1 / 1 / 2 |
+| Corte que Sobe | ↑↑ | 5 / 16 / 28 | 1 / 1 / 2 |
+| Cravar a Lâmina | ↓↓ (no ar, mergulha) | 8 / 20 / 32 | 1 / 1 / 2 |
+
+**Técnica** — o jeito de bater.
+
+| Nó | Efeito | Graus | Nível mín. | Custo |
+|---|---|---|---|---|
+| Mãos Rápidas | golpes do combo 5% mais rápidos | 3 | 4 | 1 |
+| Investida Longa | +25% de dano no golpe correndo | 2 | 6 | 1 |
+| Queda de Lâmina | +25% de dano no golpe no ar | 2 | 10 | 1 |
+| Golpe de Misericórdia | +15% de dano nos golpes pesados | 3 | 12 | 1 |
+
+#### Aba Atributos
+**Atributos** — dez graus cada, 1 ponto por grau; os graus pedem os níveis 2, 4, 6, 9, 12, 16, 20, 25, 30 e 36.
+
+| Nó | Por grau | No máximo |
+|---|---|---|
+| Vida | +10 de vida máxima | +100 |
+| Ataque | +4% de dano em golpes e habilidades | +40% |
+| Defesa | -3% de dano recebido | -30% |
+
+A Defesa nunca tira mais de 60% do dano (teto para quando o equipamento também der defesa) e todo golpe tira ao menos 1.
+
+**Estrada** — movimento e sobrevivência.
+
+| Nó | Efeito | Graus | Nível mín. | Custo | Exige |
+|---|---|---|---|---|---|
+| Passo de Lado | a esquiva recarrega 12% mais rápido | 3 | 2 | 1 | — |
+| Passo Largo | a esquiva vai 10% mais longe | 2 | 4 | 1 | — |
+| Teimosia | +0,2 s sem levar dano depois de apanhar | 2 | 6 | 1 | — |
+| Pulo Duplo | **um segundo pulo no ar** | 1 | 8 | 2 | — |
+| Preço de Sangue | recupera 2 de vida a cada abate | 2 | 10 | 1 | Vida |
+| Reflexo de Quem Sobrou | esquiva perfeita rende +10 de mana | 2 | 12 | 1 | Passo de Lado |
+
+Nenhum nó mexe em fôlego: a barra de fôlego saiu do jogo.
+
+Somando tudo: **93 pontos** de nós (28 em Habilidades, 22 em Combos, 43 em Atributos), contra 79 pontos no nível 80: o jogador **não** consegue pegar tudo, e existe "build".
 
 ### Nós planejados (ainda não feitos)
 - **Corte Ascendente**: cima + Z joga o inimigo para o alto, para emendar o golpe no ar.
@@ -123,10 +143,10 @@ Somando tudo: **63 pontos** de nós hoje, contra 79 pontos no nível 80. A meta 
 | `src/core/app/hero_progress.gd` | Autoload `HeroProgress`: XP, nível, pontos e graus de cada herói; dá XP, gasta ponto, refaz a árvore |
 | `src/actors/heroes/data/talent_data.gd` | `TalentData`: um nó da árvore (só dados) |
 | `src/systems/progression/hero_stats.gd` | Soma os nós em bônus por chave |
-| `src/ui/lobby/tree_menu.gd` | A tela da árvore (colunas por ramo) |
+| `src/ui/lobby/tree_menu.gd` | A tela da árvore (três abas; colunas por ramo dentro da aba) |
 | `src/ui/hud/hud_bars.gd` | Mostra o nível e a barra de XP |
 
-Um nó é `{ chave, valor por grau }`, como eram os talentos. Nó que muda o jogo (Quarto Golpe, Pulo Duplo) é uma chave que vale 1 e que o `Hero` lê. Chaves novas: `attack_speed`, `combo_finisher`, `dash_mult`, `air_mult`, `double_jump`, `dodge_haste`, `dodge_reach`, `perfect_mana`, `mana_gain`, `skill_mult`, `cooldown_discount`, `start_mana`. O giro do Quarto Golpe fica em `ClassData.combo_finishers`.
+Um nó é `{ chave, valor por grau }`, como eram os talentos. Nó que muda o jogo (Quarto Golpe, Pulo Duplo) é uma chave que vale 1 e que o `Hero` lê. Chaves novas: `attack_speed`, `combo_finisher`, `dash_mult`, `air_mult`, `double_jump`, `dodge_haste`, `dodge_reach`, `perfect_mana`, `mana_gain`, `skill_mult`, `cooldown_discount`, `start_mana`. Desde as três abas: `TalentData.tab` diz a aba do nó, `defense` (lida pela `HealthComponent.damage_taken_mult`) e `dir_side`/`dir_up`/`dir_down` (graus dos golpes direcionais; o `Hero` só monta o golpe com grau 1 ou mais). O giro agora é o quarto golpe de `ClassData.combo`; `combo_finishers` segue no código, sem uso. Teste: `tools/tests/progress_tabs.gd`.
 
 O progresso fica dentro do mesmo `user://profile.json`, na seção `progress`.
 

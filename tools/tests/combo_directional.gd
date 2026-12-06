@@ -46,6 +46,9 @@ var _shots: String = ""
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
 	_shots = args[0] if not args.is_empty() else ""
+	# Os golpes direcionais nascem trancados (aba Combos): o teste já entra com eles.
+	var profile := root.get_node(^"Profile")
+	profile.progress["wanderer"] = {"level": 40, "xp": 0, "ranks": {"dir_side": 1, "dir_up": 1, "dir_down": 1}}
 	change_scene_to_file("res://src/world/training/training.tscn")
 	physics_frame.connect(_on_physics_frame)
 

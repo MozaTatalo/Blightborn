@@ -10,8 +10,20 @@ extends RefCounted
 ## golpe correndo e do golpe no ar), skill_mult (dano das habilidades),
 ## dodge_haste (recarga da esquiva), dodge_reach, perfect_mana,
 ## mana_gain, cooldown_discount, start_mana (quartos de mana a mais no começo)
+## defense (fração do dano recebido que some),
+## dir_side, dir_up e dir_down (graus do golpe direcional: 1 libera, os
+## seguintes somam [constant DIRECTIONAL_STEP] de dano naquele golpe)
 ## e as que valem 1 quando o nó foi pego: combo_finisher, double_jump.
 ## Quem usa pergunta por [method value]; chave ausente vale 0.
+
+## Dano a mais num golpe direcional por grau além do que libera.
+const DIRECTIONAL_STEP := 0.15
+## Teto da defesa: nunca tira mais que esta fração do dano.
+const DEFENSE_CAP := 0.6
+## Chave do grau de cada golpe direcional ([ClassData]).
+const DIRECTIONAL_STATS: Dictionary[StringName, StringName] = {
+	&"side": &"dir_side", &"up": &"dir_up", &"down": &"dir_down",
+}
 
 var _values: Dictionary[StringName, float] = {}
 
@@ -51,6 +63,21 @@ static func compute(data: HeroData, loadout: HeroLoadout = null) -> HeroStats:
 func add(stat: StringName, amount: float) -> void:
 	if amount != 0.0:
 		_values[stat] = value(stat) + amount
+
+
+## Graus do golpe direcional [param key] (0 = ainda trancado).
+func directional_rank(key: StringName) -> int:
+	return roundi(value(DIRECTIONAL_STATS.get(key, &"")))
+
+
+## Dano a mais (fração) do golpe direcional [param key].
+func directional_bonus(key: StringName) -> float:
+	return maxi(directional_rank(key) - 1, 0) * DIRECTIONAL_STEP
+
+
+## Por quanto o dano recebido é multiplicado (1 = sem defesa).
+func damage_taken_mult() -> float:
+	return 1.0 - clampf(value(&"defense"), 0.0, DEFENSE_CAP)
 
 
 func value(stat: StringName) -> float:
