@@ -70,7 +70,7 @@ Espelho da Carcaça: prioriza o tiro, bate de perto só por oportunidade (ver [[
 - `EnemyMove.shard`: o "cuspe" vira lasca de osso em linha reta (`BoneShard`), mesma rede do cuspe (`spit_aim`, animação `spit_mid`; o cliente desenha a lasca se `Enemy.shoots_shards()`).
 - `Enemy.keep_away`: sem tiro pronto, quer ficar a essa distância em vez de chegar perto. Não desce de andar enquanto acerta dali (`shot_height`).
 - `EnemyMove.recoil`: depois do golpe salta para trás e deixa o tiro pronto em até 0,5 s (`Enemy.leap_back`).
-- Vez de atirar: até 2 lascas ao mesmo tempo por alvo; o cuspe segue um de cada vez e um não tira a vez do outro (`Enemy._spit_slot`).
+- Vez de atirar: 1 lasca por vez por alvo; o cuspe segue um de cada vez e um não tira a vez do outro (`Enemy._spit_slot`).
 
 ## Derrubada e ar
 Pedido do Italo em 2026-12-03: alguns golpes do herói derrubam o inimigo.

@@ -8,7 +8,7 @@
 		71
 	],
 	"directions": 1,
-	"columns": 62,
+	"columns": 69,
 	"animations": {
 		"idle": {
 			"start": 0,
@@ -88,14 +88,20 @@
 			"fps": 10,
 			"loop": false
 		},
-		"spit_mid": {
+		"leap": {
 			"start": 56,
+			"count": 7,
+			"fps": 12,
+			"loop": false
+		},
+		"spit_mid": {
+			"start": 63,
 			"count": 3,
 			"fps": 12,
 			"loop": false
 		},
 		"spit_windup": {
-			"start": 59,
+			"start": 66,
 			"count": 3,
 			"fps": 5,
 			"loop": false

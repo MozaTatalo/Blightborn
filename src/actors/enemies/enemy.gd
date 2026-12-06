@@ -19,7 +19,7 @@ const BACK_OFF_LIMIT := 1.6
 const BACK_OFF_REST := 2.5
 const AIR_GRACE := 0.07
 ## Quantos Vigias atiram ao mesmo tempo no mesmo alvo.
-const SHOOTERS := 2
+const SHOOTERS := 1
 ## Depois do salto para trás, o tiro fica pronto em no máximo este tempo (s).
 const LEAP_SHOT_DELAY := 0.5
 
@@ -334,8 +334,8 @@ func can_start_attack() -> bool:
 
 
 ## Pode atirar agora? Cuspe: um do bando de cada vez. Lasca de osso: até
-## [constant SHOOTERS] Vigias juntos (atirar é o ofício deles), e um não
-## tira a vez do cuspe da Carcaça.
+## [constant SHOOTERS] Vigia por vez no mesmo alvo (Italo, 2026-12-06:
+## vários juntos davam dano demais); um não tira a vez do cuspe da Carcaça.
 func _spit_slot() -> bool:
 	var shards := shoots_shards()
 	var busy := 0
@@ -481,6 +481,7 @@ func back_off(distance: float, delta: float) -> float:
 ## o tiro pronto logo depois de pousar: o recuo da estocada do Vigia.
 func leap_back(speed: float) -> void:
 	velocity = Vector2(-facing.x * speed, -jump_speed * 0.55)
+	play_animation(&"leap")
 	Vfx.dust(global_position, 4)
 	for move: EnemyMove in repertoire():
 		if move.spit:

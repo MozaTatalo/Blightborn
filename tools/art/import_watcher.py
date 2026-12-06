@@ -42,6 +42,9 @@ ANIMATIONS = {
     "windup": ("stab", [0, 1, 2], None, {"fps": 6, "loop": False}),
     "strike": ("stab", [3, 4], None, {"fps": 20, "loop": False}),
     "recover": ("stab", [5, 6, 7], None, {"fps": 8, "loop": False}),
+    # Salto para trás depois da estocada (o corpo sobe pela física; aqui
+    # os pés ficam na linha de base).
+    "leap": ("leap_back", [1, 2, 3, 4, 5, 6, 7], FEET, {"fps": 12, "loop": False}),
     "stagger": ("hurt", [1, 2, 3], None, {"fps": 8, "loop": False}),
     "dead": ("death", range(8), None, {"fps": 10, "loop": False}),
     # Surgir: a morte ao contrário (como a Carcaça).

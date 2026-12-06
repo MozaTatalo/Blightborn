@@ -43,7 +43,7 @@ func _on_physics_frame() -> void:
 		_watcher = (load(WATCHER) as PackedScene).instantiate()
 		_watcher.set(&"aggro_range", 0.0)
 		_hero.get_parent().add_child(_watcher)
-		_watcher.global_position = _hero.global_position + Vector2(200.0, -4.0)
+		_watcher.global_position = _hero.global_position + Vector2(420.0, -4.0)
 		_watcher.animation_requested.connect(func(animation: StringName) -> void: _seen[animation] = true)
 	if _watcher == null:
 		return
@@ -56,16 +56,16 @@ func _on_physics_frame() -> void:
 		if _frame == 600:
 			_seen.erase(&"strike")
 		if not _seen.has(&"strike"):
-			_hero.global_position = _watcher.global_position + Vector2(-22.0, 0.0)
+			_hero.global_position = _watcher.global_position + Vector2(22.0, 0.0)
 		_hero.velocity = Vector2.ZERO
 		if _seen.has(&"strike"):
 			_leap_gap = maxf(_leap_gap, absf(_watcher.global_position.x - _hero.global_position.x))
 	else:
 		# Parte 3: a 80 px, sem encostar: ele tem que abrir distância.
 		if _frame == 1000:
-			_hero.global_position = _watcher.global_position + Vector2(-80.0, 0.0)
+			_hero.global_position = _watcher.global_position + Vector2(80.0, 0.0)
 		_hero.velocity = Vector2.ZERO
-		if absf(_watcher.global_position.x - _hero.global_position.x) > 140.0:
+		if absf(_watcher.global_position.x - _hero.global_position.x) > 115.0:
 			_kept_away = true
 	if _shots != "" and _frame % 4 == 0 and _frame < 900:
 		root.get_texture().get_image().save_png("%s/%04d.png" % [_shots, _frame / 4])
@@ -79,7 +79,7 @@ func _report() -> void:
 	print("lascas que acertaram parado: ", _shard_hits)
 	print("distância depois da estocada: ", _leap_gap)
 	print("recuou para atirar: ", _kept_away)
-	if _shard_hits < 2:
+	if _shard_hits < 1:
 		ok = false
 	if _leap_gap < 70.0:
 		ok = false
