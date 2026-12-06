@@ -221,11 +221,59 @@ def miasma(width: int = 800, height: int = 112, seed: int = 17) -> np.ndarray:
     return out
 
 
+def castle_big() -> np.ndarray:
+    """O castelo grandão, desenho nativo do PixelLab (``create-image-pixen``
+    512x512, pixellab_raw/vistas/castle_big_raw.png), com portão e escadaria.
+
+    O céu liso sai por inundação a partir das bordas; a pedra é levada para o
+    azul frio e escuro da noite do jogo (as janelas verdes da praga ficam).
+    É a ORIGEM de todos os castelos: as outras distâncias são reduções dele.
+    """
+    image = Image.open(RAW / "castle_big_raw.png").convert("RGB")
+    marker = (255, 0, 255)
+    width, height = image.size
+    for x in range(0, width, 8):
+        ImageDraw.floodfill(image, (x, 0), marker, thresh=16)
+    for y in range(0, height, 8):
+        for x in (0, width - 1):
+            if image.getpixel((x, y)) != marker:
+                ImageDraw.floodfill(image, (x, y), marker, thresh=16)
+    rgb = np.array(image).astype(np.float64)
+    sky = (rgb == marker).all(-1)
+    lum = (0.3 * rgb[..., 0] + 0.59 * rgb[..., 1] + 0.11 * rgb[..., 2]) / 255.0
+    dark, light = np.array([9.0, 10.0, 16.0]), np.array([70.0, 78.0, 92.0])
+    out = dark + (light - dark) * np.clip(lum * 1.15, 0, 1)[..., None] ** 1.25
+    glow = (rgb[..., 1] > rgb[..., 0] + 30) & (rgb[..., 1] > 110)
+    out[glow] = rgb[glow] * np.array([0.5, 0.62, 0.42])
+    alpha = np.where(sky, 0, 255)
+    full = np.dstack([out, alpha]).clip(0, 255).astype(np.uint8)
+    ys, xs = np.nonzero(alpha)
+    return full[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+
+
+def reduce_castle(scale: float) -> np.ndarray:
+    """O castelo grandão reduzido, sem cores novas (só reduzir, nunca ampliar)."""
+    source = Image.open(OUT / "castle_near.png").convert("RGBA")
+    original = np.array(source)
+    colors = np.unique(original[original[..., 3] > 0][:, :3], axis=0).astype(np.float64)
+    size = (round(source.width * scale), round(source.height * scale))
+    small = np.array(source.resize(size, Image.LANCZOS)).astype(np.float64)
+    distance = ((small[..., None, :3] - colors[None, None]) ** 2).sum(-1)
+    out = colors[distance.argmin(-1)]
+    alpha = np.where(small[..., 3] > 110, 255, 0)
+    return np.dstack([out, alpha]).astype(np.uint8)
+
+
+#: Tamanho do castelo em cada distância, em fração do grandão.
+CASTLE_FAR = 0.42
+CASTLE_SMALL = 0.24
+
+
 def main() -> None:
     print("Vistas:")
-    save_png(castle_far(), OUT / "castle_far.png")
-    save_png(castle_small(), OUT / "castle_small.png")
-    save_png(castle_near(), OUT / "castle_near.png")
+    save_png(castle_big(), OUT / "castle_near.png")
+    save_png(reduce_castle(CASTLE_FAR), OUT / "castle_far.png")
+    save_png(reduce_castle(CASTLE_SMALL), OUT / "castle_small.png")
     save_png(raider_banner(), OUT / "raider_banner.png")
     save_png(miasma(), OUT / "miasma.png")
     save_png(window_frame(), OUT / "window_frame.png")

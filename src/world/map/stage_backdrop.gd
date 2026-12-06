@@ -38,7 +38,7 @@ const VISTAS: Dictionary[StringName, Array] = {
 	],
 	# Ao pé do portão: o mesmo castelo, enorme, cortado pela borda da tela.
 	&"gate": [
-		{"file": "castle_near.png", "scroll": 0.1, "sink": 0.0, "anchor": 0.5},
+		{"file": "castle_near.png", "scroll": 0.1, "sink": 190.0, "anchor": 0.5},
 	],
 }
 
