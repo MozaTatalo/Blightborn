@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="EnemyMove" format=3]
+
+[ext_resource type="Script" path="res://src/actors/enemies/moves/enemy_move.gd" id="1_move"]
+
+[resource]
+script = ExtResource("1_move")
+id = &"sweep"
+min_range = 0.0
+max_range = 96.0
+engage = 64.0
+windup_scale = 0.85
+active = 0.16
+recovery_scale = 0.9
+lunge = 90.0
+damage_scale = 1.0
+knockback_scale = 0.8

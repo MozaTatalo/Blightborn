@@ -88,7 +88,7 @@ func _start_phase(phase: Phase) -> void:
 			_windup = maxf(enemy.attack_windup * _move.windup_scale, 0.05)
 			_phase_time_left = _windup
 			_aim_point = enemy.target_position() if enemy.has_target() else enemy.global_position + enemy.facing * _move.engage
-			enemy.play_animation(&"spit_windup" if _move.spit else &"windup")
+			enemy.play_animation(&"spit_windup" if _move.spit else _anim(&"windup"))
 			Sfx.play(&"growl", -6.0)
 		Phase.ACTIVE:
 			_phase_time_left = _move.active
@@ -107,19 +107,27 @@ func _start_phase(phase: Phase) -> void:
 				enemy.attack_knockback * _move.knockback_scale)
 			if _move.lunge >= 200.0:
 				Vfx.dust(enemy.global_position, 3)
-			enemy.play_animation(&"strike")
+			enemy.play_animation(_anim(&"strike"))
 			Sfx.play(&"enemy_swing", -6.0)
 		Phase.GAP:
 			_phase_time_left = _move.hit_gap
 			enemy.hitbox.deactivate()
-			enemy.play_animation(&"recover")
+			enemy.play_animation(_anim(&"recover"))
 		Phase.RECOVERY:
 			_phase_time_left = enemy.attack_recovery * _move.recovery_scale
 			enemy.hitbox.deactivate()
 			enemy.hitbox.use_box(Rect2())
 			if _move.recoil > 0.0 and enemy.is_on_floor():
 				enemy.leap_back(_move.recoil)
-			enemy.play_animation(&"recover")
+			enemy.play_animation(_anim(&"recover"))
+
+
+## Animação da fase [param phase] para o golpe atual: a própria do golpe
+## (prefixo [member EnemyMove.animation]) ou a comum.
+func _anim(phase: StringName) -> StringName:
+	if _move.animation == &"":
+		return phase
+	return StringName("%s_%s" % [_move.animation, phase])
 
 
 func _spit() -> void:

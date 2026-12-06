@@ -94,12 +94,22 @@ func _update_effects() -> void:
 	var tip := marker_at(&"weapon_tip", _animation, frame)
 	_glow.weapon_at = tip
 	_glow.charge = 0.7 * enemy.windup_progress
-	if _animation == &"strike" or (_animation == &"recover" and _animation_time < 0.08):
+	var role := _role(_animation)
+	if role == &"strike" or (role == &"recover" and _animation_time < 0.08):
 		_trail.add_sample(global_position + marker_at(&"weapon_base", _animation, frame), global_position + tip)
 
 
+## Papel de uma animação própria de golpe (slam_windup -> windup), que
+## decide como o quadro avança. As outras são o próprio nome.
+static func _role(animation: StringName) -> StringName:
+	for phase: StringName in [&"windup", &"strike", &"recover"]:
+		if animation != &"spit_windup" and String(animation).ends_with("_" + phase):
+			return phase
+	return animation
+
+
 func _current_frame() -> int:
-	match _animation:
+	match _role(_animation):
 		&"spawn":
 			return sheet.frame_at_progress(_animation, _animation_time / SPAWN_TIME)
 		&"windup":
@@ -129,9 +139,11 @@ func _on_animation_requested(animation: StringName) -> void:
 	if not sheet.has_animation(animation):
 		animation = STAND_INS.get(animation, animation)
 	if not sheet.has_animation(animation):
+		animation = _role(animation)  # golpe próprio sem desenho: o comum
+	if not sheet.has_animation(animation):
 		return
 	# O rastro começa de onde a garra estava no alto da antecipação.
-	if animation == &"strike" and _trail != null and sheet.has_marker(&"weapon_tip"):
+	if _role(animation) == &"strike" and _trail != null and sheet.has_marker(&"weapon_tip"):
 		var last := sheet.frame_count(&"windup") - 1
 		_trail.clear()
 		_trail.add_sample(global_position + marker_at(&"weapon_base", &"windup", last),

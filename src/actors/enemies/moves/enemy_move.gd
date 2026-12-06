@@ -9,6 +9,10 @@ extends Resource
 ## golpe serve à Carcaça e ao Saqueador, cada um com o seu peso.
 
 @export var id: StringName = &"claw"
+## Prefixo das animações próprias deste golpe na folha (ex.: &"slam" toca
+## slam_windup, slam_strike e slam_recover). Vazio, ou a folha sem elas = as
+## comuns (windup, strike, recover).
+@export var animation: StringName = &""
 ## Cuspe: em vez de ligar o golpe do corpo, solta um [AcidSpit].
 @export var spit: bool = false
 ## Com [member spit]: em vez da gota em arco, uma lasca de osso em linha reta

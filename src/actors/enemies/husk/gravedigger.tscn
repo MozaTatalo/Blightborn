@@ -1,29 +1,34 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://src/actors/enemies/husk/husk_colossus.tscn" id="1_colossus"]
+[ext_resource type="Script" path="res://src/actors/enemies/moves/enemy_move.gd" id="2_move"]
+[ext_resource type="Resource" path="res://src/actors/enemies/moves/gravedigger_sweep.tres" id="3_sweep"]
+[ext_resource type="Resource" path="res://src/actors/enemies/moves/gravedigger_slam.tres" id="4_slam"]
 
 [sub_resource type="RectangleShape2D" id="Shape_body"]
-size = Vector2(20, 60)
+size = Vector2(28, 96)
 
 [sub_resource type="RectangleShape2D" id="Shape_hurtbox"]
-size = Vector2(46, 84)
+size = Vector2(64, 136)
 
 [node name="Gravedigger" instance=ExtResource("1_colossus")]
-move_speed = 52.0
+move_speed = 46.0
+moves = Array[ExtResource("2_move")]([ExtResource("4_slam"), ExtResource("3_sweep")])
 attack_damage = 18
 xp_reward = 60
 
 [node name="Visual" parent="." index="0"]
-modulate = Color(0.55, 0.58, 0.5, 1)
-scale = Vector2(1.45, 1.45)
+modulate = Color(1, 1, 1, 1)
+scale = Vector2(1, 1)
+sheet_path = "res://assets/sprites/enemies/gravedigger"
 
 [node name="BodyShape" parent="." index="1"]
-position = Vector2(0, -30)
+position = Vector2(0, -48)
 shape = SubResource("Shape_body")
 
 [node name="HealthComponent" parent="." index="2"]
 max_health = 420
 
 [node name="Shape" parent="Hurtbox" index="0"]
-position = Vector2(0, -42)
+position = Vector2(0, -68)
 shape = SubResource("Shape_hurtbox")
