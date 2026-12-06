@@ -238,7 +238,7 @@ Toda sala nasce de um destes moldes. Dois vizinhos nunca repetem o molde.
 ### Quanto bicho cabe
 - **Pressão alvo:** 6 a 9 inimigos por tela em zona de briga, 2 a 4 em zona de passagem. Hoje a Estrada tem menos de 2 por tela.
 - **Bando, não indivíduo.** A unidade de desenho é o bando de 4 a 7: uns 60% de carne de canhão, 25% de especialistas, 15% de elite.
-- **Cresce com a sala.** Cada jogador a mais aumenta os bandos em uns 25%, até 2,5 vezes o tamanho de base. O número de **ninhos ativos** também sobe.
+- **Número fixo.** O bando não cresce com mais jogadores na sala *(decisão do Italo, 2026-12-06: a quantidade da Estrada nova está balanceada)*.
 - **Fichas de ataque.** A sala pode ter 40 bichos, mas contra cada herói só **2 corpo a corpo e 1 à distância** atacam ao mesmo tempo; o resto cerca, ameaça e espera. É o que faz multidão ser tensa em vez de injusta. (Soma-se à fila de ataque que já existe.)
 - **Renasce pelo ninho.** Todo bando tem uma **boca de ninho** visível (monte de corpos, bueiro, porta de cela, fenda com raízes). Bando morto volta por ali depois de 40 a 60 s, com 1,2 s de animação saindo, vulnerável. Ninguém brota do nada ao lado de um jogador. O fator da praga e dos eventos que já existe continua multiplicando esse tempo.
 - **Calar a sala.** Em salas de ninho, as bocas têm vida e podem ser destruídas. Todas caladas: a sala fica **quieta por 5 minutos para todo mundo**, paga um bônus, conta para baixar a praga e aparece no mapa. É o objetivo de grupo de cada sala.
@@ -272,12 +272,12 @@ Regras que passam a valer para toda sala do mundo aberto:
 1. **Tamanho**: de 4 a 6 telas de largura e pelo menos dois andares (a Estrada foi de 1920 x 440 para 3200 x 600).
 2. **Andares de 138 px** (três degraus), sempre de andaime ou de terreno, nunca laje solta no ar.
 3. **Dois caminhos**: o de baixo, mais cheio, e o de cima, pelos andaimes, que cruza a sala quase inteira com passos de um degrau. Toda escada fecha um laço (sobe por ela, desce pulando).
-4. **Um bando por andar** (`RoomLayout.add_pack`): 2 a 4 moradores, mais um por jogador a mais na sala. O bando só volta inteiro, 50 s depois de o último cair.
+4. **Um bando por andar** (`RoomLayout.add_pack`): 2 a 4 moradores, número fixo (não cresce com mais jogadores: decisão do Italo). O bando só volta inteiro, 50 s depois de o último cair.
 5. **Pontas limpas**: nada de inimigo nos primeiros 330 px nem nos últimos 150 px.
 6. **Mirante**: cada sala tem um ponto alto sem inimigo, com vista. É onde entra recompensa, segredo ou fogueira de encontro.
 7. **Fichas de ataque** (já existiam): no máximo 2 atacando o mesmo herói ao mesmo tempo e 1 cuspindo; o resto cerca.
 
-Na Estrada: 18 carcaças sozinho (eram 5), em 7 bandos; com 4 jogadores, 32. A mecânica da escada está em [[Escada de Mao]].
+Na Estrada: 18 carcaças (eram 5), em 7 bandos. A mecânica da escada está em [[Escada de Mao]].
 
 Ferramenta para ver a sala inteira: `tools/tests/room_shots.gd` + `tools/tests/room_stitch.py`.
 

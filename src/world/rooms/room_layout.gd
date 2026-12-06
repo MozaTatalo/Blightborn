@@ -301,22 +301,15 @@ func add_spawn(spawn_id: StringName, kind: StringName, x: float, height: float =
 	spawns.append(spawn)
 	return spawn
 
-## Um bando: vários moradores do mesmo [param kind] que caem e voltam
-## juntos. [param posts]: um Vector3(x, altura, ronda) por morador que está
-## sempre lá. [param crowd]: os que só aparecem com mais gente na sala (o
-## primeiro com 2 jogadores, o segundo com 3, e assim por diante).
-func add_pack(pack_id: StringName, kind: StringName, posts: Array[Vector3], crowd: Array[Vector3] = []) -> void:
+## Um bando: moradores que dividem um andar e só voltam juntos, depois de o
+## último cair (ver ServerRoom.PACK_RESPAWN). [param posts]: um Vector3(x,
+## altura, quanto vagueia) por morador. O número é fixo: não cresce com mais
+## jogadores na sala (decisão do Italo, 2026-12-06).
+func add_pack(pack_id: StringName, kind: StringName, posts: Array[Vector3]) -> void:
 	var number := 0
 	for post: Vector3 in posts:
 		number += 1
 		add_spawn(StringName("%s_%d" % [pack_id, number]), kind, post.x, post.y, post.z).pack = pack_id
-	var players := 1
-	for post: Vector3 in crowd:
-		number += 1
-		players += 1
-		var spawn := add_spawn(StringName("%s_%d" % [pack_id, number]), kind, post.x, post.y, post.z)
-		spawn.pack = pack_id
-		spawn.min_players = players
 
 
 ## Um Saqueador: só fica de pé enquanto a região não está Tomada pela

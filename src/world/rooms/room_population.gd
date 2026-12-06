@@ -51,9 +51,6 @@ func _ready() -> void:
 		# Os Saqueadores dependem do estado da região: só o servidor os põe de pé.
 		if spawn.kind == RoomSpawn.RAIDER or spawn.global_boss:
 			continue
-		# Reforço de bando: só com mais gente, e fora da rede se está só.
-		if spawn.min_players > 1:
-			continue
 		if spawn.is_boss:
 			if WorldState.boss_alive(layout.id):
 				_spawn(layout, spawn)

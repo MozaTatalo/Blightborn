@@ -146,16 +146,12 @@ func _populate() -> void:
 	if layout == null or OS.has_environment(CALM):
 		return
 	_release_packs()
-	var crowd := _crowd()
 	for index: int in layout.spawns.size():
 		var spawn := layout.spawns[index]
 		if spawn.global_boss:
 			_populate_global_boss(index, spawn)
 			continue
 		if enemies.has(index):
-			continue
-		# Reforço do bando: só entra com gente bastante na sala.
-		if spawn.min_players > crowd and not mission:
 			continue
 		# Onda de defesa: só chega na hora dela.
 		if spawn.wave_at >= 0.0 and (defence_clock < 0.0 or defence_clock < spawn.wave_at):
@@ -176,13 +172,6 @@ func _populate() -> void:
 		_spawn_enemy(index, spawn)
 
 
-## Quantos jogadores vivos e ligados estão na sala (no mínimo 1).
-func _crowd() -> int:
-	var count := 0
-	for player: ServerPlayer in players.values():
-		if player.peer != 0 and is_instance_valid(player.hero) and not player.hero.health.is_dead:
-			count += 1
-	return maxi(count, 1)
 
 
 ## Bando sem ninguém de pé volta inteiro [constant PACK_RESPAWN] depois de o

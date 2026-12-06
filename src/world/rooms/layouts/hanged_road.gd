@@ -59,29 +59,21 @@ static func build() -> RoomLayout:
 	room.add_side_exit(&"west", RoomExit.Edge.LEFT, 0.0, WorldAtlas.REFUGE, WorldAtlas.REFUGE_EXIT, "Refúgio")
 	room.add_side_exit(&"east", RoomExit.Edge.RIGHT, 0.0, &"dry_cistern", &"west", "Cisterna Seca")
 
-	# Os bandos: Vector3(x, altura, quanto vagueia). A segunda lista só
-	# aparece com mais gente na sala (um a mais por jogador).
+	# Os bandos: Vector3(x, altura, quanto vagueia).
 	room.add_pack(&"yard", &"husk",
-			[Vector3(470.0, 0.0, 60.0), Vector3(700.0, 0.0, 70.0), Vector3(900.0, 0.0, 70.0)],
-			[Vector3(800.0, 0.0, 60.0), Vector3(600.0, 0.0, 60.0)])
+			[Vector3(470.0, 0.0, 60.0), Vector3(700.0, 0.0, 70.0), Vector3(900.0, 0.0, 70.0)])
 	room.add_pack(&"gallows", &"husk",
-			[Vector3(740.0, TIER, 70.0), Vector3(960.0, TIER, 60.0)],
-			[Vector3(850.0, TIER, 60.0), Vector3(660.0, TIER, 50.0)])
+			[Vector3(740.0, TIER, 70.0), Vector3(960.0, TIER, 60.0)])
 	room.add_pack(&"hill", &"husk",
-			[Vector3(1300.0, 92.0, 60.0), Vector3(1430.0, 92.0, 70.0), Vector3(1560.0, 92.0, 50.0)],
-			[Vector3(1370.0, 92.0, 50.0), Vector3(1500.0, 92.0, 50.0)])
+			[Vector3(1300.0, 92.0, 60.0), Vector3(1430.0, 92.0, 70.0), Vector3(1560.0, 92.0, 50.0)])
 	room.add_pack(&"hill_top", &"husk",
-			[Vector3(1400.0, 92.0 + TIER, 70.0), Vector3(1530.0, 92.0 + TIER, 50.0)],
-			[Vector3(1330.0, 92.0 + TIER, 40.0), Vector3(1470.0, 92.0 + TIER, 50.0)])
+			[Vector3(1400.0, 92.0 + TIER, 70.0), Vector3(1530.0, 92.0 + TIER, 50.0)])
 	room.add_pack(&"graves", &"husk",
-			[Vector3(1900.0, 0.0, 60.0), Vector3(2080.0, 46.0, 60.0), Vector3(2220.0, 46.0, 60.0), Vector3(2420.0, 0.0, 70.0)],
-			[Vector3(2150.0, 46.0, 50.0), Vector3(2560.0, 0.0, 70.0)])
+			[Vector3(1900.0, 0.0, 60.0), Vector3(2080.0, 46.0, 60.0), Vector3(2220.0, 46.0, 60.0), Vector3(2420.0, 0.0, 70.0)])
 	room.add_pack(&"graves_top", &"husk",
-			[Vector3(2090.0, 46.0 + TIER, 60.0), Vector3(2220.0, 46.0 + TIER, 50.0)],
-			[Vector3(2150.0, 46.0 + TIER, 50.0), Vector3(1900.0, TIER, 50.0)])
+			[Vector3(2090.0, 46.0 + TIER, 60.0), Vector3(2220.0, 46.0 + TIER, 50.0)])
 	room.add_pack(&"aqueduct", &"husk",
-			[Vector3(2470.0, TIER, 60.0), Vector3(2600.0, TIER, 60.0)],
-			[Vector3(2800.0, 0.0, 70.0), Vector3(2530.0, TIER, 50.0)])
+			[Vector3(2470.0, TIER, 60.0), Vector3(2600.0, TIER, 60.0)])
 	# Na Invasão eles chegam até a porta do Refúgio.
 	room.add_raider(&"road_raider_1", 1020.0, 0.0, 80.0, true)
 	room.add_raider(&"road_raider_2", 2350.0, 0.0, 80.0, true)
