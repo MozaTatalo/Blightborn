@@ -73,6 +73,8 @@ var gate_open: bool = false
 var ward_at: Vector2 = Vector2.INF
 var ward_title: String = ""
 var spawns: Array[RoomSpawn] = []
+## Escadas de mão: cada uma com "x", "base" e "top" (alturas acima do chão).
+var ladders: Array[Dictionary] = []
 
 
 ## Retângulo da sala em coordenadas dela.
@@ -96,6 +98,16 @@ func add_block(x: float, top: float, width: float, thickness: float = 16.0) -> v
 ## Andaime de madeira (sobe-se pulando por baixo; baixo + pulo desce).
 func add_platform(x: float, height: float, width: float) -> void:
 	platforms.append({"x": x, "height": height, "width": width})
+
+
+## Escada de mão em [param x], do andar a [param base] px do chão até o
+## andar a [param top] px. O topo precisa dar num andaime: com
+## [param landing] > 0 a escada traz o próprio patamar de madeira, dessa
+## largura, centrado nela (use quando o andar de cima não cobre a escada).
+func add_ladder(x: float, base: float, top: float, landing: float = 0.0) -> void:
+	ladders.append({"x": x, "base": base, "top": top})
+	if landing > 0.0:
+		add_platform(x - landing * 0.5, top, landing)
 
 
 # --- Passagens ------------------------------------------------------------------
@@ -288,6 +300,23 @@ func add_spawn(spawn_id: StringName, kind: StringName, x: float, height: float =
 	spawn.roam = roam
 	spawns.append(spawn)
 	return spawn
+
+## Um bando: vários moradores do mesmo [param kind] que caem e voltam
+## juntos. [param posts]: um Vector3(x, altura, ronda) por morador que está
+## sempre lá. [param crowd]: os que só aparecem com mais gente na sala (o
+## primeiro com 2 jogadores, o segundo com 3, e assim por diante).
+func add_pack(pack_id: StringName, kind: StringName, posts: Array[Vector3], crowd: Array[Vector3] = []) -> void:
+	var number := 0
+	for post: Vector3 in posts:
+		number += 1
+		add_spawn(StringName("%s_%d" % [pack_id, number]), kind, post.x, post.y, post.z).pack = pack_id
+	var players := 1
+	for post: Vector3 in crowd:
+		number += 1
+		players += 1
+		var spawn := add_spawn(StringName("%s_%d" % [pack_id, number]), kind, post.x, post.y, post.z)
+		spawn.pack = pack_id
+		spawn.min_players = players
 
 
 ## Um Saqueador: só fica de pé enquanto a região não está Tomada pela

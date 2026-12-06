@@ -27,6 +27,11 @@ const HERO_SCENE := preload("res://src/actors/heroes/hero.tscn")
 const ARRIVE_INSET := 30.0
 const COMMON_RESPAWN := 120.0
 const BOSS_RESPAWN := 300.0
+## Bando inteiro caído: volta todo junto este tempo (s) depois do último cair.
+## Variável de ambiente que deixa as salas sem ninguém (testes de
+## movimento, como tools/tests/ladder_climb.gd).
+const CALM := "BLIGHTBORN_CALM"
+const PACK_RESPAWN := 50.0
 ## Até que distância (px) de uma passagem a saída ainda conta como por ela.
 const EXIT_SLACK := 72.0
 ## Na Invasão os Saqueadores voltam neste múltiplo do tempo comum.
@@ -138,14 +143,19 @@ func _physics_process(delta: float) -> void:
 
 ## Põe de pé quem deveria estar: quem nunca caiu e quem já cumpriu a espera.
 func _populate() -> void:
-	if layout == null:
+	if layout == null or OS.has_environment(CALM):
 		return
+	_release_packs()
+	var crowd := _crowd()
 	for index: int in layout.spawns.size():
 		var spawn := layout.spawns[index]
 		if spawn.global_boss:
 			_populate_global_boss(index, spawn)
 			continue
 		if enemies.has(index):
+			continue
+		# Reforço do bando: só entra com gente bastante na sala.
+		if spawn.min_players > crowd and not mission:
 			continue
 		# Onda de defesa: só chega na hora dela.
 		if spawn.wave_at >= 0.0 and (defence_clock < 0.0 or defence_clock < spawn.wave_at):
@@ -154,7 +164,8 @@ func _populate() -> void:
 		if raider and not _raiders_stand(spawn):
 			continue
 		if fallen.has(index):
-			if mission:
+			# De bando: só volta com o bando inteiro (ver _release_packs).
+			if mission or spawn.pack != &"":
 				continue
 			var wait := BOSS_RESPAWN if spawn.is_boss else COMMON_RESPAWN * (region.respawn_factor() if region != null else 1.0)
 			if raider and region.event == ServerRegion.Event.INVASION:
@@ -163,6 +174,41 @@ func _populate() -> void:
 				continue
 			fallen.erase(index)
 		_spawn_enemy(index, spawn)
+
+
+## Quantos jogadores vivos e ligados estão na sala (no mínimo 1).
+func _crowd() -> int:
+	var count := 0
+	for player: ServerPlayer in players.values():
+		if player.peer != 0 and is_instance_valid(player.hero) and not player.hero.health.is_dead:
+			count += 1
+	return maxi(count, 1)
+
+
+## Bando sem ninguém de pé volta inteiro [constant PACK_RESPAWN] depois de o
+## último cair: apaga as quedas dele, e o resto de [method _populate] põe
+## todos de pé de uma vez. Bando com alguém de pé segue a regra comum (cada
+## um volta sozinho, mais devagar): limpar o bando até o fim compensa.
+func _release_packs() -> void:
+	if mission:
+		return
+	var last_fall: Dictionary[StringName, float] = {}
+	var standing: Dictionary[StringName, bool] = {}
+	for index: int in layout.spawns.size():
+		var pack := layout.spawns[index].pack
+		if pack == &"":
+			continue
+		if enemies.has(index):
+			standing[pack] = true
+		elif fallen.has(index):
+			last_fall[pack] = maxf(float(last_fall.get(pack, 0.0)), float(fallen[index]))
+	var wait := PACK_RESPAWN * (region.respawn_factor() if region != null else 1.0)
+	for index: int in layout.spawns.size():
+		var pack := layout.spawns[index].pack
+		if pack == &"" or standing.has(pack) or not fallen.has(index):
+			continue
+		if now() >= float(last_fall[pack]) + wait:
+			fallen.erase(index)
 
 
 ## O chefe global só fica de pé enquanto a região diz que ele despertou, e

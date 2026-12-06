@@ -328,6 +328,12 @@ func _on_animation_requested(animation: StringName) -> void:
 		animation = &"dead"
 	if animation == &"getup" and not sheet.has_animation(animation):
 		animation = &"idle"
+	# Folha sem a escada de mão: parado nela usa a de subir; sem nenhuma das
+	# duas, a pose do pulo (provisório até a animação existir).
+	if animation == &"climb_idle" and not sheet.has_animation(animation):
+		animation = &"climb"
+	if animation == &"climb" and not sheet.has_animation(animation):
+		animation = &"jump"
 	if not sheet.has_animation(animation):
 		return
 	hero.animated_steps = not sheet.steps(animation).is_empty()

@@ -49,6 +49,7 @@ func _ready() -> void:
 		var walls := layout.solids.duplicate()
 		walls.append_array(layout.border_solids())
 		_build_collision(walls)
+		_build_ladders()
 		_build_gate()
 		return
 	add_to_group(&"room_map")
@@ -100,6 +101,7 @@ func _ready() -> void:
 
 	solids.append_array(borders)
 	_build_collision(solids)
+	_build_ladders()
 	_build_props()
 	_build_gateway_shades()
 	_build_shafts()
@@ -322,6 +324,16 @@ func _build_collision(solids: Array[Rect2]) -> void:
 	for platform: Dictionary in layout.platforms:
 		var box := _add_box(ledges, Rect2(float(platform["x"]), -float(platform["height"]), float(platform["width"]), PLATFORM_THICKNESS))
 		box.one_way_collision = true
+
+
+## As escadas de mão da planta. No servidor também: é por elas que o herói
+## oficial sobe (não têm colisão, só dizem onde dá para agarrar).
+func _build_ladders() -> void:
+	for data: Dictionary in layout.ladders:
+		var ladder := Ladder.build(Vector2(float(data["x"]), -float(data["base"])), float(data["top"]) - float(data["base"]))
+		ladder.name = "Ladder_%d" % roundi(float(data["x"]))
+		ladder.z_index = -9
+		add_child(ladder)
 
 
 func _add_box(body: StaticBody2D, rect: Rect2) -> CollisionShape2D:

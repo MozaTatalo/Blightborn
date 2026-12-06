@@ -19,6 +19,8 @@ func enter(_msg: Dictionary = {}) -> void:
 func physics_update(delta: float) -> void:
 	if try_combat_actions():
 		return
+	if try_climb():
+		return
 	if not hero.grounded:
 		transition_to(&"Air")
 		return

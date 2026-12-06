@@ -26,8 +26,10 @@ Sistemas de jogo e seu status.
 | Mapa e cenário        | em-progresso | [[Mapa e Cenario]] |
 | Lobby e fluxo de jogo | em-progresso | [[Lobby e Fluxo de Jogo]] |
 | Mundo e salas         | em-progresso | [[Mundo e Salas]] |
+| Mapa metroidvania (proposta) | rascunho | [[Mapa Metroidvania]] |
 
 ## Notas
+- [[Mapa Metroidvania]] — estudo dos melhores metroidvanias, capítulos de mapa aberto com refúgio, 3 raids (as missões do jogo) e chave em partes, e regras de sala abarrotada (proposta)
 - [[Arquitetura do Projeto]] — engine, configuração, pastas e princípios de código
 - [[Visao Lateral]] — câmera de lado, pulo, gravidade, plataformas e controles
 - [[Maquina de Estados do Heroi]] — Idle, Move, Air, Attack (combo), Skill, Dodge, Hurt, Dead
@@ -49,3 +51,4 @@ Para documentar um sistema, use [[Template - Sistema]].
 ## Relacionados
 - [[Home]]
 - [[GDD - Visao Geral]]
+- [[Escada de Mao]]: escada de mão entre andares (subir, descer, soltar) e como montar sala com ela

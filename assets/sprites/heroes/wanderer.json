@@ -8,7 +8,7 @@
 		98
 	],
 	"directions": 1,
-	"columns": 232,
+	"columns": 241,
 	"animations": {
 		"idle": {
 			"start": 0,
@@ -153,74 +153,86 @@
 				3
 			]
 		},
-		"emote_guard": {
+		"climb": {
 			"start": 108,
+			"count": 8,
+			"fps": 10,
+			"loop": true
+		},
+		"climb_idle": {
+			"start": 116,
+			"count": 1,
+			"fps": 1,
+			"loop": true
+		},
+		"emote_guard": {
+			"start": 117,
 			"count": 8,
 			"fps": 6,
 			"loop": true
 		},
 		"emote_guard_in": {
-			"start": 116,
+			"start": 125,
 			"count": 8,
 			"fps": 12,
 			"loop": false
 		},
 		"emote_inspect": {
-			"start": 124,
+			"start": 133,
 			"count": 14,
 			"fps": 6,
 			"loop": false
 		},
 		"emote_map": {
-			"start": 138,
+			"start": 147,
 			"count": 8,
 			"fps": 5,
 			"loop": true
 		},
 		"emote_map_in": {
-			"start": 146,
+			"start": 155,
 			"count": 11,
 			"fps": 10,
 			"loop": false
 		},
 		"emote_sit": {
-			"start": 157,
+			"start": 166,
 			"count": 8,
 			"fps": 5,
 			"loop": true
 		},
 		"emote_sit_in": {
-			"start": 165,
+			"start": 174,
 			"count": 8,
 			"fps": 10,
 			"loop": false
 		},
 		"fall": {
-			"start": 173,
+			"start": 182,
 			"count": 8,
 			"fps": 12,
 			"loop": true
 		},
 		"getup": {
-			"start": 181,
+			"start": 190,
 			"count": 8,
 			"fps": 8,
 			"loop": false
 		},
 		"knockdown": {
-			"start": 189,
+			"start": 198,
 			"count": 3,
 			"fps": 12,
 			"loop": false
 		},
 		"knockdown_air": {
-			"start": 192,
+			"start": 201,
 			"count": 3,
 			"fps": 12,
 			"loop": false
 		},
 		"skill_charge": {
-			"start": 195,
+			"start": 204,
 			"count": 8,
 			"fps": 8,
 			"loop": false,
@@ -231,7 +243,7 @@
 			]
 		},
 		"skill_finale": {
-			"start": 203,
+			"start": 212,
 			"count": 7,
 			"fps": 8,
 			"loop": false,
@@ -242,7 +254,7 @@
 			]
 		},
 		"skill_plunge": {
-			"start": 210,
+			"start": 219,
 			"count": 6,
 			"fps": 8,
 			"loop": false,
@@ -253,7 +265,7 @@
 			]
 		},
 		"skill_sheath": {
-			"start": 216,
+			"start": 225,
 			"count": 8,
 			"fps": 8,
 			"loop": false,
@@ -264,7 +276,7 @@
 			]
 		},
 		"skill_spin": {
-			"start": 224,
+			"start": 233,
 			"count": 8,
 			"fps": 8,
 			"loop": false,

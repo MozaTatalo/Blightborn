@@ -43,6 +43,31 @@ func try_jump() -> bool:
 	return true
 
 
+## Agarra a escada de mão ao alcance: segurando "cima" no pé ou no meio dela
+## (inclusive no ar), ou "baixo" parado no topo. Retorna [code]true[/code]
+## se agarrou.
+func try_climb() -> bool:
+	if not hero.can_grab_ladder():
+		return false
+	var up := hero.input.held(HeroInput.UP)
+	var down := hero.input.held(HeroInput.DOWN)
+	if up == down:
+		return false
+	var ladder := Ladder.near(hero, hero.global_position)
+	if ladder == null:
+		return false
+	var feet := hero.global_position.y
+	# Subir: tem de haver escada acima dos pés. Descer: só de cima do topo.
+	if up and feet <= ladder.top_y() + 6.0:
+		return false
+	if down and (not hero.grounded or feet > ladder.top_y() + 6.0):
+		return false
+	if down:
+		hero.global_position.y = ladder.top_y() + 2.0
+	transition_to(&"Climb")
+	return true
+
+
 ## Começa o gesto pedido no buffer (teclas 1 a 5), se o herói tem um naquela
 ## casa. Só vale parado no chão: quem chama são os estados Idle e Emote.
 func try_emote() -> bool:

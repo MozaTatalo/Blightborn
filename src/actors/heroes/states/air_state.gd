@@ -18,6 +18,8 @@ func physics_update(delta: float) -> void:
 		return
 	if hero.input_buffer.consume(&"attack") and not hero.combo.is_empty() and try_attack(0):
 		return
+	if try_climb():
+		return
 	if hero.velocity.y < 0.0 and not hero.input.held(HeroInput.JUMP):
 		hero.cut_jump()
 	hero.set_facing(hero.get_move_input())

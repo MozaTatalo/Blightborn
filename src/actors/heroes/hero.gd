@@ -53,6 +53,11 @@ const EMOTE_ACTIONS: Array[StringName] = [&"emote_1", &"emote_2", &"emote_3", &"
 @export_range(0.0, 1.0, 0.05) var air_control: float = 0.8
 ## Tempo (s) atravessando a plataforma ao descer por ela.
 @export var drop_time: float = 0.25
+## Escada de mão: velocidade (px/s) de subir e descer, força do pulo ao
+## soltar (fração do pulo normal) e tempo (s) sem agarrar de novo.
+@export var climb_speed: float = 96.0
+@export var ladder_jump: float = 0.8
+@export var ladder_regrab: float = 0.22
 
 @export_group("Esquiva")
 @export var dodge_speed: float = 300.0
@@ -189,6 +194,8 @@ var _air_jumps_left: int = 0
 var _drop_left: float = 0.0
 ## Pisando numa escada em rampa neste passo (ver [method steer_stairs]).
 var _on_stair: bool = false
+## Tempo (s) sem poder agarrar escada de mão de novo (acabou de soltar).
+var _ladder_block: float = 0.0
 var _prev_buttons: int = 0
 ## Botões que o jogo pediu pelo jogador (ver [method request_emote]).
 var _requested_buttons: int = 0
@@ -282,6 +289,7 @@ func _tick_timers(delta: float) -> void:
 		_drop_left -= delta
 		if _drop_left <= 0.0:
 			collision_mask |= SideView.PLATFORM_LAYER | SideView.STAIR_LAYER
+	_ladder_block = maxf(_ladder_block - delta, 0.0)
 	if _mercy_left > 0.0:
 		_mercy_left -= delta
 		if _mercy_left <= 0.0:
@@ -388,6 +396,17 @@ func cut_jump() -> void:
 func drop_through() -> void:
 	collision_mask &= ~(SideView.PLATFORM_LAYER | SideView.STAIR_LAYER)
 	_drop_left = drop_time
+
+
+## Dá para agarrar uma escada de mão agora? (Não logo depois de soltar uma.)
+func can_grab_ladder() -> bool:
+	return _ladder_block <= 0.0
+
+
+## Acabou de sair de uma escada de mão: um instante sem agarrar de novo,
+## para "cima" ainda apertado não prender o herói de volta.
+func block_ladder() -> void:
+	_ladder_block = ladder_regrab
 
 
 ## Decide, antes de mover, se as escadas em rampa ([Stairs]) seguram o herói
@@ -662,7 +681,7 @@ func save_state() -> Dictionary:
 		"grounded": grounded, "collision_mask": collision_mask,
 		"prev_buttons": _prev_buttons, "sprint_side": _sprint_side,
 		"dodge_cooldown": _dodge_cooldown_left, "skill_cooldowns": _skill_cooldowns.duplicate(),
-		"mercy": _mercy_left, "coyote": _coyote_left, "air_jumps": _air_jumps_left, "drop": _drop_left, "on_stair": _on_stair,
+		"mercy": _mercy_left, "coyote": _coyote_left, "air_jumps": _air_jumps_left, "drop": _drop_left, "on_stair": _on_stair, "ladder_block": _ladder_block,
 		"current_attack": current_attack, "unstoppable": unstoppable,
 		"perfect_dodge_awarded": perfect_dodge_awarded,
 		"pending_strikes": _pending_strikes.duplicate(true),
@@ -694,6 +713,7 @@ func load_state(state: Dictionary) -> void:
 	_air_jumps_left = state["air_jumps"]
 	_drop_left = state["drop"]
 	_on_stair = state.get("on_stair", false)
+	_ladder_block = state.get("ladder_block", 0.0)
 	current_attack = state["current_attack"]
 	unstoppable = state["unstoppable"]
 	perfect_dodge_awarded = state["perfect_dodge_awarded"]
