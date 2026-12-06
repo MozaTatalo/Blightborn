@@ -263,7 +263,7 @@ Duplas que se completam: escudeiro + besteiro; cuspidor no alto + rastejantes em
 ## Sala grande em andares (lição do Blasphemous)
 
 > [!info] Estado
-> Primeira sala feita assim: a Estrada dos Enforcados (Pátio das Forcas), na branch `claude/project-thread-wepczq`, aguardando o Italo.
+> As cinco salas do mundo aberto seguem esta receita (2026-12-06). A Estrada foi aprovada pelo Italo jogando; as outras quatro aguardam o retorno dele.
 
 No Blasphemous a tela vive cheia, mas quase nunca se luta com mais de três ou quatro de uma vez. O truque é a construção: a sala é empilhada em dois ou três andares ligados por escada de mão, e cada grupo de inimigos é dono do seu andar. Quem está embaixo vê o que o espera em cima, escolhe a hora de subir, e a escada vira o momento de tensão.
 
@@ -278,6 +278,14 @@ Regras que passam a valer para toda sala do mundo aberto:
 7. **Fichas de ataque** (já existiam): no máximo 2 atacando o mesmo herói ao mesmo tempo e 1 cuspindo; o resto cerca.
 
 Na Estrada: 18 carcaças (eram 5), em 7 bandos. A mecânica da escada está em [[Escada de Mao]].
+
+| Sala | Tamanho (antes → agora) | Andares | Escadas | Carcaças (antes → agora) |
+|---|---|---|---|---|
+| Estrada dos Enforcados | 1920 x 440 → 3200 x 600 | chão, andaimes, mirante | 5 | 5 → 18 |
+| Cisterna Seca | 1344 x 880 → 1920 x 900 | seis, com vão livre no meio e duas pontes | 11 | 7 → 23 |
+| Ossário | 1600 x 284 → 2400 x 468 | torre de chegada de três lances e duas alas | 7 | 6 → 10 (mais o chefe global) |
+| Adarve | 1700 x 420 → 3000 x 600 | muralha, ameias, galerias, mirante | 6 | 5 → 21 |
+| Nave do Colosso | 1100 x 520 → 1600 x 560 | arena lisa e duas galerias de fôlego | 2 | só o Colosso |
 
 Ferramenta para ver a sala inteira: `tools/tests/room_shots.gd` + `tools/tests/room_stitch.py`.
 

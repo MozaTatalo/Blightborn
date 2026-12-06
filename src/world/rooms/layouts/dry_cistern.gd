@@ -2,18 +2,17 @@ class_name DryCistern
 extends RefCounted
 ## Sala "Cisterna Seca": o grande poço vertical no meio do mundo.
 ##
-## Um retângulo alto, cheio de lajes e andaimes em ziguezague. Do chão
-## sobe-se até a porta do leste (a Nave do Colosso, a meia altura) e, mais
-## acima, até o vão no teto (o Adarve). No chão, um poço leva ao Ossário.
-## Sete carcaças: duas no chão e uma em cada laje larga.
-##
-## Regra de construção: cada degrau sobe [constant RoomLayout.STEP] px.
-## Andaime (madeira) pode ficar por cima do degrau de baixo, porque se pula
-## por dentro dele; laje (pedra) é maciça e precisa de ar livre ao lado.
+## Um poço largo de seis andares (138 px cada), com um vão livre no meio:
+## galerias de andaime dos dois lados, saliências de pedra presas às
+## paredes e duas pontes de tábua. Sobe-se por escadas de mão, que trocam de
+## lado a cada andar; cada andar tem o seu bando. Do chão, o poço do meio
+## leva ao Ossário; a porta do leste (Nave do Colosso) fica no 3º andar e o
+## vão do teto (Adarve) em cima da galeria da direita.
 
-const SIZE := Vector2(1344.0, 880.0)
-const PIT := Vector2(620.0, 724.0)
-const TOP_GAP := Vector2(860.0, 964.0)
+const SIZE := Vector2(1920.0, 900.0)
+const TIER := 138.0
+const PIT := Vector2(860.0, 964.0)
+const TOP_GAP := Vector2(1160.0, 1264.0)
 const SCATTER: Array[StringName] = [
 	&"pebbles_11", &"pebbles_12", &"pebbles_11", &"bones_0", &"bones_1", &"ribs", &"planks", &"skull", &"weeds_0",
 ]
@@ -22,7 +21,6 @@ const SCATTER: Array[StringName] = [
 static func build() -> RoomLayout:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 4102
-	var step := RoomLayout.STEP
 	var room := RoomLayout.new()
 	room.id = &"dry_cistern"
 	room.title = "Cisterna Seca"
@@ -34,32 +32,41 @@ static func build() -> RoomLayout:
 	room.add_ground(0.0, PIT.x)
 	room.add_ground(PIT.y, SIZE.x)
 
-	# Subida até a porta do leste (degraus 1 a 8).
-	room.add_platform(140.0, step * 1, 150.0)
-	room.add_block(330.0, step * 2, 170.0)
-	room.add_platform(540.0, step * 3, 210.0)
-	room.add_block(790.0, step * 4, 190.0)
-	room.add_platform(1020.0, step * 5, 150.0)
-	room.add_block(1200.0, step * 6, 144.0)
-	room.add_platform(1040.0, step * 7, 170.0)
-	room.add_block(1230.0, step * 8, 114.0)
-	# Dali para cima, de volta para a esquerda e até o vão do teto (9 a 18).
-	room.add_platform(1050.0, step * 9, 170.0)
-	room.add_block(800.0, step * 10, 220.0)
-	room.add_platform(570.0, step * 11, 200.0)
-	room.add_block(310.0, step * 12, 220.0)
-	room.add_platform(100.0, step * 13, 180.0)
-	room.add_platform(250.0, step * 14, 170.0)
-	room.add_platform(450.0, step * 15, 180.0)
-	room.add_block(660.0, step * 16, 180.0)
-	room.add_platform(850.0, step * 17, 124.0)
-	room.add_platform(868.0, step * 18, 88.0)
+	# Galerias de andaime, da esquerda e da direita do vão do meio. As do
+	# 2º e do 4º andar atravessam o vão: são as pontes.
+	room.add_platform(260.0, TIER, 560.0)
+	room.add_platform(1000.0, TIER, 700.0)
+	room.add_platform(360.0, TIER * 2.0, 1200.0)
+	room.add_platform(300.0, TIER * 3.0, 480.0)
+	room.add_platform(1040.0, TIER * 3.0, 600.0)
+	room.add_platform(340.0, TIER * 4.0, 1160.0)
+	room.add_platform(420.0, TIER * 5.0, 360.0)
+	room.add_platform(1000.0, TIER * 5.0, 400.0)
+	# O último lance, debaixo do vão do teto.
+	room.add_platform(1150.0, TIER * 6.0, 124.0)
+	# Saliências de pedra, presas às paredes.
+	room.add_block(0.0, TIER * 2.0, 300.0)
+	room.add_block(0.0, TIER * 4.0, 260.0)
+	room.add_block(1640.0, TIER * 3.0, 280.0)
+
+	# Escadas: duas por andar, em lados trocados.
+	room.add_ladder(300.0, 0.0, TIER)
+	room.add_ladder(1660.0, 0.0, TIER)
+	room.add_ladder(780.0, TIER, TIER * 2.0)
+	room.add_ladder(1040.0, TIER, TIER * 2.0)
+	room.add_ladder(400.0, TIER * 2.0, TIER * 3.0)
+	room.add_ladder(1520.0, TIER * 2.0, TIER * 3.0)
+	room.add_ladder(740.0, TIER * 3.0, TIER * 4.0)
+	room.add_ladder(1080.0, TIER * 3.0, TIER * 4.0)
+	room.add_ladder(460.0, TIER * 4.0, TIER * 5.0)
+	room.add_ladder(1360.0, TIER * 4.0, TIER * 5.0)
+	room.add_ladder(1180.0, TIER * 5.0, TIER * 6.0)
 
 	# Tábuas sobre a boca do poço: fica-se em cima; baixo + pulo desce.
 	room.add_platform(PIT.x, 0.0, PIT.y - PIT.x)
 
 	room.add_side_exit(&"west", RoomExit.Edge.LEFT, 0.0, &"hanged_road", &"east", "Estrada dos Enforcados")
-	room.add_side_exit(&"east", RoomExit.Edge.RIGHT, step * 8, &"colossus_nave", &"west", "Nave do Colosso")
+	room.add_side_exit(&"east", RoomExit.Edge.RIGHT, TIER * 3.0, &"colossus_nave", &"west", "Nave do Colosso")
 	room.add_bottom_exit(&"pit", PIT.x, PIT.y, PIT.x - 26.0, &"ossuary", &"top", "Ossário")
 	room.add_top_exit(&"top", TOP_GAP.x, TOP_GAP.y, &"rampart", &"pit", "Adarve")
 
@@ -68,17 +75,30 @@ static func build() -> RoomLayout:
 	# O poço do Ossário respira verde enquanto a Mãe das Carcaças está desperta.
 	room.add_omen((PIT.x + PIT.y) * 0.5, -14.0, Color(0.45, 1.0, 0.3), &"", 110.0)
 
-	room.add_spawn(&"cistern_floor_1", &"husk", 260.0, 0.0, 90.0)
-	room.add_spawn(&"cistern_floor_2", &"husk", 1010.0, 0.0, 110.0)
-	room.add_spawn(&"cistern_slab_2", &"husk", 415.0, step * 2, 50.0)
-	room.add_spawn(&"cistern_slab_4", &"husk", 885.0, step * 4, 60.0)
-	room.add_spawn(&"cistern_slab_10", &"husk", 910.0, step * 10, 70.0)
-	room.add_spawn(&"cistern_slab_12", &"husk", 420.0, step * 12, 70.0)
-	room.add_spawn(&"cistern_slab_16", &"husk", 750.0, step * 16, 55.0)
+	# Um bando por andar e por lado. As chegadas (porta do oeste, poço,
+	# porta do leste e vão do teto) ficam limpas.
+	room.add_pack(&"floor_west", &"husk",
+			[Vector3(430.0, 0.0, 60.0), Vector3(540.0, 0.0, 60.0), Vector3(650.0, 0.0, 50.0)])
+	room.add_pack(&"floor_east", &"husk",
+			[Vector3(1240.0, 0.0, 60.0), Vector3(1400.0, 0.0, 70.0), Vector3(1560.0, 0.0, 60.0)])
+	room.add_pack(&"first_west", &"husk",
+			[Vector3(480.0, TIER, 60.0), Vector3(660.0, TIER, 60.0)])
+	room.add_pack(&"first_east", &"husk",
+			[Vector3(1180.0, TIER, 60.0), Vector3(1340.0, TIER, 60.0), Vector3(1500.0, TIER, 60.0)])
+	room.add_pack(&"second", &"husk",
+			[Vector3(560.0, TIER * 2.0, 70.0), Vector3(900.0, TIER * 2.0, 60.0), Vector3(1280.0, TIER * 2.0, 70.0)])
+	room.add_pack(&"third_west", &"husk",
+			[Vector3(520.0, TIER * 3.0, 60.0), Vector3(640.0, TIER * 3.0, 50.0)])
+	room.add_pack(&"third_east", &"husk",
+			[Vector3(1200.0, TIER * 3.0, 60.0), Vector3(1380.0, TIER * 3.0, 60.0)])
+	room.add_pack(&"fourth", &"husk",
+			[Vector3(600.0, TIER * 4.0, 70.0), Vector3(900.0, TIER * 4.0, 60.0), Vector3(1220.0, TIER * 4.0, 60.0)])
+	room.add_pack(&"fifth", &"husk",
+			[Vector3(560.0, TIER * 5.0, 50.0), Vector3(690.0, TIER * 5.0, 50.0)])
 	# Saqueadores: a cisterna é passagem, e eles disputam o chão com a praga.
-	room.add_raider(&"cistern_raider_1", 620.0)
-	room.add_raider(&"cistern_raider_2", 1140.0)
-	room.add_raider(&"cistern_raider_3", 150.0, 0.0, 80.0, true)
+	room.add_raider(&"cistern_raider_1", 760.0)
+	room.add_raider(&"cistern_raider_2", 1100.0)
+	room.add_raider(&"cistern_raider_3", 1760.0, 0.0, 80.0, true)
 
 	# As três entradas: o arco de serviço (Estrada), o portal do Colosso e
 	# a boca da cripta (Ossário).
@@ -88,33 +108,32 @@ static func build() -> RoomLayout:
 	# calha e fuste), encaixada na parede de tijolo.
 	room.add_facade(&"gate_aqueduct_in", 0.0)
 	room.add_gateway(&"west", 30.0, 62.0, false, 251.0)
-	room.add_facade(&"gate_colossus", SIZE.x, step * 8)
+	room.add_facade(&"gate_colossus", SIZE.x, TIER * 3.0)
 	room.add_gateway(&"east", 30.0, 82.0, false, 151.0)
 	# As velas do portal só ardem enquanto o Colosso está de pé.
-	room.add_omen(SIZE.x - 30.0, step * 8 + 50.0, Color(1.0, 0.22, 0.16), &"colossus_nave", 90.0)
-	room.add_prop(&"crypt_hatch", 776.0)
+	room.add_omen(SIZE.x - 30.0, TIER * 3.0 + 50.0, Color(1.0, 0.22, 0.16), &"colossus_nave", 90.0)
+	room.add_prop(&"crypt_hatch", PIT.y + 52.0)
 	# As raízes que se veem do Ossário descem por este poço.
 	room.add_dangling(&"hang_roots", (PIT.x + PIT.y) * 0.5, -3.0, false, true)
 	# A escada desce do Adarve até o andaime de cima.
 	room.add_hanging(&"hang_ladder", (TOP_GAP.x + TOP_GAP.y) * 0.5, -36.0)
-	room.add_prop(&"brazier", 100.0)
-	room.add_prop(&"pillar", 210.0)
-	room.add_prop(&"well", 470.0)
-	room.add_prop(&"skull_pile", 560.0)
-	room.add_prop(&"rubble_1", 846.0)
-	room.add_prop(&"pillar", 884.0)
-	room.add_prop(&"statue_broken", 1100.0)
-	room.add_prop(&"brazier", 1290.0)
-	room.add_prop(&"brazier", 470.0, step * 2)
-	room.add_prop(&"brazier", 820.0, step * 4)
-	room.add_prop(&"crate", 1310.0, step * 6)
-	room.add_prop(&"brazier", 1250.0, step * 8)
-	room.add_prop(&"brazier", 990.0, step * 10)
-	room.add_prop(&"candles", 840.0, step * 10)
-	room.add_prop(&"brazier", 340.0, step * 12)
-	room.add_prop(&"barrel_broken", 500.0, step * 12)
-	room.add_prop(&"brazier", 810.0, step * 16)
-	room.add_prop(&"stake_skull", 690.0, step * 16)
-	room.scatter(rng, SCATTER, 12.0, PIT.x - 8.0, 14)
-	room.scatter(rng, SCATTER, PIT.y + 8.0, SIZE.x - 12.0, 14)
+	room.add_prop(&"brazier", 110.0)
+	room.add_prop(&"pillar", 220.0)
+	room.add_prop(&"well", 560.0)
+	room.add_prop(&"skull_pile", 720.0)
+	room.add_prop(&"rubble_1", 1120.0)
+	room.add_prop(&"pillar", 1240.0)
+	room.add_prop(&"statue_broken", 1480.0)
+	room.add_prop(&"pillar", 1740.0)
+	room.add_prop(&"brazier", 1860.0)
+	room.add_prop(&"brazier", 60.0, TIER * 2.0)
+	room.add_prop(&"barrel_broken", 150.0, TIER * 2.0)
+	room.add_prop(&"candles", 230.0, TIER * 2.0)
+	room.add_prop(&"brazier", 60.0, TIER * 4.0)
+	room.add_prop(&"stake_skull", 150.0, TIER * 4.0)
+	room.add_prop(&"brazier", 1700.0, TIER * 3.0)
+	room.add_prop(&"crate", 1770.0, TIER * 3.0)
+	room.add_prop(&"brazier", 1100.0, TIER * 5.0)
+	room.scatter(rng, SCATTER, 12.0, PIT.x - 8.0, 18)
+	room.scatter(rng, SCATTER, PIT.y + 8.0, SIZE.x - 12.0, 20)
 	return room

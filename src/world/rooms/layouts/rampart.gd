@@ -2,13 +2,16 @@ class_name Rampart
 extends RefCounted
 ## Sala "Adarve": o alto da muralha, a céu aberto, em cima da Cisterna.
 ##
-## Chega-se subindo pelo poço da esquerda. Ameias em degraus, dois andaimes
-## e cinco carcaças de sentinela. No fim, à direita, o piso cedeu: a queda
-## dá direto na Nave do Colosso, por cima do chefe. Só desce.
+## Chega-se subindo pelo poço da esquerda. Comprido e em andares: o chão da
+## muralha, as ameias (um e dois degraus), as galerias de madeira dos
+## vigias 138 px acima e um mirante. Cada bando guarda um andar. No fim, à
+## direita, o piso cedeu: a queda dá direto na Nave do Colosso, por cima do
+## chefe. Só desce.
 
-const SIZE := Vector2(1700.0, 420.0)
+const SIZE := Vector2(3000.0, 600.0)
+const TIER := 138.0
 const PIT := Vector2(200.0, 304.0)
-const DROP := Vector2(1480.0, 1584.0)
+const DROP := Vector2(2780.0, 2884.0)
 const SCATTER: Array[StringName] = [
 	&"pebbles_11", &"pebbles_12", &"pebbles_11", &"bones_2", &"planks", &"sword_broken", &"shield_broken", &"weeds_0",
 ]
@@ -29,13 +32,29 @@ static func build() -> RoomLayout:
 	room.add_ground(0.0, PIT.x)
 	room.add_ground(PIT.y, DROP.x)
 	room.add_ground(DROP.y, SIZE.x)
-	# Ameias: sobe um, sobe outro, desce.
-	room.add_ground(480.0, 600.0, step)
-	room.add_ground(600.0, 760.0, step * 2)
-	room.add_ground(760.0, 860.0, step)
-	room.add_ground(1080.0, 1240.0, step)
-	room.add_platform(900.0, 54.0, 140.0)
-	room.add_platform(1262.0, 54.0, 130.0)
+	# Ameias: a grande, no meio do caminho, e a baixa, mais adiante.
+	room.add_ground(700.0, 800.0, step)
+	room.add_ground(800.0, 1200.0, step * 2.0)
+	room.add_ground(1200.0, 1300.0, step)
+	room.add_ground(1900.0, 2300.0, step)
+
+	# As galerias dos vigias: o caminho de cima, de ponta a ponta.
+	room.add_platform(420.0, TIER, 260.0)
+	room.add_platform(700.0, step + TIER, 100.0)
+	room.add_platform(840.0, step * 2.0 + TIER, 340.0)
+	room.add_platform(1220.0, step + TIER, 80.0)
+	room.add_platform(1420.0, TIER, 460.0)
+	room.add_platform(1920.0, step + TIER, 340.0)
+	room.add_platform(2380.0, TIER, 260.0)
+	# O mirante.
+	room.add_platform(1500.0, TIER * 2.0, 160.0)
+
+	room.add_ladder(445.0, 0.0, TIER)
+	room.add_ladder(865.0, step * 2.0, step * 2.0 + TIER)
+	room.add_ladder(1445.0, 0.0, TIER)
+	room.add_ladder(1635.0, TIER, TIER * 2.0)
+	room.add_ladder(2235.0, step, step + TIER)
+	room.add_ladder(2615.0, 0.0, TIER)
 
 	# Tábuas sobre os dois poços: fica-se em cima; baixo + pulo desce.
 	room.add_platform(PIT.x, 0.0, PIT.y - PIT.x)
@@ -44,41 +63,59 @@ static func build() -> RoomLayout:
 	room.add_bottom_exit(&"pit", PIT.x, PIT.y, PIT.y + 28.0, &"dry_cistern", &"top", "Cisterna Seca")
 	room.add_bottom_exit(&"drop", DROP.x, DROP.y, DROP.x - 28.0, &"colossus_nave", &"top", "Nave do Colosso")
 
-	room.add_spawn(&"rampart_1", &"husk", 410.0, 0.0, 50.0)
-	room.add_spawn(&"rampart_2", &"husk", 680.0, step * 2, 60.0)
-	room.add_spawn(&"rampart_3", &"husk", 970.0, 0.0, 80.0)
-	room.add_spawn(&"rampart_4", &"husk", 1160.0, step, 60.0)
-	room.add_spawn(&"rampart_5", &"husk", 1390.0, 0.0, 60.0)
-	room.add_raider(&"rampart_raider_1", 820.0)
-	room.add_raider(&"rampart_raider_2", 1280.0, 0.0, 80.0, true)
+	# Sentinelas: um bando por andar. A chegada (o poço da esquerda) é limpa.
+	room.add_pack(&"gate", &"husk",
+			[Vector3(590.0, 0.0, 50.0), Vector3(560.0, TIER, 50.0)])
+	room.add_pack(&"battlement", &"husk",
+			[Vector3(900.0, step * 2.0, 50.0), Vector3(1020.0, step * 2.0, 60.0), Vector3(1140.0, step * 2.0, 50.0)])
+	room.add_pack(&"battlement_top", &"husk",
+			[Vector3(980.0, step * 2.0 + TIER, 60.0), Vector3(1110.0, step * 2.0 + TIER, 50.0)])
+	room.add_pack(&"yard", &"husk",
+			[Vector3(1480.0, 0.0, 60.0), Vector3(1640.0, 0.0, 70.0), Vector3(1800.0, 0.0, 60.0)])
+	room.add_pack(&"gallery", &"husk",
+			[Vector3(1720.0, TIER, 60.0), Vector3(1840.0, TIER, 40.0)])
+	room.add_pack(&"low_wall", &"husk",
+			[Vector3(1980.0, step, 50.0), Vector3(2110.0, step, 60.0), Vector3(2230.0, step, 50.0)])
+	room.add_pack(&"low_wall_top", &"husk",
+			[Vector3(2020.0, step + TIER, 50.0), Vector3(2150.0, step + TIER, 50.0)])
+	room.add_pack(&"breach", &"husk",
+			[Vector3(2440.0, 0.0, 60.0), Vector3(2600.0, 0.0, 60.0), Vector3(2480.0, TIER, 50.0)])
+	room.add_raider(&"rampart_raider_1", 1360.0)
+	room.add_raider(&"rampart_raider_2", 2700.0, 0.0, 60.0, true)
 
-	# O parapeito: baixo e falhado.
-	# Torres do adarve, atrás do muro.
+	# O parapeito: baixo e falhado. Torres do adarve, atrás do muro.
 	room.add_prop(&"tower_hoarding", 396.0)
-	room.add_prop(&"tower_crest", 940.0)
+	room.add_prop(&"tower_crest", 1360.0)
+	room.add_prop(&"tower_hoarding", 2330.0)
 	room.add_wall_row(rng, 0, 6, 1.0, 2.6)
-	room.add_wall_row(rng, 10, 15, 0.0, 1.6)
-	room.add_wall_row(rng, 27, 34, 0.0, 2.0)
-	room.add_wall_row(rng, 39, 46, 0.0, 1.6)
-	room.add_wall_row(rng, 50, 53, 1.0, 2.6)
+	room.add_wall_row(rng, 10, 20, 0.0, 1.6)
+	room.add_wall_row(rng, 41, 58, 0.0, 2.0)
+	room.add_wall_row(rng, 74, 86, 0.0, 1.6)
+	room.add_wall_row(rng, 91, 93, 1.0, 2.6)
 	room.add_prop(&"brazier", 70.0)
-	room.add_prop(&"trapdoor", 146.0, 0.0, true)
+	room.add_prop(&"trapdoor", PIT.x - 54.0, 0.0, true)
 	# O que se vê pendurado lá embaixo começa aqui, na boca de cada poço.
 	room.add_dangling(&"hang_ladder", (PIT.x + PIT.y) * 0.5, -5.0)
 	room.add_dangling(&"hang_beams", (DROP.x + DROP.y) * 0.5, -5.0)
 	room.add_prop(&"crate", 326.0)
 	room.add_prop(&"barrel", 352.0)
-	room.add_prop(&"stake_skull", 440.0)
-	room.add_prop(&"brazier", 540.0, step)
-	room.add_prop(&"statue_broken", 700.0, step * 2)
-	room.add_prop(&"brazier", 1000.0)
-	room.add_prop(&"rubble_1", 1120.0, step)
-	room.add_prop(&"gibbet", 1330.0)
-	room.add_prop(&"floor_collapse", 1424.0)
-	room.add_prop(&"brazier", 1640.0)
-	room.add_prop(&"stake_body", 1676.0)
+	room.add_prop(&"stake_skull", 640.0)
+	room.add_prop(&"brazier", 750.0, step)
+	room.add_prop(&"statue_broken", 1060.0, step * 2.0)
+	room.add_prop(&"brazier", 1160.0, step * 2.0 + TIER)
+	room.add_prop(&"gibbet", 1560.0)
+	room.add_prop(&"brazier", 1560.0, TIER * 2.0)
+	room.add_prop(&"stake_body", 1870.0)
+	room.add_prop(&"rubble_1", 2060.0, step)
+	room.add_prop(&"brazier", 2280.0, step)
+	room.add_prop(&"gibbet", 2520.0, TIER)
+	room.add_prop(&"floor_collapse", DROP.x - 56.0)
+	room.add_prop(&"brazier", SIZE.x - 60.0)
+	room.add_prop(&"stake_body", SIZE.x - 24.0)
 	room.scatter(rng, SCATTER, 12.0, PIT.x - 8.0, 4)
-	room.scatter(rng, SCATTER, PIT.y + 8.0, 474.0, 5)
-	room.scatter(rng, SCATTER, 866.0, 1074.0, 6)
-	room.scatter(rng, SCATTER, 1246.0, DROP.x - 8.0, 6)
+	room.scatter(rng, SCATTER, PIT.y + 8.0, 694.0, 8)
+	room.scatter(rng, SCATTER, 806.0, 1194.0, 8, step * 2.0)
+	room.scatter(rng, SCATTER, 1306.0, 1894.0, 12)
+	room.scatter(rng, SCATTER, 1906.0, 2294.0, 8, step)
+	room.scatter(rng, SCATTER, 2306.0, DROP.x - 8.0, 9)
 	return room

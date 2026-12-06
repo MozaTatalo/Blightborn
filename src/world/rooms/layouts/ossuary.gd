@@ -2,11 +2,14 @@ class_name Ossuary
 extends RefCounted
 ## Sala "Ossário": a cripta debaixo da Cisterna. Beco sem saída.
 ##
-## Baixa e comprida. Chega-se caindo pelo vão do teto, em cima de uma torre
-## de andaimes no meio; sai-se subindo por ela. É o ninho: seis carcaças,
-## o melhor lugar para juntar cinzas e o pior para se distrair.
+## Baixa e bem comprida, em dois andares. Chega-se caindo pelo vão do teto,
+## em cima de uma torre de andaimes de três lances no meio (limpa: é a
+## chegada); sai-se subindo por ela, de escada. Os bandos moram nas duas
+## alas, no chão e nas galerias. É a sala do chefe global.
 
-const TOP_GAP := Vector2(748.0, 852.0)
+const SIZE := Vector2(2400.0, 468.0)
+const TIER := 138.0
+const TOP_GAP := Vector2(1148.0, 1252.0)
 const SCATTER: Array[StringName] = [
 	&"bones_0", &"bones_1", &"bones_2", &"ribs", &"skull", &"skull", &"bones_1", &"pebbles_11", &"shield_broken", &"sword_broken",
 ]
@@ -15,58 +18,68 @@ const SCATTER: Array[StringName] = [
 static func build() -> RoomLayout:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 4103
-	var step := RoomLayout.STEP
 	var room := RoomLayout.new()
 	room.id = &"ossuary"
 	room.title = "Ossário"
 	room.subtitle = "os mortos antigos, e os novos por cima"
-	# Cinco degraus até o andaime do topo, mais a folga do pulo para sair.
-	room.size = Vector2(1600.0, step * 5 + 54.0)
+	room.size = SIZE
 	room.darkness = Color(0.46, 0.46, 0.58)
-	room.add_back_wall(0.0, 0.0, room.size.x, room.size.y)
+	room.add_back_wall(0.0, 0.0, SIZE.x, SIZE.y)
+	room.add_ground(0.0, SIZE.x)
 
-	room.add_ground(0.0, room.size.x)
-	# A torre do meio, simétrica: dá para subir pelos dois lados.
-	room.add_platform(740.0, step * 5, 120.0)
-	room.add_platform(600.0, step * 4, 150.0)
-	room.add_platform(860.0, step * 4, 150.0)
-	room.add_platform(470.0, step * 3, 140.0)
-	room.add_platform(1000.0, step * 3, 140.0)
-	room.add_block(300.0, step * 2, 170.0)
-	room.add_block(1140.0, step * 2, 170.0)
-	room.add_platform(170.0, step * 1, 130.0)
-	room.add_platform(1310.0, step * 1, 130.0)
+	# A torre do meio, por onde se chega e se sai: três andares de andaime
+	# debaixo do poço da Cisterna.
+	room.add_platform(900.0, TIER, 600.0)
+	room.add_platform(1000.0, TIER * 2.0, 400.0)
+	room.add_platform(1138.0, TIER * 3.0, 124.0)
+	room.add_ladder(930.0, 0.0, TIER)
+	room.add_ladder(1470.0, 0.0, TIER)
+	room.add_ladder(1030.0, TIER, TIER * 2.0)
+	room.add_ladder(1370.0, TIER, TIER * 2.0)
+	room.add_ladder(1200.0, TIER * 2.0, TIER * 3.0)
+	# As duas alas: uma saliência de pedra na parede e uma galeria.
+	room.add_block(0.0, TIER, 300.0)
+	room.add_platform(380.0, TIER, 340.0)
+	room.add_ladder(410.0, 0.0, TIER)
+	room.add_block(2100.0, TIER, 300.0)
+	room.add_platform(1680.0, TIER, 340.0)
+	room.add_ladder(1990.0, 0.0, TIER)
 
 	room.add_top_exit(&"top", TOP_GAP.x, TOP_GAP.y, &"dry_cistern", &"pit", "Cisterna Seca")
 
-	room.add_spawn(&"ossuary_1", &"husk", 120.0, 0.0, 70.0)
-	room.add_spawn(&"ossuary_2", &"husk", 385.0, step * 2, 55.0)
-	room.add_spawn(&"ossuary_3", &"husk", 640.0, 0.0, 80.0)
-	room.add_spawn(&"ossuary_4", &"husk", 980.0, 0.0, 80.0)
-	room.add_spawn(&"ossuary_5", &"husk", 1225.0, step * 2, 55.0)
-	room.add_spawn(&"ossuary_6", &"husk", 1490.0, 0.0, 70.0)
+	# A torre é limpa (é a chegada); os bandos moram nas alas.
+	room.add_pack(&"west_floor", &"husk",
+			[Vector3(260.0, 0.0, 70.0), Vector3(480.0, 0.0, 70.0), Vector3(700.0, 0.0, 60.0)])
+	room.add_pack(&"west_gallery", &"husk",
+			[Vector3(500.0, TIER, 60.0), Vector3(640.0, TIER, 50.0)])
+	room.add_pack(&"east_floor", &"husk",
+			[Vector3(1700.0, 0.0, 60.0), Vector3(1920.0, 0.0, 70.0), Vector3(2140.0, 0.0, 70.0)])
+	room.add_pack(&"east_gallery", &"husk",
+			[Vector3(1760.0, TIER, 50.0), Vector3(1900.0, TIER, 60.0)])
 	# O chefe global da região dorme aqui embaixo. Quase nunca acorda.
-	room.add_global_boss(&"plague_mother", &"plague_mother", WorldAtlas.GLOBAL_BOSS_TITLE, 800.0)
+	room.add_global_boss(&"plague_mother", &"plague_mother", WorldAtlas.GLOBAL_BOSS_TITLE, 1200.0)
 
 	room.add_hanging(&"hang_roots", (TOP_GAP.x + TOP_GAP.y) * 0.5, -16.0)
 	room.add_prop(&"statue", 50.0)
-	room.add_prop(&"candles", 90.0)
-	room.add_prop(&"skull_pile", 150.0)
-	room.add_prop(&"brazier", 250.0)
-	room.add_prop(&"grave_slab", 330.0)
-	room.add_prop(&"pillar", 440.0)
-	room.add_prop(&"skull_pile", 540.0)
-	room.add_prop(&"candles", 760.0)
-	room.add_prop(&"altar", 800.0)
-	room.add_prop(&"candles", 842.0)
-	room.add_prop(&"skull_pile", 1060.0)
-	room.add_prop(&"pillar", 1160.0)
-	room.add_prop(&"grave_slab", 1270.0)
-	room.add_prop(&"brazier", 1350.0)
-	room.add_prop(&"skull_pile", 1420.0)
-	room.add_prop(&"blight_medium", 1520.0)
-	room.add_prop(&"blight_large", 1568.0)
-	room.add_prop(&"candles", 360.0, step * 2)
-	room.add_prop(&"candles", 1250.0, step * 2)
-	room.scatter(rng, SCATTER, 12.0, room.size.x - 12.0, 52)
+	room.add_prop(&"candles", 96.0)
+	room.add_prop(&"skull_pile", 170.0)
+	room.add_prop(&"brazier", 330.0)
+	room.add_prop(&"grave_slab", 560.0)
+	room.add_prop(&"pillar", 760.0)
+	room.add_prop(&"skull_pile", 840.0)
+	room.add_prop(&"candles", 1150.0)
+	room.add_prop(&"altar", 1200.0)
+	room.add_prop(&"candles", 1250.0)
+	room.add_prop(&"skull_pile", 1560.0)
+	room.add_prop(&"pillar", 1640.0)
+	room.add_prop(&"grave_slab", 1840.0)
+	room.add_prop(&"brazier", 2070.0)
+	room.add_prop(&"skull_pile", 2200.0)
+	room.add_prop(&"blight_medium", 2310.0)
+	room.add_prop(&"blight_large", 2364.0)
+	room.add_prop(&"candles", 80.0, TIER)
+	room.add_prop(&"brazier", 200.0, TIER)
+	room.add_prop(&"candles", 2320.0, TIER)
+	room.add_prop(&"brazier", 2200.0, TIER)
+	room.scatter(rng, SCATTER, 12.0, SIZE.x - 12.0, 78)
 	return room

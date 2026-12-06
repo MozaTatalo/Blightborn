@@ -2,9 +2,9 @@
 
 Uso: python tools/tests/room_stitch.py /tmp/sala saida.png
 
-O nome de cada captura diz onde a câmera estava. A fila de baixo fica sempre
-encostada no fundo da sala (o número dela vem com a folga do piso da câmera
-e não vale); as filas de cima usam a altura do nome.
+O nome de cada captura diz onde a câmera estava. Só a altura da fila mais alta vale (a
+câmera encosta no teto); nas outras o número vem com a folga do piso da
+câmera, então elas são postas a distâncias iguais entre o fundo e o alto.
 """
 import re
 import sys
@@ -28,9 +28,11 @@ sheet = Image.new("RGB", (width, height))
 for x, _, image in rows[0]:
     sheet.paste(image, (x, height - tile_height))
 top = height - tile_height
-for row in sorted(rows)[1:]:
-    scale = rows[row][0][2].width / 640
-    best = max(height - tile_height - round(rows[row][0][1]), 0)
+order = sorted(rows)
+highest = rows[order[-1]][0][1]
+for step, row in enumerate(order[1:], start=1):
+    # As filas ficam a distâncias iguais entre o fundo e o alto da sala.
+    best = max(height - tile_height - round(highest * step / (len(order) - 1)), 0)
     upper = Image.new("RGB", (width, tile_height))
     for x, _, image in rows[row]:
         upper.paste(image, (x, 0))
