@@ -66,6 +66,18 @@ const SKY_BANDS := 14
 
 var _painter: Node2D
 var _sky: Texture2D
+## Corvos que cruzam o céu de vez em quando: intervalo entre bandos (s),
+## velocidade (px/s) e a cor (silhueta).
+const CROW_GAP := Vector2(14.0, 40.0)
+const CROW_SPEED := Vector2(38.0, 60.0)
+const CROW := Color(0.05, 0.055, 0.07)
+## Os dois quadros do bater de asas, em pixels (x, y) a partir do corpo.
+const CROW_UP: Array[Vector2i] = [Vector2i(-3, -2), Vector2i(-2, -1), Vector2i(-1, 0), Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, -1), Vector2i(3, -2), Vector2i(0, 1)]
+const CROW_DOWN: Array[Vector2i] = [Vector2i(-3, 1), Vector2i(-2, 0), Vector2i(-1, 0), Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0), Vector2i(3, 1), Vector2i(0, 1)]
+
+var _crows: Array[Dictionary] = []
+var _crow_wait: float = 6.0
+var _rng := RandomNumberGenerator.new()
 var _strips: Array = []
 var _textures: Array[Texture2D] = []
 var _floor_sink: float = 6.0
@@ -88,8 +100,33 @@ func _ready() -> void:
 	add_child(_painter)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_fly_crows(delta)
 	_painter.queue_redraw()
+
+
+## Solta um bando pequeno (1 a 3) de tempos em tempos, de um lado da tela ao
+## outro, no alto do céu; o bando some ao sair da tela.
+func _fly_crows(delta: float) -> void:
+	var width := get_viewport().get_visible_rect().size.x
+	for crow: Dictionary in _crows:
+		crow["x"] = float(crow["x"]) + float(crow["speed"]) * delta
+		crow["t"] = float(crow["t"]) + delta
+	_crows = _crows.filter(func(crow: Dictionary) -> bool: return float(crow["x"]) > -40.0 and float(crow["x"]) < width + 40.0)
+	_crow_wait -= delta
+	if _crow_wait > 0.0:
+		return
+	_crow_wait = _rng.randf_range(CROW_GAP.x, CROW_GAP.y)
+	var leftward := _rng.randf() < 0.5
+	var speed := _rng.randf_range(CROW_SPEED.x, CROW_SPEED.y) * (-1.0 if leftward else 1.0)
+	var height := _rng.randf_range(0.12, 0.38)
+	for index: int in _rng.randi_range(1, 3):
+		_crows.append({
+			"x": (width + 20.0 if leftward else -20.0) - signf(speed) * index * _rng.randf_range(10.0, 18.0),
+			"y": height + index * _rng.randf_range(-0.02, 0.03),
+			"speed": speed * _rng.randf_range(0.95, 1.05),
+			"t": _rng.randf() * 0.4,
+		})
 
 
 func _paint() -> void:
@@ -112,6 +149,7 @@ func _paint() -> void:
 			var from := floorf(sky_start + band * index)
 			_painter.draw_rect(Rect2(0.0, from, size.x, floorf(sky_start + band * (index + 1)) - from), color)
 	_paint_orbs(size.x, horizon)
+	_paint_crows(size)
 	for index: int in _strips.size():
 		var strip: Dictionary = _strips[index]
 		var texture := _textures[index]
@@ -146,3 +184,11 @@ func _paint_orbs(width: float, horizon: float) -> void:
 		_painter.draw_texture(_sun, (center + swing - _sun.get_size() * 0.5).round(), tone)
 	if swing.y > -30.0:
 		_painter.draw_texture(_moon, (center - swing - _moon.get_size() * 0.5).round())
+
+
+func _paint_crows(size: Vector2) -> void:
+	for crow: Dictionary in _crows:
+		var body := Vector2(roundf(float(crow["x"])), roundf(float(crow["y"]) * size.y))
+		var shape := CROW_UP if fmod(float(crow["t"]), 0.36) < 0.18 else CROW_DOWN
+		for pixel: Vector2i in shape:
+			_painter.draw_rect(Rect2(body + Vector2(pixel), Vector2.ONE), CROW)

@@ -404,9 +404,9 @@ func add_back_wall(x: float, base: float, width: float, height: float, crowned: 
 
 ## Tamanho de um arco aberto na parede do fundo, a margem de pedra de cada
 ## lado do vão e onde começa o arco (as mesmas medidas de window_frame.png).
-const WINDOW_SIZE := Vector2(160.0, 280.0)
-const WINDOW_MARGIN := 24.0
-const WINDOW_TOP := 20.0
+const WINDOW_SIZE := Vector2(104.0, 184.0)
+const WINDOW_MARGIN := 20.0
+const WINDOW_TOP := 14.0
 
 
 ## Abre um arco na parede do fundo: x da ponta esquerda e altura do peitoril.

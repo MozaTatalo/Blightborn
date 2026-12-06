@@ -15,9 +15,9 @@ extends RefCounted
 const SIZE := Vector2(1920.0, 880.0)
 const TIER := 138.0
 ## Altura do peitoril dos arcos abertos na parede do fundo.
-const WINDOW_SILL := TIER * 3.0 + 12.0
-## Onde ficam os arcos (x da ponta esquerda de cada um).
-const WINDOWS: Array[float] = [100.0, 470.0, 840.0, 1300.0]
+const WINDOW_SILL := TIER * 3.0 + 40.0
+## Onde ficam os arcos (x da ponta esquerda de cada um): uma arcada.
+const WINDOWS: Array[float] = [60.0, 300.0, 540.0, 780.0, 1020.0, 1300.0, 1540.0]
 const PIT := Vector2(860.0, 964.0)
 const TOP_GAP := Vector2(1160.0, 1264.0)
 const SCATTER: Array[StringName] = [
@@ -37,7 +37,7 @@ static func build() -> RoomLayout:
 	# No alto da muralha: pelos arcos dos andares de cima se vê a vila lá
 	# embaixo e o castelo ao fundo.
 	room.vista = &"high"
-	room.horizon_lift = WINDOW_SILL + 70.0
+	room.horizon_lift = WINDOW_SILL + 90.0
 	room.add_back_wall(0.0, -100.0, SIZE.x, SIZE.y + 100.0)
 	for x: float in WINDOWS:
 		room.add_window(x, WINDOW_SILL)

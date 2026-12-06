@@ -71,6 +71,15 @@ func _ready() -> void:
 	back.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	back.draw.connect(_paint_back_wall.bind(back))
 	add_child(back)
+	if not layout.windows.is_empty():
+		var beams := Node2D.new()
+		beams.name = "WindowLight"
+		beams.z_index = -13
+		var additive := CanvasItemMaterial.new()
+		additive.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		beams.material = additive
+		beams.draw.connect(_paint_window_light.bind(beams))
+		add_child(beams)
 	_scenery = Node2D.new()
 	_scenery.name = "Scenery"
 	_scenery.z_index = -12
@@ -449,3 +458,23 @@ func _paint_window(canvas: Node2D, window: Rect2, tile: Vector2) -> void:
 			uvs.append(point / tile)
 		canvas.draw_polygon(points, PackedColorArray([Color.WHITE]), uvs, BACKWALL)
 	canvas.draw_texture(WINDOW_FRAME, window.position)
+
+
+## Cor e alcance do feixe de luz que entra por cada arco e desce na diagonal
+## pela parede (somado à cena, some aos poucos).
+const WINDOW_BEAM := Color(0.55, 0.62, 0.8, 0.13)
+const WINDOW_BEAM_REACH := Vector2(70.0, 190.0)
+
+
+func _paint_window_light(canvas: Node2D) -> void:
+	var clear := Color(WINDOW_BEAM, 0.0)
+	for window: Rect2 in layout.windows:
+		var left := window.position.x + RoomLayout.WINDOW_MARGIN
+		var right := window.end.x - RoomLayout.WINDOW_MARGIN
+		var top := window.position.y + RoomLayout.WINDOW_TOP + (right - left) * 0.5
+		var points := PackedVector2Array([
+			Vector2(left, top), Vector2(right, top),
+			Vector2(right + WINDOW_BEAM_REACH.x, window.end.y + WINDOW_BEAM_REACH.y),
+			Vector2(left + WINDOW_BEAM_REACH.x, window.end.y + WINDOW_BEAM_REACH.y),
+		])
+		canvas.draw_polygon(points, PackedColorArray([WINDOW_BEAM, WINDOW_BEAM, clear, clear]))

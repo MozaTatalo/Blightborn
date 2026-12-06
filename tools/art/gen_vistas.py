@@ -1,9 +1,9 @@
 """Vistas do capítulo 1: a vila vista do alto, as ameias e os arcos da parede.
 
-O castelo ao longe veio do PixelLab, em dois tamanhos: ``castle_small.png``
-(240x132, visto da estrada, bem longe) e ``castle_far.png`` (400x224, visto
-da muralha). Cresce conforme se chega perto; o das salas da vila será um
-terceiro, maior. Os dois vieram
+O castelo ao longe (``castle_far.png``, 400x224, visto da muralha) veio do
+PixelLab. O da estrada (``castle_small.png``) é o MESMO desenho reduzido aqui
+(``castle_small()``), com as cores do original: o castelo cresce conforme se
+chega perto sem mudar de cara. Veio
 (``create-image-pixflux-background``, 400x224, fundo transparente; o
 original está em tools/art/pixellab_raw/vistas/).
 
@@ -78,10 +78,10 @@ def merlons(seed: int = 73) -> np.ndarray:
     return out
 
 
-#: Arco aberto na parede do fundo: tamanho, margem do vão e raio do arco.
-WINDOW = (160, 280)
-WINDOW_MARGIN = 24
-WINDOW_TOP = 20
+#: Arco aberto na parede do fundo: tamanho, margem do vão e começo do arco.
+WINDOW = (104, 184)
+WINDOW_MARGIN = 20
+WINDOW_TOP = 14
 
 
 def window_frame(seed: int = 91) -> np.ndarray:
@@ -96,22 +96,22 @@ def window_frame(seed: int = 91) -> np.ndarray:
     dist_arch = np.hypot(px - cx, py - cy) - radius
     dist_side = np.maximum(WINDOW_MARGIN - px, px - (width - WINDOW_MARGIN))
     dist = np.where(in_arch, dist_arch, dist_side)
-    band = (dist >= 0) & (dist < 8)
+    band = (dist >= 0) & (dist < 6)
     rng = np.random.default_rng(seed)
     out = np.zeros((height, width, 4), dtype=np.uint8)
     ramp = RAMPS["stone"]
     # Aduelas: blocos ao longo do arco (pelo ângulo) e fiadas nas ombreiras.
     angle = np.arctan2(py - cy, px - cx)
-    block = np.where(in_arch, np.floor((angle + np.pi) / (np.pi / 9)), np.floor(py / 18) + 40)
+    block = np.where(in_arch, np.floor((angle + np.pi) / (np.pi / 7)), np.floor(py / 18) + 40)
     tone = 2 + (hash2(block.astype(np.int64), 0, seed) * 2.2).astype(np.int64)
     tone = tone + (dist < 1.5).astype(np.int64)  # aresta de dentro, que pega a luz do céu
-    joint = np.where(in_arch, ((angle + np.pi) % (np.pi / 9)) < 0.03, (py % 18) < 1)
+    joint = np.where(in_arch, ((angle + np.pi) % (np.pi / 7)) < 0.04, (py % 18) < 1)
     tone[joint] = 0
     colors = np.array(ramp)[np.clip(tone, 0, len(ramp) - 1)]
     out[band, :3] = (colors[band] * 0.62).astype(np.uint8)
     out[band, 3] = 255
     # Peitoril: laje na base do vão, um pouco mais larga que ele.
-    sill = (py >= height - 12) & (px >= WINDOW_MARGIN - 10) & (px <= width - WINDOW_MARGIN + 10)
+    sill = (py >= height - 12) & (px >= WINDOW_MARGIN - 6) & (px <= width - WINDOW_MARGIN + 6)
     sill_tone = np.where(py < height - 10, 4, 2)
     out[sill, :3] = (np.array(ramp)[sill_tone[sill]] * 0.62).astype(np.uint8)
     out[sill, 3] = 255
@@ -119,8 +119,21 @@ def window_frame(seed: int = 91) -> np.ndarray:
     return out
 
 
+def castle_small(width: int = 240, height: int = 134) -> np.ndarray:
+    """O castelo da muralha reduzido, sem cores novas: cada pixel vira a cor do original mais próxima."""
+    source = Image.open(OUT / "castle_far.png").convert("RGBA")
+    original = np.array(source)
+    colors = np.unique(original[original[..., 3] > 0][:, :3], axis=0).astype(np.float64)
+    small = np.array(source.resize((width, height), Image.LANCZOS)).astype(np.float64)
+    distance = ((small[..., None, :3] - colors[None, None]) ** 2).sum(-1)
+    out = colors[distance.argmin(-1)]
+    alpha = np.where(small[..., 3] > 110, 255, 0)
+    return np.dstack([out, alpha]).astype(np.uint8)
+
+
 def main() -> None:
     print("Vistas:")
+    save_png(castle_small(), OUT / "castle_small.png")
     save_png(window_frame(), OUT / "window_frame.png")
     save_png(village(), OUT / "village.png")
     save_png(merlons(), OUT / "merlons.png")
