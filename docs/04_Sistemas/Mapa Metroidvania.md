@@ -87,6 +87,12 @@ Saindo do centro do capítulo, cada direção tem um destino claro, e o jogador 
 
 No capítulo 1 é a **chave do castelo**: a argola, a haste e os dentes.
 
+### Entrada da raid: a fogueira *(decisão do Italo, 2026-12-06)*
+- A raid tem a **sua própria área de entrada**, alcançada por uma saída comum da sala aberta. Exemplo: no Campo Santo, uma saída para a esquerda leva à entrada do Coveiro.
+- Nessa área há uma **porta grande ou um buraco grande** que deixa claro que é ali, e **uma fogueira**. O jogador **interage (tecla de interagir) e senta na fogueira**; várias pessoas podem sentar juntas.
+- Sentado, abre o **painel de salas da raid**: criar a própria sala ou entrar numa sala aberta. Quando a sala está pronta, o grupo entra na raid.
+- Vale para as três raids (Coveiro no Campo Santo, Carrasco no fim do Passadiço, Colosso no fundo da Barbacã).
+
 ### O que é uma raid
 - **É a missão do jogo.** As missões do mural deixam de existir como modo separado; o conteúdo delas passa para dentro das raids.
 - **Porta no mundo.** Uma entrada grande e reconhecível numa sala aberta, com um átrio limpo na frente onde o grupo se junta. Depois de achada, aparece no mapa e no mural.
@@ -127,10 +133,10 @@ Fica uma sugestão só, que não tranca nada:
 
 ```
   FORA DOS MUROS              NA MURALHA                               DENTRO DOS MUROS (a vila)
-                       [Muralha  ]--[Passadiço ]==[RAID 2       ]==>[Praça do]--[Ponte  ]--[Barbacã]==[RAID 3     ]==> CAPÍTULO 2
-                       [Quebrada ]  [dos Corvos]  [Torre do     ]   [Mercado ]  [do Fosso]            [Portão do  ]    (o castelo)
-                         |  : rombo               [Carrasco     ]                                     [Castelo    ]
-                         |  v  (só desce)          a porta da vila                                     o Colosso
+                       [Muralha  ]--[Passadiço ]=====portão trancado====>[Praça do]--[Ponte  ]--[Barbacã]==[RAID 3     ]==> CAPÍTULO 2
+                       [Quebrada ]  [dos Corvos]   (abre ao vencer a raid 2) [Mercado ]  [do Fosso]           [Portão do  ]    (o castelo)
+                         |  : rombo      ||                                                                  [Castelo    ]
+                         |  v (só desce) [RAID 2 Torre do Carrasco]                                           o Colosso
  [A Pilha]--[Refúgio]--[Pátio das]--[Poço da Guarda]
   introdução            [Forcas   ]       |
                            |          [Ossário ☠☠]
@@ -166,7 +172,7 @@ Proposta: deixa de ser "castelo tomado" e vira **o forte de guarda da estrada, f
 | Vila | **Ponte do Fosso** | nova *(era "Ponte Caída")* | A ponte sobre o fosso do castelo, com a multidão que pedia para entrar | Arcos quebrados, pilares, corpos no fosso |
 | Vila | **Barbacã** | nova *(era "Átrio dos Penitentes")* | A praça fortificada na frente do portão: o último lugar onde a guarda resistiu | Barricadas, armas cravadas, elites. Ao fundo, a porta da raid 3 |
 
-**Proposta: a vila só se alcança passando pela Torre do Carrasco** (é a porta dela). Depois de vencida a raid 2, a torre fica aberta como passagem para quem a venceu. É uma tranca a mais no mundo aberto, **a confirmar com o Italo**.
+**A vila fica trancada até vencer o Carrasco** *(decisão do Italo, 2026-12-06)*. O Passadiço dos Corvos tem **duas saídas**: uma para a Torre do Carrasco (a raid 2) e outra para a Praça do Mercado, que fica **trancada para quem ainda não venceu o Carrasco**. A tranca tem de se explicar sozinha: um portão fechado, ou um vão sem chão, que se abre (ou cujo chão cai e vira passagem) para quem já venceu. Proposta: o portão de grade da vila, que o Carrasco fechava; vencido ele, a grade fica levantada para aquela conta.
 
 Sem trancas fora isso, quem dá forma ao passeio é a **dificuldade**: perto do Refúgio as salas são mais leves, e as que ficam na porta de cada objetivo (Passadiço, Barbacã, Ossário) são as mais duras.
 
@@ -187,7 +193,7 @@ A praga tomou o povo do castelo, mas os mais fortes ainda lembram quem foram e c
 - **O mapa muda depois de cada raid:** vencido o Coveiro, as covas do Campo Santo se fecham; vencido o Carrasco, as cordas do Pátio aparecem cortadas.
 
 ### Raid 1: O Coveiro *(Últimos Ritos)*
-Porta na capela do Campo Santo. Aberta desde o começo. Base: a missão "Últimos Ritos". Prêmio da primeira vitória: **a argola da chave**.
+Entrada pela saída da esquerda do Campo Santo: a área do Coveiro, com o buraco grande e a fogueira. Aberta desde o começo. Base: a missão "Últimos Ritos". Prêmio da primeira vitória: **a argola da chave**.
 
 **Objetivo junto com o chefe:** manter a Pira dos Mortos acesa.
 
@@ -198,7 +204,7 @@ Porta na capela do Campo Santo. Aberta desde o começo. Base: a missão "Último
 | 3 | Pira dos Mortos | Defender a pira das ondas. No fim chega **O Coveiro**, que joga terra para apagar a pira e levanta mortos enquanto luta. Pira apagada, raid perdida |
 
 ### Raid 2: Torre do Carrasco *(a porta da vila)*
-Porta no fim do Passadiço dos Corvos. **Só abre para quem venceu o Coveiro.** Base: as salas da missão "Dívida de Ossos", com chefe novo. Prêmio: **a haste da chave** e a passagem para a vila.
+Entrada por uma das duas saídas do Passadiço dos Corvos (a outra é o portão da vila). **A fogueira só abre o painel para quem venceu o Coveiro.** Base: as salas da missão "Dívida de Ossos", com chefe novo. Prêmio: **a haste da chave** e a passagem para a vila.
 
 **Objetivo junto com o chefe:** soltar os prisioneiros da forca antes que morram.
 
@@ -208,7 +214,7 @@ Porta no fim do Passadiço dos Corvos. **Só abre para quem venceu o Coveiro.** 
 | 2 | Escada das Celas | Subida em espiral; celas que se abrem e soltam bandos |
 | 3 | Sala das Roldanas | Duas alavancas ao mesmo tempo sobem a grade. Minichefe **Carcereiro**, que puxa os heróis |
 | 4 | Cadafalso | Ondas num palco estreito com alçapões |
-| 5 | Terraço do Carrasco | **O Carrasco**: laça os heróis com a corrente e pendura um de tempos em tempos; os outros cortam a corda. Vencido, a porta do outro lado da torre se abre para a vila |
+| 5 | Terraço do Carrasco | **O Carrasco**: laça os heróis com a corrente e pendura um de tempos em tempos; os outros cortam a corda. Vencido, o portão da vila no Passadiço passa a ficar aberto para quem venceu |
 
 ### Raid 3: Portão do Castelo
 Porta no fundo da Barbacã. **Só abre para quem venceu a Torre.** Base: a missão "Um Corpo Só", que já termina no Colosso. Prêmio: **os dentes da chave**; a chave fica inteira e abre a portinhola do portão: o caminho para o capítulo 2.

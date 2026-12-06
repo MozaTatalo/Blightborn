@@ -18,7 +18,7 @@ status: rascunho
 O cerco do castelo visto de fora: como o castelo caiu e no que o seu povo virou. O herói vai de fora para dentro, e só no fim chega ao portão do castelo *(Italo)*.
 
 1. **Fora dos muros:** os vivos enforcaram os doentes na estrada e enterraram vivo quem ainda respirava. Nada adiantou: os mortos voltaram.
-2. **Na muralha:** a guarda atirava em quem fugia e fechou a vila para fora. O Carrasco guardava a porta da vila.
+2. **Na muralha:** a guarda atirava em quem fugia e fechou a vila para fora. O Carrasco guardava a porta da vila: o portão do Passadiço fica fechado até ele cair.
 3. **Dentro dos muros:** a vila que o castelo abandonou quando trancou o portão. A guarnição se fundiu no Colosso tentando segurar esse portão.
 
 ## Cada um no seu ofício, só que torto *(Italo aprovou)*
