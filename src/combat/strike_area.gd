@@ -153,7 +153,7 @@ func _announce() -> void:
 		color = PyreFx.FLAME
 	Vfx.skill(kind, feet, side, color, strike.radius, strike.distance if strike.shape == SkillStrike.Shape.FRONT else 0.0,
 		strike.heavy, strike.fx_time)
-	if kind == &"scar" or kind == &"fire_scar" or kind == &"none":
+	if kind in [&"scar", &"fire_scar", &"none", &"fire_x", &"fire_grave"]:
 		return
 	# Os golpes grandes sacodem a tela mesmo sem acertar ninguém.
 	match kind:

@@ -1,0 +1,72 @@
+extends SceneTree
+## Fotografa uma habilidade (ou golpe) no Pátio de Treino, quadro a quadro,
+## para comparar efeitos antes e depois.
+##
+## Uso (precisa de tela; no container: xvfb-run):
+##   godot --rendering-driver opengl3 --resolution 1280x720 --fixed-fps 60 \
+##     -s tools/tests/vfx_shots.gd -- <ação> <pasta> [quadros=90] [a_cada=3]
+## Ex.: -- skill_2 /tmp/shots/meia_lua 90 3
+
+var _frame: int = -1
+var _hero: Node2D
+var _action: StringName
+var _folder: String
+var _frames: int = 90
+var _every: int = 3
+var _shot: int = 0
+
+
+func _initialize() -> void:
+	var args := OS.get_cmdline_user_args()
+	_action = StringName(args[0])
+	_folder = args[1]
+	if args.size() > 2:
+		_frames = int(args[2])
+	if args.size() > 3:
+		_every = int(args[3])
+	DirAccess.make_dir_recursive_absolute(_folder)
+	change_scene_to_file("res://src/world/training/training.tscn")
+	process_frame.connect(_on_frame)
+
+
+func _on_frame() -> void:
+	if _hero == null:
+		_hero = get_first_node_in_group(&"hero") as Node2D
+		if _hero == null:
+			return
+	_frame += 1
+	# Espera o herói assentar e então solta a ação.
+	const START := 40
+	if _action == &"impacts":
+		if _frame == START or _frame == START + 45:
+			_impacts()
+	elif _frame == START:
+		_press(true)
+	elif _frame == START + 2:
+		_press(false)
+	if _frame >= START and (_frame - START) % _every == 0:
+		var image := root.get_texture().get_image()
+		image.save_png("%s/%03d.png" % [_folder, _shot])
+		_shot += 1
+	if _frame >= START + _frames:
+		quit()
+
+
+func _press(down: bool) -> void:
+	var event := InputEventAction.new()
+	event.action = _action
+	event.pressed = down
+	Input.parse_input_event(event)
+
+
+func _impacts() -> void:
+	var vfx: Node = root.get_node(^"Vfx")
+	var at := _hero.global_position + Vector2(60.0, -20.0)
+	vfx.call(&"sparks", at, Vector2.RIGHT, 8)
+	vfx.call(&"blood", at + Vector2(50.0, 0.0), Vector2.RIGHT, 12, Color(0.42, 0.04, 0.05))
+	vfx.call(&"blood", at + Vector2(100.0, 0.0), Vector2.RIGHT, 12, Color(0.20, 0.24, 0.08))
+	vfx.call(&"sheet", &"shard_shatter", at + Vector2(150.0, 0.0), 1.0)
+	var flight: Node2D = vfx.call(&"sheet", &"shard_flight", at + Vector2(200.0, 0.0), 1.0)
+	if flight != null:
+		flight.set(&"loop", true)
+		get_root().get_tree().create_timer(0.7).timeout.connect(flight.queue_free)
