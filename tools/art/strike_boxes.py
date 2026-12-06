@@ -24,7 +24,8 @@ from PIL import Image
 
 from common import ASSETS
 
-#: Animações sem fases em que todos os quadros são o golpe (inimigos).
+#: Animações sem fases em que todos os quadros são o golpe (inimigos; também
+#: as próprias de um golpe, como ``slam_strike``).
 WHOLE = ("strike",)
 #: Pixel conta como desenho a partir desta opacidade (0 a 255).
 SOLID = 40
@@ -42,7 +43,7 @@ def measure(sheet: np.ndarray, data: dict) -> dict[str, list[int]]:
     boxes: dict[str, list[int]] = {}
     for name, info in data["animations"].items():
         phases = info.get("phases")
-        if not phases and name in WHOLE:
+        if not phases and (name in WHOLE or name.endswith("_strike")):
             # Golpe de inimigo: a animação inteira é a fase ativa.
             phases = [0, info["count"], 0]
         if not phases:

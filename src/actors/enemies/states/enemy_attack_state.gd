@@ -19,11 +19,14 @@ const AIM_LOCK_TIME := 0.2
 ## Afundar (&"burrow"): fração da antecipação gasta descendo; depois disso o
 ## monte de terra corre atrás do alvo a esta velocidade (px/s).
 const BURROW_SINK := 0.4
-const BURROW_SPEED := 170.0
+const BURROW_SPEED := 240.0
 
 var _move: EnemyMove
 var _phase: Phase = Phase.WINDUP
 var _phase_time_left: float = 0.0
+## Altura da área rente ao chão de [member EnemyMove.ground_reach].
+const GROUND_WAVE_HEIGHT := 32.0
+
 var _windup: float = 0.5
 ## Onde o alvo estava quando a mira travou: o cuspe cai ali.
 var _aim_point: Vector2 = Vector2.ZERO
@@ -130,7 +133,12 @@ func _start_phase(phase: Phase) -> void:
 			# Numa sequência só o último golpe derruba: os outros têm que acertar.
 			enemy.hitbox.knockdown = enemy.attack_knocks_down and _done >= _move.hits - 1
 			# O golpe pega onde a garra passa no desenho.
-			enemy.hitbox.use_box(enemy.strike_box())
+			# Golpe com animação própria mede a própria arma (slam_strike);
+			# ground_reach estica a área rente ao chão (onda de terra).
+			var box := enemy.strike_box(_anim(&"strike"))
+			if _move.ground_reach > 0.0:
+				box = box.merge(Rect2(0.0, -GROUND_WAVE_HEIGHT, _move.ground_reach, GROUND_WAVE_HEIGHT))
+			enemy.hitbox.use_box(box)
 			enemy.hitbox.activate(roundi(enemy.attack_damage * _move.damage_scale),
 				enemy.attack_knockback * _move.knockback_scale)
 			if _move.lunge >= 200.0:

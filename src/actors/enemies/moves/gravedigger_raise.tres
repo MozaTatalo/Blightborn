@@ -10,6 +10,6 @@ health_above = 0.5
 min_range = 0.0
 max_range = 600.0
 cooldown = 22.0
-windup_scale = 1.9
+windup_scale = 1.6
 active = 0.3
 recovery_scale = 0.8

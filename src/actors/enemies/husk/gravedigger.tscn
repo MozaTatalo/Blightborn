@@ -17,7 +17,8 @@ size = Vector2(28, 96)
 size = Vector2(64, 136)
 
 [node name="Gravedigger" instance=ExtResource("1_colossus")]
-move_speed = 46.0
+move_speed = 72.0
+attack_windup = 0.6
 moves = Array[ExtResource("2_move")]([ExtResource("8_burrow"), ExtResource("5_bury"), ExtResource("7_raise_rage"), ExtResource("6_raise"), ExtResource("4_slam"), ExtResource("9_sweep_rage"), ExtResource("3_sweep")])
 attack_damage = 18
 xp_reward = 60

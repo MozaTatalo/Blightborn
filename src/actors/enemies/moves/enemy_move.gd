@@ -52,6 +52,9 @@ extends Resource
 @export var lunge: float = 0.0
 @export var damage_scale: float = 1.0
 @export var knockback_scale: float = 1.0
+## Alcance extra rente ao chão, à frente dos pés (px): a onda de terra da
+## cravada do Coveiro pega além da pá. 0 = só onde a arma aparece.
+@export var ground_reach: float = 0.0
 
 ## Depois de acertar, salta para trás com esta velocidade (px/s): a
 ## estocada do Vigia o joga para longe do alvo, já com o tiro pronto.

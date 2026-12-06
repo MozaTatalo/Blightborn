@@ -9,6 +9,6 @@ special = &"bury_ward"
 interrupt_damage = 60
 ward_damage = 0.2
 cooldown = 14.0
-windup_scale = 3.0
+windup_scale = 2.6
 active = 0.5
 recovery_scale = 1.0

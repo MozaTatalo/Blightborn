@@ -159,11 +159,14 @@ var _legacy_move: EnemyMove
 
 ## Área que o golpe alcança no desenho ([method ActorSheet.strike_box]), já
 ## no tamanho em que este inimigo aparece. Vazia se a folha não tem a medida.
-func strike_box() -> Rect2:
+func strike_box(animation: StringName = &"strike") -> Rect2:
 	var visual := get_node_or_null(^"Visual") as SheetVisual
 	if visual == null or visual.sheet_path == "":
 		return Rect2()
-	var box := ActorSheet.load_sheet(visual.sheet_path).strike_box(&"strike")
+	var sheet := ActorSheet.load_sheet(visual.sheet_path)
+	var box := sheet.strike_box(animation)
+	if box.size == Vector2.ZERO and animation != &"strike":
+		box = sheet.strike_box(&"strike")
 	return Rect2(box.position * visual.scale, box.size * visual.scale)
 
 

@@ -6,11 +6,11 @@
 script = ExtResource("1_move")
 id = &"sweep"
 min_range = 0.0
-max_range = 96.0
-engage = 64.0
-windup_scale = 0.85
+max_range = 120.0
+engage = 80.0
+windup_scale = 0.75
 active = 0.16
 recovery_scale = 0.9
-lunge = 90.0
+lunge = 160.0
 damage_scale = 1.0
 knockback_scale = 0.8
