@@ -36,6 +36,12 @@ const VISTAS: Dictionary[StringName, Array] = {
 		{"file": "castle_far.png", "scroll": 0.12, "sink": 30.0, "anchor": 0.5},
 		{"file": "village.png", "scroll": 0.3, "sink": 150.0},
 	],
+	# Posto avançado, do lado de fora: pelos arcos, só o castelo além da
+	# muralha (a vila fica escondida atrás dela).
+	&"outpost": [
+		{"file": "far.png", "scroll": 0.08, "sink": 0.0},
+		{"file": "castle_far.png", "scroll": 0.12, "sink": 30.0, "anchor": 0.5},
+	],
 	# Ao pé do portão: o mesmo castelo, enorme, cortado pela borda da tela.
 	&"gate": [
 		{"file": "castle_near.png", "scroll": 0.1, "sink": 190.0, "anchor": 0.5},

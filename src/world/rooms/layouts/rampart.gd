@@ -1,6 +1,6 @@
 class_name Rampart
 extends RefCounted
-## Sala "Muralha Quebrada" (era "Adarve"): o alto da muralha, a céu aberto,
+## Sala "Passarela da Muralha" (era "Adarve"): o alto da muralha, a céu aberto,
 ## em cima do Poço da Guarda. Do alto se vê a vila lá embaixo e o castelo.
 ##
 ## Chega-se subindo pelo poço da esquerda. Comprido e em andares: o chão da
@@ -24,7 +24,7 @@ static func build() -> RoomLayout:
 	var step := RoomLayout.STEP
 	var room := RoomLayout.new()
 	room.id = &"rampart"
-	room.title = "Muralha Quebrada"
+	room.title = "Passarela da Muralha"
 	room.subtitle = "daqui atiravam em quem fugia pela estrada"
 	room.size = SIZE
 	room.open_sky = true
@@ -65,7 +65,7 @@ static func build() -> RoomLayout:
 	room.add_platform(PIT.x, 0.0, PIT.y - PIT.x)
 	room.add_platform(DROP.x, 0.0, DROP.y - DROP.x)
 
-	room.add_bottom_exit(&"pit", PIT.x, PIT.y, PIT.y + 28.0, &"dry_cistern", &"top", "Poço da Guarda")
+	room.add_bottom_exit(&"pit", PIT.x, PIT.y, PIT.y + 28.0, &"dry_cistern", &"top", "Posto Avançado")
 	room.add_bottom_exit(&"drop", DROP.x, DROP.y, DROP.x - 28.0, &"colossus_nave", &"top", "Portão do Castelo")
 
 	# Sentinelas: um bando por andar. A chegada (o poço da esquerda) é limpa.

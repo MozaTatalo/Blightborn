@@ -1,6 +1,6 @@
 class_name DryCistern
 extends RefCounted
-## Sala "Poço da Guarda" (era "Cisterna Seca"): a torre-cisterna da muralha,
+## Sala "Posto Avançado" (era "Cisterna Seca"): a torre-cisterna da muralha,
 ## no meio do mundo. Nos andares de cima a parede tem arcos abertos, e por
 ## eles se vê a vila lá embaixo e o castelo ao fundo: está-se no alto da
 ## muralha.
@@ -30,13 +30,13 @@ static func build() -> RoomLayout:
 	rng.seed = 4102
 	var room := RoomLayout.new()
 	room.id = &"dry_cistern"
-	room.title = "Poço da Guarda"
-	room.subtitle = "a guarda dormia aqui; ninguém voltou para os catres"
+	room.title = "Posto Avançado"
+	room.subtitle = "o posto da guarda do lado de fora; ninguém voltou para os catres"
 	room.size = SIZE
 	room.darkness = Color(0.5, 0.52, 0.64)
 	# No alto da muralha: pelos arcos dos andares de cima se vê a vila lá
 	# embaixo e o castelo ao fundo.
-	room.vista = &"high"
+	room.vista = &"outpost"
 	room.horizon_lift = WINDOW_SILL + 90.0
 	room.add_back_wall(0.0, -100.0, SIZE.x, SIZE.y + 100.0)
 	for x: float in WINDOWS:
@@ -83,10 +83,10 @@ static func build() -> RoomLayout:
 	# Tábuas sobre a boca do poço: fica-se em cima; baixo + pulo desce.
 	room.add_platform(PIT.x, 0.0, PIT.y - PIT.x)
 
-	room.add_side_exit(&"west", RoomExit.Edge.LEFT, 0.0, &"hanged_road", &"east", "Pátio das Forcas")
+	room.add_side_exit(&"west", RoomExit.Edge.LEFT, 0.0, &"hanged_road", &"east", "Arredores da Muralha")
 	room.add_side_exit(&"east", RoomExit.Edge.RIGHT, TIER * 3.0, &"colossus_nave", &"west", "Portão do Castelo")
-	room.add_bottom_exit(&"pit", PIT.x, PIT.y, PIT.x - 26.0, &"ossuary", &"top", "Ossário")
-	room.add_top_exit(&"top", TOP_GAP.x, TOP_GAP.y, &"rampart", &"pit", "Muralha Quebrada")
+	room.add_bottom_exit(&"pit", PIT.x, PIT.y, PIT.x - 26.0, &"ossuary", &"top", "Túneis")
+	room.add_top_exit(&"top", TOP_GAP.x, TOP_GAP.y, &"rampart", &"pit", "Passarela da Muralha")
 
 	# O poço do Ossário respira verde enquanto a Mãe das Carcaças está desperta.
 	room.add_omen((PIT.x + PIT.y) * 0.5, -14.0, Color(0.45, 1.0, 0.3), &"", 110.0)

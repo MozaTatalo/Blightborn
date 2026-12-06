@@ -1,6 +1,6 @@
 class_name Ossuary
 extends RefCounted
-## Sala "Ossário": a cripta debaixo da Cisterna. Beco sem saída.
+## Sala "Túneis": a cripta debaixo da Cisterna. Beco sem saída.
 ##
 ## Baixa e bem comprida, em dois andares. Chega-se caindo pelo vão do teto,
 ## em cima de uma torre de andaimes de três lances no meio (limpa: é a
@@ -20,8 +20,8 @@ static func build() -> RoomLayout:
 	rng.seed = 4103
 	var room := RoomLayout.new()
 	room.id = &"ossuary"
-	room.title = "Ossário"
-	room.subtitle = "os mortos antigos, e os novos por cima"
+	room.title = "Túneis"
+	room.subtitle = "por baixo do posto; algo veio de fora por aqui"
 	room.size = SIZE
 	room.darkness = Color(0.46, 0.46, 0.58)
 	room.add_back_wall(0.0, 0.0, SIZE.x, SIZE.y)
@@ -47,7 +47,7 @@ static func build() -> RoomLayout:
 	room.add_platform(1680.0, TIER, 340.0)
 	room.add_hops(2060.0, 0.0, TIER, -1.0)
 
-	room.add_top_exit(&"top", TOP_GAP.x, TOP_GAP.y, &"dry_cistern", &"pit", "Poço da Guarda")
+	room.add_top_exit(&"top", TOP_GAP.x, TOP_GAP.y, &"dry_cistern", &"pit", "Posto Avançado")
 
 	# A torre é limpa (é a chegada); os bandos moram nas alas.
 	room.add_pack(&"west_floor", &"husk",

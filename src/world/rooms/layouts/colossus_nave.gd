@@ -48,8 +48,8 @@ static func build() -> RoomLayout:
 	room.add_hops(460.0, 0.0, TIER, -1.0)
 	room.add_hops(1198.0, 0.0, TIER, 1.0)
 
-	room.add_side_exit(&"west", RoomExit.Edge.LEFT, 0.0, &"dry_cistern", &"east", "Poço da Guarda")
-	room.add_top_exit(&"top", TOP_GAP.x, TOP_GAP.y, &"rampart", &"drop", "Muralha Quebrada")
+	room.add_side_exit(&"west", RoomExit.Edge.LEFT, 0.0, &"dry_cistern", &"east", "Posto Avançado")
+	room.add_top_exit(&"top", TOP_GAP.x, TOP_GAP.y, &"rampart", &"drop", "Passarela da Muralha")
 
 	room.add_boss(&"colossus", &"colossus", "O Colosso de Carcaças", 1100.0)
 

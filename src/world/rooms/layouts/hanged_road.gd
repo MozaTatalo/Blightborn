@@ -1,6 +1,6 @@
 class_name HangedRoad
 extends RefCounted
-## Sala "Pátio das Forcas" (era "Estrada dos Enforcados", que agora é o nome
+## Sala "Arredores da Muralha" (era "Estrada dos Enforcados", que agora é o nome
 ## do capítulo): a primeira depois do Refúgio, fora dos muros. Ao fundo, o
 ## castelo e a muralha da vila surgem do lado leste conforme se anda.
 ##
@@ -26,7 +26,7 @@ static func build() -> RoomLayout:
 	rng.seed = 4101
 	var room := RoomLayout.new()
 	room.id = &"hanged_road"
-	room.title = "Pátio das Forcas"
+	room.title = "Arredores da Muralha"
 	room.subtitle = "ninguém voltou para tirar os corpos"
 	room.size = SIZE
 	room.floor = &"earth"
@@ -60,7 +60,7 @@ static func build() -> RoomLayout:
 	room.add_ladder(2675.0, 0.0, TIER)
 
 	room.add_side_exit(&"west", RoomExit.Edge.LEFT, 0.0, WorldAtlas.REFUGE, WorldAtlas.REFUGE_EXIT, "Refúgio")
-	room.add_side_exit(&"east", RoomExit.Edge.RIGHT, 0.0, &"dry_cistern", &"west", "Poço da Guarda")
+	room.add_side_exit(&"east", RoomExit.Edge.RIGHT, 0.0, &"dry_cistern", &"west", "Posto Avançado")
 
 	# Os bandos: Vector3(x, altura, quanto vagueia).
 	room.add_pack(&"yard", &"husk",
