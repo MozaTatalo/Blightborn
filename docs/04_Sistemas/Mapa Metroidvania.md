@@ -25,9 +25,9 @@ Estudo dos jogos de referência. Para cada um: o que ele faz melhor que os outro
 
 | Jogo | O que ele faz melhor | O que levamos |
 |---|---|---|
-| **Super Metroid** | Ensina sem texto. A sala onde se ganha um item só deixa sair usando o item. Mostra a tranca muito antes da chave (a porta colorida que você vê na primeira hora). | **Ensinar sem texto**: cada sala e cada raid apresenta a sua ideia com folga antes de cobrar. **A porta vista antes da chave**: a porta da Catedral e o portão do capítulo 2 ficam à vista, trancados, desde cedo. A trava por habilidade, marca do gênero, ficou de fora por decisão do Italo. |
+| **Super Metroid** | Ensina sem texto. A sala onde se ganha um item só deixa sair usando o item. Mostra a tranca muito antes da chave (a porta colorida que você vê na primeira hora). | **Ensinar sem texto**: cada sala e cada raid apresenta a sua ideia com folga antes de cobrar. **A porta vista antes da chave**: o castelo e o portão dele ficam à vista ao fundo, trancados, desde cedo. A trava por habilidade, marca do gênero, ficou de fora por decisão do Italo. |
 | **Symphony of the Night** | O castelo é um lugar de verdade (biblioteca, capela, relojoaria), com salas de formatos muito diferentes. E o castelo invertido: o mesmo mapa, virado, vale por dois. | Cada ala é um pedaço reconhecível do castelo e do vale. **A praga é o nosso castelo invertido**: a mesma sala muda de moradores e de rotas conforme a região está Contida, Disputada ou Tomada. |
-| **Hollow Knight** | Um centro (a cidade e as Encruzilhadas) de onde tudo sai e para onde tudo volta. Depois da primeira habilidade o mapa abre em várias direções e cada um faz a sua ordem. Bancos, atalhos de mão única, áreas opcionais perigosas visíveis cedo. | Todo capítulo tem **uma sala-centro** com várias saídas (no cap. 1, o Poço da Guarda). Cada saída do centro leva a um objetivo. |
+| **Hollow Knight** | Um centro (a cidade e as Encruzilhadas) de onde tudo sai e para onde tudo volta. Depois da primeira habilidade o mapa abre em várias direções e cada um faz a sua ordem. Bancos, atalhos de mão única, áreas opcionais perigosas visíveis cedo. | Todo capítulo tem **uma sala-centro** com várias saídas (no cap. 1, o Poço da Guarda, em cima da muralha). Cada saída do centro leva a um objetivo. |
 | **Silksong** | Mundo vertical (sobe-se o reino). Salas de emboscada que trancam e soltam ondas. Mural de pedidos que manda o jogador de volta a lugares conhecidos. | Eixo vertical forte: muralhas em cima, ossário embaixo. **Portões de Sangue** em poucas salas-chave. O mural do Refúgio já existe e passa a mostrar a jornada do capítulo. |
 | **Ori** | Travessia é prazer, não só chave. O melhor truque: usar o inimigo e o projétil dele como trampolim. | Com sala cheia de bicho, **o inimigo vira plataforma**: o mergulho (↓↓ no ar) quica em quem acerta. Custa pouco e muda tudo. |
 | **Blasphemous** | Atalhos estilo Dark Souls (o portão que só abre por dentro, o elevador). Relíquias que mudam o mundo em vez de dar um movimento. Lição negativa: espinho que mata na hora irrita. | Nada de morte instantânea por cenário: queda e espinho tiram vida e devolvem ao último chão firme. |
@@ -85,7 +85,7 @@ Saindo do centro do capítulo, cada direção tem um destino claro, e o jogador 
 5. Vencer a raid 3: **terceira parte**. As três se juntam num item só.
 6. Levar a chave ao portão do capítulo. Abre o capítulo seguinte, com refúgio novo.
 
-No capítulo 1 a sugestão é a **Chave da Comporta**: a argola, a haste e os dentes.
+No capítulo 1 é a **chave do castelo**: a argola, a haste e os dentes.
 
 ### O que é uma raid
 - **É a missão do jogo.** As missões do mural deixam de existir como modo separado; o conteúdo delas passa para dentro das raids.
@@ -117,49 +117,77 @@ Fica uma sugestão só, que não tranca nada:
 
 ## Capítulo 1: Estrada dos Enforcados
 
-Engloba **tudo o que existe hoje** (o castelo, a parte de cima, a de baixo, o chefe) e fica com 9 salas abertas, 3 raids e o Refúgio. São cinco caminhos, e cada um acaba num objetivo. As três missões de hoje viram a base das três raids. As salas atuais não saem do lugar; três mudam de nome (aprovado pelo Italo) porque o nome delas passa a ser de capítulo.
+> Reescrito em 2026-12-06 com o Italo: o capítulo conta uma história pelo mapa. A história completa está em [[Capitulo 1 - Estrada dos Enforcados]].
+
+**O capítulo 1 é o cerco do castelo visto de fora.** Ninguém no castelo causou a praga: o castelo é uma fatia pequena de um mundo que já acabou, e o herói, que acordou sem memória, descobre o que houve ali sala por sala. O caminho vai **de fora para dentro, em três anéis**, e cada anel termina numa raid:
+
+1. **Fora dos muros:** a estrada, as forcas e o cemitério. Raid 1, o Coveiro.
+2. **Na muralha:** o alto dos muros, o poço da guarda e o ossário por baixo. Raid 2, a Torre do Carrasco, que é **a porta da vila**.
+3. **Dentro dos muros:** a vila tomada até o portão do castelo. Raid 3, o Colosso, que **é o portão**. O capítulo 2 se passa dentro do castelo *(a definir depois, decisão do Italo)*.
 
 ```
- [RAID 2           ]--[Passadiço ]--[Muralha  ]-----------------.
- [Torre do Carrasco]  [dos Corvos]  [Quebrada ]                : queda, só desce
-  (depois da raid 1)                   |                       v
-                                       |    .--[Descida das]==> CAPÍTULO 2 (chave inteira)
-                                       |   /   [Águas      ]
- [Refúgio]--[Pátio das]--[Poço da Guarda]-----[Ponte Caída]--[Átrio dos ]==[RAID 3             ]
-            [Forcas   ]   (centro)                           [Penitentes]  [Catedral do Colosso]
-                 |             |                                            (depois da raid 2)
- [RAID 1   ]--[Campo ]     [Ossário ☠☠]
- [Últimos  ]  [Santo ]
- [Ritos    ]
+  FORA DOS MUROS              NA MURALHA                               DENTRO DOS MUROS (a vila)
+                       [Muralha  ]--[Passadiço ]==[RAID 2       ]==>[Praça do]--[Ponte  ]--[Barbacã]==[RAID 3     ]==> CAPÍTULO 2
+                       [Quebrada ]  [dos Corvos]  [Torre do     ]   [Mercado ]  [do Fosso]            [Portão do  ]    (o castelo)
+                         |  : rombo               [Carrasco     ]                                     [Castelo    ]
+                         |  v  (só desce)          a porta da vila                                     o Colosso
+ [A Pilha]--[Refúgio]--[Pátio das]--[Poço da Guarda]
+  introdução            [Forcas   ]       |
+                           |          [Ossário ☠☠]
+             [RAID 1  ]--[Campo ]
+             [Coveiro ]  [Santo ]
 
- Todas as salas abertas são livres.   ==  porta trancada   ☠☠ chefe global
+ == porta que espera a raid anterior     ☠☠ chefe global
 ```
 
-Versão desenhada, com simulador: [Mapa do Blightborn em capítulos](https://claude.ai/artifact/U7yFYDzsQM7CAetyqbxumt).
+Versão desenhada: [Mapa do Blightborn em capítulos](https://claude.ai/artifact/U7yFYDzsQM7CAetyqbxumt).
+
+### Introdução: A Pilha (2 telas)
+Rápida, para o jogador logo chegar ao Refúgio *(decisão do Italo: 2 ou 3 telas no máximo, várias mecânicas por tela)*. O texto de cada tecla aparece escrito no cenário, estilo Cuphead. Um guia (personagem que o Italo vai criar) fala com o herói o caminho todo.
+
+| Tela | O que acontece | Aprende |
+|---|---|---|
+| 1. A Pilha | O herói acorda num monte de corpos jogados para fora da muralha *(aprovado pelo Italo)*; o guia o puxa de lá. Vala, muro com escada de mão, viga caindo | Andar, pular, subir escada, dash |
+| 2. O Portão do Forte | Uma carcaça sozinha e lenta. Vencida, o portão abre e o herói entra no Refúgio | Atacar |
+
+### O Refúgio
+Proposta: deixa de ser "castelo tomado" e vira **o forte de guarda da estrada, fora dos muros**, onde os sobreviventes se trancaram. A arte de pedra que existe serve; muda o nome e um pouco da fachada.
 
 ### Salas abertas
-
-"Tela" = 640 x 360. Inimigos: com 1 jogador na sala → teto com a sala cheia de gente.
-
-| Sala | Molde | Tamanho | Inimigos | A ideia de construção |
+| Anel | Sala | No jogo hoje | O que a sala conta | O que se vê |
 |---|---|---|---|---|
-| Refúgio *(existe)* | Refúgio | — | 0 | O castelo dos sobreviventes; lobby do capítulo |
-| Pátio das Forcas *(é a sala "Estrada dos Enforcados" de hoje)* | Corredor de matança | 3 x 1,2 telas | 16 → 36 | Três pátios de forca, um bando em cada. O caminho de quem sai de casa |
-| Poço da Guarda *(é a "Cisterna Seca" de hoje)* | Centro vertical | 2 x 2,5 | 18 → 40 | O centro do capítulo, de onde sai a maioria dos caminhos. Um bando por patamar, cuspidores no alto |
-| Muralha Quebrada *(é o "Adarve" de hoje)* | Ponte | 2,7 x 1,2 | 14 → 30 | Corvos mergulhando, besteiros nas ameias. O rombo do fim é um atalho de queda para o Átrio |
-| Passadiço dos Corvos | Ponte estreita | 2,5 x 1 | 12 → 26 | Pranchas sobre o vazio, ninhos nas vigas. No fim, **a porta da Torre**, fechada para quem não venceu os Últimos Ritos |
-| Campo Santo | Corredor de matança | 2 x 1,2 | 14 → 30 | O cemitério atrás das forcas, perto de casa: covas abertas de onde saem rastejantes. No fim, **a capela dos Últimos Ritos**, a primeira raid |
-| Ossário *(existe)* | Sala do chefe global | 2,5 x 0,8 | 18 → 38 | A sala da Mãe das Carcaças. Quando ela dorme, a sala fica cheia de carcaças e com os sinais de que algo grande mora ali |
-| Ponte Caída | Ponte sobre abismo | 3 x 1,5 | 16 → 34 | Arcos quebrados, pulos curtos de pilar em pilar, cuspidores em cima deles. Ganha uma câmara de ninhos no meio: calar os ninhos deixa a sala quieta |
-| Átrio dos Penitentes | Arena em anéis | 2,5 x 1,5 | 22 → 48 | Bancos como degraus, elites. Ao fundo, **a porta da Catedral**, fechada para quem não venceu a Torre |
-| Descida das Águas | Respiro | 1,5 x 1 | 4 → 10 | A escadaria que desce para a Cisterna, fechada pela comporta. É aqui que se usa a chave |
+| Fora | **Pátio das Forcas** | sala "Estrada dos Enforcados" | Quando a praga chegou, os doentes foram enforcados na estrada para "segurar o mal". As carcaças são os enforcados que caíram das cordas | Forcas, cordas cortadas, plaquinha no pescoço com o "crime" ("tossiu"). **Ao fundo, a muralha cada vez mais perto** |
+| Fora | **Campo Santo** | nova | O cemitério fora dos muros. Enterraram aqui quem ainda respirava | Covas com unha arranhando a tampa, terra mexida, bichos saindo do chão. No fim, a capela da raid 1 |
+| Muralha | **Poço da Guarda** | sala "Cisterna Seca" (centro) | A torre-cisterna da muralha, onde a guarda vivia | **Em cima da muralha**: céu aberto, ameias, a vila e o castelo lá embaixo ao fundo; catres vazios, listas de nomes riscados |
+| Muralha | **Muralha Quebrada** | sala "Adarve" | A guarda atirava em quem tentava fugir pela estrada | Besteiros mortos nas ameias, fugitivos caídos lá embaixo. O rombo do fim é uma queda de volta para fora |
+| Muralha | **Passadiço dos Corvos** | nova | Os corvos comem quem ficou pendurado no caminho da torre | Pranchas sobre o vazio, ninhos nas vigas. No fim, a porta da Torre do Carrasco |
+| Muralha | **Ossário** | sala "Ossário" | A vala da guarnição, debaixo da muralha. Morada da Mãe das Carcaças, que **veio de fora**, subindo pelos esgotos | Ossos de gente que não é do castelo: roupas estrangeiras, marcas de outras terras |
+| Vila | **Praça do Mercado** | nova | A vila que o castelo deixou para trás quando fechou o portão | Bancas viradas, casas pregadas por fora, recados nas portas |
+| Vila | **Ponte do Fosso** | nova *(era "Ponte Caída")* | A ponte sobre o fosso do castelo, com a multidão que pedia para entrar | Arcos quebrados, pilares, corpos no fosso |
+| Vila | **Barbacã** | nova *(era "Átrio dos Penitentes")* | A praça fortificada na frente do portão: o último lugar onde a guarda resistiu | Barricadas, armas cravadas, elites. Ao fundo, a porta da raid 3 |
 
-Sem trancas, o que dá forma ao passeio é a **dificuldade**: perto do Refúgio as salas são mais leves, e as que ficam na porta de cada objetivo (Passadiço, Átrio, Ossário) são as mais duras, e o Campo Santo, ao lado de casa, é a mais leve. Ninguém é barrado; só apanha mais.
+**Proposta: a vila só se alcança passando pela Torre do Carrasco** (é a porta dela). Depois de vencida a raid 2, a torre fica aberta como passagem para quem a venceu. É uma tranca a mais no mundo aberto, **a confirmar com o Italo**.
 
-O rombo da Muralha que cai no Átrio é o único trecho só de ida, e é um atalho entre dois caminhos, não um beco. O Italo aprovou que ele fique.
+Sem trancas fora isso, quem dá forma ao passeio é a **dificuldade**: perto do Refúgio as salas são mais leves, e as que ficam na porta de cada objetivo (Passadiço, Barbacã, Ossário) são as mais duras.
 
-### Raid 1: Últimos Ritos
-Porta na capela do Campo Santo, ao lado do Pátio das Forcas. Aberta desde o começo. Base: a missão "Últimos Ritos" que já existe. Prêmio da primeira vitória: **a argola da chave**.
+### A hierarquia: cada um no seu ofício, só que torto *(aprovado pelo Italo)*
+A praga tomou o povo do castelo, mas os mais fortes ainda lembram quem foram e continuam fazendo o que faziam, do jeito errado.
+
+| Quem | Onde | Era | Agora |
+|---|---|---|---|
+| **O Coveiro** | Raid 1 | Enterrava os mortos | Desenterra e põe de pé. As carcaças do Campo Santo são "os filhos" dele; ainda fala, reza e chama cada um pelo nome. Ao ver o herói: *"eu te enterrei... por que você está de pé?"* (aprovado pelo Italo). É só o chefe da raid 1, não o centro do capítulo *(Italo)* |
+| **O Carrasco** | Raid 2 | Executava os condenados na porta da vila | "Julga" quem passa. Na cabeça dele, enforcar é curar: quem morre na corda volta |
+| **O Colosso** | Raid 3 | A guarnição, a ponta da lança do castelo | Uma amálgama de todos os soldados fundidos tentando segurar o portão. Ainda guarda o castelo, de todo mundo *(aprovado pelo Italo)* |
+| **A Mãe das Carcaças** | Ossário, chefe global | Não é do castelo | Veio de fora. É o primeiro sinal de que o mundo lá fora está pior *(aprovado pelo Italo)* |
+
+### Como a verdade chega para quem não lembra de nada
+- **Boatos no Refúgio,** que se contradizem. O jogador sai sem saber em quem acreditar.
+- **Ecos nas salas:** um objeto com contorno branco por sala (bilhete, placa, oração), 1 ou 2 frases. Alguns falam do mundo lá fora: carroças de gente fugindo *para dentro* do castelo, um céu que não é normal, "a capital já caiu".
+- **Cada raid vencida confirma ou desmente um boato,** e os NPCs comentam na volta.
+- **O mapa muda depois de cada raid:** vencido o Coveiro, as covas do Campo Santo se fecham; vencido o Carrasco, as cordas do Pátio aparecem cortadas.
+
+### Raid 1: O Coveiro *(Últimos Ritos)*
+Porta na capela do Campo Santo. Aberta desde o começo. Base: a missão "Últimos Ritos". Prêmio da primeira vitória: **a argola da chave**.
 
 **Objetivo junto com o chefe:** manter a Pira dos Mortos acesa.
 
@@ -167,10 +195,10 @@ Porta na capela do Campo Santo, ao lado do Pátio das Forcas. Aberta desde o com
 |---|---|---|
 | 1 | Adro | Limpar. Apresenta as covas de onde os bichos saem |
 | 2 | Cripta da Capela | Carregar a brasa até a pira: quem leva não ataca, os outros escoltam |
-| 3 | Pira dos Mortos | Defender a pira das ondas. No fim delas chega **O Coveiro**, que joga terra para apagar a pira enquanto luta. Pira apagada, raid perdida |
+| 3 | Pira dos Mortos | Defender a pira das ondas. No fim chega **O Coveiro**, que joga terra para apagar a pira e levanta mortos enquanto luta. Pira apagada, raid perdida |
 
-### Raid 2: Torre do Carrasco
-Porta no fim do Passadiço dos Corvos. **Só abre para quem venceu os Últimos Ritos.** Base: as salas da missão "Dívida de Ossos", com chefe novo. Prêmio: **a haste da chave**.
+### Raid 2: Torre do Carrasco *(a porta da vila)*
+Porta no fim do Passadiço dos Corvos. **Só abre para quem venceu o Coveiro.** Base: as salas da missão "Dívida de Ossos", com chefe novo. Prêmio: **a haste da chave** e a passagem para a vila.
 
 **Objetivo junto com o chefe:** soltar os prisioneiros da forca antes que morram.
 
@@ -178,25 +206,36 @@ Porta no fim do Passadiço dos Corvos. **Só abre para quem venceu os Últimos R
 |---|---|---|
 | 1 | Portaria | Limpar. Apresenta o enforcado que despenca do teto |
 | 2 | Escada das Celas | Subida em espiral; celas que se abrem e soltam bandos |
-| 3 | Sala das Roldanas | Desafio de grupo: duas alavancas ao mesmo tempo sobem a grade. Minichefe **Carcereiro**, que puxa os heróis |
+| 3 | Sala das Roldanas | Duas alavancas ao mesmo tempo sobem a grade. Minichefe **Carcereiro**, que puxa os heróis |
 | 4 | Cadafalso | Ondas num palco estreito com alçapões |
-| 5 | Terraço do Carrasco | **O Carrasco**: laça os heróis com a corrente e pendura um de tempos em tempos; os outros têm de cortar a corda |
+| 5 | Terraço do Carrasco | **O Carrasco**: laça os heróis com a corrente e pendura um de tempos em tempos; os outros cortam a corda. Vencido, a porta do outro lado da torre se abre para a vila |
 
-### Raid 3: Catedral do Colosso
-Porta no fundo do Átrio dos Penitentes. **Só abre para quem venceu a Torre.** Base: a missão "Um Corpo Só", que já termina no Colosso. Prêmio: **os dentes da chave**, e a chave fica inteira.
+### Raid 3: Portão do Castelo
+Porta no fundo da Barbacã. **Só abre para quem venceu a Torre.** Base: a missão "Um Corpo Só", que já termina no Colosso. Prêmio: **os dentes da chave**; a chave fica inteira e abre a portinhola do portão: o caminho para o capítulo 2.
 
-**Objetivo junto com o chefe:** calar os sinos que acordam a ninhada.
+**Objetivo junto com o chefe:** calar os sinos de alarme que acordam a guarnição.
 
 | # | Sala | Ideia |
 |---|---|---|
-| 1 | Nártex | Limpar. Elites em fila |
-| 2 | Galeria dos Vitrais | Travessia sobre o vazio em passarelas que desabam, sob cuspidores |
-| 3 | Cripta dos Sinos | Ninhos que só se calam tocando três sinos em ordem |
-| 4 | Coro | Minichefe em dupla: um escudo e um atirador |
-| 5 | Transepto | Ondas, com o Colosso batendo na parede ao fundo |
-| 6 | Nave do Colosso *(a sala existe)* | **O Colosso** como chefe desmontável: braços e costas caem em fases, e cada pedaço arrancado solta um bando |
+| 1 | Ponte Levadiça | Limpar. Elites em fila |
+| 2 | Muro da Barbacã | Passarelas que desabam, sob besteiros e cuspidores |
+| 3 | Torre dos Sinos | Ninhos que só se calam tocando três sinos em ordem |
+| 4 | Corpo da Guarda | Minichefe em dupla: um escudo e um besteiro |
+| 5 | Arco do Portão | Ondas, com o Colosso batendo no portão por dentro |
+| 6 | Portão do Castelo *(é a sala "Nave do Colosso" de hoje, redecorada)* | **O Colosso** desmontável: braços e costas caem em fases, e cada pedaço arrancado solta um bando |
+
+### Como as 5 salas de hoje viram isso (etapa visual, sem sala nova)
+| Sala de hoje | Vira | O que muda |
+|---|---|---|
+| Estrada dos Enforcados | Pátio das Forcas | Fundo mostra a muralha ao longe, crescendo para o leste. A ponta leste é o pé da muralha |
+| Cisterna Seca | Poço da Guarda | Deixa de ser fundo todo de tijolo: em cima, céu aberto e ameias, com a vila e o castelo ao fundo; o tijolo fica só embaixo (high ground) |
+| Adarve | Muralha Quebrada | Já é alto de muralha; ganha a vila e o castelo ao fundo |
+| Ossário | Ossário | Fica embaixo da muralha; ganha os ossos estrangeiros |
+| Nave do Colosso | sala final da raid 3 | Por ora continua no mundo aberto; mais tarde sai do mundo e vai para dentro da raid |
 
 ## Próximos capítulos (esboço)
+
+> **Desatualizado (2026-12-06):** o capítulo 2 agora se passa **dentro do castelo**; o Italo vai pensar nele depois do capítulo 1. A tabela abaixo é o esboço antigo.
 
 Só a espinha, para mostrar que o formato se repete. Detalhar um de cada vez.
 
@@ -316,7 +355,7 @@ Coisas que ninguém pediu e que acho que valem:
 3. **Habilidades de movimento como prêmio, nunca como tranca.** O chefe de raid pode dar, além da parte da chave, um movimento novo para a conta (um gancho, um segundo pulo). Como o mapa não exige nenhum, ele só dá velocidade, rota alternativa e opção de combate. Mantém o gosto de metroidvania sem barrar ninguém.
 4. **A praga redesenha rotas.** Com o capítulo Tomado, raízes crescem em pontos marcados e viram plataformas a mais ou um desvio. Nunca fecham o único caminho.
 5. **O Cevado.** Quando alguém morre, o bicho mais próximo come as cinzas largadas e vira uma elite marcada para todos. É a ideia dos túmulos que o Italo curtiu.
-6. **Atalhos grandes como obras.** A ponte que falta na Ponte Caída entra no sistema de obras: sem ela atravessa-se pulando de pilar em pilar; com ela, andando.
+6. **Atalhos grandes como obras.** A ponte que falta na Ponte do Fosso entra no sistema de obras: sem ela atravessa-se pulando de pilar em pilar; com ela, andando.
 
 ## Etapas sugeridas
 Nenhuma começa sem o ok do Italo.
@@ -324,8 +363,8 @@ Nenhuma começa sem o ok do Italo.
 1. **Prova do abarrotado** nas 5 salas atuais: bandos, bocas de ninho, fichas de ataque, entrada limpa, Ricochete. Mede servidor e diversão antes de construir sala nova.
 2. **Moldura de capítulo:** as 3 missões de hoje ganham porta no mundo e chefe no fim; o mural vira jornada; o Sinal de Socorro sai; raids vencidas e chave na conta; portão do capítulo; nomes novos das salas.
 3. **Raid 1 e raid 2:** Campo Santo e os Últimos Ritos com o Coveiro; Passadiço e a Torre com o Carrasco.
-4. **Resto do mapa aberto:** Ponte Caída, Átrio, Descida das Águas.
-5. **Raid 3:** Catedral e o Colosso de verdade. Capítulo 1 fechado de ponta a ponta.
+4. **A vila:** Praça do Mercado, Ponte do Fosso, Barbacã.
+5. **Raid 3:** Portão do Castelo e o Colosso de verdade. Capítulo 1 fechado de ponta a ponta.
 6. **Capítulo 2:** refúgio novo, viagem entre refúgios, e o desenho detalhado dele.
 
 ## Parâmetros ajustáveis
@@ -359,7 +398,7 @@ Falta decidir:
 - **Raid sozinho:** pode entrar sozinho, com a dificuldade ajustada? Sugiro que sim enquanto o servidor tiver pouca gente.
 - **Como o grupo se forma** sem Sinal de Socorro: na porta, como proposto?
 - **Sinal de Socorro no jogo de hoje:** ele já está implementado (tecla V, mural). Tirar do código é uma etapa à parte, a confirmar com o Italo na hora de implementar.
-- **As 3 missões de hoje viram as 3 raids** do capítulo 1 (Últimos Ritos; Dívida de Ossos como base da Torre do Carrasco; Um Corpo Só como a Catedral do Colosso)? O Colosso deixa de ser chefe de sala aberta.
+- **As 3 missões de hoje viram as 3 raids** do capítulo 1 (Últimos Ritos; Dívida de Ossos como base da Torre do Carrasco; Um Corpo Só como o Portão do Castelo)? O Colosso deixa de ser chefe de sala aberta.
 - **Habilidades de movimento como prêmio** (ver "Propostas a mais"): quer ou não?
 - Capítulos 2 e 3 são só esboço; o 4 em diante está em branco.
 
