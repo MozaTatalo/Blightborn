@@ -13,19 +13,14 @@ extends Node2D
 ## O topo fica sempre num andaime (que se atravessa por baixo), nunca numa
 ## laje maciça: quem monta a sala usa [method RoomLayout.add_ladder].
 
+const TEXTURE := preload("res://assets/stage/ladder.png")
 const GROUP := &"ladders"
 ## Até que distância (px) para os lados dá para agarrar.
 const REACH := 13.0
-## Distância entre os montantes e entre os degraus (px).
-const WIDTH := 14.0
-const RUNG := 8.0
+
 ## Quanto os montantes passam do andaime de cima (px).
 const HEAD := 10.0
 
-const WOOD_DARK := Color("463324")
-const WOOD := Color("5a4430")
-const WOOD_LIT := Color("8d7050")
-const WOOD_EDGE := Color("16100c")
 
 ## O pé (ponto do meio, embaixo), em coordenadas do pai, e a altura (px).
 var foot: Vector2
@@ -68,18 +63,14 @@ func top_y() -> float:
 
 
 func _draw() -> void:
-	var left := roundf(foot.x - WIDTH * 0.5)
-	var right := left + WIDTH - 3.0
-	var top := roundf(foot.y - height - HEAD)
-	var length := roundf(height + HEAD)
-	# Degraus atrás dos montantes.
-	var y := roundf(foot.y) - 5.0
-	while y > top + 3.0:
-		draw_rect(Rect2(left + 1.0, y, WIDTH - 2.0, 2.0), WOOD)
-		draw_rect(Rect2(left + 1.0, y, WIDTH - 2.0, 1.0), WOOD_LIT)
-		draw_rect(Rect2(left + 1.0, y + 2.0, WIDTH - 2.0, 1.0), WOOD_EDGE)
-		y -= RUNG
-	for rail: float in [left, right]:
-		draw_rect(Rect2(rail - 1.0, top - 1.0, 5.0, length + 1.0), WOOD_EDGE)
-		draw_rect(Rect2(rail, top, 3.0, length), WOOD_DARK)
-		draw_rect(Rect2(rail, top, 1.0, length), WOOD)
+	# Peça do PixelLab, encostada no pé; escada mais alta repete a peça.
+	var size := Vector2(TEXTURE.get_size())
+	var left := roundf(foot.x - size.x * 0.5)
+	var bottom := roundf(foot.y)
+	var remaining := roundf(height + HEAD)
+	while remaining > 0.0:
+		var piece := minf(remaining, size.y)
+		draw_texture_rect_region(TEXTURE, Rect2(left, bottom - piece, size.x, piece),
+			Rect2(0.0, size.y - piece, size.x, piece))
+		bottom -= piece
+		remaining -= piece

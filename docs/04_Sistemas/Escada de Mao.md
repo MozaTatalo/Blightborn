@@ -30,7 +30,7 @@ Liga dois andares de uma sala, à moda do Blasphemous. Faz par com os bandos por
 
 ## Onde está
 
-- `src/world/ladders/ladder.gd` (a escada, desenhada pelo jogo)
+- `src/world/ladders/ladder.gd` (a escada; peça do PixelLab em `assets/stage/ladder.png`, original em p16_ladder)
 - `src/actors/heroes/states/climb_state.gd` e `HeroState.try_climb()`
 - Animações `climb` e `climb_idle` do Aurélio (PixelLab; `tools/art/import_climb.py` tira a escada que o modelo desenha junto)
 - Teste: `BLIGHTBORN_CALM=1 godot --headless -s tools/tests/ladder_climb.gd`
