@@ -5,6 +5,11 @@ extends Node2D
 ## ([member RoomLayout.hints]) e mostra a tecla que o jogador usa agora:
 ## [code]{jump}[/code] vira "C", "Espaço"... conforme as teclas dele.
 ## Não escurecem com a sala e acendem quando o herói chega perto.
+##
+## A introdução é a mesma para todos os heróis, mas o Z segurado de cada um
+## é diferente: [code]{Sig}[/code] vira o nome do recurso do herói em uso
+## ("Brasa" no Aurélio) e [code]{sig_cmd}[/code] o comando dele em
+## minúsculas ("atiçar"), tirados da ficha ([SignatureData]).
 
 const FONT := preload("res://assets/fonts/GermaniaOne.ttf")
 const SIZE := 20
@@ -36,6 +41,18 @@ func _process(_delta: float) -> void:
 	queue_redraw()
 
 
+## Troca {Sig} e {sig_cmd} pelo recurso e pelo comando do herói em uso.
+func _signature_words(text: String) -> String:
+	if not text.contains("{Sig}") and not text.contains("{sig_cmd}"):
+		return text
+	var data: SignatureData = null
+	if hero != null and hero.get(&"signature") != null:
+		data = hero.get(&"signature").get(&"data")
+	var label := data.label if data != null and data.label != "" else "A força"
+	var command := data.command.to_lower() if data != null and data.command != "" else "soltar"
+	return text.replace("{Sig}", label).replace("{sig_cmd}", command)
+
+
 ## O texto com as teclas no lugar de {acao}, em pedaços: [texto, é_tecla].
 static func pieces(text: String) -> Array:
 	var out: Array = []
@@ -59,7 +76,7 @@ func _draw() -> void:
 		if hero != null:
 			var gap := absf(to_local(hero.global_position).x - at.x)
 			alpha = clampf(1.0 - (gap - NEAR * 0.5) / NEAR, FAR_ALPHA, 1.0)
-		var lines: PackedStringArray = str(hint["text"]).split("\n")
+		var lines: PackedStringArray = _signature_words(str(hint["text"])).split("\n")
 		var y := at.y - (lines.size() - 1) * SIZE
 		for line: String in lines:
 			_draw_line(line, Vector2(at.x, y), alpha)

@@ -173,7 +173,7 @@ Rápida, para o jogador logo chegar ao Refúgio *(decisão do Italo: 2 ou 3 tela
 |---|---|---|
 | 1. A Pilha | O herói acorda num monte de corpos jogados para fora da muralha *(aprovado pelo Italo)*. Mureta, muro com escada de mão, fenda. O guia espera depois da fenda | Andar, pular, subir escada, arranco no ar |
 | 2. A Estrada | Dois corpos amarrados em poste servem de alvo (apanham e não caem); uma carcaça no chão; uma laje de pedra alta com outra carcaça embaixo | Combo Z Z Z, ↑+Z e ↓+Z no meio do combo, esquiva no brilho, mergulho ↓+Z no ar |
-| 3. Portão do Refúgio | Um alvo amarrado para encher a Brasa, a última carcaça, o portão | Brasa: acertar enche, segurar Z atiça |
+| 3. Portão do Refúgio | Um alvo amarrado para encher o recurso próprio, a última carcaça, o portão | Z segurado do herói em uso: os letreiros leem o nome do recurso e do comando da ficha (SignatureData), porque a introdução é a mesma para todos os heróis (no Aurélio: "Brasa enche quando você acerta", "segure Z para atiçar") |
 
 Regras: na introdução ninguém morre (a vida para em 1, `HealthComponent.floor_one`); conta nova começa na Pilha e a introdução não se repete; no Esc aparece **Pular introdução** (vai direto ao Refúgio). Teste: `godot --headless --fixed-fps 60 -s tools/tests/intro_targets.gd`.
 

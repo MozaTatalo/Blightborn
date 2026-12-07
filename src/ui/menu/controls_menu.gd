@@ -11,6 +11,7 @@ const RESET_ROW := &"__reset"
 const GOD_ROW := &"__god"
 const HOME_ROW := &"__home"
 const SKIP_INTRO_ROW := &"__skip_intro"
+const REPLAY_INTRO_ROW := &"__replay_intro"
 const EMPTY := "—"
 
 ## Ação esperando a tecla nova (vazio = não está à escuta).
@@ -44,6 +45,8 @@ func _build() -> void:
 			"LIGADO" if _god else "DESLIGADO")
 		if not _in_refuge():
 			add_row(HOME_ROW, "Voltar ao Refúgio", _home_hint())
+		elif not Net.in_intro():
+			add_row(REPLAY_INTRO_ROW, "Rever introdução", "Acorda de novo na Pilha e refaz as 3 telas até o portão.")
 		add_header("CONTROLES")
 	for entry: Dictionary in KeyBindings.ACTIONS:
 		var action: StringName = entry["action"]
@@ -72,6 +75,11 @@ func _choose(row: Dictionary) -> void:
 		Sfx.play(&"bell", -10.0)
 		close()
 		Net.skip_intro()
+		return
+	elif row["id"] == REPLAY_INTRO_ROW:
+		Sfx.play(&"bell", -10.0)
+		close()
+		Net.replay_intro()
 		return
 	elif row["id"] == HOME_ROW:
 		Sfx.play(&"bell", -10.0)

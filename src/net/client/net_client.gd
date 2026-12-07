@@ -551,6 +551,15 @@ func skip_intro() -> void:
 	SceneFlow.go_to_lobby()
 
 
+## Teste (mesma trava do Modo Deus): acorda de novo na Pilha, do Refúgio.
+func replay_intro() -> void:
+	if not god_mode_allowed() or SceneFlow.is_busy() or WorldState.mission_id != &"":
+		return
+	WorldState.room_id = WorldAtlas.INTRO[0]
+	WorldState.arrival_exit = &""
+	SceneFlow.go_to_room()
+
+
 ## Pede ao servidor uma mudança na conta (comprar um nó, trocar de classe).
 ## Quem chama já aplicou a mudança no espelho local; a resposta do servidor
 ## é a conta como ficou, e vence. Sem servidor, não faz nada.

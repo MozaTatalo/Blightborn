@@ -1,9 +1,11 @@
 class_name PileGate
 extends RefCounted
 ## Sala "Portão do Refúgio", a 3ª e última tela da introdução: a estrada
-## até o portão do forte. Aqui se aprende a Brasa (Z segurado): um alvo
-## amarrado para encher as casas, o guia explica, e a última carcaça cai
-## com a lâmina acesa. O portão leva ao Refúgio, e a introdução não se repete.
+## até o portão do forte. Aqui se aprende a assinatura do herói (Z
+## segurado; no Aurélio, a Brasa): um alvo amarrado para encher as cargas,
+## o guia explica, e a última carcaça cai com o bônus aceso. A introdução é a
+## mesma para todos os heróis: os letreiros tiram o nome do recurso e do
+## comando da ficha ([RoomHints]). O portão leva ao Refúgio, e a introdução não se repete.
 
 const SIZE := Vector2(1100.0, 440.0)
 const SCATTER: Array[StringName] = [&"bones_0", &"skull", &"weeds_0", &"weeds_2", &"pebbles_12", &"planks"]
@@ -28,12 +30,12 @@ static func build() -> RoomLayout:
 	room.add_side_exit(&"west", RoomExit.Edge.LEFT, 0.0, &"intro_road", &"east", "A Estrada")
 	room.add_side_exit(&"east", RoomExit.Edge.RIGHT, 0.0, WorldAtlas.REFUGE, WorldAtlas.REFUGE_WEST, "Refúgio")
 
-	# A Brasa: bater enche as casas, segurar o golpe queima uma.
+	# A assinatura: bater enche as cargas, segurar o golpe queima uma.
 	room.add_guide(205.0, 0.0, &"gate")
 	room.add_target(470.0)
-	room.add_hint(470.0, 140.0, "acertar enche a brasa")
-	room.add_hint(470.0, 105.0, "segure  {attack}  para atiçar")
-	# A última carcaça, já com a lâmina acesa.
+	room.add_hint(470.0, 140.0, "{Sig} enche quando você acerta")
+	room.add_hint(470.0, 105.0, "segure  {attack}  para {sig_cmd}")
+	# A última carcaça, já com o bônus aceso.
 	room.add_spawn(&"first_husk", &"husk", 720.0, 0.0, 50.0)
 
 	# O lado de fora do portão do Refúgio, cortado pela borda.

@@ -17,7 +17,8 @@ const SHEET := "res://assets/sprites/npcs/survivor_elder"
 ## O vulto: a folha quase toda apagada, só a silhueta.
 const SILHOUETTE := Color(0.3, 0.27, 0.32)
 
-## FALAS PROVISÓRIAS, uma lista por sala. O Italo reescreve.
+## FALAS PROVISÓRIAS, uma lista por sala. O Italo reescreve. A introdução é
+## a mesma para todos os heróis: nada de citar um herói, arma ou elemento.
 const LINES: Dictionary[StringName, PackedStringArray] = {
 	&"pile": [
 		"Mais um que a pilha devolveu.",
@@ -30,8 +31,8 @@ const LINES: Dictionary[StringName, PackedStringArray] = {
 		"Lá embaixo tem um. Cai em cima dele.",
 	],
 	&"gate": [
-		"Sente o calor na lâmina?",
-		"Segura o golpe e deixa queimar.",
+		"Todo mundo que volta da pilha traz alguma coisa por dentro.",
+		"Bate até juntar. Depois segura o golpe e solta.",
 		"Lá dentro tem fogo e gente. Não pergunta muito.",
 	],
 }
