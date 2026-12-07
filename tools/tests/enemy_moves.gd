@@ -2,8 +2,8 @@ extends SceneTree
 ## Confere a IA de combate da Carcaça na Estrada dos Enforcados:
 ## 1) com o herói sempre a 150 px, ela para, cospe e a gota acerta; com ele
 ##    parado, ela chega e bate de corpo (bote e garra);
-## 2) com o herói num degrau mais baixo, a carcaça de cima dá a volta pela
-##    beirada e desce até ele.
+## 2) com o herói no chão do Cemitério (x = 1960), a carcaça do degrau de
+##    46 px (graves_2, em x = 2080) anda até a beirada e desce até ele.
 ##
 ## Uso: godot --headless -s tools/tests/enemy_moves.gd
 ## Com uma pasta depois de "--", grava capturas (xvfb-run, opengl3).
@@ -54,16 +54,16 @@ func _on_physics_frame() -> void:
 		# Parte 1b: parado no chão; ela vem bater de corpo.
 		pass
 	else:
-		# Parte 2: no degrau de 40, com a carcaça do degrau de 86 logo acima.
-		if _frame == 1300:
-			_hero.global_position = Vector2(770.0, -40.0)
-			_hero.velocity = Vector2.ZERO
+		# Parte 2: no chão, ao pé do degrau de 46 px onde mora graves_2.
+		# (A carcaça só nota quem está até aggro_height = 84 px acima ou abaixo.)
+		_hero.global_position = Vector2(1960.0, 0.0)
+		_hero.velocity = Vector2.ZERO
 		if _upper == null:
 			for node: Node in get_nodes_in_group(&"enemies"):
 				var body := node as Node2D
-				if body.global_position.y < -80.0 and absf(body.global_position.x - 900.0) < 120.0:
+				if body.name == &"graves_2":
 					_upper = body
-		elif is_instance_valid(_upper) and _upper.global_position.y > -45.0 and _upper.is_on_floor():
+		elif is_instance_valid(_upper) and _upper.global_position.y > -10.0 and _upper.is_on_floor():
 			_came_down = true
 	if _shots != "" and _frame % 6 == 0:
 		root.get_texture().get_image().save_png("%s/%04d.png" % [_shots, _frame / 6])
@@ -85,6 +85,7 @@ func _on_animation(animation: StringName, _enemy: Node) -> void:
 
 
 func _report() -> void:
+	print("upper: ", _upper.name if is_instance_valid(_upper) else "nenhuma", " ", _upper.global_position if is_instance_valid(_upper) else "")
 	var spits := int(_seen.get(&"spit_near", 0)) + int(_seen.get(&"spit_mid", 0)) + int(_seen.get(&"spit_far", 0))
 	print("animações: ", _seen)
 	var ok := true
