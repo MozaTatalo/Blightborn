@@ -490,6 +490,7 @@ func _spawn_hero(player: ServerPlayer, at: Vector2, side: float) -> void:
 		hero.perfect_dodge.connect(_on_perfect_dodge.bind(player))
 		hero.died.connect(func() -> void: hero_fell.emit())
 		hero.strike_released.connect(_on_strike.bind(player))
+	hero.set_god_mode(player.god_mode)
 	player.hero = hero
 	player.animation = NetProtocol.animation_index(&"idle")
 	player.animation_serial += 1

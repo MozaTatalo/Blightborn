@@ -83,7 +83,7 @@ func _draw() -> void:
 	HudOrnate.draw_ghost(self, "health", corner, ratio, _ghost_ratio, HEALTH_GHOST)
 	HudOrnate.draw_ticks(self, "health", corner, hero.health.max_health, MARK_STEP, 0.3)
 
-	var mana_now := hero.mana.max_mana if hero.mana.infinite else hero.mana.current
+	var mana_now := hero.mana.max_mana if hero.mana.is_endless() else hero.mana.current
 	var mana_ratio := mana_now / hero.mana.max_mana
 	var mana_tint := Color.WHITE
 	if mana_ratio >= 1.0:
@@ -118,6 +118,10 @@ func _draw() -> void:
 			draw_string(_font, shout_at + Vector2(0, 12), hint, HORIZONTAL_ALIGNMENT_CENTER, size.x, 8, Color(NAME, _level_flash))
 	draw_string(_font, name_at + Vector2.ONE, label, HORIZONTAL_ALIGNMENT_LEFT, 260, 8, Color(0, 0, 0, 0.8))
 	draw_string(_font, name_at, label, HORIZONTAL_ALIGNMENT_LEFT, 260, 8, NAME)
+	# Modo Deus ligado (teste): lembrete discreto embaixo do nome.
+	if hero.health.undying:
+		draw_string(_font, name_at + Vector2(1, 11), "MODO DEUS", HORIZONTAL_ALIGNMENT_LEFT, 260, 7, Color(0, 0, 0, 0.8))
+		draw_string(_font, name_at + Vector2(0, 10), "MODO DEUS", HORIZONTAL_ALIGNMENT_LEFT, 260, 7, LEVEL)
 
 
 func _health_ratio() -> float:

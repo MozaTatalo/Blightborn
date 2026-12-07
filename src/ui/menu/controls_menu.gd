@@ -8,6 +8,7 @@ extends ListMenu
 ## [code]KeyBindings[/code].
 
 const RESET_ROW := &"__reset"
+const GOD_ROW := &"__god"
 const EMPTY := "—"
 
 ## Ação esperando a tecla nova (vazio = não está à escuta).
@@ -16,6 +17,8 @@ var _listening: StringName = &""
 var _slot: int = 0
 ## Aviso da última troca, mostrado no subtítulo.
 var _notice: String = ""
+## Modo Deus como aparece na linha (o servidor confirma depois).
+var _god: bool = false
 
 
 func _build() -> void:
@@ -27,6 +30,12 @@ func _build() -> void:
 		footer = "%s %s ação   ·   %s %s principal ou alternativa   ·   %s trocar   ·   %s fechar" % [
 			Controls.key(&"move_up"), Controls.key(&"move_down"), Controls.key(&"move_left"),
 			Controls.key(&"move_right"), Controls.key(&"attack"), Controls.key(&"dodge")]
+	# Ferramenta de teste: só aparece com o servidor desta máquina.
+	if Net.god_mode_allowed():
+		add_header("TESTE")
+		add_row(GOD_ROW, "Modo Deus", "Não perde vida ao apanhar e a mana não acaba. Ainda leva tranco e derrubada.",
+			"LIGADO" if _god else "DESLIGADO")
+		add_header("CONTROLES")
 	for entry: Dictionary in KeyBindings.ACTIONS:
 		var action: StringName = entry["action"]
 		add_row(action, entry["label"])
@@ -39,12 +48,18 @@ func open() -> void:
 	_listening = &""
 	_notice = ""
 	_slot = 0
+	_god = Net.god_mode
 	super()
 	refresh()
 
 
 func _choose(row: Dictionary) -> void:
-	if row["id"] == RESET_ROW:
+	if row["id"] == GOD_ROW:
+		_god = not _god
+		Net.set_god_mode(_god)
+		_notice = "Modo Deus %s" % ("ligado" if _god else "desligado")
+		Sfx.play(&"bell", -10.0)
+	elif row["id"] == RESET_ROW:
 		KeyBindings.reset()
 		_notice = "teclas de volta ao padrão"
 		Sfx.play(&"bell", -10.0)
