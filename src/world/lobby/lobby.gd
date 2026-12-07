@@ -130,7 +130,7 @@ const SURVIVORS := [
 	[&"peasant", &"camp_tents", -110.0, 90.0],
 	[&"woman", &"camp_tents", -40.0, 160.0],
 	[&"elder", &"shrine", 40.0, 40.0],
-	[&"guard_spear", &"collector", 80.0, 230.0],
+	[&"guard_spear", &"stall_merchant", 70.0, 150.0],
 	[&"guard_sword", &"beacon", -50.0, 50.0],
 	[&"guard_bow", &"bell", 30.0, 30.0],
 ]

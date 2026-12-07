@@ -165,9 +165,10 @@ static func _market(layout: MapLayout) -> void:
 	layout.add_prop(&"stall_1", 1806)
 	layout.add_marker(&"stall_smith", 1806)
 	layout.add_prop(&"stall_0", 1966)
-	layout.add_marker(&"stall_merchant", 1966)
+	# A Abigail fica na frente da banca dos frascos; o Matias, na dos sacos.
+	layout.add_marker(&"collector", 1966)
 	layout.add_prop(&"stall_2", 2140)
-	layout.add_marker(&"collector", 2056)
+	layout.add_marker(&"stall_merchant", 2140)
 	layout.add_prop(&"cart", 2262)
 
 
