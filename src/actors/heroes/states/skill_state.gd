@@ -40,10 +40,13 @@ func exit() -> void:
 	hero.unstoppable = false
 	hero.hurtbox.set_invulnerable(&"skill", false)
 	hero.hitbox.deactivate()
+	hero.lift = 0.0
+	hero.lift_speed = 0.0
 
 
 func physics_update(delta: float) -> void:
 	_phase_time_left -= delta
+	hero.step_lift(delta)
 	match _phase:
 		Phase.WINDUP:
 			hero.apply_friction(delta)
@@ -53,7 +56,10 @@ func physics_update(delta: float) -> void:
 			hero.step(delta)
 			if _awaiting_land:
 				# Mergulho: o golpe só acontece quando ele bate no chão.
-				if hero.grounded or _phase_time_left <= -LAND_TIMEOUT:
+				var landed := hero.grounded and hero.lift <= 0.0
+				if landed or _phase_time_left <= -LAND_TIMEOUT:
+					hero.lift = 0.0
+					hero.lift_speed = 0.0
 					_awaiting_land = false
 					hero.release_strikes(_beat)
 					_start_phase(Phase.RECOVERY)
@@ -84,7 +90,14 @@ func _start_phase(phase: Phase) -> void:
 		Phase.ACTIVE:
 			_phase_time_left = _beat.active
 			hero.velocity = hero.velocity_toward(hero.facing, _beat.lunge_speed)
-			if _beat.rise != 0.0:
+			# O salto da habilidade é só de desenho ([member Hero.lift]): o
+			# corpo não sai do chão, então não sobe em plataforma por cima.
+			# O mergulho (rise < 0) também puxa o corpo para baixo se a
+			# habilidade começou no ar.
+			if _beat.rise > 0.0:
+				hero.lift_speed = _beat.rise
+			elif _beat.rise < 0.0:
+				hero.lift_speed = _beat.rise if hero.lift > 0.0 else 0.0
 				hero.velocity.y = -_beat.rise
 			if _beat.lunge_speed >= AFTERIMAGE_LUNGE or _beat.rise != 0.0:
 				hero.afterimage_time = _beat.active + 0.06

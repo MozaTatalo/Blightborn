@@ -1205,7 +1205,7 @@ func _send_snapshots(room: ServerRoom) -> void:
 		for other: ServerPlayer in room.players.values():
 			if other == player:
 				continue
-			var at := other.hero.global_position if is_instance_valid(other.hero) else Vector2.ZERO
+			var at := other.hero.drawn_position() if is_instance_valid(other.hero) else Vector2.ZERO
 			buffer.put_u16(other.id)
 			buffer.put_16(clampi(roundi(at.x * NetProtocol.POSITION_SCALE), -32768, 32767))
 			buffer.put_16(clampi(roundi(at.y * NetProtocol.POSITION_SCALE), -32768, 32767))

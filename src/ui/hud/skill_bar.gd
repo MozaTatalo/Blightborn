@@ -89,6 +89,8 @@ func _draw_slot(rect: Rect2, skill: SkillData, index: int) -> void:
 		draw_rect(shade, Color(0, 0, 0, 0.62))
 		draw_rect(rect, BORDER, false, 1.0)
 		_text(str(ceili(cooldown)), rect.position + Vector2(0, 15.0), rect.size.x, 10, TEXT)
+		# A tecla não some: fica pequena embaixo da casa enquanto recarrega.
+		_text(Controls.skill_key(index), rect.position + Vector2(0, rect.size.y + 8.0), rect.size.x, 6, OFF)
 		return
 	draw_rect(rect, accent if ready else BORDER, false, 1.0)
 	_text(Controls.skill_key(index), rect.position + Vector2(0, 17.0), rect.size.x, 8, TEXT if ready else OFF)

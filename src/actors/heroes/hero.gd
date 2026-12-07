@@ -86,6 +86,9 @@ const EMOTE_ACTIONS: Array[StringName] = [&"emote_1", &"emote_2", &"emote_3", &"
 ## Invulnerabilidade (s) que sobra depois de ficar de pé.
 @export var getup_mercy: float = 0.35
 
+## Altura da lanterna sobre os pés (cena do herói).
+const LANTERN_Y := -28.0
+
 ## Códigos de direção dos dois toques: os lados são -1 e +1.
 const TAP_UP := 2
 const TAP_DOWN := 3
@@ -162,6 +165,11 @@ var current_attack: AttackData
 ## quem toca o som do passo é o visual, não o relógio do estado de andar.
 ## Segundos em que o visual ainda deixa vultos para trás (avanço de habilidade).
 var afterimage_time: float = 0.0
+## Salto só de desenho (px acima dos pés) e sua velocidade (px/s, + sobe).
+## Habilidades como a Pira da Vila pulam só na tela: o corpo fica no chão
+## onde começou, então não sobe em plataforma nem muda de andar.
+var lift: float = 0.0
+var lift_speed: float = 0.0
 ## Segundos já passados na próxima animação pedida (o mergulho pousa direto
 ## no quadro do impacto). Quem pede a animação define e zera em seguida.
 var animation_start: float = 0.0
@@ -278,6 +286,7 @@ func tick(next: HeroInput, delta: float) -> void:
 	_tick_timers(delta)
 	state_machine.physics_step(delta)
 	_tick_strikes(delta)
+	_apply_lift()
 
 
 func _tick_timers(delta: float) -> void:
@@ -338,6 +347,36 @@ static func directional_key(tap: int) -> StringName:
 ## mantendo a queda ou a subida em que o herói já está.
 func velocity_toward(screen_dir: Vector2, speed: float) -> Vector2:
 	return Vector2(SideView.run_speed(screen_dir, speed), velocity.y)
+
+
+## Avança o salto de desenho ([member lift]) com a gravidade; para no chão.
+func step_lift(delta: float) -> void:
+	if lift <= 0.0 and lift_speed <= 0.0:
+		lift = 0.0
+		lift_speed = 0.0
+		return
+	lift_speed -= gravity * delta
+	lift += lift_speed * delta
+	if lift <= 0.0:
+		lift = 0.0
+		lift_speed = 0.0
+
+
+## Onde o herói aparece na tela: os pés mais o salto de desenho. É o que os
+## outros jogadores recebem pela rede.
+func drawn_position() -> Vector2:
+	return global_position - Vector2(0.0, roundf(lift))
+
+
+## Leva o desenho (e a lanterna) para a altura do salto de desenho.
+func _apply_lift() -> void:
+	var up := -roundf(lift)
+	var visual := get_node_or_null(^"Visual") as Node2D
+	if visual != null:
+		visual.position.y = up
+	var lantern := get_node_or_null(^"Lantern") as Node2D
+	if lantern != null:
+		lantern.position.y = LANTERN_Y + up
 
 
 ## Aplica a gravidade e move o corpo. Todo estado chama isto uma vez por
@@ -686,6 +725,7 @@ func save_state() -> Dictionary:
 		"mercy": _mercy_left, "coyote": _coyote_left, "air_jumps": _air_jumps_left, "drop": _drop_left, "on_stair": _on_stair, "ladder_block": _ladder_block,
 		"current_attack": current_attack, "unstoppable": unstoppable,
 		"perfect_dodge_awarded": perfect_dodge_awarded,
+		"lift": lift, "lift_speed": lift_speed,
 		"pending_strikes": _pending_strikes.duplicate(true),
 		"health": health.current_health, "mana": mana.current,
 		"state": state_machine.get_current_state_name(),
@@ -719,6 +759,9 @@ func load_state(state: Dictionary) -> void:
 	current_attack = state["current_attack"]
 	unstoppable = state["unstoppable"]
 	perfect_dodge_awarded = state["perfect_dodge_awarded"]
+	lift = state.get("lift", 0.0)
+	lift_speed = state.get("lift_speed", 0.0)
+	_apply_lift()
 	_pending_strikes.assign((state["pending_strikes"] as Array).duplicate(true))
 	health.current_health = state["health"]
 	mana.current = state["mana"]
