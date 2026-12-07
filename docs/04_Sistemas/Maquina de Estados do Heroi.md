@@ -65,7 +65,7 @@ stateDiagram-v2
 
 ### Golpes direcionais (seta + Z no combo)
 
-Durante qualquer golpe do combo (no meio ou no fim), o golpe direcional pedido fica guardado e emenda assim que metade da recuperação passou. Para os lados são dois toques rápidos na seta; para cima e para baixo é **segurar a seta e apertar Z** (pedido do Italo em 2026-12-07, como no Hollow Knight; antes era ↑↑ / ↓↓). Segurando ↑ ou ↓, o Z também **abre** o combo com esse golpe.
+Durante qualquer golpe do combo (no meio ou no fim), o golpe direcional pedido fica guardado e emenda assim que metade da recuperação passou. Para os lados são dois toques rápidos na seta; para cima e para baixo é **segurar a seta e apertar Z** (pedido do Italo em 2026-12-07, como no Hollow Knight; antes era ↑↑ / ↓↓). No chão eles **só valem no meio de um combo de Z** (não abrem combo; decisão do Italo). No ar, ↓ + Z abre direto.
 
 | Comando | Golpe | O que faz |
 |---|---|---|
@@ -75,7 +75,7 @@ Durante qualquer golpe do combo (no meio ou no fim), o golpe direcional pedido f
 
 - Cada um sai uma vez por combo. Sequência mais longa: `Z Z Z`, lado, cima, baixo.
 - No ar valem o de lado e o de baixo (não há de onde subir): ↓ + Z no ar é o mergulho; ↑ + Z no ar vira o golpe aéreo comum.
-- Para isso a seta ↑ **não pula mais** (pulo só no Espaço / A do controle); ela mira o golpe e sobe escada. Quem tinha controles salvos perde o ↑ do pulo ao abrir (arquivo `controls.json` versão 3). Quem quiser pode pôr ↑ no pulo de novo em Esc > Controles (as duas ações podem dividir a tecla).
+- A seta ↑ **continua pulando** (pulo = ↑ ou Espaço). Só no meio do combo ela não pula: ali ela mira o golpe para cima (`Hero.tick` descarta o pulo que chega junto com o ↑ no estado Attack). Arquivo `controls.json` versão 3 (de um .exe de teste que tirava o ↑ do pulo) ganha o ↑ de volta (versão 4).
 - Os golpes ficam em `ClassData.directionals` (Aurélio: `roster/classes/general.gd`); classe sem a chave não tem o golpe. A lógica está em `states/attack_state.gd`.
 - Os dois toques de lado usam o mesmo `DoubleTap` da corrida. Cima/baixo: `Hero.held_directional()` no passo em que o Z é apertado (`Hero.tick`) ou ao abrir o combo (`HeroState.try_attack`); "cima" viaja como botão próprio (`HeroInput.UP`), separado do pulo.
 - Animações próprias (PixelLab): `attack_side`, `attack_up`, `attack_down` e `attack_down_air` (a pose do mergulho). Quadros brutos em `tools/art/pixellab_raw/directionals`; `tools/art/import_directionals.py` leva para `art_src`.

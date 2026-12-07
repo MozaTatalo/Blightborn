@@ -114,15 +114,13 @@ func try_skill_rescue(elapsed: float) -> bool:
 	return true
 
 
-## Começa o golpe [param combo_index] do combo. Abrindo o combo com a seta
-## para cima (no chão) ou para baixo segurada, sai o golpe direcional dela.
+## Começa o golpe [param combo_index] do combo. ↑ + Z e ↓ + Z no chão só
+## valem no meio de um combo (pedido do Italo); no ar, ↓ + Z abre direto o
+## golpe para baixo do ar.
 func try_attack(combo_index: int) -> bool:
-	var tap := hero.held_directional() if combo_index == 0 else 0
-	if tap == Hero.TAP_UP and not hero.grounded:
-		tap = 0  # no ar não há de onde subir: vira o golpe aéreo comum
-	if tap != 0 and hero.directional_attack(tap) != null:
-		hero.input_buffer.consume(&"jump")
-		transition_to(&"Attack", {"directional": tap, "combo_index": 0})
+	if combo_index == 0 and not hero.grounded and hero.held_directional() == Hero.TAP_DOWN \
+			and hero.directional_attack(Hero.TAP_DOWN) != null:
+		transition_to(&"Attack", {"directional": Hero.TAP_DOWN, "combo_index": 0})
 		return true
 	transition_to(&"Attack", {"combo_index": combo_index})
 	return true

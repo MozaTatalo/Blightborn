@@ -2,7 +2,8 @@ extends SceneTree
 ## Confere os golpes direcionais do combo no Pátio de Treino: dois toques
 ## numa seta de lado no meio do combo emendam o golpe para o lado (virando);
 ## Z segurando a seta para cima/baixo emenda o corte que sobe e o fecho para
-## baixo (no chão e mergulhando do ar), e também abre o combo.
+## baixo (no chão e mergulhando do ar). No chão eles não abrem combo; no ar
+## ↓+Z abre. A seta ↑ fora do combo pula.
 ##
 ## Uso: godot --headless --fixed-fps 60 -s tools/tests/combo_directional.gd
 ## Com uma pasta depois de "--", grava um quadro da tela a cada 2 passos
@@ -23,18 +24,18 @@ const TAPS: Array = [
 	[260, Z], [275, Z], [305, Z], [318, D, 12], [320, Z], [360, R], [365, R],
 	# 3) Z e para a frente; outro lado no mesmo combo não vale.
 	[460, Z], [463, R], [468, R], [480, L], [485, L],
-	# 4) No ar: pulo, Z e ↓+Z mergulha.
-	[600, &"jump"], [612, Z], [613, D, 14], [615, Z],
-	# 5) Parado: ↑+Z abre o combo com o corte que sobe; ↑ sozinha não pula.
-	[720, U, 20], [740, U, 14], [742, Z],
+	# 4) No ar: pulo e ↓+Z abre direto o golpe para baixo.
+	[600, &"jump"], [610, D, 14], [612, Z],
+	# 5) A seta ↑ sozinha pula; no chão ↓+Z sem combo é só o primeiro golpe.
+	[720, U, 4], [800, D, 10], [802, Z],
 ]
 ## Golpes na ordem em que devem sair: [id, lado para onde olha].
 const EXPECTED: Array = [
 	[&"slash_1", 1], [&"side_cut", -1], [&"slash_2", -1], [&"rising_cut", -1], [&"grave_stab", -1],
 	[&"slash_1", -1], [&"slash_2", -1], [&"heavy", -1], [&"grave_stab", -1],
 	[&"slash_1", -1], [&"side_cut", 1],
-	[&"slash_1", 1], [&"grave_stab", 1],
-	[&"rising_cut", 1],
+	[&"grave_stab", 1],
+	[&"slash_1", 1],
 ]
 const FRAMES := 860
 
@@ -70,15 +71,18 @@ func _on_physics_frame() -> void:
 		if tap[0] != _frame:
 			continue
 		var hold: int = tap[2] if tap.size() > 2 else 2
-		_send(tap[1], true)
-		_releases[_frame + hold] = _releases.get(_frame + hold, []) + [tap[1]]
+		# A seta ↑ também é tecla de pulo: aperta as duas ações, como o teclado.
+		var actions: Array = [tap[1], &"jump"] if tap[1] == U else [tap[1]]
+		for action: StringName in actions:
+			_send(action, true)
+		_releases[_frame + hold] = _releases.get(_frame + hold, []) + actions
 	var attack: Resource = _hero.current_attack
 	var attacking: bool = _hero.state_machine.get_current_state_name() == &"Attack"
 	if attacking and attack != null and attack.id == &"rising_cut" and not _hero.grounded:
 		_left_ground_rising = true
 	if attacking and attack != null and attack.id == &"grave_stab" and not _hero.grounded:
 		_plunged_from_air = true
-	if _frame >= 720 and _frame < 740 and not _hero.grounded:
+	if _frame >= 720 and _frame < 780 and not _hero.grounded:
 		_jumped_on_up = true
 	if _shots != "" and _frame % 2 == 0:
 		root.get_texture().get_image().save_png("%s/%04d.png" % [_shots, _frame / 2])
@@ -111,9 +115,9 @@ func _report() -> void:
 	if not _plunged_from_air:
 		failures += 1
 		print("FALHA o fecho para baixo não mergulhou do ar")
-	if _jumped_on_up:
+	if not _jumped_on_up:
 		failures += 1
-		print("FALHA a seta para cima sozinha fez pular")
+		print("FALHA a seta para cima sozinha não pulou")
 	if _hero.state_machine.get_current_state_name() != &"Idle":
 		failures += 1
 		print("FALHA terminou em %s" % _hero.state_machine.get_current_state_name())

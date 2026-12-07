@@ -272,6 +272,10 @@ func tick(next: HeroInput, delta: float) -> void:
 	_prev_buttons = next.buttons
 	input = next
 	input_buffer.tick()
+	# No meio do combo a seta ↑ mira o golpe para cima e não pula (ela também é
+	# tecla de pulo): ↑ e pulo apertados juntos ali são a seta, não o Espaço.
+	if pressed & HeroInput.UP and state_machine.get_current_state_name() == &"Attack":
+		pressed &= ~HeroInput.JUMP
 	for action: StringName in HeroInput.PRESS_ACTIONS:
 		if pressed & HeroInput.PRESS_ACTIONS[action]:
 			input_buffer.press(action)

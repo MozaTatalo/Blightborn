@@ -13,7 +13,7 @@ extends HeroState
 ## - Golpes direcionais: pedidos durante o golpe ficam guardados e emendam
 ##   um golpe extra na recuperação. Lados (dois toques na seta): corta para
 ##   aquele lado (vira se preciso) e o combo segue de onde estava. Cima e
-##   baixo (atacar segurando a seta; também abrem o combo): fechos na direção em que ele já olha; o de cima tira os pés do
+##   baixo (atacar segurando a seta; no ar ↓ + Z também abre): fechos na direção em que ele já olha; o de cima tira os pés do
 ##   chão e o de baixo, no ar, mergulha e só acerta ao pousar. Cada um sai
 ##   uma vez por combo; depois do de cima só cabe o de baixo, e o de baixo
 ##   encerra.
