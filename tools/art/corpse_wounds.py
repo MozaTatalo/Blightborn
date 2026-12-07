@@ -31,7 +31,7 @@ FLETCH_DARK = (84, 78, 70)
 ## Variações que cada corpo ganha (Italo, 2026-12-06: misturar só sangue,
 ## 1 flecha, às vezes 2, e sangue + flecha). Nome do arquivo:
 ## corpse_<quem>_<a|b>_<variação>.png.
-WHO = ["peasant", "guard", "woman", "smith", "elder", "washer"]
+WHO = ["peasant", "guard", "woman", "smith", "elder", "washer", "archer"]
 VARIANTS = {
     "blood": [("blood", 0)],
     "arrow1": [("arrows", 1)],
