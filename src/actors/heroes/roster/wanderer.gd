@@ -28,6 +28,11 @@ static func build() -> HeroData:
 		TalentData.make(&"fourth_blow", "Lâmina", "Quarto Golpe", "O combo ganha um giro final depois do golpe pesado", &"combo_finisher", 1.0, 1, 8, &"edge", 2),
 		TalentData.make(&"falling_blade", "Lâmina", "Queda de Lâmina", "+%s%% de dano no golpe no ar", &"air_mult", 0.25, 2, 10),
 		TalentData.make(&"finisher", "Lâmina", "Golpe de Misericórdia", "+%s%% de dano nos golpes pesados", &"heavy_mult", 0.15, 3, 12, &"fourth_blow"),
+		# Golpes do combo que se desbloqueiam: mesmo custo, o jogador escolhe a ordem (Italo, 2026-12-07).
+		TalentData.make(&"move_side", "Golpes", "Corte de Lado", "No meio do combo, dois toques para um lado: vira e corta para lá", &"unlock_side", 1.0, 1, 3),
+		TalentData.make(&"move_rising", "Golpes", "Corte que Sobe", "No meio do combo, ↑ + Z joga o inimigo para cima", &"unlock_rising", 1.0, 1, 3),
+		TalentData.make(&"move_stab", "Golpes", "Cravar a Lâmina", "No meio do combo, ↓ + Z crava a lâmina e fecha o combo", &"unlock_stab", 1.0, 1, 3),
+		TalentData.make(&"move_dive", "Golpes", "Mergulho", "No ar, ↓ + Z mergulha em diagonal até o chão", &"unlock_dive", 1.0, 1, 3),
 		# Estrada: movimento e sobrevivência.
 		TalentData.make(&"hide", "Estrada", "Couro Curtido", "+%s de vida máxima", &"max_health", 10.0, 5, 2),
 		TalentData.make(&"sidestep", "Estrada", "Passo de Lado", "A esquiva recarrega %s%% mais rápido", &"dodge_haste", 0.12, 3, 2),

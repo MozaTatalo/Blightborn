@@ -63,6 +63,8 @@ func _on_physics_frame() -> void:
 		return
 	if current != _hero:
 		_hero = current
+		# Os golpes direcionais se desbloqueiam na árvore: o teste libera todos.
+		_hero.set(&"moves_free", true)
 		_hero.attack_started.connect(_on_attack)
 	_frame += 1
 	for action: StringName in _releases.get(_frame, []):

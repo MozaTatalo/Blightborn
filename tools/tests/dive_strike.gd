@@ -41,6 +41,8 @@ func _on_physics_frame() -> void:
 		return
 	if current != _hero:
 		_hero = current
+		# Os golpes direcionais se desbloqueiam na árvore: o teste libera todos.
+		_hero.set(&"moves_free", true)
 		_hero.hitbox.hit_landed.connect(func(_h: Object) -> void: _hits += 1)
 	if _dummy == null:
 		for node: Node in current_scene.find_children("*", "Node2D", true, false):

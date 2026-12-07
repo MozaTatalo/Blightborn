@@ -28,7 +28,7 @@ const LINES: Dictionary[StringName, PackedStringArray] = {
 	&"road": [
 		"Treina nesses aí. Eles não reclamam mais.",
 		"Os que andam brilham antes de bater. Sai da frente.",
-		"Lá embaixo tem um. Cai em cima dele.",
+		"Tem mais deles adiante. Não para.",
 	],
 	&"gate": [
 		"Todo mundo que volta da pilha traz alguma coisa por dentro.",

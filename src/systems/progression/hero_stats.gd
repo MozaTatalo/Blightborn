@@ -10,7 +10,8 @@ extends RefCounted
 ## golpe correndo e do golpe no ar), skill_mult (dano das habilidades),
 ## dodge_haste (recarga da esquiva), dodge_reach, perfect_mana,
 ## mana_gain, cooldown_discount, start_mana (quartos de mana a mais no começo)
-## e as que valem 1 quando o nó foi pego: combo_finisher, double_jump.
+## e as que valem 1 quando o nó foi pego: combo_finisher, double_jump,
+## unlock_side, unlock_rising, unlock_stab, unlock_dive (golpes direcionais, ver Hero.UNLOCK_STATS).
 ## Quem usa pergunta por [method value]; chave ausente vale 0.
 
 var _values: Dictionary[StringName, float] = {}

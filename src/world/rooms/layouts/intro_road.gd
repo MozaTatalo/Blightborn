@@ -4,10 +4,10 @@ extends RefCounted
 ## Italo em 2026-12-07): é aqui que se aprende a lutar.
 ##
 ## Da esquerda para a direita: dois corpos amarrados em poste servem de
-## alvo para o combo (Z Z Z) e para os golpes do meio do combo (↑+Z e
-## ↓+Z); a primeira carcaça ensina a esquivar quando ela brilha; uma laje
-## de pedra (sobe-se pulando) dá para uma carcaça lá embaixo, onde se
-## aprende o mergulho (↓+Z no ar). O guia espera logo na entrada.
+## alvo para o combo (Z Z Z; o corte de lado, ↑+Z, ↓+Z e o mergulho são
+## desbloqueados na árvore, não aqui); a primeira carcaça ensina a esquivar quando ela brilha; uma laje
+## de pedra (sobe-se pulando) dá para uma carcaça lá embaixo. O guia espera
+## logo na entrada.
 
 const SIZE := Vector2(1600.0, 440.0)
 const TIER := 138.0
@@ -42,15 +42,13 @@ static func build() -> RoomLayout:
 	# Os alvos: amarrados no poste, apanham e não caem.
 	room.add_target(340.0)
 	room.add_target(470.0)
-	room.add_hint(405.0, 140.0, "{attack} {attack} {attack}  golpes em sequência")
-	room.add_hint(405.0, 105.0, "no meio do combo:  {move_up}+{attack}  ou  {move_down}+{attack}")
+	room.add_hint(405.0, 120.0, "{attack} {attack} {attack}  golpes em sequência")
 
 	# A primeira carcaça, sozinha no caminho.
 	room.add_spawn(&"road_husk", &"husk", 760.0, 0.0, 50.0)
 	room.add_hint(740.0, 120.0, "brilhou?  {dodge}  esquiva")
 
-	# Do alto da laje, a carcaça de baixo: pular e mergulhar nela.
-	room.add_hint(1130.0, TIER + 95.0, "pule e, no ar,  {move_down}+{attack}\nmergulho")
+	# Do alto da laje, a carcaça de baixo: desce e enfrenta.
 	room.add_spawn(&"ledge_husk", &"husk", 1330.0, 0.0, 30.0)
 
 	room.add_prop(&"gibbet", 60.0)

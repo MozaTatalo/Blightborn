@@ -89,6 +89,9 @@ Nenhum nó mexe em fôlego: a barra de fôlego está saindo do jogo.
 
 Somando tudo: **63 pontos** de nós hoje, contra 79 pontos no nível 80. A meta é a árvore passar de 79 (com os nós da lista abaixo) para o jogador **não** conseguir pegar tudo e existir "build".
 
+### Golpes do combo que se desbloqueiam (Italo, 2026-12-07)
+O corte de lado (dois toques, virando no meio do combo), o ↑+Z e o ↓+Z no meio do combo e o mergulho (↓+Z no ar) começam TRANCADOS. Cada um é um nó da coluna Golpes com 1 grau, todos com o mesmo custo (1 ponto, nível 3), e o jogador escolhe a ordem. Chaves de HeroStats: `unlock_side`, `unlock_rising`, `unlock_stab`, `unlock_dive` (ver `Hero.UNLOCK_STATS` e `Hero.has_move`). Sem o nó, o golpe não sai; no ar o ↓+Z vira o golpe aéreo comum. O Modo Deus libera todos. A introdução não ensina esses golpes.
+
 ### Nós planejados (ainda não feitos)
 - **Corte Ascendente**: cima + Z joga o inimigo para o alto, para emendar o golpe no ar.
 - **Combo no ar**: dois golpes seguidos antes de cair.

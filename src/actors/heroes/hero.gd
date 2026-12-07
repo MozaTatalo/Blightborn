@@ -137,6 +137,17 @@ var gains_mana: bool = true
 var signature: SignatureGauge = SignatureGauge.new()
 ## Já mergulhou (↓ + Z no ar) neste pulo: um mergulho por pulo, volta ao pisar.
 var dive_spent: bool = false
+## Golpes que se desbloqueiam na árvore (Italo, 2026-12-07), todos com o
+## mesmo custo e na ordem que o jogador quiser: o corte de lado (dois toques,
+## virando no meio do combo), ↑+Z e ↓+Z no meio do combo e o mergulho (↓+Z
+## no ar). Chave
+## de [HeroStats] de cada golpe direcional; sem o nó, o golpe não sai (no ar
+## vira o golpe aéreo comum). O Modo Deus libera todos ([member moves_free]).
+const UNLOCK_STATS: Dictionary[StringName, StringName] = {
+	ClassData.SIDE: &"unlock_side", ClassData.UP: &"unlock_rising", ClassData.DOWN: &"unlock_stab", ClassData.DOWN_AIR: &"unlock_dive",
+}
+## Todos os golpes da árvore liberados (Modo Deus, testes).
+var moves_free: bool = false
 ## O golpe em curso já aqueceu a assinatura (vale uma vez por golpe).
 var _heated_swing: bool = false
 
@@ -360,8 +371,16 @@ func held_directional() -> int:
 func directional_attack(tap: int, airborne: bool = false) -> AttackData:
 	if airborne and tap == TAP_DOWN and directionals.has(ClassData.DOWN_AIR):
 		# Um mergulho por pulo.
-		return null if dive_spent else directionals[ClassData.DOWN_AIR]
-	return directionals.get(directional_key(tap))
+		return null if dive_spent or not has_move(ClassData.DOWN_AIR) else directionals[ClassData.DOWN_AIR]
+	var key := directional_key(tap)
+	return directionals.get(key) if has_move(key) else null
+
+
+## O golpe direcional [param key] ([ClassData]) já foi desbloqueado na árvore?
+func has_move(key: StringName) -> bool:
+	if moves_free or not UNLOCK_STATS.has(key):
+		return true
+	return stats != null and stats.value(UNLOCK_STATS[key]) > 0.0
 
 
 ## Chave ([ClassData]) do golpe direcional pedido em [param tap].
@@ -888,6 +907,7 @@ func _on_hit_received(source_hitbox: Hitbox) -> void:
 func set_god_mode(on: bool) -> void:
 	health.undying = on
 	mana.god = on
+	moves_free = on
 	if on and health.current_health < health.max_health:
 		health.current_health = health.max_health
 	mana.changed.emit(mana.current, mana.max_mana)
