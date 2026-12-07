@@ -10,7 +10,7 @@ var _dummy: Node2D
 var _dir := ""
 const PYRE_AT := 80
 const AWAKE_AT := 520
-const SPAN := 400
+const SPAN := 440
 
 
 func _initialize() -> void:
@@ -40,6 +40,14 @@ func _on_physics_frame() -> void:
 	if _frame == AWAKE_AT - 20:
 		_hero.global_position = _dummy.global_position + Vector2(-50.0, 0.0)
 		_hero.set_facing(Vector2.RIGHT)
+	if _frame == AWAKE_AT - 10:
+		# Carcaças para ver os tiques lançando (perto, meio e longe).
+		for offset: float in [70.0, 150.0, 250.0]:
+			var husk := (load("res://src/actors/enemies/husk/husk.tscn") as PackedScene).instantiate() as Node2D
+			current_scene.add_child(husk)
+			husk.global_position = _hero.global_position + Vector2(offset, -4.0)
+			husk.get_node("HealthComponent").set("max_health", 99999)
+			husk.get_node("HealthComponent").set("current_health", 99999)
 	if _frame == AWAKE_AT:
 		_hero.state_machine.transition_to(&"Skill", {"skill": _hero.signature.data.awakened})
 	if _dir != "" and _frame % 3 == 0:

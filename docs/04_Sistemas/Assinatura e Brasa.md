@@ -30,17 +30,19 @@ Pedido do Italo em 2026-12-07: trocar de herói tem que mudar a gameplay. Todo h
 | Duração do bônus | 10 s sem queimar outra |
 
 - **Atiçar** (`stoke`, Z segurado): o Aurélio arrasta a espada no chão e levanta uma coluna de fogo na frente. O golpe cresce com o número de brasas queimadas. Com 1 brasa a coluna dá 16 de dano; com 2 dá 22 e lança para cima; com 3 dá 30, lança mais alto e acende um anel de fogo em volta.
-- **F despertado (cruz de fogo)**: com 3 brasas queimadas e o bônus ativo, o F vira a **Pira da Vila despertada** e gasta o bônus. Ela foi pensada para NÃO parecer a Pira nível 3, que tem carga laranja, salto, coluna, dança e inferno redondo. A despertada é uma pancada só, em 3 tempos:
-  1. Ergue a espada. As 3 brasas giram em volta do peito e voam para a ponta da lâmina (`EmberOrbitFx`), com fagulhas douradas e sem labareda no corpo.
-  2. Salta de leve e crava de joelho, com estalo de luz (animação `skill_awaken`).
-  3. Uma cruz de fogo **branco-dourado** abre (`fire_cross` em `vfx.gd`). Ela tem uma coluna gigante no meio e uma faixa rente ao chão que corre até ~300 px para cada lado. Quando a faixa chega às pontas, sobe uma coluna em cada uma. Toda a cruz arde **atrás dos atores**, então herói e inimigos ficam em silhueta. A tela escurece mais (0,92), a câmera não aproxima e o tremor é próprio (1,4 + pausa 0,28 s).
-  - Dano provisório: faixa 200 em 300 px (lança 360); coluna do meio +80 em 34 px (lança 560); queima.
+- **F despertado**: com 3 brasas queimadas e o bônus ativo, o F vira a **Pira da Vila despertada** e gasta o bônus. Tudo em fogo **branco-dourado** (a Pira comum é laranja) e **atrás dos atores**: herói e inimigos ficam em silhueta. A tela escurece mais (0,92) e a câmera não aproxima.
+  1. Carga: ergue a espada. As 3 brasas giram em volta e voam para a ponta da lâmina (`EmberOrbitFx`), com fagulhas douradas.
+  2. Salta de leve e crava de joelho, com estalo de luz (animação `skill_awaken`). Dali saem **3 tiques em escada** (pedido do Italo, 2026-12-07):
+     - Tique 1 (`gold_pyre`): chamas curtas em volta. Dano 60 em 56 px, lança 260.
+     - Tique 2 (`gold_inferno`, +0,55 s): o inferno do fim da Pira, no mesmo alcance novo (165 px). Dano 110, lança 380.
+     - Tique 3 (`fire_global`, +1,25 s): **global**. Pausa de impacto (0,30 s), maior tremor do jogo, a tela inteira arde (parede de borda a borda, coluna gigante no meio e colunas altas nas pontas) e **todo inimigo da sala** apanha (alcance 2000). Dano 220, lança 520.
+     - Fecho (+1,85 s): todos são cravados no chão (`SLAM` 680, dano 20).
+  - **Cada tique lança mais alto que o anterior.** Os golpes do despertado têm `SkillStrike.air_free`, então não somam no limite de golpes no ar e o limite não corta a habilidade no meio. Chefes seguem a regra de deslocamento de sempre.
   - Fogo dourado: `tools/art/gen_fire_gold.py` troca a rampa de 6 tons das folhas de chama (`assets/vfx/fire_*_gold.png`, `PyreFx.gold`).
-  - Animação: PixelLab pixminimax (2 gerações; os quadros do meio viravam de frente e foram descartados). Usa o 1º quadro do salto, o mesmo quadro subido 6 px, o impacto e o ajoelhado de `skill_plunge`. Brutos em `tools/art/pixellab_raw/awaken`.
-  - Captura lado a lado com a Pira nível 3: `tools/tests/awakened_shots.gd`.
-  - A faixa com o nome da suprema desceu para baixo da linha dos pés (`skill_bar.gd`), para não tapar o herói na carga.
-- Animação `stoke`: PixelLab pixminimax. Os quadros do meio foram refeitos porque a cabeça virava capacete. Fases [4,1,4]; brutos em `tools/art/pixellab_raw/directionals/stoke`.
-- Teste: `tools/tests/ember.gd`.
+  - Animação: PixelLab pixminimax (2 gerações; os quadros do meio viravam de frente e foram descartados). Brutos em `tools/art/pixellab_raw/awaken`.
+  - Testes: `tools/tests/awakened_ticks.gd` (3 subidas, a longe só no global, o limite não estoura, todos pousam) e `tools/tests/awakened_shots.gd` (captura lado a lado com a Pira nível 3).
+- **Pira da Vila nível 3**: o fogo final (inferno) caiu de 330 para **165 px** (`PYRE_FINALE_REACH`); o visual acompanha o raio do acerto. O Italo achou que ia longe demais.
+- A faixa com o nome da suprema desceu para baixo da linha dos pés (`skill_bar.gd`), para não tapar o herói na carga.
 
 ## Limite de golpes no ar (por inimigo)
 

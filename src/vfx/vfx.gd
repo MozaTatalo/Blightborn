@@ -180,40 +180,51 @@ func skill(kind: StringName, at: Vector2, side: float, color: Color, radius: flo
 			column.tall = 3.2
 			_skill_fx(column, at, side, color, radius * 0.4, distance, heavy, time)
 			nodes.append(QuakeFx.new())
-		&"fire_cross":
-			# F despertado: cruz de fogo branco-dourado. Coluna gigante no
-			# meio (o braço de pé), faixa de fogo baixo correndo pelo chão
-			# até as pontas (o braço deitado) e uma coluna em cada ponta
-			# quando a faixa chega lá. Fogo da Pira é laranja e redondo: este
-			# é largo, reto e claro, para não confundir os dois.
-			var life := time if time > 0.0 else 1.6
+		&"gold_pyre":
+			# F despertado, 1º tique: chamas curtas em volta, branco-douradas.
+			var short := PyreFx.new()
+			short.gold = true
+			short.light_color = PyreFx.GOLD_CORE
+			_skill_fx(short, at, side, color, radius, 0.0, heavy, time)
+			_behind_actors(short)
+		&"gold_inferno":
+			# 2º tique: o inferno do fim da Pira, no mesmo alcance, dourado.
+			var blaze_gold := PyreFx.new()
+			blaze_gold.tall = 2.3
+			blaze_gold.gold = true
+			blaze_gold.duration = 1.1
+			blaze_gold.light_color = PyreFx.GOLD_CORE
+			_skill_fx(blaze_gold, at, side, color, radius, 0.0, heavy, 1.1)
+			_behind_actors(blaze_gold)
+		&"fire_global":
+			# 3º tique, o global: depois da pausa de impacto a tela inteira
+			# estoura em fogo branco-dourado (a cruz: coluna gigante no meio,
+			# parede de fogo de borda a borda e colunas altas nas pontas da
+			# tela). Tudo ATRÁS dos atores: herói e inimigos em silhueta.
+			var life := time if time > 0.0 else 1.8
+			var screen_half := 360.0
+			var wall := PyreFx.new()
+			wall.tall = 1.5
+			wall.spread = 0.35
+			wall.gold = true
+			wall.screen_flash = true
+			wall.light_energy = 0.0
+			_skill_fx(wall, at, side, color, screen_half, 0.0, heavy, life)
+			_behind_actors(wall)
 			var core := PyreFx.new()
-			core.radius = 20.0
 			core.tall = 4.6
 			core.gold = true
-			core.screen_flash = true
-			core.duration = life
 			core.light_color = PyreFx.GOLD_CORE
-			var band := PyreFx.new()
-			band.tall = 0.42
-			band.spread = 0.45
-			band.gold = true
-			band.duration = life
-			band.light_energy = 0.0
-			# A cruz arde ATRÁS dos atores: herói e inimigos ficam em silhueta
-			# contra o fogo claro, em vez de sumirem dentro dele.
-			_skill_fx(band, at, side, color, radius, 0.0, heavy, life)
-			_behind_actors(band)
-			_skill_fx(core, at, side, color, 20.0, 0.0, heavy, life)
+			_skill_fx(core, at, side, color, 22.0, 0.0, heavy, life)
 			_behind_actors(core)
 			for end: float in [-1.0, 1.0]:
 				var post := PyreFx.new()
-				post.tall = 2.6
+				post.tall = 3.4
 				post.gold = true
-				post.start_delay = 0.32
+				post.start_delay = 0.25
 				post.light_energy = 1.2
 				post.light_color = PyreFx.GOLD_CORE
-				_skill_fx(post, at + Vector2(end * (radius - 18.0), 0.0), side, color, 16.0, 0.0, heavy, life)
+				_skill_fx(post, at + Vector2(end * (screen_half - 30.0), 0.0), side, color, 18.0, 0.0, heavy, life)
 				_behind_actors(post)
 		&"inferno":
 			var blaze := PyreFx.new()
