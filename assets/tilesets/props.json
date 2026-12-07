@@ -78,7 +78,7 @@
 			"height": 25,
 			"kind": "prop",
 			"region": [
-				353,
+				193,
 				2195,
 				22,
 				25
@@ -106,8 +106,8 @@
 			"height": 19,
 			"kind": "prop",
 			"region": [
-				338,
-				2299,
+				434,
+				2297,
 				46,
 				19
 			]
@@ -206,8 +206,8 @@
 				"height": 7
 			},
 			"region": [
-				274,
-				2322,
+				197,
+				2319,
 				18,
 				18
 			]
@@ -262,8 +262,8 @@
 			"height": 13,
 			"kind": "prop",
 			"region": [
-				470,
-				2361,
+				246,
+				2357,
 				39,
 				13
 			]
@@ -286,8 +286,8 @@
 				"height": 10
 			},
 			"region": [
-				385,
-				2299,
+				481,
+				2297,
 				22,
 				19
 			]
@@ -389,102 +389,172 @@
 		"corpse_elder_a": {
 			"kind": "prop",
 			"anchor": [
-				32,
+				31,
 				20
 			],
 			"height": 20,
 			"region": [
-				134,
-				2299,
-				64,
+				186,
+				2297,
+				62,
 				20
 			]
 		},
 		"corpse_elder_a_arrow1": {
 			"kind": "prop",
 			"anchor": [
-				32,
-				24
+				31,
+				25
 			],
-			"height": 24,
+			"height": 25,
 			"region": [
-				71,
-				2248,
-				64,
-				24
+				216,
+				2195,
+				62,
+				25
 			]
 		},
 		"corpse_elder_a_arrow2": {
 			"kind": "prop",
 			"anchor": [
-				32,
+				31,
 				29
 			],
 			"height": 29,
 			"region": [
 				355,
 				2125,
-				64,
+				62,
 				29
 			]
 		},
 		"corpse_elder_a_blood": {
 			"kind": "prop",
 			"anchor": [
-				32,
+				31,
 				21
 			],
 			"height": 21,
 			"region": [
-				69,
-				2299,
-				64,
+				381,
+				2274,
+				63,
 				21
 			]
 		},
 		"corpse_elder_a_mixed": {
 			"kind": "prop",
 			"anchor": [
-				32,
-				25
+				31,
+				29
 			],
-			"height": 25,
+			"height": 29,
 			"region": [
-				376,
-				2195,
-				64,
-				25
+				418,
+				2125,
+				63,
+				29
 			]
 		},
 		"corpse_elder_b": {
 			"kind": "prop",
 			"anchor": [
-				32,
-				18
+				35,
+				22
 			],
-			"height": 18,
+			"height": 22,
 			"region": [
-				293,
-				2322,
-				64,
-				18
+				0,
+				2274,
+				71,
+				22
 			]
 		},
 		"corpse_elder_b_arrow1": {
 			"kind": "prop",
 			"anchor": [
-				32,
+				35,
+				27
+			],
+			"height": 27,
+			"region": [
+				361,
+				2165,
+				71,
+				27
+			]
+		},
+		"corpse_elder_b_arrow2": {
+			"kind": "prop",
+			"anchor": [
+				35,
+				29
+			],
+			"height": 29,
+			"region": [
+				0,
+				2165,
+				71,
+				29
+			]
+		},
+		"corpse_elder_b_blood": {
+			"kind": "prop",
+			"anchor": [
+				37,
 				24
 			],
 			"height": 24,
 			"region": [
-				136,
-				2248,
-				64,
+				326,
+				2223,
+				74,
 				24
 			]
 		},
-		"corpse_elder_b_arrow2": {
+		"corpse_elder_b_mixed": {
+			"kind": "prop",
+			"anchor": [
+				37,
+				29
+			],
+			"height": 29,
+			"region": [
+				72,
+				2165,
+				74,
+				29
+			]
+		},
+		"corpse_guard_a": {
+			"kind": "prop",
+			"anchor": [
+				32,
+				17
+			],
+			"height": 17,
+			"region": [
+				344,
+				2319,
+				64,
+				17
+			]
+		},
+		"corpse_guard_a_arrow1": {
+			"kind": "prop",
+			"anchor": [
+				32,
+				22
+			],
+			"height": 22,
+			"region": [
+				72,
+				2274,
+				64,
+				22
+			]
+		},
+		"corpse_guard_a_arrow2": {
 			"kind": "prop",
 			"anchor": [
 				32,
@@ -492,13 +562,13 @@
 			],
 			"height": 26,
 			"region": [
-				417,
-				2165,
+				65,
+				2195,
 				64,
 				26
 			]
 		},
-		"corpse_elder_b_blood": {
+		"corpse_guard_a_blood": {
 			"kind": "prop",
 			"anchor": [
 				32,
@@ -506,13 +576,13 @@
 			],
 			"height": 19,
 			"region": [
-				408,
-				2299,
+				0,
+				2319,
 				64,
 				19
 			]
 		},
-		"corpse_elder_b_mixed": {
+		"corpse_guard_a_mixed": {
 			"kind": "prop",
 			"anchor": [
 				32,
@@ -520,429 +590,359 @@
 			],
 			"height": 25,
 			"region": [
-				441,
+				279,
 				2195,
 				64,
-				25
-			]
-		},
-		"corpse_guard_a": {
-			"kind": "prop",
-			"anchor": [
-				36,
-				16
-			],
-			"height": 16,
-			"region": [
-				67,
-				2361,
-				73,
-				16
-			]
-		},
-		"corpse_guard_a_arrow1": {
-			"kind": "prop",
-			"anchor": [
-				36,
-				23
-			],
-			"height": 23,
-			"region": [
-				67,
-				2274,
-				73,
-				23
-			]
-		},
-		"corpse_guard_a_arrow2": {
-			"kind": "prop",
-			"anchor": [
-				36,
-				27
-			],
-			"height": 27,
-			"region": [
-				141,
-				2165,
-				73,
-				27
-			]
-		},
-		"corpse_guard_a_blood": {
-			"kind": "prop",
-			"anchor": [
-				37,
-				17
-			],
-			"height": 17,
-			"region": [
-				274,
-				2342,
-				75,
-				17
-			]
-		},
-		"corpse_guard_a_mixed": {
-			"kind": "prop",
-			"anchor": [
-				37,
-				25
-			],
-			"height": 25,
-			"region": [
-				0,
-				2222,
-				75,
 				25
 			]
 		},
 		"corpse_guard_b": {
 			"kind": "prop",
 			"anchor": [
-				33,
-				17
+				31,
+				23
 			],
-			"height": 17,
+			"height": 23,
 			"region": [
-				350,
-				2342,
-				66,
-				17
+				246,
+				2249,
+				62,
+				23
 			]
 		},
 		"corpse_guard_b_arrow1": {
 			"kind": "prop",
 			"anchor": [
-				33,
-				22
+				31,
+				27
 			],
-			"height": 22,
+			"height": 27,
 			"region": [
-				434,
-				2274,
-				66,
-				22
+				433,
+				2165,
+				62,
+				27
 			]
 		},
 		"corpse_guard_b_arrow2": {
 			"kind": "prop",
 			"anchor": [
-				33,
+				31,
 				25
 			],
 			"height": 25,
 			"region": [
-				76,
-				2222,
-				66,
+				344,
+				2195,
+				62,
 				25
 			]
 		},
 		"corpse_guard_b_blood": {
 			"kind": "prop",
 			"anchor": [
-				33,
-				20
+				34,
+				24
 			],
-			"height": 20,
+			"height": 24,
 			"region": [
-				199,
-				2299,
-				66,
-				20
+				401,
+				2223,
+				68,
+				24
 			]
 		},
 		"corpse_guard_b_mixed": {
 			"kind": "prop",
 			"anchor": [
-				33,
-				25
+				34,
+				28
 			],
-			"height": 25,
+			"height": 28,
 			"region": [
-				143,
-				2222,
-				66,
-				25
+				245,
+				2165,
+				68,
+				28
 			]
 		},
 		"corpse_peasant_a": {
 			"kind": "prop",
 			"anchor": [
-				35,
-				16
+				31,
+				14
 			],
-			"height": 16,
+			"height": 14,
 			"region": [
-				141,
-				2361,
-				71,
-				16
+				183,
+				2357,
+				62,
+				14
 			]
 		},
 		"corpse_peasant_a_arrow1": {
 			"kind": "prop",
 			"anchor": [
-				35,
-				24
+				31,
+				20
 			],
-			"height": 24,
+			"height": 20,
 			"region": [
-				201,
-				2248,
-				71,
-				24
+				249,
+				2297,
+				62,
+				20
 			]
 		},
 		"corpse_peasant_a_arrow2": {
 			"kind": "prop",
 			"anchor": [
-				35,
-				26
+				31,
+				21
 			],
-			"height": 26,
+			"height": 21,
 			"region": [
-				0,
-				2195,
-				71,
-				26
+				445,
+				2274,
+				62,
+				21
 			]
 		},
 		"corpse_peasant_a_blood": {
 			"kind": "prop",
 			"anchor": [
-				36,
-				18
+				31,
+				16
 			],
-			"height": 18,
+			"height": 16,
 			"region": [
-				358,
-				2322,
-				72,
-				18
+				251,
+				2339,
+				63,
+				16
 			]
 		},
 		"corpse_peasant_a_mixed": {
 			"kind": "prop",
 			"anchor": [
-				36,
-				26
+				31,
+				21
 			],
-			"height": 26,
+			"height": 21,
 			"region": [
-				72,
-				2195,
-				72,
-				26
+				0,
+				2297,
+				63,
+				21
 			]
 		},
 		"corpse_peasant_b": {
 			"kind": "prop",
 			"anchor": [
-				34,
+				30,
 				16
 			],
 			"height": 16,
 			"region": [
-				213,
-				2361,
-				68,
+				315,
+				2339,
+				60,
 				16
 			]
 		},
 		"corpse_peasant_b_arrow1": {
 			"kind": "prop",
 			"anchor": [
-				34,
-				22
+				30,
+				20
 			],
-			"height": 22,
+			"height": 20,
 			"region": [
-				0,
-				2299,
-				68,
-				22
+				312,
+				2297,
+				60,
+				20
 			]
 		},
 		"corpse_peasant_b_arrow2": {
 			"kind": "prop",
 			"anchor": [
-				34,
-				24
+				30,
+				22
 			],
-			"height": 24,
+			"height": 22,
 			"region": [
-				273,
-				2248,
-				68,
-				24
+				137,
+				2274,
+				60,
+				22
 			]
 		},
 		"corpse_peasant_b_blood": {
 			"kind": "prop",
 			"anchor": [
-				34,
-				19
+				31,
+				18
 			],
-			"height": 19,
+			"height": 18,
 			"region": [
-				0,
-				2322,
-				68,
-				19
+				216,
+				2319,
+				62,
+				18
 			]
 		},
 		"corpse_peasant_b_mixed": {
 			"kind": "prop",
 			"anchor": [
-				34,
-				24
+				31,
+				22
 			],
-			"height": 24,
+			"height": 22,
 			"region": [
-				342,
-				2248,
-				68,
-				24
+				198,
+				2274,
+				62,
+				22
 			]
 		},
 		"corpse_smith_a": {
 			"kind": "prop",
 			"anchor": [
-				32,
-				15
+				35,
+				17
 			],
-			"height": 15,
+			"height": 17,
 			"region": [
-				373,
-				2361,
-				65,
-				15
+				409,
+				2319,
+				70,
+				17
 			]
 		},
 		"corpse_smith_a_arrow1": {
 			"kind": "prop",
 			"anchor": [
-				32,
-				23
+				35,
+				25
 			],
-			"height": 23,
+			"height": 25,
 			"region": [
-				141,
-				2274,
-				65,
-				23
+				407,
+				2195,
+				70,
+				25
 			]
 		},
 		"corpse_smith_a_arrow2": {
 			"kind": "prop",
 			"anchor": [
-				32,
-				26
+				35,
+				25
 			],
-			"height": 26,
+			"height": 25,
 			"region": [
-				145,
-				2195,
-				65,
-				26
+				0,
+				2223,
+				70,
+				25
 			]
 		},
 		"corpse_smith_a_blood": {
 			"kind": "prop",
 			"anchor": [
-				32,
-				17
+				35,
+				19
 			],
-			"height": 17,
+			"height": 19,
 			"region": [
-				417,
-				2342,
 				65,
-				17
+				2319,
+				70,
+				19
 			]
 		},
 		"corpse_smith_a_mixed": {
 			"kind": "prop",
 			"anchor": [
-				32,
-				25
+				35,
+				29
 			],
-			"height": 25,
+			"height": 29,
 			"region": [
-				210,
-				2222,
-				65,
-				25
+				147,
+				2165,
+				70,
+				29
 			]
 		},
 		"corpse_smith_b": {
 			"kind": "prop",
 			"anchor": [
-				33,
-				17
+				29,
+				16
 			],
-			"height": 17,
+			"height": 16,
 			"region": [
-				0,
-				2361,
-				66,
-				17
+				376,
+				2339,
+				58,
+				16
 			]
 		},
 		"corpse_smith_b_arrow1": {
 			"kind": "prop",
 			"anchor": [
-				33,
-				25
+				29,
+				22
 			],
-			"height": 25,
+			"height": 22,
 			"region": [
-				276,
-				2222,
-				66,
-				25
+				261,
+				2274,
+				58,
+				22
 			]
 		},
 		"corpse_smith_b_arrow2": {
 			"kind": "prop",
 			"anchor": [
-				33,
-				23
+				29,
+				24
 			],
-			"height": 23,
+			"height": 24,
 			"region": [
-				207,
-				2274,
-				66,
-				23
+				0,
+				2249,
+				58,
+				24
 			]
 		},
 		"corpse_smith_b_blood": {
 			"kind": "prop",
 			"anchor": [
-				35,
-				20
+				29,
+				17
 			],
-			"height": 20,
+			"height": 17,
 			"region": [
-				266,
-				2299,
-				71,
-				20
+				0,
+				2339,
+				59,
+				17
 			]
 		},
 		"corpse_smith_b_mixed": {
 			"kind": "prop",
 			"anchor": [
-				35,
+				29,
 				25
 			],
 			"height": 25,
 			"region": [
-				343,
-				2222,
 				71,
+				2223,
+				59,
 				25
 			]
 		},
@@ -950,31 +950,59 @@
 			"kind": "prop",
 			"anchor": [
 				32,
-				18
+				16
 			],
-			"height": 18,
+			"height": 16,
 			"region": [
-				431,
-				2322,
-				65,
-				18
+				435,
+				2339,
+				64,
+				16
 			]
 		},
 		"corpse_washer_a_arrow1": {
 			"kind": "prop",
 			"anchor": [
 				32,
-				24
+				25
 			],
-			"height": 24,
+			"height": 25,
 			"region": [
-				411,
-				2248,
-				65,
-				24
+				131,
+				2223,
+				64,
+				25
 			]
 		},
 		"corpse_washer_a_arrow2": {
+			"kind": "prop",
+			"anchor": [
+				32,
+				25
+			],
+			"height": 25,
+			"region": [
+				196,
+				2223,
+				64,
+				25
+			]
+		},
+		"corpse_washer_a_blood": {
+			"kind": "prop",
+			"anchor": [
+				32,
+				18
+			],
+			"height": 18,
+			"region": [
+				279,
+				2319,
+				64,
+				18
+			]
+		},
+		"corpse_washer_a_mixed": {
 			"kind": "prop",
 			"anchor": [
 				32,
@@ -982,248 +1010,220 @@
 			],
 			"height": 27,
 			"region": [
-				215,
-				2165,
-				65,
+				0,
+				2195,
+				64,
 				27
-			]
-		},
-		"corpse_washer_a_blood": {
-			"kind": "prop",
-			"anchor": [
-				33,
-				19
-			],
-			"height": 19,
-			"region": [
-				69,
-				2322,
-				66,
-				19
-			]
-		},
-		"corpse_washer_a_mixed": {
-			"kind": "prop",
-			"anchor": [
-				33,
-				25
-			],
-			"height": 25,
-			"region": [
-				415,
-				2222,
-				66,
-				25
 			]
 		},
 		"corpse_washer_b": {
 			"kind": "prop",
 			"anchor": [
-				33,
-				18
+				31,
+				17
 			],
-			"height": 18,
+			"height": 17,
 			"region": [
-				0,
-				2342,
-				66,
-				18
+				60,
+				2339,
+				62,
+				17
 			]
 		},
 		"corpse_washer_b_arrow1": {
 			"kind": "prop",
 			"anchor": [
-				33,
-				23
+				31,
+				24
 			],
-			"height": 23,
+			"height": 24,
 			"region": [
-				274,
-				2274,
-				66,
-				23
+				59,
+				2249,
+				62,
+				24
 			]
 		},
 		"corpse_washer_b_arrow2": {
 			"kind": "prop",
 			"anchor": [
-				33,
-				28
+				31,
+				26
 			],
-			"height": 28,
+			"height": 26,
 			"region": [
-				27,
-				2165,
-				66,
-				28
+				130,
+				2195,
+				62,
+				26
 			]
 		},
 		"corpse_washer_b_blood": {
 			"kind": "prop",
 			"anchor": [
-				33,
-				19
+				31,
+				17
 			],
-			"height": 19,
+			"height": 17,
 			"region": [
-				136,
-				2322,
-				66,
-				19
+				123,
+				2339,
+				62,
+				17
 			]
 		},
 		"corpse_washer_b_mixed": {
 			"kind": "prop",
 			"anchor": [
-				33,
+				31,
 				24
 			],
 			"height": 24,
 			"region": [
-				0,
-				2274,
-				66,
+				122,
+				2249,
+				62,
 				24
 			]
 		},
 		"corpse_woman_a": {
 			"kind": "prop",
 			"anchor": [
-				33,
-				18
+				30,
+				15
 			],
-			"height": 18,
+			"height": 15,
 			"region": [
-				67,
-				2342,
-				67,
-				18
+				91,
+				2357,
+				60,
+				15
 			]
 		},
 		"corpse_woman_a_arrow1": {
 			"kind": "prop",
 			"anchor": [
-				33,
-				27
+				30,
+				21
 			],
-			"height": 27,
+			"height": 21,
 			"region": [
-				281,
-				2165,
-				67,
-				27
+				64,
+				2297,
+				60,
+				21
 			]
 		},
 		"corpse_woman_a_arrow2": {
 			"kind": "prop",
 			"anchor": [
-				33,
-				29
+				30,
+				24
 			],
-			"height": 29,
+			"height": 24,
 			"region": [
-				420,
-				2125,
-				67,
-				29
+				185,
+				2249,
+				60,
+				24
 			]
 		},
 		"corpse_woman_a_blood": {
 			"kind": "prop",
 			"anchor": [
-				33,
-				18
+				32,
+				17
 			],
-			"height": 18,
+			"height": 17,
 			"region": [
-				135,
-				2342,
-				67,
-				18
+				186,
+				2339,
+				64,
+				17
 			]
 		},
 		"corpse_woman_a_mixed": {
 			"kind": "prop",
 			"anchor": [
-				33,
-				27
+				32,
+				25
 			],
-			"height": 27,
+			"height": 25,
 			"region": [
-				349,
-				2165,
-				67,
-				27
+				261,
+				2223,
+				64,
+				25
 			]
 		},
 		"corpse_woman_b": {
 			"kind": "prop",
 			"anchor": [
-				35,
-				18
+				30,
+				19
 			],
-			"height": 18,
+			"height": 19,
 			"region": [
-				203,
-				2342,
-				70,
-				18
+				136,
+				2319,
+				60,
+				19
 			]
 		},
 		"corpse_woman_b_arrow1": {
 			"kind": "prop",
 			"anchor": [
-				35,
-				25
+				30,
+				21
 			],
-			"height": 25,
+			"height": 21,
 			"region": [
-				0,
-				2248,
-				70,
-				25
+				125,
+				2297,
+				60,
+				21
 			]
 		},
 		"corpse_woman_b_arrow2": {
 			"kind": "prop",
 			"anchor": [
-				35,
-				26
+				30,
+				23
 			],
-			"height": 26,
+			"height": 23,
 			"region": [
-				211,
-				2195,
-				70,
-				26
+				309,
+				2249,
+				60,
+				23
 			]
 		},
 		"corpse_woman_b_blood": {
 			"kind": "prop",
 			"anchor": [
-				35,
-				19
+				30,
+				20
 			],
-			"height": 19,
+			"height": 20,
 			"region": [
-				203,
-				2322,
-				70,
-				19
+				373,
+				2297,
+				60,
+				20
 			]
 		},
 		"corpse_woman_b_mixed": {
 			"kind": "prop",
 			"anchor": [
-				35,
-				26
+				30,
+				22
 			],
-			"height": 26,
+			"height": 22,
 			"region": [
-				282,
-				2195,
-				70,
-				26
+				320,
+				2274,
+				60,
+				22
 			]
 		},
 		"crate": {
@@ -1234,8 +1234,8 @@
 			"height": 23,
 			"kind": "prop",
 			"region": [
-				341,
-				2274,
+				370,
+				2249,
 				26,
 				23
 			]
@@ -1496,7 +1496,7 @@
 			"height": 29,
 			"kind": "prop",
 			"region": [
-				0,
+				218,
 				2165,
 				26,
 				29
@@ -1846,8 +1846,8 @@
 			"height": 13,
 			"kind": "prop",
 			"region": [
-				0,
-				2379,
+				286,
+				2357,
 				28,
 				13
 			]
@@ -1874,8 +1874,8 @@
 			"height": 13,
 			"kind": "prop",
 			"region": [
-				29,
-				2379,
+				315,
+				2357,
 				50,
 				13
 			]
@@ -1902,7 +1902,7 @@
 			"height": 28,
 			"kind": "prop",
 			"region": [
-				94,
+				314,
 				2165,
 				46,
 				28
@@ -2044,8 +2044,8 @@
 			"height": 15,
 			"kind": "prop",
 			"region": [
-				439,
-				2361,
+				152,
+				2357,
 				30,
 				15
 			]
@@ -2058,8 +2058,8 @@
 			"height": 23,
 			"kind": "prop",
 			"region": [
-				368,
-				2274,
+				397,
+				2249,
 				52,
 				23
 			]
@@ -2380,8 +2380,8 @@
 			"height": 16,
 			"kind": "wall",
 			"region": [
-				282,
-				2361,
+				0,
+				2357,
 				32,
 				16
 			]
@@ -2394,8 +2394,8 @@
 			"height": 16,
 			"kind": "wall",
 			"region": [
-				315,
-				2361,
+				33,
+				2357,
 				32,
 				16
 			]
@@ -2408,8 +2408,8 @@
 			"height": 16,
 			"kind": "wall",
 			"region": [
-				348,
-				2361,
+				66,
+				2357,
 				24,
 				16
 			]
@@ -2422,8 +2422,8 @@
 			"height": 23,
 			"kind": "prop",
 			"region": [
-				421,
-				2274,
+				450,
+				2249,
 				12,
 				23
 			]
