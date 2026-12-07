@@ -13,6 +13,7 @@ Sistemas de jogo e seu status.
 | Visão lateral (plataforma) | em-progresso | [[Visao Lateral]] |
 | Máquina de estados do herói | em-progresso | [[Maquina de Estados do Heroi]] |
 | Classes e habilidades | em-progresso | [[Classes e Habilidades]] |
+| Gramática de combos e identidade dos heróis | rascunho | [[Gramatica de Combos e Identidade dos Herois]] |
 | Combate (game feel)   | em-progresso | [[Game Feel e Impacto]] |
 | Níveis, árvore e combos | em-progresso | [[Niveis e Arvore de Habilidades]] |
 | Progressão do herói   | em-progresso | [[Niveis e Arvore de Habilidades]], [[Progressao e Recursos]] |
@@ -34,6 +35,7 @@ Sistemas de jogo e seu status.
 - [[Visao Lateral]] — câmera de lado, pulo, gravidade, plataformas e controles
 - [[Maquina de Estados do Heroi]] — Idle, Move, Air, Attack (combo), Skill, Dodge, Hurt, Dead
 - [[Classes e Habilidades]] — quatro classes por herói, orçamento de equilíbrio, mana e as quatro habilidades
+- [[Gramatica de Combos e Identidade dos Herois]] — pesquisa (Grand Chase, Elsword...) e proposta de comandos iguais para todos com assinatura e recurso próprio por herói
 - [[Game Feel e Impacto]] — pesquisa, hitstop, tremor, sons e atmosfera
 - [[Padrao de Efeitos]] — padrão de estética e caminho dos efeitos do PixelLab VFX
 - [[IA de Inimigos]] — estados, aviso de ataque, fila de ataque e ondas
