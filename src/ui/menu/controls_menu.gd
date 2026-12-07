@@ -10,6 +10,7 @@ extends ListMenu
 const RESET_ROW := &"__reset"
 const GOD_ROW := &"__god"
 const HOME_ROW := &"__home"
+const SKIP_INTRO_ROW := &"__skip_intro"
 const EMPTY := "—"
 
 ## Ação esperando a tecla nova (vazio = não está à escuta).
@@ -31,6 +32,11 @@ func _build() -> void:
 		footer = "%s %s ação   ·   %s %s principal ou alternativa   ·   %s trocar   ·   %s fechar" % [
 			Controls.key(&"move_up"), Controls.key(&"move_down"), Controls.key(&"move_left"),
 			Controls.key(&"move_right"), Controls.key(&"attack"), Controls.key(&"dodge")]
+	if Net.in_intro():
+		add_header("INTRODUÇÃO")
+		add_row(SKIP_INTRO_ROW, "Pular introdução", "Vai direto ao Refúgio. A introdução não volta.")
+		if not Net.god_mode_allowed():
+			add_header("CONTROLES")
 	# Ferramenta de teste: só aparece com o servidor desta máquina.
 	if Net.god_mode_allowed():
 		add_header("TESTE")
@@ -62,6 +68,11 @@ func _choose(row: Dictionary) -> void:
 		Net.set_god_mode(_god)
 		_notice = "Modo Deus %s" % ("ligado" if _god else "desligado")
 		Sfx.play(&"bell", -10.0)
+	elif row["id"] == SKIP_INTRO_ROW:
+		Sfx.play(&"bell", -10.0)
+		close()
+		Net.skip_intro()
+		return
 	elif row["id"] == HOME_ROW:
 		Sfx.play(&"bell", -10.0)
 		close()

@@ -58,6 +58,7 @@ func _ready() -> void:
 		_build_ladders()
 		_build_gate()
 		_build_locks()
+		_build_targets(true)
 		return
 	add_to_group(&"room_map")
 	_catalog = PropCatalog.shared()
@@ -141,6 +142,10 @@ func _ready() -> void:
 		hints.setup(layout)
 	_build_gate()
 	_build_locks()
+	_build_targets(false)
+	if not layout.guide.is_empty():
+		var guide := IntroGuide.make(layout.guide)
+		add_child(guide)
 	if layout.has_ward():
 		ward = MissionWard.new()
 		ward.name = "Ward"
@@ -148,6 +153,21 @@ func _ready() -> void:
 		ward.position = layout.ward_at
 		ward.z_index = -9
 		add_child(ward)
+
+
+## Os alvos de treino da introdução. [param quiet]: cópia do servidor (só a
+## caixa que apanha, para os golpes darem a mesma Brasa dos dois lados).
+func _build_targets(quiet: bool) -> void:
+	for target: Dictionary in layout.targets:
+		var dummy := TrainingDummy.new()
+		dummy.prop = target["prop"]
+		dummy.hurt_size = Vector2(22, 70)
+		dummy.quiet = quiet
+		dummy.show_total = false
+		dummy.position = target["at"]
+		if not quiet:
+			dummy.z_index = -1
+		add_child(dummy)
 
 
 ## [param rects] sem o trecho [param cut] (cada retângulo vira até quatro).

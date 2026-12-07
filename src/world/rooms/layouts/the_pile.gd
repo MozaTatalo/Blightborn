@@ -6,8 +6,8 @@ extends RefCounted
 ## escada e o arranco no ar ({dodge} durante o pulo) para cruzar uma fenda.
 ## Cair na fenda não mata: uma escada leva de volta para cima.
 ##
-## As dicas são pintadas no cenário ([method RoomLayout.add_hint]); o guia
-## da introdução quem cria é o Italo (por enquanto não há).
+## As dicas são pintadas no cenário ([method RoomLayout.add_hint]). O guia
+## ([IntroGuide], provisório até o Italo criar o dele) espera depois da fenda.
 
 const SIZE := Vector2(1500.0, 440.0)
 const TIER := 138.0
@@ -41,13 +41,13 @@ static func build() -> RoomLayout:
 	# Quem cai na fenda sobe de novo pela escada do outro lado.
 	room.add_ladder(1124.0, 0.0, TIER, 36.0)
 
-	room.add_side_exit(&"east", RoomExit.Edge.RIGHT, 0.0, &"pile_gate", &"west", "Portão do Refúgio")
+	room.add_side_exit(&"east", RoomExit.Edge.RIGHT, 0.0, &"intro_road", &"west", "A Estrada")
 
 	room.add_hint(250.0, 110.0, "{move_left} {move_right}  andar")
 	room.add_hint(400.0, 150.0, "{jump}  pular")
 	room.add_hint(690.0, 230.0, "{move_up}  subir a escada")
 	room.add_hint(1070.0, 270.0, "{jump}  e no ar  {dodge}\npara o arranco")
-	room.add_hint(1370.0, 120.0, "{dodge}  também esquiva\nde golpes")
+	room.add_guide(1350.0, 0.0, &"pile")
 
 	# A pilha: os corpos que ninguém queimou.
 	room.add_prop(&"stake_body", 30.0)
@@ -61,7 +61,7 @@ static func build() -> RoomLayout:
 	room.add_prop(&"dead_tree_0", 600.0)
 	room.add_prop(&"grave_tilted", 880.0, TIER)
 	room.add_prop(&"gibbet", 1230.0, TIER)
-	room.add_prop(&"dead_tree_1", 1400.0)
+	room.add_prop(&"dead_tree_1", 1440.0)
 	room.add_wall_row(rng, 15, 24, 0.0, 2.6)
 	room.scatter(rng, SCATTER, 20.0, 420.0, 16)
 	room.scatter(rng, SCATTER, 570.0, 740.0, 4)

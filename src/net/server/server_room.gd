@@ -491,6 +491,8 @@ func _spawn_hero(player: ServerPlayer, at: Vector2, side: float) -> void:
 		hero.died.connect(func() -> void: hero_fell.emit())
 		hero.strike_released.connect(_on_strike.bind(player))
 	hero.set_god_mode(player.god_mode)
+	# Na introdução ninguém morre: a vida para em 1.
+	hero.health.floor_one = layout != null and layout.id in WorldAtlas.INTRO
 	player.hero = hero
 	player.animation = NetProtocol.animation_index(&"idle")
 	player.animation_serial += 1

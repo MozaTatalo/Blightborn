@@ -166,13 +166,16 @@ Versão desenhada: [Mapa do Blightborn em capítulos](https://claude.ai/artifact
 
 O resto deste documento já usa os nomes novos onde a troca foi direta; Barbacã (Escadarias do Castelo) e Ossário (Túneis) seguem com o nome antigo nas seções abaixo até a decisão final.
 
-### Introdução: A Pilha (2 telas)
-Rápida, para o jogador logo chegar ao Refúgio *(decisão do Italo: 2 ou 3 telas no máximo, várias mecânicas por tela)*. O texto de cada tecla aparece escrito no cenário, estilo Cuphead. Um guia (personagem que o Italo vai criar) fala com o herói o caminho todo.
+### Introdução: A Pilha (3 telas)
+Rápida, para o jogador logo chegar ao Refúgio *(decisão do Italo: 2 ou 3 telas no máximo, várias mecânicas por tela; roteiro de 3 telas aprovado em 2026-12-07)*. O texto de cada tecla aparece escrito no cenário, estilo Cuphead. Um guia (personagem que o Italo vai criar; hoje é só um vulto provisório, `src/world/rooms/intro_guide.gd`, falas em `IntroGuide.LINES`) espera em cada tela e fala em letreiro quando o herói chega perto.
 
 | Tela | O que acontece | Aprende |
 |---|---|---|
-| 1. A Pilha | O herói acorda num monte de corpos jogados para fora da muralha *(aprovado pelo Italo)*; o guia o puxa de lá. Vala, muro com escada de mão, viga caindo | Andar, pular, subir escada, dash |
-| 2. O Portão do Forte | Uma carcaça sozinha e lenta. Vencida, o portão abre e o herói entra no Refúgio | Atacar |
+| 1. A Pilha | O herói acorda num monte de corpos jogados para fora da muralha *(aprovado pelo Italo)*. Mureta, muro com escada de mão, fenda. O guia espera depois da fenda | Andar, pular, subir escada, arranco no ar |
+| 2. A Estrada | Dois corpos amarrados em poste servem de alvo (apanham e não caem); uma carcaça no chão; uma laje de pedra alta com outra carcaça embaixo | Combo Z Z Z, ↑+Z e ↓+Z no meio do combo, esquiva no brilho, mergulho ↓+Z no ar |
+| 3. Portão do Refúgio | Um alvo amarrado para encher a Brasa, a última carcaça, o portão | Brasa: acertar enche, segurar Z atiça |
+
+Regras: na introdução ninguém morre (a vida para em 1, `HealthComponent.floor_one`); conta nova começa na Pilha e a introdução não se repete; no Esc aparece **Pular introdução** (vai direto ao Refúgio). Teste: `godot --headless --fixed-fps 60 -s tools/tests/intro_targets.gd`.
 
 ### O Refúgio
 Proposta: deixa de ser "castelo tomado" e vira **o forte de guarda da estrada, fora dos muros**, onde os sobreviventes se trancaram. A arte de pedra que existe serve; muda o nome e um pouco da fachada.

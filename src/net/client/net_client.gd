@@ -230,6 +230,8 @@ func enter_room(room_id: StringName, hero: Hero, arrival: StringName = &"") -> v
 	leave_room()
 	_hero = hero
 	hero.set_god_mode(god_mode)
+	# Na introdução ninguém morre: a vida para em 1 (o servidor faz igual).
+	hero.health.floor_one = room_id in WorldAtlas.INTRO
 	_room_id = room_id
 	_arrival = arrival
 	_remote.attach(hero.get_parent())
@@ -526,6 +528,23 @@ func return_home() -> void:
 		return
 	if is_online():
 		request({"do": "debug_home"})
+	RunRecord.finish(0, WorldState.kills, true)
+	WorldState.arrival_exit = &""
+	WorldState.rest()
+	SceneFlow.go_to_lobby()
+
+
+## Está numa das telas da introdução (o menu do Esc oferece pular).
+func in_intro() -> bool:
+	return _room_id in WorldAtlas.INTRO and WorldState.mission_id == &""
+
+
+## Pula o resto da introdução e chega ao Refúgio (qualquer conta, não é teste).
+func skip_intro() -> void:
+	if not in_intro() or SceneFlow.is_busy():
+		return
+	if is_online():
+		request({"do": "skip_intro"})
 	RunRecord.finish(0, WorldState.kills, true)
 	WorldState.arrival_exit = &""
 	WorldState.rest()

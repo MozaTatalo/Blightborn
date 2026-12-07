@@ -88,6 +88,12 @@ var start: Vector2 = Vector2.INF
 ## Dicas pintadas no cenário, estilo cartaz: { at, text }. No texto,
 ## [code]{acao}[/code] vira a tecla atual da ação ([method add_hint]).
 var hints: Array[Dictionary] = []
+## Alvos de treino da introdução: { at, prop } (corpos amarrados em poste que
+## apanham e não caem; ver [method add_target]).
+var targets: Array[Dictionary] = []
+## Onde o guia da introdução espera nesta sala e o que ele fala: { at, lines }
+## (ver [method add_guide] e [IntroGuide]).
+var guide: Dictionary = {}
 ## Fogueira de raid desta sala: { mission, at } ({} = não há). Ver [method add_raid_fire].
 var raid_fire: Dictionary = {}
 ## Final de defesa: onde fica o que o grupo defende (pés, coordenadas da
@@ -417,6 +423,20 @@ func add_wave(spawn_id: StringName, kind: StringName, at_time: float, x: float, 
 ## que o jogador usa agora; quebra de linha com [code]\n[/code].
 func add_hint(x: float, lift: float, text: String) -> void:
 	hints.append({"at": Vector2(x, -lift), "text": text})
+
+
+## Alvo de treino (introdução) em [param x], piso a [param height]: leva
+## golpe, balança e não cai, e enche a Brasa como um inimigo. Mora no
+## cliente e no servidor (os dois heróis batem nele igual).
+func add_target(x: float, height: float = 0.0, prop: StringName = &"stake_body") -> void:
+	targets.append({"at": Vector2(x, -height), "prop": prop})
+
+
+## O guia da introdução espera em [param x] (piso a [param height]) e fala
+## [param lines] uma de cada vez quando o herói chega perto. As falas são
+## PROVISÓRIAS: moram em [IntroGuide.LINES] para o Italo reescrever.
+func add_guide(x: float, height: float, lines_id: StringName) -> void:
+	guide = {"at": Vector2(x, -height), "lines": lines_id}
 
 
 ## Fogueira da raid [param mission_id] no ponto [param x] (piso a

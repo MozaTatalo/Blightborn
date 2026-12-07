@@ -986,6 +986,13 @@ func _on_request(player: ServerPlayer, buffer: StreamPeerBuffer) -> void:
 		if alive and player.mission == null and player.in_run:
 			player.finish_run(true)
 		player.exit_taken = null
+	if str(ask.get("do", "")) == "skip_intro" and player.room != null and player.room.layout != null \
+			and player.room.layout.id in WorldAtlas.INTRO:
+		# Pular a introdução (menu do Esc): vai direto ao Refúgio, como quem
+		# chega andando pelo portão. O cliente pede a sala do Refúgio logo depois.
+		if player.in_run:
+			player.finish_run(true)
+		player.exit_taken = null
 	if str(ask.get("do", "")) == "mission_leave":
 		_leave_mission(player)
 	if player.room == null or player.room.layout == null:

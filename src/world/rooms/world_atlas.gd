@@ -22,8 +22,8 @@ const REFUGE := &"refuge"
 const REFUGE_EXIT := &"east"
 ## Por onde se chega ao Refúgio vindo da introdução (o lado oeste, o da estrada da Pilha).
 const REFUGE_WEST := &"west"
-## A introdução: quem nunca jogou acorda na primeira e chega ao Refúgio pela segunda.
-const INTRO: Array[StringName] = [&"the_pile", &"pile_gate"]
+## A introdução: quem nunca jogou acorda na primeira e chega ao Refúgio pela última.
+const INTRO: Array[StringName] = [&"the_pile", &"intro_road", &"pile_gate"]
 ## Sala usada quando o jogo abre direto numa sala (editor, teste).
 const FIRST_ROOM := &"hanged_road"
 
@@ -32,7 +32,7 @@ const GLOBAL_BOSS_TITLE := "A Mãe das Carcaças"
 const GLOBAL_BOSS_ROOM := &"ossuary"
 
 const ROOMS: Array[StringName] = [
-	&"the_pile", &"pile_gate", &"hanged_road", &"cemetery", &"gravedigger_yard", &"dry_cistern", &"ossuary", &"rampart", &"wall_breach",
+	&"the_pile", &"intro_road", &"pile_gate", &"hanged_road", &"cemetery", &"gravedigger_yard", &"dry_cistern", &"ossuary", &"rampart", &"wall_breach",
 ]
 
 
@@ -56,6 +56,8 @@ static func build(room_id: StringName, sealed: bool = false) -> RoomLayout:
 			layout = WallBreach.build()
 		&"the_pile":
 			layout = ThePile.build()
+		&"intro_road":
+			layout = IntroRoad.build()
 		&"pile_gate":
 			layout = PileGate.build()
 		_:
