@@ -44,5 +44,9 @@ Todo efeito novo sai do PixelLab VFX (`POST /v2/vfx`) e entra no jogo pelo mesmo
 | Lasca do Vigia em voo / estilhaço | `shard_flight`, `shard_shatter` | lite | `BoneShard` |
 | I · Corte de Passagem (X de fogo, nível 3) | `aurelio_passing_x` | pro | `fire_x` |
 | II · Meia-Lua (lua de fogo em anel) | `aurelio_half_moon` | pro | `fire_halfmoon` |
-| III · Sete Covas (chama de vela de cova) | `aurelio_grave_burst` | pro | `fire_grave` |
+| III · Sete Covas (risco em brasa curto + chama de vela de cova em um sim, um não) | `aurelio_ember_scar`, `aurelio_grave_burst` | pro | `fire_grave` |
 | IV · Pira da Vila | — | pro (descartado) | a coluna atual ficou melhor que as duas do PixelLab |
+
+## Legibilidade
+
+Fogo na frente do herói não pode cobrir herói nem inimigo (Italo, 2026-12-07): riscos curtos e finos, poucas chamas altas ao mesmo tempo (na Sete Covas, só um estouro sim, um não). As retas compridas desenhadas por código (ScarFx em fogo) saíram da Sete Covas.

@@ -148,17 +148,25 @@ func skill(kind: StringName, at: Vector2, side: float, color: Color, radius: flo
 			nodes.append(cross)
 			time = 0.0
 		&"fire_grave":
-			# III · Sete Covas: o risco em brasa de sempre, e no estouro dele
-			# sobe a chama de vela de cova (a folha a partir do quadro 3).
+			# III · Sete Covas: um risco em brasa fino e curto (folha do
+			# PixelLab) fica no ar até o último corte. Um sim, um não, o
+			# estouro vira chama de vela de cova; os outros só apagam. Assim
+			# herói e inimigo continuam legíveis no meio do fogo.
 			var wait := time if time > 0.0 else 0.6
-			var ember_line := ScarFx.new()
-			ember_line.fire = true
-			_skill_fx(ember_line, at, side, color, radius, distance, heavy, wait)
-			var candle := _fire_sheet(&"aurelio_grave_burst", Vector2(distance, SideView.CHEST.y))
-			candle.first_frame = 3
-			candle.delay = maxf(wait - ScarFx.BURST, 0.0)
-			candle.light_energy = 0.9
-			nodes.append(candle)
+			var index := roundi((distance - 16.0) / 11.0)
+			var lift := Vector2(distance, SideView.CHEST.y - 8.0 + (randf() - 0.5) * 12.0)
+			var ember_line := _fire_sheet(&"aurelio_ember_scar", lift)
+			ember_line.loop = true
+			ember_line.life = wait
+			ember_line.flip_v = index % 2 == 1
+			ember_line.light_energy = 0.5
+			nodes.append(ember_line)
+			if index % 2 == 1:
+				var candle := _fire_sheet(&"aurelio_grave_burst", lift)
+				candle.first_frame = 3
+				candle.delay = wait
+				candle.light_energy = 0.9
+				nodes.append(candle)
 			time = 0.0
 		&"quake":
 			nodes.append(QuakeFx.new())
