@@ -30,7 +30,8 @@ static func band_color(band: int) -> Color:
 ## Desenha o selo com o centro do medalhão em [param center]. [param detail]
 ## acrescenta os números do evento (no mundo, onde eles importam).
 static func draw(canvas: CanvasItem, center: Vector2, font: Font, time: float, detail: bool) -> void:
-	if WorldState.plague < 0:
+	# Na introdução o herói acabou de acordar: não sabe nada da região.
+	if WorldState.plague < 0 or WorldState.room_id in WorldAtlas.INTRO:
 		return
 	var band := clampi(WorldState.plague_band, 0, 2)
 	var color := band_color(band)
