@@ -61,3 +61,10 @@ obj/
 # --- Python (tools/art) ---
 __pycache__/
 *.pyc
+
+# --- Builds de teste no PC do Italo (raiz do clone local) ---
+/Blightborn*.exe
+/Blightborn*.pck
+/Blightborn-Online.part*
+/Jogar Online.bat
+/Simular VPS.bat
