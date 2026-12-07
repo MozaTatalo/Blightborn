@@ -118,6 +118,11 @@ func beat_charged(beat: AttackData) -> void:
 			Vfx.charge(_hero.global_position, _hero.hero_class.trail_color, beat.windup)
 		&"fire":
 			Vfx.charge(_hero.global_position, PyreFx.FLAME, beat.windup, 70.0)
+		&"embers":
+			# F despertado: fagulhas douradas (sem labareda no corpo) e as três
+			# brasas voltando para a lâmina.
+			Vfx.charge(_hero.global_position, PyreFx.GOLD_FLAME, beat.windup, 70.0)
+			Vfx.ember_orbit(_hero.global_position, -1.0 if _hero.facing.x < 0.0 else 1.0, beat.windup)
 
 
 func damaged(amount: int, knock_dir: Vector2) -> void:

@@ -660,6 +660,8 @@ func _on_damaged(amount: int, source: Node) -> void:
 ## mais mexer no corpo: o limite estourou agora (ele despenca) ou já tinha
 ## estourado (apanha caindo, sem ser erguido de novo).
 func _count_air_hit(state: StringName) -> bool:
+	if last_hit_source_hitbox is StrikeArea and (last_hit_source_hitbox as StrikeArea).strike.air_free:
+		return false
 	if air_spent:
 		last_hit_knockdown = false
 		return true

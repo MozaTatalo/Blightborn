@@ -18,6 +18,11 @@ const SHEATH := &"skill_sheath"
 const PLUNGE := &"skill_plunge"
 const FINALE := &"skill_finale"
 const STOKE := &"stoke"
+const AWAKEN := &"skill_awaken"
+## Alcance do fogo final da Pira nível 3 (era 330; o Italo achou longe demais).
+const PYRE_FINALE_REACH := 165.0
+## Alcance do global do F despertado: a sala inteira.
+const AWAKENED_GLOBAL_REACH := 2000.0
 
 
 static func build() -> ClassData:
@@ -85,18 +90,35 @@ static func _stoke(burned: int) -> SkillData:
 	return SkillKit.ignite(SkillKit.skill(&"stoke_%d" % burned, 1, "Atiçar", text, [beat]))
 
 
-## Pira da Vila despertada: o F com as 3 brasas queimadas. Hoje é a Pira
-## nível 3 com a cena mais escura e a câmera mais perto; a animação épica
-## própria espera o Italo aprovar o esboço.
+## Pira da Vila despertada: o F com as 3 brasas queimadas. Ergue a espada
+## com as três brasas voltando para a lâmina, salta de leve e crava de
+## joelho; dali saem três tiques de fogo branco-dourado em escada (pedido do
+## Italo): 1) chamas curtas em volta; 2) o inferno do fim da Pira, no mesmo
+## alcance; 3) o GLOBAL: pausa de impacto e a sala inteira arde (pega todo
+## inimigo da sala, também no online). Cada tique lança mais alto (260, 380,
+## 520) e no fim todos são cravados no chão; nada disso conta no limite de
+## golpes no ar. Fogo atrás dos atores, câmera sem
+## zoom. Números provisórios.
 static func _awakened_pyre() -> SkillData:
-	var pyre := _village_pyre(3)
-	pyre.id = &"village_pyre_awakened"
-	pyre.title = "Pira da Vila (despertada)"
-	pyre.description = "Com as três brasas queimadas, a vila inteira volta a arder."
-	for beat: AttackData in pyre.beats:
-		for strike: SkillStrike in beat.strikes:
-			strike.damage = roundi(strike.damage * 1.5)
-	return SkillKit.stage(pyre, 0.85, 1.35)
+	var ticks: Array[SkillStrike] = [
+		# 1º tique: chamas curtas em volta; já tira do chão.
+		SkillKit.fell(SkillKit.look(SkillKit.around(60, 56.0, 120.0, true, &"burn"), &"gold_pyre"), 260.0),
+		# 2º tique: o inferno do fim da Pira, dourado; lança mais alto.
+		SkillKit.fell(SkillKit.look(SkillKit.around(110, PYRE_FINALE_REACH, 160.0, true, &"burn", 0.55), &"gold_inferno"), 380.0),
+		# 3º tique: global, a sala inteira; o lançamento mais alto.
+		SkillKit.fell(SkillKit.look(SkillKit.around(220, AWAKENED_GLOBAL_REACH, 200.0, true, &"burn", 1.25), &"fire_global", 1.8), 520.0),
+		# Fecho: no alto do global, todo mundo é cravado no chão (SLAM).
+		SkillKit.slam(SkillKit.look(SkillKit.around(20, AWAKENED_GLOBAL_REACH, 0.0, true, &"", 1.85), &"none"), 680.0),
+	]
+	for tick: SkillStrike in ticks:
+		tick.air_free = true
+	var beats: Array[AttackData] = [
+		_pose(CHARGE, 1.10, &"embers"),
+		SkillKit.beat(AWAKEN, Vector3(0.12, 0.06, 2.40), 0.0, ticks, true),
+	]
+	var skill := SkillKit.skill(&"village_pyre_awakened", 4, "Pira da Vila (despertada)",
+		"Com as três brasas queimadas, ele crava a lâmina e a vila inteira volta a arder, até a sala toda queimar.", beats)
+	return SkillKit.stage(skill, 0.92, 1.0)
 
 
 ## Golpes direcionais: no meio (ou no fim) do combo, dois toques numa seta de
@@ -253,7 +275,7 @@ static func _village_pyre(level: int) -> SkillData:
 		# Final: segura, puxa o fogo de volta, ergue a espada e solta tudo.
 		beats.append(_pose(CHARGE, 0.70, &"fire"))
 		beats.append(SkillKit.beat(FINALE, Vector3(0.05, 0.14, 1.00), 0.0, [
-			SkillKit.fell(SkillKit.look(SkillKit.around(110, 330.0, 420.0, true, &"burn"), &"inferno")),
+			SkillKit.fell(SkillKit.look(SkillKit.around(110, PYRE_FINALE_REACH, 420.0, true, &"burn"), &"inferno")),
 		], true))
 	var text: String = [
 		"Salta e crava a lâmina: uma coluna de fogo sobe do chão.",

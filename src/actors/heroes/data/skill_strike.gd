@@ -24,6 +24,9 @@ var heavy: bool = false
 var knocks_down: bool = false
 ## Lança o inimigo para cima a esta velocidade (px/s); ele cai derrubado.
 var launch: float = 0.0
+## Não soma no limite de golpes no ar do inimigo (F despertado: os tiques
+## lançam em escada e o limite não pode cortar a habilidade no meio).
+var air_free: bool = false
 ## O que o acerto faz com o corpo do alvo (arrastar, puxar, erguer...); ver
 ## [Displacement]. Vazio = só o empurrão de sempre.
 var displace: Displacement

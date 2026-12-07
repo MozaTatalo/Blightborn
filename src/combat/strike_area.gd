@@ -165,6 +165,15 @@ func _announce() -> void:
 		&"inferno":
 			GameFeel.shake(1.0)
 			GameFeel.hitstop(0.18)
+		&"gold_pyre":
+			GameFeel.shake(0.6)
+		&"gold_inferno":
+			GameFeel.shake(1.0)
+			GameFeel.hitstop(0.18)
+		&"fire_global":
+			# Tremor próprio do global: a maior pausa e o maior tremor do jogo.
+			GameFeel.hitstop(0.30)
+			GameFeel.shake(1.6)
 	var burst_at := feet + Vector2(side * strike.distance, -6.0)
 	Vfx.shards(burst_at, color, 10 if strike.heavy else 4)
 	if strike.heavy:
