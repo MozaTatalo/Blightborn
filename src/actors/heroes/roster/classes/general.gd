@@ -18,6 +18,7 @@ const SHEATH := &"skill_sheath"
 const PLUNGE := &"skill_plunge"
 const FINALE := &"skill_finale"
 const STOKE := &"stoke"
+const AWAKEN := &"skill_awaken"
 
 
 static func build() -> ClassData:
@@ -85,18 +86,26 @@ static func _stoke(burned: int) -> SkillData:
 	return SkillKit.ignite(SkillKit.skill(&"stoke_%d" % burned, 1, "Atiçar", text, [beat]))
 
 
-## Pira da Vila despertada: o F com as 3 brasas queimadas. Hoje é a Pira
-## nível 3 com a cena mais escura e a câmera mais perto; a animação épica
-## própria espera o Italo aprovar o esboço.
+## Pira da Vila despertada: o F com as 3 brasas queimadas. Tem que ser lida
+## como outra coisa que a Pira nível 3 (coluna laranja, dança e inferno
+## redondo): é curta, uma pancada só. Ergue a espada com as três brasas
+## voltando para a lâmina, salta de leve, crava de joelho e uma cruz de fogo
+## branco-dourado abre: coluna gigante no meio e uma faixa rente ao chão que
+## corre até quase a borda da tela, com uma coluna em cada ponta. A câmera
+## não aproxima (a cruz é larga) e a tela escurece mais. Números provisórios.
 static func _awakened_pyre() -> SkillData:
-	var pyre := _village_pyre(3)
-	pyre.id = &"village_pyre_awakened"
-	pyre.title = "Pira da Vila (despertada)"
-	pyre.description = "Com as três brasas queimadas, a vila inteira volta a arder."
-	for beat: AttackData in pyre.beats:
-		for strike: SkillStrike in beat.strikes:
-			strike.damage = roundi(strike.damage * 1.5)
-	return SkillKit.stage(pyre, 0.85, 1.35)
+	var beats: Array[AttackData] = [
+		_pose(CHARGE, 1.10, &"embers"),
+		SkillKit.beat(AWAKEN, Vector3(0.12, 0.06, 1.30), 0.0, [
+			# Braço deitado da cruz: pega a tela quase toda e joga para cima.
+			SkillKit.fell(SkillKit.look(SkillKit.around(200, 300.0, 420.0, true, &"burn"), &"fire_cross", 1.7), 360.0),
+			# Braço de pé: quem está colado leva a coluna e voa mais alto.
+			SkillKit.fell(SkillKit.look(SkillKit.around(80, 34.0, 200.0, true, &"burn"), &"none"), 560.0),
+		], true),
+	]
+	var skill := SkillKit.skill(&"village_pyre_awakened", 4, "Pira da Vila (despertada)",
+		"Com as três brasas queimadas, ele crava a lâmina e a vila inteira volta a arder numa cruz de fogo.", beats)
+	return SkillKit.stage(skill, 0.92, 1.0)
 
 
 ## Golpes direcionais: no meio (ou no fim) do combo, dois toques numa seta de

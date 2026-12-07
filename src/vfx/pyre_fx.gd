@@ -11,6 +11,8 @@ extends SkillFx
 const DEEP := Color(0.55, 0.08, 0.04)
 const FLAME := Color(1.0, 0.45, 0.10)
 const CORE := Color(1.0, 0.88, 0.45)
+const GOLD_FLAME := Color(1.0, 0.80, 0.35)
+const GOLD_CORE := Color(1.0, 0.98, 0.85)
 
 ## Folhas da menor para a maior: 8 quadros lado a lado, base no pé da imagem.
 const SHEETS: Array[Texture2D] = [
@@ -18,6 +20,13 @@ const SHEETS: Array[Texture2D] = [
 	preload("res://assets/vfx/fire_mid.png"),
 	preload("res://assets/vfx/fire_tall.png"),
 	preload("res://assets/vfx/fire_pillar.png"),
+]
+## As mesmas folhas em branco-dourado (tools/art/gen_fire_gold.py): F despertado.
+const GOLD_SHEETS: Array[Texture2D] = [
+	preload("res://assets/vfx/fire_small_gold.png"),
+	preload("res://assets/vfx/fire_mid_gold.png"),
+	preload("res://assets/vfx/fire_tall_gold.png"),
+	preload("res://assets/vfx/fire_pillar_gold.png"),
 ]
 const SHEET_FRAMES := 8
 const FPS := 12.0
@@ -32,6 +41,12 @@ const SPREAD := 0.22
 var tall: float = 1.0
 ## Estoura um clarão na tela inteira no primeiro instante.
 var screen_flash: bool = false
+## Fogo branco-dourado (F despertado) em vez do laranja.
+var gold: bool = false
+## Fração da duração até a chama acender (pontas da cruz de fogo).
+var start_delay: float = 0.0
+## Quanto a chama demora para chegar à borda (fração da duração).
+var spread: float = SPREAD
 
 ## Colunas de chama: [x, altura no auge, índice de ruído, fileira de trás].
 var _columns: Array[Array] = []
@@ -52,6 +67,10 @@ func _ready() -> void:
 
 
 func _paint(t: float) -> void:
+	if start_delay > 0.0:
+		if t < start_delay:
+			return
+		t = (t - start_delay) / (1.0 - start_delay)
 	for column: Array in _columns:
 		_flame(column, t)
 	_embers(t)
@@ -77,7 +96,7 @@ func _flame(column: Array, t: float) -> void:
 	var x: float = column[0]
 	var index: int = column[2]
 	var back: bool = column[3]
-	var delay := SPREAD * absf(x) / maxf(radius, 1.0)
+	var delay := spread * absf(x) / maxf(radius, 1.0)
 	var local := (t - delay) / (1.0 - delay)
 	if local <= 0.0:
 		return
@@ -85,7 +104,7 @@ func _flame(column: Array, t: float) -> void:
 	var tier := _tier(float(column[1]) * envelope)
 	if tier < 0:
 		return
-	var sheet := SHEETS[tier]
+	var sheet := (GOLD_SHEETS if gold else SHEETS)[tier]
 	var size := Vector2(_width(tier), sheet.get_height())
 	var frame := int(_time * FPS + noise(index) * SHEET_FRAMES) % SHEET_FRAMES
 	var flip := noise(index + 5) > 0.5
@@ -108,6 +127,8 @@ func _embers(t: float) -> void:
 		var rise := (30.0 + 70.0 * noise(index + 320)) * tall * life
 		var at := Vector2(x + sin(life * 6.0 + index) * 3.0, -8.0 - rise).round()
 		var tone := CORE if life < 0.4 else (FLAME if life < 0.75 else DEEP)
+		if gold:
+			tone = GOLD_CORE if life < 0.5 else GOLD_FLAME
 		var dot := 2.0 if noise(index + 330) > 0.6 and life < 0.6 else 1.0
 		draw_rect(Rect2(at, Vector2(dot, dot)), tone)
 

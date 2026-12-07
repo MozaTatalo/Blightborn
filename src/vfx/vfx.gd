@@ -180,6 +180,41 @@ func skill(kind: StringName, at: Vector2, side: float, color: Color, radius: flo
 			column.tall = 3.2
 			_skill_fx(column, at, side, color, radius * 0.4, distance, heavy, time)
 			nodes.append(QuakeFx.new())
+		&"fire_cross":
+			# F despertado: cruz de fogo branco-dourado. Coluna gigante no
+			# meio (o braço de pé), faixa de fogo baixo correndo pelo chão
+			# até as pontas (o braço deitado) e uma coluna em cada ponta
+			# quando a faixa chega lá. Fogo da Pira é laranja e redondo: este
+			# é largo, reto e claro, para não confundir os dois.
+			var life := time if time > 0.0 else 1.6
+			var core := PyreFx.new()
+			core.radius = 20.0
+			core.tall = 4.6
+			core.gold = true
+			core.screen_flash = true
+			core.duration = life
+			core.light_color = PyreFx.GOLD_CORE
+			var band := PyreFx.new()
+			band.tall = 0.42
+			band.spread = 0.45
+			band.gold = true
+			band.duration = life
+			band.light_energy = 0.0
+			# A cruz arde ATRÁS dos atores: herói e inimigos ficam em silhueta
+			# contra o fogo claro, em vez de sumirem dentro dele.
+			_skill_fx(band, at, side, color, radius, 0.0, heavy, life)
+			_behind_actors(band)
+			_skill_fx(core, at, side, color, 20.0, 0.0, heavy, life)
+			_behind_actors(core)
+			for end: float in [-1.0, 1.0]:
+				var post := PyreFx.new()
+				post.tall = 2.6
+				post.gold = true
+				post.start_delay = 0.32
+				post.light_energy = 1.2
+				post.light_color = PyreFx.GOLD_CORE
+				_skill_fx(post, at + Vector2(end * (radius - 18.0), 0.0), side, color, 16.0, 0.0, heavy, life)
+				_behind_actors(post)
 		&"inferno":
 			var blaze := PyreFx.new()
 			blaze.tall = 2.3
@@ -225,6 +260,12 @@ func _fire_sheet(id: StringName, origin: Vector2, speed: float = 1.0) -> SheetFx
 ## Fagulhas puxadas para o herói durante [param time] segundos de carga.
 func charge(at: Vector2, color: Color, time: float, radius: float = 46.0) -> void:
 	_skill_fx(ChargeFx.new(), at, 1.0, color, radius, 0.0, false, time)
+
+
+## As três brasas giram em volta do herói e voam para a lâmina erguida
+## durante [param time] segundos (carga do F despertado).
+func ember_orbit(at: Vector2, side: float, time: float) -> void:
+	_skill_fx(EmberOrbitFx.new(), at, side, PyreFx.FLAME, 30.0, 0.0, false, time)
 
 
 ## Escurece o cenário atrás de [param actor] por [param hold] segundos.
@@ -300,6 +341,20 @@ func _burst(at: Vector2, above_actors: bool = true) -> ParticleBurst:
 	layer.add_child(burst)
 	burst.global_position = at
 	return burst
+
+
+## Passa [param node] (já na camada de efeitos) para logo antes dos atores
+## (nó "Entities" da cena): desenha atrás deles e na frente do cenário.
+func _behind_actors(node: Node2D) -> void:
+	var layer := node.get_parent()
+	if layer == null or layer.get_parent() == null:
+		return
+	var scene := layer.get_parent()
+	var actors := scene.get_node_or_null(^"Entities")
+	if actors == null:
+		return
+	node.reparent(scene)
+	scene.move_child(node, actors.get_index())
 
 
 func _layer(group: StringName) -> Node:

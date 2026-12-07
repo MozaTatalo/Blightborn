@@ -165,6 +165,10 @@ func _announce() -> void:
 		&"inferno":
 			GameFeel.shake(1.0)
 			GameFeel.hitstop(0.18)
+		&"fire_cross":
+			# Tremor próprio do F despertado: mais forte e mais longo que a Pira.
+			GameFeel.shake(1.4)
+			GameFeel.hitstop(0.28)
 	var burst_at := feet + Vector2(side * strike.distance, -6.0)
 	Vfx.shards(burst_at, color, 10 if strike.heavy else 4)
 	if strike.heavy:

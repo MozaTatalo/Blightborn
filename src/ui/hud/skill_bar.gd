@@ -101,7 +101,8 @@ func _draw_cut_in() -> void:
 	var t := 1.0 - _cut_in_left / CUT_IN_TIME
 	var alpha := clampf(minf(t / 0.12, (1.0 - t) / 0.25), 0.0, 1.0)
 	var accent := hero.hero_class.trail_color
-	var band := Rect2(0, roundf(size.y * 0.60), size.x, 76)
+	# Abaixo da linha dos pés: a faixa não tapa o herói durante a carga.
+	var band := Rect2(0, roundf(size.y * 0.74), size.x, 76)
 	draw_rect(band, Color(0.02, 0.01, 0.02, 0.82 * alpha))
 	draw_rect(Rect2(band.position, Vector2(band.size.x, 1)), Color(accent, alpha))
 	draw_rect(Rect2(Vector2(0, band.end.y - 1), Vector2(band.size.x, 1)), Color(accent, alpha))
