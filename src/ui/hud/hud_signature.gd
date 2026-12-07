@@ -39,6 +39,11 @@ static func draw(canvas: CanvasItem, at: Vector2, gauge: SignatureGauge, font: F
 			if fill >= 1.0:
 				tint = tint.lerp(Color(1.0, 0.9, 0.6), 0.35 * pulse)
 			_diamond_fill(canvas, center, SIZE * 0.5 - 1.0, fill, tint)
+		if index == gauge.burned and gauge.flash_left > 0.0:
+			# Brilho rápido: a esquiva perfeita atiçou esta casa.
+			var flare := gauge.flash_left / SignatureGauge.FLASH_TIME
+			_diamond(canvas, center, SIZE * 0.5 + 1.0 + 3.0 * flare, Color(LIT_CORE, 0.55 * flare))
+			_diamond_fill(canvas, center, SIZE * 0.5 - 1.0, clampf(gauge.charge, 0.0, 1.0), Color(LIT_CORE, 0.8 * flare))
 	var text_at := at + Vector2(gauge.max_charge() * (SIZE + GAP) + 4.0, SIZE - 1.0)
 	if gauge.burned > 0:
 		var bonus := "+%d%%" % roundi(gauge.burned * gauge.data.burn_bonus * 100.0)

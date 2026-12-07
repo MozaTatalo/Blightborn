@@ -30,6 +30,7 @@ Pedido do Italo em 2026-12-07: trocar de herói tem que mudar a gameplay. Todo h
 | Segurar Z | 0,35 s |
 | Bônus por brasa queimada | +10% de dano em tudo, acumula até 3 (+30%) |
 | O bônus some | depois de 6 s sem acertar (cada acerto renova) |
+| Esquiva perfeita (esquivar de um golpe no último instante) | +0,5 na brasa da vez (renova o bônus; losango pisca e sai faísca de brasa no herói) |
 
 - **Atiçar** (`stoke`, Z segurado): o Aurélio arrasta a espada no chão e levanta uma coluna de fogo na frente. O golpe cresce com o número de brasas queimadas. Com 1 brasa a coluna dá 16 de dano; com 2 dá 22 e lança para cima; com 3 dá 30, lança mais alto e acende um anel de fogo em volta.
 - **F despertado**: com 3 brasas queimadas e o bônus ativo, o F vira a **Pira da Vila despertada** e gasta o bônus. Tudo em fogo **branco-dourado** (a Pira comum é laranja) e **atrás dos atores**: herói e inimigos ficam em silhueta. A tela escurece mais (0,92) e a câmera não aproxima.

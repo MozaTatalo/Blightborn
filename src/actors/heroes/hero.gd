@@ -246,6 +246,7 @@ func _ready() -> void:
 	health.died.connect(_on_died)
 	hitbox.hit_landed.connect(_on_hit_landed)
 	attack_started.connect(func(_attack: AttackData) -> void: _heated_swing = false)
+	perfect_dodge.connect(func() -> void: signature.flash())
 	hurtbox.hit_evaded.connect(_on_hit_evaded)
 	hurtbox.hit_received.connect(_on_hit_received)
 	mana.denied.connect(feedback.mana_denied)
@@ -870,6 +871,9 @@ func _on_hit_evaded(_hitbox: Hitbox) -> void:
 		return
 	perfect_dodge_awarded = true
 	_gain_mana(perfect_dodge_mana)
+	# Esquiva perfeita também atiça a assinatura (Aurélio: meia brasa).
+	if signature.is_active():
+		signature.bonus(signature.data.perfect_dodge_gain, gains_mana)
 	feedback.perfect_dodge()
 	perfect_dodge.emit()
 

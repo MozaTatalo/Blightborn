@@ -80,6 +80,10 @@ func perfect_dodge() -> void:
 	GameFeel.hitstop(0.07)
 	Sfx.play(&"evade", -4.0)
 	Vfx.ring(_hero.global_position, Color(0.75, 0.9, 1.0), 26.0)
+	if _hero.signature.is_active():
+		# A esquiva atiçou a assinatura: faísca de brasa no corpo.
+		Vfx.sparks(_hero.global_position + SideView.CHEST, Vector2.UP, 8)
+		Vfx.embers(_hero.global_position + SideView.CHEST, 6)
 
 
 func swung(heavy: bool) -> void:

@@ -31,6 +31,9 @@ extends Resource
 ## ↑ e ↓).
 @export var hit_gain: float = 0.15
 @export var finisher_gain: float = 0.35
+## Esquiva perfeita (no último instante antes de um golpe) enche isto da
+## casa da vez.
+@export var perfect_dodge_gain: float = 0.5
 ## Segundos sem acertar antes de começar a esfriar, e quanto esfria por segundo.
 @export var cool_delay: float = 5.0
 @export var cool_rate: float = 0.25

@@ -24,6 +24,11 @@ var _since_heat: float = 0.0
 ## Segundos com o ataque segurado, e se este aperto já soltou a assinatura.
 var _held: float = 0.0
 var _fired_this_hold: bool = false
+## Brilho rápido da casa da vez (s que faltam), quando ganha carga de uma vez
+## (esquiva perfeita). Só visual, fora do estado da rede.
+var flash_left: float = 0.0
+## Tempo do brilho.
+const FLASH_TIME := 0.4
 
 
 func setup(signature: SignatureData) -> void:
@@ -65,6 +70,7 @@ func tick(delta: float, attack_held: bool) -> void:
 	else:
 		_held = 0.0
 		_fired_this_hold = false
+	flash_left = maxf(flash_left - delta, 0.0)
 	_since_heat += delta
 	if charge > 0.0 and _since_heat > data.cool_delay:
 		set_charge(charge - data.cool_rate * delta)
@@ -88,6 +94,26 @@ func heat(finisher: bool, gain: bool = true) -> void:
 		burn_left = data.burn_time
 	if gain:
 		set_charge(charge + (data.finisher_gain if finisher else data.hit_gain))
+
+
+## Ganho avulso de [param amount] na casa da vez (esquiva perfeita: meia
+## brasa). Conta como acerto para o esfriar e para manter o bônus vivo. Com
+## [param gain] falso só refaz a espera (cliente online; quem soma é o
+## servidor).
+func bonus(amount: float, gain: bool = true) -> void:
+	if not is_active():
+		return
+	_since_heat = 0.0
+	if burned > 0:
+		burn_left = data.burn_time
+	if gain:
+		set_charge(charge + amount)
+
+
+## Pisca a casa da vez na HUD.
+func flash() -> void:
+	flash_left = FLASH_TIME
+	changed.emit()
 
 
 ## A casa que enche está cheia e pronta para queimar (1) ou não (0).
