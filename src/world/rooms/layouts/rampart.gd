@@ -110,6 +110,9 @@ static func build() -> RoomLayout:
 	room.add_prop(&"gibbet", 1560.0)
 	room.add_prop(&"brazier", 1560.0, TIER * 2.0)
 	room.add_prop(&"stake_body", 1870.0)
+	# Os arqueiros da muralha, mortos no posto de onde atiravam.
+	room.add_prop(&"corpse_archer_a_arrow2", 1010.0, step * 2.0)
+	room.add_prop(&"corpse_archer_b_mixed", 2010.0, step, true)
 	room.add_prop(&"rubble_1", 2060.0, step)
 	room.add_prop(&"brazier", 2280.0, step)
 	room.add_prop(&"gibbet", 2520.0, TIER)
