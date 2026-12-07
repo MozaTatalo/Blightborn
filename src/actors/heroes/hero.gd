@@ -343,7 +343,10 @@ func held_directional() -> int:
 
 
 ## Golpe direcional pedido em [param tap], ou [code]null[/code] se a classe não tem.
-func directional_attack(tap: int) -> AttackData:
+## Com [param airborne], baixo é o golpe para baixo do ar, se a classe tiver.
+func directional_attack(tap: int, airborne: bool = false) -> AttackData:
+	if airborne and tap == TAP_DOWN and directionals.has(ClassData.DOWN_AIR):
+		return directionals[ClassData.DOWN_AIR]
 	return directionals.get(directional_key(tap))
 
 

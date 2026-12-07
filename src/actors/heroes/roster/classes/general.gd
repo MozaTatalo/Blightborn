@@ -55,7 +55,8 @@ static func build() -> ClassData:
 ## lado, ou Z segurando ↑/↓ (só no meio de um combo; no ar ↓ + Z abre direto).
 ## Lados: um passo e um corte largo para aquele lado, e o combo segue.
 ## Cima: corte que sobe e tira os pés do chão. Baixo: crava a lâmina e o
-## chão treme em volta; no ar, mergulha e crava ao pousar.
+## chão treme em volta. Baixo no ar: mergulho em diagonal para a frente;
+## acertou alguém, quica para cima e para trás; errou, só pousa.
 static func _directionals() -> Dictionary[StringName, AttackData]:
 	var side := HeroData.attack(&"side_cut", SIDE, 11, Vector3(0.07, 0.08, 0.20), 130.0, 110.0, 0.06, 0.25)
 	var up := SkillKit.shot(&"rising_cut", UP, Vector3(0.08, 0.10, 0.18), [
@@ -70,7 +71,11 @@ static func _directionals() -> Dictionary[StringName, AttackData]:
 		SkillKit.fell(SkillKit.around(20, 36.0, 190.0, true)),
 	], true)
 	down.land_strike = true
-	return {ClassData.SIDE: side, ClassData.UP: up, ClassData.DOWN: down}
+	# No ar: leva a espada atrás do ombro e mergulha em diagonal para a frente;
+	# acertou, quica para cima e para trás.
+	var down_air := HeroData.attack(&"dive_strike", &"attack_dive", 12, Vector3(0.15, 1.2, 0.10), 0.0, 60.0, 0.05, 0.25)
+	down_air.pogo = 330.0
+	return {ClassData.SIDE: side, ClassData.UP: up, ClassData.DOWN: down, ClassData.DOWN_AIR: down_air}
 
 
 # O elemento do Aurélio é o fogo: nas três primeiras a lâmina acende e os

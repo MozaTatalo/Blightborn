@@ -11,8 +11,11 @@ extends RefCounted
 const SIDE := &"side"
 ## Fecho para cima: corte que sobe.
 const UP := &"up"
-## Fecho para baixo: crava a arma no chão (no ar, mergulha).
+## Fecho para baixo: crava a arma no chão.
 const DOWN := &"down"
+## ↓ + Z no ar: mergulho em diagonal; acertou, quica (ver
+## [member AttackData.pogo]). Sem ela, no ar vale o [constant DOWN].
+const DOWN_AIR := &"down_air"
 
 var id: StringName
 var title: String
@@ -60,7 +63,7 @@ func basic_attacks() -> Array[AttackData]:
 	var attacks: Array[AttackData] = []
 	attacks.append_array(combo)
 	attacks.append_array(combo_finishers)
-	for key: StringName in [SIDE, UP, DOWN]:
+	for key: StringName in [SIDE, UP, DOWN, DOWN_AIR]:
 		if directionals.has(key):
 			attacks.append(directionals[key])
 	return attacks

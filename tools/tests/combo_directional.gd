@@ -18,23 +18,23 @@ const D := &"move_down"
 ## [quadro, ação] ou [quadro, ação, passos segurando]: sem duração é um
 ## toque curto (aperta e solta 2 passos depois).
 const TAPS: Array = [
-	# 1) Z, dois toques para trás, Z segue o combo; ↑+Z sobe e ↓+Z mergulha.
+	# 1) Z, dois toques para trás, Z segue o combo; ↑+Z sobe e ↓+Z (já no ar) mergulha.
 	[60, Z], [63, L], [68, L], [92, Z], [104, U, 16], [106, Z], [122, D, 18], [126, Z],
 	# 2) Z Z Z e ↓+Z no chão; dois toques de lado depois dele não emendam.
 	[260, Z], [275, Z], [305, Z], [318, D, 12], [320, Z], [360, R], [365, R],
 	# 3) Z e para a frente; outro lado no mesmo combo não vale.
 	[460, Z], [463, R], [468, R], [480, L], [485, L],
-	# 4) No ar: pulo e ↓+Z abre direto o golpe para baixo.
+	# 4) No ar: pulo e ↓+Z abre direto o golpe para baixo do ar (lâmina embaixo).
 	[600, &"jump"], [610, D, 14], [612, Z],
 	# 5) A seta ↑ sozinha pula; no chão ↓+Z sem combo é só o primeiro golpe.
 	[720, U, 4], [800, D, 10], [802, Z],
 ]
 ## Golpes na ordem em que devem sair: [id, lado para onde olha].
 const EXPECTED: Array = [
-	[&"slash_1", 1], [&"side_cut", -1], [&"slash_2", -1], [&"rising_cut", -1], [&"grave_stab", -1],
+	[&"slash_1", 1], [&"side_cut", -1], [&"slash_2", -1], [&"rising_cut", -1], [&"dive_strike", -1],
 	[&"slash_1", -1], [&"slash_2", -1], [&"heavy", -1], [&"grave_stab", -1],
 	[&"slash_1", -1], [&"side_cut", 1],
-	[&"grave_stab", 1],
+	[&"dive_strike", 1],
 	[&"slash_1", 1],
 ]
 const FRAMES := 860
@@ -80,7 +80,7 @@ func _on_physics_frame() -> void:
 	var attacking: bool = _hero.state_machine.get_current_state_name() == &"Attack"
 	if attacking and attack != null and attack.id == &"rising_cut" and not _hero.grounded:
 		_left_ground_rising = true
-	if attacking and attack != null and attack.id == &"grave_stab" and not _hero.grounded:
+	if attacking and attack != null and attack.id in [&"grave_stab", &"dive_strike"] and not _hero.grounded:
 		_plunged_from_air = true
 	if _frame >= 720 and _frame < 780 and not _hero.grounded:
 		_jumped_on_up = true

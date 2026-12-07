@@ -165,6 +165,13 @@
     "climb": {
       "fps": 10,
       "loop": true
+    },
+    "attack_dive": {
+      "phases": [
+        4,
+        4,
+        1
+      ]
     }
   }
 }
