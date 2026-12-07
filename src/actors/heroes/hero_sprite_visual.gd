@@ -98,6 +98,7 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
+	draw_contact_shadow()
 	# Rastro da esquiva: cópias do quadro, esfriando.
 	for ghost: Dictionary in _ghosts:
 		var pivot := sheet.pivot * sheet.scale
