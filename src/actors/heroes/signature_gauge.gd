@@ -13,7 +13,8 @@ extends RefCounted
 signal changed
 
 var data: SignatureData
-## Carga atual, de 0 a [member SignatureData.max_charge] (fracionária).
+## Carga da casa que está enchendo agora (0 a 1). As casas enchem uma de cada
+## vez: a casa [member burned] enche; as de antes já estão queimadas (acesas).
 var charge: float = 0.0
 ## Cargas queimadas que ainda valem bônus, e o tempo (s) que o bônus ainda dura.
 var burned: int = 0
@@ -41,8 +42,13 @@ func max_charge() -> int:
 	return data.max_charge if data != null else 0
 
 
+## Quanto cabe na casa que enche: 1, ou 0 com todas queimadas.
+func cap() -> float:
+	return 1.0 if burned < max_charge() else 0.0
+
+
 func set_charge(value: float) -> void:
-	var clamped := clampf(value, 0.0, float(max_charge()))
+	var clamped := clampf(value, 0.0, cap())
 	var moved := not is_equal_approx(clamped, charge)
 	charge = clamped
 	if moved:
@@ -77,13 +83,16 @@ func heat(finisher: bool, gain: bool = true) -> void:
 	if not is_active():
 		return
 	_since_heat = 0.0
+	# Bater mantém vivo o bônus das casas queimadas.
+	if burned > 0:
+		burn_left = data.burn_time
 	if gain:
 		set_charge(charge + (data.finisher_gain if finisher else data.hit_gain))
 
 
-## Cargas inteiras prontas para queimar.
+## A casa que enche está cheia e pronta para queimar (1) ou não (0).
 func whole() -> int:
-	return floori(charge + 0.001)
+	return 1 if charge >= 0.999 and burned < max_charge() else 0
 
 
 ## O ataque está segurado há tempo bastante, este aperto ainda não soltou
@@ -100,7 +109,8 @@ func fire() -> SkillData:
 	_fired_this_hold = true
 	burned = mini(burned + 1, max_charge())
 	burn_left = data.burn_time
-	set_charge(charge - 1.0)
+	# A próxima casa começa vazia.
+	charge = 0.0
 	changed.emit()
 	return data.tier(burned)
 

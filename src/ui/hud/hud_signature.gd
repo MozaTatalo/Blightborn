@@ -1,15 +1,20 @@
 class_name HudSignature
 extends RefCounted
 ## Desenha na HUD o recurso próprio do herói ([SignatureGauge]): uma brasa
-## (losango) por carga, que enche de baixo para cima e acende quando está
-## inteira; ao lado, o bônus das cargas queimadas com o tempo que resta, e o
-## aviso quando a habilidade despertada está pronta. Quem chama é a [HudBars].
+## (losango) por carga, em três estados: queimada (acesa, branco-dourada:
+## aquela já está em uso), a que está enchendo (de baixo para cima; cheia,
+## pulsa pronta para queimar) e vazia (ainda não começou: as casas enchem uma
+## de cada vez). Ao lado, o bônus com o tempo que resta sem acertar, e o aviso
+## quando a habilidade despertada está pronta. Quem chama é a [HudBars].
 
 const SIZE := 10.0
 const GAP := 4.0
 const EMPTY := Color(0.10, 0.07, 0.06, 0.9)
 const RIM := Color(0.02, 0.01, 0.01, 1.0)
 const ASH := Color(0.35, 0.22, 0.16)
+## Casa queimada (em uso): branco-dourado, a cor do fogo do F despertado.
+const LIT := Color(1.0, 0.93, 0.62)
+const LIT_CORE := Color(1.0, 1.0, 0.92)
 
 
 ## Desenha a partir de [param at] (canto de cima à esquerda). Não faz nada se
@@ -21,9 +26,14 @@ static func draw(canvas: CanvasItem, at: Vector2, gauge: SignatureGauge, font: F
 	var pulse := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 120.0)
 	for index: int in gauge.max_charge():
 		var center := at + Vector2(SIZE * 0.5 + index * (SIZE + GAP), SIZE * 0.5)
-		var fill := clampf(gauge.charge - index, 0.0, 1.0)
 		_diamond(canvas, center, SIZE * 0.5 + 1.0, RIM)
 		_diamond(canvas, center, SIZE * 0.5, EMPTY)
+		if index < gauge.burned:
+			# Queimada: acesa em branco-dourado, com miolo claro.
+			_diamond(canvas, center, SIZE * 0.5, LIT.lerp(LIT_CORE, 0.25 * pulse))
+			_diamond(canvas, center, SIZE * 0.5 - 3.0, LIT_CORE)
+			continue
+		var fill := clampf(gauge.charge, 0.0, 1.0) if index == gauge.burned else 0.0
 		if fill > 0.0:
 			var tint := color if fill >= 1.0 else color.lerp(ASH, 0.45)
 			if fill >= 1.0:

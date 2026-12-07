@@ -6,9 +6,12 @@ extends Resource
 ## Todo herói usa os mesmos botões; o que muda de um para outro é isto:
 ## - o recurso enche batendo com o combo básico (golpe comum e fecho valem
 ##   diferente) e esfria sozinho quando ele para de bater;
-## - segurar o ataque queima 1 carga: sai uma batida própria ([member tiers])
-##   e o herói ganha um bônus de dano por carga queimada, que se acumula até
-##   [member max_charge] e some se ele passar [member burn_time] sem queimar;
+## - as cargas enchem UMA DE CADA VEZ (pedido do Italo, 2026-12-07): a
+##   seguinte só começa a encher depois que a anterior foi queimada;
+## - segurar o ataque queima a carga cheia: sai uma batida própria
+##   ([member tiers]) e o herói ganha um bônus de dano por carga queimada, que
+##   se acumula até [member max_charge] e só some se ele passar
+##   [member burn_time] segundos SEM ACERTAR nada (bater mantém o bônus vivo);
 ## - com todas queimadas, a habilidade da casa [member awakened_slot] vira a
 ##   versão despertada ([member awakened]), que consome o bônus.
 ## Quem executa é o [SignatureGauge] do [Hero]; a batida roda no estado Skill,
@@ -26,17 +29,17 @@ extends Resource
 ## Quanto um golpe do combo que acerta aquece (vale uma vez por golpe, não
 ## por inimigo), e quanto vale o fecho (último golpe do combo e os direcionais
 ## ↑ e ↓).
-@export var hit_gain: float = 0.25
-@export var finisher_gain: float = 0.75
+@export var hit_gain: float = 0.15
+@export var finisher_gain: float = 0.35
 ## Segundos sem acertar antes de começar a esfriar, e quanto esfria por segundo.
 @export var cool_delay: float = 5.0
 @export var cool_rate: float = 0.25
 ## Segurando o ataque por este tempo (s), a assinatura sai.
 @export var hold_time: float = 0.35
-## Dano a mais (fração) por carga queimada, e quanto tempo (s) o bônus dura
-## depois da última queima.
+## Dano a mais (fração) por carga queimada, e quanto tempo (s) sem acertar
+## nada o bônus aguenta (cada acerto renova).
 @export var burn_bonus: float = 0.10
-@export var burn_time: float = 10.0
+@export var burn_time: float = 6.0
 ## Casa da habilidade (0 a 3) que desperta com todas as cargas queimadas.
 @export var awakened_slot: int = 3
 ## Cor das cargas na HUD.

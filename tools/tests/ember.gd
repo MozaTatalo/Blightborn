@@ -1,7 +1,7 @@
 extends SceneTree
 ## Confere a Brasa do Aurélio (assinatura: Z segurado) no Pátio de Treino:
 ## 1) Z Z Z no boneco aquece a Brasa (golpe comum e fecho);
-## 2) com 3 brasas, segurar Z três vezes queima uma por vez: Atiçar 1, 2 e 3,
+## 2) as brasas enchem uma de cada vez; cheia, segurar Z queima: Atiçar 1, 2 e 3,
 ##    e o dano sobe 10% por brasa queimada;
 ## 3) com as 3 queimadas, o F sai como Pira da Vila despertada e consome o bônus;
 ## 4) sem brasa, segurar Z não solta nada.
@@ -25,6 +25,7 @@ var _dummy: Node2D
 var _releases: Dictionary = {}
 var _skills: Array = []
 var _heat_after_combo: float = -1.0
+var _overfilled: bool = false
 var _mult_after_three: float = 0.0
 var _burned_after_f: int = -1
 
@@ -55,7 +56,13 @@ func _on_physics_frame() -> void:
 		_hero.set_facing(Vector2.RIGHT)
 	if _frame == 250:
 		_heat_after_combo = _hero.signature.charge
-		_hero.signature.set_charge(3.0)
+	# Uma casa de cada vez: enche a casa da vez antes de cada Z segurado e
+	# confere que a próxima não começa a encher antes da queima.
+	if _frame in [290, 410, 530]:
+		_hero.signature.set_charge(1.0)
+		_hero.signature.heat(true)
+		if _hero.signature.charge > 1.0:
+			_overfilled = true
 		_hero.mana.current = _hero.mana.max_mana
 	if _frame == 690:
 		_mult_after_three = _hero.signature.damage_mult()
@@ -76,7 +83,10 @@ func _on_physics_frame() -> void:
 func _report() -> void:
 	var failures := 0
 	print("brasa depois do Z Z Z: %.2f | golpes: %s" % [_heat_after_combo, _skills])
-	if _heat_after_combo < 1.0:
+	if _overfilled:
+		failures += 1
+		print("FALHA a casa seguinte encheu antes da queima")
+	if _heat_after_combo < 0.5:
 		failures += 1
 		print("FALHA o combo no boneco aqueceu pouco (%.2f)" % _heat_after_combo)
 	var expected := [&"stoke_1", &"stoke_2", &"stoke_3", &"village_pyre_awakened"]

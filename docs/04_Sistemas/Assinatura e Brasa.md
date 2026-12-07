@@ -18,16 +18,18 @@ Pedido do Italo em 2026-12-07: trocar de herói tem que mudar a gameplay. Todo h
 
 ## Brasa (Aurélio)
 
+**Uma brasa de cada vez** (Italo, 2026-12-07): só a casa da vez enche; a seguinte só começa depois que a anterior foi queimada com Z segurado. Na HUD cada losango tem 3 estados: vazio, enchendo (cheio pulsa, pronto) e **queimado** (branco-dourado, "em uso"). O bônus das queimadas **não some enquanto ele continuar acertando**; só cai depois de 6 s sem acertar nada (aí as queimadas voltam a zero). Difícil, mas possível: precisa lutar sem parar até queimar as 3.
+
 | O quê | Valor provisório |
 |---|---|
-| Brasas | 3 |
-| Esquenta por acerto | 0,25 brasa |
-| Esquenta no golpe final (3º do combo, ↑/↓ + Z, mergulho) | 0,75 brasa |
-| Começa a esfriar | 5 s sem acertar |
+| Brasas | 3, enchem uma de cada vez |
+| Esquenta por acerto | 0,15 da brasa da vez |
+| Esquenta no golpe final (3º do combo, ↑/↓ + Z, mergulho) | 0,35 |
+| Começa a esfriar (a brasa da vez) | 5 s sem acertar |
 | Esfria | 0,25 brasa/s |
 | Segurar Z | 0,35 s |
 | Bônus por brasa queimada | +10% de dano em tudo, acumula até 3 (+30%) |
-| Duração do bônus | 10 s sem queimar outra |
+| O bônus some | depois de 6 s sem acertar (cada acerto renova) |
 
 - **Atiçar** (`stoke`, Z segurado): o Aurélio arrasta a espada no chão e levanta uma coluna de fogo na frente. O golpe cresce com o número de brasas queimadas. Com 1 brasa a coluna dá 16 de dano; com 2 dá 22 e lança para cima; com 3 dá 30, lança mais alto e acende um anel de fogo em volta.
 - **F despertado**: com 3 brasas queimadas e o bônus ativo, o F vira a **Pira da Vila despertada** e gasta o bônus. Tudo em fogo **branco-dourado** (a Pira comum é laranja) e **atrás dos atores**: herói e inimigos ficam em silhueta. A tela escurece mais (0,92) e a câmera não aproxima.
