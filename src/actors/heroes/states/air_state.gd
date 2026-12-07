@@ -6,10 +6,14 @@ extends HeroState
 
 var _falling: bool = false
 var _started: bool = false
+## Subindo do quique do golpe para baixo: não é pulo, então soltar o botão de
+## pulo não encurta a subida.
+var _bounced: bool = false
 
 
-func enter(_msg: Dictionary = {}) -> void:
+func enter(msg: Dictionary = {}) -> void:
 	_started = false
+	_bounced = bool(msg.get("bounce", false))
 	_pose()
 
 
@@ -20,7 +24,9 @@ func physics_update(delta: float) -> void:
 		return
 	if try_climb():
 		return
-	if hero.velocity.y < 0.0 and not hero.input.held(HeroInput.JUMP):
+	if hero.velocity.y >= 0.0:
+		_bounced = false
+	if hero.velocity.y < 0.0 and not _bounced and not hero.input.held(HeroInput.JUMP):
 		hero.cut_jump()
 	hero.set_facing(hero.get_move_input())
 	hero.run(delta)
@@ -39,3 +45,11 @@ func _pose() -> void:
 	_started = true
 	_falling = falling
 	hero.play_animation(&"fall" if falling else &"jump")
+
+
+func save_state() -> Dictionary:
+	return {"bounced": _bounced}
+
+
+func load_state(state: Dictionary) -> void:
+	_bounced = state.get("bounced", false)

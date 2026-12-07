@@ -32,6 +32,7 @@ Sistemas de jogo e seu status.
 - [[Mapa Metroidvania]] — estudo dos melhores metroidvanias, capítulos de mapa aberto com refúgio, 3 raids (as missões do jogo) e chave em partes, e regras de sala abarrotada (proposta)
 - [[Arquitetura do Projeto]] — engine, configuração, pastas e princípios de código
 - [[Visao Lateral]] — câmera de lado, pulo, gravidade, plataformas e controles
+- [[Assinatura e Brasa]] — Z segurado + recurso próprio do herói (Brasa do Aurélio) e limite de golpes no ar
 - [[Maquina de Estados do Heroi]] — Idle, Move, Air, Attack (combo), Skill, Dodge, Hurt, Dead
 - [[Classes e Habilidades]] — quatro classes por herói, orçamento de equilíbrio, mana e as quatro habilidades
 - [[Game Feel e Impacto]] — pesquisa, hitstop, tremor, sons e atmosfera

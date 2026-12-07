@@ -7,7 +7,9 @@ extends HeroState
 ## do começo ao fim de qualquer habilidade (fonte `skill` no [Hurtbox]): nada
 ## o machuca, interrompe nem derruba enquanto ela dura.
 ##
-## msg: { "skill": SkillData }
+## msg: { "skill": SkillData, "signature": bool }. Com "signature" é a
+## assinatura do herói (Z segurado, [SignatureData]): mesma execução, mas sem
+## invulnerabilidade e sem avisar a barra de habilidades.
 
 enum Phase { WINDUP, ACTIVE, RECOVERY }
 
@@ -23,16 +25,22 @@ var _phase: Phase = Phase.WINDUP
 var _phase_time_left: float = 0.0
 ## A batida atual ainda espera tocar o chão para soltar os acertos.
 var _awaiting_land: bool = false
+## Assinatura (Z segurado): não é habilidade, então não fica invulnerável.
+var _signature: bool = false
 
 
 func enter(msg: Dictionary = {}) -> void:
 	_skill = msg["skill"]
+	_signature = msg.get("signature", false)
 	hero.set_facing(hero.get_attack_aim())
 	hero.input_buffer.clear()
 	hero.unstoppable = _skill.is_unstoppable()
-	hero.hurtbox.set_invulnerable(&"skill", true)
+	hero.hurtbox.set_invulnerable(&"skill", not _signature)
 	hero.feedback.skill_cast(_skill)
-	hero.skill_started.emit(_skill)
+	if not _signature:
+		hero.skill_started.emit(_skill)
+	else:
+		hero.signature_started.emit(_skill)
 	_start_beat(0)
 
 
@@ -40,10 +48,13 @@ func exit() -> void:
 	hero.unstoppable = false
 	hero.hurtbox.set_invulnerable(&"skill", false)
 	hero.hitbox.deactivate()
+	hero.lift = 0.0
+	hero.lift_speed = 0.0
 
 
 func physics_update(delta: float) -> void:
 	_phase_time_left -= delta
+	hero.step_lift(delta)
 	match _phase:
 		Phase.WINDUP:
 			hero.apply_friction(delta)
@@ -53,7 +64,10 @@ func physics_update(delta: float) -> void:
 			hero.step(delta)
 			if _awaiting_land:
 				# Mergulho: o golpe só acontece quando ele bate no chão.
-				if hero.grounded or _phase_time_left <= -LAND_TIMEOUT:
+				var landed := hero.grounded and hero.lift <= 0.0
+				if landed or _phase_time_left <= -LAND_TIMEOUT:
+					hero.lift = 0.0
+					hero.lift_speed = 0.0
 					_awaiting_land = false
 					hero.release_strikes(_beat)
 					_start_phase(Phase.RECOVERY)
@@ -84,7 +98,14 @@ func _start_phase(phase: Phase) -> void:
 		Phase.ACTIVE:
 			_phase_time_left = _beat.active
 			hero.velocity = hero.velocity_toward(hero.facing, _beat.lunge_speed)
-			if _beat.rise != 0.0:
+			# O salto da habilidade é só de desenho ([member Hero.lift]): o
+			# corpo não sai do chão, então não sobe em plataforma por cima.
+			# O mergulho (rise < 0) também puxa o corpo para baixo se a
+			# habilidade começou no ar.
+			if _beat.rise > 0.0:
+				hero.lift_speed = _beat.rise
+			elif _beat.rise < 0.0:
+				hero.lift_speed = _beat.rise if hero.lift > 0.0 else 0.0
 				hero.velocity.y = -_beat.rise
 			if _beat.lunge_speed >= AFTERIMAGE_LUNGE or _beat.rise != 0.0:
 				hero.afterimage_time = _beat.active + 0.06
@@ -108,7 +129,7 @@ func _next_beat() -> void:
 func save_state() -> Dictionary:
 	return {
 		"skill": _skill, "beat_index": _beat_index, "phase": _phase,
-		"time_left": _phase_time_left, "awaiting_land": _awaiting_land,
+		"time_left": _phase_time_left, "awaiting_land": _awaiting_land, "signature": _signature,
 	}
 
 
@@ -119,3 +140,4 @@ func load_state(state: Dictionary) -> void:
 	_phase = state["phase"]
 	_phase_time_left = state["time_left"]
 	_awaiting_land = state["awaiting_land"]
+	_signature = state.get("signature", false)

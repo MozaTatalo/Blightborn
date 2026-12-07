@@ -18,6 +18,8 @@ signal animation_requested(animation: StringName)
 signal attack_started(attack: AttackData)
 ## Uma habilidade começou (a HUD mostra o nome; a suprema ganha entrada).
 signal skill_started(skill: SkillData)
+## Soltou a assinatura (Z segurado), com a batida das cargas gastas.
+signal signature_started(skill: SkillData)
 ## Esquivou de um golpe no tempo certo.
 signal perfect_dodge
 ## O herói subiu para [param level] (a HUD anuncia).
@@ -86,7 +88,11 @@ const EMOTE_ACTIONS: Array[StringName] = [&"emote_1", &"emote_2", &"emote_3", &"
 ## Invulnerabilidade (s) que sobra depois de ficar de pé.
 @export var getup_mercy: float = 0.35
 
-## Códigos de direção dos dois toques: os lados são -1 e +1.
+## Altura da lanterna sobre os pés (cena do herói).
+const LANTERN_Y := -28.0
+
+## Códigos dos golpes direcionais: os lados (dois toques) são -1 e +1;
+## cima e baixo são a seta segurada ao atacar.
 const TAP_UP := 2
 const TAP_DOWN := 3
 
@@ -127,6 +133,10 @@ var spawns_strikes: bool = true
 ## Ganha mana por conta própria. Numa sala do servidor o cliente desliga:
 ## lá o gasto é previsto na hora, mas o ganho só vale quando o servidor diz.
 var gains_mana: bool = true
+## Recurso próprio do herói e o "Z segurado" que o gasta (Brasa no Aurélio).
+var signature: SignatureGauge = SignatureGauge.new()
+## O golpe em curso já aqueceu a assinatura (vale uma vez por golpe).
+var _heated_swing: bool = false
 
 ## Lado para onde o herói está virado: (1, 0) direita ou (-1, 0) esquerda.
 ## Golpes e habilidades saem sempre para esse lado.
@@ -153,8 +163,9 @@ var grounded: bool = false
 
 ## Golpes direcionais da classe, já com os bônus (chaves de [ClassData]).
 var directionals: Dictionary[StringName, AttackData] = {}
-## Direção dos dois toques dados neste passo (-1, +1, [constant TAP_UP],
-## [constant TAP_DOWN]) ou 0. Vale só neste passo: o estado Attack guarda.
+## Golpe direcional pedido neste passo, ou 0: -1/+1 são dois toques numa
+## seta de lado; [constant TAP_UP]/[constant TAP_DOWN] são o ataque apertado
+## segurando a seta para cima/baixo. Vale só neste passo: o estado Attack guarda.
 var directional_tap: int = 0
 ## Golpe em execução (definido pelo estado Attack).
 var current_attack: AttackData
@@ -162,6 +173,11 @@ var current_attack: AttackData
 ## quem toca o som do passo é o visual, não o relógio do estado de andar.
 ## Segundos em que o visual ainda deixa vultos para trás (avanço de habilidade).
 var afterimage_time: float = 0.0
+## Salto só de desenho (px acima dos pés) e sua velocidade (px/s, + sobe).
+## Habilidades como a Pira da Vila pulam só na tela: o corpo fica no chão
+## onde começou, então não sobe em plataforma nem muda de andar.
+var lift: float = 0.0
+var lift_speed: float = 0.0
 ## Segundos já passados na próxima animação pedida (o mergulho pousa direto
 ## no quadro do impacto). Quem pede a animação define e zera em seguida.
 var animation_start: float = 0.0
@@ -227,6 +243,7 @@ func _ready() -> void:
 	health.damaged.connect(_on_damaged)
 	health.died.connect(_on_died)
 	hitbox.hit_landed.connect(_on_hit_landed)
+	attack_started.connect(func(_attack: AttackData) -> void: _heated_swing = false)
 	hurtbox.hit_evaded.connect(_on_hit_evaded)
 	hurtbox.hit_received.connect(_on_hit_received)
 	mana.denied.connect(feedback.mana_denied)
@@ -262,6 +279,10 @@ func tick(next: HeroInput, delta: float) -> void:
 	_prev_buttons = next.buttons
 	input = next
 	input_buffer.tick()
+	# No meio do combo a seta ↑ mira o golpe para cima e não pula (ela também é
+	# tecla de pulo): ↑ e pulo apertados juntos ali são a seta, não o Espaço.
+	if pressed & HeroInput.UP and state_machine.get_current_state_name() == &"Attack":
+		pressed &= ~HeroInput.JUMP
 	for action: StringName in HeroInput.PRESS_ACTIONS:
 		if pressed & HeroInput.PRESS_ACTIONS[action]:
 			input_buffer.press(action)
@@ -271,13 +292,13 @@ func tick(next: HeroInput, delta: float) -> void:
 		double_tap.tap(-1)
 	elif pressed & HeroInput.RIGHT:
 		double_tap.tap(1)
-	elif pressed & HeroInput.UP:
-		double_tap.tap(TAP_UP)
-	elif pressed & HeroInput.DOWN:
-		double_tap.tap(TAP_DOWN)
+	# Cima e baixo não são dois toques: é a seta segurada na hora do ataque.
+	if pressed & HeroInput.ATTACK and held_directional() != 0:
+		directional_tap = held_directional()
 	_tick_timers(delta)
 	state_machine.physics_step(delta)
 	_tick_strikes(delta)
+	_apply_lift()
 
 
 func _tick_timers(delta: float) -> void:
@@ -292,6 +313,7 @@ func _tick_timers(delta: float) -> void:
 		if _drop_left <= 0.0:
 			collision_mask |= SideView.PLATFORM_LAYER | SideView.STAIR_LAYER
 	_ladder_block = maxf(_ladder_block - delta, 0.0)
+	signature.tick(delta, input.held(HeroInput.ATTACK))
 	if _mercy_left > 0.0:
 		_mercy_left -= delta
 		if _mercy_left <= 0.0:
@@ -316,13 +338,27 @@ func is_sprinting() -> bool:
 	return _sprint_side != 0
 
 
-## Golpe direcional pedido por dois toques em [param tap], ou [code]null[/code]
-## se a classe não tem.
-func directional_attack(tap: int) -> AttackData:
+## Seta para cima ou baixo segurada agora ([constant TAP_UP], [constant TAP_DOWN])
+## ou 0. Com o ataque, vira o golpe direcional daquela seta.
+func held_directional() -> int:
+	if input == null:
+		return 0
+	var up := input.held(HeroInput.UP)
+	var down := input.held(HeroInput.DOWN)
+	if up == down:
+		return 0
+	return TAP_UP if up else TAP_DOWN
+
+
+## Golpe direcional pedido em [param tap], ou [code]null[/code] se a classe não tem.
+## Com [param airborne], baixo é o golpe para baixo do ar, se a classe tiver.
+func directional_attack(tap: int, airborne: bool = false) -> AttackData:
+	if airborne and tap == TAP_DOWN and directionals.has(ClassData.DOWN_AIR):
+		return directionals[ClassData.DOWN_AIR]
 	return directionals.get(directional_key(tap))
 
 
-## Chave ([ClassData]) do golpe direcional dos dois toques em [param tap].
+## Chave ([ClassData]) do golpe direcional pedido em [param tap].
 static func directional_key(tap: int) -> StringName:
 	match tap:
 		TAP_UP:
@@ -338,6 +374,36 @@ static func directional_key(tap: int) -> StringName:
 ## mantendo a queda ou a subida em que o herói já está.
 func velocity_toward(screen_dir: Vector2, speed: float) -> Vector2:
 	return Vector2(SideView.run_speed(screen_dir, speed), velocity.y)
+
+
+## Avança o salto de desenho ([member lift]) com a gravidade; para no chão.
+func step_lift(delta: float) -> void:
+	if lift <= 0.0 and lift_speed <= 0.0:
+		lift = 0.0
+		lift_speed = 0.0
+		return
+	lift_speed -= gravity * delta
+	lift += lift_speed * delta
+	if lift <= 0.0:
+		lift = 0.0
+		lift_speed = 0.0
+
+
+## Onde o herói aparece na tela: os pés mais o salto de desenho. É o que os
+## outros jogadores recebem pela rede.
+func drawn_position() -> Vector2:
+	return global_position - Vector2(0.0, roundf(lift))
+
+
+## Leva o desenho (e a lanterna) para a altura do salto de desenho.
+func _apply_lift() -> void:
+	var up := -roundf(lift)
+	var visual := get_node_or_null(^"Visual") as Node2D
+	if visual != null:
+		visual.position.y = up
+	var lantern := get_node_or_null(^"Lantern") as Node2D
+	if lantern != null:
+		lantern.position.y = LANTERN_Y + up
 
 
 ## Aplica a gravidade e move o corpo. Todo estado chama isto uma vez por
@@ -488,7 +554,7 @@ func attack_damage(attack: AttackData, bonus_stat: StringName = &"") -> int:
 	var mult := 1.0 + stats.value(&"damage_mult") + stats.value(bonus_stat)
 	if attack.heavy:
 		mult += stats.value(&"heavy_mult")
-	return roundi(attack.damage * mult)
+	return roundi(attack.damage * mult * signature.damage_mult())
 
 
 func attack_knockback(attack: AttackData) -> float:
@@ -608,6 +674,8 @@ func _apply_data() -> void:
 	directionals.clear()
 	for key: StringName in c.directionals:
 		directionals[key] = _paced([c.directionals[key]])[0]
+	if signature.data != c.signature:
+		signature.setup(c.signature)
 	move_speed = c.move_speed
 	hurt_mercy = _tuning[0] + stats.value(&"mercy")
 	dodge_speed = _tuning[1] * (1.0 + stats.value(&"dodge_reach"))
@@ -654,7 +722,7 @@ func _spawn_strike(attack: AttackData, strike: SkillStrike, animation: StringNam
 		mult += stats.value(&"skill_mult")
 	if animation == &"":
 		animation = attack.animation
-	var area := StrikeArea.spawn(self, strike, facing, roundi(strike.damage * mult),
+	var area := StrikeArea.spawn(self, strike, facing, roundi(strike.damage * mult * signature.damage_mult()),
 		strike.knockback * (1.0 + stats.value(&"knockback_mult")), hero_class.trail_color, false,
 		strike_box(animation))
 	# Só o combo básico enche a mana; habilidade não se paga sozinha.
@@ -684,8 +752,10 @@ func save_state() -> Dictionary:
 		"prev_buttons": _prev_buttons, "sprint_side": _sprint_side,
 		"dodge_cooldown": _dodge_cooldown_left, "skill_cooldowns": _skill_cooldowns.duplicate(),
 		"mercy": _mercy_left, "coyote": _coyote_left, "air_jumps": _air_jumps_left, "drop": _drop_left, "on_stair": _on_stair, "ladder_block": _ladder_block,
+		"signature": signature.save_state(), "heated_swing": _heated_swing,
 		"current_attack": current_attack, "unstoppable": unstoppable,
 		"perfect_dodge_awarded": perfect_dodge_awarded,
+		"lift": lift, "lift_speed": lift_speed,
 		"pending_strikes": _pending_strikes.duplicate(true),
 		"health": health.current_health, "mana": mana.current,
 		"state": state_machine.get_current_state_name(),
@@ -716,9 +786,14 @@ func load_state(state: Dictionary) -> void:
 	_drop_left = state["drop"]
 	_on_stair = state.get("on_stair", false)
 	_ladder_block = state.get("ladder_block", 0.0)
+	signature.load_state(state.get("signature", {}))
+	_heated_swing = state.get("heated_swing", false)
 	current_attack = state["current_attack"]
 	unstoppable = state["unstoppable"]
 	perfect_dodge_awarded = state["perfect_dodge_awarded"]
+	lift = state.get("lift", 0.0)
+	lift_speed = state.get("lift_speed", 0.0)
+	_apply_lift()
 	_pending_strikes.assign((state["pending_strikes"] as Array).duplicate(true))
 	health.current_health = state["health"]
 	mana.current = state["mana"]
@@ -733,8 +808,8 @@ func load_state(state: Dictionary) -> void:
 
 # --- Reações a componentes --------------------------------------------------
 
-## Dois toques na mesma direção: os lados ligam a corrida; todos ficam
-## anotados neste passo para o combo emendar o golpe direcional.
+## Dois toques na mesma direção (só os lados): ligam a corrida e ficam
+## anotados neste passo para o combo emendar o corte de lado.
 func _on_double_tap(side: int) -> void:
 	directional_tap = side
 	if absi(side) == 1:
@@ -763,12 +838,25 @@ func _on_hit_landed(_hurtbox: Hurtbox) -> void:
 		return
 	feedback.hit_landed(current_attack.hitstop, current_attack.shake, current_attack.heavy)
 	_gain_mana(hitbox.damage * mana_per_damage)
+	_heat_signature(current_attack)
 
 
 func _on_strike_landed(_hurtbox: Hurtbox, area: StrikeArea, feeds_mana: bool) -> void:
 	feedback.hit_landed(area.strike.hitstop, area.strike.shake, area.strike.heavy)
 	if feeds_mana:
 		_gain_mana(area.damage * mana_per_damage)
+		_heat_signature(current_attack)
+
+
+## Golpe do combo básico acertou: aquece a assinatura uma vez por golpe. O
+## fecho (último do combo e os direcionais para cima e para baixo) vale mais.
+func _heat_signature(attack: AttackData) -> void:
+	if attack == null or _heated_swing or not (attack in combo or attack in directionals.values()):
+		return
+	_heated_swing = true
+	var finisher: bool = (not combo.is_empty() and attack == combo.back()) or attack in [
+		directionals.get(ClassData.UP), directionals.get(ClassData.DOWN), directionals.get(ClassData.DOWN_AIR)]
+	signature.heat(finisher, gains_mana)
 
 
 func _on_hit_evaded(_hitbox: Hitbox) -> void:

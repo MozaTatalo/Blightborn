@@ -155,8 +155,9 @@ func _start_phase(phase: Phase) -> void:
 			enemy.hitbox.use_box(Rect2())
 			if _move.recoil > 0.0 and enemy.is_on_floor():
 				enemy.leap_back(_move.recoil)
-			# Quem surgiu da terra termina de sair dela em vez de recuar.
-			if _move.special != &"burrow":
+			# Quem surgiu da terra termina de sair dela em vez de recuar; quem
+			# cuspiu termina o cuspe (a animação dele já volta à guarda).
+			if _move.special != &"burrow" and not _move.spit:
 				enemy.play_animation(_anim(&"recover"))
 
 

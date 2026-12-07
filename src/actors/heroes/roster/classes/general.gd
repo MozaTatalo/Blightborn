@@ -17,6 +17,7 @@ const CHARGE := &"skill_charge"
 const SHEATH := &"skill_sheath"
 const PLUNGE := &"skill_plunge"
 const FINALE := &"skill_finale"
+const STOKE := &"stoke"
 
 
 static func build() -> ClassData:
@@ -48,13 +49,62 @@ static func build() -> ClassData:
 		SkillKit.ranked([_seven_graves(1), _seven_graves(2), _seven_graves(3)]),
 		SkillKit.ranked([_village_pyre(1), _village_pyre(2), _village_pyre(3)]),
 	]
+	c.signature = _ember()
 	return c
 
 
-## Golpes direcionais: dois toques numa seta no meio (ou no fim) do combo.
+## Assinatura do Aurélio: a Brasa (0 a 3). Golpes do combo que acertam
+## aquecem; segurar Z (Atiçar) crava a lâmina e queima 1 brasa: o chão cospe
+## fogo à frente e cada brasa queimada deixa os golpes 10% mais fortes por
+## 10 s. Com as 3 queimadas, o F vira a Pira da Vila despertada.
+## Pergunta de jogo: "queimo agora ou junto as 3 para o F?". Números provisórios.
+static func _ember() -> SignatureData:
+	var ember := SignatureData.new()
+	ember.label = "Brasa"
+	ember.command = "Atiçar"
+	ember.color = Color(1.0, 0.52, 0.16)
+	ember.tiers = [_stoke(1), _stoke(2), _stoke(3)]
+	ember.awakened = _awakened_pyre()
+	return ember
+
+
+## Atiçar, na queima número [param burned]: ergue a espada, crava no chão de
+## joelho e o chão cospe uma coluna de fogo à frente. A 2ª já lança quem está
+## em cima; a 3ª acende um anel de fogo em volta.
+static func _stoke(burned: int) -> SkillData:
+	var damage: int = [16, 22, 30][burned - 1]
+	var column := SkillKit.look(SkillKit.front(damage, 30.0, 22.0, 120.0, true, &"burn"), &"eruption")
+	if burned >= 2:
+		column = SkillKit.fell(column, [0.0, 220.0, 320.0][burned - 1])
+	var strikes: Array[SkillStrike] = [column]
+	if burned >= 3:
+		strikes.append(SkillKit.look(SkillKit.around(8, 56.0, 0.0, false, &"burn", 0.08), &"pyre"))
+	var text := "Crava a lâmina e queima uma brasa: o chão cospe fogo à frente."
+	# A lâmina acende enquanto ele ergue a espada (carga de fogo na antecipação).
+	var beat := SkillKit.tune(SkillKit.beat(STOKE, Vector3(0.20, 0.06, 0.34), 0.0, strikes, true), {&"charge": &"fire"})
+	return SkillKit.ignite(SkillKit.skill(&"stoke_%d" % burned, 1, "Atiçar", text, [beat]))
+
+
+## Pira da Vila despertada: o F com as 3 brasas queimadas. Hoje é a Pira
+## nível 3 com a cena mais escura e a câmera mais perto; a animação épica
+## própria espera o Italo aprovar o esboço.
+static func _awakened_pyre() -> SkillData:
+	var pyre := _village_pyre(3)
+	pyre.id = &"village_pyre_awakened"
+	pyre.title = "Pira da Vila (despertada)"
+	pyre.description = "Com as três brasas queimadas, a vila inteira volta a arder."
+	for beat: AttackData in pyre.beats:
+		for strike: SkillStrike in beat.strikes:
+			strike.damage = roundi(strike.damage * 1.5)
+	return SkillKit.stage(pyre, 0.85, 1.35)
+
+
+## Golpes direcionais: no meio (ou no fim) do combo, dois toques numa seta de
+## lado, ou Z segurando ↑/↓ (só no meio de um combo; no ar ↓ + Z abre direto).
 ## Lados: um passo e um corte largo para aquele lado, e o combo segue.
 ## Cima: corte que sobe e tira os pés do chão. Baixo: crava a lâmina e o
-## chão treme em volta; no ar, mergulha e crava ao pousar.
+## chão treme em volta. Baixo no ar: mergulho em diagonal para a frente;
+## acertou alguém, quica para cima e para trás; errou, só pousa.
 static func _directionals() -> Dictionary[StringName, AttackData]:
 	var side := HeroData.attack(&"side_cut", SIDE, 11, Vector3(0.07, 0.08, 0.20), 130.0, 110.0, 0.06, 0.25)
 	var up := SkillKit.shot(&"rising_cut", UP, Vector3(0.08, 0.10, 0.18), [
@@ -69,7 +119,11 @@ static func _directionals() -> Dictionary[StringName, AttackData]:
 		SkillKit.fell(SkillKit.around(20, 36.0, 190.0, true)),
 	], true)
 	down.land_strike = true
-	return {ClassData.SIDE: side, ClassData.UP: up, ClassData.DOWN: down}
+	# No ar: leva a espada atrás do ombro e mergulha em diagonal para a frente;
+	# acertou, quica para cima e para trás.
+	var down_air := HeroData.attack(&"dive_strike", &"attack_dive", 12, Vector3(0.15, 1.2, 0.10), 0.0, 60.0, 0.05, 0.25)
+	down_air.pogo = 330.0
+	return {ClassData.SIDE: side, ClassData.UP: up, ClassData.DOWN: down, ClassData.DOWN_AIR: down_air}
 
 
 # O elemento do Aurélio é o fogo: nas três primeiras a lâmina acende e os

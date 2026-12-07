@@ -13,11 +13,25 @@ func _setup() -> void:
 ## Checa habilidade, esquiva, pulo e ataque (nessa prioridade). Retorna
 ## [code]true[/code] se pediu transição, para o estado chamador parar o próprio frame.
 func try_combat_actions() -> bool:
-	if try_skill() or try_dodge() or try_jump():
+	if try_signature() or try_skill() or try_dodge() or try_jump():
 		return true
 	if hero.input_buffer.consume(&"attack") and not hero.combo.is_empty():
 		return try_attack(0)
 	return false
+
+
+## Ataque segurado com carga do recurso próprio: queima 1 carga e solta a
+## assinatura do herói (no Aurélio, Atiçar queimando 1 Brasa). Só no chão. Roda no estado Skill,
+## sem mana e sem recarga, e sem a invulnerabilidade das habilidades.
+func try_signature() -> bool:
+	if not hero.grounded or not hero.signature.wants_fire():
+		return false
+	var skill := hero.signature.fire()
+	if skill == null:
+		return false
+	hero.input_buffer.consume(&"attack")
+	transition_to(&"Skill", {"skill": skill, "signature": true})
+	return true
 
 
 ## Esquiva se houver pedido no buffer e a recarga acabou.
@@ -94,9 +108,16 @@ func try_skill() -> bool:
 		if not hero.input_buffer.consume(Hero.SKILL_ACTIONS[index]):
 			continue
 		var skill := hero.skill_at(index)
+		# Com todas as cargas queimadas, a casa despertada solta a versão
+		# despertada (Aurélio: a Pira da Vila), que consome o bônus.
+		var awakened := skill != null and hero.signature.awakens(index)
+		if awakened:
+			skill = hero.signature.data.awakened
 		if skill == null or hero.skill_cooldown_left(index) > 0.0 or not hero.mana.try_spend(skill.mana_cost()):
 			return false
 		hero.start_skill_cooldown(index)
+		if awakened:
+			hero.signature.consume_burn()
 		transition_to(&"Skill", {"skill": skill})
 		return true
 	return false
@@ -114,7 +135,13 @@ func try_skill_rescue(elapsed: float) -> bool:
 	return true
 
 
-## Começa o golpe [param combo_index] do combo.
+## Começa o golpe [param combo_index] do combo. ↑ + Z e ↓ + Z no chão só
+## valem no meio de um combo (pedido do Italo); no ar, ↓ + Z abre direto o
+## golpe para baixo do ar.
 func try_attack(combo_index: int) -> bool:
+	if combo_index == 0 and not hero.grounded and hero.held_directional() == Hero.TAP_DOWN \
+			and hero.directional_attack(Hero.TAP_DOWN) != null:
+		transition_to(&"Attack", {"directional": Hero.TAP_DOWN, "combo_index": 0})
+		return true
 	transition_to(&"Attack", {"combo_index": combo_index})
 	return true

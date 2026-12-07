@@ -14,6 +14,9 @@ extends SheetVisual
 ## em arco em volta dele, não em linha reta entre dois quadros.
 ## Quanto a animação de andar acelera quando faz as vezes da corrida.
 const RUN_FALLBACK_SPEED := 1.5
+## Pixels subidos por quadro na escada de mão: um ciclo de 8 quadros (duas
+## pegadas) cobre uns dois degraus da escada do jogo.
+const CLIMB_STEP := 7.5
 const SWING_CENTER := Vector2(0.0, -40.0)
 const TRAIL_SUBSTEPS := 3
 const GHOST := Color(0.55, 0.68, 0.80)
@@ -255,7 +258,16 @@ func _current_frame() -> int:
 			return sheet.frame_at_progress(_animation, _animation_time / hero.hurt_stun)
 		&"getup":
 			return sheet.frame_at_progress(_animation, _animation_time / hero.getup_time)
+		&"climb":
+			return _climb_frame()
 	return sheet.frame_at(_animation, _animation_time)
+
+
+## Quadro da subida pela altura do herói: anda junto com o corpo, para quando
+## ele para e volta quando ele desce. Vale igual para quem é visto pela rede.
+func _climb_frame() -> int:
+	var count := sheet.frame_count(&"climb")
+	return posmod(int(floorf(-hero.global_position.y / CLIMB_STEP)), count)
 
 
 ## Quadro do golpe a partir da fase em que ele está.
@@ -329,8 +341,8 @@ func _on_animation_requested(animation: StringName) -> void:
 		animation = &"dead"
 	if animation == &"getup" and not sheet.has_animation(animation):
 		animation = &"idle"
-	# Folha sem a escada de mão: parado nela usa a de subir; sem nenhuma das
-	# duas, a pose do pulo (provisório até a animação existir).
+	# Escada de mão: parado ou subindo é a mesma animação; o quadro sai da
+	# altura na escada (ver _climb_frame), então parar congela o quadro.
 	if animation == &"climb_idle" and not sheet.has_animation(animation):
 		animation = &"climb"
 	if animation == &"climb" and not sheet.has_animation(animation):

@@ -96,6 +96,12 @@ const LEAP_SHOT_DELAY := 0.5
 @export_range(0, 3) var heft: int = 0
 ## Nunca é interrompido por golpe leve, nem fora do ataque (chefes).
 @export var unflinching: bool = false
+## Limite de golpes no ar (malabarismo): cada acerto com ele fora do chão soma
+## [constant AIR_LOAD_LIGHT], [constant AIR_LOAD_HEAVY] ou [constant AIR_LOAD_SKILL].
+## Chegou aqui, ele despenca, nenhum golpe o segura mais no ar até cair, e
+## levanta invulnerável. A conta é do inimigo, então os 4 do grupo enchem a
+## mesma. Zera quando ele toca o chão. Número provisório.
+@export var air_limit: float = 20.0
 ## Postura: depois de começar um ataque, golpes leves machucam mas não o
 ## interrompem; só golpe pesado quebra. Obriga o jogador a ler o aviso e
 ## esquivar em vez de esmagar o botão.
@@ -111,8 +117,19 @@ const LEAP_SHOT_DELAY := 0.5
 @onready var hurtbox: Hurtbox = $Hurtbox
 @onready var hitbox: Hitbox = $Hitbox
 
+## Peso dos golpes no ar para [member air_limit] (provisórios).
+const AIR_LOAD_LIGHT := 1.0
+const AIR_LOAD_HEAVY := 3.0
+const AIR_LOAD_SKILL := 5.0
+## Invulnerável (s) ao levantar depois de estourar o limite de golpes no ar.
+const AIR_LIMIT_GETUP_GUARD := 0.6
+
 ## Lado para onde está virado: (1, 0) direita ou (-1, 0) esquerda.
 var facing: Vector2 = Vector2.LEFT
+## Soma dos golpes recebidos no ar desde que saiu do chão (ver [member air_limit]).
+var air_load: float = 0.0
+## Estourou o limite: está despencando e nada o segura no ar até cair.
+var air_spent: bool = false
 ## Progresso da antecipação do golpe (0 a 1). O visual usa para telegrafar.
 var windup_progress: float = 0.0
 ## Dados do último golpe recebido, lidos pelos estados Stagger e Dead.
@@ -125,6 +142,7 @@ var last_hit_launch: float = 0.0
 ## Deslocamento do último golpe ([Displacement]), quem bateu e onde.
 var last_hit_displace: Displacement
 var last_hit_source: Node2D
+var last_hit_source_hitbox: Hitbox
 var last_hit_point: Vector2 = Vector2.ZERO
 ## Lado para o qual circula o alvo enquanto espera a vez (+1 ou -1).
 var strafe_sign: float = 1.0
@@ -524,6 +542,9 @@ func step(delta: float) -> void:
 		global_position = home
 		velocity = Vector2.ZERO
 	_jump_left = maxf(_jump_left - delta, 0.0)
+	if air_load > 0.0 and is_on_floor() and state_machine != null \
+			and not state_machine.get_current_state_name() in [&"Knockdown", &"Held"]:
+		_reset_air_load()
 	_show_air(delta)
 	for id: StringName in _cooldowns:
 		_cooldowns[id] = maxf(_cooldowns[id] - delta, 0.0)
@@ -578,6 +599,7 @@ func _on_hit_received(source_hitbox: Hitbox) -> void:
 	var source := source_hitbox.get_attacker() as Node2D
 	last_hit_displace = source_hitbox.displace
 	last_hit_source = source
+	last_hit_source_hitbox = source_hitbox
 	last_hit_point = source_hitbox.global_position
 	last_hit_direction = source.global_position.direction_to(global_position) if source else Vector2.ZERO
 	if puppet:
@@ -612,6 +634,8 @@ func _on_damaged(amount: int, source: Node) -> void:
 	var state := state_machine.get_current_state_name()
 	var move := last_hit_displace
 	last_hit_displace = null
+	if _count_air_hit(state):
+		return
 	if move != null and move.moves(heft) and _displace(move):
 		last_hit_knockdown = false
 		return
@@ -630,6 +654,32 @@ func _on_damaged(amount: int, source: Node) -> void:
 	var holds_poise := not heavy and (unflinching or (poise_while_attacking and state == &"Attack"))
 	if not holds_poise:
 		state_machine.transition_to(&"Stagger")
+
+
+## Soma o golpe no limite de golpes no ar. Verdadeiro quando o golpe não deve
+## mais mexer no corpo: o limite estourou agora (ele despenca) ou já tinha
+## estourado (apanha caindo, sem ser erguido de novo).
+func _count_air_hit(state: StringName) -> bool:
+	if air_spent:
+		last_hit_knockdown = false
+		return true
+	if is_on_floor() and state != &"Held":
+		return false
+	if last_hit_source_hitbox is StrikeArea:
+		air_load += AIR_LOAD_SKILL
+	else:
+		air_load += AIR_LOAD_HEAVY if last_hit_heavy else AIR_LOAD_LIGHT
+	if air_load < air_limit or not state_machine.has_state(&"Knockdown"):
+		return false
+	air_spent = true
+	last_hit_knockdown = false
+	state_machine.transition_to(&"Knockdown", {"drop": true})
+	return true
+
+
+## Pisou no chão fora de um tombo: o malabarismo acabou, a conta zera.
+func _reset_air_load() -> void:
+	air_load = 0.0
 
 
 ## Entrega o corpo ao deslocamento [param move]. Falso se este inimigo não

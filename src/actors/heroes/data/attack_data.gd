@@ -42,6 +42,10 @@ extends Resource
 @export var rise: float = 0.0
 ## A fase ativa espera o herói tocar o chão e só então solta os acertos.
 @export var land_strike: bool = false
+## Mergulho do ar: na fase ativa o herói desce em diagonal com a lâmina à
+## frente e, se ela acerta alguém, quica para cima a esta velocidade (px/s).
+## Sem acerto, só pousa. 0 = não é esse golpe.
+@export var pogo: float = 0.0
 ## Efeito de carga durante a antecipação: [code]&"blade"[/code] (cor da
 ## classe), [code]&"fire"[/code] ou vazio.
 @export var charge: StringName = &""

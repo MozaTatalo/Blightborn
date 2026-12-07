@@ -52,6 +52,14 @@ func _process(delta: float) -> void:
 					WorldState.room_id = StringName(str(ask["warp"]))
 					WorldState.arrival_exit = &""
 					SceneFlow.go_to_room()
+				elif ask.has("pause"):
+					# Teste de tela: abre o menu do Esc (pausa).
+					get_tree().paused = true
+					PauseLayer.get_node("ControlsMenu").call(&"open")
+				elif ask.has("home"):
+					# Teste: a linha "Voltar ao Refúgio" do menu do Esc.
+					PauseLayer.get_node("ControlsMenu").call(&"close")
+					Net.return_home()
 				elif ask.has("open"):
 					# Teste de tela: abre o menu com este nome na cena.
 					var menu := get_tree().current_scene.find_child(str(ask["open"]), true, false)

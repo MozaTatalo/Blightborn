@@ -38,6 +38,14 @@
     "getup": {
       "fps": 8,
       "loop": false
+    },
+    "spit_windup": {
+      "fps": 8,
+      "loop": false
+    },
+    "spit_mid": {
+      "fps": 12,
+      "loop": false
     }
   }
 }

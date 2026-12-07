@@ -9,6 +9,7 @@ extends ListMenu
 
 const RESET_ROW := &"__reset"
 const GOD_ROW := &"__god"
+const HOME_ROW := &"__home"
 const EMPTY := "—"
 
 ## Ação esperando a tecla nova (vazio = não está à escuta).
@@ -35,6 +36,8 @@ func _build() -> void:
 		add_header("TESTE")
 		add_row(GOD_ROW, "Modo Deus", "Não perde vida ao apanhar e a mana não acaba. Ainda leva tranco e derrubada.",
 			"LIGADO" if _god else "DESLIGADO")
+		if not _in_refuge():
+			add_row(HOME_ROW, "Voltar ao Refúgio", _home_hint())
 		add_header("CONTROLES")
 	for entry: Dictionary in KeyBindings.ACTIONS:
 		var action: StringName = entry["action"]
@@ -59,6 +62,11 @@ func _choose(row: Dictionary) -> void:
 		Net.set_god_mode(_god)
 		_notice = "Modo Deus %s" % ("ligado" if _god else "desligado")
 		Sfx.play(&"bell", -10.0)
+	elif row["id"] == HOME_ROW:
+		Sfx.play(&"bell", -10.0)
+		close()
+		Net.return_home()
+		return
 	elif row["id"] == RESET_ROW:
 		KeyBindings.reset()
 		_notice = "teclas de volta ao padrão"
@@ -67,6 +75,18 @@ func _choose(row: Dictionary) -> void:
 		_listening = row["id"]
 		Sfx.play(&"step", -4.0)
 	refresh()
+
+
+## Já está no Refúgio (aí a linha de voltar nem aparece).
+func _in_refuge() -> bool:
+	var scene := get_tree().current_scene
+	return scene != null and scene.scene_file_path == SceneFlow.LOBBY
+
+
+func _home_hint() -> String:
+	if WorldState.mission_id != &"":
+		return "Sai da raid como quem abandona: volta sem as cinzas de lá. O grupo segue."
+	return "Volta na hora, sem custo: guarda as cinzas e as ataduras que carrega."
 
 
 func _input(event: InputEvent) -> void:

@@ -3,12 +3,20 @@
     python tools/art/import_climb.py [pasta com climb/NN.png]
     python tools/art/pack_frames.py heroes/wanderer
 
-Sem pasta, usa os quadros brutos guardados em tools/art/pixellab_raw/climb.
-O PixelLab desenha uma escada atrás do personagem, mesmo pedindo que não.
-Ela não se mexe de um quadro para o outro, então sai por gabarito: o que
-é madeira ou contorno escuro no mesmo lugar em pelo menos cinco dos oito
-quadros é escada. O contorno do corpo que coincidia com ela é devolvido.
-A escada de verdade é desenhada pelo jogo (src/world/ladders/ladder.gd).
+Sem pasta, usa os quadros brutos guardados em tools/art/pixellab_raw/climb
+(PixelLab, animação "climb" do Aurélio, de costas, 8 quadros de 112x124).
+
+O PixelLab desenha uma escada atrás do personagem. Ela é parada e tem
+lugar fixo: dois montantes (colunas 44-47 e 64-67, linhas 19-104) e
+degraus de 4 linhas entre eles. Só se apaga o que está nesse lugar E tem
+cor de escada (a madeira ou o contorno preto dela); luva, braço e armadura
+por cima do montante ficam. O contorno preto que encosta em algo colorido
+do corpo volta (é o contorno do próprio corpo), menos nos degraus.
+A escada de verdade é desenhada pelo jogo (src/world/ladders/ladder.gd),
+com os montantes na mesma largura: centralizar a tela põe as mãos neles.
+
+O jogo escolhe o quadro pela altura do herói na escada (hero_sprite_visual),
+não pelo tempo: parado na escada, o quadro para; descendo, volta.
 """
 from __future__ import annotations
 
@@ -26,7 +34,24 @@ TARGET = ROOT / "art_src" / "heroes" / "wanderer"
 RAW = ROOT / "tools" / "art" / "pixellab_raw" / "climb"
 CANVAS = (180, 140)
 FEET_TARGET = 97
-STATIC_FRAMES = 5
+RAILS = ((44, 48), (64, 68))
+RAIL_ROWS = (19, 105)
+RUNG_SPAN = (48, 64)
+RUNG_TOPS = (25, 36, 48, 60, 72, 84, 96)
+RUNG_HEIGHT = 4
+DARK = (0x020106, 0x170209)
+WOOD = (0xBC9150, 0x754E37, 0x835F4F, 0xDD8D57, 0xEB965A, 0xF8AB65, 0x9A613E, 0x663E27)
+MIN_PIECE = 25
+
+
+def ladder_zone(height: int, width: int) -> tuple[np.ndarray, np.ndarray]:
+    rails = np.zeros((height, width), bool)
+    for left, right in RAILS:
+        rails[RAIL_ROWS[0]:RAIL_ROWS[1], left:right] = True
+    rungs = np.zeros((height, width), bool)
+    for top in RUNG_TOPS:
+        rungs[top:top + RUNG_HEIGHT, RUNG_SPAN[0]:RUNG_SPAN[1]] = True
+    return rails, rungs
 
 
 def label(mask: np.ndarray) -> tuple[np.ndarray, int]:
@@ -49,68 +74,52 @@ def label(mask: np.ndarray) -> tuple[np.ndarray, int]:
     return labels, count
 
 
-def largest(pixels: np.ndarray) -> None:
+def strip_ladder(source: np.ndarray) -> np.ndarray:
+    red, green, blue = (source[..., channel] for channel in range(3))
+    color = (red << 16) | (green << 8) | blue
+    opaque = source[..., 3] > 0
+    dark = np.isin(color, DARK)
+    # Madeira: as cores da escada e os tons alaranjados que o PixelLab varia.
+    wood = np.isin(color, WOOD) | ((red > green) & (green > blue) & (red - blue > 50) & (green < 0.76 * red))
+    rails, rungs = ladder_zone(*opaque.shape)
+    removed = (rails | rungs) & opaque & (wood | dark)
+    pixels = source.copy()
+    pixels[removed] = 0
+    colored = (pixels[..., 3] > 0) & ~dark
+    near = np.zeros_like(colored)
+    near[1:] |= colored[:-1]
+    near[:-1] |= colored[1:]
+    near[:, 1:] |= colored[:, :-1]
+    near[:, :-1] |= colored[:, 1:]
+    back = removed & dark & near & ~rungs
+    pixels[back] = source[back]
     labels, count = label(pixels[..., 3] > 0)
-    if count > 1:
-        sizes = [(labels == index).sum() for index in range(1, count + 1)]
-        pixels[labels != 1 + int(np.argmax(sizes))] = 0
-
-
-def strip_ladder(frames: np.ndarray) -> list[np.ndarray]:
-    red, green, blue, alpha = (frames[..., channel] for channel in range(4))
-    opaque = alpha > 0
-    wood = opaque & (red > green) & (green >= blue) & (red - blue > 25)
-    dark = opaque & (red + green + blue < 110)
-    family = wood | dark
-    ladder = family.sum(0) >= STATIC_FRAMES
-    cleaned: list[np.ndarray] = []
-    for index in range(len(frames)):
-        source = frames[index]
-        pixels = source.copy()
-        removed = ladder & family[index]
-        pixels[removed] = 0
-        largest(pixels)
-        # O que saiu e ficou cercado pelo corpo volta.
-        empty = pixels[..., 3] == 0
-        holes, _count = label(empty)
-        outside = set(holes[0, :]) | set(holes[-1, :]) | set(holes[:, 0]) | set(holes[:, -1])
-        inner = empty & ~np.isin(holes, list(outside)) & removed
-        pixels[inner] = source[inner]
-        # E o contorno escuro encostado no corpo também.
-        body = (pixels[..., 3] > 0) & ~dark[index]
-        near = np.zeros_like(body)
-        near[1:] |= body[:-1]
-        near[:-1] |= body[1:]
-        near[:, 1:] |= body[:, :-1]
-        near[:, :-1] |= body[:, 1:]
-        outline = removed & dark[index] & near & (pixels[..., 3] == 0)
-        pixels[outline] = source[outline]
-        largest(pixels)
-        cleaned.append(pixels.astype(np.uint8))
-    return cleaned
+    for index in range(1, count + 1):
+        piece = labels == index
+        if piece.sum() < MIN_PIECE:
+            pixels[piece] = 0
+    return pixels.astype(np.uint8)
 
 
 def main(source: Path) -> None:
     files = sorted((source / "climb").glob("*.png"))
-    frames = np.stack([np.array(Image.open(path).convert("RGBA")) for path in files]).astype(int)
-    cleaned = strip_ladder(frames)
+    cleaned = [strip_ladder(np.array(Image.open(path).convert("RGBA")).astype(int)) for path in files]
     # Todos os quadros descem juntos: a bota mais baixa fica na linha dos pés.
     bottom = max(int(np.nonzero(pixels[..., 3])[0].max()) for pixels in cleaned)
-    folders = {"climb": range(len(cleaned)), "climb_idle": [0]}
-    for name, picks in folders.items():
-        folder = TARGET / name
-        shutil.rmtree(folder, ignore_errors=True)
-        folder.mkdir(parents=True)
-        for index, pick in enumerate(picks):
-            frame = Image.fromarray(cleaned[pick])
-            canvas = Image.new("RGBA", CANVAS, (0, 0, 0, 0))
-            canvas.paste(frame, ((CANVAS[0] - frame.width) // 2, FEET_TARGET - bottom))
-            canvas.save(folder / f"{index:02d}.png")
-        print(f"{name}: {len(list(picks))} quadros")
+    folder = TARGET / "climb"
+    shutil.rmtree(folder, ignore_errors=True)
+    shutil.rmtree(TARGET / "climb_idle", ignore_errors=True)
+    folder.mkdir(parents=True)
+    for index, pixels in enumerate(cleaned):
+        frame = Image.fromarray(pixels)
+        canvas = Image.new("RGBA", CANVAS, (0, 0, 0, 0))
+        canvas.paste(frame, ((CANVAS[0] - frame.width) // 2, FEET_TARGET - bottom))
+        canvas.save(folder / f"{index:02d}.png")
+    print(f"climb: {len(cleaned)} quadros")
     meta_path = TARGET / "meta.json"
     meta = json.loads(meta_path.read_text())
     meta["animations"]["climb"] = {"fps": 10, "loop": True}
-    meta["animations"]["climb_idle"] = {"fps": 1, "loop": True}
+    meta["animations"].pop("climb_idle", None)
     meta_path.write_text(json.dumps(meta, indent=2) + "\n")
 
 

@@ -26,6 +26,10 @@ var angle: float = 0.0
 var first_frame: int = 0
 ## Repete enquanto o nó viver (o dono apaga quando quiser).
 var loop: bool = false
+## Com [member loop]: segundos até sumir sozinho (0 = só quando o dono apagar).
+var life: float = 0.0
+## Espelha na vertical (troca a inclinação de um risco, por exemplo).
+var flip_v: bool = false
 
 var _info: Dictionary = {}
 var _texture: Texture2D
@@ -58,7 +62,7 @@ func _ready() -> void:
 	for index: int in range(first_frame, durations.size()):
 		_length += durations[index] / 1000.0
 	_length /= maxf(speed, 0.01)
-	duration = 1e9 if loop else delay + _length
+	duration = (delay + life if life > 0.0 else 1e9) if loop else delay + _length
 	super()
 	opaque()
 
@@ -69,7 +73,7 @@ func _paint(_t: float) -> void:
 	var frame := _frame_at(_time - delay)
 	var size := Vector2(_info.frame[0], _info.frame[1])
 	var anchor := Vector2(_info.anchor[0], _info.anchor[1])
-	draw_set_transform(origin * Vector2(side, 1.0), angle, Vector2(side, 1.0))
+	draw_set_transform(origin * Vector2(side, 1.0), angle, Vector2(side, -1.0 if flip_v else 1.0))
 	draw_texture_rect_region(_texture, Rect2(-anchor, size), Rect2(frame * size.x, 0.0, size.x, size.y))
 
 

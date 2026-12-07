@@ -38,7 +38,8 @@ func enter(msg: Dictionary = {}) -> void:
 	if msg.has("fling"):
 		enemy.velocity = msg["fling"]
 	elif msg.get("drop", false):
-		enemy.velocity.x = 0.0
+		# Despenca: nada de subir o resto do último lançamento.
+		enemy.velocity = Vector2(0.0, maxf(enemy.velocity.y, 0.0))
 	else:
 		var launch := enemy.last_hit_launch
 		var push := enemy.last_hit_knockback * (LAUNCH_BACK_FACTOR if launch > 0.0 else BACK_FACTOR)
@@ -63,6 +64,8 @@ func physics_update(delta: float) -> void:
 				Vfx.dust(enemy.global_position + SideView.CHEST, 5)
 				Sfx.play(&"hit_heavy", -8.0)
 			if _time >= MIN_AIR and enemy.is_on_floor():
+				# Caiu: a conta de golpes no ar zera (ver Enemy.air_limit).
+				enemy.air_load = 0.0
 				_phase = Phase.DOWN
 				_time = 0.0
 				enemy.play_animation(&"knockdown")
@@ -74,7 +77,15 @@ func physics_update(delta: float) -> void:
 				_phase = Phase.GET_UP
 				_time = 0.0
 				enemy.play_animation(&"getup")
+				if enemy.air_spent:
+					# Estourou o limite no ar: levanta sem apanhar.
+					enemy.hurtbox.set_invulnerable(&"air_limit", true)
 		Phase.GET_UP:
 			enemy.apply_friction(delta)
-			if _time >= enemy.getup_time:
+			if _time >= maxf(enemy.getup_time, Enemy.AIR_LIMIT_GETUP_GUARD if enemy.air_spent else 0.0):
+				enemy.air_spent = false
 				transition_to(&"Chase")
+
+
+func exit() -> void:
+	enemy.hurtbox.set_invulnerable(&"air_limit", false)

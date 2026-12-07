@@ -74,7 +74,7 @@ Espelho da Carcaça: prioriza o tiro, bate de perto só por oportunidade (ver [[
 
 ## Derrubada e ar
 Pedido do Italo em 2026-12-03: alguns golpes do herói derrubam o inimigo.
-- **Quem derruba** é o golpe, não o inimigo: `knocks_down` e `launch` (px/s para cima) em `AttackData` e `SkillStrike` (`SkillKit.fell(golpe, launch)`). Hoje no Aurélio: ↑↑ (lança 300), ↓↓, o fim das Sete Covas, a erupção da Pira (lança 340) e o final do inferno.
+- **Quem derruba** é o golpe, não o inimigo: `knocks_down` e `launch` (px/s para cima) em `AttackData` e `SkillStrike` (`SkillKit.fell(golpe, launch)`). Hoje no Aurélio: ↑ + Z (lança 300), ↓ + Z, o fim das Sete Covas, a erupção da Pira (lança 340) e o final do inferno.
 - **Estado** `enemy_knockdown_state.gd`: no ar (`knockdown_air`), caído (`knockdown`, `knockdown_time`), levantando (`getup`, `getup_time`). Sem `launch` dá um pulinho (`knockdown_pop`). Apanha o tempo todo: dá para emendar golpes.
 - **Quem cai**: só o inimigo cuja cena tem o estado Knockdown (hoje a Carcaça). Chefe (`unflinching`) nunca cai.
 - **Pulo e queda**: fora do chão na perseguição, mostra `jump` subindo e `fall` descendo (`Enemy._show_air`).

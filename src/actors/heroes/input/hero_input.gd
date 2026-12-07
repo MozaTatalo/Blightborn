@@ -29,7 +29,7 @@ const EMOTE_2 := 4096
 const EMOTE_3 := 8192
 const EMOTE_4 := 16384
 const EMOTE_5 := 32768
-## "Cima" como direcional (dois toques no meio do combo). O pulo tem o botão dele.
+## "Cima" como direcional (segurar ao atacar: corte que sobe; escada). O pulo tem o botão dele.
 const UP := 65536
 
 ## Botões que valem pelo aperto (entram no [InputBuffer]), com a ação do mapa de teclas.

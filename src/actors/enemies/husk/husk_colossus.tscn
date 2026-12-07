@@ -39,7 +39,7 @@ heft = 2
 
 [node name="Visual" parent="." index="0"]
 modulate = Color(1, 0.82, 0.86, 1)
-scale = Vector2(1.9, 1.9)
+scale = Vector2(2, 2)
 
 [node name="BodyShape" parent="." index="1"]
 position = Vector2(0, -36)

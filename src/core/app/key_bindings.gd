@@ -10,12 +10,15 @@ extends Node
 signal changed
 
 const SAVE_PATH := "user://controls.json"
+## Versão do arquivo. A 3 tirou a seta para cima do pulo e a 4 devolveu
+## (pedido do Italo): arquivo da 3 ganha o ↑ de volta no pulo ao abrir.
+const VERSION := 4
 ## Ações que o jogador pode trocar, na ordem em que aparecem na tela.
 const ACTIONS: Array[Dictionary] = [
 	{"action": &"move_left", "label": "Andar para a esquerda"},
 	{"action": &"move_right", "label": "Andar para a direita"},
-	{"action": &"move_up", "label": "Cima (menus; 2 toques no combo: corte que sobe)"},
-	{"action": &"move_down", "label": "Baixo (descer da plataforma, menus; 2 toques no combo: crava a lâmina)"},
+	{"action": &"move_up", "label": "Cima (subir escada, menus; com Atacar: corte que sobe, mesmo logo após pular)"},
+	{"action": &"move_down", "label": "Baixo (descer da plataforma, menus; segurar + atacar: crava a lâmina / mergulho no ar)"},
 	{"action": &"jump", "label": "Pular"},
 	{"action": &"attack", "label": "Atacar (confirmar nos menus)"},
 	{"action": &"dodge", "label": "Esquivar (fechar menus)"},
@@ -40,7 +43,7 @@ const RESERVED: Array[Key] = [KEY_ESCAPE, KEY_F11]
 const SLOTS := 2
 ## Resposta de [method rebind] quando a troca não pode ser feita.
 const REFUSED := &"__refused"
-## Ações que podem dividir a mesma tecla (a seta para cima pula e sobe no menu).
+## Ações que podem dividir a mesma tecla (a seta para cima pula, mira o golpe e sobe no menu).
 const SHARED: Array[StringName] = [&"move_up", &"jump"]
 
 ## ação -> teclas físicas de fábrica (lidas do projeto antes de aplicar o arquivo).
@@ -166,7 +169,7 @@ func _save() -> void:
 	if file == null:
 		push_warning("KeyBindings: não consegui gravar %s" % SAVE_PATH)
 		return
-	file.store_string(JSON.stringify({"version": 2, "keys": keys}, "\t"))
+	file.store_string(JSON.stringify({"version": VERSION, "keys": keys}, "\t"))
 
 
 func _load() -> void:
@@ -177,6 +180,7 @@ func _load() -> void:
 		push_warning("KeyBindings: arquivo de controles ilegível; usando o padrão.")
 		return
 	var saved: Dictionary = (parsed as Dictionary)["keys"]
+	var lost_up_jump := int((parsed as Dictionary).get("version", 1)) == 3
 	for entry: Dictionary in ACTIONS:
 		var action: StringName = entry["action"]
 		if not saved.has(String(action)):
@@ -194,6 +198,8 @@ func _load() -> void:
 		while keys.size() < SLOTS:
 			keys.append(KEY_NONE)
 		keys.resize(SLOTS)
+		if lost_up_jump and action == &"jump" and KEY_UP not in keys and (_defaults[action] as Array).has(KEY_UP):
+			keys.assign([KEY_UP, keys[0] if keys[0] != KEY_NONE else KEY_SPACE])
 		for index: int in SLOTS:
 			if is_reserved(keys[index]) or (index > 0 and keys[index] == keys[0]):
 				keys[index] = KEY_NONE

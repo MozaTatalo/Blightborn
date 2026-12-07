@@ -166,9 +166,19 @@
       "fps": 10,
       "loop": true
     },
-    "climb_idle": {
-      "fps": 1,
-      "loop": true
+    "attack_dive": {
+      "phases": [
+        4,
+        4,
+        1
+      ]
+    },
+    "stoke": {
+      "phases": [
+        4,
+        1,
+        4
+      ]
     }
   }
 }

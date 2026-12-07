@@ -979,6 +979,13 @@ func _on_request(player: ServerPlayer, buffer: StreamPeerBuffer) -> void:
 		player.god_mode = bool(ask.get("on", false))
 		if is_instance_valid(player.hero):
 			player.hero.set_god_mode(player.god_mode)
+	if str(ask.get("do", "")) == "debug_home" and _local_only:
+		# Voltar ao Refúgio (teste): guarda o que carrega, como quem chega andando.
+		# O cliente pede a sala do Refúgio logo depois.
+		var alive := is_instance_valid(player.hero) and not player.hero.health.is_dead
+		if alive and player.mission == null and player.in_run:
+			player.finish_run(true)
+		player.exit_taken = null
 	if str(ask.get("do", "")) == "mission_leave":
 		_leave_mission(player)
 	if player.room == null or player.room.layout == null:
@@ -1192,13 +1199,15 @@ func _send_snapshots(room: ServerRoom) -> void:
 		buffer.put_u8(_flags(hero))
 		buffer.put_u16(hero.health.current_health)
 		buffer.put_u16(roundi(hero.mana.current * 10.0))
+		# Recurso próprio (Brasa do Aurélio): quem soma é o servidor, como a mana.
+		buffer.put_u8(roundi(hero.signature.charge * 50.0))
 		# Os outros vão resumidos: posição, animação e lado.
 		var others := room.players.size() - 1
 		buffer.put_u8(others)
 		for other: ServerPlayer in room.players.values():
 			if other == player:
 				continue
-			var at := other.hero.global_position if is_instance_valid(other.hero) else Vector2.ZERO
+			var at := other.hero.drawn_position() if is_instance_valid(other.hero) else Vector2.ZERO
 			buffer.put_u16(other.id)
 			buffer.put_16(clampi(roundi(at.x * NetProtocol.POSITION_SCALE), -32768, 32767))
 			buffer.put_16(clampi(roundi(at.y * NetProtocol.POSITION_SCALE), -32768, 32767))

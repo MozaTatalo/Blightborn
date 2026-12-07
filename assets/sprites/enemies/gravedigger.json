@@ -18,37 +18,37 @@
 		},
 		"dead": {
 			"start": 8,
-			"count": 12,
+			"count": 10,
 			"fps": 9,
 			"loop": false
 		},
 		"spawn": {
-			"start": 20,
+			"start": 18,
 			"count": 12,
 			"fps": 10,
 			"loop": false
 		},
 		"chase": {
-			"start": 32,
+			"start": 30,
 			"count": 8,
 			"fps": 8,
 			"loop": true
 		},
 		"windup": {
-			"start": 40,
+			"start": 38,
 			"count": 5,
 			"fps": 8,
 			"loop": false
 		},
 		"strike": {
-			"start": 45,
-			"count": 1,
+			"start": 43,
+			"count": 2,
 			"fps": 16,
 			"loop": false
 		},
 		"recover": {
-			"start": 46,
-			"count": 2,
+			"start": 45,
+			"count": 3,
 			"fps": 8,
 			"loop": false
 		},

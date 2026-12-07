@@ -63,20 +63,23 @@ stateDiagram-v2
 - Classes à distância usam o mesmo estado: o golpe dispara projéteis em vez de ligar o hitbox (`AttackData.strikes`).
 - Levar dano interrompe qualquer fase (exceto durante a esquiva e as habilidades, que são invulneráveis).
 
-### Golpes direcionais (dois toques numa seta no combo)
+### Golpes direcionais (seta + Z no combo)
 
-Durante qualquer golpe do combo (no meio ou no fim), dois toques rápidos numa seta ficam guardados e emendam um golpe extra assim que metade da recuperação passou.
+Durante qualquer golpe do combo (no meio ou no fim), o golpe direcional pedido fica guardado e emenda assim que metade da recuperação passou. Para os lados são dois toques rápidos na seta; para cima e para baixo é **segurar a seta e apertar Z** (pedido do Italo em 2026-12-07, como no Hollow Knight; antes era ↑↑ / ↓↓). No chão eles **só valem no meio de um combo de Z** (não abrem combo; decisão do Italo). No ar, ↓ + Z abre direto.
 
-| Toques | Golpe | O que faz |
+| Comando | Golpe | O que faz |
 |---|---|---|
 | ← ← ou → → | Corte de lado (`side_cut`) | Vira para aquele lado, dá um passo e corta. Pega quem está atrás. Depois dele, atacar continua o combo de onde estava. |
-| ↑ ↑ | Corte que sobe (`rising_cut`) | Na direção em que já olha; tira os pés do chão. Encerra o combo, mas ainda aceita o de baixo. |
-| ↓ ↓ | Cravar a lâmina (`grave_stab`) | Na direção em que já olha; golpe pesado que acerta em volta. No ar, mergulha e só acerta ao pousar. Encerra o combo. |
+| ↑ segurado + Z | Corte que sobe (`rising_cut`) | Na direção em que já olha; tira os pés do chão. Encerra o combo, mas ainda aceita o de baixo. |
+| ↓ segurado + Z | Cravar a lâmina (`grave_stab`) | Na direção em que já olha; golpe pesado que acerta em volta. No ar, mergulha e só acerta ao pousar. Encerra o combo. |
 
 - Cada um sai uma vez por combo. Sequência mais longa: `Z Z Z`, lado, cima, baixo.
-- No ar valem o de lado e o de baixo (não há de onde subir).
+- No ar valem o de lado e o de baixo (não há de onde subir); ↑ + Z no ar vira o golpe aéreo comum.
+- **↓ + Z no ar = mergulho em diagonal** (`dive_strike`, animação `attack_dive`, pedido do Italo em 2026-12-07): leva a espada atrás do ombro e desce em linha reta para baixo e para a frente com a lâmina apontada. Se acerta alguém, a lâmina fica parada no alvo um instante e o Aurélio **quica para cima e um pouco para trás** (dá para emendar outro mergulho; soltar o pulo não corta o quique). Se não acerta nada, só pousa (não crava no chão). Abre direto do pulo/queda ou emenda num golpe aéreo. Números provisórios em `attack_state.gd` (`DIVE_VELOCITY`, `DIVE_BOX`, `BOUNCE_BACK`, `BOUNCE_HOLD`) e `AttackData.pogo` (330). Teste: `tools/tests/dive_bounce.gd`. Brutos do PixelLab em `tools/art/pixellab_raw/directionals/attack_dive` (a versão reta, descartada, em `attack_dive_reto`).
+- **Z segurado = assinatura do herói** (Aurélio: Atiçar, que queima 1 brasa). Ela entra no estado `Skill` com a flag `signature`, sem invulnerabilidade. Ver [[Assinatura e Brasa]].
+- A seta ↑ **continua pulando** (pulo = ↑ ou Espaço). Só no meio do combo ela não pula: ali ela mira o golpe para cima (`Hero.tick` descarta o pulo que chega junto com o ↑ no estado Attack). Arquivo `controls.json` versão 3 (de um .exe de teste que tirava o ↑ do pulo) ganha o ↑ de volta (versão 4).
 - Os golpes ficam em `ClassData.directionals` (Aurélio: `roster/classes/general.gd`); classe sem a chave não tem o golpe. A lógica está em `states/attack_state.gd`.
-- Os dois toques usam o mesmo `DoubleTap` da corrida; "cima" viaja como botão próprio (`HeroInput.UP`), separado do pulo.
+- Os dois toques de lado usam o mesmo `DoubleTap` da corrida. Cima/baixo: `Hero.held_directional()` no passo em que o Z é apertado (`Hero.tick`) ou ao abrir o combo (`HeroState.try_attack`); "cima" viaja como botão próprio (`HeroInput.UP`), separado do pulo.
 - Animações próprias (PixelLab): `attack_side`, `attack_up`, `attack_down` e `attack_down_air` (a pose do mergulho). Quadros brutos em `tools/art/pixellab_raw/directionals`; `tools/art/import_directionals.py` leva para `art_src`.
 - Teste: `tools/tests/combo_directional.gd`.
 

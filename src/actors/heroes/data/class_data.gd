@@ -11,8 +11,11 @@ extends RefCounted
 const SIDE := &"side"
 ## Fecho para cima: corte que sobe.
 const UP := &"up"
-## Fecho para baixo: crava a arma no chão (no ar, mergulha).
+## Fecho para baixo: crava a arma no chão.
 const DOWN := &"down"
+## ↓ + Z no ar: mergulho em diagonal; acertou, quica (ver
+## [member AttackData.pogo]). Sem ela, no ar vale o [constant DOWN].
+const DOWN_AIR := &"down_air"
 
 var id: StringName
 var title: String
@@ -46,10 +49,13 @@ var combo: Array[AttackData] = []
 ## Golpes que entram no fim do combo quando o herói pega o nó que os libera
 ## (chave [code]combo_finisher[/code] de [HeroStats]).
 var combo_finishers: Array[AttackData] = []
-## Golpes direcionais: dois toques numa seta no meio do combo emendam um
-## golpe extra. Chaves: [constant SIDE], [constant UP] e [constant DOWN].
+## Golpes direcionais: dois toques numa seta de lado, ou atacar segurando a
+## seta para cima/baixo, no meio do combo emendam um golpe extra. Chaves: [constant SIDE], [constant UP] e [constant DOWN].
 ## Classe sem a chave não tem aquele golpe.
 var directionals: Dictionary[StringName, AttackData] = {}
+## Assinatura da classe: recurso próprio e "Z segurado" ([SignatureData]).
+## Vazia = a classe não tem.
+var signature: SignatureData
 ## Sempre quatro, do degrau I ao IV.
 var skills: Array[SkillData] = []
 
@@ -60,7 +66,7 @@ func basic_attacks() -> Array[AttackData]:
 	var attacks: Array[AttackData] = []
 	attacks.append_array(combo)
 	attacks.append_array(combo_finishers)
-	for key: StringName in [SIDE, UP, DOWN]:
+	for key: StringName in [SIDE, UP, DOWN, DOWN_AIR]:
 		if directionals.has(key):
 			attacks.append(directionals[key])
 	return attacks
