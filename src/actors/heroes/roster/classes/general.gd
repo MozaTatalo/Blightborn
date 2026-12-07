@@ -19,6 +19,8 @@ const PLUNGE := &"skill_plunge"
 const FINALE := &"skill_finale"
 const STOKE := &"stoke"
 const AWAKEN := &"skill_awaken"
+const SINK_2 := &"skill_sink_2"
+const SINK_3 := &"skill_sink_3"
 ## Alcance do fogo final da Pira nível 3 (era 330; o Italo achou longe demais).
 const PYRE_FINALE_REACH := 165.0
 ## Alcance do global do F despertado: a sala inteira.
@@ -100,21 +102,24 @@ static func _stoke(burned: int) -> SkillData:
 ## golpes no ar. Fogo atrás dos atores, câmera sem
 ## zoom. Números provisórios.
 static func _awakened_pyre() -> SkillData:
-	var ticks: Array[SkillStrike] = [
-		# 1º tique: chamas curtas em volta; já tira do chão.
-		SkillKit.fell(SkillKit.look(SkillKit.around(60, 56.0, 120.0, true, &"burn"), &"gold_pyre"), 260.0),
-		# 2º tique: o inferno do fim da Pira, dourado; lança mais alto.
-		SkillKit.fell(SkillKit.look(SkillKit.around(110, PYRE_FINALE_REACH, 160.0, true, &"burn", 0.55), &"gold_inferno"), 380.0),
-		# 3º tique: global, a sala inteira; o lançamento mais alto.
-		SkillKit.fell(SkillKit.look(SkillKit.around(220, AWAKENED_GLOBAL_REACH, 200.0, true, &"burn", 1.25), &"fire_global", 1.8), 520.0),
-		# Fecho: no alto do global, todo mundo é cravado no chão (SLAM).
-		SkillKit.slam(SkillKit.look(SkillKit.around(20, AWAKENED_GLOBAL_REACH, 0.0, true, &"", 1.85), &"none"), 680.0),
-	]
-	for tick: SkillStrike in ticks:
+	# 1º tique: chamas curtas em volta; já tira do chão.
+	var first := SkillKit.fell(SkillKit.look(SkillKit.around(60, 56.0, 120.0, true, &"burn"), &"gold_pyre"), 260.0)
+	# 2º tique: o inferno do fim da Pira, dourado; lança mais alto.
+	var second := SkillKit.fell(SkillKit.look(SkillKit.around(110, PYRE_FINALE_REACH, 160.0, true, &"burn"), &"gold_inferno"), 380.0)
+	# 3º tique: global, a sala inteira; o lançamento mais alto.
+	var third := SkillKit.fell(SkillKit.look(SkillKit.around(220, AWAKENED_GLOBAL_REACH, 200.0, true, &"burn"), &"fire_global", 1.8), 520.0)
+	# Fecho: no alto do global, todo mundo é cravado no chão (SLAM).
+	var close := SkillKit.slam(SkillKit.look(SkillKit.around(20, AWAKENED_GLOBAL_REACH, 0.0, true, &"", 0.60), &"none"), 680.0)
+	for tick: SkillStrike in [first, second, third, close]:
 		tick.air_free = true
+	# Cada tique é um tempo da animação: a cada um ele dá um tranco e enfia a
+	# espada mais fundo no chão (lâmina mais curta, punho, mãos e ombros mais
+	# baixos, brasa do chão maior). O punho só desce.
 	var beats: Array[AttackData] = [
 		_pose(CHARGE, 1.10, &"embers"),
-		SkillKit.beat(AWAKEN, Vector3(0.12, 0.06, 2.40), 0.0, ticks, true),
+		SkillKit.beat(AWAKEN, Vector3(0.12, 0.06, 0.43), 0.0, [first], true),
+		SkillKit.beat(SINK_2, Vector3(0.04, 0.06, 0.55), 0.0, [second], true),
+		SkillKit.beat(SINK_3, Vector3(0.04, 0.06, 1.30), 0.0, [third, close], true),
 	]
 	var skill := SkillKit.skill(&"village_pyre_awakened", 4, "Pira da Vila (despertada)",
 		"Com as três brasas queimadas, ele crava a lâmina e a vila inteira volta a arder, até a sala toda queimar.", beats)
