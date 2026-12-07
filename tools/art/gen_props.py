@@ -65,6 +65,7 @@ PIXELLAB_SINK_DEFAULT = 0
 ## Peças que vieram do PixelLab com a base torta (estacas e pontas de corda
 ## abaixo do corpo, pedestal em leve perspectiva): o que sobra abaixo da
 ## primeira linha "cheia" é cortado, para a base ficar reta sobre o piso.
+CORPSE_SINK = 2
 PIXELLAB_FLAT_BASE = {"body_pile", "corpse_cart", "corpse_peasant_a", "corpse_peasant_b", "corpse_guard_a", "corpse_guard_b", "corpse_woman_a", "corpse_woman_b", "corpse_smith_a", "corpse_smith_b", "corpse_elder_a", "corpse_elder_b", "corpse_washer_a", "corpse_washer_b", "tent", "tent_b", "pavilion", "statue", "rubble_1", "grave_tilted"}
 PIXELLAB_FLAT_MAX = 12
 
@@ -120,7 +121,9 @@ def register_pixellab() -> None:
             if loose > 0:
                 pixels = pixels[: height - loose]
                 height -= loose
-        sink = PIXELLAB_SINK.get(name, PIXELLAB_SINK_DEFAULT)
+        # Corpo no chão afunda até o meio da faixa de pedra do piso, como os
+        # pés dos atores (SheetVisual.FOOT_SINK).
+        sink = PIXELLAB_SINK.get(name, CORPSE_SINK if name.startswith("corpse_") else PIXELLAB_SINK_DEFAULT)
         entry = PROPS.get(name, {"kind": "prop"})
         entry["anchor"] = [width // 2, height - sink]
         entry["height"] = height - sink

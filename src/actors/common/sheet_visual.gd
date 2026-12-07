@@ -15,14 +15,18 @@ const FLASH_TIME := 0.12
 ## Sombra de contato: escura e achatada sob os pés. O PixelLab desenha a vista
 ## lateral com um pouco de profundidade e o pé de trás fica uns pixels acima do
 ## da frente; a sombra assenta os dois no chão, como nos jogos do gênero.
-const SHADOW_COLOR := Color(0.0, 0.0, 0.0, 0.5)
+const SHADOW_COLOR := Color(0.0, 0.0, 0.0, 0.62)
 ## Linhas da sombra (relativas aos pés) e a fração da largura de cada uma.
-const SHADOW_ROWS := [[-1, 0.7], [0, 1.0], [1, 0.9], [2, 0.6]]
+const SHADOW_ROWS := [[-2, 0.6], [-1, 0.85], [0, 1.0], [1, 0.85], [2, 0.55]]
 ## Até quantos px abaixo dos pés ainda conta como "no chão" (no ar, sem sombra).
 const SHADOW_REACH := 6.0
 ## Folga dos lados da sombra, além da largura dos pés.
-const SHADOW_MARGIN := 6.0
+const SHADOW_MARGIN := 10.0
 const FLOOR_MASK := 1 | SideView.PLATFORM_LAYER
+## O piso tem uma faixa de pedra de ~4 px vista de cima: o desenho afunda até
+## o meio dela, para o pé pisar NA faixa e não na borda de cima (Italo,
+## 2026-12-07). Só visual; colisão e pivô não mudam.
+const FOOT_SINK := 2.0
 
 static var _feet_cache: Dictionary = {}
 
@@ -57,6 +61,7 @@ func _ready() -> void:
 	body.centered = false
 	body.offset = -sheet.pivot
 	body.scale = Vector2.ONE * sheet.scale
+	body.position = Vector2(0.0, FOOT_SINK)
 	_material = ShaderMaterial.new()
 	_material.shader = FLASH_SHADER
 	body.material = _material
@@ -113,7 +118,7 @@ func draw_contact_shadow() -> void:
 	var width := contact_shadow * sheet.scale
 	for row: Array in SHADOW_ROWS:
 		var span := roundf(width * float(row[1]) * 0.5) * 2.0
-		draw_rect(Rect2(-span * 0.5, float(row[0]), span, 1.0), SHADOW_COLOR)
+		draw_rect(Rect2(-span * 0.5, FOOT_SINK + float(row[0]), span, 1.0), SHADOW_COLOR)
 
 
 func _on_ground() -> bool:
