@@ -8,7 +8,7 @@
 		98
 	],
 	"directions": 1,
-	"columns": 241,
+	"columns": 240,
 	"animations": {
 		"idle": {
 			"start": 0,
@@ -159,80 +159,74 @@
 			"fps": 10,
 			"loop": true
 		},
-		"climb_idle": {
-			"start": 116,
-			"count": 1,
-			"fps": 1,
-			"loop": true
-		},
 		"emote_guard": {
-			"start": 117,
+			"start": 116,
 			"count": 8,
 			"fps": 6,
 			"loop": true
 		},
 		"emote_guard_in": {
-			"start": 125,
+			"start": 124,
 			"count": 8,
 			"fps": 12,
 			"loop": false
 		},
 		"emote_inspect": {
-			"start": 133,
+			"start": 132,
 			"count": 14,
 			"fps": 6,
 			"loop": false
 		},
 		"emote_map": {
-			"start": 147,
+			"start": 146,
 			"count": 8,
 			"fps": 5,
 			"loop": true
 		},
 		"emote_map_in": {
-			"start": 155,
+			"start": 154,
 			"count": 11,
 			"fps": 10,
 			"loop": false
 		},
 		"emote_sit": {
-			"start": 166,
+			"start": 165,
 			"count": 8,
 			"fps": 5,
 			"loop": true
 		},
 		"emote_sit_in": {
-			"start": 174,
+			"start": 173,
 			"count": 8,
 			"fps": 10,
 			"loop": false
 		},
 		"fall": {
-			"start": 182,
+			"start": 181,
 			"count": 8,
 			"fps": 12,
 			"loop": true
 		},
 		"getup": {
-			"start": 190,
+			"start": 189,
 			"count": 8,
 			"fps": 8,
 			"loop": false
 		},
 		"knockdown": {
-			"start": 198,
+			"start": 197,
 			"count": 3,
 			"fps": 12,
 			"loop": false
 		},
 		"knockdown_air": {
-			"start": 201,
+			"start": 200,
 			"count": 3,
 			"fps": 12,
 			"loop": false
 		},
 		"skill_charge": {
-			"start": 204,
+			"start": 203,
 			"count": 8,
 			"fps": 8,
 			"loop": false,
@@ -243,7 +237,7 @@
 			]
 		},
 		"skill_finale": {
-			"start": 212,
+			"start": 211,
 			"count": 7,
 			"fps": 8,
 			"loop": false,
@@ -254,7 +248,7 @@
 			]
 		},
 		"skill_plunge": {
-			"start": 219,
+			"start": 218,
 			"count": 6,
 			"fps": 8,
 			"loop": false,
@@ -265,7 +259,7 @@
 			]
 		},
 		"skill_sheath": {
-			"start": 225,
+			"start": 224,
 			"count": 8,
 			"fps": 8,
 			"loop": false,
@@ -276,7 +270,7 @@
 			]
 		},
 		"skill_spin": {
-			"start": 233,
+			"start": 232,
 			"count": 8,
 			"fps": 8,
 			"loop": false,
