@@ -9,15 +9,15 @@ extends RefCounted
 ## canteiro das obras e o sino de alarme, a capela com a santa (talentos), o
 ## pátio da torre de menagem (fogueira grande e estandarte), o mural das
 ## missões entre dois braseiros, o farol da praga (que mostra o estado da
-## região), a rua dos lojistas (a banca da Abigail e as
-## bancas ainda sem dono) e a torre do portão, que é a saída para a Estrada
+## região), a rua dos lojistas (as bancas de Tobias, o ferreiro, de
+## Matias, o comerciante, e da Abigail) e a torre do portão, que é a saída para a Estrada
 ## dos Enforcados.
 ##
 ## Pontos nomeados (ver [member MapLayout.markers]): [code]mission_board[/code],
 ## [code]campfire[/code], [code]shrine[/code], [code]collector[/code],
 ## [code]training[/code], [code]works[/code], [code]beacon[/code],
 ## [code]bell[/code], [code]banner[/code] e as bancas
-## sem dono [code]stall_apothecary[/code] e [code]stall_smith[/code].
+## [code]stall_smith[/code] (Tobias) e [code]stall_merchant[/code] (Matias).
 
 const LENGTH := 2336.0
 ## Centro do pátio: a fogueira grande, ao pé da torre de menagem.
@@ -158,14 +158,14 @@ static func _gate(layout: MapLayout) -> void:
 
 
 ## A rua dos lojistas, no térreo, entre o mural e a saída: é a última
-## parada de quem vai para a estrada. A banca da Abigail e as bancas ainda
-## sem dono, à espera de quem as ocupe.
+## parada de quem vai para a estrada: Tobias, o ferreiro, Matias, o
+## comerciante, e a Abigail.
 static func _market(layout: MapLayout) -> void:
 	layout.add_prop(&"well", 1704)
 	layout.add_prop(&"stall_1", 1806)
 	layout.add_marker(&"stall_smith", 1806)
 	layout.add_prop(&"stall_0", 1966)
-	layout.add_marker(&"stall_apothecary", 1966)
+	layout.add_marker(&"stall_merchant", 1966)
 	layout.add_prop(&"stall_2", 2140)
 	layout.add_marker(&"collector", 2056)
 	layout.add_prop(&"cart", 2262)

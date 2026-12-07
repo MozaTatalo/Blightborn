@@ -115,6 +115,7 @@ func _ready() -> void:
 	for marker: StringName in [&"campfire", &"collector", &"camp_tents", &"camp_pot"]:
 		murmur.spots.append(map.marker_position(marker))
 	_spawn_survivors()
+	_spawn_keepers()
 	if collector:
 		collector.global_position = map.marker_position(&"collector")
 		var talk := collector.get_node(^"Talk") as Interactable
@@ -129,8 +130,16 @@ const SURVIVORS := [
 	[&"peasant", &"camp_tents", -110.0, 90.0],
 	[&"woman", &"camp_tents", -40.0, 160.0],
 	[&"elder", &"shrine", 40.0, 40.0],
-	[&"smith", &"stall_smith", -30.0, 30.0],
-	[&"guard", &"collector", 80.0, 230.0],
+	[&"guard_spear", &"collector", 80.0, 230.0],
+	[&"guard_sword", &"beacon", -50.0, 50.0],
+	[&"guard_bow", &"bell", 30.0, 30.0],
+]
+
+## Os lojistas que só conversam por enquanto: id (falas, retrato e folha
+## em assets/sprites/npcs/<id>) e a banca de cada um.
+const KEEPERS := [
+	[&"tobias", &"stall_smith"],
+	[&"matias", &"stall_merchant"],
 ]
 
 
@@ -143,6 +152,25 @@ func _spawn_survivors() -> void:
 		var start := base + Vector2(randf_range(entry[2], entry[3]), 0.0)
 		var span := Vector2(base.x + entry[2], base.x + entry[3])
 		entities.add_child(RefugeSurvivor.make(entry[0], start, span))
+
+
+func _spawn_keepers() -> void:
+	var entities := hero.get_parent()
+	for entry: Array in KEEPERS:
+		var who: StringName = entry[0]
+		if not map.layout.markers.has(entry[1]):
+			continue
+		var keeper := (load("res://src/actors/npcs/%s.tscn" % who) as PackedScene).instantiate() as Node2D
+		entities.add_child(keeper)
+		keeper.global_position = map.marker_position(entry[1])
+		var talk := keeper.get_node(^"Talk") as Interactable
+		talk.interacted.connect(_talk_to_keeper.bind(who))
+		talk.mark((keeper.get_node(^"Visual") as SheetVisual).body)
+
+
+func _talk_to_keeper(who: StringName) -> void:
+	if dialogue:
+		dialogue.play(ShopkeeperTalk.lines(who))
 
 
 ## Põe o ponto no marcador, liga o menu e contorna a peça [param prop] dali.

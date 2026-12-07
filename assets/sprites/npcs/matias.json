@@ -1,0 +1,26 @@
+{
+	"frame": [
+		100,
+		92
+	],
+	"pivot": [
+		50,
+		86
+	],
+	"directions": 1,
+	"columns": 16,
+	"animations": {
+		"idle": {
+			"start": 0,
+			"count": 8,
+			"fps": 6,
+			"loop": true
+		},
+		"move": {
+			"start": 8,
+			"count": 8,
+			"fps": 10,
+			"loop": true
+		}
+	}
+}
