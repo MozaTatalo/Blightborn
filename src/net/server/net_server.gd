@@ -979,6 +979,13 @@ func _on_request(player: ServerPlayer, buffer: StreamPeerBuffer) -> void:
 		player.god_mode = bool(ask.get("on", false))
 		if is_instance_valid(player.hero):
 			player.hero.set_god_mode(player.god_mode)
+	if str(ask.get("do", "")) == "debug_home" and _local_only:
+		# Voltar ao Refúgio (teste): guarda o que carrega, como quem chega andando.
+		# O cliente pede a sala do Refúgio logo depois.
+		var alive := is_instance_valid(player.hero) and not player.hero.health.is_dead
+		if alive and player.mission == null and player.in_run:
+			player.finish_run(true)
+		player.exit_taken = null
 	if str(ask.get("do", "")) == "mission_leave":
 		_leave_mission(player)
 	if player.room == null or player.room.layout == null:

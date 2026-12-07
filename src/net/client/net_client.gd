@@ -513,6 +513,25 @@ func set_god_mode(on: bool) -> void:
 		_hero.set_god_mode(on)
 
 
+## Volta ao Refúgio na hora (teste, mesma trava do Modo Deus). Sem custo:
+## guarda as cinzas e as ataduras como quem chega andando. Em missão ou raid
+## conta como abandonar (volta sem as cinzas de lá; o grupo segue).
+func return_home() -> void:
+	if not god_mode_allowed() or SceneFlow.is_busy():
+		return
+	if is_instance_valid(_hero) and _hero.health.is_dead:
+		return
+	if WorldState.mission_id != &"" and is_online():
+		request({"do": "mission_leave"})
+		return
+	if is_online():
+		request({"do": "debug_home"})
+	RunRecord.finish(0, WorldState.kills, true)
+	WorldState.arrival_exit = &""
+	WorldState.rest()
+	SceneFlow.go_to_lobby()
+
+
 ## Pede ao servidor uma mudança na conta (comprar um nó, trocar de classe).
 ## Quem chama já aplicou a mudança no espelho local; a resposta do servidor
 ## é a conta como ficou, e vence. Sem servidor, não faz nada.
