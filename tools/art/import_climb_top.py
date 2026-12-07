@@ -3,11 +3,15 @@
     python tools/art/import_climb_top.py
     python tools/art/pack_frames.py heroes/wanderer
 
-Brutos em tools/art/pixellab_raw/climb_top (PixelLab, animação "climb_top"
-do Aurélio, pixminimax de 8 quadros, seed 21). Gerada com start.png (o
-quadro 6 da subida, pés 60 px abaixo da beira) e end.png (o idle de pé na
-beira), na mesma tela; o PixelLab devolve a tela com 22 px a mais em cima
-e embaixo. Sem escada nem beira desenhadas.
+Brutos em tools/art/pixellab_raw/climb_top (PixelLab, Aurélio, pixminimax).
+A primeira geração ("climb_top", seed 21) foi feita com start.png (o quadro
+6 da subida, pés 60 px abaixo da beira) e end.png (o idle de pé na beira);
+o PixelLab devolve a tela com 22 px a mais em cima e embaixo. Dela ficaram
+os quadros 00, 01, 05 e 06. O meio (02-04, os braços apoiados na beira) foi
+refeito ("climb_top_mid_s3_plank", 4 quadros) entre mid_start_plank.png e
+mid_end_plank.png, que têm uma tábua desenhada para o PixelLab apoiar as
+mãos; a tábua (linhas 94-99, cores exatas) foi apagada e a tela cortada de
+volta a 128 de largura.
 
 Cada quadro entra com o ponto mais baixo do desenho na linha dos pés, e o
 jogo sobe o herói quadro a quadro pela mesma diferença (RISE, impresso

@@ -10,7 +10,7 @@ extends HeroState
 ## o mesmo passo.
 
 ## Quanto os pés estão abaixo do topo em cada quadro (tools/art/import_climb_top.py).
-const RISE: Array[float] = [61.0, 58.0, 47.0, 35.0, 28.0, 14.0, 0.0, 0.0]
+const RISE: Array[float] = [61.0, 58.0, 43.0, 37.0, 27.0, 0.0, 0.0]
 ## Quadros por segundo da animação (igual ao meta.json).
 const FPS := 12.0
 
