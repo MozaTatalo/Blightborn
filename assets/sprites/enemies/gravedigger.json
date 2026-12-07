@@ -42,13 +42,13 @@
 		},
 		"strike": {
 			"start": 43,
-			"count": 3,
-			"fps": 20,
+			"count": 2,
+			"fps": 16,
 			"loop": false
 		},
 		"recover": {
-			"start": 46,
-			"count": 2,
+			"start": 45,
+			"count": 3,
 			"fps": 8,
 			"loop": false
 		},
@@ -105,9 +105,9 @@
 	"strikes": {
 		"strike": [
 			-10,
-			-151,
-			93,
-			154
+			-139,
+			94,
+			140
 		],
 		"slam_strike": [
 			-10,
