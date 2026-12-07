@@ -63,20 +63,21 @@ stateDiagram-v2
 - Classes à distância usam o mesmo estado: o golpe dispara projéteis em vez de ligar o hitbox (`AttackData.strikes`).
 - Levar dano interrompe qualquer fase (exceto durante a esquiva e as habilidades, que são invulneráveis).
 
-### Golpes direcionais (dois toques numa seta no combo)
+### Golpes direcionais (seta + Z no combo)
 
-Durante qualquer golpe do combo (no meio ou no fim), dois toques rápidos numa seta ficam guardados e emendam um golpe extra assim que metade da recuperação passou.
+Durante qualquer golpe do combo (no meio ou no fim), o golpe direcional pedido fica guardado e emenda assim que metade da recuperação passou. Para os lados são dois toques rápidos na seta; para cima e para baixo é **segurar a seta e apertar Z** (pedido do Italo em 2026-12-07, como no Hollow Knight; antes era ↑↑ / ↓↓). Segurando ↑ ou ↓, o Z também **abre** o combo com esse golpe.
 
-| Toques | Golpe | O que faz |
+| Comando | Golpe | O que faz |
 |---|---|---|
 | ← ← ou → → | Corte de lado (`side_cut`) | Vira para aquele lado, dá um passo e corta. Pega quem está atrás. Depois dele, atacar continua o combo de onde estava. |
-| ↑ ↑ | Corte que sobe (`rising_cut`) | Na direção em que já olha; tira os pés do chão. Encerra o combo, mas ainda aceita o de baixo. |
-| ↓ ↓ | Cravar a lâmina (`grave_stab`) | Na direção em que já olha; golpe pesado que acerta em volta. No ar, mergulha e só acerta ao pousar. Encerra o combo. |
+| ↑ segurado + Z | Corte que sobe (`rising_cut`) | Na direção em que já olha; tira os pés do chão. Encerra o combo, mas ainda aceita o de baixo. |
+| ↓ segurado + Z | Cravar a lâmina (`grave_stab`) | Na direção em que já olha; golpe pesado que acerta em volta. No ar, mergulha e só acerta ao pousar. Encerra o combo. |
 
 - Cada um sai uma vez por combo. Sequência mais longa: `Z Z Z`, lado, cima, baixo.
-- No ar valem o de lado e o de baixo (não há de onde subir).
+- No ar valem o de lado e o de baixo (não há de onde subir): ↓ + Z no ar é o mergulho; ↑ + Z no ar vira o golpe aéreo comum.
+- Para isso a seta ↑ **não pula mais** (pulo só no Espaço / A do controle); ela mira o golpe e sobe escada. Quem tinha controles salvos perde o ↑ do pulo ao abrir (arquivo `controls.json` versão 3). Quem quiser pode pôr ↑ no pulo de novo em Esc > Controles (as duas ações podem dividir a tecla).
 - Os golpes ficam em `ClassData.directionals` (Aurélio: `roster/classes/general.gd`); classe sem a chave não tem o golpe. A lógica está em `states/attack_state.gd`.
-- Os dois toques usam o mesmo `DoubleTap` da corrida; "cima" viaja como botão próprio (`HeroInput.UP`), separado do pulo.
+- Os dois toques de lado usam o mesmo `DoubleTap` da corrida. Cima/baixo: `Hero.held_directional()` no passo em que o Z é apertado (`Hero.tick`) ou ao abrir o combo (`HeroState.try_attack`); "cima" viaja como botão próprio (`HeroInput.UP`), separado do pulo.
 - Animações próprias (PixelLab): `attack_side`, `attack_up`, `attack_down` e `attack_down_air` (a pose do mergulho). Quadros brutos em `tools/art/pixellab_raw/directionals`; `tools/art/import_directionals.py` leva para `art_src`.
 - Teste: `tools/tests/combo_directional.gd`.
 

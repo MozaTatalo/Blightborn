@@ -10,10 +10,10 @@ extends HeroState
 ## - Golpe com acertos próprios ([member AttackData.strikes], classes à
 ##   distância) dispara os acertos em vez de ligar o hitbox.
 ##
-## - Golpes direcionais: dois toques numa seta durante o golpe ficam
-##   guardados e emendam um golpe extra na recuperação. Lados: corta para
+## - Golpes direcionais: pedidos durante o golpe ficam guardados e emendam
+##   um golpe extra na recuperação. Lados (dois toques na seta): corta para
 ##   aquele lado (vira se preciso) e o combo segue de onde estava. Cima e
-##   baixo: fechos na direção em que ele já olha; o de cima tira os pés do
+##   baixo (atacar segurando a seta; também abrem o combo): fechos na direção em que ele já olha; o de cima tira os pés do
 ##   chão e o de baixo, no ar, mergulha e só acerta ao pousar. Cada um sai
 ##   uma vez por combo; depois do de cima só cabe o de baixo, e o de baixo
 ##   encerra.
@@ -64,6 +64,8 @@ func enter(msg: Dictionary = {}) -> void:
 	_queued = 0
 	_plunging = false
 	_attack = hero.directional_attack(_directional) if _directional != 0 else hero.combo[_combo_index]
+	if _directional != 0:
+		_used |= USED[Hero.directional_key(_directional)]
 
 	if absi(_directional) == 1:
 		# Golpe para o lado: vira para o lado dos dois toques.
@@ -124,7 +126,7 @@ func physics_update(delta: float) -> void:
 				_finish()
 
 
-## Guarda os dois toques dados neste passo, se aquele golpe ainda cabe.
+## Guarda o golpe direcional pedido neste passo, se ele ainda cabe.
 func _note_directional() -> void:
 	var tap := hero.directional_tap
 	if tap == 0 or hero.directional_attack(tap) == null:
@@ -140,10 +142,13 @@ func _note_directional() -> void:
 	if key == ClassData.UP and (_airborne or not hero.grounded):
 		return
 	_queued = tap
+	if key != ClassData.SIDE:
+		# O ataque apertado com a seta virou este golpe: não conta de novo no combo.
+		hero.input_buffer.consume(&"attack")
 
 
 func _start_directional() -> void:
-	# "Cima" também é o pulo: o toque virou golpe, não pulo.
+	# Se o jogador deixou "cima" no pulo também, a seta virou golpe, não pulo.
 	hero.input_buffer.consume(&"jump")
 	var key := Hero.directional_key(_queued)
 	transition_to(&"Attack", {"directional": _queued, "combo_index": _next_index(), "used": _used | USED[key]})
@@ -247,6 +252,8 @@ func load_state(state: Dictionary) -> void:
 	_queued = state["queued"]
 	_plunging = state["plunging"]
 	_attack = hero.directional_attack(_directional) if _directional != 0 else hero.combo[_combo_index]
+	if _directional != 0:
+		_used |= USED[Hero.directional_key(_directional)]
 	_phase = state["phase"]
 	_phase_time_left = state["time_left"]
 	_airborne = state["airborne"]

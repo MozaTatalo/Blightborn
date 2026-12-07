@@ -89,7 +89,8 @@ const EMOTE_ACTIONS: Array[StringName] = [&"emote_1", &"emote_2", &"emote_3", &"
 ## Altura da lanterna sobre os pés (cena do herói).
 const LANTERN_Y := -28.0
 
-## Códigos de direção dos dois toques: os lados são -1 e +1.
+## Códigos dos golpes direcionais: os lados (dois toques) são -1 e +1;
+## cima e baixo são a seta segurada ao atacar.
 const TAP_UP := 2
 const TAP_DOWN := 3
 
@@ -156,8 +157,9 @@ var grounded: bool = false
 
 ## Golpes direcionais da classe, já com os bônus (chaves de [ClassData]).
 var directionals: Dictionary[StringName, AttackData] = {}
-## Direção dos dois toques dados neste passo (-1, +1, [constant TAP_UP],
-## [constant TAP_DOWN]) ou 0. Vale só neste passo: o estado Attack guarda.
+## Golpe direcional pedido neste passo, ou 0: -1/+1 são dois toques numa
+## seta de lado; [constant TAP_UP]/[constant TAP_DOWN] são o ataque apertado
+## segurando a seta para cima/baixo. Vale só neste passo: o estado Attack guarda.
 var directional_tap: int = 0
 ## Golpe em execução (definido pelo estado Attack).
 var current_attack: AttackData
@@ -279,10 +281,9 @@ func tick(next: HeroInput, delta: float) -> void:
 		double_tap.tap(-1)
 	elif pressed & HeroInput.RIGHT:
 		double_tap.tap(1)
-	elif pressed & HeroInput.UP:
-		double_tap.tap(TAP_UP)
-	elif pressed & HeroInput.DOWN:
-		double_tap.tap(TAP_DOWN)
+	# Cima e baixo não são dois toques: é a seta segurada na hora do ataque.
+	if pressed & HeroInput.ATTACK and held_directional() != 0:
+		directional_tap = held_directional()
 	_tick_timers(delta)
 	state_machine.physics_step(delta)
 	_tick_strikes(delta)
@@ -325,13 +326,24 @@ func is_sprinting() -> bool:
 	return _sprint_side != 0
 
 
-## Golpe direcional pedido por dois toques em [param tap], ou [code]null[/code]
-## se a classe não tem.
+## Seta para cima ou baixo segurada agora ([constant TAP_UP], [constant TAP_DOWN])
+## ou 0. Com o ataque, vira o golpe direcional daquela seta.
+func held_directional() -> int:
+	if input == null:
+		return 0
+	var up := input.held(HeroInput.UP)
+	var down := input.held(HeroInput.DOWN)
+	if up == down:
+		return 0
+	return TAP_UP if up else TAP_DOWN
+
+
+## Golpe direcional pedido em [param tap], ou [code]null[/code] se a classe não tem.
 func directional_attack(tap: int) -> AttackData:
 	return directionals.get(directional_key(tap))
 
 
-## Chave ([ClassData]) do golpe direcional dos dois toques em [param tap].
+## Chave ([ClassData]) do golpe direcional pedido em [param tap].
 static func directional_key(tap: int) -> StringName:
 	match tap:
 		TAP_UP:
@@ -776,8 +788,8 @@ func load_state(state: Dictionary) -> void:
 
 # --- Reações a componentes --------------------------------------------------
 
-## Dois toques na mesma direção: os lados ligam a corrida; todos ficam
-## anotados neste passo para o combo emendar o golpe direcional.
+## Dois toques na mesma direção (só os lados): ligam a corrida e ficam
+## anotados neste passo para o combo emendar o corte de lado.
 func _on_double_tap(side: int) -> void:
 	directional_tap = side
 	if absi(side) == 1:

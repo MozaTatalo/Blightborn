@@ -51,7 +51,8 @@ static func build() -> ClassData:
 	return c
 
 
-## Golpes direcionais: dois toques numa seta no meio (ou no fim) do combo.
+## Golpes direcionais: no meio (ou no fim) do combo, dois toques numa seta de
+## lado, ou Z segurando ↑/↓ (estes também abrem o combo).
 ## Lados: um passo e um corte largo para aquele lado, e o combo segue.
 ## Cima: corte que sobe e tira os pés do chão. Baixo: crava a lâmina e o
 ## chão treme em volta; no ar, mergulha e crava ao pousar.

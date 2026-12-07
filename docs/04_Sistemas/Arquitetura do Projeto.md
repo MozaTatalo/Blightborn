@@ -32,7 +32,7 @@ Só teclado e controle, sem mouse. Tabela completa em [[Visao Lateral]].
 | Ação | Teclado | Controle |
 |------|---------|----------|
 | `move_*` | setas | Analógico esquerdo |
-| `jump` | seta ↑ / Espaço | A (Xbox) / ✕ |
+| `jump` | Espaço | A (Xbox) / ✕ |
 | `attack` | Z | X (Xbox) / □ |
 | `dodge` | X / Shift | B (Xbox) / ○ |
 | `skill_1..4` | A S D F | RB, LT, RT, R3 |

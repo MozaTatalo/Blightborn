@@ -29,7 +29,7 @@ Estudo dos jogos de referência. Para cada um: o que ele faz melhor que os outro
 | **Symphony of the Night** | O castelo é um lugar de verdade (biblioteca, capela, relojoaria), com salas de formatos muito diferentes. E o castelo invertido: o mesmo mapa, virado, vale por dois. | Cada ala é um pedaço reconhecível do castelo e do vale. **A praga é o nosso castelo invertido**: a mesma sala muda de moradores e de rotas conforme a região está Contida, Disputada ou Tomada. |
 | **Hollow Knight** | Um centro (a cidade e as Encruzilhadas) de onde tudo sai e para onde tudo volta. Depois da primeira habilidade o mapa abre em várias direções e cada um faz a sua ordem. Bancos, atalhos de mão única, áreas opcionais perigosas visíveis cedo. | Todo capítulo tem **uma sala-centro** com várias saídas (no cap. 1, o Posto Avançado, em cima da muralha). Cada saída do centro leva a um objetivo. |
 | **Silksong** | Mundo vertical (sobe-se o reino). Salas de emboscada que trancam e soltam ondas. Mural de pedidos que manda o jogador de volta a lugares conhecidos. | Eixo vertical forte: muralhas em cima, ossário embaixo. **Portões de Sangue** em poucas salas-chave. O mural do Refúgio já existe e passa a mostrar a jornada do capítulo. |
-| **Ori** | Travessia é prazer, não só chave. O melhor truque: usar o inimigo e o projétil dele como trampolim. | Com sala cheia de bicho, **o inimigo vira plataforma**: o mergulho (↓↓ no ar) quica em quem acerta. Custa pouco e muda tudo. |
+| **Ori** | Travessia é prazer, não só chave. O melhor truque: usar o inimigo e o projétil dele como trampolim. | Com sala cheia de bicho, **o inimigo vira plataforma**: o mergulho (↓ + Z no ar) quica em quem acerta. Custa pouco e muda tudo. |
 | **Blasphemous** | Atalhos estilo Dark Souls (o portão que só abre por dentro, o elevador). Relíquias que mudam o mundo em vez de dar um movimento. Lição negativa: espinho que mata na hora irrita. | Nada de morte instantânea por cenário: queda e espinho tiram vida e devolvem ao último chão firme. |
 | **Dead Cells** | O combate dita o desenho: cada pedaço de fase tem um propósito e um "orçamento" de inimigos; cada bioma tem combinações de inimigos pensadas para se cobrirem. Runas permanentes abrem ramos. | **Moldes de sala** com propósito e orçamento (ver abaixo). Inimigos colocados por **função**, em duplas que se completam. |
 | **Ender Lilies** | Habilidades vêm de chefes. O mapa pinta a sala de outra cor quando não sobra nada para achar nela. Descanso com viagem rápida farta. | A chave do capítulo é prêmio dos chefes das raids. **Sala completa muda de cor no mapa.** |
@@ -120,7 +120,7 @@ O herói anda pelo mapa inteiro com o que já tem hoje: pulo (~70 px, um degrau 
 
 Fica uma sugestão só, que não tranca nada:
 
-- **Ricochete.** O mergulho que o Aurélio já tem (↓↓ no ar), ao acertar um inimigo, devolve o herói para cima. Em sala abarrotada, quem joga bem atravessa por cima da multidão, de cabeça em cabeça. Todo mundo tem desde o começo.
+- **Ricochete.** O mergulho que o Aurélio já tem (↓ + Z no ar), ao acertar um inimigo, devolve o herói para cima. Em sala abarrotada, quem joga bem atravessa por cima da multidão, de cabeça em cabeça. Todo mundo tem desde o começo.
 
 ## Capítulo 1: Estrada dos Enforcados
 
@@ -312,7 +312,7 @@ A Carcaça sozinha não segura sala cheia. Funções que faltam (os desenhos fic
 | Função | Proposta | Onde fica | O que cobra do jogador |
 |---|---|---|---|
 | Carne de canhão | Carcaça *(existe)* | Chão, em bando | Controle de grupo |
-| Rasteiro | Carcaça rastejante | Sai dos montes; passa por baixo de golpe alto | Golpe baixo, ↓↓ |
+| Rasteiro | Carcaça rastejante | Sai dos montes; passa por baixo de golpe alto | Golpe baixo, ↓ + Z |
 | Artilharia fixa | Cuspidor (o cuspe já existe) | Laje alta | Subir até ele |
 | Voador | Corvo da praga | Pontes e poços | Ricochete, corte que sobe |
 | Emboscada | Enforcado que despenca | Teto, forcas | Olhar para cima |

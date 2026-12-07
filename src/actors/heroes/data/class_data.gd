@@ -46,8 +46,8 @@ var combo: Array[AttackData] = []
 ## Golpes que entram no fim do combo quando o herói pega o nó que os libera
 ## (chave [code]combo_finisher[/code] de [HeroStats]).
 var combo_finishers: Array[AttackData] = []
-## Golpes direcionais: dois toques numa seta no meio do combo emendam um
-## golpe extra. Chaves: [constant SIDE], [constant UP] e [constant DOWN].
+## Golpes direcionais: dois toques numa seta de lado, ou atacar segurando a
+## seta para cima/baixo, no meio do combo emendam um golpe extra. Chaves: [constant SIDE], [constant UP] e [constant DOWN].
 ## Classe sem a chave não tem aquele golpe.
 var directionals: Dictionary[StringName, AttackData] = {}
 ## Sempre quatro, do degrau I ao IV.

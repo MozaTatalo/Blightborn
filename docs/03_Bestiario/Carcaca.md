@@ -14,7 +14,7 @@ O que sobra de quem a praga levou e não deixou deitar. Lenta, curvada, de olhos
 - Desce de degrau e de andaime atrás de quem persegue.
 - Em grupo, até duas atacam por vez; as outras cercam.
 - Depois de começar o golpe, só um golpe pesado a interrompe.
-- Golpe que derruba (↑↑, ↓↓, fim de habilidade) joga ela no chão: fica caída 0,7 s e leva 0,5 s para levantar, apanhando o tempo todo.
+- Golpe que derruba (↑ + Z, ↓ + Z, fim de habilidade) joga ela no chão: fica caída 0,7 s e leva 0,5 s para levantar, apanhando o tempo todo.
 
 ## Números iniciais
 | Vida | Dano | Velocidade | Aviso | Recuperação |
