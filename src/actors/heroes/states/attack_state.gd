@@ -142,7 +142,7 @@ func physics_update(delta: float) -> void:
 				_start_phase(Phase.RECOVERY)
 		Phase.RECOVERY:
 			_drift(delta)
-			if try_skill():
+			if try_signature() or try_skill():
 				return
 			if _queued != 0 and _phase_time_left <= _attack.recovery * (1.0 - DIRECTIONAL_CANCEL):
 				_start_directional()

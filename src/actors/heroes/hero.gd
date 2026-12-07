@@ -18,6 +18,8 @@ signal animation_requested(animation: StringName)
 signal attack_started(attack: AttackData)
 ## Uma habilidade começou (a HUD mostra o nome; a suprema ganha entrada).
 signal skill_started(skill: SkillData)
+## Soltou a assinatura (Z segurado), com a batida das cargas gastas.
+signal signature_started(skill: SkillData)
 ## Esquivou de um golpe no tempo certo.
 signal perfect_dodge
 ## O herói subiu para [param level] (a HUD anuncia).
@@ -131,6 +133,10 @@ var spawns_strikes: bool = true
 ## Ganha mana por conta própria. Numa sala do servidor o cliente desliga:
 ## lá o gasto é previsto na hora, mas o ganho só vale quando o servidor diz.
 var gains_mana: bool = true
+## Recurso próprio do herói e o "Z segurado" que o gasta (Brasa no Aurélio).
+var signature: SignatureGauge = SignatureGauge.new()
+## O golpe em curso já aqueceu a assinatura (vale uma vez por golpe).
+var _heated_swing: bool = false
 
 ## Lado para onde o herói está virado: (1, 0) direita ou (-1, 0) esquerda.
 ## Golpes e habilidades saem sempre para esse lado.
@@ -237,6 +243,7 @@ func _ready() -> void:
 	health.damaged.connect(_on_damaged)
 	health.died.connect(_on_died)
 	hitbox.hit_landed.connect(_on_hit_landed)
+	attack_started.connect(func(_attack: AttackData) -> void: _heated_swing = false)
 	hurtbox.hit_evaded.connect(_on_hit_evaded)
 	hurtbox.hit_received.connect(_on_hit_received)
 	mana.denied.connect(feedback.mana_denied)
@@ -306,6 +313,7 @@ func _tick_timers(delta: float) -> void:
 		if _drop_left <= 0.0:
 			collision_mask |= SideView.PLATFORM_LAYER | SideView.STAIR_LAYER
 	_ladder_block = maxf(_ladder_block - delta, 0.0)
+	signature.tick(delta, input.held(HeroInput.ATTACK))
 	if _mercy_left > 0.0:
 		_mercy_left -= delta
 		if _mercy_left <= 0.0:
@@ -546,7 +554,7 @@ func attack_damage(attack: AttackData, bonus_stat: StringName = &"") -> int:
 	var mult := 1.0 + stats.value(&"damage_mult") + stats.value(bonus_stat)
 	if attack.heavy:
 		mult += stats.value(&"heavy_mult")
-	return roundi(attack.damage * mult)
+	return roundi(attack.damage * mult * signature.damage_mult())
 
 
 func attack_knockback(attack: AttackData) -> float:
@@ -666,6 +674,8 @@ func _apply_data() -> void:
 	directionals.clear()
 	for key: StringName in c.directionals:
 		directionals[key] = _paced([c.directionals[key]])[0]
+	if signature.data != c.signature:
+		signature.setup(c.signature)
 	move_speed = c.move_speed
 	hurt_mercy = _tuning[0] + stats.value(&"mercy")
 	dodge_speed = _tuning[1] * (1.0 + stats.value(&"dodge_reach"))
@@ -712,7 +722,7 @@ func _spawn_strike(attack: AttackData, strike: SkillStrike, animation: StringNam
 		mult += stats.value(&"skill_mult")
 	if animation == &"":
 		animation = attack.animation
-	var area := StrikeArea.spawn(self, strike, facing, roundi(strike.damage * mult),
+	var area := StrikeArea.spawn(self, strike, facing, roundi(strike.damage * mult * signature.damage_mult()),
 		strike.knockback * (1.0 + stats.value(&"knockback_mult")), hero_class.trail_color, false,
 		strike_box(animation))
 	# Só o combo básico enche a mana; habilidade não se paga sozinha.
@@ -742,6 +752,7 @@ func save_state() -> Dictionary:
 		"prev_buttons": _prev_buttons, "sprint_side": _sprint_side,
 		"dodge_cooldown": _dodge_cooldown_left, "skill_cooldowns": _skill_cooldowns.duplicate(),
 		"mercy": _mercy_left, "coyote": _coyote_left, "air_jumps": _air_jumps_left, "drop": _drop_left, "on_stair": _on_stair, "ladder_block": _ladder_block,
+		"signature": signature.save_state(), "heated_swing": _heated_swing,
 		"current_attack": current_attack, "unstoppable": unstoppable,
 		"perfect_dodge_awarded": perfect_dodge_awarded,
 		"lift": lift, "lift_speed": lift_speed,
@@ -775,6 +786,8 @@ func load_state(state: Dictionary) -> void:
 	_drop_left = state["drop"]
 	_on_stair = state.get("on_stair", false)
 	_ladder_block = state.get("ladder_block", 0.0)
+	signature.load_state(state.get("signature", {}))
+	_heated_swing = state.get("heated_swing", false)
 	current_attack = state["current_attack"]
 	unstoppable = state["unstoppable"]
 	perfect_dodge_awarded = state["perfect_dodge_awarded"]
@@ -825,12 +838,25 @@ func _on_hit_landed(_hurtbox: Hurtbox) -> void:
 		return
 	feedback.hit_landed(current_attack.hitstop, current_attack.shake, current_attack.heavy)
 	_gain_mana(hitbox.damage * mana_per_damage)
+	_heat_signature(current_attack)
 
 
 func _on_strike_landed(_hurtbox: Hurtbox, area: StrikeArea, feeds_mana: bool) -> void:
 	feedback.hit_landed(area.strike.hitstop, area.strike.shake, area.strike.heavy)
 	if feeds_mana:
 		_gain_mana(area.damage * mana_per_damage)
+		_heat_signature(current_attack)
+
+
+## Golpe do combo básico acertou: aquece a assinatura uma vez por golpe. O
+## fecho (último do combo e os direcionais para cima e para baixo) vale mais.
+func _heat_signature(attack: AttackData) -> void:
+	if attack == null or _heated_swing or not (attack in combo or attack in directionals.values()):
+		return
+	_heated_swing = true
+	var finisher: bool = (not combo.is_empty() and attack == combo.back()) or attack in [
+		directionals.get(ClassData.UP), directionals.get(ClassData.DOWN), directionals.get(ClassData.DOWN_AIR)]
+	signature.heat(finisher, gains_mana)
 
 
 func _on_hit_evaded(_hitbox: Hitbox) -> void:

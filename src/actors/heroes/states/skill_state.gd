@@ -7,7 +7,9 @@ extends HeroState
 ## do começo ao fim de qualquer habilidade (fonte `skill` no [Hurtbox]): nada
 ## o machuca, interrompe nem derruba enquanto ela dura.
 ##
-## msg: { "skill": SkillData }
+## msg: { "skill": SkillData, "signature": bool }. Com "signature" é a
+## assinatura do herói (Z segurado, [SignatureData]): mesma execução, mas sem
+## invulnerabilidade e sem avisar a barra de habilidades.
 
 enum Phase { WINDUP, ACTIVE, RECOVERY }
 
@@ -23,16 +25,22 @@ var _phase: Phase = Phase.WINDUP
 var _phase_time_left: float = 0.0
 ## A batida atual ainda espera tocar o chão para soltar os acertos.
 var _awaiting_land: bool = false
+## Assinatura (Z segurado): não é habilidade, então não fica invulnerável.
+var _signature: bool = false
 
 
 func enter(msg: Dictionary = {}) -> void:
 	_skill = msg["skill"]
+	_signature = msg.get("signature", false)
 	hero.set_facing(hero.get_attack_aim())
 	hero.input_buffer.clear()
 	hero.unstoppable = _skill.is_unstoppable()
-	hero.hurtbox.set_invulnerable(&"skill", true)
+	hero.hurtbox.set_invulnerable(&"skill", not _signature)
 	hero.feedback.skill_cast(_skill)
-	hero.skill_started.emit(_skill)
+	if not _signature:
+		hero.skill_started.emit(_skill)
+	else:
+		hero.signature_started.emit(_skill)
 	_start_beat(0)
 
 
@@ -121,7 +129,7 @@ func _next_beat() -> void:
 func save_state() -> Dictionary:
 	return {
 		"skill": _skill, "beat_index": _beat_index, "phase": _phase,
-		"time_left": _phase_time_left, "awaiting_land": _awaiting_land,
+		"time_left": _phase_time_left, "awaiting_land": _awaiting_land, "signature": _signature,
 	}
 
 
@@ -132,3 +140,4 @@ func load_state(state: Dictionary) -> void:
 	_phase = state["phase"]
 	_phase_time_left = state["time_left"]
 	_awaiting_land = state["awaiting_land"]
+	_signature = state.get("signature", false)

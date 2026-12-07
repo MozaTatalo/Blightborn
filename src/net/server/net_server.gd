@@ -1199,6 +1199,8 @@ func _send_snapshots(room: ServerRoom) -> void:
 		buffer.put_u8(_flags(hero))
 		buffer.put_u16(hero.health.current_health)
 		buffer.put_u16(roundi(hero.mana.current * 10.0))
+		# Recurso próprio (Brasa do Aurélio): quem soma é o servidor, como a mana.
+		buffer.put_u8(roundi(hero.signature.charge * 50.0))
 		# Os outros vão resumidos: posição, animação e lado.
 		var others := room.players.size() - 1
 		buffer.put_u8(others)

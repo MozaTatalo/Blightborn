@@ -750,6 +750,7 @@ func _on_snapshot(buffer: StreamPeerBuffer) -> void:
 	official["grounded"] = flags & 2 != 0
 	official["health"] = buffer.get_u16()
 	official["mana"] = buffer.get_u16() / 10.0
+	official["signature"] = buffer.get_u8() / 50.0
 	var others := {}
 	for index: int in buffer.get_u8():
 		var id := buffer.get_u16()
@@ -891,6 +892,15 @@ func _reconcile(ack: int, official: Dictionary) -> void:
 		_hero.health.current_health = clampi(_hero.health.current_health + health_gap, 0, _hero.health.max_health)
 		_hero.mana.current = clampf(_hero.mana.current + mana_gap, 0.0, _hero.mana.max_mana)
 		_hero.mana.changed.emit(_hero.mana.current, _hero.mana.max_mana)
+	# A carga do recurso próprio também só sobe pelo servidor (a queima é prevista).
+	var predicted_charge := float((predicted.get("signature", {}) as Dictionary).get("charge", 0.0))
+	var charge_gap := float(official["signature"]) - predicted_charge
+	if absf(charge_gap) > 0.03:
+		for tick: int in range(ack, _tick + 1):
+			if _moments.has(tick) and _moments[tick].has("signature"):
+				var saved: Dictionary = _moments[tick]["signature"]
+				saved["charge"] = clampf(float(saved.get("charge", 0.0)) + charge_gap, 0.0, float(_hero.signature.max_charge()))
+		_hero.signature.set_charge(_hero.signature.charge + charge_gap)
 	if int(official["health"]) <= 0:
 		_hero.die_by_server()
 	var same_place := (predicted["position"] as Vector2).distance_to(official["position"]) <= POSITION_TOLERANCE

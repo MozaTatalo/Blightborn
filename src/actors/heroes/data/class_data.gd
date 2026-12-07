@@ -53,6 +53,9 @@ var combo_finishers: Array[AttackData] = []
 ## seta para cima/baixo, no meio do combo emendam um golpe extra. Chaves: [constant SIDE], [constant UP] e [constant DOWN].
 ## Classe sem a chave não tem aquele golpe.
 var directionals: Dictionary[StringName, AttackData] = {}
+## Assinatura da classe: recurso próprio e "Z segurado" ([SignatureData]).
+## Vazia = a classe não tem.
+var signature: SignatureData
 ## Sempre quatro, do degrau I ao IV.
 var skills: Array[SkillData] = []
 

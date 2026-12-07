@@ -38,6 +38,8 @@ var _ghost_wait: float = 0.0
 var _shake: float = 0.0
 ## Aviso de nível novo: 1 quando sobe, escoa até 0.
 var _level_flash: float = 0.0
+## Distância (px) da ponta da barra de mana até as brasas.
+const SIGNATURE_GAP := 34.0
 var _font: Font
 
 
@@ -104,6 +106,10 @@ func _draw() -> void:
 	draw_rect(xp_rect, XP_BACK)
 	draw_rect(Rect2(xp_rect.position + Vector2.ONE, Vector2((xp_size.x - 2.0) * xp_ratio, xp_size.y - 2.0)),
 		XP.lerp(Color.WHITE, _level_flash))
+	# Recurso próprio do herói (Brasa do Aurélio): logo depois da ponta da mana.
+	var slot := hero.signature.data.awakened_slot if hero.signature.is_active() else 0
+	HudSignature.draw(self, Vector2(mana_tube.end.x + SIGNATURE_GAP, mana_tube.get_center().y - HudSignature.SIZE * 0.5),
+		hero.signature, _font, Controls.skill_key(slot))
 
 	var label := "%s · %s" % [hero.data.display_name.to_upper(), hero.hero_class.title.to_upper()]
 	var name_at := corner + NAME_AT
