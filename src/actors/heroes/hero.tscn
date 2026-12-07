@@ -23,6 +23,7 @@
 [ext_resource type="Script" path="res://src/actors/heroes/states/knockdown_state.gd" id="21_knockdown"]
 [ext_resource type="Script" path="res://src/actors/heroes/states/get_up_state.gd" id="22_getup"]
 [ext_resource type="Script" path="res://src/actors/heroes/states/climb_state.gd" id="23_climb"]
+[ext_resource type="Script" path="res://src/actors/heroes/states/climb_top_state.gd" id="24_climb_top"]
 
 [sub_resource type="Resource" id="Attack_slash_1"]
 script = ExtResource("2_attack")
@@ -164,6 +165,9 @@ script = ExtResource("22_getup")
 
 [node name="Climb" type="Node" parent="StateMachine"]
 script = ExtResource("23_climb")
+
+[node name="ClimbTop" type="Node" parent="StateMachine"]
+script = ExtResource("24_climb_top")
 
 [node name="Dead" type="Node" parent="StateMachine"]
 script = ExtResource("9_dead")

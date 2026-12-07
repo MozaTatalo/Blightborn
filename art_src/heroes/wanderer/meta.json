@@ -208,6 +208,10 @@
     "dive_land": {
       "fps": 18,
       "loop": false
+    },
+    "climb_top": {
+      "fps": 12,
+      "loop": false
     }
   }
 }

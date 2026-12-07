@@ -38,6 +38,11 @@ func physics_update(delta: float) -> void:
 	at.x = move_toward(at.x, foot.x, hero.climb_speed * 2.0 * delta)
 	at.y += way * hero.climb_speed * delta
 	hero.velocity = Vector2.ZERO
+	# Subindo, com as mãos já na beira: apoia e sobe para o andar.
+	if way < 0.0 and at.y <= ladder.top_y() + ClimbTopState.reach():
+		hero.global_position = Vector2(foot.x, at.y)
+		transition_to(&"ClimbTop", {"top": Vector2(foot.x, ladder.top_y())})
+		return
 	if at.y <= ladder.top_y():
 		hero.global_position = Vector2(at.x, ladder.top_y())
 		_stand()
