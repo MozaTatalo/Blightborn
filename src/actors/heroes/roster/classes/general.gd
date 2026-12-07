@@ -148,7 +148,7 @@ static func _directionals() -> Dictionary[StringName, AttackData]:
 	down.land_strike = true
 	# No ar: leva a espada atrás do ombro e mergulha em diagonal para a frente;
 	# desce até o chão; quem estiver no caminho apanha.
-	var down_air := HeroData.attack(&"dive_strike", &"attack_dive", 12, Vector3(0.15, 1.2, 0.10), 0.0, 60.0, 0.05, 0.25)
+	var down_air := HeroData.attack(&"dive_strike", &"attack_dive", 12, Vector3(0.15, 1.2, 0.33), 0.0, 60.0, 0.05, 0.25)
 	down_air.pogo = 330.0
 	return {ClassData.SIDE: side, ClassData.UP: up, ClassData.DOWN: down, ClassData.DOWN_AIR: down_air}
 

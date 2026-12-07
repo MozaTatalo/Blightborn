@@ -140,7 +140,7 @@ func try_skill_rescue(elapsed: float) -> bool:
 ## golpe para baixo do ar.
 func try_attack(combo_index: int) -> bool:
 	if combo_index == 0 and not hero.grounded and hero.held_directional() == Hero.TAP_DOWN \
-			and hero.directional_attack(Hero.TAP_DOWN) != null:
+			and hero.directional_attack(Hero.TAP_DOWN, true) != null:
 		transition_to(&"Attack", {"directional": Hero.TAP_DOWN, "combo_index": 0})
 		return true
 	transition_to(&"Attack", {"combo_index": combo_index})

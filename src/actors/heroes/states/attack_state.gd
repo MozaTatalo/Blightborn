@@ -36,6 +36,9 @@ const LAND_TIMEOUT := 1.2
 ## olhando para a direita) do mergulho para baixo e para a frente, a área que
 ## a lâmina pega (relativa aos pés: a ponta vai uns 50 px à frente e 14 abaixo).
 const DIVE_VELOCITY := Vector2(230.0, 330.0)
+## Animações do mergulho: descida em loop e pouso (a entrada é a do golpe).
+const DIVE_FALL := &"dive_fall"
+const DIVE_LAND := &"dive_land"
 const DIVE_BOX := Rect2(-4.0, -16.0, 60.0, 36.0)
 ## Marcas de [member _used]: golpes direcionais já gastos neste combo.
 const USED: Dictionary[StringName, int] = {ClassData.SIDE: 1, ClassData.UP: 2, ClassData.DOWN: 4}
@@ -71,6 +74,11 @@ func enter(msg: Dictionary = {}) -> void:
 	_queued = 0
 	_plunging = false
 	_attack = hero.directional_attack(_directional, not hero.grounded) if _directional != 0 else hero.combo[_combo_index]
+	if _attack == null:
+		# Direcional que não cabe aqui (ex.: segundo mergulho no mesmo pulo):
+		# vira o golpe comum.
+		_directional = 0
+		_attack = hero.combo[_combo_index]
 	if _directional != 0:
 		_used |= USED[Hero.directional_key(_directional)]
 	_pogo = _attack.pogo > 0.0
@@ -148,9 +156,16 @@ func physics_update(delta: float) -> void:
 func _pogo_update(delta: float) -> void:
 	hero.velocity = Vector2(hero.facing.x * DIVE_VELOCITY.x, DIVE_VELOCITY.y)
 	hero.step(delta, false)
-	if hero.grounded or _phase_time_left <= -LAND_TIMEOUT:
-		hero.hitbox.deactivate()
+	if hero.grounded:
+		# Pouso: agacha, a espada bate no chão e ele levanta. É a recuperação
+		# do golpe (curta, mas parado: errar o mergulho tem preço).
+		hero.velocity = Vector2.ZERO
 		hero.feedback.dive_landed()
+		_animation = DIVE_LAND
+		hero.play_animation(DIVE_LAND)
+		_start_phase(Phase.RECOVERY)
+	elif _phase_time_left <= -LAND_TIMEOUT:
+		hero.hitbox.deactivate()
 		transition_to(rest_state())
 
 
@@ -222,6 +237,9 @@ func _start_phase(phase: Phase) -> void:
 		Phase.ACTIVE:
 			_phase_time_left = _attack.active
 			if _pogo:
+				# Descida: pose de mergulho em loop, de qualquer altura.
+				_animation = DIVE_FALL
+				hero.play_animation(DIVE_FALL)
 				hero.velocity = Vector2(hero.facing.x * DIVE_VELOCITY.x, DIVE_VELOCITY.y)
 				hero.afterimage_time = 0.25
 				hero.hitbox.affliction = hero.hero_class.affliction
@@ -290,7 +308,10 @@ func load_state(state: Dictionary) -> void:
 	_queued = state["queued"]
 	_plunging = state["plunging"]
 	_pogo = state.get("pogo", false)
-	_attack = hero.directional_attack(_directional, _pogo) if _directional != 0 else hero.combo[_combo_index]
+	if _pogo:
+		_attack = hero.directionals[ClassData.DOWN_AIR]
+	else:
+		_attack = hero.directional_attack(_directional) if _directional != 0 else hero.combo[_combo_index]
 	if _directional != 0:
 		_used |= USED[Hero.directional_key(_directional)]
 	_phase = state["phase"]
