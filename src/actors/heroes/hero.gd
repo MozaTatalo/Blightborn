@@ -135,6 +135,8 @@ var spawns_strikes: bool = true
 var gains_mana: bool = true
 ## Recurso próprio do herói e o "Z segurado" que o gasta (Brasa no Aurélio).
 var signature: SignatureGauge = SignatureGauge.new()
+## Já mergulhou (↓ + Z no ar) neste pulo: um mergulho por pulo, volta ao pisar.
+var dive_spent: bool = false
 ## O golpe em curso já aqueceu a assinatura (vale uma vez por golpe).
 var _heated_swing: bool = false
 
@@ -302,6 +304,8 @@ func tick(next: HeroInput, delta: float) -> void:
 
 
 func _tick_timers(delta: float) -> void:
+	if grounded:
+		dive_spent = false
 	# A corrida dura enquanto a direção dos dois toques continuar apertada.
 	if _sprint_side != 0 and signf(get_move_input().x) != float(_sprint_side):
 		_sprint_side = 0
@@ -354,7 +358,8 @@ func held_directional() -> int:
 ## Com [param airborne], baixo é o golpe para baixo do ar, se a classe tiver.
 func directional_attack(tap: int, airborne: bool = false) -> AttackData:
 	if airborne and tap == TAP_DOWN and directionals.has(ClassData.DOWN_AIR):
-		return directionals[ClassData.DOWN_AIR]
+		# Um mergulho por pulo.
+		return null if dive_spent else directionals[ClassData.DOWN_AIR]
 	return directionals.get(directional_key(tap))
 
 
@@ -752,7 +757,7 @@ func save_state() -> Dictionary:
 		"prev_buttons": _prev_buttons, "sprint_side": _sprint_side,
 		"dodge_cooldown": _dodge_cooldown_left, "skill_cooldowns": _skill_cooldowns.duplicate(),
 		"mercy": _mercy_left, "coyote": _coyote_left, "air_jumps": _air_jumps_left, "drop": _drop_left, "on_stair": _on_stair, "ladder_block": _ladder_block,
-		"signature": signature.save_state(), "heated_swing": _heated_swing,
+		"signature": signature.save_state(), "heated_swing": _heated_swing, "dive_spent": dive_spent,
 		"current_attack": current_attack, "unstoppable": unstoppable,
 		"perfect_dodge_awarded": perfect_dodge_awarded,
 		"lift": lift, "lift_speed": lift_speed,
@@ -788,6 +793,7 @@ func load_state(state: Dictionary) -> void:
 	_ladder_block = state.get("ladder_block", 0.0)
 	signature.load_state(state.get("signature", {}))
 	_heated_swing = state.get("heated_swing", false)
+	dive_spent = state.get("dive_spent", false)
 	current_attack = state["current_attack"]
 	unstoppable = state["unstoppable"]
 	perfect_dodge_awarded = state["perfect_dodge_awarded"]

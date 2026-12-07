@@ -44,6 +44,16 @@ func landed() -> void:
 	Sfx.play(&"step", -8.0)
 
 
+## Mergulho do ar bateu no chão: impacto (poeira, faísca e um tranco curto).
+func dive_landed() -> void:
+	if muted:
+		return
+	GameFeel.shake(0.45)
+	Sfx.play(&"hit_heavy", -6.0, 0.9)
+	Vfx.dust(_hero.global_position + _hero.facing * 10.0, 7)
+	Vfx.sparks(_hero.global_position + _hero.facing * 12.0, Vector2.UP, 6)
+
+
 func stepped(sprinting: bool) -> void:
 	if muted:
 		return
