@@ -16,6 +16,9 @@ signal denied
 ## Treino (Refúgio): a mana não acaba.
 @export var infinite: bool = false
 
+## Modo Deus (teste): a mana não acaba, em qualquer lugar.
+var god: bool = false
+
 var current: float
 
 
@@ -23,8 +26,13 @@ func _ready() -> void:
 	current = minf(starting_mana, max_mana)
 
 
+## A mana não acaba agora (treino ou Modo Deus).
+func is_endless() -> bool:
+	return infinite or god
+
+
 func can_afford(cost: float) -> bool:
-	return infinite or current >= cost
+	return is_endless() or current >= cost
 
 
 ## Gasta [param cost]. Retorna [code]false[/code] (e emite [signal denied])
@@ -33,7 +41,7 @@ func try_spend(cost: float) -> bool:
 	if not can_afford(cost):
 		denied.emit()
 		return false
-	if not infinite:
+	if not is_endless():
 		current -= cost
 		changed.emit(current, max_mana)
 	return true

@@ -785,6 +785,16 @@ func _on_hit_received(source_hitbox: Hitbox) -> void:
 	_knockdown_hit = source_hitbox.knockdown
 
 
+## Modo Deus (teste): apanha normalmente (tranco, derrubada), mas a vida
+## não desce e a mana não acaba.
+func set_god_mode(on: bool) -> void:
+	health.undying = on
+	mana.god = on
+	if on and health.current_health < health.max_health:
+		health.current_health = health.max_health
+	mana.changed.emit(mana.current, mana.max_mana)
+
+
 ## Devolve a vida tirada pelo último golpe (a habilidade saiu por cima dele).
 func undo_last_hit() -> void:
 	if _last_hit_damage > 0 and not health.is_dead:

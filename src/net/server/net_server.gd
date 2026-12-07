@@ -974,6 +974,11 @@ func _on_request(player: ServerPlayer, buffer: StreamPeerBuffer) -> void:
 			player.exit_taken = RoomExit.new()
 			player.exit_taken.to_room = warp
 			player.exit_taken.to_exit = layout.exits.keys()[0]
+	if str(ask.get("do", "")) == "debug_god" and _local_only:
+		# Modo Deus (teste): vale em qualquer sala, mas só no servidor desta máquina.
+		player.god_mode = bool(ask.get("on", false))
+		if is_instance_valid(player.hero):
+			player.hero.set_god_mode(player.god_mode)
 	if str(ask.get("do", "")) == "mission_leave":
 		_leave_mission(player)
 	if player.room == null or player.room.layout == null:

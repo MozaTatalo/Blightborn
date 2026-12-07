@@ -50,6 +50,8 @@ var server: NetServer
 var is_server: bool = false
 ## O servidor em uso é o desta máquina.
 var local_server: bool = false
+## Modo Deus (teste) ligado para este jogador, como o servidor diz.
+var god_mode: bool = false
 ## Teste: o herói anda sozinho em vez de ler o teclado.
 var bot: bool = false
 var bot_mode: String = ""
@@ -227,6 +229,7 @@ func _connect_to(host: String, port: int) -> void:
 func enter_room(room_id: StringName, hero: Hero, arrival: StringName = &"") -> void:
 	leave_room()
 	_hero = hero
+	hero.set_god_mode(god_mode)
 	_room_id = room_id
 	_arrival = arrival
 	_remote.attach(hero.get_parent())
@@ -491,6 +494,25 @@ func _close_login() -> void:
 		_login_prompt = null
 
 
+## O Modo Deus pode ser ligado aqui: servidor desta máquina (ou jogo sem
+## servidor). No servidor de verdade o pedido é ignorado.
+func god_mode_allowed() -> bool:
+	return local_server or not is_online()
+
+
+## Liga ou desliga o Modo Deus. Com servidor, quem decide é ele (a resposta
+## volta na conta); sem servidor, vale na hora.
+func set_god_mode(on: bool) -> void:
+	if not god_mode_allowed():
+		return
+	if is_online():
+		request({"do": "debug_god", "on": on})
+		return
+	god_mode = on
+	if is_instance_valid(_hero):
+		_hero.set_god_mode(on)
+
+
 ## Pede ao servidor uma mudança na conta (comprar um nó, trocar de classe).
 ## Quem chama já aplicou a mudança no espelho local; a resposta do servidor
 ## é a conta como ficou, e vence. Sem servidor, não faz nada.
@@ -734,6 +756,10 @@ func _on_profile(buffer: StreamPeerBuffer) -> void:
 		return
 	var data: Dictionary = parsed
 	nick = str(data.get("nick", nick))
+	if bool(data.get("god", false)) != god_mode:
+		god_mode = bool(data.get("god", false))
+		if is_instance_valid(_hero):
+			_hero.set_god_mode(god_mode)
 	var hero_before := Profile.selected_hero
 	var class_before := Profile.selected_class(hero_before)
 	if data.get("account") is Dictionary:

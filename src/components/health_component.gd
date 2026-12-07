@@ -11,6 +11,9 @@ signal died
 @export var max_health: int = 100
 
 var current_health: int
+## Modo Deus (teste): o golpe entra (tranco, derrubada, número na tela), mas a
+## vida não desce.
+var undying: bool = false
 var is_dead: bool:
 	get:
 		return current_health <= 0
@@ -24,7 +27,8 @@ func _ready() -> void:
 func take_damage(amount: int, source: Node = null) -> void:
 	if is_dead or amount <= 0:
 		return
-	current_health = maxi(current_health - amount, 0)
+	if not undying:
+		current_health = maxi(current_health - amount, 0)
 	damaged.emit(amount, source)
 	if is_dead:
 		died.emit()

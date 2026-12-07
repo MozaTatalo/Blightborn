@@ -41,6 +41,8 @@ var room_serial: int = 0
 ## Passagem por onde saiu da última sala (vazio = não saiu por nenhuma). É
 ## o que autoriza a entrada na sala seguinte: ninguém pula pelo mapa.
 var exit_taken: RoomExit
+## Modo Deus (teste, só no servidor desta máquina): não perde vida, mana sem fim.
+var god_mode: bool = false
 ## Vida e mana levadas de uma sala do mundo para a outra ({} = começa do zero).
 var carry: Dictionary = {}
 
@@ -122,6 +124,7 @@ func profile_dict() -> Dictionary:
 		supplies.append(String(id))
 	return {
 		"nick": nick,
+		"god": god_mode,
 		"account": state().to_dict(),
 		"run": {
 			"in_run": in_run, "carried": floori(carried_ashes), "bandages": bandages, "supplies": supplies,
