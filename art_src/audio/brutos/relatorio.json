@@ -1049,5 +1049,295 @@
         "flac": "art_src/audio/brutos/digger_burrow/4.flac"
       }
     ]
+  },
+  {
+    "id": "raider_hit",
+    "prompt": "rusty sword swing and metal clang, sound effect",
+    "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+    "seconds": 1.5,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 63.4,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 1001,
+        "flac": "art_src/audio/brutos/raider_hit/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 1002,
+        "flac": "art_src/audio/brutos/raider_hit/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 1003,
+        "flac": "art_src/audio/brutos/raider_hit/3.flac"
+      },
+      {
+        "n": 4,
+        "seed": 1004,
+        "flac": "art_src/audio/brutos/raider_hit/4.flac"
+      }
+    ]
+  },
+  {
+    "id": "colossus_roar",
+    "prompt": "huge monster roar, deep guttural, cave reverb, horror, sound effect",
+    "negative": "music, melody, speech, talking, words, singing, low quality, distortion, static noise",
+    "seconds": 4,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 64.7,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 1001,
+        "flac": "art_src/audio/brutos/colossus_roar/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 1002,
+        "flac": "art_src/audio/brutos/colossus_roar/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 1003,
+        "flac": "art_src/audio/brutos/colossus_roar/3.flac"
+      },
+      {
+        "n": 4,
+        "seed": 1004,
+        "flac": "art_src/audio/brutos/colossus_roar/4.flac"
+      }
+    ]
+  },
+  {
+    "id": "boss_stomp",
+    "prompt": "giant creature footstep, heavy ground shaking thud, rubble, sound effect",
+    "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+    "seconds": 2,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 61.7,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 1001,
+        "flac": "art_src/audio/brutos/boss_stomp/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 1002,
+        "flac": "art_src/audio/brutos/boss_stomp/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 1003,
+        "flac": "art_src/audio/brutos/boss_stomp/3.flac"
+      },
+      {
+        "n": 4,
+        "seed": 1004,
+        "flac": "art_src/audio/brutos/boss_stomp/4.flac"
+      }
+    ]
+  },
+  {
+    "id": "boss_death",
+    "prompt": "giant monster dying groan, massive body collapsing, rumble, debris, sound effect",
+    "negative": "music, melody, speech, talking, words, singing, low quality, distortion, static noise",
+    "seconds": 5,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 45.7,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 1001,
+        "flac": "art_src/audio/brutos/boss_death/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 1002,
+        "flac": "art_src/audio/brutos/boss_death/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 1003,
+        "flac": "art_src/audio/brutos/boss_death/3.flac"
+      }
+    ]
+  },
+  {
+    "id": "ui_move",
+    "prompt": "soft short wooden click, subtle tick, user interface, sound effect",
+    "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+    "seconds": 0.5,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 61.0,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 1001,
+        "flac": "art_src/audio/brutos/ui_move/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 1002,
+        "flac": "art_src/audio/brutos/ui_move/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 1003,
+        "flac": "art_src/audio/brutos/ui_move/3.flac"
+      },
+      {
+        "n": 4,
+        "seed": 1004,
+        "flac": "art_src/audio/brutos/ui_move/4.flac"
+      }
+    ]
+  },
+  {
+    "id": "ui_confirm",
+    "prompt": "metallic latch click, iron clasp, short user interface confirm, sound effect",
+    "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+    "seconds": 0.8,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 60.4,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 1001,
+        "flac": "art_src/audio/brutos/ui_confirm/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 1002,
+        "flac": "art_src/audio/brutos/ui_confirm/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 1003,
+        "flac": "art_src/audio/brutos/ui_confirm/3.flac"
+      },
+      {
+        "n": 4,
+        "seed": 1004,
+        "flac": "art_src/audio/brutos/ui_confirm/4.flac"
+      }
+    ]
+  },
+  {
+    "id": "ui_back",
+    "prompt": "soft leather and paper rustle, closing a book, short, sound effect",
+    "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+    "seconds": 0.8,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 45.8,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 1001,
+        "flac": "art_src/audio/brutos/ui_back/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 1002,
+        "flac": "art_src/audio/brutos/ui_back/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 1003,
+        "flac": "art_src/audio/brutos/ui_back/3.flac"
+      }
+    ]
+  },
+  {
+    "id": "ui_deny",
+    "prompt": "dull muted wooden thud, short error knock, sound effect",
+    "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+    "seconds": 0.6,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 46.9,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 1001,
+        "flac": "art_src/audio/brutos/ui_deny/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 1002,
+        "flac": "art_src/audio/brutos/ui_deny/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 1003,
+        "flac": "art_src/audio/brutos/ui_deny/3.flac"
+      }
+    ]
+  },
+  {
+    "id": "ui_buy",
+    "prompt": "coins dropping into a leather pouch, jingle, sound effect",
+    "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+    "seconds": 1.5,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 50.3,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 1001,
+        "flac": "art_src/audio/brutos/ui_buy/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 1002,
+        "flac": "art_src/audio/brutos/ui_buy/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 1003,
+        "flac": "art_src/audio/brutos/ui_buy/3.flac"
+      },
+      {
+        "n": 4,
+        "seed": 1004,
+        "flac": "art_src/audio/brutos/ui_buy/4.flac"
+      }
+    ]
+  },
+  {
+    "id": "ui_open",
+    "prompt": "opening a leather satchel, buckle and cloth rustle, sound effect",
+    "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+    "seconds": 1.2,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 36.0,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 1001,
+        "flac": "art_src/audio/brutos/ui_open/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 1002,
+        "flac": "art_src/audio/brutos/ui_open/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 1003,
+        "flac": "art_src/audio/brutos/ui_open/3.flac"
+      }
+    ]
   }
 ]
