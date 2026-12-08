@@ -71,20 +71,23 @@ static func build() -> RoomLayout:
 	# Os bandos: Vector3(x, altura, quanto vagueia).
 	room.add_pack(&"yard", &"husk",
 			[Vector3(470.0, 0.0, 60.0), Vector3(700.0, 0.0, 70.0), Vector3(900.0, 0.0, 70.0)])
-	room.add_pack(&"gallows", &"husk",
-			[Vector3(740.0, TIER, 70.0), Vector3(960.0, TIER, 60.0)])
+	room.add_pack(&"gallows", &"husk", [Vector3(740.0, TIER, 70.0)])
+	# Vigias (Italo, 2026-12-08: ~4 Carcaças para 1 Vigia em cada sala). Cada
+	# um num ponto alto que guarda uma passagem: é um pequeno desafio, não
+	# um atirador ao acaso. Só um atira por vez no mesmo alvo (Enemy.SHOOTERS).
+	room.add_spawn(&"gallows_watcher", &"watcher", 960.0, TIER, 50.0).pack = &"gallows"
 	room.add_pack(&"hill", &"husk",
 			[Vector3(1300.0, 92.0, 60.0), Vector3(1430.0, 92.0, 70.0), Vector3(1560.0, 92.0, 50.0)])
 	room.add_pack(&"hill_top", &"husk", [Vector3(1400.0, 92.0 + TIER, 70.0)])
-	# Um Vigia (atira lascas de osso) no alto do morro: obriga a subir. Pouco
-	# Vigia por sala (Italo, 2026-12-06: ~1 em cada 4 de antes; juntos dão dano demais).
+	# Um Vigia (atira lascas de osso) no alto do morro: obriga a subir.
 	room.add_spawn(&"hill_top_2", &"watcher", 1530.0, 92.0 + TIER, 50.0).pack = &"hill_top"
 	room.add_pack(&"graves", &"husk",
 			[Vector3(1900.0, 0.0, 60.0), Vector3(2080.0, 46.0, 60.0), Vector3(2220.0, 46.0, 60.0), Vector3(2540.0, 0.0, 60.0)])
-	room.add_pack(&"graves_top", &"husk",
-			[Vector3(2090.0, 46.0 + TIER, 60.0), Vector3(2220.0, 46.0 + TIER, 50.0)])
-	room.add_pack(&"aqueduct", &"husk",
-			[Vector3(2470.0, TIER, 60.0), Vector3(2600.0, TIER, 60.0)])
+	room.add_pack(&"graves_top", &"husk", [Vector3(2140.0, 46.0 + TIER, 60.0)])
+	# O mirante por cima do campo e o fim do aqueduto, junto da saída leste.
+	room.add_spawn(&"lookout_watcher", &"watcher", 1900.0, TIER * 2.0, 30.0).pack = &"graves_top"
+	room.add_pack(&"aqueduct", &"husk", [Vector3(2470.0, TIER, 60.0)])
+	room.add_spawn(&"aqueduct_watcher", &"watcher", 2610.0, TIER, 50.0).pack = &"aqueduct"
 	# Na Invasão eles chegam até a porta do Refúgio.
 	room.add_raider(&"road_raider_1", 1020.0, 0.0, 80.0, true)
 	room.add_raider(&"road_raider_2", 2560.0, 0.0, 80.0, true)
