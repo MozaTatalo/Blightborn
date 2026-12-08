@@ -27,17 +27,18 @@ Pedido do Italo em 2026-12-08: levantar todos os atributos que um personagem pod
 
 1. **Vida Máxima**: soma direto (Aurélio base 100).
 2. **Dano de Ataque / Dano Especial como número**: o número da ficha é a base, e cada golpe tem um **peso** próprio (escondido). Ex.: Dano de Ataque 10 → 1º corte 80% = 8, 2º 100% = 10, pesado 180% = 18. Sem isso, "+5 de dano" daria +60% no corte fraco e +3% no golpe de 220 da Pira, e habilidade de muitas batidas pequenas ficaria quebrada. Hoje os golpes já têm dano fixo (8, 10, 18; habilidades de 8 a 220), então os pesos saem direto desses números.
-3. **Chance Crítica**: começa em **5%**, **teto 50%**. Acima disso o crítico deixa de ser surpresa e vira o dano normal.
+3. **Chance Crítica**: começa em **5%** e **não tem teto** (Italo, 2026-12-08: pode e deve passar de 100%). Falta definir o que o excedente acima de 100% faz (ver pontos para confirmar).
 4. **Dano Crítico**: começa em **150%** (crítico = 1,5x). Sugiro teto 250%.
-5. **Defesa como número**: dano recebido × **100 / (100 + Defesa)**. 50 de Defesa = leva 67%; 100 = 50%; 300 = 25%. Nunca chega a zero (sem imunidade), e cada ponto vale um pouco menos que o anterior.
+5. **Defesa como número** (✅ aprovado pelo Italo): dano recebido × **100 / (100 + Defesa)**. 50 de Defesa = leva 67%; 100 = 50%; 300 = 25%. Nunca chega a zero (sem imunidade), e cada ponto vale um pouco menos que o anterior.
 6. **Ganho de Mana**: % a mais sobre a mana por golpe. Sugiro teto +60%.
 7. **Cooldown**: % a menos na recarga. **Teto 30%**: a mana já limita, e recarga muito baixa vira repetir habilidade sem parar.
-8. **Recuperação de HP**: **% da vida máxima por segundo**, e **para por 5 s depois de levar dano**. Volta entre lutas, não no meio delas. Sem a pausa, a atadura (e a escassez do jogo) perde o sentido. Sugiro base 0 e teto 1%/s.
+8. **Recuperação de HP** (✅ aprovado pelo Italo, com a pausa): **% da vida máxima por segundo**, e **para por 5 s depois de levar dano**. Volta entre lutas, não no meio delas. Sem a pausa, a atadura (e a escassez do jogo) perde o sentido. Sugiro base 0 e teto 1%/s.
 
 ## Pontos do Italo para confirmar
 
-- Os pesos por golpe (item 2) e a fórmula da Defesa (item 5).
-- Os tetos (crítico 50%, cooldown 30%, regeneração 1%/s).
+- Os pesos por golpe (item 2).
+- Crítico acima de 100%: o que o excedente faz (sugestão: vira chance de crítico mais forte, de segundo nível).
+- Os outros tetos (dano crítico 250%, cooldown 30%, ganho de mana +60%, regeneração 1%/s).
 - Crítico vale para a queimadura (dano que vai pingando)? Sugiro **não**: só golpe direto.
 - A curva de crescimento por nível (quanto cada nível dá de Vida, Ataque, Especial e Defesa).
 
