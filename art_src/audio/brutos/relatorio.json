@@ -719,5 +719,335 @@
         "flac": "art_src/audio/brutos/husk_pounce/4.flac"
       }
     ]
+  },
+  {
+    "id": "husk_death",
+    "prompt": "zombie death gurgle, wet body collapsing, bones cracking, sound effect",
+    "negative": "music, melody, speech, talking, words, singing, low quality, distortion, static noise",
+    "seconds": 2.5,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 96.6,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 1001,
+        "flac": "art_src/audio/brutos/husk_death/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 1002,
+        "flac": "art_src/audio/brutos/husk_death/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 1003,
+        "flac": "art_src/audio/brutos/husk_death/3.flac"
+      },
+      {
+        "n": 4,
+        "seed": 1004,
+        "flac": "art_src/audio/brutos/husk_death/4.flac"
+      },
+      {
+        "n": 5,
+        "seed": 1005,
+        "flac": "art_src/audio/brutos/husk_death/5.flac"
+      },
+      {
+        "n": 6,
+        "seed": 1006,
+        "flac": "art_src/audio/brutos/husk_death/6.flac"
+      }
+    ]
+  },
+  {
+    "id": "husk_hurt",
+    "prompt": "undead creature hit, wet flesh squelch, short grunt, sound effect",
+    "negative": "music, melody, speech, talking, words, singing, low quality, distortion, static noise",
+    "seconds": 1,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 96.1,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 1001,
+        "flac": "art_src/audio/brutos/husk_hurt/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 1002,
+        "flac": "art_src/audio/brutos/husk_hurt/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 1003,
+        "flac": "art_src/audio/brutos/husk_hurt/3.flac"
+      },
+      {
+        "n": 4,
+        "seed": 1004,
+        "flac": "art_src/audio/brutos/husk_hurt/4.flac"
+      },
+      {
+        "n": 5,
+        "seed": 1005,
+        "flac": "art_src/audio/brutos/husk_hurt/5.flac"
+      },
+      {
+        "n": 6,
+        "seed": 1006,
+        "flac": "art_src/audio/brutos/husk_hurt/6.flac"
+      }
+    ]
+  },
+  {
+    "id": "spit",
+    "prompt": "wet acid spit, gooey liquid launch, sound effect",
+    "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+    "seconds": 1.5,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 63.1,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 1001,
+        "flac": "art_src/audio/brutos/spit/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 1002,
+        "flac": "art_src/audio/brutos/spit/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 1003,
+        "flac": "art_src/audio/brutos/spit/3.flac"
+      },
+      {
+        "n": 4,
+        "seed": 1004,
+        "flac": "art_src/audio/brutos/spit/4.flac"
+      }
+    ]
+  },
+  {
+    "id": "spit_hit",
+    "prompt": "acid splat on stone, sizzling and hissing, sound effect",
+    "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+    "seconds": 2,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 64.0,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 1001,
+        "flac": "art_src/audio/brutos/spit_hit/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 1002,
+        "flac": "art_src/audio/brutos/spit_hit/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 1003,
+        "flac": "art_src/audio/brutos/spit_hit/3.flac"
+      },
+      {
+        "n": 4,
+        "seed": 1004,
+        "flac": "art_src/audio/brutos/spit_hit/4.flac"
+      }
+    ]
+  },
+  {
+    "id": "spawn",
+    "prompt": "creature crawling out of the dirt, soil and rocks crumbling, digging, sound effect",
+    "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+    "seconds": 3,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 65.2,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 1001,
+        "flac": "art_src/audio/brutos/spawn/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 1002,
+        "flac": "art_src/audio/brutos/spawn/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 1003,
+        "flac": "art_src/audio/brutos/spawn/3.flac"
+      },
+      {
+        "n": 4,
+        "seed": 1004,
+        "flac": "art_src/audio/brutos/spawn/4.flac"
+      }
+    ]
+  },
+  {
+    "id": "watcher_shard",
+    "prompt": "sharp bone shard flying fast, whistling projectile whoosh, sound effect",
+    "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+    "seconds": 1.5,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 70.4,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 1001,
+        "flac": "art_src/audio/brutos/watcher_shard/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 1002,
+        "flac": "art_src/audio/brutos/watcher_shard/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 1003,
+        "flac": "art_src/audio/brutos/watcher_shard/3.flac"
+      },
+      {
+        "n": 4,
+        "seed": 1004,
+        "flac": "art_src/audio/brutos/watcher_shard/4.flac"
+      }
+    ]
+  },
+  {
+    "id": "shard_break",
+    "prompt": "bone shard shattering on stone, brittle crack, sound effect",
+    "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+    "seconds": 1,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 62.7,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 1001,
+        "flac": "art_src/audio/brutos/shard_break/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 1002,
+        "flac": "art_src/audio/brutos/shard_break/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 1003,
+        "flac": "art_src/audio/brutos/shard_break/3.flac"
+      },
+      {
+        "n": 4,
+        "seed": 1004,
+        "flac": "art_src/audio/brutos/shard_break/4.flac"
+      }
+    ]
+  },
+  {
+    "id": "digger_shovel",
+    "prompt": "heavy iron shovel swing, deep whoosh, sound effect",
+    "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+    "seconds": 1.5,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 64.7,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 1001,
+        "flac": "art_src/audio/brutos/digger_shovel/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 1002,
+        "flac": "art_src/audio/brutos/digger_shovel/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 1003,
+        "flac": "art_src/audio/brutos/digger_shovel/3.flac"
+      },
+      {
+        "n": 4,
+        "seed": 1004,
+        "flac": "art_src/audio/brutos/digger_shovel/4.flac"
+      }
+    ]
+  },
+  {
+    "id": "digger_slam",
+    "prompt": "iron shovel smashing into dirt ground, heavy thud, debris, sound effect",
+    "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+    "seconds": 2,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 63.3,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 1001,
+        "flac": "art_src/audio/brutos/digger_slam/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 1002,
+        "flac": "art_src/audio/brutos/digger_slam/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 1003,
+        "flac": "art_src/audio/brutos/digger_slam/3.flac"
+      },
+      {
+        "n": 4,
+        "seed": 1004,
+        "flac": "art_src/audio/brutos/digger_slam/4.flac"
+      }
+    ]
+  },
+  {
+    "id": "digger_burrow",
+    "prompt": "fast digging into dirt, shovel scraping soil, rocks, sound effect",
+    "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+    "seconds": 3,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 61.1,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 1001,
+        "flac": "art_src/audio/brutos/digger_burrow/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 1002,
+        "flac": "art_src/audio/brutos/digger_burrow/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 1003,
+        "flac": "art_src/audio/brutos/digger_burrow/3.flac"
+      },
+      {
+        "n": 4,
+        "seed": 1004,
+        "flac": "art_src/audio/brutos/digger_burrow/4.flac"
+      }
+    ]
   }
 ]
