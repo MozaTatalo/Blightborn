@@ -23,32 +23,27 @@ Pedido do Italo em 2026-12-08: levantar todos os atributos que um personagem pod
 
 **Fixo para sempre** (não sobe nem desce): velocidade de andar, pulo, esquiva (recarga, alcance, janela), invulnerabilidade depois de apanhar, alcance da arma, empurrão, ganho de Brasa, mana máxima, ataduras por saída, cura da atadura, resistências, cinzas a mais, sorte.
 
-## Como cada um funciona (proposta de regra, aguardando ok)
+## Como cada um funciona (decidido pelo Italo em 2026-12-08)
 
-1. **Vida Máxima**: soma direto (Aurélio base 100).
-2. **Dano de Ataque / Dano Especial como número**: o número da ficha é a base, e cada golpe tem um **peso** próprio (escondido). Ex.: Dano de Ataque 10 → 1º corte 80% = 8, 2º 100% = 10, pesado 180% = 18. Sem isso, "+5 de dano" daria +60% no corte fraco e +3% no golpe de 220 da Pira, e habilidade de muitas batidas pequenas ficaria quebrada. Hoje os golpes já têm dano fixo (8, 10, 18; habilidades de 8 a 220), então os pesos saem direto desses números.
-3. **Chance Crítica**: começa em **5%** e **não tem teto** (Italo, 2026-12-08: pode e deve passar de 100%). Acima de 100% (✅ Italo, 2026-12-08) todo golpe é crítico e o excedente vira chance de **crítico de 2º nível**, com cor e número próprios. Ex.: 130% = sempre crítico + 30% de chance de 2º nível. Proposta de conta: o 2º nível aplica o Dano Crítico duas vezes (base 1,5 × 1,5 = 2,25x; no máximo 2 × 2 = 4x). A mesma regra pode seguir para 3º nível acima de 200%.
-4. **Dano Crítico** (✅ Italo, 2026-12-08: no máximo 100%): é o **bônus** do crítico. Começa em **+50%** (crítico = 1,5x) e vai até **+100%** (crítico = 2x).
-5. **Defesa como número** (✅ aprovado pelo Italo): dano recebido × **100 / (100 + Defesa)**. 50 de Defesa = leva 67%; 100 = 50%; 300 = 25%. Nunca chega a zero (sem imunidade), e cada ponto vale um pouco menos que o anterior.
-6. **Ganho de Mana**: % a mais sobre a mana por golpe. Sugiro teto +60%.
-7. **Cooldown**: % a menos na recarga. **Teto 30%**: a mana já limita, e recarga muito baixa vira repetir habilidade sem parar.
-8. **Recuperação de HP** (✅ aprovado pelo Italo, com a pausa): **% da vida máxima por segundo**, e **para por 5 s depois de levar dano**. Volta entre lutas, não no meio delas. Sem a pausa, a atadura (e a escassez do jogo) perde o sentido. Sugiro base 0 e teto 1%/s.
+**O que o herói tem no nível 1 e o que sobe por nível:** só Vida Máxima, Dano de Ataque, Dano Especial e Defesa têm valor de partida e sobem a cada nível. **Os outros 5 começam em 0** (sem crítico, sem bônus de mana, cooldown ou recuperação) e só vêm de equipamento.
 
-## ⏳ Pendências (o que falta o Italo decidir)
+1. **Vida Máxima**: número. Sobe por nível. Sugestão provisória: 100 no nível 1, +5 por nível.
+2. **Dano de Ataque / Dano Especial** ✅: número. Sobe por nível (sugestão: 10 no nível 1, +1 por nível). Cada golpe tem um **peso escondido** que multiplica o número (1º corte 80%, 2º corte 100%, pesado 180%, corte de lado 110%, mergulho 120%; cada habilidade com o seu peso sobre o Dano Especial).
+3. **Chance Crítica** ✅: %. Começa em 0 e **não tem teto**. Até 100% é a chance de crítico. Acima de 100% todo golpe é crítico e o que passar vira chance de **crítico de 2º nível**. Acima de 200% vira chance de **3º nível**. Cada nível tem cor e número próprios na tela. **A queimadura nunca é crítica.**
+4. **Dano Crítico** ✅: %, é o bônus do crítico. **Teto +100%** (crítico = 2x). O 2º nível aplica o bônus duas vezes e o 3º, três vezes (com +100%: 2x, 4x, 8x).
+5. **Defesa** ✅: número. Sobe por nível (sugestão: 0 no nível 1, +1 por nível). Dano recebido × **100 / (100 + Defesa)**: 100 de Defesa corta metade, e nunca chega a imunidade.
+6. **Ganho de Mana** ✅: %. **Teto +100%**: cada golpe passa a dar no máximo o dobro da mana de hoje.
+7. **Cooldown** ✅: %. **Teto 100%**. Os tempos das habilidades vão ser revistos (Italo pediu para balancear um pouco melhor).
+8. **Recuperação de HP** ✅: % da vida máxima por segundo, **teto 1%/s**, e **para por 5 s depois de levar dano**.
 
-Cada item tem a minha sugestão. Responda pelo número.
+**Inimigos crescem a cada capítulo** ✅: cada capítulo é mais difícil, e os números dos inimigos são feitos para a faixa de nível dele.
 
-1. **Peso de cada golpe no dano.** Com o mesmo Dano de Ataque, o corte fraco dá menos que o pesado. Sugestão: os pesos saem dos números de hoje: 1º corte 80%, 2º corte 100%, pesado 180%, corte de lado 110%, mergulho 120%. Nas habilidades, cada uma recebe o seu peso sobre o Dano Especial. Sem isso, um bônus fixo quebra as habilidades de muitas batidas.
-2. **Teto do Cooldown.** Sugestão: 30%.
-3. **Teto do Ganho de Mana.** Sugestão: +60%.
-4. **Teto da Recuperação de HP.** Sugestão: 1% da vida por segundo, com pausa de 5 s depois de apanhar.
-5. **Crítico na queimadura** (o dano que vai pingando). Sugestão: não, o crítico vale só para golpe direto.
-6. **Crítico de 2º nível.** Sugestão: o Dano Crítico é aplicado duas vezes (de 2,25x a 4x). Existe um 3º nível acima de 200%? Sugestão: sim, com a mesma regra.
-7. **O que cada nível dá** (1 a 80). Sugestão provisória: +5 de Vida, +1 de Dano de Ataque, +1 de Dano Especial e +1 de Defesa por nível. No nível 1: Vida 100, Ataque 10, Especial 10, Defesa 0, crítico 5%, dano crítico +50%. Crítico, mana, cooldown e recuperação vêm só de equipamento.
-8. **Que atributo cada casa de equipamento dá.** Sugestão de atributo principal por casa: Arma = Dano de Ataque ou Dano Especial; Cabeça = Defesa; Corpo = Vida; Mãos = Chance Crítica; Pés = Recuperação de HP; Amuleto = Ganho de Mana ou Cooldown; Anel = Dano Crítico. Cada peça tem ainda 1 ou 2 atributos secundários sorteados entre os 9.
-9. **Os inimigos crescem junto?** O nível sobe Ataque e Defesa, então os inimigos dos capítulos 2 e 3 precisam de mais vida e dano. Sugestão: cada capítulo tem uma faixa de nível, e os números dos inimigos são feitos para essa faixa.
+## ⏳ Pendências
 
-✅ **Já decidido:** os 9 atributos; o resto fixo; a árvore só com destraves; Defesa em número com a fórmula; Recuperação com pausa; Chance Crítica sem teto (acima de 100% vira 2º nível); Dano Crítico até +100%.
+1. **Como contar o Cooldown de 100%.** Se 100% for "100% a menos de recarga", a habilidade fica sem recarga nenhuma. Sugestão: fazer igual à mana, **recarga = tempo ÷ (1 + Cooldown)**. Assim 100% = recarga 2x mais rápida (uma skill de 18 s volta em 9 s), e nunca chega a zero.
+2. **O crítico com Dano Crítico 0.** Como o herói começa com 0 em tudo, uma peça que dê só Chance Crítica faz um crítico que não dá dano nenhum a mais. Sugestão: o crítico sempre dá pelo menos +50% fixo, e o atributo Dano Crítico soma em cima disso até +100% a mais (no máximo 2,5x). Outra saída é toda peça com chance crítica vir também com um pouco de dano crítico.
+3. **Casas de equipamento:** o Italo vai definir primeiro quais campos de equipamento existem e depois o que cada um dá.
+4. **Os números por nível** (Vida +5, Ataque +1, Especial +1, Defesa +1) são provisórios e devem ser ajustados jogando.
 
 ## Árvore só com destraves (decisão do Italo, 2026-12-08)
 
