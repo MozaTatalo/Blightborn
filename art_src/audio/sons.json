@@ -1,0 +1,352 @@
+[
+ {
+  "id": "swing_heavy",
+  "prompt": "heavy greatsword whoosh, slow powerful swing, deep air swoosh, single swipe, close foley, sound effect",
+  "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+  "seconds": 2,
+  "variations": 6
+ },
+ {
+  "id": "hit_heavy",
+  "prompt": "heavy blade impact cutting flesh and bone, crunchy meaty thud, punchy, single hit, sound effect",
+  "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+  "seconds": 2,
+  "variations": 6
+ },
+ {
+  "id": "step_stone",
+  "prompt": "single footstep, leather boot on stone floor, dry, close foley, sound effect",
+  "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+  "seconds": 1,
+  "variations": 8
+ },
+ {
+  "id": "step_wood",
+  "prompt": "single footstep, leather boot on wooden plank floor, slight creak, close foley, sound effect",
+  "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+  "seconds": 1,
+  "variations": 6
+ },
+ {
+  "id": "step_dirt",
+  "prompt": "single footstep, leather boot on dirt and gravel, crunchy, close foley, sound effect",
+  "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+  "seconds": 1,
+  "variations": 6
+ },
+ {
+  "id": "jump",
+  "prompt": "quick jump, cloth and leather armor rustle, light chainmail jingle, short foley, sound effect",
+  "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+  "seconds": 1,
+  "variations": 4
+ },
+ {
+  "id": "land",
+  "prompt": "boots landing heavily on stone floor, armor rattle, short thud foley, sound effect",
+  "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+  "seconds": 1.5,
+  "variations": 4
+ },
+ {
+  "id": "dodge",
+  "prompt": "fast body roll on dirt, cloth whoosh, leather rustle, quick foley, sound effect",
+  "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+  "seconds": 1.5,
+  "variations": 4
+ },
+ {
+  "id": "evade",
+  "prompt": "magical slow motion whoosh, shimmering air, ember crackle, mystical, sound effect",
+  "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+  "seconds": 2.5,
+  "variations": 3
+ },
+ {
+  "id": "knockdown",
+  "prompt": "body falling heavily on stone ground, armor and chainmail clatter, thud, sound effect",
+  "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+  "seconds": 2,
+  "variations": 4
+ },
+ {
+  "id": "getup",
+  "prompt": "armored man getting up from the ground, chainmail rustle, boots scraping, sound effect",
+  "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+  "seconds": 2,
+  "variations": 3
+ },
+ {
+  "id": "hero_death",
+  "prompt": "armored body collapsing to the ground, sword dropping on stone, dark low ominous drone, sound effect",
+  "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+  "seconds": 4,
+  "variations": 3
+ },
+ {
+  "id": "climb",
+  "prompt": "hands and boots climbing a wooden ladder rung, creak, single step foley, sound effect",
+  "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+  "seconds": 1,
+  "variations": 6
+ },
+ {
+  "id": "stoke",
+  "prompt": "fire crackling and building up intensity, embers igniting, rising flame, sound effect",
+  "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+  "seconds": 3,
+  "variations": 4
+ },
+ {
+  "id": "ember_gain",
+  "prompt": "small fire burst, ember spark pop, short crackle, sound effect",
+  "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+  "seconds": 1,
+  "variations": 6
+ },
+ {
+  "id": "skill_cast",
+  "prompt": "fire whoosh ignition, flame swirl around a sword, magical burst, sound effect",
+  "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+  "seconds": 2.5,
+  "variations": 4
+ },
+ {
+  "id": "skill_ult",
+  "prompt": "massive fire explosion, roaring flames, epic impact, deep boom, sound effect",
+  "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+  "seconds": 4,
+  "variations": 4
+ },
+ {
+  "id": "bolt",
+  "prompt": "crossbow shot, string twang, bolt whooshing through air, sound effect",
+  "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+  "seconds": 1.5,
+  "variations": 4
+ },
+ {
+  "id": "bandage",
+  "prompt": "cloth bandage wrapping tightly, fabric rustle, short foley, sound effect",
+  "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+  "seconds": 2,
+  "variations": 3
+ },
+ {
+  "id": "husk_claw",
+  "prompt": "monster claw swipe whoosh, flesh tearing, wet, sound effect",
+  "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+  "seconds": 1.5,
+  "variations": 6
+ },
+ {
+  "id": "husk_pounce",
+  "prompt": "creature leaping attack, fast whoosh, wet snarl, sound effect",
+  "negative": "music, melody, speech, talking, words, singing, low quality, distortion, static noise",
+  "seconds": 1.5,
+  "variations": 4
+ },
+ {
+  "id": "husk_death",
+  "prompt": "zombie death gurgle, wet body collapsing, bones cracking, sound effect",
+  "negative": "music, melody, speech, talking, words, singing, low quality, distortion, static noise",
+  "seconds": 2.5,
+  "variations": 6
+ },
+ {
+  "id": "husk_hurt",
+  "prompt": "undead creature hit, wet flesh squelch, short grunt, sound effect",
+  "negative": "music, melody, speech, talking, words, singing, low quality, distortion, static noise",
+  "seconds": 1,
+  "variations": 6
+ },
+ {
+  "id": "spit",
+  "prompt": "wet acid spit, gooey liquid launch, sound effect",
+  "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+  "seconds": 1.5,
+  "variations": 4
+ },
+ {
+  "id": "spit_hit",
+  "prompt": "acid splat on stone, sizzling and hissing, sound effect",
+  "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+  "seconds": 2,
+  "variations": 4
+ },
+ {
+  "id": "spawn",
+  "prompt": "creature crawling out of the dirt, soil and rocks crumbling, digging, sound effect",
+  "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+  "seconds": 3,
+  "variations": 4
+ },
+ {
+  "id": "watcher_shard",
+  "prompt": "sharp bone shard flying fast, whistling projectile whoosh, sound effect",
+  "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+  "seconds": 1.5,
+  "variations": 4
+ },
+ {
+  "id": "shard_break",
+  "prompt": "bone shard shattering on stone, brittle crack, sound effect",
+  "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+  "seconds": 1,
+  "variations": 4
+ },
+ {
+  "id": "digger_shovel",
+  "prompt": "heavy iron shovel swing, deep whoosh, sound effect",
+  "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+  "seconds": 1.5,
+  "variations": 4
+ },
+ {
+  "id": "digger_slam",
+  "prompt": "iron shovel smashing into dirt ground, heavy thud, debris, sound effect",
+  "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+  "seconds": 2,
+  "variations": 4
+ },
+ {
+  "id": "digger_burrow",
+  "prompt": "fast digging into dirt, shovel scraping soil, rocks, sound effect",
+  "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+  "seconds": 3,
+  "variations": 4
+ },
+ {
+  "id": "raider_hit",
+  "prompt": "rusty sword swing and metal clang, sound effect",
+  "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+  "seconds": 1.5,
+  "variations": 4
+ },
+ {
+  "id": "colossus_roar",
+  "prompt": "huge monster roar, deep guttural, cave reverb, horror, sound effect",
+  "negative": "music, melody, speech, talking, words, singing, low quality, distortion, static noise",
+  "seconds": 4,
+  "variations": 4
+ },
+ {
+  "id": "boss_stomp",
+  "prompt": "giant creature footstep, heavy ground shaking thud, rubble, sound effect",
+  "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+  "seconds": 2,
+  "variations": 4
+ },
+ {
+  "id": "boss_death",
+  "prompt": "giant monster dying groan, massive body collapsing, rumble, debris, sound effect",
+  "negative": "music, melody, speech, talking, words, singing, low quality, distortion, static noise",
+  "seconds": 5,
+  "variations": 3
+ },
+ {
+  "id": "ui_move",
+  "prompt": "soft short wooden click, subtle tick, user interface, sound effect",
+  "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+  "seconds": 0.5,
+  "variations": 4
+ },
+ {
+  "id": "ui_confirm",
+  "prompt": "metallic latch click, iron clasp, short user interface confirm, sound effect",
+  "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+  "seconds": 0.8,
+  "variations": 4
+ },
+ {
+  "id": "ui_back",
+  "prompt": "soft leather and paper rustle, closing a book, short, sound effect",
+  "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+  "seconds": 0.8,
+  "variations": 3
+ },
+ {
+  "id": "ui_deny",
+  "prompt": "dull muted wooden thud, short error knock, sound effect",
+  "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+  "seconds": 0.6,
+  "variations": 3
+ },
+ {
+  "id": "ui_buy",
+  "prompt": "coins dropping into a leather pouch, jingle, sound effect",
+  "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+  "seconds": 1.5,
+  "variations": 4
+ },
+ {
+  "id": "ui_open",
+  "prompt": "opening a leather satchel, buckle and cloth rustle, sound effect",
+  "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+  "seconds": 1.2,
+  "variations": 3
+ },
+ {
+  "id": "level_up",
+  "prompt": "single deep church bell toll, dark cathedral reverb, sound effect",
+  "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+  "seconds": 5,
+  "variations": 3
+ },
+ {
+  "id": "bell",
+  "prompt": "distant church bell toll, grim, foggy, sound effect",
+  "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+  "seconds": 5,
+  "variations": 3
+ },
+ {
+  "id": "gate_open",
+  "prompt": "heavy iron portcullis rising, rattling chains, gears, sound effect",
+  "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+  "seconds": 4,
+  "variations": 3
+ },
+ {
+  "id": "gate_close",
+  "prompt": "heavy iron gate slamming shut, metal clang, chains, sound effect",
+  "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+  "seconds": 3,
+  "variations": 3
+ },
+ {
+  "id": "pickup_ash",
+  "prompt": "soft magical ash whisper, faint ember sparkle, sound effect",
+  "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+  "seconds": 1.2,
+  "variations": 4
+ },
+ {
+  "id": "fire_loop",
+  "prompt": "campfire crackling steadily, wood burning, embers, sound effect",
+  "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+  "seconds": 12,
+  "variations": 2
+ },
+ {
+  "id": "ambience_world",
+  "prompt": "dark desolate wind howling through ruins, distant crows, eerie, sound effect",
+  "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+  "seconds": 30,
+  "variations": 2
+ },
+ {
+  "id": "ambience_refuge",
+  "prompt": "quiet camp at night, small fire crackle, distant wind, faint metal clinks, sound effect",
+  "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+  "seconds": 30,
+  "variations": 2
+ },
+ {
+  "id": "ambience_crypt",
+  "prompt": "underground crypt ambience, dripping water, low rumble, eerie hollow wind, sound effect",
+  "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+  "seconds": 30,
+  "variations": 2
+ }
+]
