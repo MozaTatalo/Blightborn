@@ -136,6 +136,8 @@ var windup_progress: float = 0.0
 var last_hit_direction: Vector2 = Vector2.ZERO
 var last_hit_knockback: float = 0.0
 var last_hit_heavy: bool = false
+## Nível do crítico do último golpe recebido (0 = sem crítico).
+var last_hit_crit: int = 0
 ## O último golpe derruba, e com quanto lança para cima (px/s; 0 = só o tombo).
 var last_hit_knockdown: bool = false
 var last_hit_launch: float = 0.0
@@ -594,6 +596,7 @@ func play_animation(animation: StringName) -> void:
 func _on_hit_received(source_hitbox: Hitbox) -> void:
 	last_hit_knockback = source_hitbox.knockback
 	last_hit_heavy = source_hitbox.heavy
+	last_hit_crit = source_hitbox.crit_tier
 	last_hit_knockdown = source_hitbox.knockdown or source_hitbox.launch > 0.0
 	last_hit_launch = source_hitbox.launch
 	var source := source_hitbox.get_attacker() as Node2D
@@ -612,14 +615,18 @@ func _on_hit_received(source_hitbox: Hitbox) -> void:
 
 ## Faíscas, sangue e número de um golpe recebido. [param tint] com alfa
 ## zero = golpe comum; senão é dano de um mal (sangramento, queimadura).
-func show_hit(amount: int, direction: Vector2, heavy: bool, tint: Color = Color(0, 0, 0, 0)) -> void:
+## [param crit]: nível do crítico (0 a 3), cada um com cor própria e maior.
+func show_hit(amount: int, direction: Vector2, heavy: bool, tint: Color = Color(0, 0, 0, 0), crit: int = 0) -> void:
 	if tint.a > 0.0:
 		Vfx.damage_number(global_position, amount, tint)
 		return
 	var chest := global_position + Vector2(0, -12)
-	Vfx.sparks(chest, direction, 8 if heavy else 4)
+	Vfx.sparks(chest, direction, (8 if heavy else 4) + 4 * crit)
 	Vfx.blood(chest, direction, 12 if heavy else 6, blood_color)
-	Vfx.damage_number(global_position, amount, Color(0.93, 0.88, 0.74), heavy)
+	if crit > 0:
+		Vfx.crit_number(global_position, amount, crit)
+	else:
+		Vfx.damage_number(global_position, amount, Color(0.93, 0.88, 0.74), heavy)
 
 
 func _on_damaged(amount: int, source: Node) -> void:
@@ -628,7 +635,8 @@ func _on_damaged(amount: int, source: Node) -> void:
 		show_hit(amount, Vector2.ZERO, false, (source as Affliction).color())
 		return
 	var heavy := last_hit_heavy
-	show_hit(amount, last_hit_direction, heavy)
+	show_hit(amount, last_hit_direction, heavy, Color(0, 0, 0, 0), last_hit_crit)
+	last_hit_crit = 0
 	if health.is_dead:
 		return
 	var state := state_machine.get_current_state_name()

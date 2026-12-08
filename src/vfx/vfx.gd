@@ -337,6 +337,24 @@ func damage_number(at: Vector2, amount: int, color: Color, big: bool = false) ->
 	number.global_position = at + Vector2(randf_range(-4.0, 4.0), 0.0)
 
 
+## Cor do número de cada nível de crítico (1º, 2º, 3º).
+const CRIT_COLORS: Array[Color] = [Color(1.0, 0.86, 0.25), Color(1.0, 0.52, 0.12), Color(1.0, 0.22, 0.3)]
+
+
+## Número de um golpe crítico: maior, com a cor do nível ([param tier] 1 a 3).
+func crit_number(at: Vector2, amount: int, tier: int) -> void:
+	var layer := _layer(&"vfx_layer")
+	if layer == null:
+		return
+	var number := DamageNumber.new()
+	number.amount = amount
+	number.color = CRIT_COLORS[clampi(tier, 1, 3) - 1]
+	number.big = true
+	number.extra_pixel = 1.0 if tier >= 3 else 0.0
+	layer.add_child(number)
+	number.global_position = at + Vector2(randf_range(-4.0, 4.0), -4.0 * tier)
+
+
 ## Mancha permanente no chão.
 func stain(at: Vector2, radius: float, color: Color = BLOOD) -> void:
 	var decals := _layer(&"ground_decals") as GroundDecals

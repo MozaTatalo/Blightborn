@@ -12,7 +12,8 @@ extends RefCounted
 const TAB_SKILLS := &"skills"
 const TAB_COMBOS := &"combos"
 const TAB_ATTRIBUTES := &"attributes"
-const TABS: Array[StringName] = [TAB_SKILLS, TAB_COMBOS, TAB_ATTRIBUTES]
+## A aba Atributos saiu da tela (Italo, 2026-12-08): a árvore só destrava.
+const TABS: Array[StringName] = [TAB_SKILLS, TAB_COMBOS]
 const TAB_TITLES: Dictionary[StringName, String] = {
 	TAB_SKILLS: "Habilidades", TAB_COMBOS: "Golpes", TAB_ATTRIBUTES: "Atributos",
 }

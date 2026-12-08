@@ -128,7 +128,8 @@ func show_hit(id: int, amount: int, flags: int) -> void:
 		enemy.show_hit(amount, Vector2.ZERO, false, Affliction.KINDS[kind]["color"])
 		return
 	var direction := Vector2.RIGHT if flags & NetProtocol.HIT_RIGHT else Vector2.LEFT
-	enemy.show_hit(amount, direction, flags & NetProtocol.HIT_HEAVY != 0)
+	enemy.show_hit(amount, direction, flags & NetProtocol.HIT_HEAVY != 0, Color(0, 0, 0, 0),
+		(flags >> NetProtocol.HIT_CRIT_SHIFT) & 3)
 	(enemy.get_node(^"Visual") as SheetVisual).flash()
 
 

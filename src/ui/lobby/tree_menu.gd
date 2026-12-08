@@ -2,7 +2,7 @@ class_name TreeMenu
 extends ListMenu
 ## A evolução do herói escolhido, aos pés da santa, em três abas:
 ## Habilidades (as quatro da classe e a Brasa), Golpes (o combo do Z, os
-## golpes que nascem trancados e a técnica) e Atributos (vida, ataque,
+## golpes que nascem trancados, o Quarto Golpe e o Pulo Duplo). A aba
 ## defesa e a Estrada). Dentro da aba, uma coluna por ramo, um nó por linha.
 ## Cada grau pede um nível do herói, gasta pontos (ganhos por nível, os
 ## mesmos para as três abas) e é pago em cinzas. A última linha refaz tudo.
@@ -23,8 +23,8 @@ const INDENT := 7.0
 const DETAIL_HEIGHT := 50.0
 const GOOD := Color(0.62, 0.74, 0.42)
 const TAB_HELP: Dictionary[StringName, String] = {
-	TalentData.TAB_SKILLS: "As quatro habilidades da classe sobem de nível aqui; a Brasa cuida de mana, dano e recarga delas.",
-	TalentData.TAB_COMBOS: "Os golpes do meio do combo e o mergulho nascem trancados: libere na ordem que quiser. A técnica afia o combo do Z.",
+	TalentData.TAB_SKILLS: "As quatro habilidades da classe sobem de nível aqui, e a Brasa ganha casas para atiçar.",
+	TalentData.TAB_COMBOS: "Os golpes do meio do combo e o mergulho nascem trancados: libere na ordem que quiser. A técnica dá o quarto golpe e o pulo duplo.",
 	TalentData.TAB_ATTRIBUTES: "Vida, Ataque e Defesa, dez graus cada; a Estrada cuida de esquiva, pulo e sobrevivência.",
 }
 const NODE_BACK := Color(0.10, 0.08, 0.09)

@@ -90,6 +90,8 @@ const EMOTE_ACTIONS: Array[StringName] = [&"emote_1", &"emote_2", &"emote_3", &"
 
 ## Altura da lanterna sobre os pés (cena do herói).
 const LANTERN_Y := -28.0
+## Segundos sem apanhar até a Recuperação de HP voltar a curar.
+const REGEN_PAUSE := 5.0
 
 ## Códigos dos golpes direcionais: os lados (dois toques) são -1 e +1;
 ## cima e baixo são a seta segurada ao atacar.
@@ -218,9 +220,10 @@ var _mercy_left: float = 0.0
 var _last_hit_damage: int = 0
 ## O golpe que acabou de valer derruba (anotado entre o acerto e o dano).
 var _knockdown_hit: bool = false
-## Números da cena antes dos bônus (piedade, esquiva, mana da esquiva perfeita),
-## para poder reaplicar a árvore sem somar duas vezes.
-var _tuning: Array[float] = []
+## Recuperação de HP: segundos que faltam para voltar a curar depois de
+## apanhar, e a fração de ponto de vida que já juntou.
+var _regen_wait: float = 0.0
+var _regen_carry: float = 0.0
 var _coyote_left: float = 0.0
 ## Pulos no ar que ainda restam (nó Pulo Duplo); volta ao tocar o chão.
 var _air_jumps_left: int = 0
@@ -248,7 +251,6 @@ func _enter_tree() -> void:
 		data = HeroRoster.find(Profile.selected_hero)
 	if hero_class == null:
 		hero_class = data.find_class(Profile.selected_class(data.id))
-	_tuning = [hurt_mercy, dodge_speed, perfect_dodge_mana]
 	stats = HeroStats.compute(data, loadout)
 	_apply_data()
 	# As trancas do mapa que ainda prendem este herói ([WorldKeys]).
@@ -272,8 +274,6 @@ func _ready() -> void:
 		return
 	HeroProgress.leveled_up.connect(_on_leveled_up)
 	HeroProgress.tree_changed.connect(_on_tree_changed)
-	if RunRecord.in_run:
-		mana.gain(stats.value(&"start_mana") * SkillData.TIER_COST[0])
 
 
 func _physics_process(delta: float) -> void:
@@ -319,6 +319,23 @@ func tick(next: HeroInput, delta: float) -> void:
 	_apply_lift()
 
 
+## Recuperação de HP: uma fração da vida máxima por segundo, que só corre
+## depois de [constant REGEN_PAUSE] segundos sem apanhar (Italo, 2026-12-08).
+## Só quem manda na vida (servidor, ou o jogo sem rede) cura; o cliente recebe.
+func _tick_regen(delta: float) -> void:
+	_regen_wait = maxf(_regen_wait - delta, 0.0)
+	var rate := stats.regen() if stats != null else 0.0
+	if rate <= 0.0 or not gains_mana or health.is_dead or _regen_wait > 0.0 \
+			or health.current_health >= health.max_health:
+		_regen_carry = 0.0
+		return
+	_regen_carry += rate * health.max_health * delta
+	if _regen_carry >= 1.0:
+		var whole := floori(_regen_carry)
+		_regen_carry -= whole
+		health.heal(whole)
+
+
 func _tick_timers(delta: float) -> void:
 	if grounded:
 		dive_spent = false
@@ -326,6 +343,7 @@ func _tick_timers(delta: float) -> void:
 	if _sprint_side != 0 and signf(get_move_input().x) != float(_sprint_side):
 		_sprint_side = 0
 	_dodge_cooldown_left = maxf(_dodge_cooldown_left - delta, 0.0)
+	_tick_regen(delta)
 	for index: int in _skill_cooldowns.size():
 		_skill_cooldowns[index] = maxf(_skill_cooldowns[index] - delta, 0.0)
 	if _drop_left > 0.0:
@@ -582,20 +600,17 @@ func is_down() -> bool:
 
 
 func start_dodge_cooldown() -> void:
-	_dodge_cooldown_left = dodge_cooldown * (1.0 - stats.value(&"dodge_haste"))
+	_dodge_cooldown_left = dodge_cooldown
 
 
-## Dano do golpe com os bônus do herói. [param bonus_stat] é a chave do
-## bônus do jeito como o golpe saiu (correndo, no ar), se houver.
-func attack_damage(attack: AttackData, bonus_stat: StringName = &"") -> int:
-	var mult := 1.0 + stats.value(&"damage_mult") + stats.value(bonus_stat)
-	if attack.heavy:
-		mult += stats.value(&"heavy_mult")
-	return roundi(attack.damage * mult * signature.damage_mult())
+## Dano de um golpe do Z: o peso escondido do golpe (o dano da ficha) vezes
+## o Dano de Ataque do herói, e o bônus da Brasa queimada.
+func attack_damage(attack: AttackData) -> int:
+	return roundi(attack.damage * stats.attack_scale() * signature.damage_mult())
 
 
 func attack_knockback(attack: AttackData) -> float:
-	return attack.knockback * (1.0 + stats.value(&"knockback_mult"))
+	return attack.knockback
 
 
 ## Solta os acertos próprios de [param attack] (projéteis, áreas), cada um
@@ -692,16 +707,7 @@ func skill_ready(index: int) -> bool:
 func start_skill_cooldown(index: int) -> void:
 	var skill := skill_at(index)
 	if skill != null and index < _skill_cooldowns.size() and not free_skills:
-		_skill_cooldowns[index] = skill.cooldown() * (1.0 - stats.value(&"cooldown_discount"))
-
-
-## Um inimigo morreu (avisado por quem controla a luta).
-func notify_kill() -> void:
-	if not gains_mana:
-		return
-	var heal := roundi(stats.value(&"heal_on_kill"))
-	if heal > 0 and not health.is_dead:
-		health.heal(heal)
+		_skill_cooldowns[index] = skill.cooldown() / stats.cooldown_divisor()
 
 
 ## Passa a ficha e os bônus para os nós da cena.
@@ -710,61 +716,56 @@ func _apply_data() -> void:
 	combo = _build_combo(c)
 	directionals.clear()
 	for key: StringName in c.directionals:
-		directionals[key] = _paced([c.directionals[key]])[0]
+		directionals[key] = c.directionals[key]
 	if signature.data != c.signature:
 		signature.setup(c.signature)
 	refresh_signature_slots()
 	move_speed = c.move_speed
-	hurt_mercy = _tuning[0] + stats.value(&"mercy")
-	dodge_speed = _tuning[1] * (1.0 + stats.value(&"dodge_reach"))
-	perfect_dodge_mana = _tuning[2] + stats.value(&"perfect_mana")
 	(get_node(^"Visual") as SheetVisual).sheet_path = c.sheet_path
 	var health_node := get_node(^"HealthComponent") as HealthComponent
 	health_node.max_health = c.max_health + roundi(stats.value(&"max_health"))
 	health_node.damage_taken_mult = stats.damage_taken_mult()
-	(get_node(^"Hitbox") as Hitbox).reach = c.reach
+	var hit_node := get_node(^"Hitbox") as Hitbox
+	hit_node.reach = c.reach
+	hit_node.set_crit(stats.crit_chance(), stats.crit_damage())
 	var hit_shape := get_node(^"Hitbox/Shape") as CollisionShape2D
 	var circle := CircleShape2D.new()
 	circle.radius = c.hit_radius
 	hit_shape.shape = circle
 
 
-## O combo da classe com os nós da árvore: o giro final (se liberado) e os
-## golpes mais rápidos. Copia os golpes; a ficha da classe não muda.
+## O combo da classe, com o giro final se o nó Quarto Golpe foi pego.
 func _build_combo(source: ClassData) -> Array[AttackData]:
 	var attacks: Array[AttackData] = []
 	attacks.append_array(source.combo)
 	if stats.value(&"combo_finisher") > 0.0:
 		attacks.append_array(source.combo_finishers)
-	return _paced(attacks)
-
-
-## Os golpes com o bônus de ritmo da árvore (cópias; a ficha não muda).
-func _paced(attacks: Array[AttackData]) -> Array[AttackData]:
-	var pace := 1.0 - stats.value(&"attack_speed")
-	if is_equal_approx(pace, 1.0):
-		return attacks
-	for index: int in attacks.size():
-		var quick := attacks[index].duplicate() as AttackData
-		quick.strikes = attacks[index].strikes
-		quick.windup *= pace
-		quick.recovery *= pace
-		attacks[index] = quick
 	return attacks
+
+
+## O golpe é do Z (combo, direcionais, Z segurado): usa o Dano de Ataque.
+## Senão é batida de uma das 4 habilidades: Dano Especial.
+func _is_z_attack(attack: AttackData) -> bool:
+	if attack in combo or attack in directionals.values():
+		return true
+	if signature.data == null:
+		return false
+	for tier: SkillData in signature.data.tiers:
+		if tier != null and attack in tier.beats:
+			return true
+	return false
 
 
 func _spawn_strike(attack: AttackData, strike: SkillStrike, animation: StringName = &"") -> void:
 	if health.is_dead or replaying or not spawns_strikes:
 		return
-	var mult := 1.0 + stats.value(&"damage_mult") + (stats.value(&"heavy_mult") if strike.heavy else 0.0)
 	var basic := attack in combo or attack in directionals.values()
-	if not basic:
-		mult += stats.value(&"skill_mult")
+	var mult := stats.attack_scale() if _is_z_attack(attack) else stats.special_scale()
 	if animation == &"":
 		animation = attack.animation
 	var area := StrikeArea.spawn(self, strike, facing, roundi(strike.damage * mult * signature.damage_mult()),
-		strike.knockback * (1.0 + stats.value(&"knockback_mult")), hero_class.trail_color, false,
-		strike_box(animation))
+		strike.knockback, hero_class.trail_color, false, strike_box(animation))
+	area.set_crit(stats.crit_chance(), stats.crit_damage())
 	# Só o combo básico enche a mana; habilidade não se paga sozinha.
 	var feeds_mana := basic
 	area.hit_landed.connect(_on_strike_landed.bind(area, feeds_mana))
@@ -776,7 +777,7 @@ func _spawn_strike(attack: AttackData, strike: SkillStrike, animation: StringNam
 func _gain_mana(amount: float) -> void:
 	if not gains_mana:
 		return
-	mana.gain(amount * (1.0 + stats.value(&"mana_gain")))
+	mana.gain(amount * (1.0 + stats.mana_gain()))
 
 
 # --- Salvar e restaurar um momento ---------------------------------------------
@@ -878,14 +879,16 @@ func _on_hit_landed(_hurtbox: Hurtbox) -> void:
 	if current_attack == null:
 		return
 	feedback.hit_landed(current_attack.hitstop, current_attack.shake, current_attack.heavy)
-	_gain_mana(hitbox.damage * mana_per_damage)
+	# A mana vem do peso do golpe, não do dano final: subir de nível ou dar
+	# crítico não enche a barra mais rápido (só o Ganho de Mana faz isso).
+	_gain_mana(current_attack.damage * mana_per_damage)
 	_heat_signature(current_attack)
 
 
 func _on_strike_landed(_hurtbox: Hurtbox, area: StrikeArea, feeds_mana: bool) -> void:
 	feedback.hit_landed(area.strike.hitstop, area.strike.shake, area.strike.heavy)
 	if feeds_mana:
-		_gain_mana(area.damage * mana_per_damage)
+		_gain_mana(area.strike.damage * mana_per_damage)
 		_heat_signature(current_attack)
 
 
@@ -937,6 +940,7 @@ func undo_last_hit() -> void:
 
 func _on_damaged(amount: int, source: Node) -> void:
 	_last_hit_damage = amount
+	_regen_wait = REGEN_PAUSE
 	var knocks_down := _knockdown_hit or not grounded
 	_knockdown_hit = false
 	var knock_dir := Vector2.ZERO

@@ -282,6 +282,7 @@ func _on_enemy_damaged(amount: int, source: Node, index: int, enemy: Enemy) -> v
 			flags |= NetProtocol.HIT_HEAVY
 		if enemy.last_hit_direction.x >= 0.0:
 			flags |= NetProtocol.HIT_RIGHT
+		flags |= clampi(enemy.last_hit_crit, 0, 3) << NetProtocol.HIT_CRIT_SHIFT
 	var buffer := _event(NetProtocol.EV_ENEMY_HIT)
 	buffer.put_u8(index)
 	buffer.put_u16(mini(amount, 65535))
@@ -301,9 +302,6 @@ func _on_enemy_died(enemy: Enemy, index: int) -> void:
 	else:
 		fallen[index] = now()
 	spawn_fell.emit(index)
-	# Cura por abate é de quem deu o último golpe.
-	if is_instance_valid(enemy.last_attacker):
-		enemy.last_attacker.notify_kill()
 	var buffer := _event(NetProtocol.EV_ENEMY_DIED)
 	buffer.put_u8(index)
 	buffer.put_u16(enemy.xp_reward)
@@ -480,9 +478,7 @@ func _spawn_hero(player: ServerPlayer, at: Vector2, side: float) -> void:
 		hero.spawns_strikes = false
 		player.carry = {}
 	else:
-		if player.carry.is_empty():
-			hero.mana.gain(hero.stats.value(&"start_mana") * SkillData.TIER_COST[0])
-		else:
+		if not player.carry.is_empty():
 			hero.health.current_health = clampi(int(player.carry["health"]), 1, hero.health.max_health)
 			hero.mana.current = clampf(float(player.carry["mana"]), 0.0, hero.mana.max_mana)
 		hero.hurtbox.judge_delay = _judge_delay.bind(player)

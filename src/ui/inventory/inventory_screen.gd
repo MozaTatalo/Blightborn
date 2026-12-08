@@ -297,8 +297,8 @@ func _draw() -> void:
 		Controls.key(&"inventory")], Vector2(panel.position.x, panel.end.y - 7.0), panel.size.x, HORIZONTAL_ALIGNMENT_CENTER, 8, TEXT_DIM)
 
 
-## A ficha: nome, classe e nível no alto; embaixo os números do herói como
-## estão agora, com árvore e equipamento somados.
+## A ficha: nome, classe e nível no alto; embaixo os nove atributos do herói
+## como estão agora, com nível e equipamento somados.
 func _draw_sheet(rect: Rect2) -> void:
 	var hero := HeroRoster.find(Profile.selected_hero)
 	var hero_class := hero.find_class(Profile.selected_class(hero.id))
@@ -316,24 +316,27 @@ func _draw_sheet(rect: Rect2) -> void:
 	_text(hero.display_name.to_upper(), Vector2(plate.position.x + 30.0, plate.position.y + 16.0), plate.size.x - 34.0, HORIZONTAL_ALIGNMENT_LEFT, 16, TEXT)
 	_text(hero_class.title, Vector2(plate.position.x + 30.0, plate.position.y + 26.0), plate.size.x - 34.0, HORIZONTAL_ALIGNMENT_LEFT, 8, EMBER)
 
+	# Os nove atributos que crescem (Italo, 2026-12-08), com os nomes dele.
+	# O resto do herói é fixo e não aparece aqui.
+	var defense := roundi(stats.value(&"defense"))
 	var rows: Array[Array] = [
-		["Vida máxima", str(hero_class.max_health + roundi(stats.value(&"max_health")))],
-		["Dano", _percent(stats.value(&"damage_mult"))],
-		["Dano recebido", _percent(stats.damage_taken_mult() - 1.0)],
-		["Dano das habilidades", _percent(stats.value(&"skill_mult"))],
-		["Velocidade de golpe", _percent(stats.value(&"attack_speed"))],
-		["Movimento", str(roundi(hero_class.move_speed))],
-		["Mana por golpe", _percent(stats.value(&"mana_gain"))],
-		["Recarga das habilidades", _percent(-stats.value(&"cooldown_discount"))],
-		["Cinzas recolhidas", _percent(stats.value(&"ash_mult"))],
+		["Vida Máxima", str(hero_class.max_health + roundi(stats.value(&"max_health")))],
+		["Dano de Ataque", str(roundi(stats.value(&"attack_power")))],
+		["Dano Especial", str(roundi(stats.value(&"special_power")))],
+		["Chance Crítica", "%d%%" % roundi(stats.crit_chance() * 100.0)],
+		["Dano Crítico", _percent(stats.crit_damage())],
+		["Defesa", "%d  (-%d%% dano)" % [defense, roundi((1.0 - stats.damage_taken_mult()) * 100.0)] if defense > 0 else "0"],
+		["Ganho de Mana", _percent(stats.mana_gain())],
+		["Cooldown", _percent(stats.cooldown_divisor() - 1.0)],
+		["Recuperação de HP", "%s%% /s" % String.num(stats.regen() * 100.0, 1) if stats.regen() > 0.0 else "0% /s"],
 	]
 	var y := plate.end.y + 13.0
 	for row: Array in rows:
-		var plain: bool = row[1] == "+0%" or row[1] == "0%"
+		var plain: bool = row[1] in ["+0%", "0%", "0", "0% /s"]
 		_text(row[0], Vector2(rect.position.x + 8.0, y), rect.size.x - 16.0, HORIZONTAL_ALIGNMENT_LEFT, 8, TEXT_DIM)
 		_text(row[1], Vector2(rect.position.x + 8.0, y), rect.size.x - 16.0, HORIZONTAL_ALIGNMENT_RIGHT, 8, TEXT_OFF if plain else TEXT)
 		draw_line(Vector2(rect.position.x + 8.0, y + 4.0), Vector2(rect.end.x - 8.0, y + 4.0), Color(CARD_EDGE, 0.5))
-		y += 14.0
+		y += 13.0
 
 
 static func _percent(amount: float) -> String:

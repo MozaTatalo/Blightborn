@@ -246,7 +246,7 @@ func _start_phase(phase: Phase) -> void:
 				hero.hitbox.knockdown = false
 				hero.hitbox.launch = 0.0
 				hero.hitbox.use_box(DIVE_BOX)
-				hero.hitbox.activate(hero.attack_damage(_attack, &"air_mult"), hero.attack_knockback(_attack), false)
+				hero.hitbox.activate(hero.attack_damage(_attack), hero.attack_knockback(_attack), false)
 				hero.feedback.swung(false)
 				return
 			if _directional != 0 and _airborne and _attack.land_strike:
@@ -269,8 +269,7 @@ func _start_phase(phase: Phase) -> void:
 				hero.hitbox.launch = _attack.launch
 				# O golpe pega onde a lâmina passa no desenho desta animação.
 				hero.hitbox.use_box(hero.strike_box(_animation))
-				var bonus := &"air_mult" if _airborne else (&"dash_mult" if _dashing else &"")
-				hero.hitbox.activate(hero.attack_damage(_attack, bonus), hero.attack_knockback(_attack), _attack.heavy)
+				hero.hitbox.activate(hero.attack_damage(_attack), hero.attack_knockback(_attack), _attack.heavy)
 			else:
 				hero.release_strikes(_attack, _animation)
 			hero.feedback.swung(_attack.heavy)

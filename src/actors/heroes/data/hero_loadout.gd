@@ -18,6 +18,8 @@ var skill_levels: Dictionary[StringName, int] = {}
 var supplies: Array[StringName] = []
 ## Peças de equipamento vestidas.
 var gear: Array[StringName] = []
+## Nível do herói (dá Vida, Dano de Ataque, Dano Especial e Defesa).
+var level: int = 1
 ## Barreiras do mapa que ainda prendem este herói ([WorldKeys.lock_mask]).
 var lock_mask: int = 0
 
@@ -29,6 +31,7 @@ static func local() -> HeroLoadout:
 	var hero_class := data.find_class(Profile.selected_class(data.id))
 	loadout.hero_id = data.id
 	loadout.class_id = hero_class.id
+	loadout.level = HeroProgress.level(data.id)
 	for talent: TalentData in data.talents:
 		var rank := HeroProgress.rank(data.id, talent.id)
 		if rank > 0:
@@ -48,6 +51,7 @@ static func from_account(account: AccountState) -> HeroLoadout:
 	var hero_class := data.find_class(account.selected_class(data.id))
 	loadout.hero_id = data.id
 	loadout.class_id = hero_class.id
+	loadout.level = account.level(data.id)
 	for talent: TalentData in data.talents:
 		var owned := account.rank(data.id, talent.id)
 		if owned > 0:
@@ -83,7 +87,7 @@ func to_dict() -> Dictionary:
 	for id: StringName in gear:
 		gear_data.append(String(id))
 	return {"hero": String(hero_id), "class": String(class_id), "ranks": rank_data, "skills": level_data,
-		"supplies": supply_data, "gear": gear_data}
+		"supplies": supply_data, "gear": gear_data, "level": level}
 
 
 ## Monta a ficha a partir do que veio da rede. Nada aqui é confiável:
@@ -93,6 +97,7 @@ static func from_dict(data: Dictionary) -> HeroLoadout:
 	var hero := HeroRoster.find(StringName(str(data.get("hero", ""))))
 	loadout.hero_id = hero.id
 	loadout.class_id = hero.find_class(StringName(str(data.get("class", "")))).id
+	loadout.level = clampi(int(data.get("level", 1)), 1, LevelCurve.MAX_LEVEL)
 	var rank_data: Variant = data.get("ranks")
 	if rank_data is Dictionary:
 		for talent: TalentData in hero.talents:

@@ -6,7 +6,7 @@ extends RefCounted
 ## Ver docs/04_Sistemas/Arquitetura Online.md.
 
 ## Sobe sempre que uma mensagem ou regra de simulação muda.
-const VERSION := 72
+const VERSION := 73
 const PORT := 24565
 const MAX_PLAYERS := 64
 const TICK_RATE := 60
@@ -92,6 +92,8 @@ const HIT_HEAVY := 1
 const HIT_BLEED := 2
 const HIT_BURN := 4
 const HIT_RIGHT := 8
+## Nível do crítico (0 a 3) nos bits 4 e 5: (flags >> HIT_CRIT_SHIFT) & 3.
+const HIT_CRIT_SHIFT := 4
 
 ## Folga, em passos, que o servidor dá na fila de entradas de cada jogador.
 const INPUT_CUSHION := 2

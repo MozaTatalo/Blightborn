@@ -141,5 +141,3 @@ func _on_enemy_died(_enemy: Enemy, room_id: StringName, spawn: RoomSpawn) -> voi
 	else:
 		WorldState.report_kill(room_id, spawn.id)
 		RunRecord.add_ashes(ashes_per_kill * mult)
-	if hero:
-		hero.notify_kill()

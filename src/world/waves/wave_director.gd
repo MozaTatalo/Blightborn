@@ -118,7 +118,7 @@ func _clear_wave() -> void:
 	_phase = Phase.WAITING
 	_timer = rest_time
 	if hero and not hero.health.is_dead:
-		hero.health.heal(heal_on_clear + roundi(hero.stats.value(&"wave_heal")))
+		hero.health.heal(heal_on_clear)
 	wave_cleared.emit(wave)
 	if retreat_every > 0 and wave % retreat_every == 0:
 		_timer = retreat_time
@@ -157,6 +157,4 @@ func _pick_spawn_position() -> Vector2:
 func _on_enemy_died(_enemy: Enemy) -> void:
 	_alive -= 1
 	kills += 1
-	if hero:
-		hero.notify_kill()
 	kills_changed.emit(kills)

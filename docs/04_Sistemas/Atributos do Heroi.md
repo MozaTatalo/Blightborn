@@ -5,7 +5,18 @@ status: em-progresso
 
 # Atributos do herói
 
-Pedido do Italo em 2026-12-08: levantar todos os atributos que um personagem pode ter. Ele leu a proposta e **fechou a lista em 2026-12-08**: só **9 atributos** podem subir (por armadura, acessório, arma ou nível/árvore). **Todo o resto fica fixo**, sem bônus nem penalidade. Nada disso está implementado ainda. Números de exemplo são provisórios.
+Pedido do Italo em 2026-12-08: levantar todos os atributos que um personagem pode ter. Ele leu a proposta e **fechou a lista em 2026-12-08**: só **9 atributos** podem subir (por equipamento ou nível). **Todo o resto fica fixo**, sem bônus nem penalidade. Números por nível são provisórios.
+
+## No jogo (implementado em 2026-12-08, rede versão 73)
+
+- `HeroStats` (`src/systems/progression/hero_stats.gd`): chaves `max_health`, `attack_power`, `special_power`, `defense`, `crit_chance`, `crit_damage`, `mana_gain`, `cooldown`, `regen`; nível em `add_level`; tetos e fórmulas nos métodos (`damage_taken_mult`, `cooldown_divisor`, `roll_crit`, `crit_amount`).
+- Peso escondido = dano da ficha do golpe ÷ 10. Z (combo, direcionais, Z segurado) usa Dano de Ataque; batidas das 4 habilidades (e o F despertado) usam Dano Especial.
+- Crítico sorteado por alvo no `Hitbox`; número amarelo (1º), laranja (2º) e vermelho maior (3º); vai na rede nos bits 4-5 das marcas do acerto. Queimadura nunca crita.
+- A mana por golpe sai do peso do golpe, não do dano final: subir de nível ou critar não enche a barra mais rápido.
+- Recuperação de HP corre no servidor, pausa 5 s depois de apanhar.
+- Árvore: abas Habilidades e Golpes, só destraves (Mais Brasa, golpes direcionais, Quarto Golpe, Pulo Duplo). Pontos dos nós removidos voltam sozinhos; as cinzas pagas por eles não voltam.
+- Ficha do inventário mostra os 9. Peças de teste do Pátio: Lâmina (+3 ataque, +25% crítico), Capuz (+15 vida, +20 defesa), Amuleto (+10% mana, +20% cooldown, +0,5% vida/s).
+- Teste: `tools/tests/progress_tabs.gd`.
 
 ## Decisão do Italo: o que pode subir
 

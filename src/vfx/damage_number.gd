@@ -13,6 +13,8 @@ const DIGITS: Array[Array] = [
 var amount: int = 0
 var color: Color = Color.WHITE
 var big: bool = false
+## Pixels a mais no tamanho (crítico de 3º nível).
+var extra_pixel: float = 0.0
 
 var _time: float = 0.0
 var _drift: float = 0.0
@@ -35,7 +37,7 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	var t := _time / DURATION
 	var rise := 1.0 - pow(1.0 - t, 3.0)
-	var pixel := 2.0 if big else 1.0
+	var pixel := (2.0 if big else 1.0) + extra_pixel
 	# Estouro inicial: nasce maior e assenta.
 	if t < 0.15:
 		pixel += 1.0
