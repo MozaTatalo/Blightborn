@@ -33,17 +33,16 @@ Pedido do Italo em 2026-12-08: levantar todos os atributos que um personagem pod
 4. **Dano Crítico** ✅: %, é o bônus do crítico. **Teto +100%** (crítico = 2x). O 2º nível aplica o bônus duas vezes e o 3º, três vezes (com +100%: 2x, 4x, 8x).
 5. **Defesa** ✅: número. Sobe por nível (sugestão: 0 no nível 1, +1 por nível). Dano recebido × **100 / (100 + Defesa)**: 100 de Defesa corta metade, e nunca chega a imunidade.
 6. **Ganho de Mana** ✅: %. **Teto +100%**: cada golpe passa a dar no máximo o dobro da mana de hoje.
-7. **Cooldown** ✅: %. **Teto 100%**. Os tempos das habilidades vão ser revistos (Italo pediu para balancear um pouco melhor).
+7. **Cooldown** ✅: %. **Teto 100%**, contado como **recarga = tempo ÷ (1 + Cooldown)**: 100% = recarga 2x mais rápida (18 s viram 9 s), nunca zera. Os tempos das habilidades vão ser revistos (Italo pediu para balancear um pouco melhor).
 8. **Recuperação de HP** ✅: % da vida máxima por segundo, **teto 1%/s**, e **para por 5 s depois de levar dano**.
 
 **Inimigos crescem a cada capítulo** ✅: cada capítulo é mais difícil, e os números dos inimigos são feitos para a faixa de nível dele.
 
 ## ⏳ Pendências
 
-1. **Como contar o Cooldown de 100%.** Se 100% for "100% a menos de recarga", a habilidade fica sem recarga nenhuma. Sugestão: fazer igual à mana, **recarga = tempo ÷ (1 + Cooldown)**. Assim 100% = recarga 2x mais rápida (uma skill de 18 s volta em 9 s), e nunca chega a zero.
-2. **O crítico com Dano Crítico 0.** Como o herói começa com 0 em tudo, uma peça que dê só Chance Crítica faz um crítico que não dá dano nenhum a mais. Sugestão: o crítico sempre dá pelo menos +50% fixo, e o atributo Dano Crítico soma em cima disso até +100% a mais (no máximo 2,5x). Outra saída é toda peça com chance crítica vir também com um pouco de dano crítico.
-3. **Casas de equipamento:** o Italo vai definir primeiro quais campos de equipamento existem e depois o que cada um dá.
-4. **Os números por nível** (Vida +5, Ataque +1, Especial +1, Defesa +1) são provisórios e devem ser ajustados jogando.
+1. **O crítico com Dano Crítico 0.** Como o herói começa com 0 em tudo, uma peça que dê só Chance Crítica faz um crítico que não dá dano nenhum a mais. Sugestão: o crítico sempre dá pelo menos +50% fixo, e o atributo Dano Crítico soma em cima disso até +100% a mais (no máximo 2,5x). Outra saída é toda peça com chance crítica vir também com um pouco de dano crítico.
+2. **Casas de equipamento:** o Italo vai definir primeiro quais campos de equipamento existem e depois o que cada um dá.
+3. **Os números por nível** (Vida +5, Ataque +1, Especial +1, Defesa +1) são provisórios e devem ser ajustados jogando.
 
 ## Árvore só com destraves (decisão do Italo, 2026-12-08)
 
