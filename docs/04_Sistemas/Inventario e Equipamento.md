@@ -11,9 +11,10 @@ Tirar da HUD o que não precisa estar sempre à vista e dar um lugar só para o 
 ## Regras
 - **Onde abre:** no Refúgio, nas salas do mundo e no Pátio de Treino. O jogo não para: só o herói fica parado, e levar um golpe fecha a tela.
 - **Cinzas:** a bolsa do canto mostra as guardadas no Refúgio. Fora dele aparece também "carregando": as recolhidas na saída atual, que se perdem na morte. As cinzas saíram do alto da HUD.
-- **Tela:** em cima, a ficha do herói à esquerda (nome, classe, nível e os números já com árvore e equipamento) e a figura de corpo inteiro no meio, com as casas de equipamento nas duas laterais. Embaixo a mochila em grade larga; no rodapé, o nome do item escolhido em uma linha (sem painel de explicação, pedido do Italo) e as cinzas.
+- **Tela (referência do Italo, 2026-12-08):** duas janelas lado a lado. À esquerda o herói: placa com nível, nome e classe; abas **Equipamentos** e **Acessórios** (tecla de usar item troca, ou ↑ até as abas); a figura de corpo inteiro com as casas da aba nas duas laterais; embaixo a casa grande (Arma ou Colar) e a ficha dos 9 atributos em duas colunas, com o que vem do equipamento em verde ("10 + 3"). À direita a mochila em grade 7 × 7 que rola, o nome do item escolhido (sem painel de explicação, pedido do Italo) e as cinzas.
+- **Silhuetas:** casa vazia mostra o contorno do que vai nela (desenhado no código). Arte final do Italo em `assets/ui/slots/<casa>.png` (head, body, hands, feet, shoulders, cape, belt, legs, weapon, amulet, ring, bracelet, earring) toma o lugar sozinha.
 - **Mochila:** provisões (ataduras e vela votiva) e peças de equipamento soltas. Fora do Refúgio a atadura mostra quantas o herói leva; o resto do estoque aparece na ficha.
-- **Casas de equipamento:** Arma, Cabeça, Corpo, Mãos, Pés, Amuleto, Anel. Uma peça por casa; vestir outra devolve a anterior à mochila.
+- **Casas:** aba Equipamentos = Arma (1 só, sem escudo), Cabeça, Corpo, Mãos, Pés, Ombros, Capa, Cinto, Pernas. Aba Acessórios = Colar (casa grande, peça mais forte), 2 Anéis, 2 Pulseiras, 2 Brincos. Uma peça por casa; anel, pulseira e brinco vão na primeira casa livre do par (com as duas cheias, troca a primeira). Vestir outra devolve a anterior à mochila.
 - **Trocar de equipamento:** só no Refúgio e no Pátio de Treino. No mundo o inventário só mostra.
 - **Online:** a conta do servidor manda. O jogo aplica na hora e o servidor confirma (pedidos `equip` e `unequip`); o herói oficial é refeito com os bônus das peças.
 
@@ -23,16 +24,15 @@ Com o inventário, o alto da tela ficou só com o selo da região no meio (ver [
 ## Parâmetros
 | Parâmetro | Valor | Onde |
 |---|---|---|
-| Casas de equipamento | 7 | `GearData.Slot` |
-| Espaços da mochila na tela | 42 (14 × 3) | `InventoryScreen.BAG_COLUMNS/BAG_ROWS` |
+| Casas de equipamento | 16 (9 + 7) | `GearData.Slot` (casas novas só no fim do enum) |
+| Mochila à mostra | 49 (7 × 7), rola | `InventoryScreen.BAG_COLUMNS/BAG_VISIBLE_ROWS` |
 | Tecla | I | ação `inventory` |
 
 ## Provisório
-- **Não há equipamento de verdade ainda.** As três peças do `GearCatalog` (Lâmina, Capuz e Amuleto "de Teste") existem só para exercitar a tela; chegam pela linha "Ganhar equipamento de teste" do Pátio de Treino. Nomes das casas e quantas são também são primeira passada.
+- **Não há equipamento de verdade ainda.** As peças do `GearCatalog` (Lâmina, Capuz, Colar e 2 Anéis "de Teste") existem só para exercitar a tela; chegam pela linha "Ganhar equipamento de teste" do Pátio de Treino. Ombros, Capa, Cinto e Pernas foram leitura da referência pelo Claude (o Italo pode trocar).
 - Ninguém solta, vende ou fabrica equipamento.
 - Sem ícones: o engaste mostra as iniciais do item até existir `assets/ui/items/<id>.png` (PNG quadrado, fundo transparente, ~64×64; `ash.png` para as cinzas).
-- A mochila não rola: cabem 42 tipos de item.
-- A ficha só mostra números que o jogo já tem (não há armadura nem crítico ainda).
+- As marcas ao lado de cada atributo da ficha esperam ícones.
 
 ## Implementação
 - Dados: `src/systems/gear/` (`GearData`, `GearCatalog`). Os bônus usam as chaves do `HeroStats`.

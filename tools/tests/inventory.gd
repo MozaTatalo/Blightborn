@@ -39,6 +39,9 @@ func _on_frame() -> void:
 			for bought: int in 2:
 				profile.call(&"buy_supply", supplies.call(&"find", &"bandage"))
 			profile.call(&"add_test_gear")
+			# A conta fica salva entre rodadas: começa sem nada vestido.
+			for slot: int in 16:
+				profile.call(&"unequip", slot)
 			_health_before = _hero().get(&"health").get(&"max_health")
 			_hoods_before = state.call(&"gear_free", &"test_hood")
 			_press(&"inventory")
@@ -57,17 +60,37 @@ func _on_frame() -> void:
 			_check("capuz vestido", state.call(&"equipped_in", &"wanderer", 1) == &"test_hood")
 			_check("vida máxima subiu 15", _hero().get(&"health").get(&"max_health") == _health_before + 15)
 			_check("capuz saiu da mochila", state.call(&"gear_free", &"test_hood") == _hoods_before - 1)
-			# Sobe da mochila para as casas da esquerda (cai nos Pés) e vai até a Cabeça.
-			for step: int in 14:
+			# Da mochila (1ª linha) vai às casas da direita (Ombros) e passa à Cabeça.
+			for step: int in 8:
 				_press(&"move_left")
-			for step: int in 4:
-				_press(&"move_up")
+		175:
+			_check("cursor na cabeça", layer.get_node(^"Inventory").get(&"_slot") == 1 and layer.get_node(^"Inventory").get(&"_side") == 1)
 		180:
 			_shot("inventario-vestido")
 			_press(&"attack")
-		190:
+		185:
 			_check("capuz tirado", state.call(&"equipped_in", &"wanderer", 1) == &"")
 			_check("vida máxima voltou", _hero().get(&"health").get(&"max_health") == _health_before)
+			# Os dois anéis de teste: um em cada casa do par.
+			state.call(&"unequip", &"wanderer", 6)
+			state.call(&"unequip", &"wanderer", 11)
+			var rings_free: int = state.call(&"gear_free", &"test_ring")
+			for ring: int in 2:
+				profile.call(&"equip", &"test_ring")
+			_check("anel na 1ª casa", state.call(&"equipped_in", &"wanderer", 6) == &"test_ring")
+			_check("anel na 2ª casa", state.call(&"equipped_in", &"wanderer", 11) == &"test_ring")
+			_check("dois anéis saíram da mochila", state.call(&"gear_free", &"test_ring") == rings_free - 2)
+			profile.call(&"equip", &"test_charm")
+			profile.call(&"equip", &"test_blade")
+			_press(&"use_item")
+		188:
+			_check("aba acessórios", layer.get_node(^"Inventory").get(&"_tab") == 1)
+		192:
+			_shot("inventario-acessorios")
+			_press(&"use_item")
+			profile.call(&"equip", &"test_hood")
+		196:
+			_shot("inventario-equipamentos")
 			_press(&"inventory")
 		200:
 			_check("fecha pela tecla", not layer.call(&"is_open"))

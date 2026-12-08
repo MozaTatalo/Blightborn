@@ -134,12 +134,14 @@ func equipped_gear(hero_id: StringName) -> Array[GearData]:
 func gear_free(gear_id: StringName) -> int:
 	var worn := 0
 	for hero_id: Variant in equipped:
-		if equipped[hero_id] is Dictionary and String(gear_id) in (equipped[hero_id] as Dictionary).values():
-			worn += 1
+		if equipped[hero_id] is Dictionary:
+			worn += (equipped[hero_id] as Dictionary).values().count(String(gear_id))
 	return gear_count(gear_id) - worn
 
 
-## Veste a peça na casa dela (a que estava lá volta para a mochila).
+## Veste a peça na casa dela (a que estava lá volta para a mochila). Peça
+## de par (anel, pulseira, brinco) vai na primeira casa livre do par; com as
+## duas ocupadas, troca a primeira.
 ## Retorna [code]false[/code] se não houver uma solta.
 func equip(hero_id: StringName, gear_id: StringName) -> bool:
 	var piece := GearCatalog.find(gear_id)
@@ -147,7 +149,12 @@ func equip(hero_id: StringName, gear_id: StringName) -> bool:
 		return false
 	var key := String(HeroRoster.find(hero_id).id)
 	var worn: Dictionary = equipped[key] if equipped.get(key) is Dictionary else {}
-	worn[str(int(piece.slot))] = String(piece.id)
+	var target: int = GearData.pair(piece.slot)[0]
+	for slot: int in GearData.pair(piece.slot):
+		if not worn.has(str(slot)):
+			target = slot
+			break
+	worn[str(target)] = String(piece.id)
 	equipped[key] = worn
 	return true
 
