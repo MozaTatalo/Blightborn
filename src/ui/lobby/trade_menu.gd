@@ -33,7 +33,7 @@ func _build() -> void:
 
 func _choose(row: Dictionary) -> void:
 	if Profile.buy_supply(SupplyCatalog.find(row["id"])):
-		Sfx.play(&"step", -2.0)
+		Sfx.play(&"ui_buy", -4.0)
 		refresh()
 
 

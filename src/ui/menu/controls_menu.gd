@@ -70,29 +70,29 @@ func _choose(row: Dictionary) -> void:
 		_god = not _god
 		Net.set_god_mode(_god)
 		_notice = "Modo Deus %s" % ("ligado" if _god else "desligado")
-		Sfx.play(&"bell", -10.0)
+		Sfx.play(&"ui_confirm", -10.0)
 	elif row["id"] == SKIP_INTRO_ROW:
-		Sfx.play(&"bell", -10.0)
+		Sfx.play(&"ui_confirm", -10.0)
 		close()
 		Net.skip_intro()
 		return
 	elif row["id"] == REPLAY_INTRO_ROW:
-		Sfx.play(&"bell", -10.0)
+		Sfx.play(&"ui_confirm", -10.0)
 		close()
 		Net.replay_intro()
 		return
 	elif row["id"] == HOME_ROW:
-		Sfx.play(&"bell", -10.0)
+		Sfx.play(&"ui_confirm", -10.0)
 		close()
 		Net.return_home()
 		return
 	elif row["id"] == RESET_ROW:
 		KeyBindings.reset()
 		_notice = "teclas de volta ao padrão"
-		Sfx.play(&"bell", -10.0)
+		Sfx.play(&"ui_confirm", -10.0)
 	else:
 		_listening = row["id"]
-		Sfx.play(&"step", -4.0)
+		Sfx.play(&"ui_move", -4.0)
 	refresh()
 
 
@@ -115,7 +115,7 @@ func _input(event: InputEvent) -> void:
 		if event.is_action_pressed(&"move_left", true) or event.is_action_pressed(&"move_right", true):
 			get_viewport().set_input_as_handled()
 			_slot = 1 - _slot
-			Sfx.play(&"step", -10.0)
+			Sfx.play(&"ui_move", -10.0)
 			refresh()
 			return
 		super(event)
@@ -134,7 +134,7 @@ func _input(event: InputEvent) -> void:
 	elif key == KEY_DELETE and _slot == 1:
 		KeyBindings.clear_alternate(action)
 		_notice = "%s ficou sem tecla alternativa" % _label(action)
-		Sfx.play(&"step", -4.0)
+		Sfx.play(&"ui_move", -4.0)
 	elif KeyBindings.is_reserved(key):
 		_notice = "%s é do jogo e não pode ser usada" % OS.get_keycode_string(key)
 		Sfx.play(&"deny", -6.0)
@@ -152,7 +152,7 @@ func _rebind(action: StringName, key: Key) -> void:
 	_notice = "%s agora é %s" % [_label(action), _pair(action)]
 	if swapped != &"":
 		_notice += "   ·   %s ficou com %s" % [_label(swapped), _pair(swapped)]
-	Sfx.play(&"bell", -10.0)
+	Sfx.play(&"ui_confirm", -10.0)
 
 
 ## As duas teclas da ação, uma por coluna.

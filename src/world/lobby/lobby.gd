@@ -24,6 +24,8 @@ var region_menu: RegionBoardMenu
 
 
 func _ready() -> void:
+	Sfx.ground = &"stone"
+	Sfx.set_ambience(&"ambience_refuge")
 	if map == null or hero == null:
 		return
 	# O mapa já pôs o herói no ponto de partida. Chega olhando para o mural.

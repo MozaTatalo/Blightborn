@@ -302,7 +302,7 @@ func _footstep(frame: int) -> void:
 	if not sheet.steps(_animation).has(float(frame)) and not sheet.steps(_animation).has(frame):
 		return
 	var sprinting := _animation == &"run"
-	Sfx.play(&"step", -9.0 if sprinting else -12.0)
+	Sfx.play(Sfx.footstep(), -11.0 if sprinting else -14.0)
 	Vfx.dust(hero.global_position, 4 if sprinting else 2)
 
 

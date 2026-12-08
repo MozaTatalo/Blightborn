@@ -11,17 +11,6 @@ extends Node
 ## zune, a morte geme. Assim não há pacote só para som.
 
 const KEPT_SNAPSHOTS := 40
-## Som que acompanha cada animação: [nome, volume].
-const SOUNDS: Dictionary[StringName, Array] = {
-	&"windup": [&"growl", -6.0],
-	&"strike": [&"enemy_swing", -6.0],
-	&"spit_windup": [&"growl", -6.0],
-	&"spit_near": [&"enemy_swing", -10.0],
-	&"spit_mid": [&"enemy_swing", -10.0],
-	&"spit_far": [&"enemy_swing", -10.0],
-	&"dead": [&"enemy_death", -4.0],
-	&"spawn": [&"spawn", -10.0],
-}
 
 ## número do morador -> { enemy: Enemy, animation: int, serial: int }
 var _puppets: Dictionary[int, Dictionary] = {}
@@ -154,8 +143,7 @@ func _play(enemy: Enemy, animation: StringName, first: bool) -> void:
 			BoneShard.spawn(enemy, enemy.spit_aim, 0, 0.0, true)
 		else:
 			AcidSpit.spawn(enemy, enemy.spit_aim, 0, 0.0, true)
-	if SOUNDS.has(animation):
-		Sfx.play(SOUNDS[animation][0], SOUNDS[animation][1])
+	EnemySounds.play(enemy, animation)
 	if animation == &"spawn":
 		Vfx.dust(enemy.global_position, 8)
 

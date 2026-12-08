@@ -1,41 +1,77 @@
 extends Node
 ## Autoload [code]Sfx[/code]: toca efeitos sonoros por nome.
 ##
-## Hoje os sons são gerados por [SoundSynth]. Quando existirem arquivos em
-## assets/audio/sfx, basta trocar o que [method _build_library] registra: quem
-## chama [method play] não muda.
+## Cada som tem várias versões gravadas (assets/audio/sfx/<id>/, listadas em
+## [SfxManifest], geradas com o Stable Audio Open). A cada toque sorteia uma
+## versão diferente da última e varia um pouco a altura, para golpes seguidos
+## nunca soarem iguais. Nomes antigos continuam valendo por [constant ALIASES];
+## um nome sem arquivo cai no som sintetizado de [SoundSynth].
 
-const VOICES := 10
-const AMBIENCE_VOLUME_DB := -15.0
+const VOICES := 16
+const AMBIENCE_VOLUME_DB := -14.0
+const AMBIENCE_FADE := 1.5
+## Quanto a altura pode variar para cima ou para baixo a cada toque.
+const PITCH_JITTER := 0.08
+
+## Nomes antigos (quem chama) -> som novo. Um mesmo nome pode servir a vários lugares.
+const ALIASES: Dictionary[StringName, StringName] = {
+	&"hurt": &"hurt_impact",
+	&"growl": &"husk_growl",
+	&"enemy_swing": &"husk_claw",
+	&"enemy_death": &"husk_death",
+	&"deny": &"ui_deny",
+}
+
+## Som novo ainda sem arquivo -> som sintetizado parecido.
+const SYNTH_FALLBACK: Dictionary[StringName, StringName] = {
+	&"hurt_impact": &"hurt", &"husk_growl": &"growl", &"husk_claw": &"enemy_swing",
+	&"husk_death": &"enemy_death", &"ui_deny": &"deny", &"jump": &"dodge", &"land": &"step",
+	&"step_stone": &"step", &"step_dirt": &"step", &"step_wood": &"step", &"climb": &"step",
+	&"knockdown": &"hit_heavy", &"getup": &"dodge", &"level_up": &"bell", &"ui_move": &"step",
+	&"ui_open": &"step", &"ui_confirm": &"bell", &"ui_buy": &"step", &"gate_open": &"bell",
+	&"spit": &"enemy_swing", &"watcher_shard": &"enemy_swing", &"shard_break": &"enemy_swing",
+	&"spit_hit": &"hit", &"digger_shovel": &"enemy_swing", &"digger_slam": &"hit_heavy",
+	&"digger_burrow": &"spawn", &"raider_hit": &"enemy_swing", &"colossus_roar": &"growl",
+	&"boss_stomp": &"hit_heavy", &"bandage": &"evade", &"ui_back": &"step", &"boss_death": &"enemy_death", &"ember_gain": &"skill_cast",
+}
 
 ## Calado (servidor): ninguém ouve.
 var muted: bool = false
+## Chão da sala atual (ver [member RoomLayout.floor]): escolhe o som do passo.
+var ground: StringName = &"stone"
 
-var _library: Dictionary = {}  # StringName -> AudioStream
+var _variants: Dictionary = {}  # StringName -> Array[AudioStream]
+var _last: Dictionary = {}  # StringName -> int (última versão tocada)
+var _synth: Dictionary = {}  # StringName -> AudioStream (reserva)
 var _voices: Array[AudioStreamPlayer] = []
 var _next_voice: int = 0
 var _ambience: AudioStreamPlayer
+var _ambience_id: StringName = &""
+var _ambience_tween: Tween
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	_build_library()
+	_load_files()
+	_build_synth()
 	for i: int in VOICES:
 		var voice := AudioStreamPlayer.new()
 		add_child(voice)
 		_voices.append(voice)
 	_ambience = AudioStreamPlayer.new()
-	_ambience.stream = SoundSynth.to_stream(SoundSynth.ambience(8.0, 0.8), true)
 	_ambience.volume_db = AMBIENCE_VOLUME_DB
 	add_child(_ambience)
-	_ambience.play()
+	set_ambience(&"ambience_world")
 
 
-## Toca o som [param id]. A altura varia um pouco a cada vez para não cansar.
+## Toca o som [param id]. Sorteia uma versão e varia a altura um pouco.
 func play(id: StringName, volume_db: float = 0.0, pitch: float = 1.0) -> void:
 	if muted:
 		return
-	var stream: AudioStream = _library.get(id)
+	id = ALIASES.get(id, id)
+	var stream := _pick(id)
+	if stream == null:
+		stream = _synth.get(SYNTH_FALLBACK.get(id, id))
 	if stream == null:
 		push_warning("Sfx: som '%s' não existe." % id)
 		return
@@ -43,31 +79,91 @@ func play(id: StringName, volume_db: float = 0.0, pitch: float = 1.0) -> void:
 	_next_voice = (_next_voice + 1) % VOICES
 	voice.stream = stream
 	voice.volume_db = volume_db
-	voice.pitch_scale = pitch * randf_range(0.92, 1.08)
+	voice.pitch_scale = pitch * randf_range(1.0 - PITCH_JITTER, 1.0 + PITCH_JITTER)
 	voice.play()
 
 
-func _build_library() -> void:
+## Som do passo no chão da sala atual.
+func footstep() -> StringName:
+	var id := StringName("step_" + String(ground))
+	return id if _variants.has(id) else &"step_stone"
+
+
+## Existe som gravado com esse nome?
+func has_sound(id: StringName) -> bool:
+	return _variants.has(ALIASES.get(id, id))
+
+
+## Troca o som de fundo com fade. [code]&""[/code] silencia.
+func set_ambience(id: StringName) -> void:
+	if id == _ambience_id or _ambience == null:
+		return
+	_ambience_id = id
+	if _ambience_tween:
+		_ambience_tween.kill()
+	_ambience_tween = create_tween()
+	if _ambience.playing:
+		_ambience_tween.tween_property(_ambience, ^"volume_db", -60.0, AMBIENCE_FADE)
+	_ambience_tween.tween_callback(_start_ambience.bind(id))
+
+
+func _start_ambience(id: StringName) -> void:
+	_ambience.stop()
+	if muted or id == &"":
+		return
+	var stream := _pick(id)
+	if stream == null:
+		stream = _synth.get(&"ambience")
+	if stream is AudioStreamOggVorbis:
+		(stream as AudioStreamOggVorbis).loop = true
+	_ambience.stream = stream
+	_ambience.volume_db = -60.0
+	_ambience.play()
+	_ambience_tween = create_tween()
+	_ambience_tween.tween_property(_ambience, ^"volume_db", AMBIENCE_VOLUME_DB, AMBIENCE_FADE)
+
+
+func _pick(id: StringName) -> AudioStream:
+	var list: Array = _variants.get(id, [])
+	if list.is_empty():
+		return null
+	var i := randi() % list.size()
+	if list.size() > 1 and i == _last.get(id, -1):
+		i = (i + 1 + randi() % (list.size() - 1)) % list.size()
+	_last[id] = i
+	return list[i]
+
+
+func _load_files() -> void:
+	for id: StringName in SfxManifest.FILES:
+		var list: Array[AudioStream] = []
+		for path: String in SfxManifest.FILES[id]:
+			var stream := load(path) as AudioStream
+			if stream:
+				list.append(stream)
+		if not list.is_empty():
+			_variants[id] = list
+
+
+## Sons sintetizados: reserva para nomes que ainda não têm arquivo.
+func _build_synth() -> void:
 	var s := SoundSynth
-	_add(&"swing", s.noise(0.16, 900.0, 3600.0, 0.55, true))
-	_add(&"swing_heavy", s.noise(0.26, 500.0, 2600.0, 0.8, true))
-	_add(&"hit", s.mix(s.tone(0.12, 190.0, 60.0, 5.0, 0.8), s.noise(0.09, 5200.0, 1200.0, 0.7, false)))
-	_add(&"hit_heavy", s.mix(s.tone(0.24, 130.0, 38.0, 4.0, 0.95), s.noise(0.16, 4200.0, 600.0, 0.9, false)))
-	_add(&"hurt", s.mix(s.tone(0.28, 120.0, 45.0, 4.0, 0.7, true), s.noise(0.12, 2200.0, 400.0, 0.8, false)))
-	_add(&"dodge", s.noise(0.2, 400.0, 1500.0, 0.4, true))
-	_add(&"evade", s.mix(s.tone(0.3, 880.0, 1320.0, 6.0, 0.25), s.tone(0.3, 1320.0, 1980.0, 8.0, 0.12)))
-	_add(&"step", s.noise(0.05, 700.0, 200.0, 0.5, false))
-	_add(&"deny", s.tone(0.09, 150.0, 110.0, 3.0, 0.3, true))
-	_add(&"growl", s.growl(0.5, 78.0, 0.25, 0.8))
-	_add(&"enemy_swing", s.noise(0.2, 300.0, 1500.0, 0.6, true))
-	_add(&"enemy_death", s.mix(s.growl(0.7, 70.0, 0.6, 0.9), s.noise(0.3, 1800.0, 300.0, 0.5, false)))
-	_add(&"spawn", s.mix(s.noise(0.5, 150.0, 600.0, 0.8, true), s.tone(0.5, 50.0, 70.0, 2.0, 0.4)))
-	_add(&"hero_death", s.mix(s.tone(1.4, 95.0, 28.0, 2.5, 0.8, true), s.bell(1.4, 98.0, 0.6)))
-	_add(&"bolt", s.mix(s.noise(0.12, 2400.0, 5200.0, 0.5, true), s.tone(0.1, 520.0, 260.0, 6.0, 0.25)))
-	_add(&"skill_cast", s.mix(s.tone(0.32, 330.0, 660.0, 5.0, 0.35), s.noise(0.3, 600.0, 3000.0, 0.45, true)))
-	_add(&"skill_ult", s.mix(s.bell(1.2, 196.0, 0.7), s.mix(s.tone(0.6, 110.0, 440.0, 3.0, 0.5), s.noise(0.5, 300.0, 2400.0, 0.6, true))))
-	_add(&"bell", s.bell(2.4, 147.0, 0.9))
-
-
-func _add(id: StringName, samples: PackedFloat32Array) -> void:
-	_library[id] = SoundSynth.to_stream(samples)
+	_synth[&"swing"] = s.to_stream(s.noise(0.16, 900.0, 3600.0, 0.55, true))
+	_synth[&"swing_heavy"] = s.to_stream(s.noise(0.26, 500.0, 2600.0, 0.8, true))
+	_synth[&"hit"] = s.to_stream(s.mix(s.tone(0.12, 190.0, 60.0, 5.0, 0.8), s.noise(0.09, 5200.0, 1200.0, 0.7, false)))
+	_synth[&"hit_heavy"] = s.to_stream(s.mix(s.tone(0.24, 130.0, 38.0, 4.0, 0.95), s.noise(0.16, 4200.0, 600.0, 0.9, false)))
+	_synth[&"hurt"] = s.to_stream(s.mix(s.tone(0.28, 120.0, 45.0, 4.0, 0.7, true), s.noise(0.12, 2200.0, 400.0, 0.8, false)))
+	_synth[&"dodge"] = s.to_stream(s.noise(0.2, 400.0, 1500.0, 0.4, true))
+	_synth[&"evade"] = s.to_stream(s.mix(s.tone(0.3, 880.0, 1320.0, 6.0, 0.25), s.tone(0.3, 1320.0, 1980.0, 8.0, 0.12)))
+	_synth[&"step"] = s.to_stream(s.noise(0.05, 700.0, 200.0, 0.5, false))
+	_synth[&"deny"] = s.to_stream(s.tone(0.09, 150.0, 110.0, 3.0, 0.3, true))
+	_synth[&"growl"] = s.to_stream(s.growl(0.5, 78.0, 0.25, 0.8))
+	_synth[&"enemy_swing"] = s.to_stream(s.noise(0.2, 300.0, 1500.0, 0.6, true))
+	_synth[&"enemy_death"] = s.to_stream(s.mix(s.growl(0.7, 70.0, 0.6, 0.9), s.noise(0.3, 1800.0, 300.0, 0.5, false)))
+	_synth[&"spawn"] = s.to_stream(s.mix(s.noise(0.5, 150.0, 600.0, 0.8, true), s.tone(0.5, 50.0, 70.0, 2.0, 0.4)))
+	_synth[&"hero_death"] = s.to_stream(s.mix(s.tone(1.4, 95.0, 28.0, 2.5, 0.8, true), s.bell(1.4, 98.0, 0.6)))
+	_synth[&"bolt"] = s.to_stream(s.mix(s.noise(0.12, 2400.0, 5200.0, 0.5, true), s.tone(0.1, 520.0, 260.0, 6.0, 0.25)))
+	_synth[&"skill_cast"] = s.to_stream(s.mix(s.tone(0.32, 330.0, 660.0, 5.0, 0.35), s.noise(0.3, 600.0, 3000.0, 0.45, true)))
+	_synth[&"skill_ult"] = s.to_stream(s.mix(s.bell(1.2, 196.0, 0.7), s.mix(s.tone(0.6, 110.0, 440.0, 3.0, 0.5), s.noise(0.5, 300.0, 2400.0, 0.6, true))))
+	_synth[&"bell"] = s.to_stream(s.bell(2.4, 147.0, 0.9))
+	_synth[&"ambience"] = s.to_stream(s.ambience(8.0, 0.8), true)

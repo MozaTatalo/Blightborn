@@ -61,7 +61,7 @@ func _choose(row: Dictionary) -> void:
 	if id.has("spoil"):
 		Net.request({"do": "region_support", "id": String(MissionCatalog.REGION)} if id["spoil"] == "support"
 			else {"do": "spoil_collect"})
-		Sfx.play(&"bell", -6.0)
+		Sfx.play(&"ui_confirm", -6.0)
 		return
 	# Uma raid: a Abigail conta o que se diz dela no Refúgio.
 	var mission := MissionCatalog.find(StringName(str(id.get("mission", ""))))

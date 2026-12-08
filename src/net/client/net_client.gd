@@ -886,7 +886,7 @@ func _on_event(buffer: StreamPeerBuffer) -> void:
 			var amount := buffer.get_u16()
 			var at := _hero.global_position if id == my_id else _remote.position_of(id)
 			if at != Vector2.INF:
-				Sfx.play(&"evade", -6.0)
+				Sfx.play(&"bandage", -6.0)
 				Vfx.ring(at, Color(0.85, 0.8, 0.7), 20.0)
 				Vfx.damage_number(at, amount, Color(0.6, 0.85, 0.5))
 

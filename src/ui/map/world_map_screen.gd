@@ -165,13 +165,14 @@ func open() -> void:
 		var health: Node = _hero.get(&"health")
 		if health != null and not health.is_connected(&"damaged", _on_hero_damaged):
 			health.connect(&"damaged", _on_hero_damaged)
-	Sfx.play(&"step", -4.0)
+	Sfx.play(&"ui_open", -6.0)
 
 
 func close() -> void:
 	if not visible:
 		return
 	visible = false
+	Sfx.play(&"ui_back", -8.0)
 	remove_from_group(Interactable.MODAL_GROUP)
 	closed.emit()
 	var hero := _hero
@@ -247,7 +248,7 @@ func _step(direction: Vector2) -> void:
 			best = room_id
 	if best != &"":
 		_selected = best
-		Sfx.play(&"step", -10.0)
+		Sfx.play(&"ui_move", -10.0)
 
 
 # --- Desenho ---------------------------------------------------------------------

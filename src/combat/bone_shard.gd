@@ -186,6 +186,5 @@ func _stop(in_wall: bool) -> void:
 		Vfx.sheet(&"shard_shatter", global_position, -1.0 if _angle > PI * 0.5 or _angle < -PI * 0.5 else 1.0)
 	get_tree().create_timer(0.05, false, true).timeout.connect(_hitbox.deactivate)
 	Vfx.blood(global_position, Vector2.UP, 5 if in_wall else 3, BONE)
-	if in_wall:
-		Sfx.play(&"enemy_swing", -14.0)
+	Sfx.play(&"shard_break", -10.0 if _shattered else -14.0)
 	queue_redraw()

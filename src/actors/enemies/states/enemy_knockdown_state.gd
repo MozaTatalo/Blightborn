@@ -62,7 +62,7 @@ func physics_update(delta: float) -> void:
 				_bounce = false
 				enemy.velocity = Vector2(-_fly_speed * BOUNCE_FACTOR, minf(enemy.velocity.y, -enemy.knockdown_pop * 0.6))
 				Vfx.dust(enemy.global_position + SideView.CHEST, 5)
-				Sfx.play(&"hit_heavy", -8.0)
+				Sfx.play(&"knockdown", -8.0)
 			if _time >= MIN_AIR and enemy.is_on_floor():
 				# Caiu: a conta de golpes no ar zera (ver Enemy.air_limit).
 				enemy.air_load = 0.0
@@ -70,7 +70,7 @@ func physics_update(delta: float) -> void:
 				_time = 0.0
 				enemy.play_animation(&"knockdown")
 				Vfx.dust(enemy.global_position, 5)
-				Sfx.play(&"enemy_death", -12.0)
+				EnemySounds.play(enemy, &"knockdown")
 		Phase.DOWN:
 			enemy.apply_friction(delta)
 			if _time >= enemy.knockdown_time:

@@ -264,6 +264,7 @@ func _ready() -> void:
 	hitbox.hit_landed.connect(_on_hit_landed)
 	attack_started.connect(func(_attack: AttackData) -> void: _heated_swing = false)
 	perfect_dodge.connect(func() -> void: signature.flash())
+	signature.changed.connect(func() -> void: feedback.signature_changed(signature.whole() > 0))
 	hurtbox.hit_evaded.connect(_on_hit_evaded)
 	hurtbox.hit_received.connect(_on_hit_received)
 	mana.denied.connect(feedback.mana_denied)

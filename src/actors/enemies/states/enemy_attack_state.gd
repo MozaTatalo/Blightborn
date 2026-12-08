@@ -117,7 +117,7 @@ func _start_phase(phase: Phase) -> void:
 			_phase_time_left = _windup
 			_aim_point = enemy.target_position() if enemy.has_target() else enemy.global_position + enemy.facing * _move.engage
 			enemy.play_animation(_windup_animation())
-			Sfx.play(&"growl", -6.0)
+			EnemySounds.play(enemy, _windup_animation())
 		Phase.ACTIVE:
 			_phase_time_left = _move.active
 			enemy.windup_progress = 0.0
@@ -144,7 +144,7 @@ func _start_phase(phase: Phase) -> void:
 			if _move.lunge >= 200.0:
 				Vfx.dust(enemy.global_position, 3)
 			enemy.play_animation(_anim(&"strike"))
-			Sfx.play(&"enemy_swing", -6.0)
+			EnemySounds.play(enemy, _anim(&"strike"))
 		Phase.GAP:
 			_phase_time_left = _move.hit_gap
 			enemy.hitbox.deactivate()
@@ -186,6 +186,7 @@ func _cast() -> void:
 			# O monte de terra chegou: surge ali e o golpe pega quem está em cima.
 			_set_hidden(false)
 			enemy.play_animation(&"spawn")
+			EnemySounds.play(enemy, &"spawn")
 			enemy.hitbox.knockdown = true
 			enemy.hitbox.use_box(Rect2(-48.0, -96.0, 96.0, 96.0))
 			enemy.hitbox.activate(roundi(enemy.attack_damage * _move.damage_scale),
@@ -237,4 +238,4 @@ func _spit() -> void:
 	else:
 		AcidSpit.spawn(enemy, enemy.spit_aim, damage, knockback)
 	enemy.play_animation(AcidSpit.ANIMATION)
-	Sfx.play(&"enemy_swing", -10.0)
+	EnemySounds.play(enemy, AcidSpit.ANIMATION)

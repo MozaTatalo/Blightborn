@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://src/actors/enemies/moves/bone_shot.tres" id="4_shot"]
 
 [node name="Watcher" instance=ExtResource("1_roamer")]
+voice = &"watcher"
 moves = Array[ExtResource("2_move")]([ExtResource("3_stab"), ExtResource("4_shot")])
 keep_away = 170.0
 move_speed = 54.0

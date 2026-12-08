@@ -29,6 +29,8 @@ const LEAP_SHOT_DELAY := 0.5
 ## Facção: quem é de facções diferentes se ataca (a praga e os Saqueadores
 ## brigam entre si), e todos atacam o herói.
 @export var faction: StringName = &"plague"
+## Voz: qual jogo de sons ele usa (ver [EnemySounds]).
+@export var voice: StringName = &"husk"
 
 @export_group("Movimento")
 @export var move_speed: float = 46.0

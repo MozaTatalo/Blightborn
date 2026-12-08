@@ -61,5 +61,5 @@ func _choose(row: Dictionary) -> void:
 		return
 	Profile.select_hero(hero_id)
 	Profile.select_class(hero_id, class_id)
-	Sfx.play(&"bell", -8.0)
+	Sfx.play(&"ui_confirm", -8.0)
 	SceneFlow.go_to_lobby()

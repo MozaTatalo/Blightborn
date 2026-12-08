@@ -133,7 +133,7 @@ func _move_rows(rows: int) -> void:
 				_row += rows
 	if _focus == Focus.NODES and last < 0:
 		_focus = Focus.TABS
-	Sfx.play(&"step", -10.0)
+	Sfx.play(&"ui_move", -10.0)
 	queue_redraw()
 
 
@@ -151,7 +151,7 @@ func _move_columns(columns: int) -> void:
 			# Entra pela coluna do lado de onde veio.
 			_column = 0 if columns > 0 else maxi(_columns.size() - 1, 0)
 			_row = mini(_row, maxi(_column_size(_column) - 1, 0))
-	Sfx.play(&"step", -10.0)
+	Sfx.play(&"ui_move", -10.0)
 	queue_redraw()
 
 
@@ -160,7 +160,7 @@ func _buy() -> void:
 		_move_rows(1)
 		return
 	var done := HeroProgress.respec(_hero_data.id) if _focus == Focus.RESPEC else HeroProgress.buy(_hero_data.id, _current())
-	Sfx.play(&"bell" if done else &"deny", -8.0 if done else -6.0)
+	Sfx.play(&"ui_confirm" if done else &"deny", -8.0 if done else -6.0)
 	if done:
 		refresh()
 

@@ -11,6 +11,7 @@ func enter(_msg: Dictionary = {}) -> void:
 	hero.input_buffer.clear()
 	_time_left = hero.getup_time
 	hero.play_animation(&"getup")
+	hero.feedback.got_up()
 
 
 func exit() -> void:

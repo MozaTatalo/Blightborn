@@ -49,12 +49,12 @@ func _choose(row: Dictionary) -> void:
 		LEVEL_RESET:
 			HeroProgress.reset(hero_data.id)
 	if String(row["id"]).begins_with("test:"):
-		Sfx.play(&"bell", -10.0)
+		Sfx.play(&"ui_confirm", -10.0)
 		refresh()
 		return
 	for skill: SkillData in hero_class.skills:
 		if skill.id == row["id"]:
 			var level := Profile.skill_level(hero_data.id, hero_class.id, skill)
 			Profile.set_practice_level(hero_data.id, hero_class.id, skill, level % skill.max_level() + 1)
-			Sfx.play(&"bell", -10.0)
+			Sfx.play(&"ui_confirm", -10.0)
 			refresh()

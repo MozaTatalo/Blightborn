@@ -182,6 +182,7 @@ func _pop(on_ground: bool) -> void:
 	# O golpe fica ligado mais um passo para o toque valer, e depois desliga.
 	get_tree().create_timer(0.05, false, true).timeout.connect(_hitbox.deactivate)
 	Vfx.blood(global_position, Vector2.UP, 8, ACID)
+	Sfx.play(&"spit_hit", -12.0)
 	if on_ground:
 		Vfx.stain(global_position, randf_range(5.0, 7.0), ACID_DARK)
 	queue_redraw()

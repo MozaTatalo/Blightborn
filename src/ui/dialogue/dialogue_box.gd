@@ -57,7 +57,7 @@ func play(lines: Array[Dictionary]) -> void:
 	if hero:
 		hero.velocity = Vector2.ZERO
 		hero.process_mode = Node.PROCESS_MODE_DISABLED
-	Sfx.play(&"step", -6.0)
+	Sfx.play(&"ui_open", -8.0)
 
 
 func _process(delta: float) -> void:
@@ -89,7 +89,7 @@ func _advance() -> void:
 	if _index >= _lines.size():
 		_close()
 	else:
-		Sfx.play(&"step", -10.0)
+		Sfx.play(&"ui_move", -10.0)
 
 
 func _close() -> void:

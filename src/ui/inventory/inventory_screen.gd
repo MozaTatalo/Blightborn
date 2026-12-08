@@ -132,13 +132,14 @@ func open() -> void:
 		var health: Node = _hero.get(&"health")
 		if health != null and not health.is_connected(&"damaged", _on_hero_damaged):
 			health.connect(&"damaged", _on_hero_damaged)
-	Sfx.play(&"step", -4.0)
+	Sfx.play(&"ui_open", -6.0)
 
 
 func close() -> void:
 	if not visible:
 		return
 	visible = false
+	Sfx.play(&"ui_back", -8.0)
 	remove_from_group(Interactable.MODAL_GROUP)
 	closed.emit()
 	var hero := _hero
@@ -272,7 +273,7 @@ func _set_tab(tab: int) -> void:
 		_slot = column[mini(row, column.size() - 1)]
 	elif _side == Pane.BIG:
 		_slot = TAB_BIG[_tab]
-	Sfx.play(&"step", -6.0)
+	Sfx.play(&"ui_move", -6.0)
 
 
 ## Anda pela tela: abas no alto, as duas colunas de casas, a casa grande
@@ -329,7 +330,7 @@ func _step(direction: Vector2i) -> void:
 				_cell = row * BAG_COLUMNS + column
 				_scroll = clampi(_scroll, row - BAG_VISIBLE_ROWS + 1, row)
 	if before != [_side, _slot, _cell, _tab]:
-		Sfx.play(&"step", -10.0)
+		Sfx.play(&"ui_move", -10.0)
 
 
 func _go_to_bag(row: int) -> void:
@@ -350,7 +351,7 @@ func _confirm() -> void:
 		Sfx.play(&"deny", -6.0)
 		return
 	var done := Profile.unequip(_slot) if _side != Pane.BAG else Profile.equip(entry["id"])
-	Sfx.play(&"step" if done else &"deny", -2.0 if done else -6.0)
+	Sfx.play(&"ui_confirm" if done else &"ui_deny", -4.0 if done else -6.0)
 
 
 func _say(text: String) -> void:

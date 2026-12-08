@@ -53,7 +53,7 @@ func open(instant: bool = false) -> void:
 		_risen = 1.0
 		queue_redraw()
 		return
-	Sfx.play(&"bell", -8.0)
+	Sfx.play(&"gate_open", -6.0)
 	set_process(true)
 
 

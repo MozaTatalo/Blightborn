@@ -9,6 +9,7 @@ size = Vector2(20, 60)
 size = Vector2(50, 88)
 
 [node name="Warden" instance=ExtResource("1_colossus")]
+voice = &"colossus"
 move_speed = 46.0
 attack_damage = 20
 xp_reward = 60

@@ -51,7 +51,7 @@ func _build() -> void:
 
 func _choose(row: Dictionary) -> void:
 	Net.request({"do": "work_give", "id": row["id"], "amount": HANDFUL})
-	Sfx.play(&"step", -2.0)
+	Sfx.play(&"ui_buy", -4.0)
 
 
 func _on_changed() -> void:

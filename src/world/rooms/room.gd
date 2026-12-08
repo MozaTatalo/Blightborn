@@ -36,6 +36,8 @@ func _ready() -> void:
 	if not RunRecord.in_run:
 		RunRecord.begin_run()
 	WorldState.room_id = layout.id
+	Sfx.ground = &"dirt" if layout.floor == &"earth" else &"stone"
+	Sfx.set_ambience(&"ambience_world" if layout.open_sky else &"ambience_crypt")
 	# Sala de missão não conta: o mapa só mostra aonde se chegou andando.
 	if WorldState.mission_id == &"":
 		Profile.explore(layout.id)

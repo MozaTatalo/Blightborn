@@ -50,6 +50,6 @@ func _use_bandage() -> void:
 		Sfx.play(&"deny", -6.0)
 		return
 	hero.health.heal(SupplyCatalog.BANDAGE_HEAL)
-	Sfx.play(&"evade", -6.0)
+	Sfx.play(&"bandage", -6.0)
 	Vfx.ring(hero.global_position, Color(0.85, 0.8, 0.7), 20.0)
 	Vfx.damage_number(hero.global_position, SupplyCatalog.BANDAGE_HEAL, Color(0.6, 0.85, 0.5))

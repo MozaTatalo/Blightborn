@@ -21,14 +21,14 @@ func _build() -> void:
 
 func _choose(row: Dictionary) -> void:
 	var hero_id: StringName = row["id"]
-	Sfx.play(&"step", -6.0)
+	Sfx.play(&"ui_confirm", -6.0)
 	await close()
 	var hero_data := HeroRoster.find(hero_id)
 	if hero_data.classes.size() == 1:
 		if hero_id != Profile.selected_hero:
 			Profile.select_hero(hero_id)
 			Profile.select_class(hero_id, hero_data.classes[0].id)
-			Sfx.play(&"bell", -8.0)
+			Sfx.play(&"ui_confirm", -8.0)
 			SceneFlow.go_to_lobby()
 		return
 	if class_menu:

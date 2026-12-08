@@ -65,13 +65,14 @@ func open() -> void:
 		hero.process_mode = Node.PROCESS_MODE_DISABLED
 	refresh()
 	selected = _first_selectable()
-	Sfx.play(&"step", -4.0)
+	Sfx.play(&"ui_open", -6.0)
 
 
 func close() -> void:
 	if not visible:
 		return
 	visible = false
+	Sfx.play(&"ui_back", -8.0)
 	remove_from_group(Interactable.MODAL_GROUP)
 	closed.emit()
 	# Solta o herói só no quadro seguinte: o aperto que fechou o menu não
@@ -146,7 +147,7 @@ func _step(direction: int) -> void:
 			break
 	if index != selected:
 		selected = index
-		Sfx.play(&"step", -10.0)
+		Sfx.play(&"ui_move", -10.0)
 		queue_redraw()
 
 

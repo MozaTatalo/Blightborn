@@ -16,6 +16,8 @@ const ULTIMATE_FREEZE := 0.32
 var muted: bool = false
 
 var _hero: Hero
+var _ember_ready: bool = false
+var _ember_sound_at: int = -100000
 
 
 func _init(hero: Hero) -> void:
@@ -25,7 +27,7 @@ func _init(hero: Hero) -> void:
 func mana_denied() -> void:
 	if muted:
 		return
-	Sfx.play(&"deny", -6.0)
+	Sfx.play(&"ui_deny", -6.0)
 
 
 func jumped(from_air: bool) -> void:
@@ -33,7 +35,7 @@ func jumped(from_air: bool) -> void:
 		return
 	if from_air:
 		Vfx.ring(_hero.global_position, Color(0.8, 0.85, 0.9, 0.7), 12.0)
-	Sfx.play(&"dodge", -10.0, 1.5 if from_air else 1.3)
+	Sfx.play(&"jump", -10.0, 1.12 if from_air else 1.0)
 	Vfx.dust(_hero.global_position, 3)
 
 
@@ -41,7 +43,7 @@ func landed() -> void:
 	if muted:
 		return
 	Vfx.dust(_hero.global_position, 3)
-	Sfx.play(&"step", -8.0)
+	Sfx.play(&"land", -9.0)
 
 
 ## Mergulho do ar bateu no chão: impacto (poeira, faísca e um tranco curto).
@@ -49,7 +51,8 @@ func dive_landed() -> void:
 	if muted:
 		return
 	GameFeel.shake(0.45)
-	Sfx.play(&"hit_heavy", -6.0, 0.9)
+	# Sem som de lâmina no chão (Italo, 2026-12-08): só a queda pesada.
+	Sfx.play(&"land", -3.0, 0.85)
 	Vfx.dust(_hero.global_position + _hero.facing * 10.0, 7)
 	Vfx.sparks(_hero.global_position + _hero.facing * 12.0, Vector2.UP, 6)
 
@@ -57,7 +60,7 @@ func dive_landed() -> void:
 func stepped(sprinting: bool) -> void:
 	if muted:
 		return
-	Sfx.play(&"step", -9.0 if sprinting else -12.0)
+	Sfx.play(Sfx.footstep(), -11.0 if sprinting else -14.0)
 	Vfx.dust(_hero.global_position, 4 if sprinting else 2)
 
 
@@ -144,7 +147,7 @@ func damaged(amount: int, knock_dir: Vector2) -> void:
 		return
 	GameFeel.hitstop(0.1)
 	GameFeel.shake(0.55)
-	Sfx.play(&"hurt")
+	Sfx.play(&"hurt_impact", -2.0)
 	Vfx.blood(_hero.global_position + Vector2(0, -12), knock_dir, 10)
 	Vfx.damage_number(_hero.global_position, amount, Color(0.95, 0.25, 0.2), true)
 
@@ -154,7 +157,7 @@ func knocked_down() -> void:
 	if muted:
 		return
 	GameFeel.shake(0.35)
-	Sfx.play(&"hit_heavy", -8.0, 0.7)
+	Sfx.play(&"knockdown", -6.0)
 	Vfx.dust(_hero.global_position, 7)
 
 
@@ -170,6 +173,34 @@ func died() -> void:
 func leveled_up() -> void:
 	if muted:
 		return
-	Sfx.play(&"bell", -4.0, 1.25)
+	Sfx.play(&"level_up", -4.0)
 	Vfx.ring(_hero.global_position + Vector2(0, -14), _hero.data.glow_color, 40.0)
 	Vfx.embers(_hero.global_position + Vector2(0, -14), 14)
+
+
+## A brasa da vez encheu: estalo de fogo (no máximo um a cada meio segundo,
+## para a correção da rede não repetir o som).
+func signature_changed(ready: bool) -> void:
+	var was := _ember_ready
+	_ember_ready = ready
+	if muted or not ready or was:
+		return
+	var now := Time.get_ticks_msec()
+	if now - _ember_sound_at < 500:
+		return
+	_ember_sound_at = now
+	Sfx.play(&"ember_gain", -6.0)
+
+
+## Mais um degrau da escada de mão.
+func climbed_rung() -> void:
+	if muted:
+		return
+	Sfx.play(&"climb", -14.0)
+
+
+## Levantou depois de derrubado.
+func got_up() -> void:
+	if muted:
+		return
+	Sfx.play(&"getup", -10.0)

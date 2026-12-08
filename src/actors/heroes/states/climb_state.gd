@@ -6,7 +6,11 @@ extends HeroState
 ## Não guarda nada: a escada é achada de novo a cada passo pela posição, e
 ## por isso a correção da rede pode refazer os passos sem estado extra.
 
+## A cada quantos pixels de escada toca o som de um degrau.
+const RUNG_SOUND_EVERY := 14.0
+
 var _moving: bool = false
+var _rung_travel: float = 0.0
 
 
 func enter(_msg: Dictionary = {}) -> void:
@@ -51,6 +55,10 @@ func physics_update(delta: float) -> void:
 		hero.global_position = Vector2(at.x, foot.y)
 		_stand()
 		return
+	_rung_travel += absf(at.y - hero.global_position.y)
+	if _rung_travel >= RUNG_SOUND_EVERY:
+		_rung_travel = 0.0
+		hero.feedback.climbed_rung()
 	hero.global_position = at
 	hero.grounded = false
 	var moving := way != 0.0

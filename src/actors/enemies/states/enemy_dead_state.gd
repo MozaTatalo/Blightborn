@@ -14,7 +14,7 @@ func enter(_msg: Dictionary = {}) -> void:
 	enemy.collision_layer = 0
 	enemy.velocity = enemy.velocity_toward(enemy.last_hit_direction, enemy.last_hit_knockback * 1.4)
 	enemy.play_animation(&"dead")
-	Sfx.play(&"enemy_death", -4.0)
+	EnemySounds.play(enemy, &"dead")
 
 
 func physics_update(delta: float) -> void:

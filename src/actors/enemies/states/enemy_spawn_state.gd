@@ -11,7 +11,7 @@ func enter(_msg: Dictionary = {}) -> void:
 	_time_left = DURATION
 	enemy.hurtbox.set_invulnerable(&"spawn", true)
 	enemy.play_animation(&"spawn")
-	Sfx.play(&"spawn", -10.0)
+	EnemySounds.play(enemy, &"spawn")
 	Vfx.dust(enemy.global_position, 8)
 
 
