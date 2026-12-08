@@ -60,6 +60,20 @@ const KIND_FILL := {
 	Kind.GLOBAL_BOSS: Color(0.22, 0.06, 0.06),
 	Kind.RAID: Color(0.13, 0.09, 0.20),
 }
+## Estado da raid para quem olha o mapa (pedido do Italo, 2026-12-08):
+## feita = ✓, liberada e ainda não feita = cadeado aberto, trancada = fechado.
+enum RaidState { DONE, OPEN, LOCKED }
+const RAID_LEGEND := {
+	RaidState.DONE: "feita",
+	RaidState.OPEN: "liberada",
+	RaidState.LOCKED: "trancada",
+}
+## ✓ em osso claro; cadeados em ferro (o aberto mais claro, chama o olho).
+const RAID_BADGE := {
+	RaidState.DONE: Color(0.86, 0.82, 0.70),
+	RaidState.OPEN: Color(0.80, 0.76, 0.66),
+	RaidState.LOCKED: Color(0.50, 0.48, 0.47),
+}
 const KIND_LEGEND := {
 	Kind.REFUGE: "Refúgio",
 	Kind.GLOBAL_BOSS: "Chefe global",
@@ -271,6 +285,12 @@ func _draw() -> void:
 	for room_id: StringName in _chart.rooms:
 		if knows(room_id):
 			_draw_room(room_id)
+	# O selo do estado das raids, no canto de cima da sala, por fora, por cima de tudo.
+	for room_id: StringName in _chart.rooms:
+		var state := raid_state(room_id) if knows(room_id) else -1
+		if state >= 0:
+			var box := _room_rect(room_id)
+			_raid_badge(Vector2(box.end.x + 1.0, box.position.y - 2.0), state)
 	_draw_hero()
 
 	var details_top := panel.end.y - DETAILS
@@ -357,6 +377,9 @@ func _draw_room(room_id: StringName) -> void:
 			_icon_raid(mark.clamp(box.position + Vector2(4, 4), box.end - Vector2(4, 4)), KIND_COLOR[Kind.RAID])
 	# Só a sala escolhida leva o nome: as salas são pequenas demais para todos.
 	if room_id == _selected:
+		var name_width := _font.get_string_size(_chart.title_of(room_id).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
+		# Tarja escura atrás do nome, para ele não se misturar com a sala vizinha.
+		draw_rect(Rect2(box.get_center().x - name_width * 0.5 - 3.0, box.position.y - 14.0, name_width + 6.0, 10.0), Color(PLATE, 0.92))
 		_text(_chart.title_of(room_id).to_upper(), Vector2(box.get_center().x - 120.0, box.position.y - 6.0), 240.0,
 			HORIZONTAL_ALIGNMENT_CENTER, 8, KIND_COLOR.get(kind, EMBER if here else TEXT))
 
@@ -414,6 +437,50 @@ func kind_of(room_id: StringName) -> Kind:
 	return Kind.COMMON
 
 
+## A raid da fogueira desta sala, para a conta de quem joga; -1 se não há.
+func raid_state(room_id: StringName) -> int:
+	var layout: RoomLayout = _chart.layouts.get(room_id)
+	if layout == null or layout.raid_fire.is_empty():
+		return -1
+	var mission := MissionCatalog.find(StringName(str(layout.raid_fire.get("mission", ""))))
+	if mission == null:
+		return -1
+	if Profile.state.mission_count(mission.id) > 0:
+		return RaidState.DONE
+	return RaidState.OPEN if mission.unlocked(Profile.state) else RaidState.LOCKED
+
+
+func _raid_badge(at: Vector2, state: int) -> void:
+	var color: Color = RAID_BADGE[state]
+	if state == RaidState.DONE:
+		_icon_check(at, color)
+	else:
+		_icon_lock(at, color, state == RaidState.OPEN)
+
+
+## ✓ centrado em [param at].
+func _icon_check(at: Vector2, color: Color) -> void:
+	var points := PackedVector2Array([at + Vector2(-3, 0), at + Vector2(-1, 2), at + Vector2(3, -3)])
+	draw_polyline(points, Color(0, 0, 0, 0.9), 3.0)
+	draw_polyline(points, color, 1.0)
+
+
+## Cadeado centrado em [param at]; aberto = a alça solta de um lado.
+func _icon_lock(at: Vector2, color: Color, open: bool) -> void:
+	var body := Rect2(at + Vector2(-3, -1), Vector2(6, 5))
+	var lift := -2.0 if open else 0.0
+	var shackle := PackedVector2Array([at + Vector2(-2, -1 + (lift if open else 0.0)), at + Vector2(-2, -3 + lift),
+		at + Vector2(-1, -4 + lift), at + Vector2(1, -4 + lift), at + Vector2(2, -3 + lift), at + Vector2(2, -1)])
+	if open:
+		shackle = PackedVector2Array([at + Vector2(-2, -3 + lift), at + Vector2(-1, -4 + lift), at + Vector2(1, -4 + lift),
+			at + Vector2(2, -3 + lift), at + Vector2(2, -1)])
+	draw_rect(body.grow(1.0), Color(0, 0, 0, 0.9))
+	draw_polyline(shackle, Color(0, 0, 0, 0.9), 3.0)
+	draw_polyline(shackle, color, 1.0)
+	draw_rect(body, color)
+	draw_rect(Rect2(at + Vector2(-0.5, 1), Vector2(1, 1.5)), Color(0, 0, 0, 0.9))
+
+
 ## Placa escura logo atrás do bloco de salas.
 func _draw_plate() -> void:
 	var from := _on_screen(_chart_bounds.position)
@@ -441,6 +508,13 @@ func _draw_legend(left: float, baseline: float) -> void:
 		var label: String = KIND_LEGEND[kind]
 		_text(label, Vector2(x + 13.0, baseline), 120.0, HORIZONTAL_ALIGNMENT_LEFT, 8, TEXT)
 		x += 13.0 + _font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x + 14.0
+	# Os estados da raid, logo depois.
+	x += 6.0
+	for state: int in [RaidState.DONE, RaidState.OPEN, RaidState.LOCKED]:
+		_raid_badge(Vector2(x + 3.0, baseline - 2.0), state)
+		var label: String = RAID_LEGEND[state]
+		_text(label, Vector2(x + 9.0, baseline), 80.0, HORIZONTAL_ALIGNMENT_LEFT, 8, TEXT_DIM)
+		x += 9.0 + _font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x + 12.0
 
 
 ## Chama (Refúgio): base em [param base].
@@ -516,6 +590,12 @@ func _draw_details(left: float, top: float, width: float) -> void:
 	if boss != null:
 		var up := _boss_up(_selected, boss)
 		_text(_boss_line(_selected, boss), Vector2(left, y), width * 0.62, HORIZONTAL_ALIGNMENT_LEFT, 8, BLOOD.lightened(0.15) if up else TEXT_DIM)
+		y += 10.0
+	var raid := raid_state(_selected)
+	if raid >= 0:
+		var mission := MissionCatalog.find(StringName(str(layout.raid_fire.get("mission", ""))))
+		_text("fogueira da raid %s   ·   %s" % [mission.title, RAID_LEGEND[raid]], Vector2(left, y), width * 0.62,
+			HORIZONTAL_ALIGNMENT_LEFT, 8, KIND_COLOR[Kind.RAID] if raid != RaidState.LOCKED else TEXT_DIM)
 
 	# A região, à direita.
 	var right_y := top + 14.0

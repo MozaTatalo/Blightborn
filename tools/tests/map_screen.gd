@@ -44,8 +44,14 @@ func _on_frame() -> void:
 			root.get_node(^"WorldState").call(&"apply_global_boss", true, 64)
 		80:
 			_shot("mapa-completo")
-			_press(&"map")
+			layer.get_node(^"WorldMap").set(&"_selected", &"gravedigger_yard")
+		85:
+			_shot("mapa-raid-liberada")
+			profile.get(&"state").call(&"complete_mission", &"last_rites")
 		90:
+			_shot("mapa-raid-feita")
+			_press(&"map")
+		95:
 			print("fechado pela tecla: %s" % (not layer.call(&"is_open")))
 			quit()
 
