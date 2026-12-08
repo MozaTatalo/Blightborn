@@ -1339,5 +1339,224 @@
         "flac": "art_src/audio/brutos/ui_open/3.flac"
       }
     ]
+  },
+  {
+    "id": "level_up",
+    "prompt": "single deep church bell toll, dark cathedral reverb, sound effect",
+    "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+    "seconds": 5,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 37.3,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 1001,
+        "flac": "art_src/audio/brutos/level_up/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 1002,
+        "flac": "art_src/audio/brutos/level_up/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 1003,
+        "flac": "art_src/audio/brutos/level_up/3.flac"
+      }
+    ]
+  },
+  {
+    "id": "bell",
+    "prompt": "distant church bell toll, grim, foggy, sound effect",
+    "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+    "seconds": 5,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 36.3,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 1001,
+        "flac": "art_src/audio/brutos/bell/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 1002,
+        "flac": "art_src/audio/brutos/bell/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 1003,
+        "flac": "art_src/audio/brutos/bell/3.flac"
+      }
+    ]
+  },
+  {
+    "id": "gate_open",
+    "prompt": "heavy iron portcullis rising, rattling chains, gears, sound effect",
+    "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+    "seconds": 4,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 35.8,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 1001,
+        "flac": "art_src/audio/brutos/gate_open/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 1002,
+        "flac": "art_src/audio/brutos/gate_open/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 1003,
+        "flac": "art_src/audio/brutos/gate_open/3.flac"
+      }
+    ]
+  },
+  {
+    "id": "gate_close",
+    "prompt": "heavy iron gate slamming shut, metal clang, chains, sound effect",
+    "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+    "seconds": 3,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 36.0,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 1001,
+        "flac": "art_src/audio/brutos/gate_close/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 1002,
+        "flac": "art_src/audio/brutos/gate_close/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 1003,
+        "flac": "art_src/audio/brutos/gate_close/3.flac"
+      }
+    ]
+  },
+  {
+    "id": "pickup_ash",
+    "prompt": "soft magical ash whisper, faint ember sparkle, sound effect",
+    "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+    "seconds": 1.2,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 47.9,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 1001,
+        "flac": "art_src/audio/brutos/pickup_ash/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 1002,
+        "flac": "art_src/audio/brutos/pickup_ash/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 1003,
+        "flac": "art_src/audio/brutos/pickup_ash/3.flac"
+      },
+      {
+        "n": 4,
+        "seed": 1004,
+        "flac": "art_src/audio/brutos/pickup_ash/4.flac"
+      }
+    ]
+  },
+  {
+    "id": "fire_loop",
+    "prompt": "campfire crackling steadily, wood burning, embers, sound effect",
+    "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+    "seconds": 12,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 23.9,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 1001,
+        "flac": "art_src/audio/brutos/fire_loop/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 1002,
+        "flac": "art_src/audio/brutos/fire_loop/2.flac"
+      }
+    ]
+  },
+  {
+    "id": "ambience_world",
+    "prompt": "dark desolate wind howling through ruins, distant crows, eerie, sound effect",
+    "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+    "seconds": 30,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 24.0,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 1001,
+        "flac": "art_src/audio/brutos/ambience_world/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 1002,
+        "flac": "art_src/audio/brutos/ambience_world/2.flac"
+      }
+    ]
+  },
+  {
+    "id": "ambience_refuge",
+    "prompt": "quiet camp at night, small fire crackle, distant wind, faint metal clinks, sound effect",
+    "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+    "seconds": 30,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 24.0,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 1001,
+        "flac": "art_src/audio/brutos/ambience_refuge/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 1002,
+        "flac": "art_src/audio/brutos/ambience_refuge/2.flac"
+      }
+    ]
+  },
+  {
+    "id": "ambience_crypt",
+    "prompt": "underground crypt ambience, dripping water, low rumble, eerie hollow wind, sound effect",
+    "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+    "seconds": 30,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 24.2,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 1001,
+        "flac": "art_src/audio/brutos/ambience_crypt/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 1002,
+        "flac": "art_src/audio/brutos/ambience_crypt/2.flac"
+      }
+    ]
   }
 ]
