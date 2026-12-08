@@ -659,9 +659,10 @@ func _draw_silhouette(rect: Rect2, slot: int) -> void:
 		_slot_art[slot] = load(path) as Texture2D if ResourceLoader.exists(path) else null
 	if _slot_art[slot] != null:
 		var art: Texture2D = _slot_art[slot]
-		var fit := minf(rect.size.x / art.get_width(), rect.size.y / art.get_height())
+		# A arte ocupa quase todo o engaste (o rect chega já recuado 4 px).
+		var fit := minf((rect.size.x + 6.0) / art.get_width(), (rect.size.y + 6.0) / art.get_height())
 		var art_size := Vector2(art.get_width(), art.get_height()) * fit
-		draw_texture_rect(art, Rect2(rect.get_center() - art_size * 0.5, art_size), false, Color(1, 1, 1, 0.5))
+		draw_texture_rect(art, Rect2(rect.get_center() - art_size * 0.5, art_size), false)
 		return
 	# Desenhos à mão num quadrado 0..1 (a casa grande estica na altura).
 	var box := rect
