@@ -25,12 +25,12 @@ Pedido do Italo em 2026-12-08: levantar todos os atributos que um personagem pod
 
 ## Como cada um funciona (decidido pelo Italo em 2026-12-08)
 
-**O que o herói tem no nível 1 e o que sobe por nível:** só Vida Máxima, Dano de Ataque, Dano Especial e Defesa têm valor de partida e sobem a cada nível. **A Chance Crítica começa em 5%** (Italo, 2026-12-08). Os outros 4 começam em 0 (sem bônus de dano crítico, mana, cooldown ou recuperação). Nenhum dos 5 sobe por nível: eles só crescem com equipamento.
+**O que o herói tem no nível 1 e o que sobe por nível:** só Vida Máxima, Dano de Ataque, Dano Especial e Defesa têm valor de partida e sobem a cada nível. **O Dano Crítico começa em +5%** (Italo, 2026-12-08). Os outros 4 começam em 0: **Chance Crítica 0%** (o herói só crita com equipamento), mana, cooldown e recuperação. Nenhum dos 5 sobe por nível: eles só crescem com equipamento.
 
 1. **Vida Máxima**: número. Sobe por nível. Sugestão provisória: 100 no nível 1, +5 por nível.
 2. **Dano de Ataque / Dano Especial** ✅: número. Sobe por nível (sugestão: 10 no nível 1, +1 por nível). Cada golpe tem um **peso escondido** que multiplica o número (1º corte 80%, 2º corte 100%, pesado 180%, corte de lado 110%, mergulho 120%; cada habilidade com o seu peso sobre o Dano Especial).
-3. **Chance Crítica** ✅: %. Começa em **5%** e **não tem teto**. Até 100% é a chance de crítico. Acima de 100% todo golpe é crítico e o que passar vira chance de **crítico de 2º nível**. Acima de 200% vira chance de **3º nível**. Cada nível tem cor e número próprios na tela. **A queimadura nunca é crítica.**
-4. **Dano Crítico** ✅: %, é o bônus do crítico. **Teto +100%** (crítico = 2x). O 2º nível aplica o bônus duas vezes e o 3º, três vezes (com +100%: 2x, 4x, 8x).
+3. **Chance Crítica** ✅: %. Começa em **0%** e **não tem teto**. Até 100% é a chance de crítico. Acima de 100% todo golpe é crítico e o que passar vira chance de **crítico de 2º nível**. Acima de 200% vira chance de **3º nível**. Cada nível tem cor e número próprios na tela. **A queimadura nunca é crítica.**
+4. **Dano Crítico** ✅: %, é o bônus do crítico. Começa em **+5%** e tem **teto +100%** (crítico = 2x). O 2º nível aplica o bônus duas vezes e o 3º, três vezes (com +100%: 2x, 4x, 8x).
 5. **Defesa** ✅: número. Sobe por nível (sugestão: 0 no nível 1, +1 por nível). Dano recebido × **100 / (100 + Defesa)**: 100 de Defesa corta metade, e nunca chega a imunidade.
 6. **Ganho de Mana** ✅: %. **Teto +100%**: cada golpe passa a dar no máximo o dobro da mana de hoje.
 7. **Cooldown** ✅: %. **Teto 100%**, contado como **recarga = tempo ÷ (1 + Cooldown)**: 100% = recarga 2x mais rápida (18 s viram 9 s), nunca zera. Os tempos das habilidades vão ser revistos (Italo pediu para balancear um pouco melhor).
@@ -40,9 +40,8 @@ Pedido do Italo em 2026-12-08: levantar todos os atributos que um personagem pod
 
 ## ⏳ Pendências
 
-1. **O crítico com Dano Crítico 0.** Como o herói começa com 0 em tudo, uma peça que dê só Chance Crítica faz um crítico que não dá dano nenhum a mais. Sugestão: o crítico sempre dá pelo menos +50% fixo, e o atributo Dano Crítico soma em cima disso até +100% a mais (no máximo 2,5x). Outra saída é toda peça com chance crítica vir também com um pouco de dano crítico.
-2. **Casas de equipamento:** o Italo vai definir primeiro quais campos de equipamento existem e depois o que cada um dá.
-3. **Os números por nível** (Vida +5, Ataque +1, Especial +1, Defesa +1) são provisórios e devem ser ajustados jogando.
+1. **Casas de equipamento:** o Italo vai definir primeiro quais campos de equipamento existem e depois o que cada um dá.
+2. **Os números por nível** (Vida +5, Ataque +1, Especial +1, Defesa +1) são provisórios e devem ser ajustados jogando.
 
 ## Árvore só com destraves (decisão do Italo, 2026-12-08)
 
