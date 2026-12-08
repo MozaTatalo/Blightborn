@@ -27,7 +27,7 @@ Pedido do Italo em 2026-12-08: levantar todos os atributos que um personagem pod
 
 1. **Vida Máxima**: soma direto (Aurélio base 100).
 2. **Dano de Ataque / Dano Especial como número**: o número da ficha é a base, e cada golpe tem um **peso** próprio (escondido). Ex.: Dano de Ataque 10 → 1º corte 80% = 8, 2º 100% = 10, pesado 180% = 18. Sem isso, "+5 de dano" daria +60% no corte fraco e +3% no golpe de 220 da Pira, e habilidade de muitas batidas pequenas ficaria quebrada. Hoje os golpes já têm dano fixo (8, 10, 18; habilidades de 8 a 220), então os pesos saem direto desses números.
-3. **Chance Crítica**: começa em **5%** e **não tem teto** (Italo, 2026-12-08: pode e deve passar de 100%). Falta definir o que o excedente acima de 100% faz (ver pontos para confirmar).
+3. **Chance Crítica**: começa em **5%** e **não tem teto** (Italo, 2026-12-08: pode e deve passar de 100%). Acima de 100% (✅ Italo, 2026-12-08) todo golpe é crítico e o excedente vira chance de **crítico de 2º nível**, com cor e número próprios. Ex.: 130% = sempre crítico + 30% de chance de 2º nível. Proposta de conta: o 2º nível aplica o Dano Crítico duas vezes (150% → 2,25x). A mesma regra pode seguir para 3º nível acima de 200%.
 4. **Dano Crítico**: começa em **150%** (crítico = 1,5x). Sugiro teto 250%.
 5. **Defesa como número** (✅ aprovado pelo Italo): dano recebido × **100 / (100 + Defesa)**. 50 de Defesa = leva 67%; 100 = 50%; 300 = 25%. Nunca chega a zero (sem imunidade), e cada ponto vale um pouco menos que o anterior.
 6. **Ganho de Mana**: % a mais sobre a mana por golpe. Sugiro teto +60%.
@@ -37,7 +37,7 @@ Pedido do Italo em 2026-12-08: levantar todos os atributos que um personagem pod
 ## Pontos do Italo para confirmar
 
 - Os pesos por golpe (item 2).
-- Crítico acima de 100%: o que o excedente faz (sugestão: vira chance de crítico mais forte, de segundo nível).
+- Quanto o crítico de 2º nível multiplica (proposta: Dano Crítico aplicado duas vezes) e se existe 3º nível acima de 200%.
 - Os outros tetos (dano crítico 250%, cooldown 30%, ganho de mana +60%, regeneração 1%/s).
 - Crítico vale para a queimadura (dano que vai pingando)? Sugiro **não**: só golpe direto.
 - A curva de crescimento por nível (quanto cada nível dá de Vida, Ataque, Especial e Defesa).
