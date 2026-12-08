@@ -63,7 +63,9 @@ func _process(delta: float) -> void:
 				elif ask.has("open"):
 					# Teste de tela: abre o menu com este nome na cena.
 					var menu := get_tree().current_scene.find_child(str(ask["open"]), true, false)
-					if menu != null:
+					if menu != null and ask.has("tab"):
+						menu.call(&"open_tab", StringName(str(ask["tab"])))
+					elif menu != null:
 						menu.call(&"open")
 				else:
 					Net.request(ask)

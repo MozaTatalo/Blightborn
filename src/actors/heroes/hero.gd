@@ -706,7 +706,9 @@ func _apply_data() -> void:
 	dodge_speed = _tuning[1] * (1.0 + stats.value(&"dodge_reach"))
 	perfect_dodge_mana = _tuning[2] + stats.value(&"perfect_mana")
 	(get_node(^"Visual") as SheetVisual).sheet_path = c.sheet_path
-	(get_node(^"HealthComponent") as HealthComponent).max_health = c.max_health + roundi(stats.value(&"max_health"))
+	var health_node := get_node(^"HealthComponent") as HealthComponent
+	health_node.max_health = c.max_health + roundi(stats.value(&"max_health"))
+	health_node.damage_taken_mult = stats.damage_taken_mult()
 	(get_node(^"Hitbox") as Hitbox).reach = c.reach
 	var hit_shape := get_node(^"Hitbox/Shape") as CollisionShape2D
 	var circle := CircleShape2D.new()

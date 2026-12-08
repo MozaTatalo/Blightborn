@@ -8,6 +8,15 @@ extends RefCounted
 ## não soma nada: cada grau é um nível a mais da habilidade.
 ## Desenho em docs/04_Sistemas/Niveis e Arvore de Habilidades.md.
 
+## Abas da tela de evolução (ver [TreeMenu]): cada nó mora em uma.
+const TAB_SKILLS := &"skills"
+const TAB_COMBOS := &"combos"
+const TAB_ATTRIBUTES := &"attributes"
+const TABS: Array[StringName] = [TAB_SKILLS, TAB_COMBOS, TAB_ATTRIBUTES]
+const TAB_TITLES: Dictionary[StringName, String] = {
+	TAB_SKILLS: "Habilidades", TAB_COMBOS: "Golpes", TAB_ATTRIBUTES: "Atributos",
+}
+
 ## Ramo onde ficam os nós das habilidades da classe.
 const SKILL_BRANCH := "Habilidades"
 ## Nível mínimo do herói para cada grau, por degrau da habilidade (I a IV).
@@ -22,8 +31,14 @@ var id: StringName
 var title: String
 ## Texto para o jogador; "%s" vira o valor por grau.
 var description: String
-## Ramo da árvore (uma coluna na tela).
+## Aba da tela onde o nó aparece ([constant TABS]).
+var tab: StringName = TAB_SKILLS
+## Ramo da árvore (uma coluna dentro da aba).
 var branch: String
+## Golpe que o nó desbloqueia ([constant ClassData.SIDE], UP, DOWN ou
+## DOWN_AIR), só para a faixa do combo na aba Golpes; vazio nos outros nós.
+## Destrave de um grau só (Italo, 2026-12-07: golpe não ganha grau).
+var directional: StringName = &""
 ## Chave de [HeroStats] que o nó altera.
 var stat: StringName
 ## Quanto soma por grau.
@@ -54,6 +69,31 @@ static func make(talent_id: StringName, talent_branch: String, talent_title: Str
 		talent.costs.append(cost)
 		talent.levels.append(level)
 	return talent
+
+
+## Nó cujos graus pedem níveis diferentes: [param rank_levels] tem o nível
+## mínimo de cada grau, [param rank_costs] os pontos (um valor só = todos iguais).
+static func stepped(talent_id: StringName, talent_tab: StringName, talent_branch: String, talent_title: String,
+		talent_description: String, talent_stat: StringName, talent_amount: float, rank_levels: Array[int],
+		rank_costs: Array[int] = [1], talent_requires: StringName = &"") -> TalentData:
+	var talent := make(talent_id, talent_branch, talent_title, talent_description, talent_stat, talent_amount, 0, 0, talent_requires)
+	talent.tab = talent_tab
+	for rank: int in rank_levels.size():
+		talent.levels.append(rank_levels[rank])
+		talent.costs.append(rank_costs[mini(rank, rank_costs.size() - 1)])
+	return talent
+
+
+## Marca o nó como o destrave do golpe [param key] (encadeia com [method make]).
+func unlocks(key: StringName) -> TalentData:
+	directional = key
+	return self
+
+
+## Põe o nó na aba [param talent_tab] (encadeia com [method make]).
+func on_tab(talent_tab: StringName) -> TalentData:
+	tab = talent_tab
+	return self
 
 
 ## Nó que evolui a habilidade [param for_skill_data] da classe [param class_id]:
@@ -101,6 +141,20 @@ func text(rank: int) -> String:
 		# Mostra o que o próximo nível da habilidade faz.
 		return skill.at_level(mini(rank + 2, skill.max_level())).description
 	return description % amount_text() if description.contains("%s") else description
+
+
+## Quanto o nó já soma com [param rank] graus, como o jogador lê ("+30",
+## "+12%"); vazio se não é um nó de soma ou não tem grau.
+func total_text(rank: int) -> String:
+	if rank <= 0 or skill != null or directional != &"" or not description.contains("%s"):
+		return ""
+	var total := amount * rank
+	var sign := "-" if description.begins_with("-") else "+"
+	if description.contains("%%"):
+		return "%s%d%%" % [sign, roundi(total * 100.0)]
+	if is_equal_approx(total, roundf(total)):
+		return "%s%d" % [sign, roundi(total)]
+	return sign + ("%.1f" % total).replace(".", ",")
 
 
 ## Valor por grau como o jogador lê (frações viram porcentagem).

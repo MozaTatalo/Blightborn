@@ -10,9 +10,13 @@ extends RefCounted
 ## golpe correndo e do golpe no ar), skill_mult (dano das habilidades),
 ## dodge_haste (recarga da esquiva), dodge_reach, perfect_mana,
 ## mana_gain, cooldown_discount, start_mana (quartos de mana a mais no começo)
+## defense (fração do dano recebido que some; ver [method damage_taken_mult])
 ## e as que valem 1 quando o nó foi pego: combo_finisher, double_jump,
 ## unlock_side, unlock_rising, unlock_stab, unlock_dive (golpes direcionais, ver Hero.UNLOCK_STATS).
 ## Quem usa pergunta por [method value]; chave ausente vale 0.
+
+## Teto da defesa: nunca tira mais que esta fração do dano.
+const DEFENSE_CAP := 0.6
 
 var _values: Dictionary[StringName, float] = {}
 
@@ -52,6 +56,11 @@ static func compute(data: HeroData, loadout: HeroLoadout = null) -> HeroStats:
 func add(stat: StringName, amount: float) -> void:
 	if amount != 0.0:
 		_values[stat] = value(stat) + amount
+
+
+## Por quanto o dano recebido é multiplicado (1 = sem defesa).
+func damage_taken_mult() -> float:
+	return 1.0 - clampf(value(&"defense"), 0.0, DEFENSE_CAP)
 
 
 func value(stat: StringName) -> float:

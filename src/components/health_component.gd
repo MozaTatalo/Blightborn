@@ -17,6 +17,8 @@ var undying: bool = false
 ## Introdução: a vida desce normalmente, mas para em 1 (ninguém morre
 ## aprendendo a jogar).
 var floor_one: bool = false
+## Multiplica todo dano recebido (defesa do herói; 1 = dano cheio).
+var damage_taken_mult: float = 1.0
 var is_dead: bool:
 	get:
 		return current_health <= 0
@@ -30,6 +32,8 @@ func _ready() -> void:
 func take_damage(amount: int, source: Node = null) -> void:
 	if is_dead or amount <= 0:
 		return
+	# A defesa abate, mas todo golpe tira ao menos 1.
+	amount = maxi(roundi(amount * damage_taken_mult), 1)
 	if not undying:
 		current_health = maxi(current_health - amount, 1 if floor_one else 0)
 	damaged.emit(amount, source)
