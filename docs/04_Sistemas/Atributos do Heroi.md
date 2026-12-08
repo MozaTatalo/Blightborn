@@ -34,13 +34,21 @@ Pedido do Italo em 2026-12-08: levantar todos os atributos que um personagem pod
 7. **Cooldown**: % a menos na recarga. **Teto 30%**: a mana já limita, e recarga muito baixa vira repetir habilidade sem parar.
 8. **Recuperação de HP** (✅ aprovado pelo Italo, com a pausa): **% da vida máxima por segundo**, e **para por 5 s depois de levar dano**. Volta entre lutas, não no meio delas. Sem a pausa, a atadura (e a escassez do jogo) perde o sentido. Sugiro base 0 e teto 1%/s.
 
-## Pontos do Italo para confirmar
+## ⏳ Pendências (o que falta o Italo decidir)
 
-- Os pesos por golpe (item 2).
-- Quanto o crítico de 2º nível multiplica (proposta: Dano Crítico aplicado duas vezes, de 2,25x a 4x) e se existe 3º nível acima de 200%.
-- Os outros tetos (cooldown 30%, ganho de mana +60%, regeneração 1%/s).
-- Crítico vale para a queimadura (dano que vai pingando)? Sugiro **não**: só golpe direto.
-- A curva de crescimento por nível (quanto cada nível dá de Vida, Ataque, Especial e Defesa).
+Cada item tem a minha sugestão. Responda pelo número.
+
+1. **Peso de cada golpe no dano.** Com o mesmo Dano de Ataque, o corte fraco dá menos que o pesado. Sugestão: os pesos saem dos números de hoje: 1º corte 80%, 2º corte 100%, pesado 180%, corte de lado 110%, mergulho 120%. Nas habilidades, cada uma recebe o seu peso sobre o Dano Especial. Sem isso, um bônus fixo quebra as habilidades de muitas batidas.
+2. **Teto do Cooldown.** Sugestão: 30%.
+3. **Teto do Ganho de Mana.** Sugestão: +60%.
+4. **Teto da Recuperação de HP.** Sugestão: 1% da vida por segundo, com pausa de 5 s depois de apanhar.
+5. **Crítico na queimadura** (o dano que vai pingando). Sugestão: não, o crítico vale só para golpe direto.
+6. **Crítico de 2º nível.** Sugestão: o Dano Crítico é aplicado duas vezes (de 2,25x a 4x). Existe um 3º nível acima de 200%? Sugestão: sim, com a mesma regra.
+7. **O que cada nível dá** (1 a 80). Sugestão provisória: +5 de Vida, +1 de Dano de Ataque, +1 de Dano Especial e +1 de Defesa por nível. No nível 1: Vida 100, Ataque 10, Especial 10, Defesa 0, crítico 5%, dano crítico +50%. Crítico, mana, cooldown e recuperação vêm só de equipamento.
+8. **Que atributo cada casa de equipamento dá.** Sugestão de atributo principal por casa: Arma = Dano de Ataque ou Dano Especial; Cabeça = Defesa; Corpo = Vida; Mãos = Chance Crítica; Pés = Recuperação de HP; Amuleto = Ganho de Mana ou Cooldown; Anel = Dano Crítico. Cada peça tem ainda 1 ou 2 atributos secundários sorteados entre os 9.
+9. **Os inimigos crescem junto?** O nível sobe Ataque e Defesa, então os inimigos dos capítulos 2 e 3 precisam de mais vida e dano. Sugestão: cada capítulo tem uma faixa de nível, e os números dos inimigos são feitos para essa faixa.
+
+✅ **Já decidido:** os 9 atributos; o resto fixo; a árvore só com destraves; Defesa em número com a fórmula; Recuperação com pausa; Chance Crítica sem teto (acima de 100% vira 2º nível); Dano Crítico até +100%.
 
 ## Árvore só com destraves (decisão do Italo, 2026-12-08)
 
