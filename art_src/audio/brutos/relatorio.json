@@ -1,0 +1,393 @@
+[
+  {
+    "id": "swing_heavy",
+    "prompt": "heavy greatsword whoosh, slow powerful swing, deep air swoosh, single swipe, close foley, sound effect",
+    "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+    "seconds": 2,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 157.4,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 1001,
+        "flac": "art_src/audio/brutos/swing_heavy/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 1002,
+        "flac": "art_src/audio/brutos/swing_heavy/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 1003,
+        "flac": "art_src/audio/brutos/swing_heavy/3.flac"
+      },
+      {
+        "n": 4,
+        "seed": 1004,
+        "flac": "art_src/audio/brutos/swing_heavy/4.flac"
+      },
+      {
+        "n": 5,
+        "seed": 1005,
+        "flac": "art_src/audio/brutos/swing_heavy/5.flac"
+      },
+      {
+        "n": 6,
+        "seed": 1006,
+        "flac": "art_src/audio/brutos/swing_heavy/6.flac"
+      }
+    ]
+  },
+  {
+    "id": "hit_heavy",
+    "prompt": "heavy blade impact cutting flesh and bone, crunchy meaty thud, punchy, single hit, sound effect",
+    "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+    "seconds": 2,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 78.4,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 1001,
+        "flac": "art_src/audio/brutos/hit_heavy/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 1002,
+        "flac": "art_src/audio/brutos/hit_heavy/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 1003,
+        "flac": "art_src/audio/brutos/hit_heavy/3.flac"
+      },
+      {
+        "n": 4,
+        "seed": 1004,
+        "flac": "art_src/audio/brutos/hit_heavy/4.flac"
+      },
+      {
+        "n": 5,
+        "seed": 1005,
+        "flac": "art_src/audio/brutos/hit_heavy/5.flac"
+      },
+      {
+        "n": 6,
+        "seed": 1006,
+        "flac": "art_src/audio/brutos/hit_heavy/6.flac"
+      }
+    ]
+  },
+  {
+    "id": "step_stone",
+    "prompt": "single footstep, leather boot on stone floor, dry, close foley, sound effect",
+    "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+    "seconds": 1,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 101.4,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 1001,
+        "flac": "art_src/audio/brutos/step_stone/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 1002,
+        "flac": "art_src/audio/brutos/step_stone/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 1003,
+        "flac": "art_src/audio/brutos/step_stone/3.flac"
+      },
+      {
+        "n": 4,
+        "seed": 1004,
+        "flac": "art_src/audio/brutos/step_stone/4.flac"
+      },
+      {
+        "n": 5,
+        "seed": 1005,
+        "flac": "art_src/audio/brutos/step_stone/5.flac"
+      },
+      {
+        "n": 6,
+        "seed": 1006,
+        "flac": "art_src/audio/brutos/step_stone/6.flac"
+      },
+      {
+        "n": 7,
+        "seed": 1007,
+        "flac": "art_src/audio/brutos/step_stone/7.flac"
+      },
+      {
+        "n": 8,
+        "seed": 1008,
+        "flac": "art_src/audio/brutos/step_stone/8.flac"
+      }
+    ]
+  },
+  {
+    "id": "step_wood",
+    "prompt": "single footstep, leather boot on wooden plank floor, slight creak, close foley, sound effect",
+    "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+    "seconds": 1,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 76.6,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 1001,
+        "flac": "art_src/audio/brutos/step_wood/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 1002,
+        "flac": "art_src/audio/brutos/step_wood/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 1003,
+        "flac": "art_src/audio/brutos/step_wood/3.flac"
+      },
+      {
+        "n": 4,
+        "seed": 1004,
+        "flac": "art_src/audio/brutos/step_wood/4.flac"
+      },
+      {
+        "n": 5,
+        "seed": 1005,
+        "flac": "art_src/audio/brutos/step_wood/5.flac"
+      },
+      {
+        "n": 6,
+        "seed": 1006,
+        "flac": "art_src/audio/brutos/step_wood/6.flac"
+      }
+    ]
+  },
+  {
+    "id": "step_dirt",
+    "prompt": "single footstep, leather boot on dirt and gravel, crunchy, close foley, sound effect",
+    "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+    "seconds": 1,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 74.2,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 1001,
+        "flac": "art_src/audio/brutos/step_dirt/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 1002,
+        "flac": "art_src/audio/brutos/step_dirt/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 1003,
+        "flac": "art_src/audio/brutos/step_dirt/3.flac"
+      },
+      {
+        "n": 4,
+        "seed": 1004,
+        "flac": "art_src/audio/brutos/step_dirt/4.flac"
+      },
+      {
+        "n": 5,
+        "seed": 1005,
+        "flac": "art_src/audio/brutos/step_dirt/5.flac"
+      },
+      {
+        "n": 6,
+        "seed": 1006,
+        "flac": "art_src/audio/brutos/step_dirt/6.flac"
+      }
+    ]
+  },
+  {
+    "id": "jump",
+    "prompt": "quick jump, cloth and leather armor rustle, light chainmail jingle, short foley, sound effect",
+    "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+    "seconds": 1,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 48.4,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 1001,
+        "flac": "art_src/audio/brutos/jump/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 1002,
+        "flac": "art_src/audio/brutos/jump/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 1003,
+        "flac": "art_src/audio/brutos/jump/3.flac"
+      },
+      {
+        "n": 4,
+        "seed": 1004,
+        "flac": "art_src/audio/brutos/jump/4.flac"
+      }
+    ]
+  },
+  {
+    "id": "land",
+    "prompt": "boots landing heavily on stone floor, armor rattle, short thud foley, sound effect",
+    "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+    "seconds": 1.5,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 48.3,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 1001,
+        "flac": "art_src/audio/brutos/land/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 1002,
+        "flac": "art_src/audio/brutos/land/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 1003,
+        "flac": "art_src/audio/brutos/land/3.flac"
+      },
+      {
+        "n": 4,
+        "seed": 1004,
+        "flac": "art_src/audio/brutos/land/4.flac"
+      }
+    ]
+  },
+  {
+    "id": "dodge",
+    "prompt": "fast body roll on dirt, cloth whoosh, leather rustle, quick foley, sound effect",
+    "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+    "seconds": 1.5,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 48.2,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 1001,
+        "flac": "art_src/audio/brutos/dodge/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 1002,
+        "flac": "art_src/audio/brutos/dodge/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 1003,
+        "flac": "art_src/audio/brutos/dodge/3.flac"
+      },
+      {
+        "n": 4,
+        "seed": 1004,
+        "flac": "art_src/audio/brutos/dodge/4.flac"
+      }
+    ]
+  },
+  {
+    "id": "evade",
+    "prompt": "magical slow motion whoosh, shimmering air, ember crackle, mystical, sound effect",
+    "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+    "seconds": 2.5,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 36.1,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 1001,
+        "flac": "art_src/audio/brutos/evade/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 1002,
+        "flac": "art_src/audio/brutos/evade/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 1003,
+        "flac": "art_src/audio/brutos/evade/3.flac"
+      }
+    ]
+  },
+  {
+    "id": "knockdown",
+    "prompt": "body falling heavily on stone ground, armor and chainmail clatter, thud, sound effect",
+    "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+    "seconds": 2,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 48.2,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 1001,
+        "flac": "art_src/audio/brutos/knockdown/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 1002,
+        "flac": "art_src/audio/brutos/knockdown/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 1003,
+        "flac": "art_src/audio/brutos/knockdown/3.flac"
+      },
+      {
+        "n": 4,
+        "seed": 1004,
+        "flac": "art_src/audio/brutos/knockdown/4.flac"
+      }
+    ]
+  },
+  {
+    "id": "getup",
+    "prompt": "armored man getting up from the ground, chainmail rustle, boots scraping, sound effect",
+    "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+    "seconds": 2,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 36.3,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 1001,
+        "flac": "art_src/audio/brutos/getup/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 1002,
+        "flac": "art_src/audio/brutos/getup/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 1003,
+        "flac": "art_src/audio/brutos/getup/3.flac"
+      }
+    ]
+  }
+]
