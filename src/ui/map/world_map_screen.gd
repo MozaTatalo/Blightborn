@@ -25,9 +25,13 @@ const EMOTE_RETRY := 0.3
 const FILL := 0.45
 
 ## Fundo da carta: meio transparente, para o herói aparecer olhando o mapa por trás.
-const PANEL := Color(0.05, 0.04, 0.05, 0.62)
+## Mais fechado que antes (o cenário competia com as salas), mas ainda deixa
+## ver o herói olhando o mapa.
+const PANEL := Color(0.05, 0.04, 0.05, 0.80)
 ## Quanto o resto da tela escurece atrás da carta.
-const DIM := Color(0, 0, 0, 0.25)
+const DIM := Color(0, 0, 0, 0.40)
+## Placa ainda mais escura logo atrás das salas, para elas saltarem do fundo.
+const PLATE := Color(0.02, 0.015, 0.02, 0.70)
 const IRON_DARK := Color(0.13, 0.12, 0.13)
 const IRON := Color(0.36, 0.34, 0.35)
 const IRON_LIGHT := Color(0.56, 0.54, 0.54)
@@ -39,6 +43,28 @@ const ROOM_BACK := Color(0.10, 0.09, 0.11)
 const ROOM_SKY := Color(0.12, 0.12, 0.16)
 const STONE := Color(0.30, 0.28, 0.28)
 const LINK := Color(0.50, 0.45, 0.38)
+
+## O que a sala tem, para a cor e o ícone no mapa (pedido do Italo, 2026-12-08).
+enum Kind { COMMON, REFUGE, GLOBAL_BOSS, RAID }
+## Cor de cada tipo: moldura e ícone. Brasa = abrigo, sangue = chefe global,
+## roxo de luto = raid. Roxo e não verde-praga: verde e vermelho se confundem
+## para quem não enxerga cor; além disso cada tipo tem um ícone próprio.
+const KIND_COLOR := {
+	Kind.REFUGE: Color(0.90, 0.58, 0.24),
+	Kind.GLOBAL_BOSS: Color(0.82, 0.18, 0.14),
+	Kind.RAID: Color(0.62, 0.48, 0.84),
+}
+## Fundo da sala de cada tipo: a mesma cor, bem apagada.
+const KIND_FILL := {
+	Kind.REFUGE: Color(0.22, 0.13, 0.06),
+	Kind.GLOBAL_BOSS: Color(0.22, 0.06, 0.06),
+	Kind.RAID: Color(0.13, 0.09, 0.20),
+}
+const KIND_LEGEND := {
+	Kind.REFUGE: "Refúgio",
+	Kind.GLOBAL_BOSS: "Chefe global",
+	Kind.RAID: "Entrada de raid",
+}
 
 const PANEL_MARGIN := Vector2(20.0, 14.0)
 const HEADER := 32.0
@@ -238,6 +264,7 @@ func _draw() -> void:
 
 	_area = Rect2(left, panel.position.y + HEADER + 4.0, width, panel.size.y - HEADER - DETAILS - 8.0)
 	_scale = minf(_area.size.x / _chart_bounds.size.x, _area.size.y / _chart_bounds.size.y) * FILL
+	_draw_plate()
 	for room_id: StringName in _chart.rooms:
 		if knows(room_id):
 			_draw_links(room_id)
@@ -252,6 +279,7 @@ func _draw() -> void:
 	_text("%s %s %s %s escolher sala   ·   %s fechar" % [Controls.key(&"move_left"), Controls.key(&"move_right"),
 		Controls.key(&"move_up"), Controls.key(&"move_down"), Controls.key(&"map")],
 		Vector2(left, panel.end.y - 7.0), width, HORIZONTAL_ALIGNMENT_RIGHT, 8, TEXT_DIM)
+	_draw_legend(left, panel.end.y - 7.0)
 
 
 ## Chapa de ferro escuro com filete claro e rebites nos cantos, como a HUD.
@@ -304,10 +332,16 @@ func _draw_room(room_id: StringName) -> void:
 	var box := _room_rect(room_id)
 	var layout: RoomLayout = _chart.layouts.get(room_id)
 	var here := room_id == _current_room()
-	draw_rect(box, ROOM_SKY if layout == null or layout.open_sky else ROOM_BACK)
+	var kind := kind_of(room_id)
+	var fill: Color = KIND_FILL.get(kind, ROOM_SKY if layout == null or layout.open_sky else ROOM_BACK)
+	draw_rect(box, fill)
 	if layout == null:
 		_draw_refuge(box)
-	draw_rect(box, EMBER if here else IRON, false, 1.0)
+	var edge: Color = KIND_COLOR.get(kind, IRON)
+	if here:
+		# Onde ele está: moldura de osso por fora (não brasa, que é a cor do Refúgio).
+		draw_rect(box.grow(1.0), Color(TEXT, 0.9), false, 1.0)
+	draw_rect(box, edge, false, 1.0)
 	# Os vãos das passagens, abertos na moldura.
 	for exit: RoomExit in _chart.exits_of(room_id):
 		var middle := _on_screen(_chart.exit_point(room_id, exit))
@@ -318,10 +352,13 @@ func _draw_room(room_id: StringName) -> void:
 		_draw_selection(box)
 	if layout != null:
 		_draw_boss(room_id, layout)
+		if kind == Kind.RAID:
+			var mark := _on_screen(_chart.to_chart(room_id, layout.raid_fire.get("at", Vector2.ZERO))) + Vector2(0.0, -5.0)
+			_icon_raid(mark.clamp(box.position + Vector2(4, 4), box.end - Vector2(4, 4)), KIND_COLOR[Kind.RAID])
 	# Só a sala escolhida leva o nome: as salas são pequenas demais para todos.
 	if room_id == _selected:
 		_text(_chart.title_of(room_id).to_upper(), Vector2(box.get_center().x - 120.0, box.position.y - 6.0), 240.0,
-			HORIZONTAL_ALIGNMENT_CENTER, 8, EMBER if here else TEXT)
+			HORIZONTAL_ALIGNMENT_CENTER, 8, KIND_COLOR.get(kind, EMBER if here else TEXT))
 
 
 ## O Refúgio: o chão, a fogueira acesa e o muro.
@@ -329,8 +366,8 @@ func _draw_refuge(box: Rect2) -> void:
 	draw_line(Vector2(box.position.x, box.end.y - 1.0), Vector2(box.end.x, box.end.y - 1.0), STONE, 1.0)
 	var fire := Vector2(box.position.x + RefugeLayout.CAMP * _scale, box.end.y - 3.0).round()
 	var flicker := 0.75 + 0.25 * sin(_time * 9.0)
-	draw_circle(fire, 3.5, Color(EMBER, 0.18 * flicker))
-	draw_rect(Rect2(fire - Vector2(1.0, 1.0), Vector2(2.0, 2.0)), Color(EMBER, flicker))
+	draw_circle(fire + Vector2(0.0, -2.0), 5.0, Color(EMBER, 0.20 * flicker))
+	_icon_refuge(fire + Vector2(0.0, -1.0), Color(KIND_COLOR[Kind.REFUGE], flicker))
 
 
 func _draw_selection(box: Rect2) -> void:
@@ -351,12 +388,95 @@ func _draw_boss(room_id: StringName, layout: RoomLayout) -> void:
 	var at := _on_screen(_chart.to_chart(room_id, boss.at)) + Vector2(0.0, -5.0)
 	var up := _boss_up(room_id, boss)
 	var color := BLOOD.lightened(0.15) if up else Color(TEXT_DIM, 0.6)
-	if up and boss.global_boss:
-		var pulse := 0.5 + 0.5 * sin(_time * 4.0)
-		draw_arc(at, 5.0 + pulse * 3.0, 0.0, TAU, 20, Color(BLOOD.lightened(0.2), 0.9 - pulse * 0.7), 1.0)
+	if boss.global_boss:
+		if up:
+			var pulse := 0.5 + 0.5 * sin(_time * 4.0)
+			draw_arc(at, 6.0 + pulse * 3.0, 0.0, TAU, 20, Color(BLOOD.lightened(0.2), 0.9 - pulse * 0.7), 1.0)
+		# O chefe global leva a caveira (o tipo da sala); os outros, o losango.
+		_icon_skull(at, KIND_COLOR[Kind.GLOBAL_BOSS] if up else Color(TEXT_DIM, 0.7))
+		return
 	draw_colored_polygon(PackedVector2Array([at + Vector2(0, -4), at + Vector2(4, 0), at + Vector2(0, 4), at + Vector2(-4, 0)]),
 		Color(0, 0, 0, 0.85))
 	draw_colored_polygon(PackedVector2Array([at + Vector2(0, -3), at + Vector2(3, 0), at + Vector2(0, 3), at + Vector2(-3, 0)]), color)
+
+
+## O tipo da sala: Refúgio (sem planta), a do chefe global, a da fogueira de
+## uma raid, ou comum.
+func kind_of(room_id: StringName) -> Kind:
+	var layout: RoomLayout = _chart.layouts.get(room_id)
+	if layout == null:
+		return Kind.REFUGE
+	var boss := layout.boss()
+	if boss != null and boss.global_boss:
+		return Kind.GLOBAL_BOSS
+	if not layout.raid_fire.is_empty():
+		return Kind.RAID
+	return Kind.COMMON
+
+
+## Placa escura logo atrás do bloco de salas.
+func _draw_plate() -> void:
+	var from := _on_screen(_chart_bounds.position)
+	var plate := Rect2(from, _on_screen(_chart_bounds.end) - from).grow_individual(18.0, 26.0, 18.0, 14.0)
+	for step: int in 6:
+		draw_rect(plate.grow(18.0 - step * 3.0), Color(PLATE, PLATE.a * 0.12))
+	draw_rect(plate, PLATE)
+
+
+## Legenda dos tipos, no rodapé à esquerda.
+func _draw_legend(left: float, baseline: float) -> void:
+	var x := left
+	for kind: Kind in [Kind.REFUGE, Kind.GLOBAL_BOSS, Kind.RAID]:
+		var color: Color = KIND_COLOR[kind]
+		var at := Vector2(x + 4.0, baseline - 3.0)
+		draw_rect(Rect2(at - Vector2(5.0, 5.0), Vector2(10.0, 10.0)), KIND_FILL[kind])
+		draw_rect(Rect2(at - Vector2(5.0, 5.0), Vector2(10.0, 10.0)), color, false, 1.0)
+		match kind:
+			Kind.REFUGE:
+				_icon_refuge(at + Vector2(0.0, 2.0), color)
+			Kind.GLOBAL_BOSS:
+				_icon_skull(at, color)
+			Kind.RAID:
+				_icon_raid(at, color)
+		var label: String = KIND_LEGEND[kind]
+		_text(label, Vector2(x + 13.0, baseline), 120.0, HORIZONTAL_ALIGNMENT_LEFT, 8, TEXT)
+		x += 13.0 + _font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x + 14.0
+
+
+## Chama (Refúgio): base em [param base].
+func _icon_refuge(base: Vector2, color: Color) -> void:
+	var outline := PackedVector2Array([base + Vector2(0, -7), base + Vector2(3.5, -1.5), base + Vector2(2.5, 1),
+		base + Vector2(-2.5, 1), base + Vector2(-3.5, -1.5)])
+	draw_colored_polygon(outline, Color(0, 0, 0, 0.85 * color.a))
+	draw_colored_polygon(PackedVector2Array([base + Vector2(0, -5.5), base + Vector2(2.5, -1.5), base + Vector2(1.5, 0),
+		base + Vector2(-1.5, 0), base + Vector2(-2.5, -1.5)]), color)
+	draw_colored_polygon(PackedVector2Array([base + Vector2(0, -3), base + Vector2(1, -1), base + Vector2(-1, -1)]),
+		Color(1.0, 0.9, 0.6, color.a))
+
+
+## Caveira (chefe global), centrada em [param at].
+func _icon_skull(at: Vector2, color: Color) -> void:
+	draw_circle(at + Vector2(0, -1), 4.5, Color(0, 0, 0, 0.85))
+	draw_rect(Rect2(at + Vector2(-3, 1), Vector2(6, 4)), Color(0, 0, 0, 0.85))
+	draw_circle(at + Vector2(0, -1), 3.5, color)
+	draw_rect(Rect2(at + Vector2(-2, 1), Vector2(4, 3)), color)
+	draw_rect(Rect2(at + Vector2(-2, -2), Vector2(1.5, 1.5)), Color(0, 0, 0, 0.95))
+	draw_rect(Rect2(at + Vector2(0.5, -2), Vector2(1.5, 1.5)), Color(0, 0, 0, 0.95))
+	draw_line(at + Vector2(0, 2), at + Vector2(0, 4), Color(0, 0, 0, 0.9), 1.0)
+
+
+## Espadas cruzadas (entrada de raid), centradas em [param at].
+func _icon_raid(at: Vector2, color: Color) -> void:
+	for layer: int in 2:
+		var ink := Color(0, 0, 0, 0.9) if layer == 0 else color
+		var thick := 3.0 if layer == 0 else 1.0
+		for side: float in [-1.0, 1.0]:
+			var tip := at + Vector2(-4.0 * side, -4.0)
+			var guard := at + Vector2(2.0 * side, 2.0)
+			var across := Vector2(1.0, -side).normalized() * 2.2
+			draw_line(tip, guard, ink, thick)
+			draw_line(guard - across, guard + across, ink, thick)
+			draw_line(guard, guard + Vector2(2.0 * side, 2.0), ink, thick)
 
 
 func _boss_up(room_id: StringName, boss: RoomSpawn) -> bool:
