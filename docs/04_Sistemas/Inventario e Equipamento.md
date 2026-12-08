@@ -32,7 +32,7 @@ Com o inventário, o alto da tela ficou só com o selo da região no meio (ver [
 - **Não há equipamento de verdade ainda.** As peças do `GearCatalog` (Lâmina, Capuz, Colar e 2 Anéis "de Teste") existem só para exercitar a tela; chegam pela linha "Ganhar equipamento de teste" do Pátio de Treino. Ombros, Capa, Cinto e Pernas foram leitura da referência pelo Claude (o Italo pode trocar).
 - Ninguém solta, vende ou fabrica equipamento.
 - Sem ícones: o engaste mostra as iniciais do item até existir `assets/ui/items/<id>.png` (PNG quadrado, fundo transparente, ~64×64; `ash.png` para as cinzas).
-- As marcas ao lado de cada atributo da ficha esperam ícones.
+- Ícones da ficha: PixelLab generate-image-v2 (32 px, paleta preto e branco; cada chamada = 10 gerações e devolve 64 variações), em `assets/ui/stats/<chave>.png`. Recuperação de HP = coração enfaixado da mesma leva da Vida.
 
 ## Implementação
 - Dados: `src/systems/gear/` (`GearData`, `GearCatalog`). Os bônus usam as chaves do `HeroStats`.

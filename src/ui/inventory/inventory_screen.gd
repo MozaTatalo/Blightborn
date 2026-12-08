@@ -95,6 +95,8 @@ var _notice: String = ""
 var _notice_left: float = 0.0
 ## Arte das silhuetas que o Italo fizer (casa -> textura ou null).
 var _slot_art: Dictionary[int, Texture2D] = {}
+## Ícones dos atributos da ficha (chave -> textura ou null).
+var _stat_art: Dictionary[StringName, Texture2D] = {}
 
 
 func _ready() -> void:
@@ -458,17 +460,21 @@ func _draw_sheet(rect: Rect2, hero: HeroData, hero_class: Variant) -> void:
 		var row: Array = rows[index]
 		@warning_ignore("integer_division")
 		var at := rect.position + Vector2((index / 5) * column_w, (index % 5) * row_h)
-		# Marca da linha (vira ícone quando houver arte).
-		var mark := Rect2(at + Vector2(0, 3), Vector2(10, 10))
-		draw_rect(mark, SOCKET)
-		draw_rect(mark, CARD_EDGE, false, 1.0)
+		# Ícone do atributo (PixelLab, preto e branco, assets/ui/stats/<chave>.png).
+		var icon := _stat_icon(row[1])
+		var mark := Rect2(at + Vector2(0, 2), Vector2(16, 16))
+		if icon != null:
+			draw_texture_rect(icon, mark, false, Color(1, 1, 1, 0.9))
+		else:
+			draw_rect(mark.grow(-3.0), SOCKET)
+			draw_rect(mark.grow(-3.0), CARD_EDGE, false, 1.0)
 		var bonus: float = worn.get(row[1], 0.0)
 		var base: float = stats.value(row[1]) - bonus + float(row[3])
 		var base_text := _format(base, row[2])
 		var any := base != 0.0 or bonus != 0.0
-		_text(row[0], Vector2(at.x + 13.0, at.y + 9.0), column_w - 14.0, HORIZONTAL_ALIGNMENT_LEFT, 8, EMBER if any else TEXT_DIM)
-		var value_at := Vector2(at.x + 13.0, at.y + 18.0)
-		_text(base_text, value_at, column_w - 14.0, HORIZONTAL_ALIGNMENT_LEFT, 8, TEXT if any else TEXT_OFF)
+		_text(row[0], Vector2(at.x + 19.0, at.y + 9.0), column_w - 20.0, HORIZONTAL_ALIGNMENT_LEFT, 8, EMBER if any else TEXT_DIM)
+		var value_at := Vector2(at.x + 19.0, at.y + 18.0)
+		_text(base_text, value_at, column_w - 20.0, HORIZONTAL_ALIGNMENT_LEFT, 8, TEXT if any else TEXT_OFF)
 		var x := value_at.x + _font.get_string_size(base_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
 		if bonus != 0.0:
 			var bonus_text := " + " + _format(bonus, row[2])
@@ -477,6 +483,13 @@ func _draw_sheet(rect: Rect2, hero: HeroData, hero_class: Variant) -> void:
 		if row[1] == &"defense" and defense > 0:
 			_text("  (-%d%%)" % roundi((1.0 - stats.damage_taken_mult()) * 100.0), Vector2(x, value_at.y), column_w,
 				HORIZONTAL_ALIGNMENT_LEFT, 8, TEXT_DIM)
+
+
+func _stat_icon(stat: StringName) -> Texture2D:
+	if not _stat_art.has(stat):
+		var path := "res://assets/ui/stats/%s.png" % stat
+		_stat_art[stat] = load(path) as Texture2D if ResourceLoader.exists(path) else null
+	return _stat_art[stat]
 
 
 static func _format(amount: float, kind: String) -> String:
