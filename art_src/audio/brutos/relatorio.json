@@ -389,5 +389,335 @@
         "flac": "art_src/audio/brutos/getup/3.flac"
       }
     ]
+  },
+  {
+    "id": "hero_death",
+    "prompt": "armored body collapsing to the ground, sword dropping on stone, dark low ominous drone, sound effect",
+    "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+    "seconds": 4,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 36.3,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 1001,
+        "flac": "art_src/audio/brutos/hero_death/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 1002,
+        "flac": "art_src/audio/brutos/hero_death/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 1003,
+        "flac": "art_src/audio/brutos/hero_death/3.flac"
+      }
+    ]
+  },
+  {
+    "id": "climb",
+    "prompt": "hands and boots climbing a wooden ladder rung, creak, single step foley, sound effect",
+    "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+    "seconds": 1,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 72.5,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 1001,
+        "flac": "art_src/audio/brutos/climb/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 1002,
+        "flac": "art_src/audio/brutos/climb/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 1003,
+        "flac": "art_src/audio/brutos/climb/3.flac"
+      },
+      {
+        "n": 4,
+        "seed": 1004,
+        "flac": "art_src/audio/brutos/climb/4.flac"
+      },
+      {
+        "n": 5,
+        "seed": 1005,
+        "flac": "art_src/audio/brutos/climb/5.flac"
+      },
+      {
+        "n": 6,
+        "seed": 1006,
+        "flac": "art_src/audio/brutos/climb/6.flac"
+      }
+    ]
+  },
+  {
+    "id": "stoke",
+    "prompt": "fire crackling and building up intensity, embers igniting, rising flame, sound effect",
+    "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+    "seconds": 3,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 48.2,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 1001,
+        "flac": "art_src/audio/brutos/stoke/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 1002,
+        "flac": "art_src/audio/brutos/stoke/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 1003,
+        "flac": "art_src/audio/brutos/stoke/3.flac"
+      },
+      {
+        "n": 4,
+        "seed": 1004,
+        "flac": "art_src/audio/brutos/stoke/4.flac"
+      }
+    ]
+  },
+  {
+    "id": "ember_gain",
+    "prompt": "small fire burst, ember spark pop, short crackle, sound effect",
+    "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+    "seconds": 1,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 73.2,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 1001,
+        "flac": "art_src/audio/brutos/ember_gain/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 1002,
+        "flac": "art_src/audio/brutos/ember_gain/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 1003,
+        "flac": "art_src/audio/brutos/ember_gain/3.flac"
+      },
+      {
+        "n": 4,
+        "seed": 1004,
+        "flac": "art_src/audio/brutos/ember_gain/4.flac"
+      },
+      {
+        "n": 5,
+        "seed": 1005,
+        "flac": "art_src/audio/brutos/ember_gain/5.flac"
+      },
+      {
+        "n": 6,
+        "seed": 1006,
+        "flac": "art_src/audio/brutos/ember_gain/6.flac"
+      }
+    ]
+  },
+  {
+    "id": "skill_cast",
+    "prompt": "fire whoosh ignition, flame swirl around a sword, magical burst, sound effect",
+    "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+    "seconds": 2.5,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 55.1,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 1001,
+        "flac": "art_src/audio/brutos/skill_cast/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 1002,
+        "flac": "art_src/audio/brutos/skill_cast/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 1003,
+        "flac": "art_src/audio/brutos/skill_cast/3.flac"
+      },
+      {
+        "n": 4,
+        "seed": 1004,
+        "flac": "art_src/audio/brutos/skill_cast/4.flac"
+      }
+    ]
+  },
+  {
+    "id": "skill_ult",
+    "prompt": "massive fire explosion, roaring flames, epic impact, deep boom, sound effect",
+    "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+    "seconds": 4,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 63.7,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 1001,
+        "flac": "art_src/audio/brutos/skill_ult/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 1002,
+        "flac": "art_src/audio/brutos/skill_ult/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 1003,
+        "flac": "art_src/audio/brutos/skill_ult/3.flac"
+      },
+      {
+        "n": 4,
+        "seed": 1004,
+        "flac": "art_src/audio/brutos/skill_ult/4.flac"
+      }
+    ]
+  },
+  {
+    "id": "bolt",
+    "prompt": "crossbow shot, string twang, bolt whooshing through air, sound effect",
+    "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+    "seconds": 1.5,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 65.7,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 1001,
+        "flac": "art_src/audio/brutos/bolt/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 1002,
+        "flac": "art_src/audio/brutos/bolt/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 1003,
+        "flac": "art_src/audio/brutos/bolt/3.flac"
+      },
+      {
+        "n": 4,
+        "seed": 1004,
+        "flac": "art_src/audio/brutos/bolt/4.flac"
+      }
+    ]
+  },
+  {
+    "id": "bandage",
+    "prompt": "cloth bandage wrapping tightly, fabric rustle, short foley, sound effect",
+    "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+    "seconds": 2,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 46.8,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 1001,
+        "flac": "art_src/audio/brutos/bandage/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 1002,
+        "flac": "art_src/audio/brutos/bandage/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 1003,
+        "flac": "art_src/audio/brutos/bandage/3.flac"
+      }
+    ]
+  },
+  {
+    "id": "husk_claw",
+    "prompt": "monster claw swipe whoosh, flesh tearing, wet, sound effect",
+    "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum",
+    "seconds": 1.5,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 86.1,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 1001,
+        "flac": "art_src/audio/brutos/husk_claw/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 1002,
+        "flac": "art_src/audio/brutos/husk_claw/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 1003,
+        "flac": "art_src/audio/brutos/husk_claw/3.flac"
+      },
+      {
+        "n": 4,
+        "seed": 1004,
+        "flac": "art_src/audio/brutos/husk_claw/4.flac"
+      },
+      {
+        "n": 5,
+        "seed": 1005,
+        "flac": "art_src/audio/brutos/husk_claw/5.flac"
+      },
+      {
+        "n": 6,
+        "seed": 1006,
+        "flac": "art_src/audio/brutos/husk_claw/6.flac"
+      }
+    ]
+  },
+  {
+    "id": "husk_pounce",
+    "prompt": "creature leaping attack, fast whoosh, wet snarl, sound effect",
+    "negative": "music, melody, speech, talking, words, singing, low quality, distortion, static noise",
+    "seconds": 1.5,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 59.3,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 1001,
+        "flac": "art_src/audio/brutos/husk_pounce/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 1002,
+        "flac": "art_src/audio/brutos/husk_pounce/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 1003,
+        "flac": "art_src/audio/brutos/husk_pounce/3.flac"
+      },
+      {
+        "n": 4,
+        "seed": 1004,
+        "flac": "art_src/audio/brutos/husk_pounce/4.flac"
+      }
+    ]
   }
 ]
