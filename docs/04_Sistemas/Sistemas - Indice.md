@@ -46,7 +46,7 @@ Sistemas de jogo e seu status.
 - [[Niveis e Arvore de Habilidades]] — XP, nível 1 a 80, pontos e a árvore do herói (habilidades, combo, passivas)
 - [[Progressao e Recursos]] — cinzas, provisões e progresso gravado
 - [[Inventario e Equipamento]] — inventário na tecla I, casas de equipamento e o que saiu da HUD
-- [[Atributos do Heroi]] — levantamento de todos os atributos possíveis (proposta, aguardando escolha do Italo)
+- [[Atributos do Heroi]] — os 9 atributos que podem subir (decisão do Italo) e as regras de cada um
 - [[Arquitetura Online]] — servidor dedicado, sincronização das salas, hospedagem e plano de etapas
 
 Para documentar um sistema, use [[Template - Sistema]].

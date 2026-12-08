@@ -1,21 +1,52 @@
 ---
 tags: [blightborn, sistemas, combate, progressao]
-status: rascunho
+status: em-progresso
 ---
 
-# Atributos do herói — levantamento completo
+# Atributos do herói
 
-Pedido do Italo em 2026-12-08: levantar **todos** os atributos que um personagem pode ter (dano, defesa etc.). Isto é a base para equipamento, drops, lojas (Tobias e Matias) e a aba **Atributos** da árvore. **Nada aqui está implementado ainda**: é a lista para ele escolher. Números são exemplos.
+Pedido do Italo em 2026-12-08: levantar todos os atributos que um personagem pode ter. Ele leu a proposta e **fechou a lista em 2026-12-08**: só **9 atributos** podem subir (por armadura, acessório, arma ou nível/árvore). **Todo o resto fica fixo**, sem bônus nem penalidade. Nada disso está implementado ainda. Números de exemplo são provisórios.
 
-Legenda das colunas:
-- **Fonte**: de onde o atributo pode vir. *Base* = número fixo do herói; *Árvore* = aba da santa; *Equip.* = peça vestida; *Prov.* = provisão comprada para uma saída.
-- **Tipo**: *fixo* (soma um número, ex.: +10 vida) ou *%* (multiplica).
-- **Hoje**: ✅ já existe no código (chave do `HeroStats`) · 🆕 novo · ⚠️ existe mas é sobra.
-- **Veredito**: minha opinião de game design.
+## Decisão do Italo: o que pode subir
 
----
+| # | Atributo | O que faz | Tipo |
+|---|---|---|---|
+| 1 | **Vida Máxima** | vida total | número |
+| 2 | **Dano de Ataque** | dano de todos os golpes do Z (combo, direcionais, mergulho, Z segurado) | número |
+| 3 | **Dano Especial** | dano das 4 habilidades (A S D F) | número |
+| 4 | **Chance Crítica** | chance de crítico em tudo (Ataque e Especial) | % |
+| 5 | **Dano Crítico** | quanto o crítico multiplica o dano | % |
+| 6 | **Defesa** | diminui o dano de tudo que ele recebe | número |
+| 7 | **Ganho de Mana** | mana ganha batendo | % |
+| 8 | **Cooldown** | tempo de recarga das habilidades | % |
+| 9 | **Recuperação de HP** | vida que volta sozinha com o tempo | % |
 
-## 1. O que já existe no código (main f2f4f53)
+**Fixo para sempre** (não sobe nem desce): velocidade de andar, pulo, esquiva (recarga, alcance, janela), invulnerabilidade depois de apanhar, alcance da arma, empurrão, ganho de Brasa, mana máxima, ataduras por saída, cura da atadura, resistências, cinzas a mais, sorte.
+
+## Como cada um funciona (proposta de regra, aguardando ok)
+
+1. **Vida Máxima**: soma direto (Aurélio base 100).
+2. **Dano de Ataque / Dano Especial como número**: o número da ficha é a base, e cada golpe tem um **peso** próprio (escondido). Ex.: Dano de Ataque 10 → 1º corte 80% = 8, 2º 100% = 10, pesado 180% = 18. Sem isso, "+5 de dano" daria +60% no corte fraco e +3% no golpe de 220 da Pira, e habilidade de muitas batidas pequenas ficaria quebrada. Hoje os golpes já têm dano fixo (8, 10, 18; habilidades de 8 a 220), então os pesos saem direto desses números.
+3. **Chance Crítica**: começa em **5%**, **teto 50%**. Acima disso o crítico deixa de ser surpresa e vira o dano normal.
+4. **Dano Crítico**: começa em **150%** (crítico = 1,5x). Sugiro teto 250%.
+5. **Defesa como número**: dano recebido × **100 / (100 + Defesa)**. 50 de Defesa = leva 67%; 100 = 50%; 300 = 25%. Nunca chega a zero (sem imunidade), e cada ponto vale um pouco menos que o anterior.
+6. **Ganho de Mana**: % a mais sobre a mana por golpe. Sugiro teto +60%.
+7. **Cooldown**: % a menos na recarga. **Teto 30%**: a mana já limita, e recarga muito baixa vira repetir habilidade sem parar.
+8. **Recuperação de HP**: **% da vida máxima por segundo**, e **para por 5 s depois de levar dano**. Volta entre lutas, não no meio delas. Sem a pausa, a atadura (e a escassez do jogo) perde o sentido. Sugiro base 0 e teto 1%/s.
+
+## Pontos do Italo para confirmar
+
+- Os pesos por golpe (item 2) e a fórmula da Defesa (item 5).
+- Os tetos (crítico 50%, cooldown 30%, regeneração 1%/s).
+- Crítico vale para a queimadura (dano que vai pingando)? Sugiro **não**: só golpe direto.
+- Os nós atuais da árvore que mexem em coisas agora fixas (veja a lista abaixo).
+
+## Nós da árvore que conflitam com "o resto é fixo"
+
+Hoje existem nós que melhoram coisas que agora ficariam fixas: Investida Longa, Queda de Lâmina, Golpe de Misericórdia (dano por tipo de golpe), Mãos Rápidas (velocidade do combo), Passo de Lado e Passo Largo (esquiva), Teimosia, Preço de Sangue (vida por abate), Reflexo de Quem Sobrou e Primeira Brasa (mana), Mais Brasa (casas de Brasa). Destraves (golpes direcionais, Quarto Golpe, Pulo Duplo) não são atributo e continuam.
+
+
+## O que já existe no código (main f2f4f53)
 
 Tudo soma no `HeroStats` (`src/systems/progression/hero_stats.gd`). A árvore, o equipamento e as provisões usam as mesmas chaves, então um atributo novo serve para os três de uma vez.
 
@@ -44,9 +75,13 @@ Fora do `HeroStats`, mas são "atributos" fixos do herói ou do sistema: velocid
 
 ---
 
-## 2. Lista completa proposta
+## Histórico: proposta inicial do Claude (substituída pela decisão acima)
 
-### 2.1 Ofensivos
+> Mantida só como referência. Onde ela diverge da decisão do Italo, vale a decisão.
+
+### Lista completa proposta
+
+#### 2.1 Ofensivos
 
 | Atributo | O que faz | Fonte | Tipo | Hoje | Veredito |
 |---|---|---|---|---|---|
@@ -61,7 +96,7 @@ Fora do `HeroStats`, mas são "atributos" fixos do herói ou do sistema: velocid
 | Roubo de vida (% do dano vira vida) | cura batendo | — | — | — | **Cortar.** Mata a escassez (ataduras contadas). O `heal_on_kill` pequeno já cobre o gosto. |
 | Alcance da arma | lâmina pega mais longe | Base (arma) | fixo | parcial (`reach` da classe) | **Só base por herói/arma**, nunca bônus. A área de acerto é medida no desenho; aumentar sem mudar o desenho mente pro jogador. |
 
-### 2.2 Defensivos
+#### 2.2 Defensivos
 
 | Atributo | O que faz | Fonte | Tipo | Hoje | Veredito |
 |---|---|---|---|---|---|
@@ -73,7 +108,7 @@ Fora do `HeroStats`, mas são "atributos" fixos do herói ou do sistema: velocid
 | **Resistências** 🆕 (uma por elemento/mal: queimadura, sangramento, praga...) | reduz **duração e acúmulo** do mal, não o dano do golpe | Equip., Prov. (antídoto) | % | 🆕 | **Manter, mas esperar a lista de elementos do Italo.** Ideal: poucas (3-4), e servir pra preparar a saída ("vou pra Cisterna, levo resistência à praga"). |
 | Bloqueio / aparar | | — | — | — | Fora: aparar ficou como mecânica de herói específico, não atributo. |
 
-### 2.3 Recursos (mana, assinatura, ataduras)
+#### 2.3 Recursos (mana, assinatura, ataduras)
 
 | Atributo | O que faz | Fonte | Tipo | Hoje | Veredito |
 |---|---|---|---|---|---|
@@ -89,7 +124,7 @@ Fora do `HeroStats`, mas são "atributos" fixos do herói ou do sistema: velocid
 | Ataduras carregadas | levar mais de 3 | — | — | — | **Cortar como atributo.** O número fixo por saída é decisão de design do Italo (e o SOS usa metade). |
 | Vida por abate | | Árvore | fixo | ✅ | Manter pequeno, só árvore. |
 
-### 2.4 Mobilidade
+#### 2.4 Mobilidade
 
 | Atributo | O que faz | Fonte | Tipo | Hoje | Veredito |
 |---|---|---|---|---|---|
@@ -99,7 +134,7 @@ Fora do `HeroStats`, mas são "atributos" fixos do herói ou do sistema: velocid
 | Altura/força do pulo | | — | — | — | **Cortar.** As salas foram medidas com pulo de ~68 px e degrau de 46 px; bônus quebra o level design. |
 | Pulo duplo | destrave | Árvore | sim/não | ✅ | Manter. |
 
-### 2.5 Elementais e males
+#### 2.5 Elementais e males
 
 Aurélio = fogo. Cada herói aplica **um** elemento; elementos combinam em reações; criaturas têm forte/fraco. A lista de elementos ainda vem do Italo, então aqui só o molde:
 
@@ -111,7 +146,7 @@ Aurélio = fogo. Cada herói aplica **um** elemento; elementos combinam em reaç
 | Força de Reação 🆕 | reações (fogo + outro) fazem mais | Árvore | % | 🆕 | **Bom pro co-op**: premia jogar junto. Depende das reações existirem. |
 | Dano por elemento extra (+fogo no gelo etc.) | | — | — | — | **Cortar.** Cada herói tem 1 elemento; arma "de gelo" no Aurélio apaga a identidade. |
 
-### 2.6 Utilidade, economia e co-op
+#### 2.6 Utilidade, economia e co-op
 
 | Atributo | O que faz | Fonte | Tipo | Hoje | Veredito |
 |---|---|---|---|---|---|
@@ -124,7 +159,7 @@ Aurélio = fogo. Cada herói aplica **um** elemento; elementos combinam em reaç
 
 ---
 
-## 3. Crítica geral e o que eu recomendo
+### Crítica geral e o que eu recomendo
 
 1. **Poucos atributos, todos visíveis no combate.** Corte crítico aleatório, roubo de vida, sorte, penetração, mana máxima, pulo e velocidade. Cada um infla número sem mudar como se joga.
 2. **Os três que dão identidade** e eu faria primeiro: **Peso** (quebra postura do inimigo), **Firmeza** (postura do herói) e **Calor** (ganho da assinatura). Os três mudam o jeito de lutar, não só o tamanho do número.
@@ -138,7 +173,7 @@ Aurélio = fogo. Cada herói aplica **um** elemento; elementos combinam em reaç
 6. **Nível não dá atributo sozinho** (hoje dá ponto). Manter assim: quem cresce é o que o jogador escolhe.
 7. **Tetos**: Defesa 40% (equip.+árvore), Ritmo +20%, Recarga 30%, recarga da esquiva 25%, janela de esquiva +0,08 s.
 
-## 4. Próximos passos (quando o Italo escolher)
+### Próximos passos (antigos) (quando o Italo escolher)
 
 - Ele marca o que fica, o que sai e os nomes finais.
 - Mandar a lista de elementos e males para fechar a seção 2.5.
