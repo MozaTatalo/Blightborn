@@ -1,0 +1,212 @@
+[
+  {
+    "id": "swing",
+    "prompt": "sword whoosh, fast steel blade swing through the air, single swipe, close, foley, sound effect",
+    "segundos_total": 118.8,
+    "segundos_por_variacao": 14.8,
+    "vram_pico_gb": 5.5,
+    "arquivos": [
+      {
+        "seed": 1001,
+        "wav": "B:\\IA - Tatas\\StableAudio\\saida\\swing\\swing_1.wav",
+        "bruto": "B:\\IA - Tatas\\StableAudio\\saida\\swing\\bruto_1.wav"
+      },
+      {
+        "seed": 1002,
+        "wav": "B:\\IA - Tatas\\StableAudio\\saida\\swing\\swing_2.wav",
+        "bruto": "B:\\IA - Tatas\\StableAudio\\saida\\swing\\bruto_2.wav"
+      },
+      {
+        "seed": 1003,
+        "wav": "B:\\IA - Tatas\\StableAudio\\saida\\swing\\swing_3.wav",
+        "bruto": "B:\\IA - Tatas\\StableAudio\\saida\\swing\\bruto_3.wav"
+      },
+      {
+        "seed": 1004,
+        "wav": "B:\\IA - Tatas\\StableAudio\\saida\\swing\\swing_4.wav",
+        "bruto": "B:\\IA - Tatas\\StableAudio\\saida\\swing\\bruto_4.wav"
+      },
+      {
+        "seed": 1005,
+        "wav": "B:\\IA - Tatas\\StableAudio\\saida\\swing\\swing_5.wav",
+        "bruto": "B:\\IA - Tatas\\StableAudio\\saida\\swing\\bruto_5.wav"
+      },
+      {
+        "seed": 1006,
+        "wav": "B:\\IA - Tatas\\StableAudio\\saida\\swing\\swing_6.wav",
+        "bruto": "B:\\IA - Tatas\\StableAudio\\saida\\swing\\bruto_6.wav"
+      },
+      {
+        "seed": 1007,
+        "wav": "B:\\IA - Tatas\\StableAudio\\saida\\swing\\swing_7.wav",
+        "bruto": "B:\\IA - Tatas\\StableAudio\\saida\\swing\\bruto_7.wav"
+      },
+      {
+        "seed": 1008,
+        "wav": "B:\\IA - Tatas\\StableAudio\\saida\\swing\\swing_8.wav",
+        "bruto": "B:\\IA - Tatas\\StableAudio\\saida\\swing\\bruto_8.wav"
+      }
+    ]
+  },
+  {
+    "id": "hit",
+    "prompt": "sword slash hitting flesh, wet meaty impact, gore, single hit, sound effect",
+    "segundos_total": 102.3,
+    "segundos_por_variacao": 12.8,
+    "vram_pico_gb": 5.53,
+    "arquivos": [
+      {
+        "seed": 1001,
+        "wav": "B:\\IA - Tatas\\StableAudio\\saida\\hit\\hit_1.wav",
+        "bruto": "B:\\IA - Tatas\\StableAudio\\saida\\hit\\bruto_1.wav"
+      },
+      {
+        "seed": 1002,
+        "wav": "B:\\IA - Tatas\\StableAudio\\saida\\hit\\hit_2.wav",
+        "bruto": "B:\\IA - Tatas\\StableAudio\\saida\\hit\\bruto_2.wav"
+      },
+      {
+        "seed": 1003,
+        "wav": "B:\\IA - Tatas\\StableAudio\\saida\\hit\\hit_3.wav",
+        "bruto": "B:\\IA - Tatas\\StableAudio\\saida\\hit\\bruto_3.wav"
+      },
+      {
+        "seed": 1004,
+        "wav": "B:\\IA - Tatas\\StableAudio\\saida\\hit\\hit_4.wav",
+        "bruto": "B:\\IA - Tatas\\StableAudio\\saida\\hit\\bruto_4.wav"
+      },
+      {
+        "seed": 1005,
+        "wav": "B:\\IA - Tatas\\StableAudio\\saida\\hit\\hit_5.wav",
+        "bruto": "B:\\IA - Tatas\\StableAudio\\saida\\hit\\bruto_5.wav"
+      },
+      {
+        "seed": 1006,
+        "wav": "B:\\IA - Tatas\\StableAudio\\saida\\hit\\hit_6.wav",
+        "bruto": "B:\\IA - Tatas\\StableAudio\\saida\\hit\\bruto_6.wav"
+      },
+      {
+        "seed": 1007,
+        "wav": "B:\\IA - Tatas\\StableAudio\\saida\\hit\\hit_7.wav",
+        "bruto": "B:\\IA - Tatas\\StableAudio\\saida\\hit\\bruto_7.wav"
+      },
+      {
+        "seed": 1008,
+        "wav": "B:\\IA - Tatas\\StableAudio\\saida\\hit\\hit_8.wav",
+        "bruto": "B:\\IA - Tatas\\StableAudio\\saida\\hit\\bruto_8.wav"
+      }
+    ]
+  },
+  {
+    "id": "ground_slam",
+    "segundos_total": 51.4,
+    "segundos_por_variacao": 12.9,
+    "vram_pico_gb": 5.52,
+    "arquivos": [
+      {
+        "seed": 1001,
+        "wav": "B:\\IA - Tatas\\StableAudio\\saida\\ground_slam\\ground_slam_1.wav",
+        "bruto": "B:\\IA - Tatas\\StableAudio\\saida\\ground_slam\\bruto_1.wav"
+      },
+      {
+        "seed": 1002,
+        "wav": "B:\\IA - Tatas\\StableAudio\\saida\\ground_slam\\ground_slam_2.wav",
+        "bruto": "B:\\IA - Tatas\\StableAudio\\saida\\ground_slam\\bruto_2.wav"
+      },
+      {
+        "seed": 1003,
+        "wav": "B:\\IA - Tatas\\StableAudio\\saida\\ground_slam\\ground_slam_3.wav",
+        "bruto": "B:\\IA - Tatas\\StableAudio\\saida\\ground_slam\\bruto_3.wav"
+      },
+      {
+        "seed": 1004,
+        "wav": "B:\\IA - Tatas\\StableAudio\\saida\\ground_slam\\ground_slam_4.wav",
+        "bruto": "B:\\IA - Tatas\\StableAudio\\saida\\ground_slam\\bruto_4.wav"
+      }
+    ]
+  },
+  {
+    "id": "hurt_impact",
+    "segundos_total": 51.5,
+    "segundos_por_variacao": 12.9,
+    "vram_pico_gb": 5.53,
+    "arquivos": [
+      {
+        "seed": 1001,
+        "wav": "B:\\IA - Tatas\\StableAudio\\saida\\hurt_impact\\hurt_impact_1.wav",
+        "bruto": "B:\\IA - Tatas\\StableAudio\\saida\\hurt_impact\\bruto_1.wav"
+      },
+      {
+        "seed": 1002,
+        "wav": "B:\\IA - Tatas\\StableAudio\\saida\\hurt_impact\\hurt_impact_2.wav",
+        "bruto": "B:\\IA - Tatas\\StableAudio\\saida\\hurt_impact\\bruto_2.wav"
+      },
+      {
+        "seed": 1003,
+        "wav": "B:\\IA - Tatas\\StableAudio\\saida\\hurt_impact\\hurt_impact_3.wav",
+        "bruto": "B:\\IA - Tatas\\StableAudio\\saida\\hurt_impact\\bruto_3.wav"
+      },
+      {
+        "seed": 1004,
+        "wav": "B:\\IA - Tatas\\StableAudio\\saida\\hurt_impact\\hurt_impact_4.wav",
+        "bruto": "B:\\IA - Tatas\\StableAudio\\saida\\hurt_impact\\bruto_4.wav"
+      }
+    ]
+  },
+  {
+    "id": "husk_growl",
+    "segundos_total": 51.5,
+    "segundos_por_variacao": 12.9,
+    "vram_pico_gb": 5.49,
+    "arquivos": [
+      {
+        "seed": 1001,
+        "wav": "B:\\IA - Tatas\\StableAudio\\saida\\husk_growl\\husk_growl_1.wav",
+        "bruto": "B:\\IA - Tatas\\StableAudio\\saida\\husk_growl\\bruto_1.wav"
+      },
+      {
+        "seed": 1002,
+        "wav": "B:\\IA - Tatas\\StableAudio\\saida\\husk_growl\\husk_growl_2.wav",
+        "bruto": "B:\\IA - Tatas\\StableAudio\\saida\\husk_growl\\bruto_2.wav"
+      },
+      {
+        "seed": 1003,
+        "wav": "B:\\IA - Tatas\\StableAudio\\saida\\husk_growl\\husk_growl_3.wav",
+        "bruto": "B:\\IA - Tatas\\StableAudio\\saida\\husk_growl\\bruto_3.wav"
+      },
+      {
+        "seed": 1004,
+        "wav": "B:\\IA - Tatas\\StableAudio\\saida\\husk_growl\\husk_growl_4.wav",
+        "bruto": "B:\\IA - Tatas\\StableAudio\\saida\\husk_growl\\bruto_4.wav"
+      }
+    ]
+  },
+  {
+    "id": "fire_burst",
+    "segundos_total": 51.1,
+    "segundos_por_variacao": 12.8,
+    "vram_pico_gb": 5.5,
+    "arquivos": [
+      {
+        "seed": 1001,
+        "wav": "B:\\IA - Tatas\\StableAudio\\saida\\fire_burst\\fire_burst_1.wav",
+        "bruto": "B:\\IA - Tatas\\StableAudio\\saida\\fire_burst\\bruto_1.wav"
+      },
+      {
+        "seed": 1002,
+        "wav": "B:\\IA - Tatas\\StableAudio\\saida\\fire_burst\\fire_burst_2.wav",
+        "bruto": "B:\\IA - Tatas\\StableAudio\\saida\\fire_burst\\bruto_2.wav"
+      },
+      {
+        "seed": 1003,
+        "wav": "B:\\IA - Tatas\\StableAudio\\saida\\fire_burst\\fire_burst_3.wav",
+        "bruto": "B:\\IA - Tatas\\StableAudio\\saida\\fire_burst\\bruto_3.wav"
+      },
+      {
+        "seed": 1004,
+        "wav": "B:\\IA - Tatas\\StableAudio\\saida\\fire_burst\\fire_burst_4.wav",
+        "bruto": "B:\\IA - Tatas\\StableAudio\\saida\\fire_burst\\bruto_4.wav"
+      }
+    ]
+  }
+]

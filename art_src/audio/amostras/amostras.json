@@ -1,0 +1,15 @@
+﻿[
+  {"id": "swing", "seconds": 1.5, "variations": 8,
+   "prompt": "sword whoosh, fast steel blade swing through the air, single swipe, close, foley, sound effect"},
+  {"id": "hit", "seconds": 1.5, "variations": 8,
+   "prompt": "sword slash hitting flesh, wet meaty impact, gore, single hit, sound effect"},
+  {"id": "ground_slam", "seconds": 2.5, "variations": 4,
+   "prompt": "heavy sword slamming into stone ground, deep impact thud, rubble debris, sound effect"},
+  {"id": "hurt_impact", "seconds": 1.5, "variations": 4,
+   "prompt": "blunt hit on leather armor and chainmail, punch impact, rattle, sound effect"},
+  {"id": "husk_growl", "seconds": 2.5, "variations": 4,
+   "prompt": "undead zombie growl, wet raspy throat, monster snarl, horror creature, sound effect"},
+  {"id": "fire_burst", "seconds": 2.5, "variations": 4,
+   "prompt": "fire whoosh ignition, flames burst and roar, ember crackle, sound effect"}
+]
+
