@@ -39,12 +39,15 @@ Pedido do Italo em 2026-12-08: levantar todos os atributos que um personagem pod
 - Os pesos por golpe (item 2) e a fórmula da Defesa (item 5).
 - Os tetos (crítico 50%, cooldown 30%, regeneração 1%/s).
 - Crítico vale para a queimadura (dano que vai pingando)? Sugiro **não**: só golpe direto.
-- Os nós atuais da árvore que mexem em coisas agora fixas (veja a lista abaixo).
+- A curva de crescimento por nível (quanto cada nível dá de Vida, Ataque, Especial e Defesa).
 
-## Nós da árvore que conflitam com "o resto é fixo"
+## Árvore só com destraves (decisão do Italo, 2026-12-08)
 
-Hoje existem nós que melhoram coisas que agora ficariam fixas: Investida Longa, Queda de Lâmina, Golpe de Misericórdia (dano por tipo de golpe), Mãos Rápidas (velocidade do combo), Passo de Lado e Passo Largo (esquiva), Teimosia, Preço de Sangue (vida por abate), Reflexo de Quem Sobrou e Primeira Brasa (mana), Mais Brasa (casas de Brasa). Destraves (golpes direcionais, Quarto Golpe, Pulo Duplo) não são atributo e continuam.
+A árvore **não dá mais atributo nenhum**. Os 9 atributos sobem só por **nível** (crescimento automático) e **equipamento**. Na árvore ficam só destraves: graus das habilidades, golpes direcionais, Quarto Golpe, Pulo Duplo.
 
+Saem da árvore (pontos devolvidos): aba Atributos inteira (Vida, Ataque, Defesa), Investida Longa, Queda de Lâmina, Golpe de Misericórdia, Mãos Rápidas, Passo de Lado, Passo Largo, Teimosia, Preço de Sangue, Reflexo de Quem Sobrou, Brasa Guardada, Mão Firme, Recarga Curta, Primeira Brasa, Mais Brasa.
+
+Consequência: o nível precisa dar Vida, Dano de Ataque, Dano Especial e Defesa sozinho a cada nível (curva a definir); crítico, mana, cooldown e recuperação vêm só de equipamento.
 
 ## O que já existe no código (main f2f4f53)
 
