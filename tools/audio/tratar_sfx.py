@@ -43,11 +43,21 @@ def level(d: np.ndarray) -> np.ndarray:
 	return d * gain
 
 
-def short(d: np.ndarray) -> np.ndarray:
+def short(d: np.ndarray, first: bool = False) -> np.ndarray:
 	win = int(SR * 0.01)
 	db = envelope_db(d, win)
 	start = max(0, (int(np.argmax(db > -40)) - 1) * win)
 	end = (int(np.where(db > -48)[0][-1]) + 2) * win
+	if first:
+		# Só a primeira batida (o modelo às vezes dá dois passos seguidos):
+		# corta onde o som caiu abaixo de -20 dB e voltou a subir.
+		peak = int(np.argmax(db > -10))
+		fell = False
+		for i in range(peak, len(db)):
+			fell = fell or db[i] < -20
+			if fell and db[i] > -12:
+				end = min(end, (i - 2) * win)
+				break
 	d = d[start: min(end, len(d))].copy()
 	fi = int(SR * 0.003)
 	d[:fi] *= np.linspace(0, 1, fi)
@@ -83,6 +93,6 @@ if __name__ == "__main__":
 	src, dst = args[0], args[1]
 	hp = float(args[2]) if len(args) > 2 else 45.0
 	data = load(src, hp)
-	out = loop(data) if "--loop" in sys.argv else short(data)
+	out = loop(data) if "--loop" in sys.argv else short(data, "--first" in sys.argv)
 	save(out, dst)
 	print(f"{dst} {len(out) / SR:.2f}s")
