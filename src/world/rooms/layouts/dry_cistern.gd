@@ -100,20 +100,23 @@ static func build() -> RoomLayout:
 	room.add_pack(&"first_west", &"husk",
 			[Vector3(480.0, TIER, 60.0), Vector3(660.0, TIER, 60.0)])
 	room.add_pack(&"first_east", &"husk",
-			[Vector3(1180.0, TIER, 60.0), Vector3(1340.0, TIER, 60.0), Vector3(1500.0, TIER, 60.0)])
+			[Vector3(1180.0, TIER, 60.0), Vector3(1340.0, TIER, 60.0)])
 	room.add_pack(&"second", &"husk",
 			[Vector3(560.0, TIER * 2.0, 70.0), Vector3(900.0, TIER * 2.0, 60.0), Vector3(1280.0, TIER * 2.0, 70.0)])
 	room.add_pack(&"third_west", &"husk",
 			[Vector3(520.0, TIER * 3.0, 60.0), Vector3(640.0, TIER * 3.0, 50.0)])
-	room.add_pack(&"third_east", &"husk",
-			[Vector3(1200.0, TIER * 3.0, 60.0), Vector3(1380.0, TIER * 3.0, 60.0)])
+	room.add_pack(&"third_east", &"husk", [Vector3(1200.0, TIER * 3.0, 60.0)])
 	room.add_pack(&"fourth", &"husk",
 			[Vector3(600.0, TIER * 4.0, 70.0), Vector3(900.0, TIER * 4.0, 60.0), Vector3(1220.0, TIER * 4.0, 60.0)])
-	room.add_pack(&"fifth", &"husk",
-			[Vector3(560.0, TIER * 5.0, 50.0), Vector3(690.0, TIER * 5.0, 50.0)])
+	room.add_pack(&"fifth", &"husk", [Vector3(620.0, TIER * 5.0, 60.0)])
 	# Vigias nos andares altos: atiram em quem sobe pelo vão do meio.
 	room.add_spawn(&"second_watcher", &"watcher", 1100.0, TIER * 2.0, 40.0).pack = &"second"
 	room.add_spawn(&"fourth_watcher", &"watcher", 760.0, TIER * 4.0, 40.0).pack = &"fourth"
+	# ~4 Carcaças para 1 Vigia (Italo, 2026-12-08), um por andar, alternando
+	# os lados do poço; o último guarda a subida para a Passarela da Muralha.
+	room.add_spawn(&"first_watcher", &"watcher", 1500.0, TIER, 40.0).pack = &"first_east"
+	room.add_spawn(&"third_watcher", &"watcher", 1380.0, TIER * 3.0, 40.0).pack = &"third_east"
+	room.add_spawn(&"top_watcher", &"watcher", 1300.0, TIER * 5.0, 40.0).pack = &"fifth_east"
 	# Saqueadores: a cisterna é passagem, e eles disputam o chão com a praga.
 	room.add_raider(&"cistern_raider_1", 760.0)
 	room.add_raider(&"cistern_raider_2", 1100.0)

@@ -69,7 +69,10 @@ static func build() -> RoomLayout:
 	room.add_pack(&"vaults_floor", &"husk",
 			[Vector3(1000.0, 0.0, 60.0), Vector3(1220.0, 0.0, 60.0)])
 	room.add_pack(&"chapel_path", &"husk",
-			[Vector3(700.0, STEP, 60.0), Vector3(760.0, STEP + TIER, 50.0), Vector3(420.0, 0.0, 70.0)])
+			[Vector3(700.0, STEP, 60.0), Vector3(420.0, 0.0, 70.0)])
+	# ~4 Carcaças para 1 Vigia (Italo, 2026-12-08): o segundo guarda, do
+	# beiral alto, o caminho da capela até a Área do Coveiro.
+	room.add_spawn(&"chapel_watcher", &"watcher", 760.0, STEP + TIER, 50.0).pack = &"chapel_path"
 
 	# Covas, cruzes e lápides; as criptas dos jazigos; a capela no oeste.
 	room.add_prop(&"grave_cross", 2290.0)

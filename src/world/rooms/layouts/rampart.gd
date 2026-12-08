@@ -66,16 +66,14 @@ static func build() -> RoomLayout:
 	room.add_side_exit(&"east", RoomExit.Edge.RIGHT, 0.0, &"wall_breach", &"west", "Falha na Muralha")
 
 	# Sentinelas: um bando por andar. A chegada (o poço da esquerda) é limpa.
-	room.add_pack(&"gate", &"husk",
-			[Vector3(590.0, 0.0, 50.0), Vector3(560.0, TIER, 50.0)])
+	room.add_pack(&"gate", &"husk", [Vector3(590.0, 0.0, 50.0)])
 	room.add_pack(&"battlement", &"husk",
 			[Vector3(900.0, step * 2.0, 50.0), Vector3(1020.0, step * 2.0, 60.0), Vector3(1140.0, step * 2.0, 50.0)])
 	room.add_pack(&"battlement_top", &"husk",
 			[Vector3(980.0, step * 2.0 + TIER, 60.0), Vector3(1110.0, step * 2.0 + TIER, 50.0)])
 	room.add_pack(&"yard", &"husk",
 			[Vector3(1480.0, 0.0, 60.0), Vector3(1640.0, 0.0, 70.0), Vector3(1800.0, 0.0, 60.0)])
-	room.add_pack(&"gallery", &"husk",
-			[Vector3(1720.0, TIER, 60.0), Vector3(1840.0, TIER, 40.0)])
+	room.add_pack(&"gallery", &"husk", [Vector3(1780.0, TIER, 60.0)])
 	room.add_pack(&"low_wall", &"husk",
 			[Vector3(1980.0, step, 50.0), Vector3(2110.0, step, 60.0), Vector3(2230.0, step, 50.0)])
 	room.add_pack(&"low_wall_top", &"husk",
@@ -83,6 +81,10 @@ static func build() -> RoomLayout:
 	# Vigias no alto do parapeito, um de cada lado.
 	room.add_spawn(&"battlement_watcher", &"watcher", 1050.0, step * 2.0 + TIER, 40.0).pack = &"battlement_top"
 	room.add_spawn(&"low_wall_watcher", &"watcher", 2090.0, step + TIER, 40.0).pack = &"low_wall_top"
+	# ~4 Carcaças para 1 Vigia (Italo, 2026-12-08): um na guarita de quem sobe
+	# do poço e um no poleiro alto sobre o pátio (só se chega pela escada).
+	room.add_spawn(&"gate_watcher", &"watcher", 560.0, TIER, 50.0).pack = &"gate"
+	room.add_spawn(&"perch_watcher", &"watcher", 1580.0, TIER * 2.0, 40.0).pack = &"gallery"
 	room.add_pack(&"breach", &"husk",
 			[Vector3(2440.0, 0.0, 60.0), Vector3(2600.0, 0.0, 60.0), Vector3(2480.0, TIER, 50.0)])
 	room.add_raider(&"rampart_raider_1", 1360.0)
