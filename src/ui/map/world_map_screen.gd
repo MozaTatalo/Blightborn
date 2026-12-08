@@ -30,7 +30,7 @@ const FILL := 0.45
 const PANEL := Color(0.05, 0.04, 0.05, 0.80)
 ## Quanto o resto da tela escurece atrás da carta.
 const DIM := Color(0, 0, 0, 0.40)
-## Placa ainda mais escura logo atrás das salas, para elas saltarem do fundo.
+## Tarja atrás do nome da sala escolhida.
 const PLATE := Color(0.02, 0.015, 0.02, 0.70)
 const IRON_DARK := Color(0.13, 0.12, 0.13)
 const IRON := Color(0.36, 0.34, 0.35)
@@ -278,19 +278,12 @@ func _draw() -> void:
 
 	_area = Rect2(left, panel.position.y + HEADER + 4.0, width, panel.size.y - HEADER - DETAILS - 8.0)
 	_scale = minf(_area.size.x / _chart_bounds.size.x, _area.size.y / _chart_bounds.size.y) * FILL
-	_draw_plate()
 	for room_id: StringName in _chart.rooms:
 		if knows(room_id):
 			_draw_links(room_id)
 	for room_id: StringName in _chart.rooms:
 		if knows(room_id):
 			_draw_room(room_id)
-	# O selo do estado das raids, no canto de cima da sala, por fora, por cima de tudo.
-	for room_id: StringName in _chart.rooms:
-		var state := raid_state(room_id) if knows(room_id) else -1
-		if state >= 0:
-			var box := _room_rect(room_id)
-			_raid_badge(Vector2(box.end.x + 1.0, box.position.y - 2.0), state)
 	_draw_hero()
 
 	var details_top := panel.end.y - DETAILS
@@ -373,8 +366,13 @@ func _draw_room(room_id: StringName) -> void:
 	if layout != null:
 		_draw_boss(room_id, layout)
 		if kind == Kind.RAID:
-			var mark := _on_screen(_chart.to_chart(room_id, layout.raid_fire.get("at", Vector2.ZERO))) + Vector2(0.0, -5.0)
-			_icon_raid(mark.clamp(box.position + Vector2(4, 4), box.end - Vector2(4, 4)), KIND_COLOR[Kind.RAID])
+			# Dentro da sala vai o estado da raid (✓ ou cadeado); a cor já diz
+			# que é raid. Sem estado conhecido, as espadas.
+			var state := raid_state(room_id)
+			if state >= 0:
+				_raid_badge(box.get_center(), state)
+			else:
+				_icon_raid(box.get_center(), KIND_COLOR[Kind.RAID])
 	# Só a sala escolhida leva o nome: as salas são pequenas demais para todos.
 	if room_id == _selected:
 		var name_width := _font.get_string_size(_chart.title_of(room_id).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
@@ -389,8 +387,7 @@ func _draw_refuge(box: Rect2) -> void:
 	draw_line(Vector2(box.position.x, box.end.y - 1.0), Vector2(box.end.x, box.end.y - 1.0), STONE, 1.0)
 	var fire := Vector2(box.position.x + RefugeLayout.CAMP * _scale, box.end.y - 3.0).round()
 	var flicker := 0.75 + 0.25 * sin(_time * 9.0)
-	draw_circle(fire + Vector2(0.0, -2.0), 5.0, Color(EMBER, 0.20 * flicker))
-	_icon_refuge(fire + Vector2(0.0, -1.0), Color(KIND_COLOR[Kind.REFUGE], flicker))
+	_icon_refuge(Vector2(fire.x, box.get_center().y), Color(KIND_COLOR[Kind.REFUGE], flicker))
 
 
 func _draw_selection(box: Rect2) -> void:
@@ -408,13 +405,15 @@ func _draw_boss(room_id: StringName, layout: RoomLayout) -> void:
 	var boss := layout.boss()
 	if boss == null:
 		return
-	var at := _on_screen(_chart.to_chart(room_id, boss.at)) + Vector2(0.0, -5.0)
+	var box := _room_rect(room_id)
+	var at := _on_screen(_chart.to_chart(room_id, boss.at))
+	at = Vector2(clampf(at.x, box.position.x + 4.0, box.end.x - 4.0), box.get_center().y)
 	var up := _boss_up(room_id, boss)
 	var color := BLOOD.lightened(0.15) if up else Color(TEXT_DIM, 0.6)
 	if boss.global_boss:
 		if up:
 			var pulse := 0.5 + 0.5 * sin(_time * 4.0)
-			draw_arc(at, 6.0 + pulse * 3.0, 0.0, TAU, 20, Color(BLOOD.lightened(0.2), 0.9 - pulse * 0.7), 1.0)
+			draw_arc(at, 4.0 + pulse * 1.5, 0.0, TAU, 16, Color(BLOOD.lightened(0.2), 0.7 - pulse * 0.6), 1.0)
 		# O chefe global leva a caveira (o tipo da sala); os outros, o losango.
 		_icon_skull(at, KIND_COLOR[Kind.GLOBAL_BOSS] if up else Color(TEXT_DIM, 0.7))
 		return
@@ -458,36 +457,12 @@ func _raid_badge(at: Vector2, state: int) -> void:
 		_icon_lock(at, color, state == RaidState.OPEN)
 
 
-## ✓ centrado em [param at].
 func _icon_check(at: Vector2, color: Color) -> void:
-	var points := PackedVector2Array([at + Vector2(-3, 0), at + Vector2(-1, 2), at + Vector2(3, -3)])
-	draw_polyline(points, Color(0, 0, 0, 0.9), 3.0)
-	draw_polyline(points, color, 1.0)
+	_icon(ICON_CHECK, at, color)
 
 
-## Cadeado centrado em [param at]; aberto = a alça solta de um lado.
 func _icon_lock(at: Vector2, color: Color, open: bool) -> void:
-	var body := Rect2(at + Vector2(-3, -1), Vector2(6, 5))
-	var lift := -2.0 if open else 0.0
-	var shackle := PackedVector2Array([at + Vector2(-2, -1 + (lift if open else 0.0)), at + Vector2(-2, -3 + lift),
-		at + Vector2(-1, -4 + lift), at + Vector2(1, -4 + lift), at + Vector2(2, -3 + lift), at + Vector2(2, -1)])
-	if open:
-		shackle = PackedVector2Array([at + Vector2(-2, -3 + lift), at + Vector2(-1, -4 + lift), at + Vector2(1, -4 + lift),
-			at + Vector2(2, -3 + lift), at + Vector2(2, -1)])
-	draw_rect(body.grow(1.0), Color(0, 0, 0, 0.9))
-	draw_polyline(shackle, Color(0, 0, 0, 0.9), 3.0)
-	draw_polyline(shackle, color, 1.0)
-	draw_rect(body, color)
-	draw_rect(Rect2(at + Vector2(-0.5, 1), Vector2(1, 1.5)), Color(0, 0, 0, 0.9))
-
-
-## Placa escura logo atrás do bloco de salas.
-func _draw_plate() -> void:
-	var from := _on_screen(_chart_bounds.position)
-	var plate := Rect2(from, _on_screen(_chart_bounds.end) - from).grow_individual(18.0, 26.0, 18.0, 14.0)
-	for step: int in 6:
-		draw_rect(plate.grow(18.0 - step * 3.0), Color(PLATE, PLATE.a * 0.12))
-	draw_rect(plate, PLATE)
+	_icon(ICON_LOCK_OPEN if open else ICON_LOCK, at, color)
 
 
 ## Legenda dos tipos, no rodapé à esquerda.
@@ -496,11 +471,11 @@ func _draw_legend(left: float, baseline: float) -> void:
 	for kind: Kind in [Kind.REFUGE, Kind.GLOBAL_BOSS, Kind.RAID]:
 		var color: Color = KIND_COLOR[kind]
 		var at := Vector2(x + 4.0, baseline - 3.0)
-		draw_rect(Rect2(at - Vector2(5.0, 5.0), Vector2(10.0, 10.0)), KIND_FILL[kind])
-		draw_rect(Rect2(at - Vector2(5.0, 5.0), Vector2(10.0, 10.0)), color, false, 1.0)
+		draw_rect(Rect2(at - Vector2(4.5, 4.5), Vector2(9.0, 9.0)), KIND_FILL[kind])
+		draw_rect(Rect2(at - Vector2(4.5, 4.5), Vector2(9.0, 9.0)), color, false, 1.0)
 		match kind:
 			Kind.REFUGE:
-				_icon_refuge(at + Vector2(0.0, 2.0), color)
+				_icon_refuge(at, color)
 			Kind.GLOBAL_BOSS:
 				_icon_skull(at, color)
 			Kind.RAID:
@@ -511,46 +486,48 @@ func _draw_legend(left: float, baseline: float) -> void:
 	# Os estados da raid, logo depois.
 	x += 6.0
 	for state: int in [RaidState.DONE, RaidState.OPEN, RaidState.LOCKED]:
-		_raid_badge(Vector2(x + 3.0, baseline - 2.0), state)
+		_raid_badge(Vector2(x + 3.0, baseline - 3.0), state)
 		var label: String = RAID_LEGEND[state]
 		_text(label, Vector2(x + 9.0, baseline), 80.0, HORIZONTAL_ALIGNMENT_LEFT, 8, TEXT_DIM)
 		x += 9.0 + _font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x + 12.0
 
 
-## Chama (Refúgio): base em [param base].
-func _icon_refuge(base: Vector2, color: Color) -> void:
-	var outline := PackedVector2Array([base + Vector2(0, -7), base + Vector2(3.5, -1.5), base + Vector2(2.5, 1),
-		base + Vector2(-2.5, 1), base + Vector2(-3.5, -1.5)])
-	draw_colored_polygon(outline, Color(0, 0, 0, 0.85 * color.a))
-	draw_colored_polygon(PackedVector2Array([base + Vector2(0, -5.5), base + Vector2(2.5, -1.5), base + Vector2(1.5, 0),
-		base + Vector2(-1.5, 0), base + Vector2(-2.5, -1.5)]), color)
-	draw_colored_polygon(PackedVector2Array([base + Vector2(0, -3), base + Vector2(1, -1), base + Vector2(-1, -1)]),
-		Color(1.0, 0.9, 0.6, color.a))
+## Ícones de pixel, bem pequenos (pedido do Italo, 2026-12-08: "bem
+## pequeno mesmo"): # = cor, o = preto, . = vazio. Cabem em qualquer sala.
+const ICON_FLAME: PackedStringArray = ["..#..", ".##..", ".###.", "#####", ".###."]
+const ICON_SKULL: PackedStringArray = [".###.", "#o#o#", "#####", ".#.#."]
+const ICON_SWORDS: PackedStringArray = ["#...#", ".#.#.", "..#..", "##.##", "#...#"]
+const ICON_CHECK: PackedStringArray = ["....#", "...#.", "#.#..", ".#..."]
+const ICON_LOCK: PackedStringArray = [".###.", ".#.#.", "#####", "##o##", "#####"]
+const ICON_LOCK_OPEN: PackedStringArray = [".###.", ".#...", "#####", "##o##", "#####"]
 
 
-## Caveira (chefe global), centrada em [param at].
+## Desenha o ícone [param icon] centrado em [param at], com um contorno
+## escuro de 1 pixel para ler em cima de qualquer fundo.
+func _icon(icon: PackedStringArray, at: Vector2, color: Color) -> void:
+	var origin := (at - Vector2(icon[0].length(), icon.size()) * 0.5).round()
+	var shadow := Color(0, 0, 0, 0.75 * color.a)
+	for y: int in icon.size():
+		for x: int in icon[y].length():
+			if icon[y][x] == "#":
+				draw_rect(Rect2(origin + Vector2(x - 1, y - 1), Vector2(3, 3)), shadow)
+	for y: int in icon.size():
+		for x: int in icon[y].length():
+			var c := icon[y][x]
+			if c != ".":
+				draw_rect(Rect2(origin + Vector2(x, y), Vector2.ONE), color if c == "#" else Color(0, 0, 0, color.a))
+
+
+func _icon_refuge(at: Vector2, color: Color) -> void:
+	_icon(ICON_FLAME, at, color)
+
+
 func _icon_skull(at: Vector2, color: Color) -> void:
-	draw_circle(at + Vector2(0, -1), 4.5, Color(0, 0, 0, 0.85))
-	draw_rect(Rect2(at + Vector2(-3, 1), Vector2(6, 4)), Color(0, 0, 0, 0.85))
-	draw_circle(at + Vector2(0, -1), 3.5, color)
-	draw_rect(Rect2(at + Vector2(-2, 1), Vector2(4, 3)), color)
-	draw_rect(Rect2(at + Vector2(-2, -2), Vector2(1.5, 1.5)), Color(0, 0, 0, 0.95))
-	draw_rect(Rect2(at + Vector2(0.5, -2), Vector2(1.5, 1.5)), Color(0, 0, 0, 0.95))
-	draw_line(at + Vector2(0, 2), at + Vector2(0, 4), Color(0, 0, 0, 0.9), 1.0)
+	_icon(ICON_SKULL, at, color)
 
 
-## Espadas cruzadas (entrada de raid), centradas em [param at].
 func _icon_raid(at: Vector2, color: Color) -> void:
-	for layer: int in 2:
-		var ink := Color(0, 0, 0, 0.9) if layer == 0 else color
-		var thick := 3.0 if layer == 0 else 1.0
-		for side: float in [-1.0, 1.0]:
-			var tip := at + Vector2(-4.0 * side, -4.0)
-			var guard := at + Vector2(2.0 * side, 2.0)
-			var across := Vector2(1.0, -side).normalized() * 2.2
-			draw_line(tip, guard, ink, thick)
-			draw_line(guard - across, guard + across, ink, thick)
-			draw_line(guard, guard + Vector2(2.0 * side, 2.0), ink, thick)
+	_icon(ICON_SWORDS, at, color)
 
 
 func _boss_up(room_id: StringName, boss: RoomSpawn) -> bool:
