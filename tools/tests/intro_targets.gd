@@ -1,7 +1,7 @@
 extends SceneTree
 ## Confere a introdução sem servidor:
 ## 1) o alvo amarrado da Estrada apanha o combo (Z Z Z) e aquece a Brasa;
-## 2) na introdução a vida para em 1 (ninguém morre aprendendo);
+## 2) o herói nasce com 1 casa de assinatura; na introdução a vida para em 1 (ninguém morre aprendendo);
 ## 3) o guia está na sala e começa a falar quando o herói chega perto.
 ##
 ## Uso: godot --headless --fixed-fps 60 -s tools/tests/intro_targets.gd
@@ -61,6 +61,12 @@ func _finish() -> void:
 	if _dummy == null or hits < 2 or charge <= 0.0:
 		ok = false
 		print("FALHOU: o alvo não apanhou ou não aqueceu a Brasa")
+	# Sem nó na árvore, a assinatura tem 1 casa só (as outras 2 vêm da árvore).
+	var slots: int = _hero.get(&"signature").call(&"max_charge")
+	print("casas da assinatura: %d" % slots)
+	if slots != 1:
+		ok = false
+		print("FALHOU: o herói devia nascer com 1 casa")
 	var health: Node = _hero.get(&"health")
 	health.call(&"take_damage", 99999)
 	print("vida depois de 99999 de dano: %d" % health.get(&"current_health"))

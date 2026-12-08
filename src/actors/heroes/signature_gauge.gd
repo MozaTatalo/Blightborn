@@ -13,6 +13,10 @@ extends RefCounted
 signal changed
 
 var data: SignatureData
+## Casas liberadas (Italo, 2026-12-08: o herói já nasce com a assinatura e
+## 1 casa; os 2 graus do nó da árvore liberam a 2ª e a 3ª). -1 = todas (sem
+## árvore: testes, Modo Deus). Ver [method Hero.refresh_signature_slots].
+var unlocked: int = -1
 ## Carga da casa que está enchendo agora (0 a 1). As casas enchem uma de cada
 ## vez: a casa [member burned] enche; as de antes já estão queimadas (acesas).
 var charge: float = 0.0
@@ -40,11 +44,24 @@ func setup(signature: SignatureData) -> void:
 
 
 func is_active() -> bool:
-	return data != null and not data.tiers.is_empty()
+	return data != null and not data.tiers.is_empty() and max_charge() > 0
 
 
+## Casas que existem agora: as da ficha, até o que a árvore liberou.
 func max_charge() -> int:
-	return data.max_charge if data != null else 0
+	if data == null:
+		return 0
+	return data.max_charge if unlocked < 0 else mini(data.max_charge, unlocked)
+
+
+## Muda as casas liberadas; o que passou do novo teto se perde.
+func set_unlocked(slots: int) -> void:
+	if slots == unlocked:
+		return
+	unlocked = slots
+	burned = mini(burned, max_charge())
+	charge = clampf(charge, 0.0, cap())
+	changed.emit()
 
 
 ## Quanto cabe na casa que enche: 1, ou 0 com todas queimadas.

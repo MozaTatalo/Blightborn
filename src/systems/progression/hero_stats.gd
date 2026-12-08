@@ -10,6 +10,7 @@ extends RefCounted
 ## golpe correndo e do golpe no ar), skill_mult (dano das habilidades),
 ## dodge_haste (recarga da esquiva), dodge_reach, perfect_mana,
 ## mana_gain, cooldown_discount, start_mana (quartos de mana a mais no começo)
+## signature_slots (casas a mais da assinatura, o Z segurado; o herói já nasce com 1),
 ## defense (fração do dano recebido que some; ver [method damage_taken_mult])
 ## e as que valem 1 quando o nó foi pego: combo_finisher, double_jump,
 ## unlock_side, unlock_rising, unlock_stab, unlock_dive (golpes direcionais, ver Hero.UNLOCK_STATS).

@@ -146,8 +146,12 @@ var dive_spent: bool = false
 const UNLOCK_STATS: Dictionary[StringName, StringName] = {
 	ClassData.SIDE: &"unlock_side", ClassData.UP: &"unlock_rising", ClassData.DOWN: &"unlock_stab", ClassData.DOWN_AIR: &"unlock_dive",
 }
-## Todos os golpes da árvore liberados (Modo Deus, testes).
-var moves_free: bool = false
+## Todos os golpes da árvore e todas as casas da assinatura liberados (Modo
+## Deus, testes).
+var moves_free: bool = false:
+	set(value):
+		moves_free = value
+		refresh_signature_slots()
 ## O golpe em curso já aqueceu a assinatura (vale uma vez por golpe).
 var _heated_swing: bool = false
 
@@ -374,6 +378,14 @@ func directional_attack(tap: int, airborne: bool = false) -> AttackData:
 		return null if dive_spent or not has_move(ClassData.DOWN_AIR) else directionals[ClassData.DOWN_AIR]
 	var key := directional_key(tap)
 	return directionals.get(key) if has_move(key) else null
+
+
+## Casas da assinatura: 1 de nascença + as liberadas na árvore (chave
+## [code]signature_slots[/code]); o Modo Deus libera todas.
+func refresh_signature_slots() -> void:
+	if signature == null:
+		return
+	signature.set_unlocked(-1 if moves_free or stats == null else 1 + roundi(stats.value(&"signature_slots")))
 
 
 ## O golpe direcional [param key] ([ClassData]) já foi desbloqueado na árvore?
@@ -701,6 +713,7 @@ func _apply_data() -> void:
 		directionals[key] = _paced([c.directionals[key]])[0]
 	if signature.data != c.signature:
 		signature.setup(c.signature)
+	refresh_signature_slots()
 	move_speed = c.move_speed
 	hurt_mercy = _tuning[0] + stats.value(&"mercy")
 	dodge_speed = _tuning[1] * (1.0 + stats.value(&"dodge_reach"))

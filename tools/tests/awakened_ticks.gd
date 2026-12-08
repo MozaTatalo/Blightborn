@@ -41,6 +41,9 @@ func _husk(offset: float) -> CharacterBody2D:
 func _on_physics_frame() -> void:
 	_frame += 1
 	_hero = get_first_node_in_group(&"hero") as Node2D
+	if _hero != null and not _hero.get(&"moves_free"):
+		# As 3 casas da Brasa vêm da árvore: o teste libera todas.
+		_hero.set(&"moves_free", true)
 	if _hero == null or _frame < 30:
 		return
 	root.get_node("GameFeel").set("muted", true)

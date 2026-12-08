@@ -41,6 +41,9 @@ func _on_physics_frame() -> void:
 		return
 	if current != _hero:
 		_hero = current
+		if _hero != null and not _hero.get(&"moves_free"):
+			# As 3 casas da Brasa vêm da árvore: o teste libera todas.
+			_hero.set(&"moves_free", true)
 		_hero.signature_started.connect(func(skill: Object) -> void: _skills.append(skill.get("id")))
 		_hero.skill_started.connect(func(skill: Object) -> void: _skills.append(skill.get("id")))
 	if _dummy == null:

@@ -23,6 +23,9 @@ func _initialize() -> void:
 
 func _on_physics_frame() -> void:
 	_hero = get_first_node_in_group(&"hero")
+	if _hero != null and not _hero.get(&"moves_free"):
+		# As 3 casas da Brasa vêm da árvore: o teste libera todas.
+		_hero.set(&"moves_free", true)
 	if _hero == null:
 		return
 	if _dummy == null:

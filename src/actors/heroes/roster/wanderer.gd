@@ -29,6 +29,9 @@ static func build() -> HeroData:
 static func _skill_tab() -> Array[TalentData]:
 	var tab := TalentData.TAB_SKILLS
 	return [
+		# A assinatura (Z segurado) já vem com 1 casa; os 2 graus liberam a 2ª e
+		# a 3ª (Italo, 2026-12-08). Com as 3 queimadas, o F desperta.
+		TalentData.stepped(&"signature", tab, "Brasa", "Mais Brasa", "+%s casa de brasa para atiçar (Z segurado)", &"signature_slots", 1.0, [6, 14], [1, 2]),
 		TalentData.make(&"kept_ember", "Brasa", "Brasa Guardada", "+%s%% de mana ganha", &"mana_gain", 0.10, 3, 3).on_tab(tab),
 		TalentData.make(&"steady_hand", "Brasa", "Mão Firme", "+%s%% de dano nas habilidades", &"skill_mult", 0.06, 5, 5).on_tab(tab),
 		TalentData.make(&"short_rest", "Brasa", "Recarga Curta", "Habilidades recarregam %s%% mais rápido", &"cooldown_discount", 0.06, 3, 9, &"kept_ember").on_tab(tab),
