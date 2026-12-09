@@ -1,0 +1,258 @@
+[
+  {
+    "id": "hit_meat",
+    "prompt": "butcher cleaver chopping hard into raw wet meat, juicy meaty slap and squelch, blade cutting deep into flesh, close and punchy, one impact, single sound effect",
+    "negative": "music, melody, speech, voice, singing, words, metal clang, ring, bell, whoosh, explosion, low quality, distortion, hum, multiple hits, repetition",
+    "seconds": 0.8,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 110.0,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 6001,
+        "flac": "art_src/audio/brutos/hit_meat/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 6002,
+        "flac": "art_src/audio/brutos/hit_meat/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 6003,
+        "flac": "art_src/audio/brutos/hit_meat/3.flac"
+      },
+      {
+        "n": 4,
+        "seed": 6004,
+        "flac": "art_src/audio/brutos/hit_meat/4.flac"
+      },
+      {
+        "n": 5,
+        "seed": 6005,
+        "flac": "art_src/audio/brutos/hit_meat/5.flac"
+      },
+      {
+        "n": 6,
+        "seed": 6006,
+        "flac": "art_src/audio/brutos/hit_meat/6.flac"
+      },
+      {
+        "n": 7,
+        "seed": 6007,
+        "flac": "art_src/audio/brutos/hit_meat/7.flac"
+      },
+      {
+        "n": 8,
+        "seed": 6008,
+        "flac": "art_src/audio/brutos/hit_meat/8.flac"
+      }
+    ]
+  },
+  {
+    "id": "hit_meat_big",
+    "prompt": "heavy axe chopping into a huge slab of raw wet meat, deep thick meaty thud with juicy squelch and gore, close and heavy, one impact, single sound effect",
+    "negative": "music, melody, speech, voice, singing, words, metal clang, ring, bell, whoosh, explosion, low quality, distortion, hum, multiple hits, repetition",
+    "seconds": 1,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 81.1,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 6101,
+        "flac": "art_src/audio/brutos/hit_meat_big/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 6102,
+        "flac": "art_src/audio/brutos/hit_meat_big/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 6103,
+        "flac": "art_src/audio/brutos/hit_meat_big/3.flac"
+      },
+      {
+        "n": 4,
+        "seed": 6104,
+        "flac": "art_src/audio/brutos/hit_meat_big/4.flac"
+      },
+      {
+        "n": 5,
+        "seed": 6105,
+        "flac": "art_src/audio/brutos/hit_meat_big/5.flac"
+      },
+      {
+        "n": 6,
+        "seed": 6106,
+        "flac": "art_src/audio/brutos/hit_meat_big/6.flac"
+      }
+    ]
+  },
+  {
+    "id": "body_fall",
+    "prompt": "dead body collapsing onto a stone floor, heavy limp thud of flesh with a wet slap, short bone knock, one fall, single sound effect",
+    "negative": "music, melody, speech, voice, scream, groan, singing, metal, whoosh, explosion, low quality, distortion, multiple falls, footsteps, repetition",
+    "seconds": 1,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 81.1,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 6201,
+        "flac": "art_src/audio/brutos/body_fall/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 6202,
+        "flac": "art_src/audio/brutos/body_fall/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 6203,
+        "flac": "art_src/audio/brutos/body_fall/3.flac"
+      },
+      {
+        "n": 4,
+        "seed": 6204,
+        "flac": "art_src/audio/brutos/body_fall/4.flac"
+      },
+      {
+        "n": 5,
+        "seed": 6205,
+        "flac": "art_src/audio/brutos/body_fall/5.flac"
+      },
+      {
+        "n": 6,
+        "seed": 6206,
+        "flac": "art_src/audio/brutos/body_fall/6.flac"
+      }
+    ]
+  },
+  {
+    "id": "body_fall_bone",
+    "prompt": "skeletal creature collapsing to the ground, dry bones clattering and scattering on stone, brittle rattle, one fall, single sound effect",
+    "negative": "music, melody, speech, voice, scream, singing, metal, whoosh, explosion, low quality, distortion, repetition",
+    "seconds": 1.2,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 81.0,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 6301,
+        "flac": "art_src/audio/brutos/body_fall_bone/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 6302,
+        "flac": "art_src/audio/brutos/body_fall_bone/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 6303,
+        "flac": "art_src/audio/brutos/body_fall_bone/3.flac"
+      },
+      {
+        "n": 4,
+        "seed": 6304,
+        "flac": "art_src/audio/brutos/body_fall_bone/4.flac"
+      },
+      {
+        "n": 5,
+        "seed": 6305,
+        "flac": "art_src/audio/brutos/body_fall_bone/5.flac"
+      },
+      {
+        "n": 6,
+        "seed": 6306,
+        "flac": "art_src/audio/brutos/body_fall_bone/6.flac"
+      }
+    ]
+  },
+  {
+    "id": "body_fall_armor",
+    "prompt": "armored soldier falling dead onto stone floor, body thud with chainmail rattle and a metal plate clank, one fall, single sound effect",
+    "negative": "music, melody, speech, voice, scream, singing, sword swing, whoosh, explosion, bell, low quality, distortion, repetition",
+    "seconds": 1.2,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 81.1,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 6401,
+        "flac": "art_src/audio/brutos/body_fall_armor/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 6402,
+        "flac": "art_src/audio/brutos/body_fall_armor/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 6403,
+        "flac": "art_src/audio/brutos/body_fall_armor/3.flac"
+      },
+      {
+        "n": 4,
+        "seed": 6404,
+        "flac": "art_src/audio/brutos/body_fall_armor/4.flac"
+      },
+      {
+        "n": 5,
+        "seed": 6405,
+        "flac": "art_src/audio/brutos/body_fall_armor/5.flac"
+      },
+      {
+        "n": 6,
+        "seed": 6406,
+        "flac": "art_src/audio/brutos/body_fall_armor/6.flac"
+      }
+    ]
+  },
+  {
+    "id": "body_fall_big",
+    "prompt": "enormous monster corpse crashing to the ground, massive deep heavy thud of flesh, floor shaking impact with low rumble and debris, one fall, single sound effect",
+    "negative": "music, melody, speech, voice, roar, scream, singing, metal, explosion, fire, low quality, distortion, repetition",
+    "seconds": 1.5,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 81.1,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 6501,
+        "flac": "art_src/audio/brutos/body_fall_big/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 6502,
+        "flac": "art_src/audio/brutos/body_fall_big/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 6503,
+        "flac": "art_src/audio/brutos/body_fall_big/3.flac"
+      },
+      {
+        "n": 4,
+        "seed": 6504,
+        "flac": "art_src/audio/brutos/body_fall_big/4.flac"
+      },
+      {
+        "n": 5,
+        "seed": 6505,
+        "flac": "art_src/audio/brutos/body_fall_big/5.flac"
+      },
+      {
+        "n": 6,
+        "seed": 6506,
+        "flac": "art_src/audio/brutos/body_fall_big/6.flac"
+      }
+    ]
+  }
+]
