@@ -27,7 +27,7 @@ const VARIED: Array[StringName] = [
 ## Som fixo: qual versão (1, 2, 3...) vale. Sem entrada = a 1.
 const CHOSEN: Dictionary[StringName, int] = {
 	&"knockdown": 2, &"getup": 3, &"fire_inferno": 2, &"fire_global": 2,
-	&"fire_x_burst": 2, &"blade_wave": 2, &"dodge_dark": 1, &"getup_dark": 8,
+	&"fire_x_burst": 2, &"blade_wave": 2, &"dodge_dark": 1, &"dodge": 2, &"dodge_soft": 1, &"getup_dark": 8,
 }
 
 ## Nomes antigos (quem chama) -> som novo. Um mesmo nome pode servir a vários lugares.
@@ -42,7 +42,7 @@ const ALIASES: Dictionary[StringName, StringName] = {
 ## Som novo ainda sem arquivo -> som sintetizado parecido.
 const SYNTH_FALLBACK: Dictionary[StringName, StringName] = {
 	&"hurt_impact": &"hurt", &"husk_growl": &"growl", &"husk_claw": &"enemy_swing",
-	&"husk_death": &"enemy_death", &"ui_deny": &"deny", &"jump": &"dodge", &"dodge_dark": &"dodge", &"getup_dark": &"dodge", &"land": &"step",
+	&"husk_death": &"enemy_death", &"ui_deny": &"deny", &"jump": &"dodge", &"dodge_dark": &"dodge", &"dodge_soft": &"dodge", &"getup_dark": &"dodge", &"land": &"step",
 	&"step_stone": &"step", &"step_dirt": &"step", &"step_wood": &"step", &"climb": &"step",
 	&"knockdown": &"hit_heavy", &"getup": &"dodge", &"level_up": &"bell", &"ui_move": &"step",
 	&"ui_open": &"step", &"ui_confirm": &"bell", &"ui_buy": &"step", &"gate_open": &"bell",
@@ -54,7 +54,8 @@ const SYNTH_FALLBACK: Dictionary[StringName, StringName] = {
 	&"ember_3": &"skill_ult", &"fire_eruption": &"skill_ult", &"fire_inferno": &"skill_ult",
 	&"fire_global": &"skill_ult", &"fire_spin": &"skill_cast", &"fire_swirl": &"skill_cast",
 	&"fire_x_burst": &"skill_cast", &"blade_wave": &"swing_heavy", &"grave_burst": &"skill_cast",
-	&"hit_flesh": &"hit", &"hit_bone": &"hit", &"hit_armor": &"hit", &"hit_flesh_big": &"hit_heavy",
+	&"hit_flesh": &"hit", &"fire_swirl2": &"skill_cast", &"fire_wave2": &"swing_heavy",
+	&"grave_burst2": &"skill_cast", &"fire_slash": &"swing", &"ignite_sizzle": &"skill_cast", &"hit_bone": &"hit", &"hit_armor": &"hit", &"hit_flesh_big": &"hit_heavy",
 }
 
 ## Calado (servidor): ninguém ouve.
@@ -70,6 +71,7 @@ var _next_voice: int = 0
 var _ambience: AudioStreamPlayer
 var _ambience_id: StringName = &""
 var _ambience_tween: Tween
+var _loops: Dictionary = {}  # StringName -> {"player": AudioStreamPlayer, "count": int}
 
 
 func _ready() -> void:
@@ -115,6 +117,43 @@ func footstep() -> StringName:
 ## Existe som gravado com esse nome?
 func has_sound(id: StringName) -> bool:
 	return _variants.has(ALIASES.get(id, id))
+
+
+## Começa (ou soma mais um pedido a) um som contínuo [param id], como o
+## crepitar de quem está pegando fogo. Toca uma vez só por mais pedidos que
+## haja; para quando todos chamarem [method loop_end].
+func loop_begin(id: StringName, volume_db: float = -10.0) -> void:
+	if muted:
+		return
+	var entry: Dictionary = _loops.get(id, {})
+	if entry.is_empty():
+		var stream := _pick(id)
+		if stream == null:
+			return
+		if stream is AudioStreamOggVorbis:
+			(stream as AudioStreamOggVorbis).loop = true
+		var player := AudioStreamPlayer.new()
+		player.stream = stream
+		player.volume_db = volume_db
+		add_child(player)
+		player.play()
+		entry = {"player": player, "count": 0}
+		_loops[id] = entry
+	entry["count"] += 1
+
+
+func loop_end(id: StringName) -> void:
+	var entry: Dictionary = _loops.get(id, {})
+	if entry.is_empty():
+		return
+	entry["count"] -= 1
+	if entry["count"] > 0:
+		return
+	_loops.erase(id)
+	var player: AudioStreamPlayer = entry["player"]
+	var fade := create_tween()
+	fade.tween_property(player, ^"volume_db", -60.0, 0.4)
+	fade.tween_callback(player.queue_free)
 
 
 ## Troca o som de fundo com fade. [code]&""[/code] silencia.

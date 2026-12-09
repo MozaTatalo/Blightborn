@@ -1,0 +1,9 @@
+[
+ {
+  "id": "dodge_soft",
+  "prompt": "very subtle soft cloth rustle, a quick light swish of a cloak as someone sidesteps, quiet, close and dry, single short sound effect",
+  "negative": "music, melody, speech, voice, bass, rumble, boom, impact, thud, hit, metal, chainmail, whistle, chime, sparkle, magical, cartoon, loud, distortion, low quality, repetition, multiple whooshes",
+  "seconds": 0.6,
+  "variations": 8
+ }
+]

@@ -45,6 +45,11 @@ static func kindle(target: Node2D, seconds: float) -> void:
 			node.body = _body_of(target)
 			target.add_child(node)
 			if not is_front:
+				# O corpo acende: chiado de carne pegando fogo e o crepitar
+				# baixo enquanto ele arde (um só, por mais que queimem).
+				Sfx.play(&"ignite_sizzle", -6.0)
+				Sfx.loop_begin(&"burn_loop", -12.0)
+				node.tree_exiting.connect(Sfx.loop_end.bind(&"burn_loop"))
 				# Atrás da silhueta: antes do sprite filho e do desenho do pai.
 				node.show_behind_parent = true
 				target.move_child(node, 0)

@@ -71,7 +71,8 @@ func sprint_started() -> void:
 func dodged() -> void:
 	if muted:
 		return
-	Sfx.play(&"dodge_dark", -5.0)
+	# Esquiva bem sutil: só um farfalhar de capa, baixinho (pedido do Italo).
+	Sfx.play(&"dodge_soft" if Sfx.has_sound(&"dodge_soft") else &"dodge", -15.0)
 	Vfx.dust(_hero.global_position, 5)
 
 

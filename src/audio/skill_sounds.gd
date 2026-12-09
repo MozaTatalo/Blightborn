@@ -19,12 +19,14 @@ const SOUNDS: Dictionary[StringName, Array] = {
 	&"gold_inferno": [&"fire_inferno", 0.0, 1.1, false],
 	&"fire_global": [&"fire_global", 2.0, 1.0, false],
 	&"fire_moon": [&"fire_spin", -3.0, 1.0, false],
-	&"fire_halfmoon": [&"fire_swirl", -3.0, 1.0, false],
+	&"fire_halfmoon": [&"fire_swirl2", -2.0, 1.0, false],
 	&"fire_x": [&"fire_x_burst", -2.0, 1.0, true],
-	&"wave": [&"blade_wave", -3.0, 1.0, false],
-	&"fire_wave": [&"blade_wave", -3.0, 0.9, false],
-	&"fire_grave": [&"grave_burst", -2.0, 1.0, true],
+	&"wave": [&"fire_wave2", -2.0, 1.0, false],
+	&"fire_wave": [&"fire_wave2", -2.0, 0.95, false],
+	&"fire_grave": [&"grave_burst2", -1.0, 1.0, true],
 }
+## Corte comum que põe fogo (Meia-Lua, Sete Covas): crepita junto do balanço.
+const BURNING_CUT: Array[StringName] = [&"fire_slash", &"fire_rising", &"fire_cleave", &"slash", &"rising", &"cleave"]
 ## Vários efeitos iguais no mesmo instante (os seis riscos das Sete Covas
 ## estourando juntos) tocam uma vez só.
 const SAME_SOUND_GAP_MS := 80
@@ -34,8 +36,11 @@ static var _last_played: Dictionary = {}  # StringName -> msec
 
 ## O efeito [param kind] nasceu em [param node]. [param sound] força outro
 ## som (o Atiçar usa o som da brasa queimada).
-static func announce(node: Node, kind: StringName, fx_time: float, sound: StringName = &"") -> void:
+static func announce(node: Node, kind: StringName, fx_time: float, sound: StringName = &"",
+		burns: bool = false) -> void:
 	var entry: Array = SOUNDS.get(kind, [])
+	if entry.is_empty() and burns and kind in BURNING_CUT:
+		entry = [&"fire_slash", -5.0, 1.0, false]
 	if sound != &"":
 		entry = [sound, 0.0, 1.0, false]
 	if entry.is_empty():

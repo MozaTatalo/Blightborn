@@ -21,12 +21,12 @@ OUT = os.path.join(ROOT, "assets", "audio", "sfx")
 MANIFEST = os.path.join(ROOT, "src", "audio", "sfx_manifest.gd")
 
 ## Sons de fundo: viram loop OGG.
-LOOPS = {"fire_loop", "ambience_world", "ambience_refuge", "ambience_crypt"}
+LOOPS = {"burn_loop", "fire_loop", "ambience_world", "ambience_refuge", "ambience_crypt"}
 ## Passa-alta mais alto para sons leves (tira o ronco que o modelo põe).
 PASSA_ALTA = {"swing": 90, "hit": 90, "ui_move": 150, "ui_confirm": 120, "ui_back": 120, "ui_deny": 80,
-	"step_stone": 70, "step_wood": 70, "step_dirt": 70, "climb": 80, "jump": 80, "ember_gain": 120}
+	"step_stone": 70, "step_wood": 70, "step_dirt": 70, "climb": 80, "jump": 80, "ember_gain": 120, "dodge_soft": 250}
 ## Só a primeira batida do som (passos, escada, pulo).
-SO_A_PRIMEIRA = {"dodge", "dodge_dark", "step_stone", "step_wood", "step_dirt", "climb", "jump", "ui_move", "ui_confirm", "ui_deny"}
+SO_A_PRIMEIRA = {"dodge", "dodge_dark", "dodge_soft", "step_stone", "step_wood", "step_dirt", "climb", "jump", "ui_move", "ui_confirm", "ui_deny"}
 ## Amostras que o Italo não quis (2026-12-08: espada batendo no chão).
 FORA = {"ground_slam", "fire_burst"}
 ## Versões ruins a descartar: {"id": [n, ...]}.
