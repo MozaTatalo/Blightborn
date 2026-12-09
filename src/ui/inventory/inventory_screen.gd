@@ -179,10 +179,11 @@ func _on_hero_damaged(_amount: int, _source: Node) -> void:
 	close()
 
 
-## Dá para trocar de equipamento aqui? Só no Refúgio e no Pátio de Treino.
+## Dá para trocar de equipamento aqui? Só no Refúgio, no Pátio de Treino e
+## junto de uma fogueira de acampamento acesa.
 func _can_change() -> bool:
 	var scene := get_tree().current_scene
-	return scene != null and scene.scene_file_path in [SceneFlow.LOBBY, SceneFlow.TRAINING]
+	return (scene != null and scene.scene_file_path in [SceneFlow.LOBBY, SceneFlow.TRAINING]) or WorldState.at_lit_camp()
 
 
 # --- Mochila -----------------------------------------------------------------------

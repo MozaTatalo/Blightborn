@@ -62,6 +62,7 @@ func _ready() -> void:
 	# A sala é do servidor: os inimigos e o que acontece com o herói vêm dele.
 	Net.enter_room(layout.id, hero, &"" if waking else entry.id)
 	_build_raid_fire()
+	_build_camp()
 	if camera:
 		camera.set_bounds(map.camera_bounds())
 		camera.snap_to_target()
@@ -114,6 +115,66 @@ func _build_raid_fire() -> void:
 	point.global_position = map.to_global(fire["at"])
 	point.mark(map.prop_sprite(&"campfire", point.global_position))
 	point.interacted.connect(menu.open)
+
+
+## O acampamento, se a sala é um: a gente de fundo e a fogueira que a região
+## acende junta (apagada até a obra ficar de pé).
+func _build_camp() -> void:
+	var layout := map.layout
+	var hud := get_node_or_null(^"HUD")
+	if WorldState.mission_id != &"" or hud == null:
+		return
+	var voices: Array[RefugeSurvivor] = []
+	for entry: Dictionary in layout.bystanders:
+		var span: Vector2 = entry["span"]
+		var survivor := RefugeSurvivor.make(entry["who"], Vector2.ZERO, Vector2.ZERO)
+		hero.get_parent().add_child(survivor)
+		survivor.global_position = map.to_global(entry["at"])
+		survivor.span = Vector2(map.to_global(Vector2(span.x, 0.0)).x, map.to_global(Vector2(span.y, 0.0)).x)
+		voices.append(survivor)
+	if layout.camp_fire.is_empty():
+		return
+	if not voices.is_empty():
+		# Os guardas também contam o que viram, como a gente do Refúgio.
+		var murmur := RefugeMurmur.new()
+		murmur.name = "Murmur"
+		murmur.hero = hero
+		murmur.speakers = voices
+		add_child(murmur)
+	var tree_menu := TreeMenu.new()
+	var class_menu := ClassSelectMenu.new()
+	var hero_menu: ListMenu = (load("res://src/ui/lobby/hero_select_menu.gd") as GDScript).new()
+	var menu := CampFireMenu.new()
+	# Trocou de herói ou de arma: a sala é montada de novo com a ficha nova.
+	var reload := func() -> void:
+		WorldState.reload_room()
+	hero_menu.set(&"class_menu", class_menu)
+	hero_menu.set(&"reload", reload)
+	class_menu.reload = reload
+	menu.hero_menu = hero_menu
+	menu.tree_menu = tree_menu
+	for entry: Array in [[menu, "CampFireMenu"], [tree_menu, "TalentMenu"], [hero_menu, "HeroSelectMenu"], [class_menu, "ClassSelectMenu"]]:
+		var list: ListMenu = entry[0]
+		list.name = entry[1]
+		list.hero = hero
+		hud.add_child(list)
+		list.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var point := Interactable.new()
+	point.name = "CampFirePoint"
+	point.prompt_color = Color(0.9, 0.5, 0.2)
+	add_child(point)
+	point.global_position = map.to_global(layout.camp_fire["at"])
+	point.mark(map.prop_sprite(&"campfire", point.global_position))
+	point.interacted.connect(menu.open)
+	var fire := map.prop_node(&"campfire", point.global_position) as Brazier
+	var show_state := func() -> void:
+		var lit := WorldState.camp_lit()
+		if fire:
+			fire.lit = lit
+		point.prompt_title = "Sentar na fogueira" if lit else "Fogueira apagada"
+		point.prompt_detail = "descansar, pegar ataduras, trocar de build" if lit else "junte lenha (cinzas) com os outros para acender"
+	show_state.call()
+	WorldState.works_changed.connect(show_state)
 
 
 ## Em raid, dois apertos da tecla de abandonar voltam ao Refúgio.

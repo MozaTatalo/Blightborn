@@ -144,3 +144,12 @@ Falas por prioridade: últimos minutos do jogador, momento da história, estado 
 2. Números: poções por saída, intervalo do espólio, meta de cada obra.
 3. Custo técnico das salas livres com até 50 jogadores: servidor dedicado com autoridade e inimigos sincronizados. Decidir antes de escrever a IA dos inimigos e o mundo interligado.
 4. Custo de morrer numa Missão.
+
+## Acampamento da Falha (fogueira no meio do mapa) — 2026-12-09
+Decisão do Italo. Sala pequena e segura (`breach_camp`), debaixo do rombo da Falha na Muralha: desce-se por baixo das tábuas do rombo (baixo + pulo) e sobe-se de volta pela escada de mão. Tem cabana, caixotes, guardas e a fogueira.
+
+- A fogueira é a obra coletiva "Fogueira do Acampamento" (antiga Fogueira Avançada): a região junta 150 cinzas guardadas, no próprio acampamento ou no canteiro do Refúgio. Acende em 100%, apaga abaixo de 75% e leva 2 h para poder reacender. Não se desgasta enquanto houver alguém no acampamento.
+- Acesa: quem chega **guarda as cinzas que carrega** (como no Refúgio); sentando, pode **descansar** (vida cheia), **pegar ataduras do próprio estoque** até o limite de carga, mexer na **árvore**, trocar de **herói e arma** e de **equipamento** (inventário).
+- **Não** é ponto de renascer, não tem loja e não dá atadura de graça. A obra não dá mais +1 atadura na saída do Refúgio.
+- Código: `BreachCamp`, `RoomLayout.add_camp_fire/add_bystander`, `CampFireMenu`, `NetServer._camp_request/_bank_at_camps`, `ServerWorks.held`. Números provisórios.
+- Para depois: Finalização (uma por herói) e Elite (bônus dos inimigos em raid de dificuldade maior).

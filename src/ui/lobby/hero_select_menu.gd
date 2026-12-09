@@ -6,6 +6,9 @@ extends ListMenu
 ## Menu de classe que abre em seguida.
 @export var class_menu: ListMenu
 
+## O que recarrega a cena depois da troca (o Refúgio; no acampamento, a sala).
+var reload: Callable = func() -> void: SceneFlow.go_to_lobby()
+
 
 func _build() -> void:
 	title = "QUEM ATRAVESSA A BRECHA"
@@ -29,8 +32,9 @@ func _choose(row: Dictionary) -> void:
 			Profile.select_hero(hero_id)
 			Profile.select_class(hero_id, hero_data.classes[0].id)
 			Sfx.play(&"ui_confirm", -8.0)
-			SceneFlow.go_to_lobby()
+			reload.call()
 		return
 	if class_menu:
 		class_menu.set(&"hero_id", hero_id)
+		class_menu.set(&"reload", reload)
 		class_menu.open()

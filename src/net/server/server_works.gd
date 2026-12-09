@@ -7,7 +7,8 @@ extends RefCounted
 ## disso é destruída e só pode ser reerguida depois de 2 horas.
 ##
 ## Obra de pé se desgasta com o tempo (mais depressa com a praga alta), e a
-## região a mantém doando mais cinzas. Obra em construção não se desgasta.
+## região a mantém doando mais cinzas. Obra em construção não se desgasta,
+## nem obra que alguém está usando agora ([member held]).
 
 enum State { BUILDING, ACTIVE, DESTROYED }
 
@@ -21,6 +22,8 @@ const DECAY_PER_HOUR: Array[float] = [0.025, 0.05, 0.10]
 ## obra -> { "given": cinzas (float), "state": State, "until": hora em que pode ser reerguida }
 var _works: Dictionary = {}
 ## Algo mudou que os jogadores precisam ver / que precisa ir para o disco.
+## Obras que não se desgastam agora (alguém as está usando).
+var held: Array[StringName] = []
 var changed: bool = true
 var dirty: bool = false
 
@@ -67,6 +70,8 @@ func advance(seconds: float, band: int) -> void:
 		var entry := _entry(work.id)
 		match int(entry["state"]):
 			State.ACTIVE:
+				if work.id in held:
+					continue
 				var before := floori(fraction(work.id) * 100.0)
 				entry["given"] = maxf(float(entry["given"]) - work.goal * DECAY_PER_HOUR[band] * seconds / 3600.0, 0.0)
 				dirty = true

@@ -20,6 +20,13 @@ const FLAME_FPS := 12.0
 ## cobre a chama. 0 = a chama fica toda na frente da peça.
 @export var rim_height: float = 0.0
 
+## Aceso ou apagado (fogueira que a região ainda não acendeu): apagado some
+## a chama, o clarão e a luz, e fica só a lenha.
+var lit: bool = true:
+	set(value):
+		lit = value
+		_show_fire()
+
 @onready var _flame: Sprite2D = $Flame
 @onready var _glow: Sprite2D = get_node_or_null(^"Glow") as Sprite2D
 
@@ -47,9 +54,23 @@ func _ready() -> void:
 	if _glow:
 		_glow_scale = _glow.scale
 		_glow_alpha = _glow.modulate.a
+	_show_fire()
+
+
+func _show_fire() -> void:
+	if not is_node_ready():
+		return
+	_flame.visible = lit
+	if _glow:
+		_glow.visible = lit
+	var light := get_node_or_null(^"Fire") as CanvasItem
+	if light:
+		light.visible = lit
 
 
 func _process(delta: float) -> void:
+	if not lit:
+		return
 	_time += delta
 	_flame.frame = int(_time * FLAME_FPS) % FLAME_FRAMES
 	if _glow:

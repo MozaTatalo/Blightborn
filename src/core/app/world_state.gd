@@ -222,7 +222,17 @@ func work_active(work_id: StringName) -> bool:
 
 ## Ataduras que cada pessoa leva ao sair do Refúgio agora.
 func bandage_carry() -> int:
-	return SupplyCatalog.BANDAGE_CARRY + (WorkCatalog.FIRE_BANDAGES if work_active(WorkCatalog.FORWARD_FIRE) else 0)
+	return SupplyCatalog.BANDAGE_CARRY
+
+
+## A fogueira do acampamento está acesa (a obra está de pé).
+func camp_lit() -> bool:
+	return work_active(WorkCatalog.FORWARD_FIRE)
+
+
+## O herói está num acampamento de fogueira acesa: dali se troca de build.
+func at_lit_camp() -> bool:
+	return mission_id == &"" and room_id in WorldAtlas.CAMPS and camp_lit()
 
 
 func set_raid_board(entries: Array) -> void:
@@ -264,6 +274,13 @@ func rest() -> void:
 func fall() -> void:
 	arrival_exit = &""
 	rest()
+
+
+## Monta de novo a sala em que o herói está (trocou de ficha na fogueira do
+## acampamento): ele chega de novo pela mesma passagem, de vida cheia.
+func reload_room() -> void:
+	_carry = {}
+	SceneFlow.go_to_room()
 
 
 ## Devolve ao herói a vida e a mana com que ele saiu da sala anterior.

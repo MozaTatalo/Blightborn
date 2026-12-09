@@ -96,6 +96,11 @@ var targets: Array[Dictionary] = []
 var guide: Dictionary = {}
 ## Fogueira de raid desta sala: { mission, at } ({} = não há). Ver [method add_raid_fire].
 var raid_fire: Dictionary = {}
+## Fogueira de acampamento desta sala: { at } ({} = não há). Ver [method add_camp_fire].
+var camp_fire: Dictionary = {}
+## Gente de fundo (guardas, sobreviventes) que só o cliente desenha:
+## cada um é { who, at, span }. Ver [method add_bystander].
+var bystanders: Array[Dictionary] = []
 ## Final de defesa: onde fica o que o grupo defende (pés, coordenadas da
 ## sala) e como se chama. [constant Vector2.INF] = nada a defender.
 var ward_at: Vector2 = Vector2.INF
@@ -445,6 +450,21 @@ func add_guide(x: float, height: float, lines_id: StringName) -> void:
 func add_raid_fire(mission_id: StringName, x: float, height: float = 0.0) -> void:
 	raid_fire = {"mission": mission_id, "at": Vector2(x, -height)}
 	add_prop(&"campfire", x, height)
+
+
+## Fogueira de acampamento no ponto [param x]: obra coletiva da região
+## ([constant WorkCatalog.FORWARD_FIRE]). Acesa, quem senta descansa, pega
+## ataduras do próprio estoque e troca de herói e de build. A peça vem junto.
+func add_camp_fire(x: float, height: float = 0.0) -> void:
+	camp_fire = {"at": Vector2(x, -height)}
+	add_prop(&"campfire", x, height)
+
+
+## Alguém de fundo ([param who] = folha em assets/sprites/npcs/survivor_<who>)
+## que anda entre [param from] e [param to] em volta de [param x]. Só enfeite:
+## não colide, não passa pela rede.
+func add_bystander(who: StringName, x: float, from: float = 0.0, to: float = 0.0, height: float = 0.0) -> void:
+	bystanders.append({"who": who, "at": Vector2(x, -height), "span": Vector2(x + from, x + to)})
 
 
 func add_ward(title_text: String, x: float, height: float = 0.0) -> void:

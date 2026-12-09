@@ -121,6 +121,11 @@ func _physics_process(delta: float) -> void:
 		_expire_pending()
 		_expire_missions()
 		_tick_missions()
+		# Fogueira com gente em volta não se desgasta (sugestão aceita pelo Italo).
+		_region.works.held.clear()
+		_bank_at_camps()
+		if _camp_in_use():
+			_region.works.held.append(WorkCatalog.FORWARD_FIRE)
 		_region.advance(1.0)
 		var packet := _region_packet()
 		if packet != _region_sent:
@@ -872,6 +877,80 @@ func _give_to_work(player: ServerPlayer, work_id: StringName, amount: int) -> vo
 		_works_changed()
 
 
+# --- Acampamento (fogueira no meio do mapa) -------------------------------------------
+
+## O jogador está numa sala de acampamento do mundo (não em missão).
+func _at_camp(player: ServerPlayer) -> bool:
+	return player.room != null and player.room.layout != null and player.mission == null \
+			and not player.room.layout.camp_fire.is_empty()
+
+
+## Há alguém vivo em alguma sala de acampamento.
+func _camp_in_use() -> bool:
+	for player: ServerPlayer in _players.values():
+		if player.peer != 0 and _at_camp(player):
+			return true
+	return false
+
+
+## Quem está num acampamento de fogueira acesa guarda o que carrega, como
+## quem chega ao Refúgio (decisão do Italo, 2026-12-09): as cinzas vão para
+## a conta e deixam de se perder na morte. A incursão continua (as ataduras
+## ficam com a pessoa).
+func _bank_at_camps() -> void:
+	if not _region.works.is_active(WorkCatalog.FORWARD_FIRE):
+		return
+	for player: ServerPlayer in _players.values():
+		if player.peer == 0 or not _at_camp(player) or not player.in_run or floori(player.carried_ashes) <= 0:
+			continue
+		if not is_instance_valid(player.hero) or player.hero.health.is_dead:
+			continue
+		var kept := floori(player.carried_ashes)
+		player.state().add_ashes(kept)
+		player.carried_ashes -= kept
+		player.touch()
+		_send_profile(player)
+
+
+## Pedidos de quem está junto da fogueira do acampamento. Juntar lenha
+## (doar cinzas guardadas) vale sempre; o resto só com ela acesa: descansar
+## cura a vida toda, as ataduras saem do estoque da própria pessoa até o
+## limite de carga, e a ficha (herói, arma, árvore, equipamento) pode mudar
+## como no Refúgio. As cinzas carregadas são guardadas só por estar ali
+## ([method _bank_at_camps]). Não é ponto de renascer.
+func _camp_request(player: ServerPlayer, ask: Dictionary, hero_id: StringName) -> void:
+	var state := player.state()
+	var what := str(ask.get("do", ""))
+	if what == "work_give":
+		_give_to_work(player, WorkCatalog.FORWARD_FIRE, int(ask.get("amount", 0)))
+		return
+	if not _region.works.is_active(WorkCatalog.FORWARD_FIRE):
+		return
+	var hero := player.hero
+	var alive := is_instance_valid(hero) and not hero.health.is_dead
+	match what:
+		"camp_rest":
+			if alive and hero.health.current_health < hero.health.max_health:
+				player.room.rest_player(player)
+		"camp_bandages":
+			var room_left := maxi(_region.bandage_carry() - player.bandages, 0)
+			if alive and player.in_run and room_left > 0:
+				player.bandages += state.take_supply(SupplyCatalog.BANDAGE, room_left)
+				player.profile_dirty = true
+		"hero":
+			state.select_hero(hero_id)
+		"class":
+			state.select_class(hero_id, StringName(str(ask.get("class", ""))))
+		"buy":
+			state.buy(HeroRoster.find(hero_id).id, AccountState.find_node(hero_id, StringName(str(ask.get("node", "")))))
+		"respec":
+			state.respec(HeroRoster.find(hero_id).id)
+		"equip":
+			state.equip(HeroRoster.find(hero_id).id, StringName(str(ask.get("item", ""))))
+		"unequip":
+			state.unequip(HeroRoster.find(hero_id).id, clampi(int(ask.get("slot", 0)), 0, GearData.Slot.size() - 1))
+
+
 func _works_packet() -> PackedByteArray:
 	var buffer := StreamPeerBuffer.new()
 	buffer.put_u8(NetProtocol.WORKS)
@@ -998,6 +1077,8 @@ func _on_request(player: ServerPlayer, buffer: StreamPeerBuffer) -> void:
 		player.exit_taken = null
 	if str(ask.get("do", "")) == "mission_leave":
 		_leave_mission(player)
+	if _at_camp(player):
+		_camp_request(player, ask, hero_id)
 	if player.room == null or player.room.layout == null:
 		match str(ask.get("do", "")):
 			"region_support":
@@ -1069,7 +1150,8 @@ func _on_request(player: ServerPlayer, buffer: StreamPeerBuffer) -> void:
 	_send_profile(player)
 	# A ficha mudou (herói, classe, árvore): refaz o herói oficial no Refúgio.
 	var fresh := HeroLoadout.from_account(state)
-	if JSON.stringify(fresh.to_dict()) != JSON.stringify(player.loadout.to_dict()) and not player.in_run:
+	var at_fire := _at_camp(player) and _region.works.is_active(WorkCatalog.FORWARD_FIRE)
+	if JSON.stringify(fresh.to_dict()) != JSON.stringify(player.loadout.to_dict()) and (not player.in_run or at_fire):
 		player.loadout = fresh
 		if player.room != null:
 			player.room.respawn_player(player)

@@ -335,6 +335,19 @@ func use_bandage(player: ServerPlayer) -> void:
 	event.emit(buffer.data_array)
 
 
+## Descansou na fogueira do acampamento: a vida volta inteira.
+func rest_player(player: ServerPlayer) -> void:
+	var hero := player.hero
+	if not is_instance_valid(hero) or hero.health.is_dead:
+		return
+	var missing := hero.health.max_health - hero.health.current_health
+	hero.health.heal(missing)
+	var buffer := _event(NetProtocol.EV_HEAL)
+	buffer.put_u16(player.id)
+	buffer.put_u16(mini(missing, 65535))
+	event.emit(buffer.data_array)
+
+
 func _on_enemy_gone(index: int, enemy: Enemy) -> void:
 	if enemies.get(index) == enemy:
 		enemies.erase(index)

@@ -439,6 +439,17 @@ func _build_props() -> void:
 ## Sprite da peça [param prop_name] mais perto de [param near] (global), ou
 ## [code]null[/code]. Peça que é cena (fogueira) devolve a base dela. Serve
 ## para contornar o que é interativo ([method Interactable.mark]).
+## O nó da peça [param prop_name] mais perto de [param near] (ou [code]null[/code]).
+func prop_node(prop_name: StringName, near: Vector2) -> Node2D:
+	var best: Node2D = null
+	for entry: Dictionary in _placed:
+		var node: Node2D = entry["node"]
+		if entry["name"] == prop_name and (best == null
+				or absf(node.global_position.x - near.x) < absf(best.global_position.x - near.x)):
+			best = node
+	return best
+
+
 func prop_sprite(prop_name: StringName, near: Vector2) -> Sprite2D:
 	var best: Node2D = null
 	for entry: Dictionary in _placed:

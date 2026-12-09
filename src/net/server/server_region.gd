@@ -130,9 +130,9 @@ func event_prize(kind: Event) -> int:
 	return roundi(EVENT_PRIZE[kind] * (WorkCatalog.BELL_PRIZE if works.is_active(WorkCatalog.BELL_TOWER) else 1.0))
 
 
-## Ataduras que cada pessoa leva ao sair do Refúgio (a Fogueira Avançada dá mais).
+## Ataduras que cada pessoa leva ao sair do Refúgio.
 func bandage_carry() -> int:
-	return SupplyCatalog.BANDAGE_CARRY + (WorkCatalog.FIRE_BANDAGES if works.is_active(WorkCatalog.FORWARD_FIRE) else 0)
+	return SupplyCatalog.BANDAGE_CARRY
 
 
 ## Multiplicador das cinzas por abate (eventos pagam mais).

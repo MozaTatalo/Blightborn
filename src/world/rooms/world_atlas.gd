@@ -31,8 +31,12 @@ const FIRST_ROOM := &"hanged_road"
 const GLOBAL_BOSS_TITLE := "A Mãe das Carcaças"
 const GLOBAL_BOSS_ROOM := &"ossuary"
 
+## Salas de acampamento: seguras, com a fogueira que a região acende junta
+## ([method RoomLayout.add_camp_fire]).
+const CAMPS: Array[StringName] = [&"breach_camp"]
+
 const ROOMS: Array[StringName] = [
-	&"the_pile", &"intro_road", &"pile_gate", &"hanged_road", &"cemetery", &"gravedigger_yard", &"dry_cistern", &"ossuary", &"rampart", &"wall_breach",
+	&"the_pile", &"intro_road", &"pile_gate", &"hanged_road", &"cemetery", &"gravedigger_yard", &"dry_cistern", &"ossuary", &"rampart", &"wall_breach", &"breach_camp",
 ]
 
 
@@ -54,6 +58,8 @@ static func build(room_id: StringName, sealed: bool = false) -> RoomLayout:
 			layout = GravediggerYard.build()
 		&"wall_breach":
 			layout = WallBreach.build()
+		&"breach_camp":
+			layout = BreachCamp.build()
 		&"the_pile":
 			layout = ThePile.build()
 		&"intro_road":

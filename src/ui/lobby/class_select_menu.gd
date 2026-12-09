@@ -11,6 +11,9 @@ extends ListMenu
 var hero_id: StringName = &""
 
 
+## O que recarrega a cena depois da troca (o Refúgio; no acampamento, a sala).
+var reload: Callable = func() -> void: SceneFlow.go_to_lobby()
+
 
 func _build() -> void:
 	var hero_data := HeroRoster.find(hero_id if hero_id != &"" else Profile.selected_hero)
@@ -62,4 +65,4 @@ func _choose(row: Dictionary) -> void:
 	Profile.select_hero(hero_id)
 	Profile.select_class(hero_id, class_id)
 	Sfx.play(&"ui_confirm", -8.0)
-	SceneFlow.go_to_lobby()
+	reload.call()
