@@ -26,6 +26,7 @@ var _time: float = 0.0
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_font = ThemeDB.fallback_font
+	add_to_group(&"hud_banner")
 	# O ferro do selo da região é arte fina, reduzida: precisa de filtro liso.
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	if population:
@@ -65,7 +66,9 @@ func _draw() -> void:
 	var width := size.x
 	if map and map.layout:
 		_text(map.layout.title.to_upper(), Vector2(width - 208, 14), 200, HORIZONTAL_ALIGNMENT_RIGHT, 8, TEXT)
-	_text("ABATES %d" % WorldState.kills, Vector2(width - 108, 24), 100, HORIZONTAL_ALIGNMENT_RIGHT, 8, TEXT_DIM)
+	# Na introdução não há o que abater: o contador só atrapalha as dicas.
+	if not (map and map.layout and map.layout.id in WorldAtlas.INTRO):
+		_text("ABATES %d" % WorldState.kills, Vector2(width - 108, 24), 100, HORIZONTAL_ALIGNMENT_RIGHT, 8, TEXT_DIM)
 	_text(_carried_line(), Vector2(8, 84), 300, HORIZONTAL_ALIGNMENT_LEFT, 8, TEXT_DIM)
 	if WorldState.mission() != null:
 		_text(_mission_line(), Vector2(8, 94), 400, HORIZONTAL_ALIGNMENT_LEFT, 8, EMBER)
@@ -111,6 +114,11 @@ func _boss() -> Enemy:
 func _boss_ratio() -> float:
 	var boss := _boss()
 	return float(boss.health.current_health) / float(boss.health.max_health)
+
+
+## Há aviso grande no centro da tela? (O aviso de nível espera ele sair.)
+func banner_busy() -> bool:
+	return _banner_left > 0.0
 
 
 func _banner(text: String, sub: String, color: Color) -> void:

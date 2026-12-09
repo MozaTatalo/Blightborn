@@ -16,6 +16,9 @@ const INPUT_CUSHION := NetProtocol.INPUT_CUSHION
 const IDLE_QUIT := 20.0
 ## Acima disto a fila é cortada: mandar entradas a mais não acelera ninguém.
 const INPUT_QUEUE_MAX := 8
+## Passos seguidos em que a entrada atrasada é adivinhada (repete a anterior).
+## Passou disso (cliente parado de vez), o herói só repete sem contar o passo.
+const INPUT_GUESS_MAX := 4
 const MAX_PACKET := 4096
 ## Quanto tempo (s) uma conexão pode ficar sem dizer quem é (o jogador está no navegador).
 const LOGIN_PATIENCE := 360.0
@@ -1161,6 +1164,15 @@ func _step_player(player: ServerPlayer, delta: float) -> void:
 		player.inputs.erase(player.next_tick)
 		player.ack = player.next_tick
 		player.next_tick += 1
+		player.guessed = 0
+	elif player.guessed < INPUT_GUESS_MAX:
+		# A entrada deste passo atrasou: repete a anterior, mas CONTA o passo
+		# (o cliente também já deu este passo). Se ela chegar depois, é
+		# descartada. Sem contar, o herói oficial dava um passo a mais e o
+		# cliente era corrigido para frente e para trás (tranquinho).
+		player.ack = player.next_tick
+		player.next_tick += 1
+		player.guessed += 1
 	var input := HeroInput.unpack(player.last_input)
 	if input.held(HeroInput.ITEM) and not player.item_held:
 		player.room.use_bandage(player)

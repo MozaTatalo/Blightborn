@@ -51,6 +51,8 @@ var inputs: Dictionary[int, int] = {}
 ## Próximo passo do cliente que o servidor espera usar (-1 = ainda juntando folga).
 var next_tick: int = -1
 var last_input: int = HeroInput.new().pack()
+## Passos seguidos dados com a entrada adivinhada (ver NetServer._step_player).
+var guessed: int = 0
 ## Último passo do cliente já aplicado (volta no retrato para a correção).
 var ack: int = 0
 ## Ida e volta medida (passos), suavizada.
@@ -67,6 +69,7 @@ func reset_inputs() -> void:
 	next_tick = -1
 	ack = 0
 	last_input = HeroInput.new().pack()
+	guessed = 0
 
 
 func info() -> Dictionary:

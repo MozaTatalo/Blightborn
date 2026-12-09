@@ -57,7 +57,10 @@ func _process(delta: float) -> void:
 	if hero == null:
 		return
 	_shake = maxf(_shake - delta * 5.0, 0.0)
-	_level_flash = maxf(_level_flash - delta / LEVEL_SHOUT, 0.0)
+	# Subiu de nível com o nome da sala (ou outro aviso grande) na tela: o
+	# "NÍVEL X" espera ele sair em vez de aparecer empilhado embaixo.
+	if not _banner_busy():
+		_level_flash = maxf(_level_flash - delta / LEVEL_SHOUT, 0.0)
 	var ratio := _health_ratio()
 	if _ghost_wait > 0.0:
 		_ghost_wait -= delta
@@ -113,7 +116,7 @@ func _draw() -> void:
 
 	var label := "%s · %s" % [hero.data.display_name.to_upper(), hero.hero_class.title.to_upper()]
 	var name_at := corner + NAME_AT
-	if _level_flash > 0.0:
+	if _level_flash > 0.0 and not _banner_busy():
 		var shout := "NÍVEL %d" % HeroProgress.level(hero.data.id)
 		var shout_at := Vector2(0, 118)
 		draw_string(_font, shout_at + Vector2.ONE, shout, HORIZONTAL_ALIGNMENT_CENTER, size.x, 16, Color(0, 0, 0, 0.8 * _level_flash))
@@ -128,6 +131,13 @@ func _draw() -> void:
 	if hero.health.undying:
 		draw_string(_font, name_at + Vector2(1, 11), "MODO DEUS", HORIZONTAL_ALIGNMENT_LEFT, 260, 7, Color(0, 0, 0, 0.8))
 		draw_string(_font, name_at + Vector2(0, 10), "MODO DEUS", HORIZONTAL_ALIGNMENT_LEFT, 260, 7, LEVEL)
+
+
+func _banner_busy() -> bool:
+	for node: Node in get_tree().get_nodes_in_group(&"hud_banner"):
+		if node.has_method(&"banner_busy") and node.call(&"banner_busy"):
+			return true
+	return false
 
 
 func _health_ratio() -> float:

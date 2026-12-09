@@ -83,6 +83,8 @@ var orbs_hour: float = -1.0
 
 ## Arco dos astros na tela: meia largura e altura (px) acima do horizonte.
 const ORBIT := Vector2(270.0, 208.0)
+## Até onde (px do topo da tela) vai o selo da praga: os astros passam abaixo.
+const SEAL_CLEAR := 50.0
 ## Onde a lua fica quando o céu não tem hora.
 const STILL_MOON := Vector2(452.0, -158.0)
 ## Cor do sol quando roça o horizonte.
@@ -250,14 +252,22 @@ func _paint_orbs(width: float, horizon: float) -> void:
 		_painter.draw_texture(_moon, Vector2(STILL_MOON.x, horizon + STILL_MOON.y) - _moon.get_size() * 0.5)
 		return
 	var angle := (orbs_hour - 6.0) / 12.0 * PI
-	var swing := Vector2(-cos(angle) * ORBIT.x, -sin(angle) * ORBIT.y)
 	var center := Vector2(width * 0.5, horizon)
-	if swing.y < 30.0:
+	# O arco nunca sobe até o selo da praga (topo da tela, no meio): com o
+	# horizonte alto na tela, ele fica mais baixo em vez de passar por trás.
+	var sun_swing := Vector2(-cos(angle) * ORBIT.x, -sin(angle) * _orbit_height(horizon, _sun))
+	var moon_swing := Vector2(-cos(angle) * ORBIT.x, -sin(angle) * _orbit_height(horizon, _moon))
+	if sun_swing.y < 30.0:
 		# Perto do horizonte o sol avermelha.
 		var tone := LOW_SUN.lerp(Color.WHITE, smoothstep(0.0, 0.55, sin(angle)))
-		_painter.draw_texture(_sun, (center + swing - _sun.get_size() * 0.5).round(), tone)
-	if swing.y > -30.0:
-		_painter.draw_texture(_moon, (center - swing - _moon.get_size() * 0.5).round())
+		_painter.draw_texture(_sun, (center + sun_swing - _sun.get_size() * 0.5).round(), tone)
+	if moon_swing.y > -30.0:
+		_painter.draw_texture(_moon, (center - moon_swing - _moon.get_size() * 0.5).round())
+
+
+## Altura do arco para [param orb] sem encostar no selo da praga.
+func _orbit_height(horizon: float, orb: Texture2D) -> float:
+	return clampf(horizon - SEAL_CLEAR - orb.get_size().y * 0.5, 40.0, ORBIT.y)
 
 
 func _paint_crows(size: Vector2) -> void:

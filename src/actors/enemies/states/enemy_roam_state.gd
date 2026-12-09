@@ -32,6 +32,10 @@ func physics_update(delta: float) -> void:
 		enemy.apply_friction(delta)
 		if _time_left <= 0.0 and enemy.roam_radius > 0.0:
 			_walk()
+		elif enemy.roam_radius > 0.0 and absf(enemy.separation().x) > 0.35:
+			# Parado em cima de outro (dois bichos num corpo só): sai de lado.
+			_walk()
+			_side = signf(enemy.separation().x)
 		return
 	var offset := enemy.global_position.x - enemy.home.x
 	# Saiu do trecho (foi arrastado numa perseguição): volta para casa.

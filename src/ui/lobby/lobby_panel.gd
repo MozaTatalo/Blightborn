@@ -16,6 +16,7 @@ var _font: Font
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_font = ThemeDB.fallback_font
+	add_to_group(&"hud_banner")
 	# O ferro do selo da região é arte fina, reduzida: precisa de filtro liso.
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 
@@ -42,6 +43,11 @@ func _draw() -> void:
 
 	# Da região, só o selo: o resto está no mural do pátio.
 	RegionSeal.draw(self, Vector2(size.x * 0.5, SEAL_TOP), _font, _time, false)
+
+
+## O nome do lugar ainda está na tela? (O aviso de nível espera ele sair.)
+func banner_busy() -> bool:
+	return _time < BANNER_TIME
 
 
 func _banner_sub() -> String:

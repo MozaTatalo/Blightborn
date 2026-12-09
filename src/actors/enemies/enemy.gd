@@ -43,7 +43,7 @@ const LEAP_SHOT_DELAY := 0.5
 ## Espera (s) entre um pulo e outro.
 @export var jump_cooldown: float = 1.1
 ## Distância (px em tela) em que se afasta de outros inimigos.
-@export var separation_radius: float = 18.0
+@export var separation_radius: float = 28.0
 
 @export_group("Ataque")
 ## Distância horizontal (px) do alvo para começar o golpe. Fica aquém do que
@@ -360,7 +360,10 @@ func separation() -> Vector2:
 			continue
 		var away := global_position - other.global_position
 		var distance := away.length()
-		if distance < separation_radius and distance > 0.01:
+		if distance <= 0.01:
+			# Exatamente no mesmo ponto (nasceram juntos): desempata pelo id.
+			push.x += 1.0 if get_instance_id() > other.get_instance_id() else -1.0
+		elif distance < separation_radius:
 			push += away / distance * (1.0 - distance / separation_radius)
 	return push
 
