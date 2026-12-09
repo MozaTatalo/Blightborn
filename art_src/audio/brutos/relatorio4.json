@@ -1,0 +1,228 @@
+[
+  {
+    "id": "fire_swirl2",
+    "prompt": "sword spinning through roaring flames, intense fire whoosh with crackling burning embers, blaze, sound effect",
+    "negative": "music, melody, speech, voice, singing, cute, cartoon, magical sparkle, chime, low quality, distortion, static noise",
+    "seconds": 2,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 81.5,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 4001,
+        "flac": "art_src/audio/brutos/fire_swirl2/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 4002,
+        "flac": "art_src/audio/brutos/fire_swirl2/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 4003,
+        "flac": "art_src/audio/brutos/fire_swirl2/3.flac"
+      },
+      {
+        "n": 4,
+        "seed": 4004,
+        "flac": "art_src/audio/brutos/fire_swirl2/4.flac"
+      },
+      {
+        "n": 5,
+        "seed": 4005,
+        "flac": "art_src/audio/brutos/fire_swirl2/5.flac"
+      },
+      {
+        "n": 6,
+        "seed": 4006,
+        "flac": "art_src/audio/brutos/fire_swirl2/6.flac"
+      }
+    ]
+  },
+  {
+    "id": "fire_wave2",
+    "prompt": "wave of fire rushing forward, roaring flame whoosh, crackling blaze, sound effect",
+    "negative": "music, melody, speech, voice, singing, cute, cartoon, magical sparkle, chime, low quality, distortion, static noise",
+    "seconds": 2,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 81.6,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 4101,
+        "flac": "art_src/audio/brutos/fire_wave2/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 4102,
+        "flac": "art_src/audio/brutos/fire_wave2/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 4103,
+        "flac": "art_src/audio/brutos/fire_wave2/3.flac"
+      },
+      {
+        "n": 4,
+        "seed": 4104,
+        "flac": "art_src/audio/brutos/fire_wave2/4.flac"
+      },
+      {
+        "n": 5,
+        "seed": 4105,
+        "flac": "art_src/audio/brutos/fire_wave2/5.flac"
+      },
+      {
+        "n": 6,
+        "seed": 4106,
+        "flac": "art_src/audio/brutos/fire_wave2/6.flac"
+      }
+    ]
+  },
+  {
+    "id": "grave_burst2",
+    "prompt": "row of flames igniting at once, roaring blaze burst, crackling fire, sound effect",
+    "negative": "music, melody, speech, voice, singing, cute, cartoon, magical sparkle, chime, low quality, distortion, static noise",
+    "seconds": 2,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 81.3,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 4201,
+        "flac": "art_src/audio/brutos/grave_burst2/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 4202,
+        "flac": "art_src/audio/brutos/grave_burst2/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 4203,
+        "flac": "art_src/audio/brutos/grave_burst2/3.flac"
+      },
+      {
+        "n": 4,
+        "seed": 4204,
+        "flac": "art_src/audio/brutos/grave_burst2/4.flac"
+      },
+      {
+        "n": 5,
+        "seed": 4205,
+        "flac": "art_src/audio/brutos/grave_burst2/5.flac"
+      },
+      {
+        "n": 6,
+        "seed": 4206,
+        "flac": "art_src/audio/brutos/grave_burst2/6.flac"
+      }
+    ]
+  },
+  {
+    "id": "fire_slash",
+    "prompt": "flaming sword slash, short fire whoosh with crackle, sound effect",
+    "negative": "music, melody, speech, voice, singing, cute, cartoon, magical sparkle, chime, low quality, distortion, static noise",
+    "seconds": 1,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 79.5,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 4301,
+        "flac": "art_src/audio/brutos/fire_slash/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 4302,
+        "flac": "art_src/audio/brutos/fire_slash/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 4303,
+        "flac": "art_src/audio/brutos/fire_slash/3.flac"
+      },
+      {
+        "n": 4,
+        "seed": 4304,
+        "flac": "art_src/audio/brutos/fire_slash/4.flac"
+      },
+      {
+        "n": 5,
+        "seed": 4305,
+        "flac": "art_src/audio/brutos/fire_slash/5.flac"
+      },
+      {
+        "n": 6,
+        "seed": 4306,
+        "flac": "art_src/audio/brutos/fire_slash/6.flac"
+      }
+    ]
+  },
+  {
+    "id": "ignite_sizzle",
+    "prompt": "flesh catching fire, sizzling hiss and burst of flame, sound effect",
+    "negative": "music, melody, speech, voice, singing, cute, cartoon, magical sparkle, chime, low quality, distortion, static noise",
+    "seconds": 1.5,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 76.4,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 4401,
+        "flac": "art_src/audio/brutos/ignite_sizzle/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 4402,
+        "flac": "art_src/audio/brutos/ignite_sizzle/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 4403,
+        "flac": "art_src/audio/brutos/ignite_sizzle/3.flac"
+      },
+      {
+        "n": 4,
+        "seed": 4404,
+        "flac": "art_src/audio/brutos/ignite_sizzle/4.flac"
+      },
+      {
+        "n": 5,
+        "seed": 4405,
+        "flac": "art_src/audio/brutos/ignite_sizzle/5.flac"
+      },
+      {
+        "n": 6,
+        "seed": 4406,
+        "flac": "art_src/audio/brutos/ignite_sizzle/6.flac"
+      }
+    ]
+  },
+  {
+    "id": "burn_loop",
+    "prompt": "body burning, steady crackling fire and sizzling flesh, sound effect",
+    "negative": "music, melody, speech, voice, singing, cute, cartoon, magical sparkle, chime, low quality, distortion, static noise",
+    "seconds": 10,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 27.1,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 4501,
+        "flac": "art_src/audio/brutos/burn_loop/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 4502,
+        "flac": "art_src/audio/brutos/burn_loop/2.flac"
+      }
+    ]
+  }
+]
