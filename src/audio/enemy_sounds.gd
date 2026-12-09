@@ -16,15 +16,16 @@ const MOMENTS: Dictionary[StringName, StringName] = {
 }
 
 ## Voz -> momento -> [som, volume dB, altura]. Momento ausente: calado.
+## Grunhido só ao surgir e ao morrer (Italo, 2026-12-09: grunhiam demais).
 const VOICES: Dictionary[StringName, Dictionary] = {
 	&"husk": {
-		&"windup": [&"husk_growl", -7.0, 1.0], &"strike": [&"husk_claw", -6.0, 1.0],
-		&"spit": [&"spit", -8.0, 1.0], &"spawn": [&"spawn", -10.0, 1.0],
+		&"strike": [&"husk_claw", -6.0, 1.0],
+		&"spit": [&"spit", -8.0, 1.0], &"spawn": [&"husk_growl", -8.0, 1.0],
 		&"death": [&"husk_death", -4.0, 1.0], &"fall": [&"knockdown", -12.0, 1.1],
 	},
 	&"watcher": {
-		&"windup": [&"husk_growl", -9.0, 1.2], &"strike": [&"husk_claw", -6.0, 1.1],
-		&"spit": [&"watcher_shard", -6.0, 1.0], &"spawn": [&"spawn", -10.0, 1.0],
+		&"strike": [&"husk_claw", -6.0, 1.1],
+		&"spit": [&"watcher_shard", -6.0, 1.0], &"spawn": [&"husk_growl", -9.0, 1.2],
 		&"death": [&"husk_death", -4.0, 1.15], &"fall": [&"knockdown", -12.0, 1.1],
 	},
 	&"digger": {
@@ -34,13 +35,13 @@ const VOICES: Dictionary[StringName, Dictionary] = {
 		&"fall": [&"knockdown", -8.0, 0.9],
 	},
 	&"colossus": {
-		&"windup": [&"colossus_roar", -6.0, 1.0], &"strike": [&"husk_claw", -3.0, 0.75],
-		&"spit": [&"spit", -6.0, 0.8], &"spawn": [&"spawn", -6.0, 0.8],
+		&"strike": [&"husk_claw", -3.0, 0.75],
+		&"spit": [&"spit", -6.0, 0.8], &"spawn": [&"colossus_roar", -6.0, 1.0],
 		&"death": [&"boss_death", -2.0, 1.0], &"fall": [&"boss_stomp", -4.0, 1.0],
 	},
 	&"mother": {
-		&"windup": [&"colossus_roar", -5.0, 0.9], &"strike": [&"husk_claw", -3.0, 0.7],
-		&"spit": [&"spit", -6.0, 0.75], &"spawn": [&"spawn", -6.0, 0.75],
+		&"strike": [&"husk_claw", -3.0, 0.7],
+		&"spit": [&"spit", -6.0, 0.75], &"spawn": [&"colossus_roar", -5.0, 0.9],
 		&"death": [&"boss_death", 0.0, 0.9], &"fall": [&"boss_stomp", -3.0, 0.9],
 	},
 	&"raider": {
@@ -48,6 +49,26 @@ const VOICES: Dictionary[StringName, Dictionary] = {
 		&"fall": [&"knockdown", -10.0, 1.0],
 	},
 }
+
+
+## Material de cada voz: decide o som do golpe do herói acertando.
+const MATERIAL: Dictionary[StringName, Array] = {
+	&"husk": [&"hit_flesh", -2.0], &"digger": [&"hit_flesh", -2.0],
+	&"watcher": [&"hit_bone", -2.0], &"raider": [&"hit_armor", -2.0],
+	&"colossus": [&"hit_flesh_big", -1.0], &"mother": [&"hit_flesh_big", -1.0],
+}
+
+
+## Som do golpe acertando [param target]: pelo material da voz; sem voz
+## (boneco de treino, palha) fica o acerto seco de antes.
+static func hit_sound(target: Node) -> Array:
+	var voice: Variant = target.get(&"voice") if target != null else null
+	if voice == null:
+		return [&"hit", 0.0]
+	var entry: Array = MATERIAL.get(voice, [])
+	if entry.is_empty() or not Sfx.has_sound(entry[0]):
+		return [&"hit", 0.0]
+	return entry
 
 
 ## Toca o som do momento que [param animation] marca, na voz de [param enemy].

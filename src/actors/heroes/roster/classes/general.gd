@@ -83,6 +83,8 @@ static func _stoke(burned: int) -> SkillData:
 	var column := SkillKit.look(SkillKit.front(damage, 30.0, 22.0, 120.0, true, &"burn"), &"eruption")
 	if burned >= 2:
 		column = SkillKit.fell(column, [0.0, 220.0, 320.0][burned - 1])
+	# Cada brasa queimada tem o seu som, sempre o mesmo (1ª, 2ª, 3ª).
+	column.sound = StringName("ember_%d" % burned)
 	var strikes: Array[SkillStrike] = [column]
 	if burned >= 3:
 		strikes.append(SkillKit.look(SkillKit.around(8, 56.0, 0.0, false, &"burn", 0.08), &"pyre"))

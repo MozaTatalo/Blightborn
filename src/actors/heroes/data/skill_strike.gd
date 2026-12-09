@@ -46,6 +46,8 @@ var pierce: bool = false
 var fx: StringName = &""
 ## Duração (s) do efeito; 0 = a que o efeito já tem.
 var fx_time: float = 0.0
+## Som próprio deste acerto (ver [SkillSounds]); vazio = o do efeito.
+var sound: StringName = &""
 
 ## Impacto de quem bate (congelamento e tremor) quando o acerto conecta.
 var hitstop: float = 0.05

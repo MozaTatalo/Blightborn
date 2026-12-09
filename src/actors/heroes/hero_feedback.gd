@@ -81,7 +81,7 @@ func perfect_dodge() -> void:
 	if muted:
 		return
 	GameFeel.hitstop(0.07)
-	Sfx.play(&"evade", -4.0)
+	# Sem som próprio (Italo, 2026-12-09): o da esquiva já basta.
 	Vfx.ring(_hero.global_position, Color(0.75, 0.9, 1.0), 26.0)
 	if _hero.signature.is_active():
 		# A esquiva atiçou a assinatura: faísca de brasa no corpo.
@@ -101,13 +101,17 @@ func bolt_fired() -> void:
 	Sfx.play(&"bolt", -5.0)
 
 
-## Um golpe do herói acertou alguém.
-func hit_landed(hitstop: float, shake: float, heavy: bool) -> void:
+## Um golpe do herói acertou [param target]: o som é o do material dele
+## (carne, osso, armadura, palha; ver [method EnemySounds.hit_sound]).
+func hit_landed(hitstop: float, shake: float, heavy: bool, target: Node = null) -> void:
 	if muted:
 		return
 	GameFeel.hitstop(hitstop)
 	GameFeel.shake(shake)
-	Sfx.play(&"hit_heavy" if heavy else &"hit")
+	var hit := EnemySounds.hit_sound(target)
+	Sfx.play(hit[0], hit[1])
+	if heavy:
+		Sfx.play(&"hit_heavy", -6.0)
 
 
 func skill_cast(skill: SkillData) -> void:
@@ -116,7 +120,8 @@ func skill_cast(skill: SkillData) -> void:
 	if skill.is_ultimate():
 		GameFeel.hitstop(ULTIMATE_FREEZE)
 		GameFeel.shake(0.5)
-	Sfx.play(&"skill_ult" if skill.tier >= 4 else &"skill_cast", -3.0, 1.3 - 0.12 * skill.tier)
+	# Som nenhum aqui: cada efeito da habilidade toca o seu na hora em que
+	# aparece (ver SkillSounds), sincronizado com o golpe.
 	Vfx.cast(_hero.global_position, PyreFx.FLAME if skill.ablaze else _hero.hero_class.trail_color, skill.tier)
 	if skill.ablaze:
 		Vfx.embers(_hero.global_position + SideView.CHEST, 8)
@@ -189,7 +194,7 @@ func signature_changed(ready: bool) -> void:
 	if now - _ember_sound_at < 500:
 		return
 	_ember_sound_at = now
-	Sfx.play(&"ember_gain", -6.0)
+	Sfx.play(&"ember_ready", 0.0)
 
 
 ## Mais um degrau da escada de mão.

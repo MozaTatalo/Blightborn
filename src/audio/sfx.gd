@@ -13,6 +13,20 @@ const AMBIENCE_FADE := 1.5
 ## Quanto a altura pode variar para cima ou para baixo a cada toque.
 const PITCH_JITTER := 0.08
 
+## Só estes sorteiam a versão e variam a altura (golpe, acerto, passo e os
+## inimigos, onde a repetição cansa). Todo o resto toca sempre a mesma
+## versão, na altura pedida (Italo, 2026-12-09: pulo, esquiva, interface,
+## habilidades e brasa com som único e fixo).
+const VARIED: Array[StringName] = [
+	&"swing", &"swing_heavy", &"hit", &"hit_heavy", &"hit_flesh", &"hit_bone", &"hit_armor",
+	&"hit_flesh_big", &"hurt_impact", &"step_stone", &"step_dirt", &"step_wood", &"climb", &"land",
+	&"husk_claw", &"husk_death", &"husk_growl", &"spit", &"spit_hit", &"spawn", &"watcher_shard",
+	&"shard_break", &"digger_shovel", &"digger_slam", &"digger_burrow", &"raider_hit",
+	&"colossus_roar", &"boss_stomp",
+]
+## Som fixo: qual versão (1, 2, 3...) vale. Sem entrada = a 1.
+const CHOSEN: Dictionary[StringName, int] = {}
+
 ## Nomes antigos (quem chama) -> som novo. Um mesmo nome pode servir a vários lugares.
 const ALIASES: Dictionary[StringName, StringName] = {
 	&"hurt": &"hurt_impact",
@@ -33,6 +47,11 @@ const SYNTH_FALLBACK: Dictionary[StringName, StringName] = {
 	&"spit_hit": &"hit", &"digger_shovel": &"enemy_swing", &"digger_slam": &"hit_heavy",
 	&"digger_burrow": &"spawn", &"raider_hit": &"enemy_swing", &"colossus_roar": &"growl",
 	&"boss_stomp": &"hit_heavy", &"bandage": &"evade", &"ui_back": &"step", &"boss_death": &"enemy_death", &"ember_gain": &"skill_cast",
+	&"ember_ready": &"skill_cast", &"ember_1": &"skill_cast", &"ember_2": &"skill_cast",
+	&"ember_3": &"skill_ult", &"fire_eruption": &"skill_ult", &"fire_inferno": &"skill_ult",
+	&"fire_global": &"skill_ult", &"fire_spin": &"skill_cast", &"fire_swirl": &"skill_cast",
+	&"fire_x_burst": &"skill_cast", &"blade_wave": &"swing_heavy", &"grave_burst": &"skill_cast",
+	&"hit_flesh": &"hit", &"hit_bone": &"hit", &"hit_armor": &"hit", &"hit_flesh_big": &"hit_heavy",
 }
 
 ## Calado (servidor): ninguém ouve.
@@ -79,7 +98,8 @@ func play(id: StringName, volume_db: float = 0.0, pitch: float = 1.0) -> void:
 	_next_voice = (_next_voice + 1) % VOICES
 	voice.stream = stream
 	voice.volume_db = volume_db
-	voice.pitch_scale = pitch * randf_range(1.0 - PITCH_JITTER, 1.0 + PITCH_JITTER)
+	var jitter := PITCH_JITTER if id in VARIED else 0.0
+	voice.pitch_scale = pitch * randf_range(1.0 - jitter, 1.0 + jitter)
 	voice.play()
 
 
@@ -127,6 +147,8 @@ func _pick(id: StringName) -> AudioStream:
 	var list: Array = _variants.get(id, [])
 	if list.is_empty():
 		return null
+	if not id in VARIED:
+		return list[clampi(CHOSEN.get(id, 1) - 1, 0, list.size() - 1)]
 	var i := randi() % list.size()
 	if list.size() > 1 and i == _last.get(id, -1):
 		i = (i + 1 + randi() % (list.size() - 1)) % list.size()

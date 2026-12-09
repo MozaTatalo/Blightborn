@@ -141,6 +141,7 @@ func _add_sweep(sweep: Rect2, feet: Vector2) -> void:
 
 ## Efeito de quando o acerto nasce.
 func _announce() -> void:
+	SkillSounds.announce(self, strike.visual(), strike.fx_time, strike.sound)
 	if strike.shape == SkillStrike.Shape.BOLT:
 		return
 	# O nó de um acerto à frente nasce deslocado: o efeito volta aos pés do herói.

@@ -879,7 +879,7 @@ func _on_leveled_up(hero_id: StringName, level: int) -> void:
 func _on_hit_landed(_hurtbox: Hurtbox) -> void:
 	if current_attack == null:
 		return
-	feedback.hit_landed(current_attack.hitstop, current_attack.shake, current_attack.heavy)
+	feedback.hit_landed(current_attack.hitstop, current_attack.shake, current_attack.heavy, _hurtbox.get_parent())
 	# A mana vem do peso do golpe, não do dano final: subir de nível ou dar
 	# crítico não enche a barra mais rápido (só o Ganho de Mana faz isso).
 	_gain_mana(current_attack.damage * mana_per_damage)
@@ -887,7 +887,7 @@ func _on_hit_landed(_hurtbox: Hurtbox) -> void:
 
 
 func _on_strike_landed(_hurtbox: Hurtbox, area: StrikeArea, feeds_mana: bool) -> void:
-	feedback.hit_landed(area.strike.hitstop, area.strike.shake, area.strike.heavy)
+	feedback.hit_landed(area.strike.hitstop, area.strike.shake, area.strike.heavy, _hurtbox.get_parent())
 	if feeds_mana:
 		_gain_mana(area.strike.damage * mana_per_damage)
 		_heat_signature(current_attack)

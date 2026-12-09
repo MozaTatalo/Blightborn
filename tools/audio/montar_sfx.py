@@ -11,6 +11,7 @@ Para tirar uma versão ruim, ponha em DESCARTAR ("hit": [5]) e rode de novo.
 import glob
 import os
 import re
+import shutil
 import subprocess
 import sys
 
@@ -25,7 +26,7 @@ LOOPS = {"fire_loop", "ambience_world", "ambience_refuge", "ambience_crypt"}
 PASSA_ALTA = {"swing": 90, "hit": 90, "ui_move": 150, "ui_confirm": 120, "ui_back": 120, "ui_deny": 80,
 	"step_stone": 70, "step_wood": 70, "step_dirt": 70, "climb": 80, "jump": 80, "ember_gain": 120}
 ## Só a primeira batida do som (passos, escada, pulo).
-SO_A_PRIMEIRA = {"step_stone", "step_wood", "step_dirt", "climb", "jump", "ui_move", "ui_confirm", "ui_deny"}
+SO_A_PRIMEIRA = {"dodge", "step_stone", "step_wood", "step_dirt", "climb", "jump", "ui_move", "ui_confirm", "ui_deny"}
 ## Amostras que o Italo não quis (2026-12-08: espada batendo no chão).
 FORA = {"ground_slam", "fire_burst"}
 ## Versões ruins a descartar: {"id": [n, ...]}.
@@ -50,6 +51,7 @@ def main() -> None:
 	for sid, paths in sorted(brutos().items()):
 		if sid in FORA:
 			continue
+		shutil.rmtree(os.path.join(OUT, sid), ignore_errors=True)
 		os.makedirs(os.path.join(OUT, sid), exist_ok=True)
 		ext = "ogg" if sid in LOOPS else "wav"
 		files = []
