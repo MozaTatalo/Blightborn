@@ -1,0 +1,53 @@
+[
+  {
+    "id": "dodge_soft",
+    "prompt": "very subtle soft cloth rustle, a quick light swish of a cloak as someone sidesteps, quiet, close and dry, single short sound effect",
+    "negative": "music, melody, speech, voice, bass, rumble, boom, impact, thud, hit, metal, chainmail, whistle, chime, sparkle, magical, cartoon, loud, distortion, low quality, repetition, multiple whooshes",
+    "seconds": 0.6,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 106.3,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 5001,
+        "flac": "art_src/audio/brutos/dodge_soft/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 5002,
+        "flac": "art_src/audio/brutos/dodge_soft/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 5003,
+        "flac": "art_src/audio/brutos/dodge_soft/3.flac"
+      },
+      {
+        "n": 4,
+        "seed": 5004,
+        "flac": "art_src/audio/brutos/dodge_soft/4.flac"
+      },
+      {
+        "n": 5,
+        "seed": 5005,
+        "flac": "art_src/audio/brutos/dodge_soft/5.flac"
+      },
+      {
+        "n": 6,
+        "seed": 5006,
+        "flac": "art_src/audio/brutos/dodge_soft/6.flac"
+      },
+      {
+        "n": 7,
+        "seed": 5007,
+        "flac": "art_src/audio/brutos/dodge_soft/7.flac"
+      },
+      {
+        "n": 8,
+        "seed": 5008,
+        "flac": "art_src/audio/brutos/dodge_soft/8.flac"
+      }
+    ]
+  }
+]
