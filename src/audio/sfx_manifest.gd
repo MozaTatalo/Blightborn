@@ -85,6 +85,16 @@ const FILES: Dictionary[StringName, Array] = {
 		"res://assets/audio/sfx/dodge/dodge_3.wav",
 		"res://assets/audio/sfx/dodge/dodge_4.wav",
 	],
+	&"dodge_dark": [
+		"res://assets/audio/sfx/dodge_dark/dodge_dark_1.wav",
+		"res://assets/audio/sfx/dodge_dark/dodge_dark_2.wav",
+		"res://assets/audio/sfx/dodge_dark/dodge_dark_3.wav",
+		"res://assets/audio/sfx/dodge_dark/dodge_dark_4.wav",
+		"res://assets/audio/sfx/dodge_dark/dodge_dark_5.wav",
+		"res://assets/audio/sfx/dodge_dark/dodge_dark_6.wav",
+		"res://assets/audio/sfx/dodge_dark/dodge_dark_7.wav",
+		"res://assets/audio/sfx/dodge_dark/dodge_dark_8.wav",
+	],
 	&"ember_1": [
 		"res://assets/audio/sfx/ember_1/ember_1_1.wav",
 		"res://assets/audio/sfx/ember_1/ember_1_2.wav",
@@ -167,6 +177,16 @@ const FILES: Dictionary[StringName, Array] = {
 		"res://assets/audio/sfx/getup/getup_2.wav",
 		"res://assets/audio/sfx/getup/getup_3.wav",
 		"res://assets/audio/sfx/getup/getup_4.wav",
+	],
+	&"getup_dark": [
+		"res://assets/audio/sfx/getup_dark/getup_dark_1.wav",
+		"res://assets/audio/sfx/getup_dark/getup_dark_2.wav",
+		"res://assets/audio/sfx/getup_dark/getup_dark_3.wav",
+		"res://assets/audio/sfx/getup_dark/getup_dark_4.wav",
+		"res://assets/audio/sfx/getup_dark/getup_dark_5.wav",
+		"res://assets/audio/sfx/getup_dark/getup_dark_6.wav",
+		"res://assets/audio/sfx/getup_dark/getup_dark_7.wav",
+		"res://assets/audio/sfx/getup_dark/getup_dark_8.wav",
 	],
 	&"grave_burst": [
 		"res://assets/audio/sfx/grave_burst/grave_burst_1.wav",

@@ -27,7 +27,7 @@ const VARIED: Array[StringName] = [
 ## Som fixo: qual versão (1, 2, 3...) vale. Sem entrada = a 1.
 const CHOSEN: Dictionary[StringName, int] = {
 	&"knockdown": 2, &"getup": 3, &"fire_inferno": 2, &"fire_global": 2,
-	&"fire_x_burst": 2, &"blade_wave": 2,
+	&"fire_x_burst": 2, &"blade_wave": 2, &"dodge_dark": 1, &"getup_dark": 8,
 }
 
 ## Nomes antigos (quem chama) -> som novo. Um mesmo nome pode servir a vários lugares.
@@ -42,7 +42,7 @@ const ALIASES: Dictionary[StringName, StringName] = {
 ## Som novo ainda sem arquivo -> som sintetizado parecido.
 const SYNTH_FALLBACK: Dictionary[StringName, StringName] = {
 	&"hurt_impact": &"hurt", &"husk_growl": &"growl", &"husk_claw": &"enemy_swing",
-	&"husk_death": &"enemy_death", &"ui_deny": &"deny", &"jump": &"dodge", &"land": &"step",
+	&"husk_death": &"enemy_death", &"ui_deny": &"deny", &"jump": &"dodge", &"dodge_dark": &"dodge", &"getup_dark": &"dodge", &"land": &"step",
 	&"step_stone": &"step", &"step_dirt": &"step", &"step_wood": &"step", &"climb": &"step",
 	&"knockdown": &"hit_heavy", &"getup": &"dodge", &"level_up": &"bell", &"ui_move": &"step",
 	&"ui_open": &"step", &"ui_confirm": &"bell", &"ui_buy": &"step", &"gate_open": &"bell",

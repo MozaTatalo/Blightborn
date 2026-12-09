@@ -73,7 +73,7 @@ func sprint_started() -> void:
 func dodged() -> void:
 	if muted:
 		return
-	Sfx.play(&"dodge", -6.0)
+	Sfx.play(&"dodge_dark", -5.0)
 	Vfx.dust(_hero.global_position, 5)
 
 
@@ -208,4 +208,4 @@ func climbed_rung() -> void:
 func got_up() -> void:
 	if muted:
 		return
-	Sfx.play(&"getup", -10.0)
+	Sfx.play(&"getup_dark", -7.0)
