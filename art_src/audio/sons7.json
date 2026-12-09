@@ -1,0 +1,8 @@
+[
+ {"id": "hit_game", "prompt": "video game sword hit impact, punchy and tight, sharp fast attack transient, short meaty thwack, action game combat hit sound effect, one hit",
+  "negative": "music, melody, speech, voice, singing, whoosh, reverb tail, echo, bell, ring, explosion, ambience, low quality, distortion, multiple hits, repetition", "seconds": 0.5, "variations": 8},
+ {"id": "hit_game_heavy", "prompt": "heavy video game melee hit impact, powerful punchy thud with crunchy flesh smack, fast sharp attack, fighting game strong hit sound effect, one hit",
+  "negative": "music, melody, speech, voice, singing, whoosh, reverb tail, echo, bell, ring, explosion, ambience, low quality, distortion, multiple hits, repetition", "seconds": 0.6, "variations": 8},
+ {"id": "hit_slash", "prompt": "anime action game sword slash hit, crisp cutting slice impact with punchy body hit, very short and snappy, one hit sound effect",
+  "negative": "music, melody, speech, voice, singing, long whoosh, reverb tail, echo, bell, metal ring, explosion, ambience, low quality, distortion, multiple hits, repetition", "seconds": 0.5, "variations": 8}
+]
