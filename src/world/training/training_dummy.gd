@@ -77,6 +77,8 @@ func _on_hit(hitbox: Hitbox) -> void:
 	_lean_speed += side * (9.0 if hitbox.heavy else 5.0)
 	_total += hitbox.damage
 	_hits += 1
+	if hitbox.affliction == &"burn" and not quiet:
+		BurningFx.kindle(self, Affliction.TICK * Affliction.KINDS[&"burn"]["ticks"])
 	_quiet = 0.0
 	if quiet:
 		return

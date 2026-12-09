@@ -86,6 +86,9 @@ func _physics_process(delta: float) -> void:
 		global_position += _direction * step
 		if strike.fx == &"fire_wave" and int(_travelled / EMBER_STEP) != int((_travelled + step) / EMBER_STEP):
 			Vfx.embers(global_position + SideView.CHEST + Vector2(0.0, randf_range(-20.0, 20.0)), 2)
+			# A onda de fogo vai deixando o chão por onde passa queimando.
+			if int(_travelled / EMBER_STEP) % 3 == 0:
+				Vfx.fire_lick(global_position, 1.0, PackedVector2Array([Vector2.ZERO]), 1.3, 0.3)
 		_travelled += step
 		if _travelled >= strike.reach:
 			queue_free()

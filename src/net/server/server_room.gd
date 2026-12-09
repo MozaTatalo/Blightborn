@@ -283,6 +283,9 @@ func _on_enemy_damaged(amount: int, source: Node, index: int, enemy: Enemy) -> v
 		if enemy.last_hit_direction.x >= 0.0:
 			flags |= NetProtocol.HIT_RIGHT
 		flags |= clampi(enemy.last_hit_crit, 0, 3) << NetProtocol.HIT_CRIT_SHIFT
+		var hitbox := enemy.last_hit_source_hitbox
+		if is_instance_valid(hitbox) and hitbox.affliction == &"burn":
+			flags |= NetProtocol.HIT_IGNITE
 	var buffer := _event(NetProtocol.EV_ENEMY_HIT)
 	buffer.put_u8(index)
 	buffer.put_u16(mini(amount, 65535))

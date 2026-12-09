@@ -209,7 +209,7 @@ static func _half_moon(level: int) -> SkillData:
 		"Um giro largo e um corte para cima.",
 		"Um giro largo e uma onda de corte que atravessa a fila.",
 	][level - 1]
-	return SkillKit.ignite(SkillKit.skill(&"half_moon", 2, "Meia-Lua", text, beats))
+	return _set_ablaze(SkillKit.ignite(SkillKit.skill(&"half_moon", 2, "Meia-Lua", text, beats)))
 
 
 ## III · Sete Covas. Nível 1: entra correndo, três cortes e o corte final.
@@ -256,7 +256,7 @@ static func _seven_graves(level: int) -> SkillData:
 		"Seis riscos que ficam no ar e um sétimo corte que estoura todos.",
 		"Seis riscos no ar; ele segura a lâmina e o sétimo corte estoura todos de uma vez.",
 	][level - 1]
-	return SkillKit.stage(SkillKit.ignite(SkillKit.skill(&"seven_graves", 3, "Sete Covas", text, beats)),
+	return SkillKit.stage(_set_ablaze(SkillKit.ignite(SkillKit.skill(&"seven_graves", 3, "Sete Covas", text, beats))),
 		0.45 if level >= 3 else 0.0)
 
 
@@ -311,6 +311,18 @@ static func _fire_dance() -> Array[AttackData]:
 			SkillKit.look(SkillKit.around(1, 108.0, 0.0, false, &"burn", 0.12), &"pyre"),
 		], true),
 	]
+
+
+## Fogo que queima de verdade (pedido do Italo, 2026-12-09: a II e a III
+## tinham que parecer que QUEIMAM): todo acerto com dano deixa o inimigo em
+## chamas ([Affliction] "burn", o corpo arde por uns segundos). Chamar depois
+## do [method SkillKit.ignite], que já fixou o efeito de cada acerto.
+static func _set_ablaze(data: SkillData) -> SkillData:
+	for beat: AttackData in data.beats:
+		for strike: SkillStrike in beat.strikes:
+			if strike.damage > 0:
+				strike.affliction = &"burn"
+	return data
 
 
 ## Segundos que uma pose leva para terminar depois de segurada.

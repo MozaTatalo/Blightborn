@@ -114,8 +114,13 @@ func show_hit(id: int, amount: int, flags: int) -> void:
 		return
 	if flags & (NetProtocol.HIT_BLEED | NetProtocol.HIT_BURN):
 		var kind := &"burn" if flags & NetProtocol.HIT_BURN else &"bleed"
+		if kind == &"burn":
+			# Cada pulso de queimadura mantém o corpo em chamas até o próximo.
+			BurningFx.kindle(enemy, Affliction.TICK + 0.25)
 		enemy.show_hit(amount, Vector2.ZERO, false, Affliction.KINDS[kind]["color"])
 		return
+	if flags & NetProtocol.HIT_IGNITE:
+		BurningFx.kindle(enemy, Affliction.TICK * int(Affliction.KINDS[&"burn"]["ticks"]))
 	var direction := Vector2.RIGHT if flags & NetProtocol.HIT_RIGHT else Vector2.LEFT
 	enemy.show_hit(amount, direction, flags & NetProtocol.HIT_HEAVY != 0, Color(0, 0, 0, 0),
 		(flags >> NetProtocol.HIT_CRIT_SHIFT) & 3)

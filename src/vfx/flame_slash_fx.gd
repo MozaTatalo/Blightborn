@@ -43,3 +43,12 @@ func _paint(t: float) -> void:
 	var corner := (center - Vector2(PAD, cell.y * 0.5)).round()
 	var frame := mini(int(t * FRAMES), FRAMES - 1)
 	draw_texture_rect_region(sheet, Rect2(corner, cell), Rect2(frame * cell.x, 0, cell.x, cell.y))
+
+
+## Pontos do caminho do corte que ficam ardendo (ver [FireLickFx]), com o
+## mesmo centro e raio que o desenho usa.
+static func burn_path(radius: float, distance: float, cleave: bool) -> PackedVector2Array:
+	var reach := radius + (20.0 if cleave else 12.0)
+	var center := Vector2(maxf(distance - 10.0, 0.0), SideView.CHEST.y - (4.0 if cleave else 0.0))
+	# O arco da folha vai de cima (atrás) até embaixo, na frente do herói.
+	return FireLickFx.arc_line(center + Vector2(-PAD + 14.0, 0.0), reach * 0.78, -1.15, 1.05, 4)

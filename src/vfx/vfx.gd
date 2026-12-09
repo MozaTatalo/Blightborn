@@ -105,6 +105,8 @@ func skill(kind: StringName, at: Vector2, side: float, color: Color, radius: flo
 			var flame_cut := FlameSlashFx.new()
 			flame_cut.downward = kind == &"fire_slash"
 			nodes.append(flame_cut)
+			# O caminho do corte fica ardendo um pouco depois que a lâmina passa.
+			fire_lick(at, side, FlameSlashFx.burn_path(radius, distance, false), 0.8, 0.0, false, 0.12)
 		&"fire_cleave":
 			color = PyreFx.FLAME
 			var flame_cleave := FlameSlashFx.new()
@@ -113,6 +115,10 @@ func skill(kind: StringName, at: Vector2, side: float, color: Color, radius: flo
 			scorch.both_sides = false
 			nodes.append(flame_cleave)
 			nodes.append(scorch)
+			# Corte pesado: o arco fica ardendo e o chão onde bateu pega fogo.
+			fire_lick(at, side, FlameSlashFx.burn_path(radius, distance, true), 0.9, 0.0, false, 0.14)
+			fire_lick(at, side, FireLickFx.ground_line(distance - radius * 0.6, distance + radius * 0.9, 10.0),
+				1.9, 0.5, true, 0.10)
 		&"fire_scar":
 			color = PyreFx.FLAME
 			var ember_scar := ScarFx.new()
@@ -139,6 +145,9 @@ func skill(kind: StringName, at: Vector2, side: float, color: Color, radius: flo
 			var ring := _fire_sheet(&"aurelio_half_moon", Vector2.ZERO, 1.35)
 			ring.light_energy = 1.6
 			nodes.append(ring)
+			# O anel deixa o chão em volta queimando (e fuligem quando apaga).
+			var reach := radius + 10.0
+			fire_lick(at, side, FireLickFx.ground_line(-reach, reach, 10.0), 1.8, 0.35, true, 0.30)
 		&"fire_x":
 			# I · Corte de Passagem (nível 3): o X de fogo que fica no ar e
 			# estoura. [param time] = quando estoura (o quadro 6 da folha).
@@ -167,6 +176,9 @@ func skill(kind: StringName, at: Vector2, side: float, color: Color, radius: flo
 				candle.delay = wait
 				candle.light_energy = 0.9
 				nodes.append(candle)
+			# Cada risco, quando estoura, deixa o chão embaixo ardendo: a fileira
+			# de covas fica queimando depois do sétimo corte.
+			fire_lick(at, side, FireLickFx.ground_line(distance - 3.0, distance + 3.0, 6.0), 1.6, 0.5, true, wait)
 			time = 0.0
 		&"quake":
 			nodes.append(QuakeFx.new())
@@ -235,6 +247,23 @@ func skill(kind: StringName, at: Vector2, side: float, color: Color, radius: flo
 			nodes.append(QuakeFx.new())
 	for node: SkillFx in nodes:
 		_skill_fx(node, at, side, color, radius, distance, heavy, time)
+
+
+## Fogo que fica queimando nos [param points] (relativos a [param at],
+## olhando para a direita) por [param time] segundos, atrás dos atores.
+## Ver [FireLickFx].
+func fire_lick(at: Vector2, side: float, points: PackedVector2Array, time: float = 1.6, big: float = 0.0,
+		scorch: bool = false, delay: float = 0.0) -> FireLickFx:
+	if points.is_empty() or _layer(&"vfx_layer") == null:
+		return null
+	var node := FireLickFx.new()
+	node.points = points
+	node.big = big
+	node.scorch = scorch
+	node.delay = delay
+	_skill_fx(node, at, side, PyreFx.FLAME, 20.0, 0.0, false, time)
+	_behind_actors(node)
+	return node
 
 
 ## Toca a folha [param id] do PixelLab VFX (ver [SheetFx]) com o ponto de
