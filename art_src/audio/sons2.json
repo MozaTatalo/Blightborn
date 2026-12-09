@@ -1,0 +1,142 @@
+[
+ {
+  "id": "jump",
+  "prompt": "short light jump, one quick cloth swish and leather creak, no footsteps, single sound effect",
+  "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum, multiple hits, repetition",
+  "seconds": 1,
+  "variations": 4
+ },
+ {
+  "id": "dodge",
+  "prompt": "one single fast whoosh of a body dodging sideways, short cloth swoosh, single sound effect",
+  "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum, multiple hits, repetition",
+  "seconds": 1,
+  "variations": 4
+ },
+ {
+  "id": "knockdown",
+  "prompt": "armored man falling flat on his back onto stone floor, one heavy body thud with chainmail rattle, single sound effect",
+  "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum, multiple hits, repetition",
+  "seconds": 1.5,
+  "variations": 4
+ },
+ {
+  "id": "getup",
+  "prompt": "armored man quickly getting back up from the ground, short chainmail rustle and boot scrape, single sound effect",
+  "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum, multiple hits, repetition",
+  "seconds": 1.5,
+  "variations": 4
+ },
+ {
+  "id": "hit_flesh",
+  "prompt": "sword blade slicing into rotten wet flesh, squelchy gore hit, one impact, single sound effect",
+  "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum, multiple hits, repetition",
+  "seconds": 1,
+  "variations": 6
+ },
+ {
+  "id": "hit_bone",
+  "prompt": "sword blade striking dry bone, sharp crack and splinter, one impact, single sound effect",
+  "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum, multiple hits, repetition",
+  "seconds": 1,
+  "variations": 6
+ },
+ {
+  "id": "hit_armor",
+  "prompt": "sword hitting chainmail and leather armor, metallic clank and rattle, one impact, single sound effect",
+  "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum, multiple hits, repetition",
+  "seconds": 1,
+  "variations": 6
+ },
+ {
+  "id": "hit_flesh_big",
+  "prompt": "heavy blade chopping into a huge creature's thick flesh, deep meaty thud, one impact, single sound effect",
+  "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum, multiple hits, repetition",
+  "seconds": 1.5,
+  "variations": 4
+ },
+ {
+  "id": "ember_1",
+  "prompt": "sword stabbed into the ground igniting a small fire burst, flame whoosh, single sound effect",
+  "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum, multiple hits, repetition",
+  "seconds": 2,
+  "variations": 3
+ },
+ {
+  "id": "ember_2",
+  "prompt": "sword stabbed into the ground, bigger fire column bursts upward, roaring flame, single sound effect",
+  "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum, multiple hits, repetition",
+  "seconds": 2,
+  "variations": 3
+ },
+ {
+  "id": "ember_3",
+  "prompt": "sword stabbed into the ground, huge fire eruption with ring of flames, deep roar, single sound effect",
+  "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum, multiple hits, repetition",
+  "seconds": 2.5,
+  "variations": 3
+ },
+ {
+  "id": "ember_ready",
+  "prompt": "bright ember flare, crisp fire crackle pop, short magical spark, single sound effect",
+  "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum, multiple hits, repetition",
+  "seconds": 1,
+  "variations": 3
+ },
+ {
+  "id": "fire_eruption",
+  "prompt": "fire column erupting from the ground, explosive whoosh and roar, single sound effect",
+  "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum, multiple hits, repetition",
+  "seconds": 2.5,
+  "variations": 3
+ },
+ {
+  "id": "fire_inferno",
+  "prompt": "massive fire explosion engulfing everything, deep boom, roaring flames, single sound effect",
+  "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum, multiple hits, repetition",
+  "seconds": 3.5,
+  "variations": 3
+ },
+ {
+  "id": "fire_global",
+  "prompt": "colossal golden fire explosion, enormous deep boom with ringing tail, flames, single sound effect",
+  "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum, multiple hits, repetition",
+  "seconds": 4,
+  "variations": 3
+ },
+ {
+  "id": "fire_spin",
+  "prompt": "spinning flaming sword, circular fire whoosh, single sound effect",
+  "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum, multiple hits, repetition",
+  "seconds": 1.5,
+  "variations": 3
+ },
+ {
+  "id": "fire_swirl",
+  "prompt": "sword spin trailing fire, whirling flame whoosh around, single sound effect",
+  "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum, multiple hits, repetition",
+  "seconds": 1.5,
+  "variations": 3
+ },
+ {
+  "id": "fire_x_burst",
+  "prompt": "two fiery slashes exploding together, crisp fire burst crack, single sound effect",
+  "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum, multiple hits, repetition",
+  "seconds": 1.5,
+  "variations": 3
+ },
+ {
+  "id": "blade_wave",
+  "prompt": "sharp energy blade wave flying forward, cutting air whoosh, single sound effect",
+  "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum, multiple hits, repetition",
+  "seconds": 1.5,
+  "variations": 3
+ },
+ {
+  "id": "grave_burst",
+  "prompt": "several small candle flames bursting at once, quick fire pops, single sound effect",
+  "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum, multiple hits, repetition",
+  "seconds": 1.5,
+  "variations": 3
+ }
+]
