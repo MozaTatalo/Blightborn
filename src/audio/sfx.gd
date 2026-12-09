@@ -29,6 +29,7 @@ const CHOSEN: Dictionary[StringName, int] = {
 	&"knockdown": 2, &"getup": 3, &"fire_inferno": 2, &"fire_global": 2,
 	&"fire_x_burst": 2, &"blade_wave": 2, &"dodge_dark": 1, &"dodge": 2, &"dodge_soft": 6, &"getup_dark": 8,
 	&"fire_swirl2": 4, &"fire_wave2": 1, &"grave_burst2": 2, &"fire_slash": 2, &"ignite_sizzle": 5, &"burn_loop": 1,
+	&"body_fall": 5, &"body_fall_bone": 6, &"body_fall_armor": 2, &"body_fall_big": 4,
 }
 
 ## Nomes antigos (quem chama) -> som novo. Um mesmo nome pode servir a vários lugares.
