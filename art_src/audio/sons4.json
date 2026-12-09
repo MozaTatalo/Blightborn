@@ -1,0 +1,44 @@
+[
+ {
+  "id": "fire_swirl2",
+  "prompt": "sword spinning through roaring flames, intense fire whoosh with crackling burning embers, blaze, sound effect",
+  "negative": "music, melody, speech, voice, singing, cute, cartoon, magical sparkle, chime, low quality, distortion, static noise",
+  "seconds": 2,
+  "variations": 6
+ },
+ {
+  "id": "fire_wave2",
+  "prompt": "wave of fire rushing forward, roaring flame whoosh, crackling blaze, sound effect",
+  "negative": "music, melody, speech, voice, singing, cute, cartoon, magical sparkle, chime, low quality, distortion, static noise",
+  "seconds": 2,
+  "variations": 6
+ },
+ {
+  "id": "grave_burst2",
+  "prompt": "row of flames igniting at once, roaring blaze burst, crackling fire, sound effect",
+  "negative": "music, melody, speech, voice, singing, cute, cartoon, magical sparkle, chime, low quality, distortion, static noise",
+  "seconds": 2,
+  "variations": 6
+ },
+ {
+  "id": "fire_slash",
+  "prompt": "flaming sword slash, short fire whoosh with crackle, sound effect",
+  "negative": "music, melody, speech, voice, singing, cute, cartoon, magical sparkle, chime, low quality, distortion, static noise",
+  "seconds": 1,
+  "variations": 6
+ },
+ {
+  "id": "ignite_sizzle",
+  "prompt": "flesh catching fire, sizzling hiss and burst of flame, sound effect",
+  "negative": "music, melody, speech, voice, singing, cute, cartoon, magical sparkle, chime, low quality, distortion, static noise",
+  "seconds": 1.5,
+  "variations": 6
+ },
+ {
+  "id": "burn_loop",
+  "prompt": "body burning, steady crackling fire and sizzling flesh, sound effect",
+  "negative": "music, melody, speech, voice, singing, cute, cartoon, magical sparkle, chime, low quality, distortion, static noise",
+  "seconds": 10,
+  "variations": 2
+ }
+]
