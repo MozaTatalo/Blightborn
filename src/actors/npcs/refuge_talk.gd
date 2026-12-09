@@ -7,6 +7,9 @@ extends RefCounted
 ## minutos do jogador, depois o estado da região, depois conversa de fundo.
 ## Só vale no Refúgio; as missões têm as falas fixas delas. Só texto: os
 ## fatos vêm do [code]WorldState[/code], que os recebe do servidor.
+##
+## Também guarda os Ecos ([constant ECHOES]): a história do mundo contada
+## aos pedaços pelos sobreviventes que andam pelo Refúgio.
 
 ## O que o herói acabou de fazer -> o que a Coletora diz disso.
 const DEEDS := {
@@ -19,8 +22,8 @@ const DEEDS := {
 		"Inteiro. Sujo, mas inteiro. Mostre o que trouxe antes que esfrie.",
 	],
 	&"mission_won": [
-		"Disseram que você terminou o serviço do outro lado da Brecha. Poucos terminam. Menos ainda voltam para contar.",
-		"Cumpriu. A Brecha vai erguer tudo de novo, mas hoje a conta fechou do seu lado.",
+		"Disseram que você desceu pela fogueira e terminou o serviço. Poucos terminam. Menos ainda voltam para contar.",
+		"Cumpriu. Eles vão se erguer de novo, sempre se erguem. Mas hoje a conta fechou do seu lado.",
 	],
 	&"sos_helped": [
 		"Ouvi que você atravessou por causa do sinal de outro. Aqui isso tem nome: dívida. E agora ela é sua para cobrar.",
@@ -68,16 +71,86 @@ const BANDS := [
 		"Lá fora elas voltam antes de você terminar de limpar a lâmina. Não vá sozinho se puder.",
 	],
 ]
-const GLOBAL_BOSS := "Ela acordou. Lá embaixo, no ossário. Uma vida só, do tamanho de todas as que ela comeu. Sozinho você não tira nem um dente dela."
+const GLOBAL_BOSS := "Ela acordou. Lá embaixo, nos Túneis. Uma vida só, do tamanho de todas as que ela comeu. Sozinho você não tira nem um dente dela."
 const WORK_UP := "E a %s está de pé. Quem diria que essa gente ainda sabia erguer alguma coisa."
 const WORK_DOWN := "A %s caiu. Duas horas até dar para mexer nos destroços. Eu avisei que ninguém ia manter."
 ## Vozes de fundo do acampamento, por faixa da praga (ver [RefugeMurmur]).
 const MURMURS := [
-	["\"...dormi a noite inteira. A noite inteira.\"", "\"Dizem que dá para ir até a cisterna sem sacar a lâmina.\"", "\"Se durar, eu planto alguma coisa.\""],
+	["\"...dormi a noite inteira. A noite inteira.\"", "\"Dizem que dá para ir até o Posto Avançado sem sacar a lâmina.\"", "\"Se durar, eu planto alguma coisa.\""],
 	["\"...ainda tem atadura?\"", "\"Dois foram ontem. Voltou um.\"", "\"Enquanto o fogo estiver aceso, a gente fica.\""],
-	["\"Ela está mais perto. Eu sinto no dente.\"", "\"Não olhe para a Brecha de noite.\"", "\"...se o fogo apagar, corre para onde?\""],
+	["\"Ela está mais perto. Eu sinto no dente.\"", "\"Não olhe para a muralha de noite.\"", "\"...se o fogo apagar, corre para onde?\""],
 ]
 const MURMUR_EVENT := ["", "\"Surto! Ela voltou a subir!\"", "\"É noite delas. Fecha a tenda.\"", "\"Saqueadores na estrada!\""]
+
+## Ecos: o que cada sobrevivente que anda pelo Refúgio conta do mundo, aos
+## poucos e na ordem. Cada um fala do que viu, e as versões não batem: aqui
+## ninguém sabe direito o que aconteceu. Cada eco é [quando, fala]; "quando"
+## vazio = sempre, id de sala = só depois de o herói ter pisado lá,
+## "key:<chave>" = só depois de vencer a raid daquela chave ([WorldKeys]).
+## Falas provisórias, para o Italo reescrever.
+const ECHOES: Dictionary[StringName, Array] = {
+	&"washer": [
+		["", "Lavo roupa de morto. Alguém vai ter que usar depois."],
+		["", "Você veio da pilha. Eu vi te trazerem. Não perguntei seu nome: você também não sabia."],
+		["", "Eu lavava para o castelo. Lençol branco. Faz quanto tempo? Aqui ninguém mais sabe contar."],
+		[&"hanged_road", "As forcas dos Arredores eram para os doentes. A gente achava que corda resolvia."],
+		[&"cemetery", "Minha irmã está no Cemitério. Estava. Agora não sei por onde ela anda."],
+		["key:gravedigger", "Dizem que o Coveiro chamava cada morto pelo nome. Será que chamou o da minha irmã?"],
+	],
+	&"peasant": [
+		["", "Eu vim de fora. Três dias de estrada e nenhuma chaminé acesa."],
+		["", "As carroças iam todas para o castelo. Ninguém fugia daqui. Fugiam para cá."],
+		["", "Me disseram que a capital caiu primeiro. Quem disse já morreu, não dá para conferir."],
+		[&"hanged_road", "Nos Arredores eu plantava nabo. Agora o chão devolve outra coisa."],
+		[&"dry_cistern", "O Posto Avançado segurou uma semana. Depois os de dentro pararam de responder."],
+		[&"rampart", "Da Passarela dá para ver as Casas do Reino. Não tem luz em nenhuma janela."],
+	],
+	&"woman": [
+		["", "Quando fecharam o portão eu estava do lado errado. Hoje acho que era o certo."],
+		["", "Ninguém sabe como começou. Cada um aqui conta de um jeito, e todos juram."],
+		["", "Meu marido ficou nas Casas do Reino. Não vou buscar. Sei o que vou achar."],
+		[&"cemetery", "Enterraram gente respirando no Cemitério. Eu ajudei a segurar a pá. Não me olhe assim."],
+		[&"wall_breach", "A Falha na Muralha não foi a praga que abriu. Foi gente tentando sair."],
+		["key:gravedigger", "O Coveiro caiu? Então quem é que continua cavando de noite?"],
+	],
+	&"elder": [
+		["", "O céu não era dessa cor. Ou era. Velho mistura as coisas."],
+		["", "Você acordou sem lembrar. Sorte a sua. Eu lembro de tudo e não durmo."],
+		["", "Isso aqui é só um castelo. Um. Pense em quantos existem."],
+		["", "Quem tiram vivo da pilha nunca sabe quem era. Já perguntei a todos."],
+		[&"ossuary", "Aquilo nos Túneis não é daqui. Veio por baixo, de longe. E longe está pior."],
+		["key:gravedigger", "O Coveiro era bom homem. Enterrou minha mulher de graça. Depois a trouxe de volta."],
+	],
+	&"guard_spear": [
+		["", "Isso era o forte da estrada. Agora é tudo o que sobrou do reino do lado de fora."],
+		["", "Ordem do castelo? A última foi \"fechem\". Depois, nada."],
+		["", "Não pergunte quem manda aqui. Quem mandava está lá em cima, atrás do portão."],
+		[&"dry_cistern", "Servi no Posto Avançado. A gente vigiava a estrada. O perigo veio pelas costas."],
+		[&"rampart", "Na Passarela a ordem era atirar em quem corresse. Não diziam para que lado."],
+		[&"wall_breach", "Depois da Falha tem uma torre. O Carrasco mora lá. Ele acha que a corda cura."],
+	],
+	&"guard_sword": [
+		["", "A guarnição inteira subiu para segurar o portão do castelo. Não desceu ninguém."],
+		["", "Eu devia ter subido com eles. Adoeci naquele dia. Doença comum, de barriga."],
+		["", "Dizem que no portão tem uma coisa feita de soldado. Eu conheço cada um que está nela."],
+		[&"hanged_road", "Alguns lá nos Arredores usavam o mesmo elmo que eu. Bato neles do mesmo jeito."],
+		[&"ossuary", "Tem uma coisa grande nos Túneis. Quando ela acorda, o chão aqui treme."],
+		["key:gravedigger", "Passou pelo Coveiro, então a Passarela abriu. Cuidado: lá em cima a guarda ainda atira."],
+	],
+	&"guard_bow": [
+		["", "Daqui eu conto as fogueiras no vale. Toda semana tem uma a menos."],
+		["", "Os corvos não descem mais. Nem eles querem essa carne."],
+		["", "Você é o terceiro que tiram da pilha este mês. Os outros dois também não lembravam de nada."],
+		["", "Vi gente na estrada ontem. Viva e armada. Às vezes prefiro os mortos."],
+		[&"cemetery", "De noite dá para ver uma lanterna andando entre as covas do Cemitério."],
+		[&"rampart", "Eu atirava da Passarela. Não me pergunte em quem."],
+	],
+}
+## Onde fica guardado, nesta máquina, quantos ecos de cada um já foram ouvidos.
+const HEARD_FILE := "user://ecos.cfg"
+
+static var _heard: Dictionary[StringName, int] = {}
+static var _heard_loaded := false
 
 
 ## O que a Coletora diz sobre o agora, na ordem em que diz: primeiro o que
@@ -129,3 +202,52 @@ static func _work_news() -> String:
 		if int(entry.get("state", 0)) == ServerWorks.State.ACTIVE and up == "":
 			up = WORK_UP % work.title
 	return up
+
+
+## O próximo eco de [param who]: os que ele ainda não contou saem na ordem;
+## contados todos os que o herói já pode ouvir, repete um deles ao acaso.
+## "" = esse sobrevivente não tem o que contar.
+static func echo(who: StringName) -> String:
+	var open := _open_echoes(who)
+	if open.is_empty():
+		return ""
+	_load_heard()
+	var told: int = _heard.get(who, 0)
+	if told >= open.size():
+		return open.pick_random()
+	_heard[who] = told + 1
+	_save_heard()
+	return open[told]
+
+
+## Os ecos de [param who] que o herói já pode ouvir (salas pisadas, raids vencidas).
+static func _open_echoes(who: StringName) -> Array[String]:
+	var out: Array[String] = []
+	for entry: Array in ECHOES.get(who, []):
+		var need := str(entry[0])
+		var ok := need == ""
+		if need.begins_with("key:"):
+			ok = WorldKeys.has(Profile.state, StringName(need.trim_prefix("key:")))
+		elif need != "":
+			ok = Profile.has_explored(StringName(need))
+		if ok:
+			out.append(str(entry[1]))
+	return out
+
+
+static func _load_heard() -> void:
+	if _heard_loaded:
+		return
+	_heard_loaded = true
+	var file := ConfigFile.new()
+	if file.load(HEARD_FILE) != OK:
+		return
+	for who: String in file.get_section_keys("heard") if file.has_section("heard") else PackedStringArray():
+		_heard[StringName(who)] = int(file.get_value("heard", who, 0))
+
+
+static func _save_heard() -> void:
+	var file := ConfigFile.new()
+	for who: StringName in _heard:
+		file.set_value("heard", String(who), _heard[who])
+	file.save(HEARD_FILE)

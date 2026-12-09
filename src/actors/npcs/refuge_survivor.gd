@@ -2,11 +2,13 @@ class_name RefugeSurvivor
 extends SheetVisual
 ## Sobrevivente de fundo do Refúgio: anda devagar de um lado para o outro do
 ## seu trecho e para um tempo em cada ponto. Só enfeite do cliente: não tem
-## colisão, não fala e não passa pela rede.
+## colisão e não passa pela rede. Quem lhe dá voz é o [RefugeMurmur].
 
 ## Trecho em que anda, em x do mundo (min, max). Trecho de largura zero =
 ## fica parado no lugar, só respirando.
 var span: Vector2 = Vector2.ZERO
+## Quem é (lavadeira, velho...): escolhe os ecos dele em [RefugeTalk].
+var who: StringName = &""
 ## Velocidade de caminhada (px/s): gente cansada, bem abaixo do herói.
 var speed: float = 22.0
 ## Para que lado olha quando está parado num trecho de largura zero.
@@ -47,10 +49,20 @@ func _process(delta: float) -> void:
 	show_frame(animation, sheet.frame_at(animation, _time), _facing)
 
 
+## Para de andar por [param seconds] e vira para [param toward_x] (quem fala
+## olha para quem ouve).
+func stop_and_face(seconds: float, toward_x: float) -> void:
+	_wait = maxf(_wait, seconds)
+	_target = global_position.x
+	if absf(toward_x - global_position.x) > 2.0:
+		_facing = Vector2(signf(toward_x - global_position.x), 0.0)
+
+
 ## Cria um sobrevivente com a folha [param who] (assets/sprites/npcs/survivor_<who>).
 static func make(who: StringName, at: Vector2, walk_span: Vector2, facing: Vector2 = Vector2.LEFT) -> RefugeSurvivor:
 	var survivor := RefugeSurvivor.new()
 	survivor.name = "Survivor_%s" % who
+	survivor.who = who
 	survivor.sheet_path = "res://assets/sprites/npcs/survivor_%s" % who
 	survivor.position = at
 	survivor.span = walk_span

@@ -28,6 +28,8 @@ var last_ashes_kept: int = 0
 var last_ashes_lost: int = 0
 ## Ataduras que ficaram para trás na última incursão (só quem morre perde).
 var last_bandages_lost: int = 0
+## Provisões da incursão que se foram junto na última morte (ex.: a vela votiva).
+var last_supplies_lost: Array[StringName] = []
 
 var _ash_fraction: float = 0.0
 
@@ -88,6 +90,7 @@ func finish(wave: int, kills: int, survived: bool) -> void:
 		last_ashes_kept = 0
 	last_ashes_lost = carried_ashes - last_ashes_kept
 	last_bandages_lost = 0 if survived else bandages
+	last_supplies_lost = [] if survived else active_supplies.duplicate()
 	Profile.add_ashes(last_ashes_kept)
 	Profile.report_run(wave, kills)
 	carried_ashes = 0

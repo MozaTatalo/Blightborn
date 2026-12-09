@@ -116,7 +116,8 @@ func _ready() -> void:
 	add_child(murmur)
 	for marker: StringName in [&"campfire", &"collector", &"camp_tents", &"camp_pot"]:
 		murmur.spots.append(map.marker_position(marker))
-	_spawn_survivors()
+	murmur.hero = hero
+	murmur.speakers = _spawn_survivors()
 	_spawn_keepers()
 	if collector:
 		collector.global_position = map.marker_position(&"collector")
@@ -145,7 +146,8 @@ const KEEPERS := [
 ]
 
 
-func _spawn_survivors() -> void:
+func _spawn_survivors() -> Array[RefugeSurvivor]:
+	var out: Array[RefugeSurvivor] = []
 	var entities := hero.get_parent()
 	for entry: Array in SURVIVORS:
 		if not map.layout.markers.has(entry[1]):
@@ -153,7 +155,10 @@ func _spawn_survivors() -> void:
 		var base := map.marker_position(entry[1])
 		var start := base + Vector2(randf_range(entry[2], entry[3]), 0.0)
 		var span := Vector2(base.x + entry[2], base.x + entry[3])
-		entities.add_child(RefugeSurvivor.make(entry[0], start, span))
+		var survivor := RefugeSurvivor.make(entry[0], start, span)
+		entities.add_child(survivor)
+		out.append(survivor)
+	return out
 
 
 func _spawn_keepers() -> void:
