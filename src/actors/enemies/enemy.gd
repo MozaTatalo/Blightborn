@@ -23,6 +23,8 @@ const BACK_OFF_REST := 2.5
 const AIR_GRACE := 0.07
 ## Quantos Vigias atiram ao mesmo tempo no mesmo alvo.
 const SHOOTERS := 1
+## Fração do alcance horizontal com que nota quem está no andar de baixo.
+const BELOW_REACH := 0.6
 ## Depois do salto para trás, o tiro fica pronto em no máximo este tempo (s).
 const LEAP_SHOT_DELAY := 0.5
 
@@ -81,6 +83,9 @@ const LEAP_SHOT_DELAY := 0.5
 @export var aggro_height: float = 84.0
 ## Desiste da perseguição quando o herói passa deste múltiplo das distâncias acima.
 @export var leash_factor: float = 2.4
+## Até quantos px abaixo dele ainda nota o alvo (andar de baixo) e desce
+## atrás; 0 = só [member aggro_height], para cima e para baixo.
+@export var aggro_below: float = 170.0
 ## Quanto ronda para cada lado de onde mora enquanto não nota ninguém (px).
 @export var roam_radius: float = 0.0
 
@@ -243,6 +248,10 @@ func has_target() -> bool:
 
 func _in_sight(body: Node2D, reach: float) -> bool:
 	var offset := body.global_position - global_position
+	if offset.y > aggro_height * reach:
+		# Alvo no andar de baixo (pedido do Italo, 2026-12-09): quem está em
+		# cima vê quem passa embaixo, mais de perto, e desce atrás dele.
+		return absf(offset.x) <= aggro_range * BELOW_REACH * reach and offset.y <= aggro_below * reach
 	return absf(offset.x) <= aggro_range * reach and absf(offset.y) <= aggro_height * reach
 
 

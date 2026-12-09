@@ -17,7 +17,7 @@ extends Camera2D
 @export var follow_speed: float = 8.0
 ## Onde o chão (y = 0 do mapa) fica na tela, em px a partir
 ## do topo. O resto do palco se arruma em volta disso.
-@export var horizon_on_screen: float = 262.0
+@export var horizon_on_screen: float = 290.0
 ## Quanto a câmera se adianta para o lado em que o alvo está andando (px).
 @export var look_ahead: float = 26.0
 

@@ -15,6 +15,8 @@ const CAP_HEIGHT := 64.0
 const POST_REACH := 150.0
 ## Viga comprida ganha mais um par de mãos-francesas a cada tanto (px).
 const BRACE_SPACING := 260.0
+## Tábua até esta largura (px), a céu aberto, leva um esteio só, no meio.
+const SHORT_BOARD := 160.0
 ## Uma ponta a esta distância (px) de um maciço ou da borda entra na parede.
 const WALL_GAP := 6.0
 ## Laje de pedra: espessura (px) e sombra de baixo.
@@ -116,6 +118,18 @@ func _support_below(x: float, y: float) -> float:
 ## encosta numa parede entra nela; a ponta solta leva uma mão-francesa
 ## (ou, a céu aberto, um esteio até o chão, se houver chão perto).
 func _draw_platform(x: float, top: float, width: float) -> void:
+	# Tábua curta a céu aberto: um esteio só, no meio, com duas mãos-francesas
+	# (em T). Dois esteios por tábua viravam uma floresta de postes (Italo,
+	# 2026-12-09, Passarela da Muralha).
+	if _layout.open_sky and width <= SHORT_BOARD:
+		var middle := roundf(x + width * 0.5 - POST.get_width() * 0.5)
+		var below := _support_below(middle + POST.get_width() * 0.5, top)
+		if below - top <= POST_REACH:
+			draw_texture_rect(POST, Rect2(middle, top + 4.0, POST.get_width(), below - top - 4.0), true)
+			_draw_brace(middle - 1.0, top, -1.0)
+			_draw_brace(middle + POST.get_width() + 1.0, top, 1.0)
+			_tile(PLANKS, x, x + width, top, PLANKS.get_height())
+			return
 	var ends: Array[float] = []
 	if not _against_wall(x - WALL_GAP, top):
 		ends.append(1.0)

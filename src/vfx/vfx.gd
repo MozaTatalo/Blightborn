@@ -379,7 +379,7 @@ func crit_number(at: Vector2, amount: int, tier: int) -> void:
 	number.amount = amount
 	number.color = CRIT_COLORS[clampi(tier, 1, 3) - 1]
 	number.big = true
-	number.extra_pixel = 1.0 if tier >= 3 else 0.0
+	number.crit = clampi(tier, 1, 3)
 	layer.add_child(number)
 	number.global_position = at + Vector2(randf_range(-4.0, 4.0), -4.0 * tier)
 
