@@ -182,9 +182,9 @@ static func _passing_cut(level: int) -> SkillData:
 		"Avança com dois cortes seguidos.",
 		"Avança com dois cortes que ficam no ar e estouram em seguida.",
 	][level - 1]
-	return SkillKit.ignite(SkillKit.skill(&"passing_cut", 1, "Corte de Passagem", text, [
+	return _set_ablaze(SkillKit.ignite(SkillKit.skill(&"passing_cut", 1, "Corte de Passagem", text, [
 		SkillKit.beat(RUN, Vector3(0.10, 0.16, 0.24 if level < 3 else 0.42), 250.0, strikes),
-	]))
+	])), &"singe")
 
 
 ## II · Meia-Lua. Nível 1: um giro com dois acertos. Nível 2: mais um corte
@@ -319,11 +319,13 @@ static func _fire_dance() -> Array[AttackData]:
 ## tinham que parecer que QUEIMAM): todo acerto com dano deixa o inimigo em
 ## chamas ([Affliction] "burn", o corpo arde por uns segundos). Chamar depois
 ## do [method SkillKit.ignite], que já fixou o efeito de cada acerto.
-static func _set_ablaze(data: SkillData) -> SkillData:
+## A I (pedido do Italo, 2026-12-09) usa a chamuscada: [code]&"singe"[/code],
+## mais curta e fraca; II e III a queimadura inteira.
+static func _set_ablaze(data: SkillData, kind: StringName = &"burn") -> SkillData:
 	for beat: AttackData in data.beats:
 		for strike: SkillStrike in beat.strikes:
 			if strike.damage > 0:
-				strike.affliction = &"burn"
+				strike.affliction = kind
 	return data
 
 
