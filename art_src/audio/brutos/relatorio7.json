@@ -1,0 +1,155 @@
+[
+  {
+    "id": "hit_game",
+    "prompt": "video game sword hit impact, punchy and tight, sharp fast attack transient, short meaty thwack, action game combat hit sound effect, one hit",
+    "negative": "music, melody, speech, voice, singing, whoosh, reverb tail, echo, bell, ring, explosion, ambience, low quality, distortion, multiple hits, repetition",
+    "seconds": 0.5,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 131.2,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 7001,
+        "flac": "art_src/audio/brutos/hit_game/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 7002,
+        "flac": "art_src/audio/brutos/hit_game/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 7003,
+        "flac": "art_src/audio/brutos/hit_game/3.flac"
+      },
+      {
+        "n": 4,
+        "seed": 7004,
+        "flac": "art_src/audio/brutos/hit_game/4.flac"
+      },
+      {
+        "n": 5,
+        "seed": 7005,
+        "flac": "art_src/audio/brutos/hit_game/5.flac"
+      },
+      {
+        "n": 6,
+        "seed": 7006,
+        "flac": "art_src/audio/brutos/hit_game/6.flac"
+      },
+      {
+        "n": 7,
+        "seed": 7007,
+        "flac": "art_src/audio/brutos/hit_game/7.flac"
+      },
+      {
+        "n": 8,
+        "seed": 7008,
+        "flac": "art_src/audio/brutos/hit_game/8.flac"
+      }
+    ]
+  },
+  {
+    "id": "hit_game_heavy",
+    "prompt": "heavy video game melee hit impact, powerful punchy thud with crunchy flesh smack, fast sharp attack, fighting game strong hit sound effect, one hit",
+    "negative": "music, melody, speech, voice, singing, whoosh, reverb tail, echo, bell, ring, explosion, ambience, low quality, distortion, multiple hits, repetition",
+    "seconds": 0.6,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 127.7,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 7101,
+        "flac": "art_src/audio/brutos/hit_game_heavy/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 7102,
+        "flac": "art_src/audio/brutos/hit_game_heavy/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 7103,
+        "flac": "art_src/audio/brutos/hit_game_heavy/3.flac"
+      },
+      {
+        "n": 4,
+        "seed": 7104,
+        "flac": "art_src/audio/brutos/hit_game_heavy/4.flac"
+      },
+      {
+        "n": 5,
+        "seed": 7105,
+        "flac": "art_src/audio/brutos/hit_game_heavy/5.flac"
+      },
+      {
+        "n": 6,
+        "seed": 7106,
+        "flac": "art_src/audio/brutos/hit_game_heavy/6.flac"
+      },
+      {
+        "n": 7,
+        "seed": 7107,
+        "flac": "art_src/audio/brutos/hit_game_heavy/7.flac"
+      },
+      {
+        "n": 8,
+        "seed": 7108,
+        "flac": "art_src/audio/brutos/hit_game_heavy/8.flac"
+      }
+    ]
+  },
+  {
+    "id": "hit_slash",
+    "prompt": "anime action game sword slash hit, crisp cutting slice impact with punchy body hit, very short and snappy, one hit sound effect",
+    "negative": "music, melody, speech, voice, singing, long whoosh, reverb tail, echo, bell, metal ring, explosion, ambience, low quality, distortion, multiple hits, repetition",
+    "seconds": 0.5,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 133.2,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 7201,
+        "flac": "art_src/audio/brutos/hit_slash/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 7202,
+        "flac": "art_src/audio/brutos/hit_slash/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 7203,
+        "flac": "art_src/audio/brutos/hit_slash/3.flac"
+      },
+      {
+        "n": 4,
+        "seed": 7204,
+        "flac": "art_src/audio/brutos/hit_slash/4.flac"
+      },
+      {
+        "n": 5,
+        "seed": 7205,
+        "flac": "art_src/audio/brutos/hit_slash/5.flac"
+      },
+      {
+        "n": 6,
+        "seed": 7206,
+        "flac": "art_src/audio/brutos/hit_slash/6.flac"
+      },
+      {
+        "n": 7,
+        "seed": 7207,
+        "flac": "art_src/audio/brutos/hit_slash/7.flac"
+      },
+      {
+        "n": 8,
+        "seed": 7208,
+        "flac": "art_src/audio/brutos/hit_slash/8.flac"
+      }
+    ]
+  }
+]
