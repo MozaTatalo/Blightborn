@@ -76,6 +76,10 @@ func try_climb() -> bool:
 		return false
 	if down and (not hero.grounded or feet > ladder.top_y() + 6.0):
 		return false
+	if down and ladder.height >= ClimbTopState.reach() + 8.0:
+		# Entra por cima: desce pela beira (a chegada ao topo ao contrário).
+		transition_to(&"ClimbTop", {"top": Vector2(ladder.foot_global().x, ladder.top_y()), "down": true})
+		return true
 	if down:
 		hero.global_position.y = ladder.top_y() + 2.0
 	transition_to(&"Climb")

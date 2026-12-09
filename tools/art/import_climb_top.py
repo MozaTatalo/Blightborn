@@ -45,9 +45,17 @@ def main() -> None:
         canvas = Image.new("RGBA", CANVAS, (0, 0, 0, 0))
         canvas.paste(frame, ((CANVAS[0] - frame.width) // 2, FEET_TARGET - bottoms[index]), frame)
         canvas.save(folder / f"{index:02d}.png")
+    # Descer pela beira (entrar na escada por cima) = a mesma, de trás pra frente.
+    down = TARGET / "climb_top_down"
+    shutil.rmtree(down, ignore_errors=True)
+    down.mkdir(parents=True)
+    count = len(frames)
+    for index in range(count):
+        shutil.copy(folder / f"{count - 1 - index:02d}.png", down / f"{index:02d}.png")
     meta_path = TARGET / "meta.json"
     meta = json.loads(meta_path.read_text())
     meta["animations"]["climb_top"] = {"fps": FPS, "loop": False}
+    meta["animations"]["climb_top_down"] = {"fps": FPS, "loop": False}
     meta_path.write_text(json.dumps(meta, indent=2) + "\n")
     print(f"climb_top: {len(frames)} quadros; RISE = {[b - top for b in bottoms]}")
 

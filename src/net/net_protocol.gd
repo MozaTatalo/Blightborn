@@ -6,7 +6,7 @@ extends RefCounted
 ## Ver docs/04_Sistemas/Arquitetura Online.md.
 
 ## Sobe sempre que uma mensagem ou regra de simulação muda.
-const VERSION := 75
+const VERSION := 76
 const PORT := 24565
 const MAX_PLAYERS := 64
 const TICK_RATE := 60
@@ -127,7 +127,7 @@ static func animations() -> Array[StringName]:
 		return _animations
 	var names := {&"idle": true, &"move": true, &"run": true, &"jump": true, &"fall": true, &"dodge": true,
 		&"hurt": true, &"dead": true, &"attack_air": true, &"attack_run": true, &"attack_down_air": true,
-		&"knockdown_air": true, &"knockdown": true, &"getup": true, &"climb": true, &"climb_idle": true, &"climb_top": true}
+		&"knockdown_air": true, &"knockdown": true, &"getup": true, &"climb": true, &"climb_idle": true, &"climb_top": true, &"climb_top_down": true}
 	for hero: HeroData in HeroRoster.all():
 		for emote: EmoteData in hero.emotes:
 			if emote != null:

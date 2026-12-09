@@ -4,6 +4,7 @@ extends SceneTree
 ## Grava sobe_NN.png (recorte em volta do herói subindo) e parado_A/B.png
 ## (soltou a seta no meio: o quadro tem que ser o mesmo nas duas).
 ## Com --top, sobe até o fim e grava topo_NN.png da chegada à beira.
+## Com --down, sobe, para no andar e desce de novo gravando desce_NN.png.
 
 const LADDER_X := 545.0
 const TOP := -138.0
@@ -15,13 +16,15 @@ var _shots: int = 0
 var _wait: int = 0
 var _out: String = "/tmp"
 var _top: bool = false
+var _down: bool = false
 
 
 func _initialize() -> void:
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--out="):
 			_out = argument.trim_prefix("--out=")
-		_top = _top or argument == "--top"
+		_top = _top or argument == "--top" or argument == "--down"
+		_down = _down or argument == "--down"
 	change_scene_to_file("res://src/world/rooms/room.tscn")
 	physics_frame.connect(_on_physics_frame)
 
@@ -42,6 +45,11 @@ func _on_physics_frame() -> void:
 				_hold(&"move_right", false)
 				_hold(&"move_left", false)
 				_step = 1
+		1 when _down:
+			_hold(&"move_up", true)
+			if state == &"Idle" and absf(at.y - TOP) < 3.0:
+				_hold(&"move_up", false)
+				_step = 3
 		1 when _top:
 			_hold(&"move_up", true)
 			if state == &"ClimbTop" or (state == &"Climb" and at.y < TOP + 100.0) or (_shots > 0 and _wait < 12):
@@ -66,6 +74,15 @@ func _on_physics_frame() -> void:
 			if _wait == 60:
 				_save(hero, "parado_B")
 				quit(0)
+	if _step == 3:
+		_wait += 1
+		if _wait > 30:
+			_hold(&"move_down", true)
+		if _wait > 30 and (state == &"ClimbTop" or (state == &"Climb" and at.y < TOP + 100.0)):
+			_save(hero, "desce_%02d" % _shots)
+			_shots += 1
+		if _shots > 0 and state == &"Climb" and at.y >= TOP + 100.0:
+			quit(0)
 	if _frame > 3000:
 		quit(1)
 

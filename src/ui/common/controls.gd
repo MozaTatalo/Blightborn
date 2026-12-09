@@ -36,7 +36,7 @@ static func skill_key(slot: int) -> String:
 static func hint(with_item: bool) -> String:
 	var parts: Array[String] = [
 		"%s %s mover" % [key(&"move_left"), key(&"move_right")],
-		"%s pular" % key(&"jump"),
+		"%s %s pular" % [key(&"move_up"), key(&"jump")],
 		"%s atacar (com %s %s: golpe para cima/baixo)" % [key(&"attack"), key(&"move_up"), key(&"move_down")],
 		"%s esquivar" % key(&"dodge"),
 		"%s habilidades" % " ".join(SKILLS.map(func(action: StringName) -> String: return key(action))),

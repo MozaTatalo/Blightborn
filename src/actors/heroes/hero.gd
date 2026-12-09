@@ -299,13 +299,19 @@ func tick(next: HeroInput, delta: float) -> void:
 	_prev_buttons = next.buttons
 	input = next
 	input_buffer.tick()
-	# No meio do combo a seta ↑ mira o golpe para cima e não pula (ela também é
-	# tecla de pulo): ↑ e pulo apertados juntos ali são a seta, não o Espaço.
-	if pressed & HeroInput.UP and state_machine.get_current_state_name() == &"Attack":
+	# "Subir/Pular" (↑) também pula, menos onde ela tem outro serviço: no meio
+	# do combo mira o golpe para cima e na escada só sobe (pedido do Italo:
+	# da escada só se sai pulando com "Pular", o Espaço). Se o jogador puser a
+	# mesma tecla nas duas ações, ali ela vale como ↑, não como pulo.
+	var state := state_machine.get_current_state_name()
+	var up_busy := state == &"Attack" or state == &"Climb" or state == &"ClimbTop"
+	if pressed & HeroInput.UP and up_busy:
 		pressed &= ~HeroInput.JUMP
 	for action: StringName in HeroInput.PRESS_ACTIONS:
 		if pressed & HeroInput.PRESS_ACTIONS[action]:
 			input_buffer.press(action)
+	if pressed & HeroInput.UP and not up_busy:
+		input_buffer.press(&"jump")
 	directional_tap = 0
 	double_tap.tick()
 	if pressed & HeroInput.LEFT:

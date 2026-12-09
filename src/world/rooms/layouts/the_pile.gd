@@ -57,7 +57,7 @@ static func build() -> RoomLayout:
 
 	room.add_hint(250.0, 110.0, "{move_left} {move_right}  andar")
 	room.add_hint(400.0, 150.0, "{jump}  pular")
-	room.add_hint(690.0, 230.0, "{move_up}  subir a escada")
+	room.add_hint(690.0, 230.0, "{move_up}  subir a escada   {jump}  soltar")
 	room.add_hint(1140.0, 235.0, "corra  {move_right}{move_right}   pule  {jump}\nno alto do pulo  {dodge}  arranco")
 	room.add_guide(1395.0, TIER, &"pile")
 

@@ -17,6 +17,8 @@ const RUN_FALLBACK_SPEED := 1.5
 ## Pixels subidos por quadro na escada de mão: um ciclo de 8 quadros (duas
 ## pegadas) cobre uns dois degraus da escada do jogo.
 const CLIMB_STEP := 7.5
+## Quadro da subida que a chegada ao topo continua (tools/art/import_climb_top.py).
+const CLIMB_TOP_FRAME := 6
 const SWING_CENTER := Vector2(0.0, -40.0)
 const TRAIL_SUBSTEPS := 3
 const GHOST := Color(0.55, 0.68, 0.80)
@@ -267,7 +269,14 @@ func _current_frame() -> int:
 ## ele para e volta quando ele desce. Vale igual para quem é visto pela rede.
 func _climb_frame() -> int:
 	var count := sheet.frame_count(&"climb")
-	return posmod(int(floorf(-hero.global_position.y / CLIMB_STEP)), count)
+	var at := hero.global_position
+	var ladder := Ladder.near(hero, at, 4.0, 4.0)
+	if ladder == null:
+		return posmod(int(floorf(-at.y / CLIMB_STEP)), count)
+	# Contado a partir do ponto em que a chegada ao topo começa, que mostra o
+	# quadro CLIMB_TOP_FRAME: subir para a beira (e descer dela) não dá salto.
+	var from_top := ladder.top_y() + ClimbTopState.reach() - at.y
+	return posmod(CLIMB_TOP_FRAME + int(floorf(from_top / CLIMB_STEP)), count)
 
 
 ## Quadro do golpe a partir da fase em que ele está.

@@ -13,6 +13,7 @@ const LIMIT := 3600
 var _frame: int = 0
 var _step: int = 0
 var _failed: bool = false
+var _tap: int = 0
 
 
 func _initialize() -> void:
@@ -50,13 +51,23 @@ func _on_physics_frame() -> void:
 			if state == &"Climb" and at.y < TOP * 0.5:
 				_shot()
 				_hold(&"move_up", false)
-				_hold(&"jump", true)
-				_next("no meio da escada, pulou", at, state)
+				_tap = 0
+				_next("no meio da escada, soltou a seta", at, state)
 		4:
+			# Solta e aperta ↑ de novo: na escada ela só sobe, nunca pula.
+			_tap += 1
+			_hold(&"move_up", _tap >= 6 and _tap < 9)
+			if _tap >= 6 and state != &"Climb":
+				print("FALHOU: ↑ na escada tirou o herói dela (%s)" % state)
+				quit(1)
+			if _tap == 20:
+				_hold(&"jump", true)
+				_next("apertou ↑ de novo e seguiu na escada; pulou com Pular", at, state)
+		5:
 			_hold(&"jump", false)
 			if state == &"Air":
 				_next("soltou", at, state)
-		5:
+		6:
 			if state == &"Idle" and absf(at.y) < 3.0:
 				_next("caiu de pé no chão", at, state)
 				print("OK")

@@ -212,6 +212,10 @@
     "climb_top": {
       "fps": 12,
       "loop": false
+    },
+    "climb_top_down": {
+      "fps": 12,
+      "loop": false
     }
   }
 }
