@@ -28,7 +28,7 @@ const VARIED: Array[StringName] = [
 const CHOSEN: Dictionary[StringName, int] = {
 	&"knockdown": 2, &"getup": 3, &"fire_inferno": 2, &"fire_global": 2,
 	&"fire_x_burst": 2, &"blade_wave": 2, &"dodge_dark": 1, &"dodge": 2, &"dodge_soft": 6, &"getup_dark": 8,
-	&"fire_swirl2": 1, &"fire_wave2": 1, &"grave_burst2": 2, &"fire_slash": 2, &"ignite_sizzle": 5, &"burn_loop": 1,
+	&"fire_swirl2": 4, &"fire_wave2": 1, &"grave_burst2": 2, &"fire_slash": 2, &"ignite_sizzle": 5, &"burn_loop": 1,
 }
 
 ## Nomes antigos (quem chama) -> som novo. Um mesmo nome pode servir a vários lugares.
@@ -38,6 +38,13 @@ const ALIASES: Dictionary[StringName, StringName] = {
 	&"enemy_swing": &"husk_claw",
 	&"enemy_death": &"husk_death",
 	&"deny": &"ui_deny",
+}
+
+## Som que reaproveita outra versão de um som existente: id -> [som, versão].
+## A rajada do avanço (A) é da mesma família dos cortes em brasa do D, que o
+## Italo adorou, mas numa versão diferente para não soar igual.
+const BORROWED: Dictionary[StringName, Array] = {
+	&"fire_dash": [&"fire_slash", 4],
 }
 
 ## Som novo ainda sem arquivo -> som sintetizado parecido.
@@ -94,7 +101,13 @@ func play(id: StringName, volume_db: float = 0.0, pitch: float = 1.0) -> void:
 	if muted:
 		return
 	id = ALIASES.get(id, id)
-	var stream := _pick(id)
+	var stream: AudioStream = null
+	if BORROWED.has(id):
+		var list: Array = _variants.get(BORROWED[id][0], [])
+		if not list.is_empty():
+			stream = list[clampi(BORROWED[id][1] - 1, 0, list.size() - 1)]
+	else:
+		stream = _pick(id)
 	if stream == null:
 		stream = _synth.get(SYNTH_FALLBACK.get(id, id))
 	if stream == null:

@@ -167,7 +167,9 @@ static func _directionals() -> Dictionary[StringName, AttackData]:
 ## cortes. Nível 3: os cortes deixam um X no ar que estoura logo depois.
 static func _passing_cut(level: int) -> SkillData:
 	# O avanço leva junto quem ele pega no caminho (os menores).
-	var strikes: Array[SkillStrike] = [SkillKit.carry(SkillKit.front(14, 16.0, 16.0, 120.0), 0.20)]
+	var dash := SkillKit.carry(SkillKit.front(14, 16.0, 16.0, 120.0), 0.20)
+	dash.sound = &"fire_dash"  # rajada de fogo rasgando o ar no avanço
+	var strikes: Array[SkillStrike] = [dash]
 	if level >= 2:
 		strikes.append(SkillKit.look(SkillKit.front(14, 16.0, 16.0, 120.0, false, &"", 0.09), &"rising"))
 	if level >= 3:

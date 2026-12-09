@@ -1,0 +1,14 @@
+[
+ {"id": "hit_meat", "prompt": "butcher cleaver chopping hard into raw wet meat, juicy meaty slap and squelch, blade cutting deep into flesh, close and punchy, one impact, single sound effect",
+  "negative": "music, melody, speech, voice, singing, words, metal clang, ring, bell, whoosh, explosion, low quality, distortion, hum, multiple hits, repetition", "seconds": 0.8, "variations": 8},
+ {"id": "hit_meat_big", "prompt": "heavy axe chopping into a huge slab of raw wet meat, deep thick meaty thud with juicy squelch and gore, close and heavy, one impact, single sound effect",
+  "negative": "music, melody, speech, voice, singing, words, metal clang, ring, bell, whoosh, explosion, low quality, distortion, hum, multiple hits, repetition", "seconds": 1, "variations": 6},
+ {"id": "body_fall", "prompt": "dead body collapsing onto a stone floor, heavy limp thud of flesh with a wet slap, short bone knock, one fall, single sound effect",
+  "negative": "music, melody, speech, voice, scream, groan, singing, metal, whoosh, explosion, low quality, distortion, multiple falls, footsteps, repetition", "seconds": 1, "variations": 6},
+ {"id": "body_fall_bone", "prompt": "skeletal creature collapsing to the ground, dry bones clattering and scattering on stone, brittle rattle, one fall, single sound effect",
+  "negative": "music, melody, speech, voice, scream, singing, metal, whoosh, explosion, low quality, distortion, repetition", "seconds": 1.2, "variations": 6},
+ {"id": "body_fall_armor", "prompt": "armored soldier falling dead onto stone floor, body thud with chainmail rattle and a metal plate clank, one fall, single sound effect",
+  "negative": "music, melody, speech, voice, scream, singing, sword swing, whoosh, explosion, bell, low quality, distortion, repetition", "seconds": 1.2, "variations": 6},
+ {"id": "body_fall_big", "prompt": "enormous monster corpse crashing to the ground, massive deep heavy thud of flesh, floor shaking impact with low rumble and debris, one fall, single sound effect",
+  "negative": "music, melody, speech, voice, roar, scream, singing, metal, explosion, fire, low quality, distortion, repetition", "seconds": 1.5, "variations": 6}
+]

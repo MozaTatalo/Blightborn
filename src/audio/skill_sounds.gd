@@ -24,6 +24,8 @@ const SOUNDS: Dictionary[StringName, Array] = {
 	&"wave": [&"fire_wave2", -2.0, 1.0, false],
 	&"fire_wave": [&"fire_wave2", -2.0, 0.95, false],
 	&"fire_grave": [&"grave_burst2", -1.0, 1.0, true],
+	# Sons forçados por [member SkillStrike.sound] (sem efeito próprio).
+	&"fire_dash": [&"fire_dash", -3.0, 0.92, false],
 }
 ## Corte comum que põe fogo (Meia-Lua, Sete Covas): crepita junto do balanço.
 const BURNING_CUT: Array[StringName] = [&"fire_slash", &"fire_rising", &"fire_cleave", &"slash", &"rising", &"cleave"]
@@ -42,7 +44,7 @@ static func announce(node: Node, kind: StringName, fx_time: float, sound: String
 	if entry.is_empty() and burns and kind in BURNING_CUT:
 		entry = [&"fire_slash", -5.0, 1.0, false]
 	if sound != &"":
-		entry = [sound, 0.0, 1.0, false]
+		entry = SOUNDS.get(sound, [sound, 0.0, 1.0, false])
 	if entry.is_empty():
 		return
 	if entry[3] and fx_time > 0.0 and node.is_inside_tree():
