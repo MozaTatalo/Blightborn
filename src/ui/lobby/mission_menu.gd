@@ -1,17 +1,19 @@
 class_name MissionMenu
 extends ListMenu
-## O mural do Refúgio: a jornada do capítulo. As raids já não começam aqui
-## (decisão do Italo, 2026-12-05): cada uma tem uma fogueira no mapa, e o
-## mural diz onde fica, o que se enfrenta e o que já foi cumprido. Embaixo,
-## o espólio da região limpa. O Sinal de Socorro saiu do jogo (2026-12-06).
+## O mural do Refúgio: o que a região faz junta (decisão do Italo,
+## 2026-12-09). Em cima, apoiar a região para receber o espólio dela limpa;
+## embaixo, as obras (a fogueira do Acampamento, a Barricada, a Torre do
+## Sino), que antes ficavam no caixote do canteiro. As raids saíram daqui:
+## o mapa (M) já mostra onde fica cada fogueira e o que foi cumprido.
 
-## Caixa de diálogo do Refúgio (a Abigail conta o boato da raid).
-var dialogue: DialogueBox
+## Cinzas doadas a uma obra a cada confirmação.
+const HANDFUL := 10
 
 
 func _ready() -> void:
 	super()
 	Profile.changed.connect(_on_board_changed)
+	WorldState.works_changed.connect(_on_board_changed)
 
 
 func open() -> void:
@@ -22,17 +24,45 @@ func open() -> void:
 
 func _build() -> void:
 	title = "MURAL"
-	subtitle = "as raids se fazem nas fogueiras do mapa   ·   grupo de até %d" % ServerMission.GROUP_MAX
-	add_header("RAIDS DO CAPÍTULO 1   ·   uma abre a outra")
-	for mission: MissionData in MissionCatalog.raids():
-		var times := Profile.state.mission_count(mission.id)
-		var open := mission.unlocked(Profile.state)
-		var where := WorldAtlas.title_of(mission.fire_room)
-		add_row({"mission": String(mission.id)}, mission.title,
-			"%s   ·   fogueira: %s   ·   %s%s" % [mission.objective, where, mission.goal_text(),
-				"   ·   cumprida %dx" % times if times > 0 else ""],
-			"" if open else "trancada", not open)
+	subtitle = "o que a região faz junta   ·   cinzas guardadas: %d   ·   você já doou %d" % [
+		Profile.ashes, Profile.state.works_given]
 	_add_spoil_row()
+	_add_work_rows()
+
+
+## As obras da região: o que todos erguem juntos, com cinzas guardadas (um
+## punhado por vez). Quem decide quanto entra, quando ficam de pé e quando
+## caem é o servidor ([ServerWorks]); aqui só se mostra.
+func _add_work_rows() -> void:
+	add_header("OBRAS DA REGIÃO   ·   de pé com 100%, caem abaixo de 75%")
+	var shown := 0
+	for entry: Variant in WorldState.works:
+		var work := WorkCatalog.find(StringName(str(entry.get("id", ""))))
+		if work == null:
+			continue
+		shown += 1
+		var percent := int(entry.get("percent", 0))
+		var status := "em obras · %d%%" % percent
+		var right := "doar %d" % HANDFUL
+		var blocked := Profile.ashes <= 0 or not Net.is_online()
+		match int(entry.get("state", 0)):
+			ServerWorks.State.ACTIVE:
+				status = "DE PÉ · %d%%" % percent
+				if percent >= 100:
+					right = "inteira"
+					blocked = true
+				else:
+					right = "manter %d" % HANDFUL
+			ServerWorks.State.DESTROYED:
+				var minutes := int(entry.get("minutes", 0))
+				@warning_ignore("integer_division")
+				status = "DESTRUÍDA · reergue em %d h %02d" % [minutes / 60, minutes % 60]
+				right = ""
+				blocked = true
+		add_row({"work": String(work.id)}, "%s   ·   %s" % [work.title, status],
+			"%s   ·   meta de %d cinzas" % [work.effect, work.goal], right, blocked)
+	if shown == 0:
+		add_row({"none": true}, "Sem notícia das obras", "o servidor não respondeu", "", true)
 
 
 ## A linha do espólio da região limpa: apoiar, esperar ou recolher.
@@ -63,15 +93,9 @@ func _choose(row: Dictionary) -> void:
 			else {"do": "spoil_collect"})
 		Sfx.play(&"ui_confirm", -6.0)
 		return
-	# Uma raid: a Abigail conta o que se diz dela no Refúgio.
-	var mission := MissionCatalog.find(StringName(str(id.get("mission", ""))))
-	if mission == null or dialogue == null or mission.briefing.is_empty():
-		return
-	close()
-	var lines: Array[Dictionary] = []
-	for text: String in mission.briefing:
-		lines.append(DialogueBox.line(&"collector", text))
-	dialogue.play(lines)
+	if id.has("work"):
+		Net.request({"do": "work_give", "id": id["work"], "amount": HANDFUL})
+		Sfx.play(&"ui_buy", -4.0)
 
 
 func _on_board_changed() -> void:

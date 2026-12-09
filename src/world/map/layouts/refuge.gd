@@ -6,7 +6,7 @@ extends RefCounted
 ## Uma muralha com ameias de 73 peças, tudo no térreo (o andaime de vigia e
 ## a escada saíram a pedido do Italo em 2026-12-04). Da esquerda para a
 ## direita: o bairro das barracas, a passagem para o Pátio de Treino, o
-## canteiro das obras e o sino de alarme, a capela com a santa (talentos), o
+## pátio de treino e o sino de alarme, a capela com a santa (talentos), o
 ## pátio da torre de menagem (fogueira grande e estandarte), o mural das
 ## missões entre dois braseiros, o farol da praga (que mostra o estado da
 ## região), a rua dos lojistas (as bancas de Tobias, o ferreiro, de
@@ -15,7 +15,7 @@ extends RefCounted
 ##
 ## Pontos nomeados (ver [member MapLayout.markers]): [code]mission_board[/code],
 ## [code]campfire[/code], [code]shrine[/code], [code]collector[/code],
-## [code]training[/code], [code]works[/code], [code]beacon[/code],
+## [code]training[/code], [code]beacon[/code],
 ## [code]bell[/code], [code]banner[/code] e as bancas
 ## [code]stall_smith[/code] (Tobias) e [code]stall_merchant[/code] (Matias).
 
@@ -117,10 +117,7 @@ static func _tents(layout: MapLayout) -> void:
 	layout.add_prop(&"training_dummy_a", 632)
 	layout.add_marker(&"training", 632)
 	layout.add_prop(&"weapon_rack", 680)
-	# O canteiro das obras da região: o que todos erguem juntos.
-	layout.add_prop(&"crate_stack", 752)
 	layout.add_prop(&"sacks", 800)
-	layout.add_marker(&"works", 752)
 	layout.add_prop(&"bell_frame", 846)
 	layout.add_marker(&"bell", 846)
 

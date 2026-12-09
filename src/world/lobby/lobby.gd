@@ -47,38 +47,22 @@ func _ready() -> void:
 		training.global_position = map.marker_position(&"training")
 		training.interacted.connect(SceneFlow.go_to_training)
 		training.mark(map.prop_sprite(&"training_dummy_a", training.global_position))
-	# O mural: a jornada do capítulo (as raids e as fogueiras delas).
+	# O mural: apoiar a região e as obras que todos erguem juntos.
 	if trade_menu and map.layout.markers.has(&"mission_board"):
 		var missions := MissionMenu.new()
 		missions.name = "MissionMenu"
 		missions.hero = hero
-		missions.dialogue = dialogue
 		trade_menu.add_sibling(missions)
 		missions.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		var board := Interactable.new()
 		board.name = "MissionBoardPoint"
 		board.prompt_title = "Ler o mural"
-		board.prompt_detail = "as raids do capítulo e onde ficam as fogueiras"
+		board.prompt_detail = "apoiar a região e as obras de todos"
 		board.prompt_color = Color(0.85, 0.52, 0.22)
 		add_child(board)
 		board.global_position = map.marker_position(&"mission_board")
 		board.mark(map.prop_sprite(&"war_board", board.global_position))
 		board.interacted.connect(missions.open)
-	if trade_menu and map.layout.markers.has(&"works"):
-		var works_menu := WorksMenu.new()
-		works_menu.name = "WorksMenu"
-		works_menu.hero = hero
-		trade_menu.add_sibling(works_menu)
-		works_menu.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		var site := Interactable.new()
-		site.name = "WorksPoint"
-		site.prompt_title = "Ver as obras da região"
-		site.prompt_detail = "o que todos erguem juntos, com cinzas guardadas"
-		site.prompt_color = Color(0.85, 0.52, 0.22)
-		add_child(site)
-		site.global_position = map.marker_position(&"works")
-		site.mark(map.prop_sprite(&"crate_stack", site.global_position))
-		site.interacted.connect(works_menu.open)
 	# O farol da praga: além de dizer a faixa pela cor da chama, abre o
 	# retrato inteiro da região (praga, chamado, chefe e obras).
 	if trade_menu and map.layout.markers.has(&"beacon"):

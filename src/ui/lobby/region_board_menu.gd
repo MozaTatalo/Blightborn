@@ -154,7 +154,7 @@ func _works(at: Vector2, width: float) -> void:
 	if total == 0:
 		return
 	_text("OBRAS", Vector2(at.x, at.y), 60, HORIZONTAL_ALIGNMENT_LEFT, 8, TEXT_DIM)
-	_text("%d de %d de pé   ·   o canteiro fica perto do poço" % [standing, total], Vector2(at.x, at.y), width, HORIZONTAL_ALIGNMENT_RIGHT, 8, TEXT_DIM)
+	_text("%d de %d de pé   ·   doa-se no mural" % [standing, total], Vector2(at.x, at.y), width, HORIZONTAL_ALIGNMENT_RIGHT, 8, TEXT_DIM)
 
 
 func _card(rect: Rect2, label: String) -> void:

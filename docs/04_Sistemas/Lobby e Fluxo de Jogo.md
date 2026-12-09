@@ -31,7 +31,7 @@ O Refúgio é um **castelo tomado pelos sobreviventes** (2026-12-03): 1792 px de
 
 | Andar | O que tem | Pontos nomeados |
 |---|---|---|
-| **Canto de trabalho** (no térreo, entre as barracas e a capela; o andaime e a escada saíram em 2026-12-04, a pedido do Italo) | passagem para o Pátio de Treino, canteiro das obras, sino de alarme | `training`, `works`, `bell` |
+| **Canto de trabalho** (no térreo, entre as barracas e a capela; o andaime e a escada saíram em 2026-12-04, a pedido do Italo) | passagem para o Pátio de Treino, sino de alarme (as obras foram para o mural em 2026-12-09) | `training`, `bell` |
 | **Térreo** | barracas, capela com a santa (talentos), torre de menagem com a fogueira grande (heróis), estandarte, mural das missões entre dois braseiros (o portal da Brecha saiu a pedido do Italo em 2026-12-04), farol da praga (interagir abre o estado da região), poço, torre do portão (saída) | `camp_tents`, `camp_pot`, `shrine`, `campfire`, `banner`, `mission_board`, `beacon` |
 | **Rua dos lojistas** (no térreo, entre a Brecha e a saída; pedido do Italo em 2026-12-03) | bancas de Tobias (ferreiro), Matias (comerciante) e Abigail, com um vão de uns 50 px entre elas (nem coladas, nem longe); Tobias e Matias por enquanto só conversam (ShopkeeperTalk) | `collector`, `stall_smith`, `stall_merchant` |
 

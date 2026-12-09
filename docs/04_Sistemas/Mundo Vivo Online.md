@@ -109,7 +109,7 @@ Fica no mural das missões, abaixo delas. Quem manda é o servidor.
 Banco de investimento coletivo. Regra (decidido): ativa ao chegar a 100% de contribuição; segue ativa sem prazo enquanto ficar acima de 75%; abaixo disso é destruída e espera 2 h para ser reconstruída. Meta fixa, valores a definir. Exemplos: fogueira avançada, barricada, posto de guerreiros, torre do sino, forja de campanha.
 
 ### Obras (no jogo)
-No Refúgio, o canteiro (caixote ao lado da fogueira) abre a lista. Cada confirmação doa 10 cinzas guardadas; a conta lembra quanto cada um já doou. Quem manda é o servidor (`ServerWorks`).
+No Refúgio, o mural abre a lista (o caixote do canteiro saiu em 2026-12-09), junto do apoio à região. Cada confirmação doa 10 cinzas guardadas; a conta lembra quanto cada um já doou. Quem manda é o servidor (`ServerWorks`).
 
 | Obra | Meta | Enquanto de pé |
 |---|---|---|
@@ -148,7 +148,7 @@ Falas por prioridade: últimos minutos do jogador, momento da história, estado 
 ## Acampamento (fogueira no meio do mapa) — 2026-12-09
 Decisão do Italo. Sala pequena e segura (`breach_camp`), debaixo do rombo da Falha na Muralha: desce-se por baixo das tábuas do rombo (baixo + pulo) e sobe-se de volta pela escada de mão. Tem cabana, caixotes, guardas e a fogueira.
 
-- A fogueira é a obra coletiva "Fogueira do Acampamento" (antiga Fogueira Avançada): a região junta 150 cinzas guardadas, no próprio acampamento ou no canteiro do Refúgio. Acende em 100%, apaga abaixo de 75% e leva 2 h para poder reacender. Não se desgasta enquanto houver alguém no acampamento.
+- A fogueira é a obra coletiva "Fogueira do Acampamento" (antiga Fogueira Avançada): a região junta 150 cinzas guardadas, no próprio Acampamento ou no mural do Refúgio. Acende em 100%, apaga abaixo de 75% e leva 2 h para poder reacender. Não se desgasta enquanto houver alguém no acampamento.
 - Acesa: quem chega **guarda as cinzas que carrega** (como no Refúgio); sentando, pode **descansar** (vida cheia), **pegar ataduras do próprio estoque** até o limite de carga, mexer na **árvore**, trocar de **herói e arma** e de **equipamento** (inventário).
 - **Não** é ponto de renascer, não tem loja e não dá atadura de graça. A obra não dá mais +1 atadura na saída do Refúgio.
 - Código: `BreachCamp`, `RoomLayout.add_camp_fire/add_bystander`, `CampFireMenu`, `NetServer._camp_request/_bank_at_camps`, `ServerWorks.held`. Números provisórios.
