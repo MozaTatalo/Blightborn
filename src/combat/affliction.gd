@@ -13,7 +13,7 @@ const TICK := 0.5
 ## tipo -> { dano por pulso e pilha, pulsos, pilhas no máximo, cor do número }
 const KINDS := {
 	&"bleed": {"damage": 1, "ticks": 6, "stacks": 3, "color": Color(0.85, 0.12, 0.14)},
-	&"burn": {"damage": 2, "ticks": 4, "stacks": 1, "color": Color(1.0, 0.55, 0.15)},
+	&"burn": {"damage": 2, "ticks": 6, "stacks": 1, "color": Color(1.0, 0.55, 0.15)},
 }
 
 var kind: StringName
@@ -39,6 +39,9 @@ static func apply(victim: Node, health: HealthComponent, affliction_kind: String
 		victim.add_child(existing)
 	existing.stacks = mini(existing.stacks + 1, int(KINDS[affliction_kind]["stacks"]))
 	existing._ticks_left = int(KINDS[affliction_kind]["ticks"])
+	if affliction_kind == &"burn" and victim is Node2D:
+		# Queimando de verdade: o corpo pega fogo enquanto durar.
+		BurningFx.kindle(victim as Node2D, TICK * existing._ticks_left)
 
 
 func color() -> Color:

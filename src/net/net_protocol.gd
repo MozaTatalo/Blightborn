@@ -94,6 +94,9 @@ const HIT_BURN := 4
 const HIT_RIGHT := 8
 ## Nível do crítico (0 a 3) nos bits 4 e 5: (flags >> HIT_CRIT_SHIFT) & 3.
 const HIT_CRIT_SHIFT := 4
+## O golpe pôs fogo no inimigo (queimadura): o cliente acende o corpo já no
+## acerto, sem esperar o primeiro pulso. Cliente antigo ignora o bit.
+const HIT_IGNITE := 64
 
 ## Folga, em passos, que o servidor dá na fila de entradas de cada jogador.
 const INPUT_CUSHION := 2
