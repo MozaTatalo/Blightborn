@@ -19,7 +19,7 @@ const PITCH_JITTER := 0.08
 ## habilidades e brasa com som único e fixo).
 const VARIED: Array[StringName] = [
 	&"swing", &"swing_heavy", &"hit", &"hit_heavy", &"hit_flesh", &"hit_bone", &"hit_armor",
-	&"hit_flesh_big", &"hurt_impact", &"step_stone", &"step_dirt", &"step_wood", &"climb", &"land",
+	&"hit_flesh_big", &"hit_meat", &"hit_meat_big", &"hurt_impact", &"step_stone", &"step_dirt", &"step_wood", &"climb", &"land",
 	&"husk_claw", &"husk_death", &"husk_growl", &"spit", &"spit_hit", &"spawn", &"watcher_shard",
 	&"shard_break", &"digger_shovel", &"digger_slam", &"digger_burrow", &"raider_hit",
 	&"colossus_roar", &"boss_stomp",

@@ -109,6 +109,8 @@ func hit_landed(hitstop: float, shake: float, heavy: bool, target: Node = null) 
 	GameFeel.shake(shake)
 	var hit := EnemySounds.hit_sound(target)
 	Sfx.play(hit[0], hit[1])
+	if hit.size() > 2:
+		Sfx.play(hit[2], hit[3])  # carne por baixo do osso/armadura
 	if heavy:
 		Sfx.play(&"hit_heavy", -6.0)
 
