@@ -1,0 +1,9 @@
+[
+ {
+  "id": "dodge_dark",
+  "prompt": "dark heavy whoosh of an armored warrior rolling, thick leather cloak tearing through air, deep low rumble, chainmail scrape, grim, single sound effect",
+  "negative": "music, melody, speech, voice, singing, cute, cartoon, bright, high pitched, whistle, chime, magical sparkle, low quality, distortion, multiple whooshes, repetition",
+  "seconds": 1,
+  "variations": 8
+ }
+]
