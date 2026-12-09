@@ -144,7 +144,7 @@ func _add_sweep(sweep: Rect2, feet: Vector2) -> void:
 
 ## Efeito de quando o acerto nasce.
 func _announce() -> void:
-	SkillSounds.announce(self, strike.visual(), strike.fx_time, strike.sound, strike.affliction == &"burn")
+	SkillSounds.announce(self, strike.visual(), strike.fx_time, strike.sound, Affliction.is_fire(strike.affliction))
 	if strike.shape == SkillStrike.Shape.BOLT:
 		return
 	# O nó de um acerto à frente nasce deslocado: o efeito volta aos pés do herói.
@@ -182,7 +182,7 @@ func _announce() -> void:
 	Vfx.shards(burst_at, color, 10 if strike.heavy else 4)
 	if strike.heavy:
 		Vfx.dust(feet + Vector2(side * strike.distance, 0.0), 6)
-	if strike.affliction == &"burn":
+	if Affliction.is_fire(strike.affliction):
 		Vfx.embers(burst_at, 10)
 	elif fiery:
 		Vfx.embers(burst_at, 5)

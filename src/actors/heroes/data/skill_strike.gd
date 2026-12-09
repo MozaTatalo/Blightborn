@@ -58,7 +58,7 @@ var shake: float = 0.25
 func visual() -> StringName:
 	if fx != &"":
 		return fx
-	if affliction == &"burn" and shape == Shape.AROUND:
+	if Affliction.is_fire(affliction) and shape == Shape.AROUND:
 		return &"pyre"
 	if shape == Shape.AROUND:
 		return &"quake" if heavy else &"moon"

@@ -276,7 +276,7 @@ func _on_enemy_animation(animation: StringName, index: int) -> void:
 func _on_enemy_damaged(amount: int, source: Node, index: int, enemy: Enemy) -> void:
 	var flags := 0
 	if source is Affliction:
-		flags |= NetProtocol.HIT_BURN if (source as Affliction).kind == &"burn" else NetProtocol.HIT_BLEED
+		flags |= NetProtocol.HIT_BURN if Affliction.is_fire((source as Affliction).kind) else NetProtocol.HIT_BLEED
 	else:
 		if enemy.last_hit_heavy:
 			flags |= NetProtocol.HIT_HEAVY
@@ -284,7 +284,7 @@ func _on_enemy_damaged(amount: int, source: Node, index: int, enemy: Enemy) -> v
 			flags |= NetProtocol.HIT_RIGHT
 		flags |= clampi(enemy.last_hit_crit, 0, 3) << NetProtocol.HIT_CRIT_SHIFT
 		var hitbox := enemy.last_hit_source_hitbox
-		if is_instance_valid(hitbox) and hitbox.affliction == &"burn":
+		if is_instance_valid(hitbox) and Affliction.is_fire(hitbox.affliction):
 			flags |= NetProtocol.HIT_IGNITE
 	var buffer := _event(NetProtocol.EV_ENEMY_HIT)
 	buffer.put_u8(index)
