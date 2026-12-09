@@ -55,9 +55,9 @@ const VOICES: Dictionary[StringName, Dictionary] = {
 ## baixo (ou vazio), volume da camada]. Italo (2026-12-09) escolheu o hit de
 ## jogo pesado nº 6 ("hit_enemy") para TODOS os inimigos.
 const MATERIAL: Dictionary[StringName, Array] = {
-	&"husk": [&"hit_enemy", -1.0, &"", 0.0], &"digger": [&"hit_enemy", -1.0, &"", 0.0],
-	&"watcher": [&"hit_enemy", -1.0, &"", 0.0], &"raider": [&"hit_enemy", -1.0, &"", 0.0],
-	&"colossus": [&"hit_enemy", 0.0, &"", 0.0], &"mother": [&"hit_enemy", 0.0, &"", 0.0],
+	&"husk": [&"hit_enemy", -7.0, &"", 0.0], &"digger": [&"hit_enemy", -7.0, &"", 0.0],
+	&"watcher": [&"hit_enemy", -7.0, &"", 0.0], &"raider": [&"hit_enemy", -7.0, &"", 0.0],
+	&"colossus": [&"hit_enemy", -6.0, &"", 0.0], &"mother": [&"hit_enemy", -6.0, &"", 0.0],
 }
 ## Enquanto o som novo não existe, vale o antigo.
 const OLDER: Dictionary[StringName, StringName] = {&"hit_meat": &"hit_flesh", &"hit_meat_big": &"hit_flesh_big"}
