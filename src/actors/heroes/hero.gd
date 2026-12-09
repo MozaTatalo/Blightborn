@@ -215,6 +215,9 @@ var _dodge_cooldown_left: float = 0.0
 var _sprint_side: int = 0
 ## Recarga (s) que falta para cada habilidade, na ordem das casas.
 var _skill_cooldowns: Array[float] = [0.0, 0.0, 0.0, 0.0]
+## Aviso de habilidade negada no ar, por casa (s); ver [method deny_skill].
+var _skill_denied: Array[float] = [0.0, 0.0, 0.0, 0.0]
+const SKILL_DENIED_TIME := 0.35
 var _mercy_left: float = 0.0
 ## Dano do último golpe que valeu, para [method undo_last_hit].
 var _last_hit_damage: int = 0
@@ -345,6 +348,7 @@ func _tick_timers(delta: float) -> void:
 	_tick_regen(delta)
 	for index: int in _skill_cooldowns.size():
 		_skill_cooldowns[index] = maxf(_skill_cooldowns[index] - delta, 0.0)
+		_skill_denied[index] = maxf(_skill_denied[index] - delta, 0.0)
 	if _drop_left > 0.0:
 		_drop_left -= delta
 		if _drop_left <= 0.0:
@@ -695,6 +699,18 @@ func skill_cooldown_left(index: int) -> float:
 func skill_ready(index: int) -> bool:
 	var skill := skill_at(index)
 	return skill != null and skill_cooldown_left(index) <= 0.0 and mana.can_afford(skill.mana_cost())
+
+
+## Segundos de aviso na HUD de que a habilidade da casa [param index] foi
+## negada (apertada fora do chão).
+func skill_denied_left(index: int) -> float:
+	return _skill_denied[index] if index < _skill_denied.size() else 0.0
+
+
+## A habilidade da casa [param index] foi apertada no ar: a HUD avisa.
+func deny_skill(index: int) -> void:
+	if index < _skill_denied.size():
+		_skill_denied[index] = SKILL_DENIED_TIME
 
 
 ## Começa a contar a recarga da habilidade da casa [param index].

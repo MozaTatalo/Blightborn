@@ -21,6 +21,8 @@ const CUT_IN_TIME := 0.9
 var _font: Font
 ## Clarão de cada casa ao soltar (1 -> 0).
 var _pulse: Array[float] = [0.0, 0.0, 0.0, 0.0]
+## Cor da casa quando a habilidade é negada (apertada no ar).
+const DENIED := Color(0.85, 0.16, 0.12)
 var _shown: SkillData
 var _name_left: float = 0.0
 var _cut_in_left: float = 0.0
@@ -93,6 +95,12 @@ func _draw_slot(rect: Rect2, skill: SkillData, index: int) -> void:
 		_text(Controls.skill_key(index), rect.position + Vector2(0, rect.size.y + 8.0), rect.size.x, 6, OFF)
 		return
 	draw_rect(rect, accent if ready else BORDER, false, 1.0)
+	var denied := hero.skill_denied_left(index)
+	if denied > 0.0:
+		# Apertou no ar: a casa pisca em vermelho (só no chão vale).
+		var blink := 1.0 if int(denied * 20.0) % 2 == 0 else 0.4
+		draw_rect(rect.grow(-1.0), Color(DENIED, 0.35 * blink))
+		draw_rect(rect, Color(DENIED, blink), false, 1.0)
 	_text(Controls.skill_key(index), rect.position + Vector2(0, 17.0), rect.size.x, 8, TEXT if ready else OFF)
 
 

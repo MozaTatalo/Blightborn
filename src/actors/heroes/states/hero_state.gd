@@ -103,10 +103,17 @@ func rest_state() -> StringName:
 
 
 ## Solta a habilidade pedida no buffer, se ela já recarregou e houver mana.
+## Só com os pés no chão ou numa plataforma (pedido do Italo, 2026-12-09):
+## no ar o aperto NÃO é consumido, fica no buffer (0,2 s) e sai no pouso se
+## ele tocar o chão a tempo; senão some, sem gastar mana nem recarga.
 func try_skill() -> bool:
 	for index: int in Hero.SKILL_ACTIONS.size():
-		if not hero.input_buffer.consume(Hero.SKILL_ACTIONS[index]):
+		if not hero.input_buffer.is_buffered(Hero.SKILL_ACTIONS[index]):
 			continue
+		if not hero.grounded:
+			hero.deny_skill(index)
+			return false
+		hero.input_buffer.consume(Hero.SKILL_ACTIONS[index])
 		var skill := hero.skill_at(index)
 		# Com todas as cargas queimadas, a casa despertada solta a versão
 		# despertada (Aurélio: a Pira da Vila), que consome o bônus.

@@ -23,6 +23,8 @@ O que **não** levamos: classe posterior mais forte que a anterior (nas referên
 
 ## Regras
 
+- **Habilidades (A S D F) só com os pés no chão** ou numa plataforma (Italo, 2026-12-09). No ar ou na escada não saem: a casa pisca em vermelho e nada é gasto. Apertar até 0,2 s antes de pousar vale: a habilidade sai no pouso. Teste: `tools/tests/skill_ground_only.gd`.
+
 ### Classes
 - Cada herói tem **4 classes**. A primeira é a de origem (a arma com que ele aparece na história).
 - **Todas liberadas desde o início** e trocadas à vontade na fogueira do Refúgio: escolhe o herói, depois a arma. Não se troca no meio da incursão.
