@@ -14,7 +14,7 @@ const DELTA := 1.0 / 60.0
 ## Chaves do momento que precisam bater depois do replay.
 const COMPARED: Array[String] = [
 	"position", "velocity", "facing", "grounded", "collision_mask", "sprint_side",
-	"dodge_cooldown", "skill_cooldowns", "mercy", "coyote", "air_jumps", "drop",
+	"dodge_cooldown", "skill_cooldowns", "mercy", "coyote", "drop",
 	"state", "state_data", "input_buffer", "double_tap", "current_attack", "unstoppable",
 ]
 

@@ -30,12 +30,10 @@ func mana_denied() -> void:
 	Sfx.play(&"ui_deny", -6.0)
 
 
-func jumped(from_air: bool) -> void:
+func jumped() -> void:
 	if muted:
 		return
-	if from_air:
-		Vfx.ring(_hero.global_position, Color(0.8, 0.85, 0.9, 0.7), 12.0)
-	Sfx.play(&"jump", -10.0, 1.12 if from_air else 1.0)
+	Sfx.play(&"jump", -10.0)
 	Vfx.dust(_hero.global_position, 3)
 
 

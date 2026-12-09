@@ -32,7 +32,7 @@ func physics_update(delta: float) -> void:
 			# Salta para o lado apertado; sem lado, um pulinho no lugar.
 			_let_go(Vector2(hero.input.axis() * hero.move_speed, -hero.jump_speed * hero.ladder_jump))
 			hero.set_facing(hero.get_move_input())
-			hero.feedback.jumped(false)
+			hero.feedback.jumped()
 		return
 	# O resto dos pedidos não vale aqui e não fica guardado para depois.
 	hero.input_buffer.clear()

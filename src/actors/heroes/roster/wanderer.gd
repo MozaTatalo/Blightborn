@@ -38,7 +38,8 @@ static func _skill_tab() -> Array[TalentData]:
 
 ## Aba Golpes: os golpes do meio do combo e o mergulho, que nascem trancados
 ## e se liberam com um grau só, todos pelo mesmo custo e na ordem que o
-## jogador quiser (Italo, 2026-12-07); o Quarto Golpe e o Pulo Duplo.
+## jogador quiser (Italo, 2026-12-07); e o Quarto Golpe. O Pulo Duplo saiu
+## do jogo (Italo, 2026-12-09).
 static func _combo_tab() -> Array[TalentData]:
 	var tab := TalentData.TAB_COMBOS
 	return [
@@ -47,5 +48,4 @@ static func _combo_tab() -> Array[TalentData]:
 		TalentData.make(&"move_stab", "Golpes", "Cravar a Lâmina", "No meio do combo, ↓ + Z crava a lâmina e fecha o combo", &"unlock_stab", 1.0, 1, 3).on_tab(tab).unlocks(ClassData.DOWN),
 		TalentData.make(&"move_dive", "Golpes", "Mergulho", "No ar, ↓ + Z mergulha em diagonal até o chão", &"unlock_dive", 1.0, 1, 3).on_tab(tab).unlocks(ClassData.DOWN_AIR),
 		TalentData.make(&"fourth_blow", "Técnica", "Quarto Golpe", "O combo ganha um giro final depois do golpe pesado", &"combo_finisher", 1.0, 1, 8, &"", 2).on_tab(tab),
-		TalentData.make(&"double_jump", "Técnica", "Pulo Duplo", "Um segundo pulo no ar", &"double_jump", 1.0, 1, 8, &"", 2).on_tab(tab),
 	]

@@ -14,7 +14,7 @@ Pedido do Italo em 2026-12-08: levantar todos os atributos que um personagem pod
 - Crítico sorteado por alvo no `Hitbox`; número amarelo (1º), laranja (2º) e vermelho maior (3º); vai na rede nos bits 4-5 das marcas do acerto. Queimadura nunca crita.
 - A mana por golpe sai do peso do golpe, não do dano final: subir de nível ou critar não enche a barra mais rápido.
 - Recuperação de HP corre no servidor, pausa 5 s depois de apanhar.
-- Árvore: abas Habilidades e Golpes, só destraves (Mais Brasa, golpes direcionais, Quarto Golpe, Pulo Duplo). Pontos dos nós removidos voltam sozinhos; as cinzas pagas por eles não voltam.
+- Árvore: abas Habilidades e Golpes, só destraves (Mais Brasa, golpes direcionais, Quarto Golpe). O Pulo Duplo saiu do jogo (Italo, 2026-12-09). Pontos dos nós removidos voltam sozinhos; as cinzas pagas por eles não voltam.
 - Ficha do inventário mostra os 9. Peças de teste do Pátio: Lâmina (+3 ataque, +25% crítico), Capuz (+15 vida, +20 defesa), Amuleto (+10% mana, +20% cooldown, +0,5% vida/s).
 - Teste: `tools/tests/progress_tabs.gd`.
 
@@ -56,7 +56,7 @@ Pedido do Italo em 2026-12-08: levantar todos os atributos que um personagem pod
 
 ## Árvore só com destraves (decisão do Italo, 2026-12-08)
 
-A árvore **não dá mais atributo nenhum**. Os 9 atributos sobem só por **nível** (crescimento automático) e **equipamento**. Na árvore ficam só destraves: graus das habilidades, golpes direcionais, Quarto Golpe, Pulo Duplo.
+A árvore **não dá mais atributo nenhum**. Os 9 atributos sobem só por **nível** (crescimento automático) e **equipamento**. Na árvore ficam só destraves: graus das habilidades, golpes direcionais, Quarto Golpe.
 
 Saem da árvore (pontos devolvidos): aba Atributos inteira (Vida, Ataque, Defesa), Investida Longa, Queda de Lâmina, Golpe de Misericórdia, Mãos Rápidas, Passo de Lado, Passo Largo, Teimosia, Preço de Sangue, Reflexo de Quem Sobrou, Brasa Guardada, Mão Firme, Recarga Curta, Primeira Brasa, Mais Brasa.
 
@@ -83,7 +83,7 @@ Tudo soma no `HeroStats` (`src/systems/progression/hero_stats.gd`). A árvore, o
 | `heal_on_kill` | vida por abate | Estrada |
 | `ash_mult` | +% cinzas | provisões / equipamento de teste |
 | `wave_heal` | cura por onda da Arena | ⚠️ a Arena não é mais alcançada |
-| `double_jump`, `combo_finisher`, `unlock_*` | destraves (vale 1 ou 0) | Estrada e Golpes |
+| `combo_finisher`, `unlock_*` | destraves (vale 1 ou 0) | Estrada e Golpes |
 
 Fora do `HeroStats`, mas são "atributos" fixos do herói ou do sistema: velocidade de andar (105), pulo (372, sobe ~68 px), esquiva (0,28 s invulnerável, recarga 0,45 s), mana (100 em 4 quartos, não regenera sozinha), Brasa (ganho por golpe 0,15, fecho 0,35, esquiva perfeita 0,5, some depois de 6 s sem acertar), queimadura (2 por pulso, 4 pulsos, não acumula) e sangramento (1 por pulso, 6 pulsos, até 3 pilhas), limite de "carga no ar" por inimigo (leve 1, pesado 3, habilidade 5), 3 ataduras por saída.
 
@@ -148,7 +148,7 @@ Fora do `HeroStats`, mas são "atributos" fixos do herói ou do sistema: velocid
 | Alcance da esquiva | | Árvore | % | ✅ | Manter só na árvore. |
 | Velocidade de andar | | Base por herói | fixo | parcial | **Não dar bônus.** Muda o *timing* de todo pulo e da IA. Diferença só entre heróis. |
 | Altura/força do pulo | | — | — | — | **Cortar.** As salas foram medidas com pulo de ~68 px e degrau de 46 px; bônus quebra o level design. |
-| Pulo duplo | destrave | Árvore | sim/não | ✅ | Manter. |
+| Pulo duplo | — | — | — | ❌ | Removido (Italo, 2026-12-09). |
 
 #### 2.5 Elementais e males
 

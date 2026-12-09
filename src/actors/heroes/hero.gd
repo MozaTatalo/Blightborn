@@ -225,8 +225,6 @@ var _knockdown_hit: bool = false
 var _regen_wait: float = 0.0
 var _regen_carry: float = 0.0
 var _coyote_left: float = 0.0
-## Pulos no ar que ainda restam (nó Pulo Duplo); volta ao tocar o chão.
-var _air_jumps_left: int = 0
 var _drop_left: float = 0.0
 ## Pisando numa escada em rampa neste passo (ver [method steer_stairs]).
 var _on_stair: bool = false
@@ -477,8 +475,6 @@ func step(delta: float, with_gravity: bool = true) -> void:
 			if floor_body != null and floor_body.collision_layer & SideView.STAIR_LAYER:
 				_on_stair = true
 	_coyote_left = coyote_time if grounded else maxf(_coyote_left - delta, 0.0)
-	if grounded:
-		_air_jumps_left = roundi(stats.value(&"double_jump"))
 
 
 ## Desacelera para os lados até parar e move.
@@ -496,19 +492,16 @@ func run(delta: float) -> void:
 	step(delta)
 
 
-## Dá para pular agora? No chão, logo depois de sair de uma beirada ou, com
-## o Pulo Duplo, uma vez no ar.
+## Dá para pular agora? No chão ou logo depois de sair de uma beirada. Não há
+## pulo no ar (o Pulo Duplo saiu, Italo, 2026-12-09).
 func can_jump() -> bool:
-	return grounded or _coyote_left > 0.0 or _air_jumps_left > 0
+	return grounded or _coyote_left > 0.0
 
 
 func jump() -> void:
-	var from_air := not grounded and _coyote_left <= 0.0
-	if from_air:
-		_air_jumps_left -= 1
 	velocity.y = -jump_speed
 	_coyote_left = 0.0
-	feedback.jumped(from_air)
+	feedback.jumped()
 
 
 ## Soltou o botão no meio da subida: pulo curto.
@@ -793,7 +786,7 @@ func save_state() -> Dictionary:
 		"grounded": grounded, "collision_mask": collision_mask,
 		"prev_buttons": _prev_buttons, "sprint_side": _sprint_side,
 		"dodge_cooldown": _dodge_cooldown_left, "skill_cooldowns": _skill_cooldowns.duplicate(),
-		"mercy": _mercy_left, "coyote": _coyote_left, "air_jumps": _air_jumps_left, "drop": _drop_left, "on_stair": _on_stair, "ladder_block": _ladder_block,
+		"mercy": _mercy_left, "coyote": _coyote_left, "drop": _drop_left, "on_stair": _on_stair, "ladder_block": _ladder_block,
 		"signature": signature.save_state(), "heated_swing": _heated_swing, "dive_spent": dive_spent,
 		"current_attack": current_attack, "unstoppable": unstoppable,
 		"perfect_dodge_awarded": perfect_dodge_awarded,
@@ -824,7 +817,6 @@ func load_state(state: Dictionary) -> void:
 	_skill_cooldowns.assign(state["skill_cooldowns"])
 	_mercy_left = state["mercy"]
 	_coyote_left = state["coyote"]
-	_air_jumps_left = state["air_jumps"]
 	_drop_left = state["drop"]
 	_on_stair = state.get("on_stair", false)
 	_ladder_block = state.get("ladder_block", 0.0)

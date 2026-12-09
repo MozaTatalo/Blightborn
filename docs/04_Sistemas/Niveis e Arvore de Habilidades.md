@@ -72,7 +72,6 @@ Quatro ramos. O jogador pode pôr tudo num ramo só ou espalhar.
 | Passo de Lado | a esquiva recarrega 12% mais rápido | 3 | 2 | 1 | — |
 | Passo Largo | a esquiva vai 10% mais longe | 2 | 4 | 1 | — |
 | Teimosia | +0,2 s sem levar dano depois de apanhar | 2 | 6 | 1 | — |
-| Pulo Duplo | **um segundo pulo no ar** | 1 | 8 | 2 | — |
 | Preço de Sangue | recupera 2 de vida a cada abate | 2 | 10 | 1 | Couro Curtido |
 | Reflexo de Quem Sobrou | esquiva perfeita rende +10 de mana | 2 | 12 | 1 | Passo de Lado |
 
@@ -135,7 +134,7 @@ O corte de lado (dois toques, virando no meio do combo), o ↑+Z e o ↓+Z no me
 | `src/ui/lobby/tree_menu.gd` | A tela da árvore (colunas por ramo) |
 | `src/ui/hud/hud_bars.gd` | Mostra o nível e a barra de XP |
 
-Um nó é `{ chave, valor por grau }`, como eram os talentos. Nó que muda o jogo (Quarto Golpe, Pulo Duplo) é uma chave que vale 1 e que o `Hero` lê. Chaves novas: `attack_speed`, `combo_finisher`, `dash_mult`, `air_mult`, `double_jump`, `dodge_haste`, `dodge_reach`, `perfect_mana`, `mana_gain`, `skill_mult`, `cooldown_discount`, `start_mana`. O giro do Quarto Golpe fica em `ClassData.combo_finishers`.
+Um nó é `{ chave, valor por grau }`, como eram os talentos. Nó que muda o jogo (Quarto Golpe) é uma chave que vale 1 e que o `Hero` lê. Chaves novas: `attack_speed`, `combo_finisher`, `dash_mult`, `air_mult`, `dodge_haste`, `dodge_reach`, `perfect_mana`, `mana_gain`, `skill_mult`, `cooldown_discount`, `start_mana`. O giro do Quarto Golpe fica em `ClassData.combo_finishers`.
 
 O progresso fica dentro do mesmo `user://profile.json`, na seção `progress`.
 
@@ -144,7 +143,7 @@ O progresso fica dentro do mesmo `user://profile.json`, na seção `progress`.
 2. **Pontos de descanso e regra de morte no mundo de salas.** Onde o jogo grava, onde o herói renasce, o que a morte leva.
 3. **Equipamento e relíquias.** Arma, armadura e amuletos com efeitos (não só número). É o destino natural das cinzas e o motivo para explorar.
 4. **Mapa da região.** Com salas interligadas, o jogador precisa ver onde já esteve.
-5. **Movimentos que abrem caminho.** Pulo duplo (já na árvore), esquiva no ar, deslize na parede: liberam áreas novas, como em Hollow Knight.
+5. **Movimentos que abrem caminho.** Esquiva no ar, deslize na parede: liberam áreas novas, como em Hollow Knight.
 6. **Tela de título, pausa completa e opções de som; música e som ambiente.**
 7. **História em jogo.** Gente no Refúgio com falas que mudam, pequenos pedidos, a história do Aurélio.
 8. **Co-op.**

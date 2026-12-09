@@ -64,7 +64,7 @@ O jogo **não usa mouse**: nem para atacar, nem nos menus. Nos menus, ↑ ↓ es
 - **Inimigos e plataformas**: a Carcaça pula quando chega perto de um herói que está mais alto. Não planeja caminho; com andaimes em dois níveis ela se perde.
 - **Animação de pulo**: sem `jump` na folha, o herói usa a de corrida no ar.
 - **Sombra no ar**: a sombra sobe junto com o herói quando ele pula.
-- **Dano de queda, pulo duplo, agarrar na parede**: nada disso existe. Decidir se combina com o jogo.
+- **Dano de queda, agarrar na parede**: nada disso existe. Decidir se combina com o jogo. Pulo duplo: **não tem** (decisão do Italo, 2026-12-09).
 - **Classes à distância** ficam fortes em cima de um andaime; ver se precisa de inimigo que atira ou de teto baixo.
 
 ## Relacionados

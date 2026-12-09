@@ -30,7 +30,7 @@ func _initialize() -> void:
 	_check(tabs.size() == 2, "a árvore devia ter 2 abas")
 	for tab: StringName in tabs:
 		_check(int(per_tab.get(tab, 0)) >= 4, "aba %s com poucos nós" % tab)
-	var allowed := [&"skill_level", &"signature_slots", &"combo_finisher", &"double_jump",
+	var allowed := [&"skill_level", &"signature_slots", &"combo_finisher",
 		&"unlock_side", &"unlock_rising", &"unlock_stab", &"unlock_dive"]
 	for node: RefCounted in hero_data.get("talents"):
 		_check(node.get("stat") in allowed, "nó %s dá atributo (%s): a árvore só destrava" % [node.get("id"), node.get("stat")])

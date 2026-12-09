@@ -15,7 +15,7 @@ extends RefCounted
 ##   [code]regen[/code] (fração da vida máxima por segundo, teto 1%).
 ##
 ## A árvore só destrava (valem 1 quando o nó foi pego): combo_finisher,
-## double_jump, signature_slots, unlock_side, unlock_rising, unlock_stab,
+## signature_slots, unlock_side, unlock_rising, unlock_stab,
 ## unlock_dive (golpes direcionais, ver Hero.UNLOCK_STATS).
 ## Quem usa pergunta por [method value]; chave ausente vale 0.
 
