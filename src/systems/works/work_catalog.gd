@@ -20,7 +20,7 @@ static var _works: Array[WorkData] = []
 static func all() -> Array[WorkData]:
 	if _works.is_empty():
 		_works = [
-			WorkData.make(FORWARD_FIRE, "Fogueira do Acampamento", "acende o Acampamento da Falha: descansar, pegar ataduras e trocar de build lá", 150),
+			WorkData.make(FORWARD_FIRE, "Fogueira do Acampamento", "acende o Acampamento: descansar, pegar ataduras e trocar de build lá", 150),
 			WorkData.make(BARRICADE, "Barricada", "a praga sobe 25% mais devagar", 250),
 			WorkData.make(BELL_TOWER, "Torre do Sino", "eventos vencidos pagam 50% a mais", 200),
 		]

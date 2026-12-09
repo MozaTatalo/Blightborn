@@ -7,7 +7,7 @@ extends RefCounted
 ## No alto do muro, a céu aberto, com o reino lá embaixo. No meio, o rombo:
 ## o chão desabou e se vê o caminho para dentro dos muros, para as Casas do
 ## Reino, fechado por uma grade até vencer o Carrasco. Por baixo das tábuas
-## desce-se ao Acampamento da Falha, o abrigo dos últimos guardas. No leste, a porta da
+## desce-se ao Acampamento, o abrigo dos últimos guardas. No leste, a porta da
 ## Torre do Carrasco (a raid 2), que por ora não abre. As duas saídas ainda
 ## não têm sala do outro lado: aparecem como portas fechadas.
 
@@ -15,7 +15,7 @@ const SIZE := Vector2(2200.0, 600.0)
 const TIER := 138.0
 const STEP := RoomLayout.STEP
 ## O rombo no chão do muro: há tábuas por cima; baixo + pulo desce por ele
-## até o Acampamento da Falha ([BreachCamp]).
+## até o Acampamento ([BreachCamp]).
 const BREACH := Vector2(1040.0, 1240.0)
 const SCATTER: Array[StringName] = [
 	&"pebbles_11", &"pebbles_12", &"planks", &"sword_broken", &"shield_broken", &"bones_2", &"weeds_0",
@@ -52,7 +52,7 @@ static func build() -> RoomLayout:
 	room.add_ladder(1600.0, TIER, TIER * 2.0)
 
 	room.add_side_exit(&"west", RoomExit.Edge.LEFT, 0.0, &"rampart", &"east", "Passarela da Muralha")
-	room.add_bottom_exit(&"breach", BREACH.x, BREACH.y, BREACH.x - 26.0, &"breach_camp", &"top", "Acampamento da Falha")
+	room.add_bottom_exit(&"breach", BREACH.x, BREACH.y, BREACH.x - 26.0, &"breach_camp", &"top", "Acampamento")
 
 	# Mais duro que a Passarela: é a porta de dois objetivos.
 	room.add_pack(&"approach", &"husk",

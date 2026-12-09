@@ -1,6 +1,6 @@
 class_name BreachCamp
 extends RefCounted
-## Sala "Acampamento da Falha": o posto dos últimos guardas, no oco debaixo
+## Sala "Acampamento": o posto dos últimos guardas, no oco debaixo
 ## do rombo da muralha. Pequena, fechada e segura (decisão do Italo,
 ## 2026-12-09): nenhum bicho, nenhuma loja; uma fogueira no meio, caixotes,
 ## uma cabana e alguns guardas.
@@ -27,7 +27,7 @@ static func build() -> RoomLayout:
 	rng.seed = 4120
 	var room := RoomLayout.new()
 	room.id = &"breach_camp"
-	room.title = "Acampamento da Falha"
+	room.title = "Acampamento"
 	room.subtitle = "os últimos guardas da muralha. aqui dá para sentar"
 	room.size = SIZE
 	room.floor = &"earth"
