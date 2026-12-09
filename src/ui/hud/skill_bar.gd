@@ -1,7 +1,8 @@
 extends Control
 ## As quatro habilidades da classe, embaixo no centro da tela.
 ##
-## Cada casa mostra a tecla, se há mana para soltar e, depois de usada, a
+## Cada casa mostra o ícone da habilidade (assets/ui/skills/<id>.png, do
+## PixelLab), a tecla no canto, se há mana para soltar e, depois de usada, a
 ## recarga (casa escurecida com os segundos que faltam). Ao
 ## soltar, o nome da habilidade aparece acima da barra; a suprema (IV) ganha
 ## uma entrada com o retrato do herói atravessando a tela.
@@ -11,7 +12,9 @@ const BORDER := Color(0.32, 0.27, 0.22)
 const OFF := Color(0.36, 0.34, 0.32)
 const TEXT := Color(0.82, 0.78, 0.70)
 const MANA := Color(0.30, 0.46, 0.82)
-const SLOT := Vector2(22, 22)
+const SLOT := Vector2(34, 34)
+## Pasta dos ícones: o nome do arquivo é o começo do id da habilidade.
+const ICONS := "res://assets/ui/skills/"
 const GAP := 4.0
 const NAME_TIME := 1.3
 const CUT_IN_TIME := 0.9
@@ -26,6 +29,8 @@ const DENIED := Color(0.85, 0.16, 0.12)
 var _shown: SkillData
 var _name_left: float = 0.0
 var _cut_in_left: float = 0.0
+## id da habilidade -> ícone (null = sem arte, mostra só a tecla).
+var _icons: Dictionary = {}
 
 
 func _ready() -> void:
@@ -48,7 +53,7 @@ func _draw() -> void:
 		return
 	var skills := hero.hero_class.skills
 	var width := SLOT.x * skills.size() + GAP * (skills.size() - 1)
-	var origin := Vector2(roundf((size.x - width) * 0.5), size.y - SLOT.y - 20.0)
+	var origin := Vector2(roundf((size.x - width) * 0.5), size.y - SLOT.y - 12.0)
 	for index: int in skills.size():
 		_draw_slot(Rect2(origin + Vector2((SLOT.x + GAP) * index, 0), SLOT), hero.skill_at(index), index)
 	if _name_left > 0.0 and _shown != null:
@@ -74,15 +79,22 @@ func _draw_slot(rect: Rect2, skill: SkillData, index: int) -> void:
 	var ready := hero.skill_ready(index)
 	var accent := hero.hero_class.trail_color
 	draw_rect(rect, FRAME)
-	if ready:
+	var icon := _icon(skill)
+	if icon != null:
+		# Sem mana ou recarregando, o ícone fica apagado.
+		var lit := Color.WHITE if ready else Color(0.42, 0.40, 0.40)
+		draw_texture_rect(icon, rect.grow(-1.0), false, lit)
+	if ready and icon == null:
 		draw_rect(rect.grow(-1.0), Color(accent, 0.16 + 0.5 * _pulse[index]))
-	elif cooldown <= 0.0:
+	elif not ready and cooldown <= 0.0:
 		# Quanto falta: a casa enche de baixo para cima com a mana que já existe.
 		var ratio := clampf(hero.mana.current / skill.mana_cost(), 0.0, 1.0)
 		var fill := rect.grow(-1.0)
 		fill.position.y += fill.size.y * (1.0 - ratio)
 		fill.size.y *= ratio
 		draw_rect(fill, Color(MANA, 0.35))
+	if ready and icon != null:
+		draw_rect(rect.grow(-1.0), Color(accent, 0.45 * _pulse[index]))
 	_draw_level(rect, skill, accent)
 	if cooldown > 0.0:
 		# Recarregando: sombra que escorre de cima para baixo e os segundos.
@@ -90,9 +102,8 @@ func _draw_slot(rect: Rect2, skill: SkillData, index: int) -> void:
 		shade.size.y *= clampf(cooldown / skill.cooldown(), 0.0, 1.0)
 		draw_rect(shade, Color(0, 0, 0, 0.62))
 		draw_rect(rect, BORDER, false, 1.0)
-		_text(str(ceili(cooldown)), rect.position + Vector2(0, 15.0), rect.size.x, 10, TEXT)
-		# A tecla não some: fica pequena embaixo da casa enquanto recarrega.
-		_text(Controls.skill_key(index), rect.position + Vector2(0, rect.size.y + 8.0), rect.size.x, 6, OFF)
+		_text(str(ceili(cooldown)), rect.position + Vector2(0, rect.size.y * 0.5 + 5.0), rect.size.x, 12, TEXT)
+		_draw_key(rect, index, false)
 		return
 	draw_rect(rect, accent if ready else BORDER, false, 1.0)
 	var denied := hero.skill_denied_left(index)
@@ -101,7 +112,36 @@ func _draw_slot(rect: Rect2, skill: SkillData, index: int) -> void:
 		var blink := 1.0 if int(denied * 20.0) % 2 == 0 else 0.4
 		draw_rect(rect.grow(-1.0), Color(DENIED, 0.35 * blink))
 		draw_rect(rect, Color(DENIED, blink), false, 1.0)
-	_text(Controls.skill_key(index), rect.position + Vector2(0, 17.0), rect.size.x, 8, TEXT if ready else OFF)
+	if icon == null:
+		_text(Controls.skill_key(index), rect.position + Vector2(0, rect.size.y * 0.5 + 3.0), rect.size.x, 8, TEXT if ready else OFF)
+	else:
+		_draw_key(rect, index, ready)
+
+
+## A tecla num quadradinho escuro no canto de baixo, por cima do ícone.
+func _draw_key(rect: Rect2, index: int, ready: bool) -> void:
+	var key := Controls.skill_key(index)
+	var tab := Rect2(rect.end - Vector2(11.0, 10.0), Vector2(10.0, 9.0))
+	draw_rect(tab, Color(0.03, 0.02, 0.02, 0.85))
+	_text(key, tab.position + Vector2(0, 7.0), tab.size.x, 7, TEXT if ready else OFF)
+
+
+## Ícone da habilidade: o arquivo com o id dela ou com o começo do id
+## ("village_pyre" serve para "village_pyre_awakened", "stoke" para "stoke_2").
+func _icon(skill: SkillData) -> Texture2D:
+	if skill == null:
+		return null
+	if _icons.has(skill.id):
+		return _icons[skill.id]
+	var found: Texture2D = null
+	var parts := String(skill.id).split("_")
+	for count: int in range(parts.size(), 0, -1):
+		var path := ICONS + "_".join(parts.slice(0, count)) + ".png"
+		if ResourceLoader.exists(path):
+			found = load(path) as Texture2D
+			break
+	_icons[skill.id] = found
+	return found
 
 
 ## Entrada da suprema: faixa escura, retrato deslizando e o nome em cima.
