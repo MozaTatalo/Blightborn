@@ -1,0 +1,592 @@
+[
+  {
+    "id": "jump",
+    "prompt": "short light jump, one quick cloth swish and leather creak, no footsteps, single sound effect",
+    "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum, multiple hits, repetition",
+    "seconds": 1,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 56.5,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 2001,
+        "flac": "art_src/audio/brutos/jump/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 2002,
+        "flac": "art_src/audio/brutos/jump/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 2003,
+        "flac": "art_src/audio/brutos/jump/3.flac"
+      },
+      {
+        "n": 4,
+        "seed": 2004,
+        "flac": "art_src/audio/brutos/jump/4.flac"
+      }
+    ]
+  },
+  {
+    "id": "dodge",
+    "prompt": "one single fast whoosh of a body dodging sideways, short cloth swoosh, single sound effect",
+    "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum, multiple hits, repetition",
+    "seconds": 1,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 53.8,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 2011,
+        "flac": "art_src/audio/brutos/dodge/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 2012,
+        "flac": "art_src/audio/brutos/dodge/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 2013,
+        "flac": "art_src/audio/brutos/dodge/3.flac"
+      },
+      {
+        "n": 4,
+        "seed": 2014,
+        "flac": "art_src/audio/brutos/dodge/4.flac"
+      }
+    ]
+  },
+  {
+    "id": "knockdown",
+    "prompt": "armored man falling flat on his back onto stone floor, one heavy body thud with chainmail rattle, single sound effect",
+    "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum, multiple hits, repetition",
+    "seconds": 1.5,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 54.0,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 2021,
+        "flac": "art_src/audio/brutos/knockdown/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 2022,
+        "flac": "art_src/audio/brutos/knockdown/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 2023,
+        "flac": "art_src/audio/brutos/knockdown/3.flac"
+      },
+      {
+        "n": 4,
+        "seed": 2024,
+        "flac": "art_src/audio/brutos/knockdown/4.flac"
+      }
+    ]
+  },
+  {
+    "id": "getup",
+    "prompt": "armored man quickly getting back up from the ground, short chainmail rustle and boot scrape, single sound effect",
+    "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum, multiple hits, repetition",
+    "seconds": 1.5,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 54.0,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 2031,
+        "flac": "art_src/audio/brutos/getup/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 2032,
+        "flac": "art_src/audio/brutos/getup/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 2033,
+        "flac": "art_src/audio/brutos/getup/3.flac"
+      },
+      {
+        "n": 4,
+        "seed": 2034,
+        "flac": "art_src/audio/brutos/getup/4.flac"
+      }
+    ]
+  },
+  {
+    "id": "hit_flesh",
+    "prompt": "sword blade slicing into rotten wet flesh, squelchy gore hit, one impact, single sound effect",
+    "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum, multiple hits, repetition",
+    "seconds": 1,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 80.9,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 2041,
+        "flac": "art_src/audio/brutos/hit_flesh/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 2042,
+        "flac": "art_src/audio/brutos/hit_flesh/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 2043,
+        "flac": "art_src/audio/brutos/hit_flesh/3.flac"
+      },
+      {
+        "n": 4,
+        "seed": 2044,
+        "flac": "art_src/audio/brutos/hit_flesh/4.flac"
+      },
+      {
+        "n": 5,
+        "seed": 2045,
+        "flac": "art_src/audio/brutos/hit_flesh/5.flac"
+      },
+      {
+        "n": 6,
+        "seed": 2046,
+        "flac": "art_src/audio/brutos/hit_flesh/6.flac"
+      }
+    ]
+  },
+  {
+    "id": "hit_bone",
+    "prompt": "sword blade striking dry bone, sharp crack and splinter, one impact, single sound effect",
+    "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum, multiple hits, repetition",
+    "seconds": 1,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 81.5,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 2051,
+        "flac": "art_src/audio/brutos/hit_bone/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 2052,
+        "flac": "art_src/audio/brutos/hit_bone/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 2053,
+        "flac": "art_src/audio/brutos/hit_bone/3.flac"
+      },
+      {
+        "n": 4,
+        "seed": 2054,
+        "flac": "art_src/audio/brutos/hit_bone/4.flac"
+      },
+      {
+        "n": 5,
+        "seed": 2055,
+        "flac": "art_src/audio/brutos/hit_bone/5.flac"
+      },
+      {
+        "n": 6,
+        "seed": 2056,
+        "flac": "art_src/audio/brutos/hit_bone/6.flac"
+      }
+    ]
+  },
+  {
+    "id": "hit_armor",
+    "prompt": "sword hitting chainmail and leather armor, metallic clank and rattle, one impact, single sound effect",
+    "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum, multiple hits, repetition",
+    "seconds": 1,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 81.1,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 2061,
+        "flac": "art_src/audio/brutos/hit_armor/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 2062,
+        "flac": "art_src/audio/brutos/hit_armor/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 2063,
+        "flac": "art_src/audio/brutos/hit_armor/3.flac"
+      },
+      {
+        "n": 4,
+        "seed": 2064,
+        "flac": "art_src/audio/brutos/hit_armor/4.flac"
+      },
+      {
+        "n": 5,
+        "seed": 2065,
+        "flac": "art_src/audio/brutos/hit_armor/5.flac"
+      },
+      {
+        "n": 6,
+        "seed": 2066,
+        "flac": "art_src/audio/brutos/hit_armor/6.flac"
+      }
+    ]
+  },
+  {
+    "id": "hit_flesh_big",
+    "prompt": "heavy blade chopping into a huge creature's thick flesh, deep meaty thud, one impact, single sound effect",
+    "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum, multiple hits, repetition",
+    "seconds": 1.5,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 53.6,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 2071,
+        "flac": "art_src/audio/brutos/hit_flesh_big/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 2072,
+        "flac": "art_src/audio/brutos/hit_flesh_big/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 2073,
+        "flac": "art_src/audio/brutos/hit_flesh_big/3.flac"
+      },
+      {
+        "n": 4,
+        "seed": 2074,
+        "flac": "art_src/audio/brutos/hit_flesh_big/4.flac"
+      }
+    ]
+  },
+  {
+    "id": "ember_1",
+    "prompt": "sword stabbed into the ground igniting a small fire burst, flame whoosh, single sound effect",
+    "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum, multiple hits, repetition",
+    "seconds": 2,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 39.4,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 2081,
+        "flac": "art_src/audio/brutos/ember_1/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 2082,
+        "flac": "art_src/audio/brutos/ember_1/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 2083,
+        "flac": "art_src/audio/brutos/ember_1/3.flac"
+      }
+    ]
+  },
+  {
+    "id": "ember_2",
+    "prompt": "sword stabbed into the ground, bigger fire column bursts upward, roaring flame, single sound effect",
+    "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum, multiple hits, repetition",
+    "seconds": 2,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 38.9,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 2091,
+        "flac": "art_src/audio/brutos/ember_2/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 2092,
+        "flac": "art_src/audio/brutos/ember_2/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 2093,
+        "flac": "art_src/audio/brutos/ember_2/3.flac"
+      }
+    ]
+  },
+  {
+    "id": "ember_3",
+    "prompt": "sword stabbed into the ground, huge fire eruption with ring of flames, deep roar, single sound effect",
+    "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum, multiple hits, repetition",
+    "seconds": 2.5,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 39.0,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 2101,
+        "flac": "art_src/audio/brutos/ember_3/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 2102,
+        "flac": "art_src/audio/brutos/ember_3/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 2103,
+        "flac": "art_src/audio/brutos/ember_3/3.flac"
+      }
+    ]
+  },
+  {
+    "id": "ember_ready",
+    "prompt": "bright ember flare, crisp fire crackle pop, short magical spark, single sound effect",
+    "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum, multiple hits, repetition",
+    "seconds": 1,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 39.1,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 2111,
+        "flac": "art_src/audio/brutos/ember_ready/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 2112,
+        "flac": "art_src/audio/brutos/ember_ready/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 2113,
+        "flac": "art_src/audio/brutos/ember_ready/3.flac"
+      }
+    ]
+  },
+  {
+    "id": "fire_eruption",
+    "prompt": "fire column erupting from the ground, explosive whoosh and roar, single sound effect",
+    "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum, multiple hits, repetition",
+    "seconds": 2.5,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 39.3,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 2121,
+        "flac": "art_src/audio/brutos/fire_eruption/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 2122,
+        "flac": "art_src/audio/brutos/fire_eruption/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 2123,
+        "flac": "art_src/audio/brutos/fire_eruption/3.flac"
+      }
+    ]
+  },
+  {
+    "id": "fire_inferno",
+    "prompt": "massive fire explosion engulfing everything, deep boom, roaring flames, single sound effect",
+    "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum, multiple hits, repetition",
+    "seconds": 3.5,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 38.9,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 2131,
+        "flac": "art_src/audio/brutos/fire_inferno/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 2132,
+        "flac": "art_src/audio/brutos/fire_inferno/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 2133,
+        "flac": "art_src/audio/brutos/fire_inferno/3.flac"
+      }
+    ]
+  },
+  {
+    "id": "fire_global",
+    "prompt": "colossal golden fire explosion, enormous deep boom with ringing tail, flames, single sound effect",
+    "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum, multiple hits, repetition",
+    "seconds": 4,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 39.0,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 2141,
+        "flac": "art_src/audio/brutos/fire_global/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 2142,
+        "flac": "art_src/audio/brutos/fire_global/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 2143,
+        "flac": "art_src/audio/brutos/fire_global/3.flac"
+      }
+    ]
+  },
+  {
+    "id": "fire_spin",
+    "prompt": "spinning flaming sword, circular fire whoosh, single sound effect",
+    "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum, multiple hits, repetition",
+    "seconds": 1.5,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 39.3,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 2151,
+        "flac": "art_src/audio/brutos/fire_spin/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 2152,
+        "flac": "art_src/audio/brutos/fire_spin/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 2153,
+        "flac": "art_src/audio/brutos/fire_spin/3.flac"
+      }
+    ]
+  },
+  {
+    "id": "fire_swirl",
+    "prompt": "sword spin trailing fire, whirling flame whoosh around, single sound effect",
+    "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum, multiple hits, repetition",
+    "seconds": 1.5,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 39.3,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 2161,
+        "flac": "art_src/audio/brutos/fire_swirl/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 2162,
+        "flac": "art_src/audio/brutos/fire_swirl/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 2163,
+        "flac": "art_src/audio/brutos/fire_swirl/3.flac"
+      }
+    ]
+  },
+  {
+    "id": "fire_x_burst",
+    "prompt": "two fiery slashes exploding together, crisp fire burst crack, single sound effect",
+    "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum, multiple hits, repetition",
+    "seconds": 1.5,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 40.1,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 2171,
+        "flac": "art_src/audio/brutos/fire_x_burst/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 2172,
+        "flac": "art_src/audio/brutos/fire_x_burst/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 2173,
+        "flac": "art_src/audio/brutos/fire_x_burst/3.flac"
+      }
+    ]
+  },
+  {
+    "id": "blade_wave",
+    "prompt": "sharp energy blade wave flying forward, cutting air whoosh, single sound effect",
+    "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum, multiple hits, repetition",
+    "seconds": 1.5,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 40.4,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 2181,
+        "flac": "art_src/audio/brutos/blade_wave/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 2182,
+        "flac": "art_src/audio/brutos/blade_wave/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 2183,
+        "flac": "art_src/audio/brutos/blade_wave/3.flac"
+      }
+    ]
+  },
+  {
+    "id": "grave_burst",
+    "prompt": "several small candle flames bursting at once, quick fire pops, single sound effect",
+    "negative": "music, melody, speech, talking, voice, singing, words, low quality, distortion, static noise, hum, multiple hits, repetition",
+    "seconds": 1.5,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 40.6,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 2191,
+        "flac": "art_src/audio/brutos/grave_burst/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 2192,
+        "flac": "art_src/audio/brutos/grave_burst/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 2193,
+        "flac": "art_src/audio/brutos/grave_burst/3.flac"
+      }
+    ]
+  }
+]
