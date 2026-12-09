@@ -25,6 +25,11 @@ const FILES: Dictionary[StringName, Array] = {
 		"res://assets/audio/sfx/bell/bell_2.wav",
 		"res://assets/audio/sfx/bell/bell_3.wav",
 	],
+	&"blade_wave": [
+		"res://assets/audio/sfx/blade_wave/blade_wave_1.wav",
+		"res://assets/audio/sfx/blade_wave/blade_wave_2.wav",
+		"res://assets/audio/sfx/blade_wave/blade_wave_3.wav",
+	],
 	&"bolt": [
 		"res://assets/audio/sfx/bolt/bolt_1.wav",
 		"res://assets/audio/sfx/bolt/bolt_2.wav",
@@ -80,6 +85,21 @@ const FILES: Dictionary[StringName, Array] = {
 		"res://assets/audio/sfx/dodge/dodge_3.wav",
 		"res://assets/audio/sfx/dodge/dodge_4.wav",
 	],
+	&"ember_1": [
+		"res://assets/audio/sfx/ember_1/ember_1_1.wav",
+		"res://assets/audio/sfx/ember_1/ember_1_2.wav",
+		"res://assets/audio/sfx/ember_1/ember_1_3.wav",
+	],
+	&"ember_2": [
+		"res://assets/audio/sfx/ember_2/ember_2_1.wav",
+		"res://assets/audio/sfx/ember_2/ember_2_2.wav",
+		"res://assets/audio/sfx/ember_2/ember_2_3.wav",
+	],
+	&"ember_3": [
+		"res://assets/audio/sfx/ember_3/ember_3_1.wav",
+		"res://assets/audio/sfx/ember_3/ember_3_2.wav",
+		"res://assets/audio/sfx/ember_3/ember_3_3.wav",
+	],
 	&"ember_gain": [
 		"res://assets/audio/sfx/ember_gain/ember_gain_1.wav",
 		"res://assets/audio/sfx/ember_gain/ember_gain_2.wav",
@@ -88,14 +108,49 @@ const FILES: Dictionary[StringName, Array] = {
 		"res://assets/audio/sfx/ember_gain/ember_gain_5.wav",
 		"res://assets/audio/sfx/ember_gain/ember_gain_6.wav",
 	],
+	&"ember_ready": [
+		"res://assets/audio/sfx/ember_ready/ember_ready_1.wav",
+		"res://assets/audio/sfx/ember_ready/ember_ready_2.wav",
+		"res://assets/audio/sfx/ember_ready/ember_ready_3.wav",
+	],
 	&"evade": [
 		"res://assets/audio/sfx/evade/evade_1.wav",
 		"res://assets/audio/sfx/evade/evade_2.wav",
 		"res://assets/audio/sfx/evade/evade_3.wav",
 	],
+	&"fire_eruption": [
+		"res://assets/audio/sfx/fire_eruption/fire_eruption_1.wav",
+		"res://assets/audio/sfx/fire_eruption/fire_eruption_2.wav",
+		"res://assets/audio/sfx/fire_eruption/fire_eruption_3.wav",
+	],
+	&"fire_global": [
+		"res://assets/audio/sfx/fire_global/fire_global_1.wav",
+		"res://assets/audio/sfx/fire_global/fire_global_2.wav",
+		"res://assets/audio/sfx/fire_global/fire_global_3.wav",
+	],
+	&"fire_inferno": [
+		"res://assets/audio/sfx/fire_inferno/fire_inferno_1.wav",
+		"res://assets/audio/sfx/fire_inferno/fire_inferno_2.wav",
+		"res://assets/audio/sfx/fire_inferno/fire_inferno_3.wav",
+	],
 	&"fire_loop": [
 		"res://assets/audio/sfx/fire_loop/fire_loop_1.ogg",
 		"res://assets/audio/sfx/fire_loop/fire_loop_2.ogg",
+	],
+	&"fire_spin": [
+		"res://assets/audio/sfx/fire_spin/fire_spin_1.wav",
+		"res://assets/audio/sfx/fire_spin/fire_spin_2.wav",
+		"res://assets/audio/sfx/fire_spin/fire_spin_3.wav",
+	],
+	&"fire_swirl": [
+		"res://assets/audio/sfx/fire_swirl/fire_swirl_1.wav",
+		"res://assets/audio/sfx/fire_swirl/fire_swirl_2.wav",
+		"res://assets/audio/sfx/fire_swirl/fire_swirl_3.wav",
+	],
+	&"fire_x_burst": [
+		"res://assets/audio/sfx/fire_x_burst/fire_x_burst_1.wav",
+		"res://assets/audio/sfx/fire_x_burst/fire_x_burst_2.wav",
+		"res://assets/audio/sfx/fire_x_burst/fire_x_burst_3.wav",
 	],
 	&"gate_close": [
 		"res://assets/audio/sfx/gate_close/gate_close_1.wav",
@@ -111,6 +166,12 @@ const FILES: Dictionary[StringName, Array] = {
 		"res://assets/audio/sfx/getup/getup_1.wav",
 		"res://assets/audio/sfx/getup/getup_2.wav",
 		"res://assets/audio/sfx/getup/getup_3.wav",
+		"res://assets/audio/sfx/getup/getup_4.wav",
+	],
+	&"grave_burst": [
+		"res://assets/audio/sfx/grave_burst/grave_burst_1.wav",
+		"res://assets/audio/sfx/grave_burst/grave_burst_2.wav",
+		"res://assets/audio/sfx/grave_burst/grave_burst_3.wav",
 	],
 	&"hero_death": [
 		"res://assets/audio/sfx/hero_death/hero_death_1.wav",
@@ -126,6 +187,36 @@ const FILES: Dictionary[StringName, Array] = {
 		"res://assets/audio/sfx/hit/hit_6.wav",
 		"res://assets/audio/sfx/hit/hit_7.wav",
 		"res://assets/audio/sfx/hit/hit_8.wav",
+	],
+	&"hit_armor": [
+		"res://assets/audio/sfx/hit_armor/hit_armor_1.wav",
+		"res://assets/audio/sfx/hit_armor/hit_armor_2.wav",
+		"res://assets/audio/sfx/hit_armor/hit_armor_3.wav",
+		"res://assets/audio/sfx/hit_armor/hit_armor_4.wav",
+		"res://assets/audio/sfx/hit_armor/hit_armor_5.wav",
+		"res://assets/audio/sfx/hit_armor/hit_armor_6.wav",
+	],
+	&"hit_bone": [
+		"res://assets/audio/sfx/hit_bone/hit_bone_1.wav",
+		"res://assets/audio/sfx/hit_bone/hit_bone_2.wav",
+		"res://assets/audio/sfx/hit_bone/hit_bone_3.wav",
+		"res://assets/audio/sfx/hit_bone/hit_bone_4.wav",
+		"res://assets/audio/sfx/hit_bone/hit_bone_5.wav",
+		"res://assets/audio/sfx/hit_bone/hit_bone_6.wav",
+	],
+	&"hit_flesh": [
+		"res://assets/audio/sfx/hit_flesh/hit_flesh_1.wav",
+		"res://assets/audio/sfx/hit_flesh/hit_flesh_2.wav",
+		"res://assets/audio/sfx/hit_flesh/hit_flesh_3.wav",
+		"res://assets/audio/sfx/hit_flesh/hit_flesh_4.wav",
+		"res://assets/audio/sfx/hit_flesh/hit_flesh_5.wav",
+		"res://assets/audio/sfx/hit_flesh/hit_flesh_6.wav",
+	],
+	&"hit_flesh_big": [
+		"res://assets/audio/sfx/hit_flesh_big/hit_flesh_big_1.wav",
+		"res://assets/audio/sfx/hit_flesh_big/hit_flesh_big_2.wav",
+		"res://assets/audio/sfx/hit_flesh_big/hit_flesh_big_3.wav",
+		"res://assets/audio/sfx/hit_flesh_big/hit_flesh_big_4.wav",
 	],
 	&"hit_heavy": [
 		"res://assets/audio/sfx/hit_heavy/hit_heavy_1.wav",

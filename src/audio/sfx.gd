@@ -25,7 +25,10 @@ const VARIED: Array[StringName] = [
 	&"colossus_roar", &"boss_stomp",
 ]
 ## Som fixo: qual versão (1, 2, 3...) vale. Sem entrada = a 1.
-const CHOSEN: Dictionary[StringName, int] = {}
+const CHOSEN: Dictionary[StringName, int] = {
+	&"knockdown": 2, &"getup": 3, &"fire_inferno": 2, &"fire_global": 2,
+	&"fire_x_burst": 2, &"blade_wave": 2,
+}
 
 ## Nomes antigos (quem chama) -> som novo. Um mesmo nome pode servir a vários lugares.
 const ALIASES: Dictionary[StringName, StringName] = {
