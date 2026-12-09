@@ -96,7 +96,7 @@ func _save(hero: Node2D, name: String) -> void:
 	if _top:
 		# Fixo no topo da escada, para ver o corpo subir.
 		center.y -= roundi(hero.global_position.y - TOP)
-		rect = Rect2i(center - Vector2i(70, 100), Vector2i(140, 150))
+		rect = Rect2i(center - Vector2i(70, 40), Vector2i(140, 180))
 	image.get_region(rect.intersection(Rect2i(Vector2i.ZERO, image.get_size()))).save_png("%s/%s.png" % [_out, name])
 
 

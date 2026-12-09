@@ -26,7 +26,8 @@ func physics_update(delta: float) -> void:
 		return
 	if hero.velocity.y >= 0.0:
 		_bounced = false
-	if hero.velocity.y < 0.0 and not _bounced and not hero.input.held(HeroInput.JUMP):
+	# Segurar "Pular" ou "Subir/Pular" (↑) mantém o pulo cheio; soltar corta.
+	if hero.velocity.y < 0.0 and not _bounced and not hero.input.held(HeroInput.JUMP | HeroInput.UP):
 		hero.cut_jump()
 	hero.set_facing(hero.get_move_input())
 	hero.run(delta)

@@ -63,14 +63,16 @@ func top_y() -> float:
 
 
 func _draw() -> void:
-	# Peça do PixelLab, encostada no pé; escada mais alta repete a peça.
+	# Peça do PixelLab com degraus a cada 24 px (o primeiro na linha HEAD),
+	# repetida de cima para baixo: sempre há degrau na altura do andar, onde a
+	# mão apoia ao chegar no topo, e o espaçamento é igual até o pé.
 	var size := Vector2(TEXTURE.get_size())
 	var left := roundf(foot.x - size.x * 0.5)
-	var bottom := roundf(foot.y)
+	var top := roundf(foot.y - height - HEAD)
 	var remaining := roundf(height + HEAD)
 	while remaining > 0.0:
 		var piece := minf(remaining, size.y)
-		draw_texture_rect_region(TEXTURE, Rect2(left, bottom - piece, size.x, piece),
-			Rect2(0.0, size.y - piece, size.x, piece))
-		bottom -= piece
+		draw_texture_rect_region(TEXTURE, Rect2(left, top, size.x, piece),
+			Rect2(0.0, 0.0, size.x, piece))
+		top += piece
 		remaining -= piece
