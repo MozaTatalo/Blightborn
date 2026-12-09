@@ -43,6 +43,18 @@ def level(d: np.ndarray) -> np.ndarray:
 	return d * gain
 
 
+def quick(d: np.ndarray) -> np.ndarray:
+	"""Som de reação (esquiva): o pico fica a 40 ms do começo e dura no máx. 0,35 s."""
+	win = int(SR * 0.01)
+	peak = int(np.argmax(envelope_db(d, win))) * win
+	d = d[max(0, peak - int(SR * 0.04)): peak + int(SR * 0.31)].copy()
+	fi = int(SR * 0.015)
+	d[:fi] *= np.linspace(0, 1, fi)
+	fo = min(int(SR * 0.12), len(d) // 2)
+	d[-fo:] *= np.linspace(1, 0, fo) ** 2
+	return level(d)
+
+
 def short(d: np.ndarray, first: bool = False) -> np.ndarray:
 	win = int(SR * 0.01)
 	db = envelope_db(d, win)
@@ -93,6 +105,11 @@ if __name__ == "__main__":
 	src, dst = args[0], args[1]
 	hp = float(args[2]) if len(args) > 2 else 45.0
 	data = load(src, hp)
-	out = loop(data) if "--loop" in sys.argv else short(data, "--first" in sys.argv)
+	if "--loop" in sys.argv:
+		out = loop(data)
+	elif "--quick" in sys.argv:
+		out = quick(short(data))
+	else:
+		out = short(data, "--first" in sys.argv)
 	save(out, dst)
 	print(f"{dst} {len(out) / SR:.2f}s")

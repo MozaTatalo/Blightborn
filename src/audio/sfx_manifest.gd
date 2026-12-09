@@ -47,6 +47,10 @@ const FILES: Dictionary[StringName, Array] = {
 		"res://assets/audio/sfx/boss_stomp/boss_stomp_3.wav",
 		"res://assets/audio/sfx/boss_stomp/boss_stomp_4.wav",
 	],
+	&"burn_loop": [
+		"res://assets/audio/sfx/burn_loop/burn_loop_1.ogg",
+		"res://assets/audio/sfx/burn_loop/burn_loop_2.ogg",
+	],
 	&"climb": [
 		"res://assets/audio/sfx/climb/climb_1.wav",
 		"res://assets/audio/sfx/climb/climb_2.wav",
@@ -94,6 +98,16 @@ const FILES: Dictionary[StringName, Array] = {
 		"res://assets/audio/sfx/dodge_dark/dodge_dark_6.wav",
 		"res://assets/audio/sfx/dodge_dark/dodge_dark_7.wav",
 		"res://assets/audio/sfx/dodge_dark/dodge_dark_8.wav",
+	],
+	&"dodge_soft": [
+		"res://assets/audio/sfx/dodge_soft/dodge_soft_1.wav",
+		"res://assets/audio/sfx/dodge_soft/dodge_soft_2.wav",
+		"res://assets/audio/sfx/dodge_soft/dodge_soft_3.wav",
+		"res://assets/audio/sfx/dodge_soft/dodge_soft_4.wav",
+		"res://assets/audio/sfx/dodge_soft/dodge_soft_5.wav",
+		"res://assets/audio/sfx/dodge_soft/dodge_soft_6.wav",
+		"res://assets/audio/sfx/dodge_soft/dodge_soft_7.wav",
+		"res://assets/audio/sfx/dodge_soft/dodge_soft_8.wav",
 	],
 	&"ember_1": [
 		"res://assets/audio/sfx/ember_1/ember_1_1.wav",
@@ -147,6 +161,14 @@ const FILES: Dictionary[StringName, Array] = {
 		"res://assets/audio/sfx/fire_loop/fire_loop_1.ogg",
 		"res://assets/audio/sfx/fire_loop/fire_loop_2.ogg",
 	],
+	&"fire_slash": [
+		"res://assets/audio/sfx/fire_slash/fire_slash_1.wav",
+		"res://assets/audio/sfx/fire_slash/fire_slash_2.wav",
+		"res://assets/audio/sfx/fire_slash/fire_slash_3.wav",
+		"res://assets/audio/sfx/fire_slash/fire_slash_4.wav",
+		"res://assets/audio/sfx/fire_slash/fire_slash_5.wav",
+		"res://assets/audio/sfx/fire_slash/fire_slash_6.wav",
+	],
 	&"fire_spin": [
 		"res://assets/audio/sfx/fire_spin/fire_spin_1.wav",
 		"res://assets/audio/sfx/fire_spin/fire_spin_2.wav",
@@ -156,6 +178,22 @@ const FILES: Dictionary[StringName, Array] = {
 		"res://assets/audio/sfx/fire_swirl/fire_swirl_1.wav",
 		"res://assets/audio/sfx/fire_swirl/fire_swirl_2.wav",
 		"res://assets/audio/sfx/fire_swirl/fire_swirl_3.wav",
+	],
+	&"fire_swirl2": [
+		"res://assets/audio/sfx/fire_swirl2/fire_swirl2_1.wav",
+		"res://assets/audio/sfx/fire_swirl2/fire_swirl2_2.wav",
+		"res://assets/audio/sfx/fire_swirl2/fire_swirl2_3.wav",
+		"res://assets/audio/sfx/fire_swirl2/fire_swirl2_4.wav",
+		"res://assets/audio/sfx/fire_swirl2/fire_swirl2_5.wav",
+		"res://assets/audio/sfx/fire_swirl2/fire_swirl2_6.wav",
+	],
+	&"fire_wave2": [
+		"res://assets/audio/sfx/fire_wave2/fire_wave2_1.wav",
+		"res://assets/audio/sfx/fire_wave2/fire_wave2_2.wav",
+		"res://assets/audio/sfx/fire_wave2/fire_wave2_3.wav",
+		"res://assets/audio/sfx/fire_wave2/fire_wave2_4.wav",
+		"res://assets/audio/sfx/fire_wave2/fire_wave2_5.wav",
+		"res://assets/audio/sfx/fire_wave2/fire_wave2_6.wav",
 	],
 	&"fire_x_burst": [
 		"res://assets/audio/sfx/fire_x_burst/fire_x_burst_1.wav",
@@ -192,6 +230,14 @@ const FILES: Dictionary[StringName, Array] = {
 		"res://assets/audio/sfx/grave_burst/grave_burst_1.wav",
 		"res://assets/audio/sfx/grave_burst/grave_burst_2.wav",
 		"res://assets/audio/sfx/grave_burst/grave_burst_3.wav",
+	],
+	&"grave_burst2": [
+		"res://assets/audio/sfx/grave_burst2/grave_burst2_1.wav",
+		"res://assets/audio/sfx/grave_burst2/grave_burst2_2.wav",
+		"res://assets/audio/sfx/grave_burst2/grave_burst2_3.wav",
+		"res://assets/audio/sfx/grave_burst2/grave_burst2_4.wav",
+		"res://assets/audio/sfx/grave_burst2/grave_burst2_5.wav",
+		"res://assets/audio/sfx/grave_burst2/grave_burst2_6.wav",
 	],
 	&"hero_death": [
 		"res://assets/audio/sfx/hero_death/hero_death_1.wav",
@@ -287,6 +333,14 @@ const FILES: Dictionary[StringName, Array] = {
 		"res://assets/audio/sfx/husk_pounce/husk_pounce_2.wav",
 		"res://assets/audio/sfx/husk_pounce/husk_pounce_3.wav",
 		"res://assets/audio/sfx/husk_pounce/husk_pounce_4.wav",
+	],
+	&"ignite_sizzle": [
+		"res://assets/audio/sfx/ignite_sizzle/ignite_sizzle_1.wav",
+		"res://assets/audio/sfx/ignite_sizzle/ignite_sizzle_2.wav",
+		"res://assets/audio/sfx/ignite_sizzle/ignite_sizzle_3.wav",
+		"res://assets/audio/sfx/ignite_sizzle/ignite_sizzle_4.wav",
+		"res://assets/audio/sfx/ignite_sizzle/ignite_sizzle_5.wav",
+		"res://assets/audio/sfx/ignite_sizzle/ignite_sizzle_6.wav",
 	],
 	&"jump": [
 		"res://assets/audio/sfx/jump/jump_1.wav",
