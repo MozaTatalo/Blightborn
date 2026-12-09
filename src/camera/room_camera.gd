@@ -7,20 +7,25 @@ extends SideCamera
 ## o alvo pisa num lugar mais alto ou passa de [member jump_slack] acima do
 ## último piso, e desce junto assim que ele cai abaixo dele.
 ##
-## Zona morta (pedido do Italo, 2026-12-09): a câmera fica mais alta e só
-## mexe quando o piso sai da faixa entre [member zone_top] e
-## [member zone_bottom] (px abaixo do centro da tela). Subir uma passarela
-## (~140 px) não mexe a câmera; subir mais alto que isso, ela acompanha.
+## Altura da câmera (pedido do Italo, 2026-12-09): com o alvo no chão da
+## sala ela fica alta, mostrando o cenário (os pés a [member zone_bottom]
+## px abaixo do centro, perto da base da tela). Conforme ele sobe, a câmera
+## vai centralizando: a partir de ~90 px acima do chão os pés ficam a
+## [member zone_top] px do centro (o corpo no meio da tela), e dali para
+## cima ela acompanha, para sempre dar para ver o que há acima dele. Na
+## descida é o mesmo caminho ao contrário, sem tranco.
 
-## Onde o alvo fica ao entrar na sala: na base da faixa (px abaixo do centro).
+## Pés abaixo do centro da tela (px) com o alvo no chão da sala.
 @export var zone_bottom: float = 112.0
-## Mais alto que isto (px abaixo do centro; negativo = acima), a câmera sobe.
-@export var zone_top: float = -36.0
+## Pés abaixo do centro (px) com o alvo no alto: o corpo fica no meio da tela.
+@export var zone_top: float = 24.0
 ## Altura (px) que o alvo pode subir no ar sem a câmera ir atrás.
 @export var jump_slack: float = 84.0
 @export var vertical_speed: float = 6.0
 
 var _bounds := Rect2()
+## Altura (y global) do chão da sala; INF = ainda não se sabe (usa a do alvo).
+var _room_floor: float = INF
 var _anchor_y: float = 0.0
 var _y: float = 0.0
 
@@ -29,12 +34,15 @@ var _y: float = 0.0
 func set_bounds(bounds: Rect2) -> void:
 	_bounds = bounds
 	_span = Vector2(bounds.position.x, bounds.end.x)
+	_room_floor = bounds.end.y - RoomMap.VIEW_BELOW
 
 
 func snap_to_target() -> void:
 	if is_instance_valid(target):
 		_anchor_y = target.global_position.y
-		_y = _clamp_y(_anchor_y - zone_bottom)
+		if _room_floor == INF:
+			_room_floor = _anchor_y
+		_y = _clamp_y(_wanted_y())
 	super()
 
 
@@ -46,14 +54,15 @@ func _physics_process(delta: float) -> void:
 			_anchor_y = feet
 		elif feet < _anchor_y - jump_slack:
 			_anchor_y = feet + jump_slack
-		_y = lerpf(_y, _clamp_y(_zone_y(_y)), 1.0 - exp(-vertical_speed * delta))
+		_y = lerpf(_y, _clamp_y(_wanted_y()), 1.0 - exp(-vertical_speed * delta))
 	super(delta)
 
 
-## O centro da tela mais perto de [param current] que ainda deixa o piso
-## seguido dentro da faixa.
-func _zone_y(current: float) -> float:
-	return clampf(current, _anchor_y - zone_bottom, _anchor_y - zone_top)
+## O centro da tela para o piso seguido agora: quanto mais alto acima do
+## chão da sala, mais perto do meio da tela ficam os pés.
+func _wanted_y() -> float:
+	var height := maxf(_room_floor - _anchor_y, 0.0)
+	return _anchor_y - clampf(zone_bottom - height, zone_top, zone_bottom)
 
 
 func _fixed_y() -> float:
