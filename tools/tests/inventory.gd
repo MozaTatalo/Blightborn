@@ -60,7 +60,7 @@ func _on_frame() -> void:
 			_check("capuz vestido", state.call(&"equipped_in", &"wanderer", 1) == &"test_hood")
 			_check("vida máxima subiu 15", _hero().get(&"health").get(&"max_health") == _health_before + 15)
 			_check("capuz saiu da mochila", state.call(&"gear_free", &"test_hood") == _hoods_before - 1)
-			# Da mochila (1ª linha) vai às casas da direita (Ombros) e passa à Cabeça.
+			# Da mochila (1ª linha) vai às casas da direita (Capa) e passa à Cabeça.
 			for step: int in 8:
 				_press(&"move_left")
 		175:
