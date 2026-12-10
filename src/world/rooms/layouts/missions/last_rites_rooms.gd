@@ -1,10 +1,9 @@
 class_name LastRitesRooms
 extends RefCounted
 ## As salas da raid "Últimos Ritos" (raid 1 do capítulo 1): um trecho de
-## estrada a céu aberto, a vala onde jogaram os corpos e, no fim, a pira e
-## o Coveiro. Ele levanta os mortos em ondas; enquanto a pira arder eles
-## caem de novo, e se ela apagar a raid está perdida. Vence quem derruba o
-## Coveiro.
+## estrada a céu aberto, a vala onde jogaram os corpos e, no fim,
+## o Coveiro com os lacaios dele, que ele levanta das covas. Vence quem derruba
+## o Coveiro.
 
 const SCATTER: Array[StringName] = [
 	&"pebbles_11", &"pebbles_12", &"bones_0", &"bones_2", &"weeds_0", &"weeds_1", &"weeds_2", &"planks", &"skull",
@@ -94,29 +93,23 @@ static func _pit(mission: MissionData, stage: int, rng: RandomNumberGenerator) -
 	return room
 
 
-## 3: a pira e o Coveiro. Ela arde no meio; ele espera do outro lado e
-## manda os mortos em ondas pelos dois lados até cair.
+## 3: o Coveiro e os lacaios dele. Ele espera do outro lado e levanta os
+## mortos das covas enquanto estiver de pé.
 static func _pyre(mission: MissionData, stage: int, rng: RandomNumberGenerator) -> RoomLayout:
 	var size := Vector2(1300.0, 440.0)
-	var room := MissionRooms.frame(mission, stage, "A Pira dos Mortos", "o Coveiro quer os dele de volta", size)
+	var room := MissionRooms.frame(mission, stage, "A Cova Grande", "o Coveiro quer os dele de volta", size)
 	room.floor = &"earth"
 	room.open_sky = true
 	room.darkness = Color(0.5, 0.5, 0.62)
 	room.add_ground(0.0, size.x)
 	room.add_platform(330.0, 54.0, 130.0)
 	room.add_platform(840.0, 54.0, 130.0)
-	room.add_ward("A Pira dos Mortos", 650.0)
-	MissionRooms.wave(room, 2.0, [70.0, 1230.0])
-	MissionRooms.wave(room, 18.0, [60.0, 110.0, 1240.0])
-	MissionRooms.wave(room, 36.0, [60.0, 1190.0, 1240.0])
-	MissionRooms.wave(room, 54.0, [60.0, 110.0, 1190.0, 1240.0])
-	MissionRooms.wave(room, 72.0, [60.0, 110.0, 1240.0])
-	# Ele não para de levantar enquanto estiver de pé.
-	for at: float in [92.0, 112.0, 132.0, 152.0, 172.0, 192.0, 212.0, 232.0]:
-		MissionRooms.wave(room, at, [60.0, 1240.0])
+	# Sem pira para defender (decisão do Italo, 2026-12-10): só o Coveiro e os
+	# lacaios dele. Três já estão de pé quando o grupo chega.
+	for x: float in [520.0, 700.0, 860.0]:
+		room.add_spawn(StringName("lackey_%d" % room.spawns.size()), MissionRooms.SWARM, x)
 	room.add_boss(&"gravedigger", &"gravedigger", "O Coveiro", 1000.0)
-	# Os que ele levanta das covas quando crava a pá ("levantar os mortos"):
-	# saem das covas dos dois lados da pira e vão direto para ela.
+	# Os que ele levanta das covas quando crava a pá ("levantar os mortos").
 	for slot: int in 4:
 		room.add_summon(StringName("raised_%d" % slot), &"husk", [380.0, 520.0, 780.0, 920.0][slot])
 	room.add_wall_row(rng, 0, 6, 2.0, 4.4)

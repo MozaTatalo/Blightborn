@@ -20,10 +20,10 @@ static var _missions: Array[MissionData] = []
 static func all() -> Array[MissionData]:
 	if _missions.is_empty():
 		_missions = [
-			MissionData.make(&"last_rites", "Últimos Ritos", "Desça a vala e derrube o Coveiro sem deixar a pira apagar",
+			MissionData.make(&"last_rites", "Últimos Ritos", "Desça a vala e derrube o Coveiro",
 				3, MissionData.Goal.BOSS, 20, 45, [
 					"Ele cavava as covas da estrada. Agora desenterra o que cavou.",
-					"Lá no fundo há uma pira acesa. Enquanto ela arder, o que ele levanta cai de novo.",
+					"Ele não está sozinho lá no fundo. O que ele levanta fica do lado dele.",
 				]),
 			MissionData.make(&"tower_trial", "Torre do Carrasco", "Suba a torre e derrube o Carrasco",
 				4, MissionData.Goal.BOSS, 30, 80, [
