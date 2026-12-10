@@ -62,6 +62,16 @@ const FILES: Dictionary[StringName, Array] = {
 		"res://assets/audio/sfx/body_fall_bone/body_fall_bone_5.wav",
 		"res://assets/audio/sfx/body_fall_bone/body_fall_bone_6.wav",
 	],
+	&"body_fall_dry": [
+		"res://assets/audio/sfx/body_fall_dry/body_fall_dry_1.wav",
+		"res://assets/audio/sfx/body_fall_dry/body_fall_dry_2.wav",
+		"res://assets/audio/sfx/body_fall_dry/body_fall_dry_3.wav",
+		"res://assets/audio/sfx/body_fall_dry/body_fall_dry_4.wav",
+		"res://assets/audio/sfx/body_fall_dry/body_fall_dry_5.wav",
+		"res://assets/audio/sfx/body_fall_dry/body_fall_dry_6.wav",
+		"res://assets/audio/sfx/body_fall_dry/body_fall_dry_7.wav",
+		"res://assets/audio/sfx/body_fall_dry/body_fall_dry_8.wav",
+	],
 	&"bolt": [
 		"res://assets/audio/sfx/bolt/bolt_1.wav",
 		"res://assets/audio/sfx/bolt/bolt_2.wav",
@@ -392,6 +402,14 @@ const FILES: Dictionary[StringName, Array] = {
 		"res://assets/audio/sfx/husk_death/husk_death_4.wav",
 		"res://assets/audio/sfx/husk_death/husk_death_5.wav",
 		"res://assets/audio/sfx/husk_death/husk_death_6.wav",
+	],
+	&"husk_death_dry": [
+		"res://assets/audio/sfx/husk_death_dry/husk_death_dry_1.wav",
+		"res://assets/audio/sfx/husk_death_dry/husk_death_dry_2.wav",
+		"res://assets/audio/sfx/husk_death_dry/husk_death_dry_3.wav",
+		"res://assets/audio/sfx/husk_death_dry/husk_death_dry_4.wav",
+		"res://assets/audio/sfx/husk_death_dry/husk_death_dry_5.wav",
+		"res://assets/audio/sfx/husk_death_dry/husk_death_dry_6.wav",
 	],
 	&"husk_growl": [
 		"res://assets/audio/sfx/husk_growl/husk_growl_1.wav",
