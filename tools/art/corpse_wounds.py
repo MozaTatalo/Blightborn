@@ -133,7 +133,47 @@ def _apply(pixels: np.ndarray, name: str, kind: str, count: int) -> None:
             _arrow(pixels, ax, top + 1, lean, rng.randint(10, 13))
 
 
+## Guardas mortos sentados (``corpse_guard_sit_<arma>``): o tronco fica em pé
+## num lado e as pernas esticadas no outro, então a ferida vai no peito (não
+## no meio do corpo) e as flechas entram no tronco e na coxa.
+SEATED = {
+    "corpse_guard_sit_sword": ("blood", []),
+    "corpse_guard_sit_bow": ("arrows", [(0.22, 1), (0.50, -1)]),
+    "corpse_guard_sit_spear": ("mixed", [(0.20, 1)]),
+}
+SEATED_PAD = 12
+
+
+def seated(name: str, arrows: list[tuple[float, int]], bleed: bool) -> Image.Image:
+    """Variação ferida de um guarda sentado. [param arrows]: (posição ao
+    longo do corpo de 0 a 1, lado para onde a haste inclina)."""
+    source = np.asarray(Image.open(PIXELLAB / f"{name}.png").convert("RGBA"))
+    pixels = np.zeros((source.shape[0] + SEATED_PAD, source.shape[1] + SEATED_PAD * 2, 4), dtype=np.uint8)
+    pixels[SEATED_PAD:, SEATED_PAD:-SEATED_PAD] = source
+    rng = random.Random(name)
+    x0, y0, x1, y1 = _body(pixels)
+    span, tall = x1 - x0, y1 - y0
+    # O tronco é o lado onde o corpo é mais alto (a cabeça).
+    head_x = int(np.nonzero(pixels[y0 + 2, :, 3] > 127)[0].mean())
+    torso = head_x + (2 if head_x < (x0 + x1) / 2 else -2)
+    if bleed:
+        _stain(pixels, torso, y0 + tall * 0.62, span * 0.09, tall * 0.2, rng)
+        _stain(pixels, torso + 4, y0 + tall * 0.82, span * 0.07, tall * 0.1, rng)
+        _pool(pixels, x0, x0 + int(span * 0.7), y1, rng)
+    for along, lean in arrows:
+        ax = int(x0 + span * along)
+        column = np.nonzero(pixels[:, ax, 3] > 127)[0]
+        top = int(column.min()) if column.size else y0
+        # No tronco a flecha entra no peito, abaixo do elmo.
+        hit = top + (int(tall * 0.42) if abs(ax - torso) < span * 0.15 else 1)
+        _stain(pixels, ax, hit + 2, 3.0, 2.5, rng)
+        _arrow(pixels, ax, hit, lean, rng.randint(11, 13))
+    return Image.fromarray(pixels, "RGBA")
+
+
 def main() -> None:
+    for name, (variant, arrows) in SEATED.items():
+        seated(name, arrows, variant != "arrows").save(PIXELLAB / f"{name}_{variant}.png")
     for who in WHO:
         for pose in "ab":
             name = f"corpse_{who}_{pose}"

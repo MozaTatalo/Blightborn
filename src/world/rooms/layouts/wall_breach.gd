@@ -114,9 +114,9 @@ static func build() -> RoomLayout:
 	# Os últimos guardas da muralha, mortos sentados de costas para o que
 	# sobrou em pé: o da espada no resto de muro da entrada, o arqueiro na
 	# base da torre e o da lança (virado) na torre do Carrasco.
-	room.add_prop(&"corpse_guard_sit_sword", 190.0)
-	room.add_prop(&"corpse_guard_sit_bow", 726.0)
-	room.add_prop(&"corpse_guard_sit_spear", 1952.0, 0.0, true)
+	room.add_prop(&"corpse_guard_sit_sword_blood", 190.0)
+	room.add_prop(&"corpse_guard_sit_bow_arrows", 726.0)
+	room.add_prop(&"corpse_guard_sit_spear_mixed", 1952.0, 0.0, true)
 	room.scatter(rng, SCATTER, 12.0, BREACH.x - 128.0, 9)
 	room.scatter(rng, SCATTER, BREACH.y + 128.0, SIZE.x - 12.0, 9)
 	for remain: Array in REMAINS:
