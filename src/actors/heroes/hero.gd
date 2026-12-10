@@ -968,6 +968,11 @@ func _on_damaged(amount: int, source: Node) -> void:
 	if unstoppable:
 		grant_mercy(hurt_mercy)
 		return
+	# Laço do Carrasco: em vez de empurrar, puxa para os pés dele.
+	if source is Enemy and (source as Enemy).is_pulling():
+		grant_mercy(hurt_mercy)
+		state_machine.transition_to(&"Hurt", {"knockback_dir": -knock_dir, "speed": (source as Enemy).pull_speed})
+		return
 	# Golpe no ar ou golpe que derruba: cai de costas e levanta, sem apanhar
 	# nesse tempo (a piedade só conta depois de ficar de pé).
 	if knocks_down:

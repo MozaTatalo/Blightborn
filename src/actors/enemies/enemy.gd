@@ -13,6 +13,12 @@ signal died(enemy: Enemy)
 ## sala do servidor faz o que é dela (levantar os mortos).
 signal special_cast(special: StringName)
 
+## Animação em que o laço está esticado ([method is_pulling]).
+const PULL_ANIMATION := &"spit_mid"
+
+## A última animação pedida ([method play_animation]).
+var animation_now: StringName = &""
+
 ## Camada de física "enemy_hurtbox".
 const ENEMY_HURTBOX_LAYER := 16
 ## Tempo (s) no ar antes de trocar para a animação de pulo/queda: descer um
@@ -66,6 +72,9 @@ const LEAP_SHOT_DELAY := 0.5
 ## O golpe derruba o herói (cai de costas) mesmo com ele no chão. No ar,
 ## qualquer golpe derruba.
 @export var attack_knocks_down: bool = false
+## Laço (golpe especial &"lasso"): velocidade (px/s) com que o acertado é
+## puxado PARA o inimigo em vez de empurrado. 0 = não tem laço.
+@export var pull_speed: float = 0.0
 ## Distância (px) que faz questão de manter do alvo quando não tem tiro
 ## pronto (o Vigia foge de quem chega perto). 0 = sem isso: chega para bater.
 @export var keep_away: float = 0.0
@@ -602,7 +611,14 @@ func set_facing(screen_dir: Vector2) -> void:
 
 
 func play_animation(animation: StringName) -> void:
+	animation_now = animation
 	animation_requested.emit(animation)
+
+
+## Está com o laço esticado agora? Quem apanha nessa hora é puxado para ele
+## (vale também para o boneco do cliente: só olha a animação).
+func is_pulling() -> bool:
+	return pull_speed > 0.0 and animation_now == PULL_ANIMATION
 
 
 # --- Reações a componentes --------------------------------------------------

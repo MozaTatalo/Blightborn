@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://src/actors/enemies/husk/husk_colossus.tscn" id="1_colossus"]
+[ext_resource type="Script" path="res://src/actors/enemies/moves/enemy_move.gd" id="2_move"]
+[ext_resource type="Resource" path="res://src/actors/enemies/moves/executioner_sentence.tres" id="3_sentence"]
+[ext_resource type="Resource" path="res://src/actors/enemies/moves/executioner_lasso.tres" id="4_lasso"]
+[ext_resource type="Resource" path="res://src/actors/enemies/moves/executioner_cleave.tres" id="5_cleave"]
+[ext_resource type="Resource" path="res://src/actors/enemies/moves/executioner_spin_rage.tres" id="6_spin_rage"]
+[ext_resource type="Resource" path="res://src/actors/enemies/moves/executioner_spin.tres" id="7_spin"]
+
+[sub_resource type="RectangleShape2D" id="Shape_body"]
+size = Vector2(26, 100)
+
+[sub_resource type="RectangleShape2D" id="Shape_hurtbox"]
+size = Vector2(52, 142)
+
+[node name="Executioner" instance=ExtResource("1_colossus")]
+voice = &"digger"
+move_speed = 64.0
+attack_windup = 0.6
+pull_speed = 480.0
+moves = Array[ExtResource("2_move")]([ExtResource("3_sentence"), ExtResource("4_lasso"), ExtResource("5_cleave"), ExtResource("6_spin_rage"), ExtResource("7_spin")])
+attack_damage = 20
+xp_reward = 80
+
+[node name="Visual" parent="." index="0"]
+modulate = Color(1, 1, 1, 1)
+scale = Vector2(1, 1)
+sheet_path = "res://assets/sprites/enemies/executioner"
+
+[node name="BodyShape" parent="." index="1"]
+position = Vector2(0, -50)
+shape = SubResource("Shape_body")
+
+[node name="HealthComponent" parent="." index="2"]
+max_health = 520
+
+[node name="Shape" parent="Hurtbox" index="0"]
+position = Vector2(8, -71)
+shape = SubResource("Shape_hurtbox")

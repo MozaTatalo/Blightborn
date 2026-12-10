@@ -26,6 +26,9 @@ var _phase: Phase = Phase.WINDUP
 var _phase_time_left: float = 0.0
 ## Altura da área rente ao chão de [member EnemyMove.ground_reach].
 const GROUND_WAVE_HEIGHT := 32.0
+## Laço (&"lasso"): faixa em que a corda passa, medida dos pés para cima.
+const LASSO_TOP := -96.0
+const LASSO_HEIGHT := 84.0
 
 var _windup: float = 0.5
 ## Onde o alvo estava quando a mira travou: o cuspe cai ali.
@@ -157,7 +160,7 @@ func _start_phase(phase: Phase) -> void:
 				enemy.leap_back(_move.recoil)
 			# Quem surgiu da terra termina de sair dela em vez de recuar; quem
 			# cuspiu termina o cuspe (a animação dele já volta à guarda).
-			if _move.special != &"burrow" and not _move.spit:
+			if _move.special != &"burrow" and not _move.hold_pose and not _move.spit:
 				enemy.play_animation(_anim(&"recover"))
 
 
@@ -169,6 +172,8 @@ func _windup_animation() -> StringName:
 			return &"raise"
 		&"burrow":
 			return &"burrow"
+		&"lasso":
+			return &"spit_windup"
 	return &"spit_windup" if _move.spit else _anim(&"windup")
 
 
@@ -182,6 +187,14 @@ func _cast() -> void:
 				pyre.health.take_damage(roundi(pyre.health.max_health * _move.ward_damage), enemy)
 		&"raise_dead":
 			enemy.special_cast.emit(&"raise_dead")
+		&"lasso":
+			# A corda estica até [member EnemyMove.max_range]: quem ela pega
+			# é puxado para os pés dele ([method Enemy.is_pulling]).
+			enemy.play_animation(Enemy.PULL_ANIMATION)
+			EnemySounds.play(enemy, Enemy.PULL_ANIMATION)
+			enemy.hitbox.knockdown = false
+			enemy.hitbox.use_box(Rect2(20.0, LASSO_TOP, _move.max_range - 20.0, LASSO_HEIGHT))
+			enemy.hitbox.activate(roundi(enemy.attack_damage * _move.damage_scale), 0.0)
 		&"burrow":
 			# O monte de terra chegou: surge ali e o golpe pega quem está em cima.
 			_set_hidden(false)

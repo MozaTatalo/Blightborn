@@ -25,6 +25,8 @@ const SCENES: Dictionary[StringName, PackedScene] = {
 	# Raid 1: o Coveiro. Corpo PROVISÓRIO (o do Colosso, escurecido) até a
 	# arte dele no PixelLab ser aprovada.
 	&"gravedigger": preload("res://src/actors/enemies/husk/gravedigger.tscn"),
+	# Raid 2: o Carrasco.
+	&"executioner": preload("res://src/actors/enemies/husk/executioner.tscn"),
 	&"husk_swarm": preload("res://src/actors/enemies/husk/husk.tscn"),
 }
 

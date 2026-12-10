@@ -25,10 +25,10 @@ static func all() -> Array[MissionData]:
 					"Ele cavava as covas da estrada. Agora desenterra o que cavou.",
 					"Lá no fundo há uma pira acesa. Enquanto ela arder, o que ele levanta cai de novo.",
 				]),
-			MissionData.make(&"bone_debt", "Dívida de Ossos", "Desça o ossário e derrube quem o guarda",
-				4, MissionData.Goal.BOSS, 18, 45, [
-					"Lá embaixo os mortos antigos estão quietos. Os novos, não.",
-					"No fundo há um que engordou comendo os outros. A dívida é com ele.",
+			MissionData.make(&"tower_trial", "Torre do Carrasco", "Suba a torre e derrube o Carrasco",
+				4, MissionData.Goal.BOSS, 30, 80, [
+					"Ele enforcava os condenados na porta da vila. Agora enforca quem passa, e chama de cura.",
+					"A guarda da torre foi a primeira. Suba com cuidado: nem todos ficaram na corda.",
 				]),
 			MissionData.make(&"one_body", "Um Corpo Só", "Atravesse a nave e derrube o Colosso de Carcaças",
 				6, MissionData.Goal.BOSS, 40, 120, [
@@ -39,6 +39,11 @@ static func all() -> Array[MissionData]:
 		# Raid 1 do capítulo 1: a fogueira fica na Área do Coveiro, ao lado do Cemitério.
 		_missions[0].fire_room = &"gravedigger_yard"
 		_missions[0].boss_title = "o Coveiro"
+		# Raid 2: a fogueira fica no Pé da Torre, pela porta leste da Falha na
+		# Muralha. Só depois de vencer o Coveiro (as raids vão em fila).
+		_missions[1].fire_room = &"tower_foot"
+		_missions[1].boss_title = "o Carrasco"
+		_missions[1].after = &"last_rites"
 	return _missions
 
 

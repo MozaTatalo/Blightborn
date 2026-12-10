@@ -53,8 +53,8 @@ static func build(id: StringName) -> RoomLayout:
 	match mission.id:
 		&"last_rites":
 			layout = LastRitesRooms.build(mission, stage)
-		&"bone_debt":
-			layout = BoneDebtRooms.build(mission, stage)
+		&"tower_trial":
+			layout = TowerTrialRooms.build(mission, stage)
 		&"one_body":
 			layout = OneBodyRooms.build(mission, stage)
 	if layout != null:

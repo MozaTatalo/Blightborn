@@ -8,8 +8,8 @@ extends RefCounted
 ## o chão desabou e se vê o caminho para dentro dos muros, para as Casas do
 ## Reino, fechado por uma grade até vencer o Carrasco. Por baixo das tábuas
 ## desce-se ao Acampamento, o abrigo dos últimos guardas. No leste, a porta da
-## Torre do Carrasco (a raid 2), que por ora não abre. As duas saídas ainda
-## não têm sala do outro lado: aparecem como portas fechadas.
+## Torre do Carrasco, que dá no Pé da Torre (a fogueira da raid 2). As Casas
+## do Reino ainda não têm sala: a grade aparece fechada.
 
 const SIZE := Vector2(2200.0, 600.0)
 const TIER := 138.0
@@ -53,6 +53,9 @@ static func build() -> RoomLayout:
 
 	room.add_side_exit(&"west", RoomExit.Edge.LEFT, 0.0, &"rampart", &"east", "Passarela da Muralha")
 	room.add_bottom_exit(&"breach", BREACH.x, BREACH.y, BREACH.x - 26.0, &"breach_camp", &"top", "Acampamento")
+	# A porta da Torre do Carrasco: dá no Pé da Torre, a fogueira da raid 2.
+	room.add_side_exit(&"east", RoomExit.Edge.RIGHT, 0.0, &"tower_foot", &"west", "Pé da Torre")
+	room.add_gateway(&"east")
 
 	# Mais duro que a Passarela: é a porta de dois objetivos.
 	room.add_pack(&"approach", &"husk",

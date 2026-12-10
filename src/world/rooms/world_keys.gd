@@ -14,7 +14,7 @@ extends RefCounted
 ## Chave -> missão (raid) que a dá, bit de colisão da barreira e quem se vence.
 const KEYS: Dictionary[StringName, Dictionary] = {
 	&"gravedigger": {"mission": &"last_rites", "bit": 128, "boss": "o Coveiro"},
-	&"executioner": {"mission": &"", "bit": 256, "boss": "o Carrasco"},
+	&"executioner": {"mission": &"tower_trial", "bit": 256, "boss": "o Carrasco"},
 }
 
 

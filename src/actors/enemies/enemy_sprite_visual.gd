@@ -73,7 +73,8 @@ func _process(delta: float) -> void:
 	_animation_time += delta
 	show_frame(_animation, _current_frame(), enemy.facing)
 	var warning := DANGER_TINT
-	if _asked == &"spit_windup":
+	# Quem laça (o Carrasco) avisa em vermelho: a corda é golpe do corpo.
+	if _asked == &"spit_windup" and enemy.pull_speed <= 0.0:
 		warning = BONE_TINT if enemy.shoots_shards() else ACID_TINT
 	var tint := Color.WHITE.lerp(warning, enemy.windup_progress)
 	tint.a = _alpha()

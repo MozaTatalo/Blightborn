@@ -137,6 +137,9 @@ def pack(character: Path) -> None:
         data["scale"] = meta["scale"]
     # Área de acerto de cada golpe, medida nos quadros da fase ativa.
     strikes = measure_strikes(sheet, data)
+    # O meta pode corrigir à mão a área de um golpe ("strikes": {nome: [x, y,
+    # largura, altura]}): quem luta curvado para a frente engana a medida.
+    strikes.update(meta.get("strikes", {}))
     if strikes:
         data["strikes"] = strikes
     save_json(data, out.with_suffix(".json"))

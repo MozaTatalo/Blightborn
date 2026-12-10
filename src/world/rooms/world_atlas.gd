@@ -36,7 +36,7 @@ const GLOBAL_BOSS_ROOM := &"ossuary"
 const CAMPS: Array[StringName] = [&"breach_camp"]
 
 const ROOMS: Array[StringName] = [
-	&"the_pile", &"intro_road", &"pile_gate", &"hanged_road", &"cemetery", &"gravedigger_yard", &"dry_cistern", &"ossuary", &"rampart", &"wall_breach", &"breach_camp",
+	&"the_pile", &"intro_road", &"pile_gate", &"hanged_road", &"cemetery", &"gravedigger_yard", &"dry_cistern", &"ossuary", &"rampart", &"wall_breach", &"breach_camp", &"tower_foot",
 ]
 
 
@@ -60,6 +60,8 @@ static func build(room_id: StringName, sealed: bool = false) -> RoomLayout:
 			layout = WallBreach.build()
 		&"breach_camp":
 			layout = BreachCamp.build()
+		&"tower_foot":
+			layout = TowerFoot.build()
 		&"the_pile":
 			layout = ThePile.build()
 		&"intro_road":

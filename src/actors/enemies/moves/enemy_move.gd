@@ -30,6 +30,10 @@ extends Resource
 ## Fração da vida da pira que a terra apaga (só &"bury_ward").
 @export var ward_damage: float = 0.25
 
+## Na recuperação fica na pose em que o golpe acabou, em vez de tocar a
+## animação de recuo comum (que é a de outro golpe).
+@export var hold_pose: bool = false
+
 @export_group("Quando usar")
 ## Só sai com a vida do inimigo nesta faixa (fração): fases de chefe.
 @export_range(0.0, 1.0, 0.05) var health_above: float = 0.0
