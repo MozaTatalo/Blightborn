@@ -117,6 +117,8 @@ static func _tents(layout: MapLayout) -> void:
 	layout.add_prop(&"training_dummy_a", 632)
 	layout.add_marker(&"training", 632)
 	layout.add_prop(&"weapon_rack", 680)
+	# O antigo canteiro das obras: só cenário (as obras se doam no mural).
+	layout.add_prop(&"crate_stack", 752)
 	layout.add_prop(&"sacks", 800)
 	layout.add_prop(&"bell_frame", 846)
 	layout.add_marker(&"bell", 846)
