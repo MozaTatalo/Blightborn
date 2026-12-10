@@ -20,7 +20,7 @@ const PITCH_JITTER := 0.08
 const VARIED: Array[StringName] = [
 	&"swing", &"swing_heavy", &"hit", &"hit_heavy", &"hit_flesh", &"hit_bone", &"hit_armor",
 	&"hit_flesh_big", &"hit_meat", &"hit_meat_big", &"hit_enemy", &"hurt_impact", &"step_stone", &"step_dirt", &"step_wood", &"climb", &"land",
-	&"husk_claw", &"husk_death", &"husk_growl", &"spit", &"spit_hit", &"spawn", &"watcher_shard",
+	&"husk_claw", &"claw_bone", &"husk_death", &"husk_growl", &"spit", &"spit_hit", &"spawn", &"watcher_shard",
 	&"shard_break", &"digger_shovel", &"digger_slam", &"digger_burrow", &"raider_hit",
 	&"colossus_roar", &"boss_stomp",
 ]
@@ -51,7 +51,7 @@ const BORROWED: Dictionary[StringName, Array] = {
 
 ## Som novo ainda sem arquivo -> som sintetizado parecido.
 const SYNTH_FALLBACK: Dictionary[StringName, StringName] = {
-	&"hurt_impact": &"hurt", &"husk_growl": &"growl", &"husk_claw": &"enemy_swing",
+	&"hurt_impact": &"hurt", &"husk_growl": &"growl", &"husk_claw": &"enemy_swing", &"claw_bone": &"enemy_swing",
 	&"husk_death": &"enemy_death", &"ui_deny": &"deny", &"jump": &"dodge", &"dodge_dark": &"dodge", &"dodge_soft": &"dodge", &"getup_dark": &"dodge", &"land": &"step",
 	&"step_stone": &"step", &"step_dirt": &"step", &"step_wood": &"step", &"climb": &"step",
 	&"knockdown": &"hit_heavy", &"getup": &"dodge", &"level_up": &"bell", &"ui_move": &"step",
