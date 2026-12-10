@@ -10,9 +10,23 @@ Saídas:
 """
 from __future__ import annotations
 
+from pathlib import Path
+
 import numpy as np
+from PIL import Image
 
 from common import ASSETS, RAMPS, hash2, pack_atlas, save_json, save_png
+
+#: Ferro largado desenhado no PixelLab (``decals_pixellab/<nome>.png``, 84 px,
+#: lote único no estilo dark). Entra no lugar da miudeza de mesmo nome, já
+#: reduzido para a escala do herói (uns 60 px de altura).
+PIXELLAB_DECALS = Path(__file__).parent / "decals_pixellab"
+PIXELLAB_DECAL_SCALE = {
+    "sword_broken": 0.36, "shield_broken": 0.36, "helmet_fallen": 0.28, "spear_broken": 0.46, "arrows_stuck": 0.3,
+    "shield_kite": 0.36, "gear_heap": 0.38, "halberd_stuck": 0.46, "axe_stuck": 0.4, "cuirass": 0.3,
+    "helm_great": 0.25, "banner_torn": 0.52, "wheel_broken": 0.42, "maul_stuck": 0.36, "weapon_pile": 0.42,
+    "greatsword_stuck": 0.42,
+}
 
 #: Letra -> (rampa, tom).
 INK = {"b": ("bone", 3), "B": ("bone", 5), "d": ("bone", 1), "k": ("iron", 0), "r": ("blood", 2),
@@ -53,6 +67,22 @@ def ground_bits() -> dict[str, np.ndarray]:
                     ramp, tone = INK[char]
                     image[y, x] = (*RAMPS[ramp][tone], 255)
         bits[name] = image
+    bits.update(pixellab_bits())
+    return bits
+
+
+def pixellab_bits() -> dict[str, np.ndarray]:
+    """Peças do PixelLab recortadas justo e reduzidas sem borrar."""
+    from gen_props import _shrink
+    bits: dict[str, np.ndarray] = {}
+    for path in sorted(PIXELLAB_DECALS.glob("*.png")):
+        image = Image.open(path).convert("RGBA")
+        alpha = np.asarray(image)[..., 3]
+        image = image.crop(Image.fromarray((alpha > 127).astype(np.uint8) * 255).getbbox())
+        pixels = np.asarray(_shrink(image, PIXELLAB_DECAL_SCALE.get(path.stem, 0.36))).copy()
+        pixels[..., 3] = np.where(pixels[..., 3] > 127, 255, 0)
+        pixels[pixels[..., 3] == 0] = 0
+        bits[path.stem] = pixels.astype(np.uint8)
     return bits
 
 
@@ -159,7 +189,7 @@ def glow_sprite(size: int = 64) -> np.ndarray:
 def main(preview_dir=None) -> None:
     print("Miudezas do chão e fogo:")
     bits = ground_bits()
-    atlas, rects = pack_atlas(bits, max_width=128)
+    atlas, rects = pack_atlas(bits, max_width=256)
     save_png(atlas, ASSETS / "tilesets" / "decals.png")
     save_json({"decals": {name: {"region": rects[name]} for name in sorted(bits)}}, ASSETS / "tilesets" / "decals.json")
     levels = flame_levels()

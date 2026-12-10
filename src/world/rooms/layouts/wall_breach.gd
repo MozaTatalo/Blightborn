@@ -18,7 +18,22 @@ const STEP := RoomLayout.STEP
 ## até o Acampamento ([BreachCamp]).
 const BREACH := Vector2(1040.0, 1240.0)
 const SCATTER: Array[StringName] = [
-	&"pebbles_11", &"pebbles_12", &"planks", &"sword_broken", &"shield_broken", &"bones_2", &"weeds_0",
+	&"pebbles_11", &"pebbles_12", &"planks", &"pebbles_11", &"bones_2", &"weeds_0",
+]
+## O ferro largado não é espalhado ao acaso: fica em montinhos que contam o
+## que houve ali (quem caiu, quem largou a arma e correu). [x, peça, virada].
+const REMAINS: Array[Array] = [
+	# O último que segurou a entrada: escudo, espada cravada e o elmo adiante.
+	[150.0, &"shield_broken", false], [172.0, &"sword_broken", false], [196.0, &"helmet_fallen", true],
+	# Uma lança partida no meio do caminho.
+	[430.0, &"spear_broken", false],
+	# Flechas dos vigias em quem tentou chegar ao rombo.
+	[700.0, &"arrows_stuck", false], [728.0, &"shield_kite", true], [760.0, &"bones_2", false],
+	# Do outro lado do rombo: a pilha de quem largou tudo e pulou.
+	[1420.0, &"weapon_pile", false], [1462.0, &"helm_great", false],
+	[1700.0, &"halberd_stuck", true], [1722.0, &"cuirass", false],
+	# Aos pés da torre do Carrasco: o estandarte rasgado da guarda.
+	[1900.0, &"banner_torn", false], [1930.0, &"gear_heap", false], [1975.0, &"axe_stuck", true],
 ]
 
 
@@ -96,6 +111,8 @@ static func build() -> RoomLayout:
 	room.add_prop(&"tower_hoarding", 2040.0)
 	room.add_prop(&"gate_tower", SIZE.x)
 	room.add_prop(&"brazier", SIZE.x - 140.0)
-	room.scatter(rng, SCATTER, 12.0, BREACH.x - 128.0, 14)
-	room.scatter(rng, SCATTER, BREACH.y + 128.0, SIZE.x - 12.0, 14)
+	room.scatter(rng, SCATTER, 12.0, BREACH.x - 128.0, 9)
+	room.scatter(rng, SCATTER, BREACH.y + 128.0, SIZE.x - 12.0, 9)
+	for remain: Array in REMAINS:
+		room.add_decal(remain[1], remain[0], 0.0, remain[2])
 	return room
