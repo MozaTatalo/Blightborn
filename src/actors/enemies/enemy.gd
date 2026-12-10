@@ -40,6 +40,9 @@ const LEAP_SHOT_DELAY := 0.5
 ## Voz: qual jogo de sons ele usa (ver [EnemySounds]).
 @export var voice: StringName = &"husk"
 
+## Quanto dura o nascer (sair do chão). Invulnerável e inofensivo nesse tempo.
+@export var spawn_time: float = 0.8
+
 @export_group("Movimento")
 @export var move_speed: float = 46.0
 @export var acceleration: float = 420.0

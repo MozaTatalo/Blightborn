@@ -11,7 +11,8 @@
       "fps": 9
     },
     "spawn": {
-      "fps": 10
+      "fps": 12,
+      "loop": false
     },
     "dead": {
       "fps": 10
