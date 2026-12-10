@@ -1,0 +1,6 @@
+[
+ {"id": "claw_dry", "prompt": "sharp claws slashing fast through the air, dry quick swipe with a thin scraping edge, hard bony fingernails, short and aggressive, single sound effect",
+  "negative": "music, melody, speech, voice, growl, snarl, groan, breathing, wet, squelch, slime, gore, liquid, splash, metal sword, bell, explosion, low quality, distortion, repetition, multiple swipes", "seconds": 0.6, "variations": 8},
+ {"id": "claw_bone", "prompt": "dry bony arm lashing out, quick whoosh followed by a brittle bone crack and knuckle snap, dry and sharp, short, single sound effect",
+  "negative": "music, melody, speech, voice, growl, snarl, groan, breathing, wet, squelch, slime, gore, liquid, splash, metal, explosion, low quality, distortion, repetition", "seconds": 0.7, "variations": 6}
+]
