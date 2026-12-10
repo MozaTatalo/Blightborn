@@ -33,11 +33,15 @@ radius = 11.0
 collision_layer = 4
 collision_mask = 33
 script = ExtResource("1_enemy")
+spawn_time = 1.25
 moves = Array[ExtResource("13_move")]([ExtResource("14_claw"), ExtResource("15_pounce"), ExtResource("16_spit")])
 
 [node name="Visual" type="Node2D" parent="."]
 script = ExtResource("2_visual")
 sheet_path = "res://assets/sprites/enemies/husk"
+animation_fx = {
+&"spawn": [&"husk_emerge", Vector2(0, 0)]
+}
 
 [node name="BodyShape" type="CollisionShape2D" parent="."]
 position = Vector2(0, -20)

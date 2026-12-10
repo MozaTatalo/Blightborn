@@ -8,7 +8,7 @@
 		186
 	],
 	"directions": 1,
-	"columns": 78,
+	"columns": 88,
 	"animations": {
 		"idle": {
 			"start": 0,
@@ -24,72 +24,78 @@
 		},
 		"spawn": {
 			"start": 20,
-			"count": 6,
+			"count": 12,
 			"fps": 8,
 			"loop": false
 		},
 		"chase": {
-			"start": 26,
+			"start": 32,
 			"count": 8,
 			"fps": 8,
 			"loop": true
 		},
 		"windup": {
-			"start": 34,
+			"start": 40,
 			"count": 3,
 			"fps": 6,
 			"loop": false
 		},
 		"strike": {
-			"start": 37,
+			"start": 43,
 			"count": 2,
 			"fps": 16,
 			"loop": false
 		},
 		"recover": {
-			"start": 39,
+			"start": 45,
 			"count": 3,
 			"fps": 8,
 			"loop": false
 		},
 		"stagger": {
-			"start": 42,
+			"start": 48,
 			"count": 4,
 			"fps": 10,
 			"loop": false
 		},
+		"lurk": {
+			"start": 52,
+			"count": 4,
+			"fps": 2,
+			"loop": true
+		},
 		"raise": {
-			"start": 46,
+			"start": 56,
 			"count": 8,
 			"fps": 7,
 			"loop": false
 		},
 		"slam_recover": {
-			"start": 54,
+			"start": 64,
 			"count": 5,
 			"fps": 6,
 			"loop": false
 		},
 		"slam_strike": {
-			"start": 59,
+			"start": 69,
 			"count": 2,
 			"fps": 14,
 			"loop": false
 		},
 		"slam_windup": {
-			"start": 61,
+			"start": 71,
 			"count": 5,
 			"fps": 6,
 			"loop": false
 		},
 		"spit_mid": {
-			"start": 66,
+			"start": 76,
 			"count": 5,
 			"fps": 10,
 			"loop": false
 		},
 		"spit_windup": {
-			"start": 71,
+			"start": 81,
 			"count": 7,
 			"fps": 8,
 			"loop": false

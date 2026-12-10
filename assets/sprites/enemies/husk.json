@@ -8,7 +8,7 @@
 		72
 	],
 	"directions": 1,
-	"columns": 69,
+	"columns": 77,
 	"animations": {
 		"idle": {
 			"start": 0,
@@ -30,72 +30,72 @@
 		},
 		"spawn": {
 			"start": 21,
-			"count": 7,
-			"fps": 10,
+			"count": 15,
+			"fps": 12,
 			"loop": false
 		},
 		"chase": {
-			"start": 28,
+			"start": 36,
 			"count": 8,
 			"fps": 9,
 			"loop": true
 		},
 		"windup": {
-			"start": 36,
+			"start": 44,
 			"count": 5,
 			"fps": 8,
 			"loop": false
 		},
 		"strike": {
-			"start": 41,
+			"start": 49,
 			"count": 1,
 			"fps": 20,
 			"loop": false
 		},
 		"recover": {
-			"start": 42,
+			"start": 50,
 			"count": 2,
 			"fps": 6,
 			"loop": false
 		},
 		"stagger": {
-			"start": 44,
+			"start": 52,
 			"count": 3,
 			"fps": 8,
 			"loop": false
 		},
 		"fall": {
-			"start": 47,
+			"start": 55,
 			"count": 4,
 			"fps": 8,
 			"loop": true
 		},
 		"getup": {
-			"start": 51,
+			"start": 59,
 			"count": 3,
 			"fps": 8,
 			"loop": false
 		},
 		"knockdown": {
-			"start": 54,
+			"start": 62,
 			"count": 3,
 			"fps": 8,
 			"loop": false
 		},
 		"knockdown_air": {
-			"start": 57,
+			"start": 65,
 			"count": 4,
 			"fps": 10,
 			"loop": false
 		},
 		"spit_mid": {
-			"start": 61,
+			"start": 69,
 			"count": 4,
 			"fps": 12,
 			"loop": false
 		},
 		"spit_windup": {
-			"start": 65,
+			"start": 73,
 			"count": 4,
 			"fps": 8,
 			"loop": false

@@ -18,7 +18,22 @@ const STEP := RoomLayout.STEP
 ## até o Acampamento ([BreachCamp]).
 const BREACH := Vector2(1040.0, 1240.0)
 const SCATTER: Array[StringName] = [
-	&"pebbles_11", &"pebbles_12", &"planks", &"sword_broken", &"shield_broken", &"bones_2", &"weeds_0",
+	&"pebbles_11", &"pebbles_12", &"planks", &"pebbles_11", &"bones_2", &"weeds_0",
+]
+## O ferro largado não é espalhado ao acaso (regra do Italo): cada peça fica
+## apoiada em algo que a explique, encostada numa mureta ou torre, ao pé de
+## um corpo ou junto de ossos. Nada solto no meio do caminho. [x, peça, virada].
+const REMAINS: Array[Array] = [
+	# Encostados no resto de muro da entrada; o elmo caiu de quem está na estaca.
+	[150.0, &"shield_broken", false], [222.0, &"helmet_fallen", true],
+	# Lança encostada na mureta.
+	[418.0, &"spear_broken", false],
+	# Ao pé da torre: flechas dos vigias e o escudo de quem tentou chegar ao rombo.
+	[762.0, &"shield_kite", true], [786.0, &"arrows_stuck", false],
+	# Do outro lado do rombo: a pilha de quem largou tudo e pulou, contra a mureta.
+	[1424.0, &"weapon_pile", false],
+	# Aos pés da torre do Carrasco: o estandarte da guarda e o que sobrou dela.
+	[1996.0, &"banner_torn", false], [2024.0, &"gear_heap", false], [2104.0, &"halberd_stuck", true],
 ]
 
 
@@ -96,6 +111,14 @@ static func build() -> RoomLayout:
 	room.add_prop(&"tower_hoarding", 2040.0)
 	room.add_prop(&"gate_tower", SIZE.x)
 	room.add_prop(&"brazier", SIZE.x - 140.0)
-	room.scatter(rng, SCATTER, 12.0, BREACH.x - 128.0, 14)
-	room.scatter(rng, SCATTER, BREACH.y + 128.0, SIZE.x - 12.0, 14)
+	# Os últimos guardas da muralha, mortos sentados de costas para o que
+	# sobrou em pé: o da espada no resto de muro da entrada, o arqueiro na
+	# base da torre e o da lança (virado) na torre do Carrasco.
+	room.add_prop(&"corpse_guard_sit_sword_blood", 190.0)
+	room.add_prop(&"corpse_guard_sit_bow_arrows", 726.0)
+	room.add_prop(&"corpse_guard_sit_spear_mixed", 1952.0, 0.0, true)
+	room.scatter(rng, SCATTER, 12.0, BREACH.x - 128.0, 9)
+	room.scatter(rng, SCATTER, BREACH.y + 128.0, SIZE.x - 12.0, 9)
+	for remain: Array in REMAINS:
+		room.add_decal(remain[1], remain[0], 0.0, remain[2])
 	return room

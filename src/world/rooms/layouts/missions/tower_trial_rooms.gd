@@ -165,7 +165,10 @@ static func _scaffold(mission: MissionData, stage: int, rng: RandomNumberGenerat
 	room.add_prop(&"gallows_lever", 600.0)
 	room.add_prop(&"chopping_block", 680.0)
 	room.add_prop(&"gallows", 780.0, 0.0, true)
-	room.add_prop(&"gibbet", 1080.0)
+	# A forca do próprio Carrasco: ele espera pendurado nela (a corda do
+	# sprite fica 12 px à esquerda dos pés; a argola, 54 px do meio da peça).
+	room.add_prop(&"gallows_tall", 1022.0, 0.0, true)
+	room.add_prop(&"gibbet", 1160.0)
 	room.add_prop(&"brazier", 1220.0)
 	room.scatter(rng, SCATTER, 12.0, size.x - 12.0, 18)
 	return room

@@ -43,7 +43,7 @@
       "loop": false
     },
     "spawn": {
-      "fps": 10,
+      "fps": 12,
       "loop": false
     },
     "jump": {

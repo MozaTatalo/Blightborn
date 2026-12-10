@@ -18,6 +18,7 @@ size = Vector2(64, 136)
 
 [node name="Gravedigger" instance=ExtResource("1_colossus")]
 voice = &"digger"
+spawn_time = 0.8
 move_speed = 72.0
 attack_windup = 0.6
 moves = Array[ExtResource("2_move")]([ExtResource("8_burrow"), ExtResource("5_bury"), ExtResource("7_raise_rage"), ExtResource("6_raise"), ExtResource("4_slam"), ExtResource("9_sweep_rage"), ExtResource("3_sweep")])
