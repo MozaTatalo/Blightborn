@@ -44,6 +44,7 @@ PIXELLAB = Path(__file__).parent / "props_pixellab"
 ## Redução de cada peça do PixelLab (1.0 = como veio). As peças saem do
 ## PixelLab grandes; as que precisam caber no castelo são reduzidas aqui.
 PIXELLAB_SCALE = {
+    "cell_bars": 0.9, "hanged_man": 0.8, "chopping_block": 0.6, "gallows_lever": 0.7,
     "body_pile": 0.8, "corpse_cart": 0.75,
     "stall_0": 0.7, "stall_1": 0.7, "stall_2": 0.7, "well": 0.62, "altar": 0.55,
     "war_board": 0.5, "cart": 0.6, "laundry": 0.6, "cauldron": 0.7, "sacks": 0.6,
