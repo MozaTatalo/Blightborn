@@ -65,11 +65,11 @@ const BIG_SLOT := Vector2(44, 70)
 const TAB_TITLES: Array[String] = ["EQUIPAMENTOS", "ACESSÓRIOS"]
 ## Por aba: casas da esquerda e da direita (de cima para baixo) e a grande.
 const TAB_LEFT: Array[Array] = [
-	[GearData.Slot.HEAD, GearData.Slot.BODY, GearData.Slot.HANDS, GearData.Slot.FEET],
+	[GearData.Slot.HEAD, GearData.Slot.BODY, GearData.Slot.HANDS, GearData.Slot.LEGS],
 	[GearData.Slot.EARRING, GearData.Slot.BRACELET, GearData.Slot.RING],
 ]
 const TAB_RIGHT: Array[Array] = [
-	[GearData.Slot.SHOULDERS, GearData.Slot.CAPE, GearData.Slot.BELT, GearData.Slot.LEGS],
+	[GearData.Slot.CAPE, GearData.Slot.BELT],
 	[GearData.Slot.EARRING_2, GearData.Slot.BRACELET_2, GearData.Slot.RING_2],
 ]
 const TAB_BIG: Array[int] = [GearData.Slot.WEAPON, GearData.Slot.AMULET]
@@ -469,7 +469,7 @@ func _draw_sheet(rect: Rect2, hero: HeroData, hero_class: Variant) -> void:
 		var icon := _stat_icon(row[1])
 		var mark := Rect2(at + Vector2(0, 2), Vector2(16, 16))
 		if icon != null:
-			draw_texture_rect(icon, mark, false, Color(1, 1, 1, 0.9))
+			draw_texture_rect(icon, mark, false, Color(1, 1, 1, 0.92))
 		else:
 			draw_rect(mark.grow(-3.0), SOCKET)
 			draw_rect(mark.grow(-3.0), CARD_EDGE, false, 1.0)
