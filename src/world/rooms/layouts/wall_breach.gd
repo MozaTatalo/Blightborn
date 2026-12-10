@@ -25,11 +25,11 @@ const SCATTER: Array[StringName] = [
 ## um corpo ou junto de ossos. Nada solto no meio do caminho. [x, peça, virada].
 const REMAINS: Array[Array] = [
 	# Encostados no resto de muro da entrada; o elmo caiu de quem está na estaca.
-	[150.0, &"shield_broken", false], [172.0, &"sword_broken", false], [222.0, &"helmet_fallen", true],
+	[150.0, &"shield_broken", false], [222.0, &"helmet_fallen", true],
 	# Lança encostada na mureta.
 	[418.0, &"spear_broken", false],
 	# Ao pé da torre: flechas dos vigias e o escudo de quem tentou chegar ao rombo.
-	[700.0, &"arrows_stuck", false], [728.0, &"shield_kite", true], [752.0, &"bones_2", false],
+	[762.0, &"shield_kite", true], [786.0, &"arrows_stuck", false],
 	# Do outro lado do rombo: a pilha de quem largou tudo e pulou, contra a mureta.
 	[1424.0, &"weapon_pile", false],
 	# Aos pés da torre do Carrasco: o estandarte da guarda e o que sobrou dela.
@@ -111,6 +111,12 @@ static func build() -> RoomLayout:
 	room.add_prop(&"tower_hoarding", 2040.0)
 	room.add_prop(&"gate_tower", SIZE.x)
 	room.add_prop(&"brazier", SIZE.x - 140.0)
+	# Os últimos guardas da muralha, mortos sentados de costas para o que
+	# sobrou em pé: o da espada no resto de muro da entrada, o arqueiro na
+	# base da torre e o da lança (virado) na torre do Carrasco.
+	room.add_prop(&"corpse_guard_sit_sword_blood", 190.0)
+	room.add_prop(&"corpse_guard_sit_bow_arrows", 726.0)
+	room.add_prop(&"corpse_guard_sit_spear_mixed", 1952.0, 0.0, true)
 	room.scatter(rng, SCATTER, 12.0, BREACH.x - 128.0, 9)
 	room.scatter(rng, SCATTER, BREACH.y + 128.0, SIZE.x - 12.0, 9)
 	for remain: Array in REMAINS:
