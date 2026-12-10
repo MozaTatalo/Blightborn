@@ -1,0 +1,6 @@
+[
+ {"id": "spawn_dirt", "prompt": "something digging its way out of a grave, loose dry soil and dirt being churned and pushed aside, earth crumbling and small stones tumbling, close, single sound effect",
+  "negative": "music, melody, speech, voice, growl, groan, breathing, scream, wet, mud, squelch, water, splash, metal, shovel clang, explosion, low quality, distortion, repetition", "seconds": 1.5, "variations": 8},
+ {"id": "spawn_dirt_short", "prompt": "a quick burst of dry earth and gravel being shoved aside as something rises from the ground, soil crumbling, short, single sound effect",
+  "negative": "music, melody, speech, voice, growl, groan, breathing, scream, wet, mud, squelch, water, splash, metal, explosion, low quality, distortion, repetition", "seconds": 0.9, "variations": 6}
+]
