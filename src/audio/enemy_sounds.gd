@@ -17,17 +17,18 @@ const MOMENTS: Dictionary[StringName, StringName] = {
 
 ## Voz -> momento -> [som, volume dB, altura]. Momento ausente: calado.
 ## Italo (2026-12-10): bicho comum NÃO grunhe, nem ao nascer nem ao morrer
+## (Carcaça e Vigia nascem com som de terra remexida)
 ## (na morte fica só o corpo batendo no chão); rugido só nos chefes
 ## (Colosso e Mãe das Carcaças).
 const VOICES: Dictionary[StringName, Dictionary] = {
 	&"husk": {
 		&"strike": [&"claw_bone", -6.0, 1.0],
-		&"spit": [&"spit", -8.0, 1.0],
+		&"spit": [&"spit", -8.0, 1.0], &"spawn": [&"spawn_earth", -5.0, 1.0],
 		&"fall": [&"knockdown", -12.0, 1.1],
 	},
 	&"watcher": {
 		&"strike": [&"claw_bone", -6.0, 1.1],
-		&"spit": [&"watcher_shard", -6.0, 1.0],
+		&"spit": [&"watcher_shard", -6.0, 1.0], &"spawn": [&"spawn_earth", -5.0, 1.0],
 		&"fall": [&"knockdown", -12.0, 1.1],
 	},
 	&"digger": {

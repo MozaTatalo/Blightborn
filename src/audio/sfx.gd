@@ -20,7 +20,7 @@ const PITCH_JITTER := 0.08
 const VARIED: Array[StringName] = [
 	&"swing", &"swing_heavy", &"hit", &"hit_heavy", &"hit_flesh", &"hit_bone", &"hit_armor",
 	&"hit_flesh_big", &"hit_meat", &"hit_meat_big", &"hit_enemy", &"hurt_impact", &"step_stone", &"step_dirt", &"step_wood", &"climb", &"land",
-	&"husk_claw", &"claw_bone", &"husk_death", &"husk_growl", &"spit", &"spit_hit", &"spawn", &"watcher_shard",
+	&"husk_claw", &"claw_bone", &"husk_death", &"husk_growl", &"spit", &"spawn", &"spawn_earth", &"watcher_shard",
 	&"shard_break", &"digger_shovel", &"digger_slam", &"digger_burrow", &"raider_hit",
 	&"colossus_roar", &"boss_stomp",
 ]
@@ -29,7 +29,7 @@ const CHOSEN: Dictionary[StringName, int] = {
 	&"knockdown": 2, &"getup": 3, &"fire_inferno": 2, &"fire_global": 2,
 	&"fire_x_burst": 2, &"blade_wave": 2, &"dodge_dark": 1, &"dodge": 2, &"dodge_soft": 6, &"getup_dark": 8,
 	&"fire_swirl2": 4, &"fire_wave2": 1, &"grave_burst2": 2, &"fire_slash": 2, &"ignite_sizzle": 5, &"burn_loop": 1,
-	&"body_fall": 5, &"body_fall_dry": 2, &"body_fall_bone": 6, &"body_fall_armor": 2, &"body_fall_big": 4,
+	&"body_fall": 5, &"spit_hit": 3, &"body_fall_dry": 2, &"body_fall_bone": 6, &"body_fall_armor": 2, &"body_fall_big": 4,
 }
 
 ## Nomes antigos (quem chama) -> som novo. Um mesmo nome pode servir a vários lugares.
@@ -47,6 +47,17 @@ const ALIASES: Dictionary[StringName, StringName] = {
 const BORROWED: Dictionary[StringName, Array] = {
 	&"fire_dash": [&"fire_slash", 4],
 	&"hit_enemy": [&"hit_game_heavy", 6],  # acerto em inimigo (Italo escolheu)
+}
+
+## Som sorteado entre versões de sons diferentes: id -> [[som, versão], ...].
+## Nascer da Carcaça e do Vigia (Italo, 2026-12-10): as 6 terras curtas e a
+## terra nº 3 do Coveiro.
+const POOLS: Dictionary[StringName, Array] = {
+	&"spawn_earth": [
+		[&"spawn_dirt_short", 1], [&"spawn_dirt_short", 2], [&"spawn_dirt_short", 3],
+		[&"spawn_dirt_short", 4], [&"spawn_dirt_short", 5], [&"spawn_dirt_short", 6],
+		[&"digger_burrow", 3],
+	],
 }
 
 ## Som novo ainda sem arquivo -> som sintetizado parecido.
@@ -108,6 +119,8 @@ func play(id: StringName, volume_db: float = 0.0, pitch: float = 1.0) -> void:
 		var list: Array = _variants.get(BORROWED[id][0], [])
 		if not list.is_empty():
 			stream = list[clampi(BORROWED[id][1] - 1, 0, list.size() - 1)]
+	elif POOLS.has(id):
+		stream = _pick_pool(id)
 	else:
 		stream = _pick(id)
 	if stream == null:
@@ -133,6 +146,8 @@ func footstep() -> StringName:
 ## Existe som gravado com esse nome?
 func has_sound(id: StringName) -> bool:
 	id = ALIASES.get(id, id)
+	if POOLS.has(id):
+		return _variants.has(POOLS[id][0][0])
 	return _variants.has(BORROWED[id][0] if BORROWED.has(id) else id)
 
 
@@ -200,6 +215,19 @@ func _start_ambience(id: StringName) -> void:
 	_ambience.play()
 	_ambience_tween = create_tween()
 	_ambience_tween.tween_property(_ambience, ^"volume_db", AMBIENCE_VOLUME_DB, AMBIENCE_FADE)
+
+
+## Sorteia entre as versões de [constant POOLS], sem repetir a última.
+func _pick_pool(id: StringName) -> AudioStream:
+	var pool: Array = POOLS[id]
+	var i := randi() % pool.size()
+	if pool.size() > 1 and i == _last.get(id, -1):
+		i = (i + 1 + randi() % (pool.size() - 1)) % pool.size()
+	_last[id] = i
+	var list: Array = _variants.get(pool[i][0], [])
+	if list.is_empty():
+		return null
+	return list[clampi(pool[i][1] - 1, 0, list.size() - 1)]
 
 
 func _pick(id: StringName) -> AudioStream:
