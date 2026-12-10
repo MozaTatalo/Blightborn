@@ -12,7 +12,7 @@ const SIZE := Vector2(2400.0, 468.0)
 const TIER := 138.0
 const TOP_GAP := Vector2(1148.0, 1252.0)
 const SCATTER: Array[StringName] = [
-	&"bones_0", &"bones_1", &"bones_2", &"ribs", &"skull", &"skull", &"bones_1", &"pebbles_11", &"shield_broken", &"sword_broken",
+	&"bones_0", &"bones_1", &"bones_2", &"ribs", &"skull", &"skull", &"bones_1", &"pebbles_11", &"bones_0", &"ribs",
 ]
 
 
@@ -85,4 +85,13 @@ static func build() -> RoomLayout:
 	room.add_prop(&"candles", 2320.0, TIER)
 	room.add_prop(&"brazier", 2200.0, TIER)
 	room.scatter(rng, SCATTER, 12.0, SIZE.x - 12.0, 78)
+	# Quem desceu armado para enfrentar a Mãe das Carcaças e ficou: tudo
+	# junto de uma lápide, de um pilar ou de um monte de crânios.
+	for remain: Array in [
+		[536.0, &"shield_broken", true], [586.0, &"sword_broken", false],
+		[736.0, &"greatsword_stuck", false], [868.0, &"helm_great", false],
+		[1530.0, &"gear_heap", true], [1664.0, &"halberd_stuck", true],
+		[1872.0, &"cuirass", false], [1892.0, &"helmet_fallen", true],
+	]:
+		room.add_decal(remain[1], remain[0], 0.0, remain[2])
 	return room

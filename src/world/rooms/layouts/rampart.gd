@@ -13,7 +13,24 @@ const SIZE := Vector2(3000.0, 600.0)
 const TIER := 138.0
 const PIT := Vector2(200.0, 304.0)
 const SCATTER: Array[StringName] = [
-	&"pebbles_11", &"pebbles_12", &"pebbles_11", &"bones_2", &"planks", &"sword_broken", &"shield_broken", &"weeds_0",
+	&"pebbles_11", &"pebbles_12", &"pebbles_11", &"bones_2", &"planks", &"weeds_0",
+]
+## Ferro largado: cada peça apoiada em algo que a explique (mureta, torre,
+## corpo), nunca solta no meio do caminho (ver [WallBreach]):
+## [x, peça, virada, altura do piso em degraus].
+const REMAINS: Array[Array] = [
+	# Encostados na torre de vigia, de quem subiu pelo alçapão.
+	[420.0, &"shield_kite", false, 0], [442.0, &"sword_broken", true, 0],
+	[560.0, &"arrows_stuck", false, 0],
+	# Na ameia grande, em volta do arqueiro morto.
+	[984.0, &"arrows_stuck", true, 2], [1036.0, &"helmet_fallen", false, 2],
+	# Contra a torre do meio: onde a guarda tentou segurar.
+	[1364.0, &"spear_broken", false, 0], [1386.0, &"shield_broken", false, 0],
+	[1742.0, &"halberd_stuck", false, 0],
+	# Encostados na torre de vigia do leste.
+	[2330.0, &"shield_broken", true, 0], [2352.0, &"axe_stuck", true, 0],
+	# Na mureta perto da saída para a Falha: largaram tudo e correram.
+	[2702.0, &"weapon_pile", false, 0], [2664.0, &"banner_torn", false, 0], [2908.0, &"greatsword_stuck", false, 0],
 ]
 
 
@@ -120,10 +137,12 @@ static func build() -> RoomLayout:
 	room.add_prop(&"gibbet", 2520.0, TIER)
 	room.add_prop(&"brazier", SIZE.x - 60.0)
 	room.add_prop(&"stake_body", SIZE.x - 24.0)
-	room.scatter(rng, SCATTER, 12.0, PIT.x - 8.0, 4)
-	room.scatter(rng, SCATTER, PIT.y + 8.0, 694.0, 8)
-	room.scatter(rng, SCATTER, 806.0, 1194.0, 8, step * 2.0)
-	room.scatter(rng, SCATTER, 1306.0, 1894.0, 12)
-	room.scatter(rng, SCATTER, 1906.0, 2294.0, 8, step)
-	room.scatter(rng, SCATTER, 2306.0, SIZE.x - 12.0, 11)
+	room.scatter(rng, SCATTER, 12.0, PIT.x - 8.0, 3)
+	room.scatter(rng, SCATTER, PIT.y + 8.0, 694.0, 5)
+	room.scatter(rng, SCATTER, 806.0, 1194.0, 5, step * 2.0)
+	room.scatter(rng, SCATTER, 1306.0, 1894.0, 8)
+	room.scatter(rng, SCATTER, 1906.0, 2294.0, 5, step)
+	room.scatter(rng, SCATTER, 2306.0, SIZE.x - 12.0, 7)
+	for remain: Array in REMAINS:
+		room.add_decal(remain[1], remain[0], step * float(remain[3]), remain[2])
 	return room

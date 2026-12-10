@@ -71,6 +71,10 @@ def ground_bits() -> dict[str, np.ndarray]:
     return bits
 
 
+#: Peças que vieram escuras demais e somem na frente da ameia: clareadas.
+PIXELLAB_DECAL_LIFT = {"helm_great": 1.35, "cuirass": 1.25, "weapon_pile": 1.35, "gear_heap": 1.2, "helmet_fallen": 1.25}
+
+
 def pixellab_bits() -> dict[str, np.ndarray]:
     """Peças do PixelLab recortadas justo e reduzidas sem borrar."""
     from gen_props import _shrink
@@ -81,6 +85,9 @@ def pixellab_bits() -> dict[str, np.ndarray]:
         image = image.crop(Image.fromarray((alpha > 127).astype(np.uint8) * 255).getbbox())
         pixels = np.asarray(_shrink(image, PIXELLAB_DECAL_SCALE.get(path.stem, 0.36))).copy()
         pixels[..., 3] = np.where(pixels[..., 3] > 127, 255, 0)
+        lift = PIXELLAB_DECAL_LIFT.get(path.stem, 1.0)
+        if lift != 1.0:
+            pixels[..., :3] = np.clip(pixels[..., :3].astype(np.float32) * lift + 6.0, 0, 255).astype(np.uint8)
         pixels[pixels[..., 3] == 0] = 0
         bits[path.stem] = pixels.astype(np.uint8)
     return bits

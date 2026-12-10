@@ -20,20 +20,20 @@ const BREACH := Vector2(1040.0, 1240.0)
 const SCATTER: Array[StringName] = [
 	&"pebbles_11", &"pebbles_12", &"planks", &"pebbles_11", &"bones_2", &"weeds_0",
 ]
-## O ferro largado não é espalhado ao acaso: fica em montinhos que contam o
-## que houve ali (quem caiu, quem largou a arma e correu). [x, peça, virada].
+## O ferro largado não é espalhado ao acaso (regra do Italo): cada peça fica
+## apoiada em algo que a explique, encostada numa mureta ou torre, ao pé de
+## um corpo ou junto de ossos. Nada solto no meio do caminho. [x, peça, virada].
 const REMAINS: Array[Array] = [
-	# O último que segurou a entrada: escudo, espada cravada e o elmo adiante.
-	[150.0, &"shield_broken", false], [172.0, &"sword_broken", false], [196.0, &"helmet_fallen", true],
-	# Uma lança partida no meio do caminho.
-	[430.0, &"spear_broken", false],
-	# Flechas dos vigias em quem tentou chegar ao rombo.
-	[700.0, &"arrows_stuck", false], [728.0, &"shield_kite", true], [760.0, &"bones_2", false],
-	# Do outro lado do rombo: a pilha de quem largou tudo e pulou.
-	[1420.0, &"weapon_pile", false], [1462.0, &"helm_great", false],
-	[1700.0, &"halberd_stuck", true], [1722.0, &"cuirass", false],
-	# Aos pés da torre do Carrasco: o estandarte rasgado da guarda.
-	[1900.0, &"banner_torn", false], [1930.0, &"gear_heap", false], [1975.0, &"axe_stuck", true],
+	# Encostados no resto de muro da entrada; o elmo caiu de quem está na estaca.
+	[150.0, &"shield_broken", false], [172.0, &"sword_broken", false], [222.0, &"helmet_fallen", true],
+	# Lança encostada na mureta.
+	[418.0, &"spear_broken", false],
+	# Ao pé da torre: flechas dos vigias e o escudo de quem tentou chegar ao rombo.
+	[700.0, &"arrows_stuck", false], [728.0, &"shield_kite", true], [752.0, &"bones_2", false],
+	# Do outro lado do rombo: a pilha de quem largou tudo e pulou, contra a mureta.
+	[1424.0, &"weapon_pile", false],
+	# Aos pés da torre do Carrasco: o estandarte da guarda e o que sobrou dela.
+	[1996.0, &"banner_torn", false], [2024.0, &"gear_heap", false], [2104.0, &"halberd_stuck", true],
 ]
 
 

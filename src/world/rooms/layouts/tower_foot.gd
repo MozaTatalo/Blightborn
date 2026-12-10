@@ -40,5 +40,10 @@ static func build() -> RoomLayout:
 	room.add_prop(&"barrel_broken", 680.0)
 	room.add_prop(&"crate", 716.0)
 	room.add_prop(&"brazier", 800.0)
-	room.scatter(rng, [&"pebbles_11", &"planks", &"bones_0", &"shield_broken"] as Array[StringName], 30.0, SIZE.x - 60.0, 7)
+	room.scatter(rng, [&"pebbles_11", &"planks", &"bones_0"] as Array[StringName], 30.0, SIZE.x - 60.0, 5)
+	# O que os guardas deixaram encostado antes de subir a torre.
+	room.add_decal(&"shield_kite", 246.0)
+	room.add_decal(&"spear_broken", 264.0, 0.0, true)
+	room.add_decal(&"helmet_fallen", 450.0)
+	room.add_decal(&"maul_stuck", 760.0, 0.0, true)
 	return room
