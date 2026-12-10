@@ -16,22 +16,24 @@ const MOMENTS: Dictionary[StringName, StringName] = {
 }
 
 ## Voz -> momento -> [som, volume dB, altura]. Momento ausente: calado.
-## Grunhido só ao surgir e ao morrer (Italo, 2026-12-09: grunhiam demais).
+## Italo (2026-12-10): bicho comum NÃO grunhe, nem ao nascer nem ao morrer
+## (na morte fica só o corpo batendo no chão); rugido só nos chefes
+## (Colosso e Mãe das Carcaças).
 const VOICES: Dictionary[StringName, Dictionary] = {
 	&"husk": {
 		&"strike": [&"husk_claw", -6.0, 1.0],
-		&"spit": [&"spit", -8.0, 1.0], &"spawn": [&"husk_growl", -8.0, 1.0],
-		&"death": [&"husk_death", -4.0, 1.0], &"fall": [&"knockdown", -12.0, 1.1],
+		&"spit": [&"spit", -8.0, 1.0],
+		&"fall": [&"knockdown", -12.0, 1.1],
 	},
 	&"watcher": {
 		&"strike": [&"husk_claw", -6.0, 1.1],
-		&"spit": [&"watcher_shard", -6.0, 1.0], &"spawn": [&"husk_growl", -9.0, 1.2],
-		&"death": [&"husk_death", -4.0, 1.15], &"fall": [&"knockdown", -12.0, 1.1],
+		&"spit": [&"watcher_shard", -6.0, 1.0],
+		&"fall": [&"knockdown", -12.0, 1.1],
 	},
 	&"digger": {
 		&"strike": [&"digger_shovel", -4.0, 1.0], &"slam": [&"digger_slam", -2.0, 1.0],
 		&"burrow": [&"digger_burrow", -4.0, 1.0], &"spit": [&"spit", -8.0, 0.9],
-		&"spawn": [&"digger_burrow", -6.0, 1.1], &"death": [&"husk_death", -3.0, 0.8],
+		&"spawn": [&"digger_burrow", -6.0, 1.1],
 		&"fall": [&"knockdown", -8.0, 0.9],
 	},
 	&"colossus": {
@@ -66,7 +68,7 @@ const OLDER: Dictionary[StringName, StringName] = {&"hit_meat": &"hit_flesh", &"
 ## do início da morte]. O tempo é o quadro em que o corpo encosta no chão na
 ## animação "dead" (Carcaça e derivados: quadro 5 a 10 qps; Coveiro: quadro 8 a 9 qps).
 const BODY_FALL: Dictionary[StringName, Array] = {
-	&"husk": [&"body_fall", -4.0, 1.0, 0.50], &"digger": [&"body_fall", -2.0, 0.9, 0.88],
+	&"husk": [&"body_fall_dry", -3.0, 1.0, 0.50], &"digger": [&"body_fall_dry", -1.0, 0.9, 0.88],
 	&"watcher": [&"body_fall_bone", -4.0, 1.0, 0.50], &"raider": [&"body_fall_armor", -4.0, 1.0, 0.50],
 	&"colossus": [&"body_fall_big", -1.0, 1.0, 0.52], &"mother": [&"body_fall_big", 0.0, 0.9, 0.55],
 }
