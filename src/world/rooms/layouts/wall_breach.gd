@@ -52,7 +52,11 @@ static func build() -> RoomLayout:
 	room.add_ladder(1600.0, TIER, TIER * 2.0)
 
 	room.add_side_exit(&"west", RoomExit.Edge.LEFT, 0.0, &"rampart", &"east", "Passarela da Muralha")
-	room.add_bottom_exit(&"breach", BREACH.x, BREACH.y, BREACH.x - 26.0, &"breach_camp", &"top", "Acampamento")
+	# Quem volta do Acampamento aparece em cima do degrau de pedra da beira
+	# (a beira do rombo fica a STEP do chão): no chão ele nasceria dentro da
+	# pedra e cairia de novo pelo rombo.
+	var breach := room.add_bottom_exit(&"breach", BREACH.x, BREACH.y, BREACH.x - 26.0, &"breach_camp", &"top", "Acampamento")
+	breach.arrive.y = -STEP
 	# A porta da Torre do Carrasco: dá no Pé da Torre, a fogueira da raid 2.
 	room.add_side_exit(&"east", RoomExit.Edge.RIGHT, 0.0, &"tower_foot", &"west", "Pé da Torre")
 	room.add_gateway(&"east")

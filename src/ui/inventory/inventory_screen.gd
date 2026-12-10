@@ -13,7 +13,8 @@ extends Control
 ##   o herói carrega e perde se morrer).
 ##
 ## Casa vazia mostra a silhueta do que vai nela ([method _draw_silhouette]);
-## um PNG em assets/ui/slots/<casa>.png (feito pelo Italo) toma o lugar.
+## um PNG em assets/ui/slots/<casa>.png toma o lugar (hoje todas têm, do
+## PixelLab, via tools/art/slot_icons.py).
 ## A figura é opcional ([method PortraitCatalog.body]).
 ##
 ## Quem guarda tudo é a conta ([AccountState]); online a do servidor manda.
@@ -57,6 +58,8 @@ const STAGE_HEIGHT := 150.0
 ## Casas de equipamento: lado do engaste e vão entre eles.
 const SLOT := 30.0
 const SLOT_GAP := 6.0
+## Pixels da arte da silhueta por ponto da tela do jogo.
+const SLOT_ART_SCALE := 3.0
 ## Casa grande de baixo (arma ou colar).
 const BIG_SLOT := Vector2(44, 70)
 const TAB_TITLES: Array[String] = ["EQUIPAMENTOS", "ACESSÓRIOS"]
@@ -661,10 +664,11 @@ func _draw_silhouette(rect: Rect2, slot: int) -> void:
 		_slot_art[slot] = load(path) as Texture2D if ResourceLoader.exists(path) else null
 	if _slot_art[slot] != null:
 		var art: Texture2D = _slot_art[slot]
-		# A arte ocupa quase todo o engaste (o rect chega já recuado 4 px).
-		var fit := minf((rect.size.x + 6.0) / art.get_width(), (rect.size.y + 6.0) / art.get_height())
-		var art_size := Vector2(art.get_width(), art.get_height()) * fit
-		draw_texture_rect(art, Rect2(rect.get_center() - art_size * 0.5, art_size), false)
+		# A arte vem com 3 px por ponto da tela (tools/art/slot_icons.py):
+		# desenhada sempre nesse tamanho, em ponto inteiro, sai 1:1 em 1080p,
+		# sem ampliar nem borrar.
+		var art_size := Vector2(art.get_width(), art.get_height()) / SLOT_ART_SCALE
+		draw_texture_rect(art, Rect2((rect.get_center() - art_size * 0.5).round(), art_size), false)
 		return
 	# Desenhos à mão num quadrado 0..1 (a casa grande estica na altura).
 	var box := rect
