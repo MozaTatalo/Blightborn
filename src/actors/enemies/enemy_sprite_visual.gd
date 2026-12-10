@@ -20,7 +20,6 @@ const STAND_INS: Dictionary[StringName, StringName] = {
 ## Quanto tempo o corpo fica no chão antes de começar a sumir, e a duração do sumiço.
 const CORPSE_HOLD := 1.4
 const CORPSE_FADE := 0.8
-const SPAWN_TIME := 0.8
 ## Cor doente da praga: pústulas, esporos e o rastro da garra.
 const BLIGHT_GLOW := Color(0.8, 0.95, 0.35)
 const CLAW_TRAIL := Color(0.85, 0.9, 0.5)
@@ -143,7 +142,7 @@ static func _role(animation: StringName) -> StringName:
 func _current_frame() -> int:
 	match _role(_animation):
 		&"spawn":
-			return sheet.frame_at_progress(_animation, _animation_time / SPAWN_TIME)
+			return sheet.frame_at_progress(_animation, _animation_time / enemy.spawn_time)
 		&"windup":
 			return sheet.frame_at_progress(_animation, enemy.windup_progress)
 		&"getup":

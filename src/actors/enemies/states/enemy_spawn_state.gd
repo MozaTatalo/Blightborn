@@ -2,13 +2,11 @@ extends EnemyState
 ## Surgindo do chão. Invulnerável e inofensivo até terminar: dá tempo de o
 ## jogador ver de onde vem a ameaça.
 
-const DURATION := 0.8
-
 var _time_left: float = 0.0
 
 
 func enter(_msg: Dictionary = {}) -> void:
-	_time_left = DURATION
+	_time_left = enemy.spawn_time
 	enemy.hurtbox.set_invulnerable(&"spawn", true)
 	enemy.play_animation(&"spawn")
 	EnemySounds.play(enemy, &"spawn")

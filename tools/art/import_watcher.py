@@ -47,8 +47,6 @@ ANIMATIONS = {
     "leap": ("leap_back", [1, 2, 3, 4, 5, 6, 7], FEET, {"fps": 12, "loop": False}),
     "stagger": ("hurt", [1, 2, 3], None, {"fps": 8, "loop": False}),
     "dead": ("death", range(8), None, {"fps": 10, "loop": False}),
-    # Surgir: a morte ao contrário (como a Carcaça).
-    "spawn": ("death", range(7, -1, -1), None, {"fps": 10, "loop": False}),
     "jump": ("jump", [2, 3, 4], FEET - 2, {"fps": 10, "loop": False}),
     "fall": ("jump", [4, 5], FEET, {"fps": 8, "loop": True}),
     "knockdown_air": ("knockdown", [0, 1], FEET - 6, {"fps": 10, "loop": False}),
@@ -118,6 +116,9 @@ def main() -> None:
             place(Image.open(RAW / source / f"{frame:02d}.png"), base, CUT_FROM.get((source, frame))).save(folder / f"{index:02d}.png")
         meta["animations"][name] = info
     (TARGET / "meta.json").write_text(json.dumps(meta, indent=2) + "\n")
+    # Nascer (sair do chão): quadros próprios, ver import_emerge.py.
+    import import_emerge
+    import_emerge.build("watcher")
 
 
 if __name__ == "__main__":
