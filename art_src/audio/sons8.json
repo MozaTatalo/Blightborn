@@ -1,0 +1,6 @@
+[
+ {"id": "body_fall_dry", "prompt": "a heavy sack of grain dropped onto a dirt floor, dull dry muffled thud of a body hitting the ground, low and soft, no liquid, one fall, single sound effect",
+  "negative": "music, melody, speech, voice, scream, groan, wet, squelch, splash, liquid, slime, gore, metal, bones, whoosh, explosion, low quality, distortion, multiple falls, footsteps, repetition", "seconds": 0.8, "variations": 8},
+ {"id": "husk_death_dry", "prompt": "undead creature dying, short dry raspy hoarse exhale and choked growl fading out, dusty throat, single sound effect",
+  "negative": "music, melody, speech, words, singing, wet, gurgle, squelch, splash, liquid, slime, bubbling, scream, low quality, distortion, repetition", "seconds": 1.2, "variations": 6}
+]
