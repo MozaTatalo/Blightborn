@@ -33,8 +33,14 @@ const CLAW_TRAIL := Color(0.85, 0.9, 0.5)
 ## último quadro (o monte de terra que corre embaixo do chão).
 @export var trail_fx: StringName = &""
 @export var trail_animation: StringName = &""
+## Entrada pelo alto (o Carrasco pendurado na forca): o corpo fica
+## [member spawn_lift] px acima do chão na espera ("lurk") e no começo do
+## nascer, e cai entre as frações [member spawn_fall].x e .y do nascer.
+@export var spawn_lift: float = 0.0
+@export var spawn_fall: Vector2 = Vector2(0.3, 0.4)
 const TRAIL_EVERY := 0.28
 var _trail_wait: float = 0.0
+var _lift: float = 0.0
 
 var _animation: StringName = &"spawn"
 ## Animação pedida pelo inimigo (a tocada pode ser uma substituta).
@@ -71,6 +77,7 @@ func _process(delta: float) -> void:
 	super(delta)
 	_animation_time += delta
 	show_frame(_animation, _current_frame(), enemy.facing)
+	_update_lift()
 	var warning := DANGER_TINT
 	# Quem laça (o Carrasco) avisa em vermelho: a corda é golpe do corpo.
 	if _asked == &"spit_windup" and enemy.pull_speed <= 0.0:
@@ -80,6 +87,24 @@ func _process(delta: float) -> void:
 	body.modulate = tint
 	_update_effects()
 	_update_trail(delta)
+
+
+## Altura do corpo acima do chão na entrada pelo alto; no pouso, poeira.
+func _update_lift() -> void:
+	if spawn_lift <= 0.0:
+		return
+	var lift := 0.0
+	if _animation == &"lurk":
+		lift = spawn_lift
+	elif _animation == &"spawn":
+		var fall := inverse_lerp(spawn_fall.x, spawn_fall.y, _animation_time / enemy.spawn_time)
+		lift = spawn_lift * (1.0 - clampf(fall, 0.0, 1.0) ** 2)
+	if _lift > 0.0 and lift <= 0.0 and _animation == &"spawn":
+		Vfx.dust(global_position, 14)
+		squash = Vector2(1.12, 0.88)
+	_lift = lift
+	body.position.y = FOOT_SINK - lift
+	_grounded = _grounded and lift <= 0.0
 
 
 func _update_trail(delta: float) -> void:
@@ -104,7 +129,7 @@ func _play_animation_fx(animation: StringName) -> void:
 
 ## Barra de vida acima da cabeça (só depois de levar dano).
 func _draw_overlay(canvas: CanvasItem) -> void:
-	if _animation == &"dead" or _animation == &"spawn":
+	if _animation == &"dead" or _animation == &"spawn" or _animation == &"lurk":
 		return
 	var ratio := float(enemy.health.current_health) / float(enemy.health.max_health)
 	if ratio >= 1.0:

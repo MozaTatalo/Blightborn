@@ -42,6 +42,10 @@ const LEAP_SHOT_DELAY := 0.5
 
 ## Quanto dura o nascer (sair do chão). Invulnerável e inofensivo nesse tempo.
 @export var spawn_time: float = 0.8
+## Com valor: antes de nascer fica à espera (animação "lurk", invulnerável)
+## até um herói chegar a esta distância. É a entrada do Carrasco: pendurado
+## na forca até alguém subir ao cadafalso.
+@export var lurk_range: float = 0.0
 
 @export_group("Movimento")
 @export var move_speed: float = 46.0

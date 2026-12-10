@@ -48,9 +48,20 @@ ANIMATIONS = {
     "raise": ("sentence", range(8), {"fps": 7, "loop": False}),
     "stagger": ("stagger", range(4), {"fps": 10, "loop": False}),
     "dead": ("dead", range(12), {"fps": 9, "loop": False}),
-    # Chega já julgando: abaixa o braço da sentença.
-    "spawn": ("sentence", [7, 5, 3, 2, 1, 0], {"fps": 8, "loop": False}),
 }
+
+#: A entrada: pendurado pela própria forca até alguém chegar ("lurk"), corta
+#: a corda com o machado, cai e se levanta ("spawn"). Quadros em telas
+#: maiores (rope_grab 224x256, rope_drop 236x256): (dx, dy) do recorte.
+ROPE_CROP = {"rope_grab": (0, 16), "rope_drop": (6, 16)}
+#: Colunas da corda acima do capuz (na tela de 224) e a linha onde ele começa.
+ROPE_COLUMNS = (96, 108)
+HOOD_TOP = 13
+LURK = [("rope_grab", 10), ("rope_grab", 11), ("rope_grab", 12), ("rope_grab", 11)]
+#: (origem, quadro, conserto). "fall" = já sem a corda por cima.
+SPAWN = [("rope_drop", 0, ""), ("rope_drop", 1, ""), ("rope_drop", 3, "streak"), ("rope_drop", 4, "beam"),
+         ("rope_drop", 2, "fall"), ("rope_drop", 6, ""), ("rope_drop", 7, ""), ("rope_drop", 8, ""),
+         ("rope_drop", 9, ""), ("rope_drop", 10, ""), ("rope_drop", 11, ""), ("rope_drop", 12, "")]
 
 
 def largest_piece(pixels: np.ndarray) -> np.ndarray:
@@ -91,6 +102,46 @@ def clean(pixels: np.ndarray, keep_loose: bool) -> np.ndarray:
     return pixels if keep_loose else largest_piece(pixels)
 
 
+def rope_frame(source: str, frame: int, fix: str = "") -> np.ndarray:
+    """Um quadro da entrada pela corda, recortado para a tela de 224 e com
+    os enfeites que o PixelLab inventou apagados."""
+    dx, dy = ROPE_CROP[source]
+    pixels = np.array(Image.open(RAW / source / f"{frame:02d}.png").convert("RGBA"))[dy:dy + 224, dx:dx + 224].copy()
+    left, right = ROPE_COLUMNS
+    if fix == "streak":
+        # Risco de movimento do machado: um traço fino e solto abaixo da lâmina.
+        # Vai de (69, 203) a (182, 176) na tela de 224.
+        for x in range(55, 190):
+            line = 203.0 - (x - 69) * 0.239
+            top = int(line) - 5 if x < 146 else 183
+            pixels[max(top, 0):int(line) + 6, x] = 0
+        # O resto do risco, colado embaixo da lâmina: cor chapada, sem contorno.
+        patch = pixels[166:194, 104:162]
+        tone = patch[17, 19, :3].astype(int)
+        flat = (np.abs(patch[..., :3].astype(int) - tone).sum(axis=2) < 60) & (patch[..., 3] > 0)
+        rows, cols = np.indices(flat.shape)
+        flat &= rows > 2 + cols * 0.25  # abaixo do fio da lâmina
+        patch[flat] = 0
+        # E o que sobrou encostado nela: tudo à esquerda do contorno escuro.
+        for y in range(168, 190):
+            for x in range(128, 162):
+                if pixels[y, x, 3] > 0 and int(pixels[y, x, :3].astype(int).sum()) < 70:
+                    break
+                pixels[y, x] = 0
+    elif fix == "beam":
+        # Uma viga que o PixelLab desenhou onde o machado bate: sai a madeira,
+        # fica o capuz (escuro) e a corda volta, copiada do pendurado.
+        top = pixels[:22]
+        wood = (top[..., 3] > 0) & (top[..., :3].astype(int).sum(axis=2) > 100)
+        top[wood] = 0
+        still = np.array(Image.open(RAW / source / "02.png").convert("RGBA"))[dy:dy + 224, dx:dx + 224]
+        empty = pixels[:HOOD_TOP + 4, left:right, 3] == 0
+        pixels[:HOOD_TOP + 4, left:right][empty] = still[:HOOD_TOP + 4, left:right][empty]
+    elif fix == "fall":
+        pixels[:HOOD_TOP, left:right] = 0
+    return clean(pixels, keep_loose=False)
+
+
 def main() -> None:
     # Giro: uma faixa na altura da cintura (dá para pular por cima); a medida
     # automática pegava o capuz, porque ele luta curvado para a frente.
@@ -104,6 +155,15 @@ def main() -> None:
             pixels = np.array(Image.open(RAW / source / f"{frame:02d}.png").convert("RGBA"))
             # No laço a corda esticada é fina e pode soltar do corpo: fica tudo.
             pixels = clean(pixels, keep_loose=source in ("lasso", "dead"))
+            Image.fromarray(pixels).save(folder / f"{index:02d}.png")
+        meta["animations"][name] = info
+    for name, frames, info in (("lurk", [rope_frame(*entry) for entry in LURK], {"fps": 2, "loop": True}),
+                               ("spawn", [rope_frame(*entry) for entry in SPAWN], {"fps": 8, "loop": False})):
+        folder = TARGET / name
+        if folder.exists():
+            shutil.rmtree(folder)
+        folder.mkdir(parents=True)
+        for index, pixels in enumerate(frames):
             Image.fromarray(pixels).save(folder / f"{index:02d}.png")
         meta["animations"][name] = info
     (TARGET / "meta.json").write_text(json.dumps(meta, indent=2) + "\n")

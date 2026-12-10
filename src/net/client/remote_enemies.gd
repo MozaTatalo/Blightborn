@@ -140,7 +140,7 @@ func show_death(id: int) -> void:
 
 func _play(enemy: Enemy, animation: StringName, first: bool) -> void:
 	enemy.play_animation(animation)
-	enemy.hurtbox.set_invulnerable(&"puppet", animation == &"spawn" or animation == &"dead")
+	enemy.hurtbox.set_invulnerable(&"puppet", animation == &"spawn" or animation == &"dead" or animation == &"lurk")
 	# Quem já estava na sala quando o herói chegou não anuncia nada.
 	if first and animation != &"spawn":
 		return

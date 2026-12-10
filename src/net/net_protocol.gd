@@ -6,7 +6,7 @@ extends RefCounted
 ## Ver docs/04_Sistemas/Arquitetura Online.md.
 
 ## Sobe sempre que uma mensagem ou regra de simulação muda.
-const VERSION := 78
+const VERSION := 79
 const PORT := 24565
 const MAX_PLAYERS := 64
 const TICK_RATE := 60
@@ -110,7 +110,7 @@ const SPIT_AIM_STEP := 4.0
 const ENEMY_ANIMATIONS: Array[StringName] = [&"idle", &"chase", &"spawn", &"windup", &"strike", &"recover", &"stagger", &"dead",
 	&"spit_windup", &"spit_near", &"spit_mid", &"spit_far",
 	&"jump", &"fall", &"knockdown_air", &"knockdown", &"getup", &"leap",
-	&"slam_windup", &"slam_strike", &"slam_recover", &"raise", &"burrow"]
+	&"slam_windup", &"slam_strike", &"slam_recover", &"raise", &"burrow", &"lurk"]
 
 ## Estados do herói, na ordem em que viajam.
 const HERO_STATES: Array[StringName] = [&"Idle", &"Move", &"Air", &"Attack", &"Skill", &"Dodge", &"Hurt", &"Dead", &"Emote", &"Knockdown", &"GetUp", &"Climb", &"ClimbTop"]
