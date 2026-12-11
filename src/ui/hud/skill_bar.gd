@@ -1,21 +1,40 @@
 extends Control
-## As quatro habilidades da classe, embaixo no centro da tela.
+## As quatro habilidades da classe, numa moldura de ferro logo abaixo das
+## barras de vida e mana (canto de cima à esquerda).
 ##
 ## Cada casa mostra o ícone da habilidade (assets/ui/skills/<id>.png, do
-## PixelLab), a tecla no canto, se há mana para soltar e, depois de usada, a
-## recarga (casa escurecida com os segundos que faltam). Ao
-## soltar, o nome da habilidade aparece acima da barra; a suprema (IV) ganha
-## uma entrada com o retrato do herói atravessando a tela.
+## PixelLab), a tecla numa plaquinha embaixo, o nível em tracinhos, se há mana
+## para soltar e, depois de usada, a recarga (casa escurecida com os segundos
+## que faltam). Ao soltar, o nome da habilidade aparece embaixo no meio da
+## tela; a suprema (IV) ganha uma entrada com o retrato do herói.
+##
+## A moldura vem de tools/art/build_skill_frame.py ([constant HOLES] são os
+## vãos que ele imprime). O ferro é arte fina e entra reduzido com filtro
+## liso, numa camada por cima ([member _over]); os ícones ficam por baixo, em
+## pixel duro.
 
-const FRAME := Color(0.04, 0.03, 0.03, 0.9)
-const BORDER := Color(0.32, 0.27, 0.22)
+const BACK := Color(0.04, 0.03, 0.03, 0.92)
+## Puxa o ferro da moldura para o tom (mais escuro e quente) da peça da vida.
+const IRON_TINT := Color(0.84, 0.78, 0.80)
+const PLATE := Color(0.07, 0.06, 0.07)
+const PLATE_RIM := Color(0.30, 0.29, 0.31)
+const FRAME_ART: Texture2D = preload("res://assets/ui/hud/skill_frame.png")
+## Canto de cima da moldura na tela e a escala da arte.
+const STRIP_AT := Vector2(4, 54)
+const SCALE := 0.59
+## Vãos das casas, em pixels da arte (números de build_skill_frame.py).
+const HOLES: Array[Rect2] = [
+	Rect2(50, 14, 35, 35), Rect2(114, 14, 35, 35), Rect2(178, 14, 35, 35), Rect2(242, 14, 35, 35),
+]
+## Tamanho do ícone na tela: 32 px da arte a dois terços.
+const ICON := Vector2(64.0 / 3.0, 64.0 / 3.0)
+## Altura (a contar de baixo) do nome da habilidade ao soltar.
+const NAME_FROM_BOTTOM := 52.0
 const OFF := Color(0.36, 0.34, 0.32)
 const TEXT := Color(0.82, 0.78, 0.70)
 const MANA := Color(0.30, 0.46, 0.82)
-const SLOT := Vector2(34, 34)
 ## Pasta dos ícones: o nome do arquivo é o começo do id da habilidade.
 const ICONS := "res://assets/ui/skills/"
-const GAP := 4.0
 const NAME_TIME := 1.3
 const CUT_IN_TIME := 0.9
 
@@ -31,11 +50,19 @@ var _name_left: float = 0.0
 var _cut_in_left: float = 0.0
 ## id da habilidade -> ícone (null = sem arte, mostra só a tecla).
 var _icons: Dictionary = {}
+## Camada de cima (ferro, níveis, recarga, teclas), com filtro liso.
+var _over: Control
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_font = ThemeDB.fallback_font
+	_over = Control.new()
+	_over.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_over.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_over.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_over.draw.connect(_draw_over)
+	add_child(_over)
 	if hero:
 		hero.skill_started.connect(_on_skill_started)
 
@@ -46,23 +73,57 @@ func _process(delta: float) -> void:
 	_name_left = maxf(_name_left - delta, 0.0)
 	_cut_in_left = maxf(_cut_in_left - delta, 0.0)
 	queue_redraw()
+	_over.queue_redraw()
 
 
 func _draw() -> void:
 	if hero == null or hero.health.is_dead:
 		return
 	var skills := hero.hero_class.skills
-	var width := SLOT.x * skills.size() + GAP * (skills.size() - 1)
-	var origin := Vector2(roundf((size.x - width) * 0.5), size.y - SLOT.y - 12.0)
-	for index: int in skills.size():
-		_draw_slot(Rect2(origin + Vector2((SLOT.x + GAP) * index, 0), SLOT), hero.skill_at(index), index)
+	for index: int in mini(skills.size(), HOLES.size()):
+		_draw_slot(_icon_rect(index), hero.skill_at(index), index)
 	if _name_left > 0.0 and _shown != null:
 		var alpha := minf(_name_left / 0.3, 1.0)
-		var at := Vector2(0, origin.y - 6.0)
-		_text("%s · %s" % [_shown.tier_name(), _shown.title.to_upper()], at, size.x, 8 if _shown.tier < 4 else 16,
+		var at := Vector2(0, size.y - NAME_FROM_BOTTOM)
+		_text(self, "%s · %s" % [_shown.tier_name(), _shown.title.to_upper()], at, size.x, 8 if _shown.tier < 4 else 16,
 			Color(hero.hero_class.trail_color, alpha))
 	if _cut_in_left > 0.0:
 		_draw_cut_in()
+
+
+## Por cima dos ícones: o ferro da moldura, os níveis, a recarga e as teclas.
+func _draw_over() -> void:
+	if hero == null or hero.health.is_dead:
+		return
+	_over.draw_texture_rect(FRAME_ART, Rect2(STRIP_AT, FRAME_ART.get_size() * SCALE), false, IRON_TINT)
+	var skills := hero.hero_class.skills
+	var accent := hero.hero_class.trail_color
+	for index: int in mini(skills.size(), HOLES.size()):
+		var skill := hero.skill_at(index)
+		var rect := _icon_rect(index).grow(-0.5)
+		var cooldown := hero.skill_cooldown_left(index)
+		var ready := hero.skill_ready(index)
+		_draw_level(rect, skill, accent)
+		if cooldown > 0.0:
+			_text(_over, str(ceili(cooldown)), rect.position + Vector2(0, rect.size.y * 0.5 + 4.0), rect.size.x, 10, TEXT)
+		elif ready:
+			# Pronta: fio da cor da classe por dentro do ferro.
+			_over.draw_rect(rect, Color(accent, 0.55 + 0.45 * _pulse[index]), false, 1.0)
+		var denied := hero.skill_denied_left(index)
+		if denied > 0.0:
+			var blink := 1.0 if int(denied * 20.0) % 2 == 0 else 0.4
+			_over.draw_rect(rect, Color(DENIED, blink), false, 1.0)
+		_draw_key(rect, index, ready)
+
+
+## Onde o ícone da casa [param index] cai na tela: centrado no vão da moldura
+## e um fio maior que ele (o ferro morde a borda). Preso a terços de pixel:
+## na tela cheia (3x) o ícone de 32 px vira 64 px exatos, sem borrar.
+func _icon_rect(index: int) -> Rect2:
+	var hole: Rect2 = HOLES[index]
+	var center := STRIP_AT + hole.get_center() * SCALE
+	var at := ((center - ICON * 0.5) * 3.0).round() / 3.0
+	return Rect2(at, ICON)
 
 
 ## Nível da habilidade: uma marca por nível possível, acesa até o atual.
@@ -70,60 +131,48 @@ func _draw_level(rect: Rect2, skill: SkillData, accent: Color) -> void:
 	if skill.max_level() <= 1:
 		return
 	for pip: int in skill.max_level():
-		var at := rect.position + Vector2(3.0 + pip * 6.0, 3.0)
-		draw_rect(Rect2(at, Vector2(4, 2)), accent if pip < skill.level else Color(OFF, 0.6))
+		var at := rect.position + Vector2(2.0 + pip * 5.0, 2.0)
+		_over.draw_rect(Rect2(at - Vector2(0.5, 0.5), Vector2(5, 3)), Color(0, 0, 0, 0.7))
+		_over.draw_rect(Rect2(at, Vector2(4, 2)), accent if pip < skill.level else OFF)
 
 
 func _draw_slot(rect: Rect2, skill: SkillData, index: int) -> void:
 	var cooldown := hero.skill_cooldown_left(index)
 	var ready := hero.skill_ready(index)
 	var accent := hero.hero_class.trail_color
-	draw_rect(rect, FRAME)
+	draw_rect(rect, BACK)
 	var icon := _icon(skill)
 	if icon != null:
 		# Sem mana ou recarregando, o ícone fica apagado.
-		var lit := Color.WHITE if ready else Color(0.42, 0.40, 0.40)
-		draw_texture_rect(icon, rect.grow(-1.0), false, lit)
-	if ready and icon == null:
-		draw_rect(rect.grow(-1.0), Color(accent, 0.16 + 0.5 * _pulse[index]))
-	elif not ready and cooldown <= 0.0:
+		draw_texture_rect(icon, rect, false, Color.WHITE if ready else Color(0.42, 0.40, 0.40))
+	if ready:
+		draw_rect(rect, Color(accent, (0.45 if icon != null else 0.16 + 0.5) * _pulse[index]))
+	elif cooldown <= 0.0:
 		# Quanto falta: a casa enche de baixo para cima com a mana que já existe.
 		var ratio := clampf(hero.mana.current / skill.mana_cost(), 0.0, 1.0)
-		var fill := rect.grow(-1.0)
+		var fill := rect
 		fill.position.y += fill.size.y * (1.0 - ratio)
 		fill.size.y *= ratio
 		draw_rect(fill, Color(MANA, 0.35))
-	if ready and icon != null:
-		draw_rect(rect.grow(-1.0), Color(accent, 0.45 * _pulse[index]))
-	_draw_level(rect, skill, accent)
 	if cooldown > 0.0:
-		# Recarregando: sombra que escorre de cima para baixo e os segundos.
-		var shade := rect.grow(-1.0)
+		# Recarregando: sombra que escorre de cima para baixo.
+		var shade := rect
 		shade.size.y *= clampf(cooldown / skill.cooldown(), 0.0, 1.0)
 		draw_rect(shade, Color(0, 0, 0, 0.62))
-		draw_rect(rect, BORDER, false, 1.0)
-		_text(str(ceili(cooldown)), rect.position + Vector2(0, rect.size.y * 0.5 + 5.0), rect.size.x, 12, TEXT)
-		_draw_key(rect, index, false)
-		return
-	draw_rect(rect, accent if ready else BORDER, false, 1.0)
 	var denied := hero.skill_denied_left(index)
 	if denied > 0.0:
 		# Apertou no ar: a casa pisca em vermelho (só no chão vale).
 		var blink := 1.0 if int(denied * 20.0) % 2 == 0 else 0.4
-		draw_rect(rect.grow(-1.0), Color(DENIED, 0.35 * blink))
-		draw_rect(rect, Color(DENIED, blink), false, 1.0)
-	if icon == null:
-		_text(Controls.skill_key(index), rect.position + Vector2(0, rect.size.y * 0.5 + 3.0), rect.size.x, 8, TEXT if ready else OFF)
-	else:
-		_draw_key(rect, index, ready)
+		draw_rect(rect, Color(DENIED, 0.35 * blink))
 
 
-## A tecla num quadradinho escuro no canto de baixo, por cima do ícone.
+## A tecla numa plaquinha de ferro sobre a borda de baixo da casa: o ícone
+## fica livre e a letra não some na arte.
 func _draw_key(rect: Rect2, index: int, ready: bool) -> void:
-	var key := Controls.skill_key(index)
-	var tab := Rect2(rect.end - Vector2(11.0, 10.0), Vector2(10.0, 9.0))
-	draw_rect(tab, Color(0.03, 0.02, 0.02, 0.85))
-	_text(key, tab.position + Vector2(0, 7.0), tab.size.x, 7, TEXT if ready else OFF)
+	var tab := Rect2(Vector2(rect.get_center().x - 5.0, rect.end.y - 1.5), Vector2(10.0, 9.0))
+	_over.draw_rect(tab.grow(1.0), PLATE_RIM)
+	_over.draw_rect(tab, PLATE)
+	_text(_over, Controls.skill_key(index), tab.position + Vector2(0, 7.5), tab.size.x, 8, TEXT if ready else OFF)
 
 
 ## Ícone da habilidade: o arquivo com o id dela ou com o começo do id
@@ -163,9 +212,9 @@ func _draw_cut_in() -> void:
 	draw_string(_font, text_at + Vector2(0, 14), _shown.description, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(TEXT, alpha))
 
 
-func _text(text: String, at: Vector2, width: float, font_size: int, color: Color) -> void:
-	draw_string(_font, at + Vector2.ONE, text, HORIZONTAL_ALIGNMENT_CENTER, width, font_size, Color(0, 0, 0, color.a * 0.8))
-	draw_string(_font, at, text, HORIZONTAL_ALIGNMENT_CENTER, width, font_size, color)
+func _text(canvas: CanvasItem, text: String, at: Vector2, width: float, font_size: int, color: Color) -> void:
+	canvas.draw_string(_font, at + Vector2.ONE, text, HORIZONTAL_ALIGNMENT_CENTER, width, font_size, Color(0, 0, 0, color.a * 0.8))
+	canvas.draw_string(_font, at, text, HORIZONTAL_ALIGNMENT_CENTER, width, font_size, color)
 
 
 func _on_skill_started(skill: SkillData) -> void:

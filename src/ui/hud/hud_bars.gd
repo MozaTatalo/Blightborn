@@ -25,13 +25,12 @@ const NAME := Color(0.82, 0.78, 0.70)
 const XP_BACK := Color(0.03, 0.02, 0.02, 0.95)
 ## Canto de cima da peça da HUD (moldura + barras) na tela.
 const HUD_AT := Vector2(2, 2)
-const NAME_AT := Vector2(40, 60)
 const LEVEL := Color(0.95, 0.82, 0.45)
 ## Quanto vale cada marca das barras: 25 pontos (um quarto da mana).
 const MARK_STEP := 25.0
 
 @export var hero: Hero
-@export var xp_size: Vector2 = Vector2(52, 3)
+@export var xp_size: Vector2 = Vector2(44, 3)
 
 var _ghost_ratio: float = 1.0
 var _ghost_wait: float = 0.0
@@ -114,8 +113,10 @@ func _draw() -> void:
 	HudSignature.draw(self, Vector2(mana_tube.end.x + SIGNATURE_GAP, mana_tube.get_center().y - HudSignature.SIZE * 0.5),
 		hero.signature, _font, Controls.skill_key(slot))
 
+	# Nome e classe na linha do fio de experiência (as habilidades ficam logo
+	# abaixo, ver [SkillBar]).
 	var label := "%s · %s" % [hero.data.display_name.to_upper(), hero.hero_class.title.to_upper()]
-	var name_at := corner + NAME_AT
+	var name_at := Vector2(xp_rect.end.x + 5.0, xp_rect.get_center().y + 2.5)
 	if _level_flash > 0.0 and not _banner_busy():
 		var shout := "NÍVEL %d" % HeroProgress.level(hero.data.id)
 		var shout_at := Vector2(0, 118)
@@ -125,12 +126,13 @@ func _draw() -> void:
 		if free > 0:
 			var hint := "%d ponto%s para gastar na santa" % [free, "" if free == 1 else "s"]
 			draw_string(_font, shout_at + Vector2(0, 12), hint, HORIZONTAL_ALIGNMENT_CENTER, size.x, 8, Color(NAME, _level_flash))
-	draw_string(_font, name_at + Vector2.ONE, label, HORIZONTAL_ALIGNMENT_LEFT, 260, 8, Color(0, 0, 0, 0.8))
-	draw_string(_font, name_at, label, HORIZONTAL_ALIGNMENT_LEFT, 260, 8, NAME)
-	# Modo Deus ligado (teste): lembrete discreto embaixo do nome.
+	draw_string(_font, name_at + Vector2.ONE, label, HORIZONTAL_ALIGNMENT_LEFT, 260, 7, Color(0, 0, 0, 0.8))
+	draw_string(_font, name_at, label, HORIZONTAL_ALIGNMENT_LEFT, 260, 7, NAME)
+	# Modo Deus ligado (teste): lembrete discreto acima da vida.
 	if hero.health.undying:
-		draw_string(_font, name_at + Vector2(1, 11), "MODO DEUS", HORIZONTAL_ALIGNMENT_LEFT, 260, 7, Color(0, 0, 0, 0.8))
-		draw_string(_font, name_at + Vector2(0, 10), "MODO DEUS", HORIZONTAL_ALIGNMENT_LEFT, 260, 7, LEVEL)
+		var god_at := Vector2(HudOrnate.tube("health", corner).position.x + 4.0, corner.y + 16.0)
+		draw_string(_font, god_at + Vector2.ONE, "MODO DEUS", HORIZONTAL_ALIGNMENT_LEFT, 260, 7, Color(0, 0, 0, 0.8))
+		draw_string(_font, god_at, "MODO DEUS", HORIZONTAL_ALIGNMENT_LEFT, 260, 7, LEVEL)
 
 
 func _banner_busy() -> bool:
