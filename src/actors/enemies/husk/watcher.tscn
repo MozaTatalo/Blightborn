@@ -4,10 +4,12 @@
 [ext_resource type="Script" path="res://src/actors/enemies/moves/enemy_move.gd" id="2_move"]
 [ext_resource type="Resource" path="res://src/actors/enemies/moves/bone_stab.tres" id="3_stab"]
 [ext_resource type="Resource" path="res://src/actors/enemies/moves/bone_shot.tres" id="4_shot"]
+[ext_resource type="Resource" path="res://src/actors/enemies/brain/watcher_temper.tres" id="5_temper"]
 
 [node name="Watcher" instance=ExtResource("1_roamer")]
 voice = &"watcher"
 moves = Array[ExtResource("2_move")]([ExtResource("3_stab"), ExtResource("4_shot")])
+temper = ExtResource("5_temper")
 keep_away = 170.0
 move_speed = 54.0
 attack_damage = 16

@@ -3,7 +3,8 @@ extends SceneTree
 ## 1) com o herói parado a ~200 px, ele atira lascas de osso e elas acertam;
 ## 2) com o herói colado nele, dá a estocada e salta para trás (abre espaço
 ##    para voltar a atirar);
-## 3) com o herói chegando perto sem encostar, recua para a distância de tiro.
+## 3) com o herói chegando perto sem encostar, abre só o bastante para o
+##    tiro alcançar (90 px) e atira dali, sem seguir recuando.
 ##
 ## Uso: godot --headless --fixed-fps 60 -s tools/tests/watcher_ai.gd
 ## Com uma pasta depois de "--", grava capturas (xvfb-run, opengl3).
@@ -61,11 +62,11 @@ func _on_physics_frame() -> void:
 		if _seen.has(&"strike"):
 			_leap_gap = maxf(_leap_gap, absf(_watcher.global_position.x - _hero.global_position.x))
 	else:
-		# Parte 3: a 80 px, sem encostar: ele tem que abrir distância.
+		# Parte 3: a 80 px, sem encostar: abre até o tiro alcançar (90 px).
 		if _frame == 1000:
 			_hero.global_position = _watcher.global_position + Vector2(80.0, 0.0)
 		_hero.velocity = Vector2.ZERO
-		if absf(_watcher.global_position.x - _hero.global_position.x) > 115.0:
+		if absf(_watcher.global_position.x - _hero.global_position.x) > 95.0:
 			_kept_away = true
 	if _shots != "" and _frame % 4 == 0 and _frame < 900:
 		root.get_texture().get_image().save_png("%s/%04d.png" % [_shots, _frame / 4])

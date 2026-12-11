@@ -33,6 +33,10 @@ const SHOOTERS := 1
 const BELOW_REACH := 0.6
 ## Depois do salto para trás, o tiro fica pronto em no máximo este tempo (s).
 const LEAP_SHOT_DELAY := 0.5
+## Passo (px) com que mede o chão atrás antes do salto para trás, e a folga
+## (px) que deixa até a beirada ou a parede.
+const LEAP_STEP := 12.0
+const LEAP_MARGIN := 26.0
 
 ## Facção: quem é de facções diferentes se ataca (a praga e os Saqueadores
 ## brigam entre si), e todos atacam o herói.
@@ -90,6 +94,9 @@ const LEAP_SHOT_DELAY := 0.5
 ## Repertório de golpes, do mais curto ao mais longo ([EnemyMove]). Vazio =
 ## um golpe só, feito dos números acima (chefes).
 @export var moves: Array[EnemyMove] = []
+## Temperamento: os pesos com que o [EnemyBrain] decide onde ficar. Vazio =
+## perseguição simples (sem cabeça).
+@export var temper: EnemyTemper
 
 @export_group("Percepção")
 ## Distância (px) em que nota o herói. 0 = sempre sabe onde ele está (arena
@@ -198,6 +205,7 @@ var _cooldowns: Dictionary[StringName, float] = {}
 var _air_time: float = 0.0
 var _air_animation: StringName = &""
 var _legacy_move: EnemyMove
+var _brain: EnemyBrain
 
 
 ## Área que o golpe alcança no desenho ([method ActorSheet.strike_box]), já
@@ -462,6 +470,51 @@ func pick_move(offset: Vector2) -> EnemyMove:
 	return null
 
 
+## A cabeça que decide onde ficar ([EnemyBrain]); null sem [member temper].
+func mind() -> EnemyBrain:
+	if _brain == null and temper != null and not puppet:
+		_brain = EnemyBrain.new(self, temper)
+	return _brain
+
+
+## O tiro (cuspe ou lasca) do repertório, ou null se não atira.
+func shot_move() -> EnemyMove:
+	for move: EnemyMove in repertoire():
+		if move.spit:
+			return move
+	return null
+
+
+## Distância (px) em que se planta para o golpe de perto (0 = não tem).
+func melee_engage() -> float:
+	for move: EnemyMove in repertoire():
+		if not move.spit and move.special == &"":
+			return move.engage
+	return 0.0
+
+
+## Nada sólido entre a boca e o alvo agora.
+func shot_clear() -> bool:
+	return _spit_clear()
+
+
+## Há onde pisar a [param probe] px para o lado [param side] (-1 ou +1)?
+## No ar, responde que sim (deixa cair).
+func floor_ahead(side: float, probe: float = 14.0) -> bool:
+	if not is_on_floor():
+		return true
+	var from := global_position + Vector2(side * probe, -4.0)
+	var query := PhysicsRayQueryParameters2D.create(from, from + Vector2(0.0, 22.0), collision_mask)
+	return not get_world_2d().direct_space_state.intersect_ray(query).is_empty()
+
+
+## Há parede a até [param probe] px para o lado [param side]?
+func wall_ahead(side: float, probe: float = 18.0) -> bool:
+	var from := global_position + Vector2(0.0, -14.0)
+	var query := PhysicsRayQueryParameters2D.create(from, from + Vector2(side * probe, 0.0), 1)
+	return not get_world_2d().direct_space_state.intersect_ray(query).is_empty()
+
+
 ## Atira lascas de osso ([BoneShard]) em vez de cuspir ([AcidSpit]).
 func shoots_shards() -> bool:
 	for move: EnemyMove in repertoire():
@@ -550,9 +603,19 @@ func back_off(distance: float, delta: float) -> float:
 
 
 ## Salta para trás (longe de onde está virado) a [param speed] px/s e deixa
-## o tiro pronto logo depois de pousar: o recuo da estocada do Vigia.
+## o tiro pronto logo depois de pousar: o recuo da estocada do Vigia. O
+## salto encolhe para caber no chão que há atrás: não se joga do alto nem
+## bate de costas na parede.
 func leap_back(speed: float) -> void:
-	velocity = Vector2(-facing.x * speed, -jump_speed * 0.55)
+	var back := -facing.x
+	# Quanto o salto cheio anda no ar, e até onde há chão livre atrás.
+	var full := speed * 2.0 * jump_speed * 0.55 / gravity
+	var room := 0.0
+	while room < full and floor_ahead(back, room + LEAP_STEP) and not wall_ahead(back, room + LEAP_STEP):
+		room += LEAP_STEP
+	if room < full:
+		speed *= maxf(room - LEAP_MARGIN, 0.0) / full
+	velocity = Vector2(back * speed, -jump_speed * 0.55)
 	play_animation(&"leap")
 	Vfx.dust(global_position, 4)
 	for move: EnemyMove in repertoire():

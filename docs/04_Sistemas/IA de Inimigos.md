@@ -75,6 +75,16 @@ Espelho da Carcaça: prioriza o tiro, bate de perto só por oportunidade (ver [[
 - `EnemyMove.recoil`: depois do golpe salta para trás e deixa o tiro pronto em até 0,5 s (`Enemy.leap_back`).
 - Vez de atirar: 1 lasca por vez por alvo; o cuspe segue um de cada vez e um não tira a vez do outro (`Enemy._spit_slot`).
 
+## Cabeça (decisão por pontuação)
+Pedido do Italo (2026-12-11): os inimigos têm que **parecer espertos**, e todo inimigo ou chefe novo já nasce com isso.
+
+- `EnemyBrain` (`src/actors/enemies/brain/enemy_brain.gd`) dá nota a quatro posturas, 5 vezes por segundo, e fica no mínimo 0,45 s na escolhida: **segurar**, **avançar**, **recuar**, **partir para cima**. Só decide onde ficar; o golpe continua vindo do repertório.
+- Os pesos ficam num `EnemyTemper` (`brain/*.tres`), apontado em `Enemy.temper`. Sem temperamento, vale a perseguição simples de antes.
+- O que ele olha hoje: distância e altura do alvo, se o tiro alcança e tem linha livre, parede ou beirada atrás, cansaço de recuar e há quanto tempo está sem tiro.
+- **Vigia** (primeiro a usar): dentro do alcance do tiro, para e atira; só recua se o herói entra no espaço dele, em passo curto; recuando mais de ~1,1 s seguido, planta o pé por 3 s e, com o herói colado, dá a estocada; nunca recua para fora de uma beirada nem salta para trás sem chão; não desce do alto atrás do herói antes de 4 s sem tiro possível.
+- Teste: `tools/tests/enemy_brain.gd`.
+- Próximas etapas: praga cercando e revezando, punir atadura por chance; decisão do Coveiro. Saqueador fica de fora até existir de verdade (Italo, 2026-12-11).
+
 ## Derrubada e ar
 Pedido do Italo em 2026-12-03: alguns golpes do herói derrubam o inimigo.
 - **Quem derruba** é o golpe, não o inimigo: `knocks_down` e `launch` (px/s para cima) em `AttackData` e `SkillStrike` (`SkillKit.fell(golpe, launch)`). Hoje no Aurélio: ↑ + Z (lança 300), ↓ + Z, o fim das Sete Covas, a erupção da Pira (lança 340) e o final do inferno.
