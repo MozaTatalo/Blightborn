@@ -460,6 +460,11 @@ func repertoire() -> Array[EnemyMove]:
 func pick_move(offset: Vector2) -> EnemyMove:
 	var distance := absf(offset.x)
 	var ratio := float(health.current_health) / float(maxi(health.max_health, 1))
+	# Quem escolhe por nota ([member EnemyTemper.scores_moves]) junta todos
+	# os que cabem; os outros ficam com o primeiro.
+	var brain := mind()
+	var scored := brain != null and temper.scores_moves
+	var fitting: Array[EnemyMove] = []
 	for move: EnemyMove in repertoire():
 		if ratio < move.health_above or ratio > move.health_below:
 			continue
@@ -473,10 +478,13 @@ func pick_move(offset: Vector2) -> EnemyMove:
 			continue
 		if move.spit and (not _spit_slot() or not _spit_clear()):
 			continue
-		if not move.spit and not can_start_attack():
+		# Chefe que escolhe por nota não espera vaga dos lacaios para bater.
+		if not move.spit and not scored and not can_start_attack():
 			continue
-		return move
-	return null
+		if not scored:
+			return move
+		fitting.append(move)
+	return brain.choose(fitting, offset) if scored else null
 
 
 ## A cabeça que decide onde ficar ([EnemyBrain]); null sem [member temper].
@@ -591,6 +599,8 @@ func move_ready(move: EnemyMove) -> bool:
 
 ## Começa a espera do golpe [param move] (chamado quando ele sai).
 func rest_move(move: EnemyMove) -> void:
+	if _brain != null:
+		_brain.note_move(move)
 	if move.cooldown > 0.0:
 		_cooldowns[move.id] = move.cooldown * randf_range(0.85, 1.25)
 

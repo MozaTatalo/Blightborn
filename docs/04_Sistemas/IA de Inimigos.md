@@ -85,9 +85,9 @@ Pedido do Italo (2026-12-11): os inimigos têm que **parecer espertos**, e todo 
 - **Carcaça** (briga de perto, `husk_temper.tres`): com o bando todo de um lado, a de trás **dá a volta** para o outro lado do herói (uma por vez, 6 s de descanso entre tentativas); quando o herói usa a atadura por perto, 50% de chance de **fúria** por 2,2 s (vem sem hesitar, não recua para cuspir); com o herói **caído** (invulnerável), espera à distância em vez de bater no vazio.
 - **Colosso e Guardião** (`colossus_temper.tres`): não dão a volta (são lentos); fúria com 80% de chance; esperam o herói caído.
 - A atadura é instantânea, então a fúria é reação, não interrupção: o jogador sempre consegue se curar, mas paga com pressão.
-- Chefes (Coveiro, Carrasco, Mãe) e Saqueador ainda sem temperamento (`temper = null`). Saqueador fica de fora até existir de verdade (Italo, 2026-12-11).
+- **Coveiro** (`gravedigger_temper.tres`, primeiro chefe com escolha de golpe por nota, `EnemyTemper.scores_moves`): entre os golpes que cabem, dá nota pelo momento em vez de pegar o primeiro da lista. Evita repetir o último, dá vez ao que não sai há tempo, prefere golpe de longe com o herói longe, só levanta os mortos quando está sem lacaios, evita golpe rente ao chão com o herói no ar, e com o herói recém-curado escolhe o mais rápido. Depois de 2 ou 3 golpes seguidos **respira** 0,9 s (0,5 s abaixo de meia vida): é a janela do jogador. Dentro da sequência o golpe seguinte sai quase sem hesitar. Com lacaios vivos fica a ~170 px, atrás do bando; sozinho vem para cima. Não espera vaga dos lacaios para bater. Teste: `tools/tests/boss_mind.gd`.
+- Carrasco, Mãe das Carcaças e Saqueador ainda sem temperamento (`temper = null`). Saqueador fica de fora até existir de verdade (Italo, 2026-12-11).
 - Testes: `tools/tests/enemy_brain.gd` (Vigia) e `tools/tests/pack_tactics.gd` (bando).
-- Próxima etapa: decisão do Coveiro.
 
 ## Derrubada e ar
 Pedido do Italo em 2026-12-03: alguns golpes do herói derrubam o inimigo.

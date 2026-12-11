@@ -127,12 +127,13 @@ func _on_physics_frame() -> void:
 
 
 func _report() -> void:
-	var share := float(_retreat_frames) / float(maxi(_chase_frames, 1))
+	# Dos 600 quadros da parte 2 (10 s), em quantos estava recuando.
+	var share := float(_retreat_frames) / 600.0
 	print("1) andou parado no alcance (px): ", _hold_drift)
 	print("2) fração do tempo recuando: ", share, " | brigou: ", _fought)
 	print("3) caiu da laje encurralado: ", _fell_cornered)
 	print("4) largou o alto cedo: ", _left_early, " | desceu depois: ", _left_late)
-	var ok := _hold_drift <= 8.0 and share < 0.65 and _fought \
+	var ok := _hold_drift <= 8.0 and share < 0.5 and _fought \
 			and not _fell_cornered and not _left_early and _left_late
 	print("OK" if ok else "FALHOU")
 	quit(0 if ok else 1)

@@ -44,6 +44,17 @@ var _frenzy_left: float = 0.0
 var _mend_seen: int = 0
 ## Alvo no chão, levantando (não adianta bater).
 var _target_down: bool = false
+## Escolha de golpe: o último que saiu, quando cada um saiu (quadro de
+## física), quantos saíram em sequência e até quantos vai antes de respirar.
+var _last_move: StringName = &""
+var _used_at: Dictionary[StringName, int] = {}
+var _chain: int = 0
+var _chain_limit: int = 2
+var _struck: bool = false
+var _breather_left: float = 0.0
+var _quick_left: float = 0.0
+var _idle_time: float = 0.0
+var _allies: int = 0
 
 
 func _init(enemy: Enemy, temper: EnemyTemper) -> void:
@@ -51,6 +62,7 @@ func _init(enemy: Enemy, temper: EnemyTemper) -> void:
 	_temper = temper
 	# O bando não pensa todo no mesmo quadro.
 	_think_left = randf() * THINK_EVERY
+	_chain_limit = randi_range(temper.chain_min, maxi(temper.chain_max, temper.chain_min))
 
 
 ## Chamado todo quadro de física pelo Chase, com o vetor até o alvo.
@@ -106,6 +118,107 @@ func waiting_downed() -> bool:
 	return _target_down and _temper.waits_downed
 
 
+## Respirando depois de uma sequência de golpes: não ataca.
+func holding() -> bool:
+	return _breather_left > 0.0
+
+
+## Acabou de bater e ainda está na sequência: o próximo golpe sai sem hesitar.
+func quick() -> bool:
+	return _quick_left > 0.0 or eager()
+
+
+## Distância (px) em que a briga de perto quer ficar; [param usual] é a do
+## repertório ([method Enemy.stand_off]) e [param waiting] a de quem espera.
+func brawl_distance(usual: float, waiting: float, close: float) -> float:
+	if waiting_downed() or holding():
+		return waiting
+	if eager():
+		return close
+	if _temper.rear_distance > 0.0 and _allies > 0:
+		return _temper.rear_distance
+	return usual
+
+
+## Um golpe saiu ([method Enemy.rest_move] avisa).
+func note_move(move: EnemyMove) -> void:
+	_last_move = move.id
+	_used_at[move.id] = Engine.get_physics_frames()
+	_chain += 1
+	_struck = true
+
+
+## O melhor entre os golpes que cabem agora ([param candidates], na ordem do
+## repertório), ou null se nenhum vale a pena (ou está respirando).
+func choose(candidates: Array[EnemyMove], offset: Vector2) -> EnemyMove:
+	if holding() or candidates.is_empty():
+		return null
+	var best: EnemyMove = null
+	var best_score := 0.3
+	for index: int in candidates.size():
+		var score := _rate(candidates[index], absf(offset.x)) + 0.05 * (candidates.size() - index)
+		if score > best_score:
+			best_score = score
+			best = candidates[index]
+	return best
+
+
+func _rate(move: EnemyMove, distance: float) -> float:
+	var score := 1.0 + randf_range(-0.15, 0.15)
+	# Variedade: não repete o último; o que não sai há tempo ganha vez.
+	if move.id == _last_move:
+		score *= 0.3
+	var rested := 12.0
+	if _used_at.has(move.id):
+		rested = float(Engine.get_physics_frames() - _used_at[move.id]) / Engine.physics_ticks_per_second
+	score += minf(rested / 12.0, 1.0) * 0.4
+	# Golpe de longe vale mais com o alvo longe.
+	if move.min_range >= 100.0 and move.max_range > move.min_range:
+		score += 0.4 * clampf((distance - move.min_range) / (move.max_range - move.min_range), 0.0, 1.0)
+	# Levantar os mortos: sozinho quer muito; com lacaios vivos, não.
+	if move.special == &"raise_dead":
+		score += 0.8 if _allies == 0 else -0.6 * _allies
+	# Alvo acabou de se curar: o golpe mais rápido.
+	if eager():
+		score += 0.5 / maxf(move.windup_scale, 0.3) - (0.6 if move.special == &"raise_dead" else 0.0)
+	# Alvo no ar: golpe rente ao chão passa por baixo.
+	if not _enemy.target_grounded() and (move.ground_reach > 0.0 or move.wave_range > 0.0):
+		score -= 0.5
+	return score
+
+
+func _count_allies() -> int:
+	var count := 0
+	for node: Node in Scope.nodes(_enemy, &"enemies"):
+		var ally := node as Enemy
+		if ally != null and ally != _enemy and ally.faction == _enemy.faction and not ally.health.is_dead:
+			count += 1
+	return count
+
+
+## Ritmo da sequência: conta os golpes e, no limite, respira.
+func _keep_rhythm(delta: float) -> void:
+	_breather_left = maxf(_breather_left - delta, 0.0)
+	_quick_left = maxf(_quick_left - delta, 0.0)
+	if _struck:
+		# Primeira volta ao Chase depois de um golpe.
+		_struck = false
+		_idle_time = 0.0
+		if _chain >= _chain_limit:
+			_chain = 0
+			_chain_limit = randi_range(_temper.chain_min, maxi(_temper.chain_max, _temper.chain_min))
+			var raging := _enemy.health.current_health * 2 < _enemy.health.max_health
+			_breather_left = _temper.breather_rage if raging else _temper.breather
+		else:
+			_quick_left = 0.8
+		return
+	_idle_time += delta
+	if _idle_time > 3.0:
+		_chain = 0
+	if eager():
+		_breather_left = 0.0
+
+
 ## Pode sair do piso em que está (descer de beirada) atrás do alvo?
 func may_leave_floor() -> bool:
 	return not _temper.holds_ground or _release_left > 0.0
@@ -121,6 +234,8 @@ func standing_ground() -> bool:
 func _update_brawler(delta: float, to_target: Vector2) -> void:
 	_frenzy_left = maxf(_frenzy_left - delta, 0.0)
 	_flank_rest = maxf(_flank_rest - delta, 0.0)
+	if _temper.scores_moves:
+		_keep_rhythm(delta)
 	if post != 0.0:
 		_flank_left -= delta
 		var arrived := signf(-to_target.x) == post and absf(to_target.x) > 20.0
@@ -133,6 +248,7 @@ func _update_brawler(delta: float, to_target: Vector2) -> void:
 	_think_left = THINK_EVERY
 	var target := _enemy.target()
 	_target_down = _is_down(target)
+	_allies = _count_allies()
 	_watch_mend(target, to_target)
 	if post == 0.0 and _temper.flanks and _flank_rest <= 0.0 and not eager() \
 			and _enemy.is_on_floor() and absf(to_target.y) <= _enemy.height_tolerance \

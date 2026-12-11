@@ -51,3 +51,18 @@ extends Resource
 @export var frenzy_range: float = 260.0
 ## Com o alvo caído (invulnerável), espera à distância em vez de bater no vazio.
 @export var waits_downed: bool = false
+
+@export_group("Escolha de golpe (chefes)")
+## Em vez do primeiro golpe da lista que cabe, dá nota a todos os que cabem
+## (momento, variedade, lacaios vivos) e fica com o melhor.
+@export var scores_moves: bool = false
+## Depois de tantos golpes seguidos (sorteado na faixa) para e respira: é a
+## janela do jogador.
+@export var chain_min: int = 2
+@export var chain_max: int = 3
+## Quanto (s) respira; com a vida abaixo da metade, [member breather_rage].
+@export var breather: float = 1.3
+@export var breather_rage: float = 0.8
+## Com lacaios vivos, fica a esta distância (px) e deixa o bando ir na
+## frente; sozinho, vem para cima. 0 = sempre vem.
+@export var rear_distance: float = 0.0

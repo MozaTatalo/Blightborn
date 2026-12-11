@@ -53,11 +53,12 @@ func physics_update(delta: float) -> void:
 	var ranged := mind != null and mind.keeps_distance()
 	var eager := mind != null and mind.eager()
 	var back_off := 0.0 if ranged or eager else enemy.back_off(absf(to_target.x), delta)
-	if enemy.is_on_floor() and back_off == 0.0 and not (mind != null and mind.waiting_downed()):
+	var held := mind != null and (mind.waiting_downed() or mind.holding())
+	if enemy.is_on_floor() and back_off == 0.0 and not held:
 		var move := enemy.pick_move(to_target)
 		if move != null:
-			# Em fúria não hesita.
-			_reaction_left -= delta * (4.0 if eager else 1.0)
+			# Em fúria ou no meio da sequência não hesita.
+			_reaction_left -= delta * (4.0 if mind != null and mind.quick() else 1.0)
 			if _reaction_left <= 0.0:
 				transition_to(&"Attack", {"move": move})
 				return
@@ -76,10 +77,9 @@ func physics_update(delta: float) -> void:
 		if ranged:
 			want = mind.goal_distance(absf(to_target.x))
 		elif mind != null:
-			if mind.waiting_downed():
-				want = enemy.stand_off(false, absf(to_target.x))
-			elif eager:
-				want = enemy.stand_off(true, absf(to_target.x))
+			if back_off == 0.0:
+				var gap := absf(to_target.x)
+				want = mind.brawl_distance(want, enemy.stand_off(false, gap), enemy.stand_off(true, gap))
 			if mind.post != 0.0:
 				# Dando a volta: o ponto fica do outro lado do alvo.
 				side = -mind.post
