@@ -25,7 +25,14 @@ const JUMP_REACH := 70.0
 ## De quanto em quanto tempo (s) procura de novo a beirada para descer.
 const LEDGE_RETHINK := 0.5
 
+## Abaixo disto (px/s), sem querer andar, está parado.
+const STILL_SPEED := 6.0
+## Tempo (s) parado ou andando até trocar a animação (não pisca).
+const PACE_SETTLE := 0.12
+
 var _reaction_left: float = 0.0
+## Há quanto tempo (s) a pose mostrada não bate com o que ele está fazendo.
+var _pace_time: float = 0.0
 ## Lado da beirada para onde está indo descer (0 = nenhuma) e por quanto tempo.
 var _ledge_side: float = 0.0
 var _ledge_left: float = 0.0
@@ -35,6 +42,7 @@ func enter(_msg: Dictionary = {}) -> void:
 	_reaction_left = randf_range(REACTION_TIME.x, REACTION_TIME.y)
 	_ledge_side = 0.0
 	_ledge_left = 0.0
+	_pace_time = 0.0
 	enemy.play_animation(&"chase")
 
 
@@ -94,6 +102,7 @@ func physics_update(delta: float) -> void:
 	var target_speed := SideView.run_speed(direction, speed)
 	enemy.velocity.x = move_toward(enemy.velocity.x, target_speed, enemy.acceleration * delta)
 	enemy.step(delta)
+	_show_pace(absf(target_speed) < 1.0 and absf(enemy.velocity.x) < STILL_SPEED, delta)
 
 
 ## Sobe ou desce atrás do alvo. Devolve [code]true[/code] quando está indo
@@ -138,3 +147,18 @@ func _may_step(mind: EnemyBrain, step_side: float, target_side: float) -> bool:
 	if enemy.floor_ahead(signf(step_side)):
 		return true
 	return signf(step_side) == target_side and mind.may_leave_floor()
+
+
+## Segurando o lugar, fica na pose parada; voltou a andar, anda. (No ar a
+## pose é a do pulo ou da queda, [method Enemy._show_air].)
+func _show_pace(still: bool, delta: float) -> void:
+	if not enemy.is_on_floor() or not enemy.animation_now in [&"chase", &"idle"]:
+		_pace_time = 0.0
+		return
+	if still == (enemy.animation_now == &"idle"):
+		_pace_time = 0.0
+		return
+	_pace_time += delta
+	if _pace_time >= PACE_SETTLE:
+		_pace_time = 0.0
+		enemy.play_animation(&"idle" if still else &"chase")

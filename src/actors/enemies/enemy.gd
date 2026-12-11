@@ -472,7 +472,10 @@ func pick_move(offset: Vector2) -> EnemyMove:
 			if move_ready(move) and ward() != null:
 				return move
 			continue
-		if distance < move.min_range or distance > move.max_range or not move_ready(move):
+		# A lasca voa em linha reta: o mínimo dela conta a distância de
+		# verdade (acerta quem está embaixo, perto da beira).
+		var gap := offset.length() if move.shard else distance
+		if gap < move.min_range or distance > move.max_range or not move_ready(move):
 			continue
 		if absf(offset.y) > (move.height if move.height > 0.0 else height_tolerance):
 			continue
