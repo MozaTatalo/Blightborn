@@ -9,7 +9,8 @@ extends Node2D
 ## golpe ([method Enemy.echo_cast]) e solta os mesmos torrões só de desenho.
 
 const GRAVITY := 620.0
-const RADIUS := 6.0
+## Do tamanho da cabeça do Coveiro (pedido do Italo, 2026-12-11).
+const RADIUS := 12.0
 const LIFE := 4.0
 ## Depois de se desfazer, o nó ainda vive este tempo (s): o servidor julga
 ## o acerto com atraso e precisa do golpe de pé.
@@ -23,12 +24,12 @@ const EARTH_DARK := Color(0.18, 0.125, 0.085)
 
 ## Ao sair da cova: de onde saem (altura acima dos pés) e, para cada lado,
 ## a que distância (px) cada torrão cai e quanto tempo (s) leva.
-const BURST_HEIGHT := 18.0
-const BURST_ARCS: Array[Vector2] = [Vector2(72.0, 0.8), Vector2(142.0, 0.92), Vector2(214.0, 1.04)]
+const BURST_HEIGHT := 24.0
+const BURST_ARCS: Array[Vector2] = [Vector2(90.0, 0.84), Vector2(178.0, 0.98), Vector2(266.0, 1.12)]
 ## Jogados com a pá: de onde saem (relativo aos pés, olhando para a direita)
 ## e os arcos (distância, tempo), do mais perto ao mais longe.
 const VOLLEY_FROM := Vector2(44.0, -40.0)
-const VOLLEY_ARCS: Array[Vector2] = [Vector2(96.0, 0.62), Vector2(176.0, 0.8), Vector2(256.0, 0.98)]
+const VOLLEY_ARCS: Array[Vector2] = [Vector2(112.0, 0.66), Vector2(208.0, 0.86), Vector2(304.0, 1.06)]
 
 var velocity: Vector2 = Vector2.ZERO
 var _hitbox: Hitbox
@@ -144,8 +145,8 @@ func _draw() -> void:
 	if _popped or _fx != null:
 		return
 	draw_set_transform(Vector2.ZERO, _spin)
-	draw_rect(Rect2(-5.0, -4.0, 10.0, 8.0), EARTH_DARK)
-	draw_rect(Rect2(-4.0, -3.0, 7.0, 5.0), EARTH)
+	draw_rect(Rect2(-12.0, -10.0, 24.0, 20.0), EARTH_DARK)
+	draw_rect(Rect2(-10.0, -8.0, 19.0, 15.0), EARTH)
 	draw_set_transform(Vector2.ZERO)
 
 

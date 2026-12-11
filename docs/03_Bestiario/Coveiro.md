@@ -13,10 +13,10 @@ Chefe da raid 1 (A Cova Grande). Cena: `src/actors/enemies/husk/gravedigger.tscn
 |---|---|---|---|
 | Varrida | `gravedigger_sweep` (+ `_rage`, dupla) | Pá de lado, avança. | Recuar ou esquivar através. |
 | Pazada | `gravedigger_slam` | Pá de cima para baixo (1,5x). Ao cravar, solta uma **onda de choque** ([[#Onda de choque]]) que corre pelo chão até ~295 px dele. Abaixo de metade da vida a onda sai para os dois lados. | Pular a onda (20 px de altura) ou esquivar através dela. |
-| Enterrar | `gravedigger_toss` | À distância (150 a 330 px): joga **3 torrões** para onde olha, que caem a ~96, 176 e 256 px. | Ficar entre os pontos de queda, pular ou esquivar. |
+| Enterrar | `gravedigger_toss` | À distância (150 a 360 px): joga **3 torrões** para onde olha, que caem a ~112, 208 e 304 px. | Ficar entre os pontos de queda, pular ou esquivar. |
 | Enterrar a pira | `gravedigger_bury` | Só com pira na sala: apaga parte dela; os torrões também voam. | Bater nele na antecipação (60 de dano interrompe). |
 | Erguer os mortos | `gravedigger_raise` (+ `_rage`) | Os mortos **começam a sair da terra junto com a conjuração**; 4 por chamado (`RoomSpawn.SUMMON_BATCH`), a sala guarda 8 covas. | Matar os lacaios; eles não contam para limpar a sala. |
-| Cova | `gravedigger_burrow` | Abaixo de metade da vida: afunda, o monte corre a 380 px/s atrás do alvo e ele surge embaixo, **jogando 3 torrões para cada lado** (caem a ~72, 142 e 214 px). | Esquivar na saída; ficar entre os pontos de queda. |
+| Cova | `gravedigger_burrow` | Abaixo de metade da vida: afunda, o monte corre a 380 px/s atrás do alvo e ele surge embaixo, **jogando 3 torrões para cada lado** (caem a ~90, 178 e 266 px). | Esquivar na saída; ficar entre os pontos de queda. |
 
 ## Onda de choque
 
@@ -24,7 +24,7 @@ Chefe da raid 1 (A Cova Grande). Cena: `src/actors/enemies/husk/gravedigger.tscn
 
 ## Torrões
 
-`DirtClod` (`src/combat/dirt_clod.gd`), ligado por `EnemyMove.clods`. Arcos fixos (não miram), 0,5x de dano cada.
+`DirtClod` (`src/combat/dirt_clod.gd`), ligado por `EnemyMove.clods`. Do tamanho da cabeça dele (24 px), arcos fixos (não miram), 0,5x de dano cada.
 
 ## Rede
 

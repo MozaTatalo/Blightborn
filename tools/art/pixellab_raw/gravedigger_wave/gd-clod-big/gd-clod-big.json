@@ -1,24 +1,24 @@
 {
  "frames": [
   {
-   "filename": "gd-clod 0.png",
+   "filename": "gd-clod-big 0.png",
    "frame": {
     "x": 0,
     "y": 0,
-    "w": 24,
-    "h": 24
+    "w": 48,
+    "h": 48
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 24,
-    "h": 24
+    "w": 48,
+    "h": 48
    },
    "sourceSize": {
-    "w": 24,
-    "h": 24
+    "w": 48,
+    "h": 48
    },
    "pivot": {
     "x": 0.5,
@@ -27,50 +27,24 @@
    "duration": 83
   },
   {
-   "filename": "gd-clod 1.png",
-   "frame": {
-    "x": 24,
-    "y": 0,
-    "w": 24,
-    "h": 24
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 24,
-    "h": 24
-   },
-   "sourceSize": {
-    "w": 24,
-    "h": 24
-   },
-   "pivot": {
-    "x": 0.5,
-    "y": 0.5
-   },
-   "duration": 83
-  },
-  {
-   "filename": "gd-clod 2.png",
+   "filename": "gd-clod-big 1.png",
    "frame": {
     "x": 48,
     "y": 0,
-    "w": 24,
-    "h": 24
+    "w": 48,
+    "h": 48
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 24,
-    "h": 24
+    "w": 48,
+    "h": 48
    },
    "sourceSize": {
-    "w": 24,
-    "h": 24
+    "w": 48,
+    "h": 48
    },
    "pivot": {
     "x": 0.5,
@@ -79,24 +53,50 @@
    "duration": 83
   },
   {
-   "filename": "gd-clod 3.png",
+   "filename": "gd-clod-big 2.png",
+   "frame": {
+    "x": 96,
+    "y": 0,
+    "w": 48,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 48
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5
+   },
+   "duration": 83
+  },
+  {
+   "filename": "gd-clod-big 3.png",
    "frame": {
     "x": 0,
-    "y": 24,
-    "w": 24,
-    "h": 24
+    "y": 48,
+    "w": 48,
+    "h": 48
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 24,
-    "h": 24
+    "w": 48,
+    "h": 48
    },
    "sourceSize": {
-    "w": 24,
-    "h": 24
+    "w": 48,
+    "h": 48
    },
    "pivot": {
     "x": 0.5,
@@ -105,50 +105,102 @@
    "duration": 83
   },
   {
-   "filename": "gd-clod 4.png",
-   "frame": {
-    "x": 24,
-    "y": 24,
-    "w": 24,
-    "h": 24
-   },
-   "rotated": false,
-   "trimmed": false,
-   "spriteSourceSize": {
-    "x": 0,
-    "y": 0,
-    "w": 24,
-    "h": 24
-   },
-   "sourceSize": {
-    "w": 24,
-    "h": 24
-   },
-   "pivot": {
-    "x": 0.5,
-    "y": 0.5
-   },
-   "duration": 83
-  },
-  {
-   "filename": "gd-clod 5.png",
+   "filename": "gd-clod-big 4.png",
    "frame": {
     "x": 48,
-    "y": 24,
-    "w": 24,
-    "h": 24
+    "y": 48,
+    "w": 48,
+    "h": 48
    },
    "rotated": false,
    "trimmed": false,
    "spriteSourceSize": {
     "x": 0,
     "y": 0,
-    "w": 24,
-    "h": 24
+    "w": 48,
+    "h": 48
    },
    "sourceSize": {
-    "w": 24,
-    "h": 24
+    "w": 48,
+    "h": 48
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5
+   },
+   "duration": 83
+  },
+  {
+   "filename": "gd-clod-big 5.png",
+   "frame": {
+    "x": 96,
+    "y": 48,
+    "w": 48,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 48
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5
+   },
+   "duration": 83
+  },
+  {
+   "filename": "gd-clod-big 6.png",
+   "frame": {
+    "x": 0,
+    "y": 96,
+    "w": 48,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 48
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.5
+   },
+   "duration": 83
+  },
+  {
+   "filename": "gd-clod-big 7.png",
+   "frame": {
+    "x": 48,
+    "y": 96,
+    "w": 48,
+    "h": 48
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 48,
+    "h": 48
+   },
+   "sourceSize": {
+    "w": 48,
+    "h": 48
    },
    "pivot": {
     "x": 0.5,
@@ -159,23 +211,23 @@
  ],
  "meta": {
   "app": "PixelLab VFX Creator",
-  "image": "gd-clod.png",
+  "image": "gd-clod-big.png",
   "format": "RGBA8888",
   "size": {
-   "w": 72,
-   "h": 48
+   "w": 144,
+   "h": 144
   },
   "scale": "1",
   "anchor": {
    "kind": "origin",
-   "x": 12,
-   "y": 12
+   "x": 24,
+   "y": 24
   },
   "frameTags": [
    {
-    "name": "gd-clod",
+    "name": "gd-clod-big",
     "from": 0,
-    "to": 5,
+    "to": 7,
     "direction": "forward"
    }
   ]

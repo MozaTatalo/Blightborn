@@ -204,7 +204,7 @@ func _report() -> void:
 	_check("ferido: onda para os dois lados", int(_most.get(&"wave_rage_waves", 0)) == 2, _most)
 	_check("saindo da cova: 6 torrões", int(_most.get(&"burrow_clods", 0)) == 6, _most)
 	_check("jogando terra: 3 torrões", int(_most.get(&"toss_clods", 0)) == 3, _most)
-	_check("torrão mais longe cai perto de 256 px", _far_clod > 225.0 and _far_clod < 275.0, _far_clod)
+	_check("torrão mais longe cai perto de 304 px", _far_clod > 270.0 and _far_clod < 325.0, _far_clod)
 	_check("mortos chamados junto com a conjuração", _raise_cast >= 0 and _raise_cast == _raise_anim, [_raise_cast, _raise_anim])
 	_check("onda morre na beira da laje", _ledge_last > 700.0 and _ledge_last <= _ledge_end + 1.0, _ledge_last)
 	_check("boneco do cliente solta os mesmos desenhos", _echo.get("nascendo") == 0 and _echo.get("pazada") == 1
