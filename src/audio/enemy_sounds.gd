@@ -69,7 +69,7 @@ const OLDER: Dictionary[StringName, StringName] = {&"hit_meat": &"hit_flesh", &"
 ## do início da morte]. O tempo é o quadro em que o corpo encosta no chão na
 ## animação "dead" (Carcaça e derivados: quadro 5 a 10 qps; Coveiro: quadro 8 a 9 qps).
 const BODY_FALL: Dictionary[StringName, Array] = {
-	&"husk": [&"body_fall_dry", -3.0, 1.0, 0.50], &"digger": [&"body_fall_dry", -1.0, 0.9, 0.88],
+	&"husk": [&"body_thud", -3.0, 1.0, 0.50], &"digger": [&"body_thud", -1.0, 0.9, 0.88],
 	&"watcher": [&"body_fall_bone", -4.0, 1.0, 0.50], &"raider": [&"body_fall_armor", -4.0, 1.0, 0.50],
 	&"colossus": [&"body_fall_big", -1.0, 1.0, 0.52], &"mother": [&"body_fall_big", 0.0, 0.9, 0.55],
 }

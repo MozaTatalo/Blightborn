@@ -19,7 +19,7 @@ const PITCH_JITTER := 0.08
 ## habilidades e brasa com som único e fixo).
 const VARIED: Array[StringName] = [
 	&"swing", &"swing_heavy", &"hit", &"hit_heavy", &"hit_flesh", &"hit_bone", &"hit_armor",
-	&"hit_flesh_big", &"hit_meat", &"hit_meat_big", &"hit_enemy", &"hurt_impact", &"step_stone", &"step_dirt", &"step_wood", &"climb", &"land",
+	&"hit_flesh_big", &"hit_meat", &"hit_meat_big", &"hit_enemy", &"body_thud", &"hurt_impact", &"step_stone", &"step_dirt", &"step_wood", &"climb", &"land",
 	&"husk_claw", &"claw_bone", &"husk_death", &"husk_growl", &"spit", &"spawn", &"spawn_earth", &"watcher_shard",
 	&"shard_break", &"digger_shovel", &"digger_slam", &"digger_burrow", &"raider_hit",
 	&"colossus_roar", &"boss_stomp",
@@ -47,6 +47,7 @@ const ALIASES: Dictionary[StringName, StringName] = {
 const BORROWED: Dictionary[StringName, Array] = {
 	&"fire_dash": [&"fire_slash", 4],
 	&"hit_enemy": [&"hit_game_heavy", 6],  # acerto em inimigo (Italo escolheu)
+	&"body_thud": [&"body_drop", 2],  # corpo caindo no chão (Italo escolheu; um baque só)
 }
 
 ## Som sorteado entre versões de sons diferentes: id -> [[som, versão], ...].
