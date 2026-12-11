@@ -15,6 +15,7 @@ size = Vector2(26, 100)
 size = Vector2(52, 142)
 
 [node name="Executioner" instance=ExtResource("1_colossus")]
+temper = null
 voice = &"digger"
 spawn_time = 1.5
 lurk_range = 300.0

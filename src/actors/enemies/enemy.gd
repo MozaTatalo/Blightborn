@@ -13,6 +13,10 @@ signal died(enemy: Enemy)
 ## sala do servidor faz o que é dela (levantar os mortos).
 signal special_cast(special: StringName)
 
+## Marca no herói (meta) do quadro de física em que usou a última atadura: a
+## cabeça dos inimigos lê para reagir ([EnemyBrain]).
+const MENDED_META := &"mended_at"
+
 ## Animação em que o laço está esticado ([method is_pulling]).
 const PULL_ANIMATION := &"spit_mid"
 
@@ -314,6 +318,11 @@ func ward() -> MissionWard:
 		if found != null and not found.health.is_dead:
 			return found
 	return null
+
+
+## Quem está perseguindo (null sem alvo).
+func target() -> CharacterBody2D:
+	return _target if is_instance_valid(_target) else null
 
 
 ## Vetor (em tela) até o alvo. Chame só se [method has_target].

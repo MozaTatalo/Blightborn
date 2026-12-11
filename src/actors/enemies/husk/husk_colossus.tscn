@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://src/actors/enemies/husk/husk.tscn" id="1_husk"]
+[ext_resource type="Resource" path="res://src/actors/enemies/brain/colossus_temper.tres" id="90_temper"]
 [ext_resource type="Script" path="res://src/actors/enemies/states/enemy_roam_state.gd" id="2_roam"]
 
 [ext_resource type="Script" path="res://src/actors/enemies/moves/enemy_move.gd" id="9_move"]
@@ -18,6 +19,7 @@ size = Vector2(60, 106)
 radius = 24.0
 
 [node name="Colossus" instance=ExtResource("1_husk")]
+temper = ExtResource("90_temper")
 voice = &"colossus"
 move_speed = 40.0
 moves = Array[ExtResource("9_move")]([ExtResource("10_claws"), ExtResource("11_pounce"), ExtResource("12_spit")])

@@ -329,6 +329,8 @@ func use_bandage(player: ServerPlayer) -> void:
 	player.bandages -= 1
 	player.touch()
 	hero.health.heal(SupplyCatalog.BANDAGE_HEAL)
+	# Os bichos por perto percebem ([EnemyBrain]: fúria por chance).
+	hero.set_meta(Enemy.MENDED_META, Engine.get_physics_frames())
 	var buffer := _event(NetProtocol.EV_HEAL)
 	buffer.put_u16(player.id)
 	buffer.put_u16(SupplyCatalog.BANDAGE_HEAL)

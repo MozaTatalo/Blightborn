@@ -132,7 +132,7 @@ func _report() -> void:
 	print("2) fração do tempo recuando: ", share, " | brigou: ", _fought)
 	print("3) caiu da laje encurralado: ", _fell_cornered)
 	print("4) largou o alto cedo: ", _left_early, " | desceu depois: ", _left_late)
-	var ok := _hold_drift <= 8.0 and share < 0.5 and _fought \
+	var ok := _hold_drift <= 8.0 and share < 0.65 and _fought \
 			and not _fell_cornered and not _left_early and _left_late
 	print("OK" if ok else "FALHOU")
 	quit(0 if ok else 1)

@@ -50,11 +50,14 @@ func physics_update(delta: float) -> void:
 	if mind != null:
 		mind.update(delta, to_target)
 	# Cuspe pronto e alvo colado: recua para cuspir em vez de bater.
-	var back_off := 0.0 if mind != null else enemy.back_off(absf(to_target.x), delta)
-	if enemy.is_on_floor() and back_off == 0.0:
+	var ranged := mind != null and mind.keeps_distance()
+	var eager := mind != null and mind.eager()
+	var back_off := 0.0 if ranged or eager else enemy.back_off(absf(to_target.x), delta)
+	if enemy.is_on_floor() and back_off == 0.0 and not (mind != null and mind.waiting_downed()):
 		var move := enemy.pick_move(to_target)
 		if move != null:
-			_reaction_left -= delta
+			# Em fúria não hesita.
+			_reaction_left -= delta * (4.0 if eager else 1.0)
 			if _reaction_left <= 0.0:
 				transition_to(&"Attack", {"move": move})
 				return
@@ -70,15 +73,23 @@ func physics_update(delta: float) -> void:
 		# Onde quer ficar: na distância do golpe (com vaga) ou mais longe (esperando).
 		var side := signf(to_target.x) if absf(to_target.x) > 1.0 else enemy.strafe_sign
 		var want := back_off if back_off > 0.0 else enemy.stand_off(has_slot, absf(to_target.x))
-		if mind != null:
+		if ranged:
 			want = mind.goal_distance(absf(to_target.x))
+		elif mind != null:
+			if mind.waiting_downed():
+				want = enemy.stand_off(false, absf(to_target.x))
+			elif eager:
+				want = enemy.stand_off(true, absf(to_target.x))
+			if mind.post != 0.0:
+				# Dando a volta: o ponto fica do outro lado do alvo.
+				side = -mind.post
 		var goal_x := enemy.target_position().x - side * want
 		var offset := goal_x - enemy.global_position.x
 		direction = Vector2(signf(offset) if absf(offset) > ARRIVE_RADIUS else 0.0, 0.0)
 		direction.x += enemy.separation().x * 1.5
 		if mind != null and absf(direction.x) > 0.05 and not _may_step(mind, direction.x, side):
 			direction.x = 0.0
-		if not has_slot:
+		if not has_slot and not eager and (mind == null or mind.post == 0.0):
 			speed *= WAIT_SPEED_FACTOR
 	var target_speed := SideView.run_speed(direction, speed)
 	enemy.velocity.x = move_toward(enemy.velocity.x, target_speed, enemy.acceleration * delta)

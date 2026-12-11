@@ -12,6 +12,7 @@
 size = Vector2(72, 128)
 
 [node name="PlagueMother" instance=ExtResource("1_colossus")]
+temper = null
 voice = &"mother"
 move_speed = 48.0
 moves = Array[ExtResource("9_move")]([ExtResource("10_claws"), ExtResource("11_pounce"), ExtResource("12_rain"), ExtResource("13_volley")])

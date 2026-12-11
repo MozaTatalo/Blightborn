@@ -82,8 +82,12 @@ Pedido do Italo (2026-12-11): os inimigos têm que **parecer espertos**, e todo 
 - Os pesos ficam num `EnemyTemper` (`brain/*.tres`), apontado em `Enemy.temper`. Sem temperamento, vale a perseguição simples de antes.
 - O que ele olha hoje: distância e altura do alvo, se o tiro alcança e tem linha livre, parede ou beirada atrás, cansaço de recuar e há quanto tempo está sem tiro.
 - **Vigia** (primeiro a usar): dentro do alcance do tiro, para e atira; só recua se o herói entra no espaço dele, em passo curto; recuando mais de ~1,1 s seguido, planta o pé por 3 s e, com o herói colado, dá a estocada; nunca recua para fora de uma beirada nem salta para trás sem chão; não desce do alto atrás do herói antes de 4 s sem tiro possível.
-- Teste: `tools/tests/enemy_brain.gd`.
-- Próximas etapas: praga cercando e revezando, punir atadura por chance; decisão do Coveiro. Saqueador fica de fora até existir de verdade (Italo, 2026-12-11).
+- **Carcaça** (briga de perto, `husk_temper.tres`): com o bando todo de um lado, a de trás **dá a volta** para o outro lado do herói (uma por vez, 6 s de descanso entre tentativas); quando o herói usa a atadura por perto, 50% de chance de **fúria** por 2,2 s (vem sem hesitar, não recua para cuspir); com o herói **caído** (invulnerável), espera à distância em vez de bater no vazio.
+- **Colosso e Guardião** (`colossus_temper.tres`): não dão a volta (são lentos); fúria com 80% de chance; esperam o herói caído.
+- A atadura é instantânea, então a fúria é reação, não interrupção: o jogador sempre consegue se curar, mas paga com pressão.
+- Chefes (Coveiro, Carrasco, Mãe) e Saqueador ainda sem temperamento (`temper = null`). Saqueador fica de fora até existir de verdade (Italo, 2026-12-11).
+- Testes: `tools/tests/enemy_brain.gd` (Vigia) e `tools/tests/pack_tactics.gd` (bando).
+- Próxima etapa: decisão do Coveiro.
 
 ## Derrubada e ar
 Pedido do Italo em 2026-12-03: alguns golpes do herói derrubam o inimigo.

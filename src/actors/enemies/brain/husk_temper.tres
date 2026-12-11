@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="EnemyTemper" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/actors/enemies/brain/enemy_temper.gd" id="1_temper"]
+
+[resource]
+script = ExtResource("1_temper")
+keeps_distance = false
+holds_ground = false
+flanks = true
+heal_frenzy = 0.5
+waits_downed = true

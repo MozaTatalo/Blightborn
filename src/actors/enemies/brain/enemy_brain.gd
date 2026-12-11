@@ -35,15 +35,29 @@ var _stand_left: float = 0.0
 var _blind_time: float = 0.0
 var _release_left: float = 0.0
 var _approach: bool = false
+## Lado do alvo (-1 ou +1) para onde está dando a volta; 0 = não está.
+var post: float = 0.0
+var _flank_left: float = 0.0
+var _flank_rest: float = 0.0
+## Fúria (s que faltam) e a última atadura do alvo que já viu.
+var _frenzy_left: float = 0.0
+var _mend_seen: int = 0
+## Alvo no chão, levantando (não adianta bater).
+var _target_down: bool = false
 
 
 func _init(enemy: Enemy, temper: EnemyTemper) -> void:
 	_enemy = enemy
 	_temper = temper
+	# O bando não pensa todo no mesmo quadro.
+	_think_left = randf() * THINK_EVERY
 
 
 ## Chamado todo quadro de física pelo Chase, com o vetor até o alvo.
 func update(delta: float, to_target: Vector2) -> void:
+	if not _temper.keeps_distance:
+		_update_brawler(delta, to_target)
+		return
 	var away := _away(to_target)
 	var retreating := stance == Stance.RETREAT and _enemy.velocity.x * away > MOVING
 	if retreating:
@@ -77,6 +91,21 @@ func goal_distance(distance: float) -> float:
 	return distance
 
 
+## Briga de longe (segura a faixa do tiro) ou de perto.
+func keeps_distance() -> bool:
+	return _temper.keeps_distance
+
+
+## Em fúria: vem para cima sem hesitar (o alvo acabou de se curar).
+func eager() -> bool:
+	return _frenzy_left > 0.0
+
+
+## O alvo está caído e ele prefere esperar a bater no vazio.
+func waiting_downed() -> bool:
+	return _target_down and _temper.waits_downed
+
+
 ## Pode sair do piso em que está (descer de beirada) atrás do alvo?
 func may_leave_floor() -> bool:
 	return not _temper.holds_ground or _release_left > 0.0
@@ -86,6 +115,77 @@ func may_leave_floor() -> bool:
 func standing_ground() -> bool:
 	return _stand_left > 0.0
 
+
+# --- Briga de perto -------------------------------------------------------------
+
+func _update_brawler(delta: float, to_target: Vector2) -> void:
+	_frenzy_left = maxf(_frenzy_left - delta, 0.0)
+	_flank_rest = maxf(_flank_rest - delta, 0.0)
+	if post != 0.0:
+		_flank_left -= delta
+		var arrived := signf(-to_target.x) == post and absf(to_target.x) > 20.0
+		if arrived or _flank_left <= 0.0 or eager():
+			post = 0.0
+			_flank_rest = _temper.flank_rest
+	_think_left -= delta
+	if _think_left > 0.0:
+		return
+	_think_left = THINK_EVERY
+	var target := _enemy.target()
+	_target_down = _is_down(target)
+	_watch_mend(target, to_target)
+	if post == 0.0 and _temper.flanks and _flank_rest <= 0.0 and not eager() \
+			and _enemy.is_on_floor() and absf(to_target.y) <= _enemy.height_tolerance \
+			and _should_flank(target, to_target):
+		post = signf(to_target.x)
+		_flank_left = _temper.flank_timeout
+
+
+## O alvo usou a atadura agora? Sorteia a fúria uma vez por atadura.
+func _watch_mend(target: Node2D, to_target: Vector2) -> void:
+	var mend: int = target.get_meta(Enemy.MENDED_META, 0)
+	if mend == _mend_seen:
+		return
+	_mend_seen = mend
+	if absf(to_target.x) <= _temper.frenzy_range and randf() < _temper.heal_frenzy:
+		_frenzy_left = _temper.frenzy_time
+
+
+static func _is_down(target: Node2D) -> bool:
+	var hero := target as Hero
+	if hero == null or hero.state_machine == null:
+		return false
+	return hero.state_machine.get_current_state_name() in [&"Knockdown", &"GetUp"]
+
+
+## O bando está todo do meu lado e sou eu o de trás: vale dar a volta. Conta
+## como "do outro lado" quem já está indo para lá.
+func _should_flank(target: Node2D, to_target: Vector2) -> bool:
+	var my_side := signf(-to_target.x)
+	if my_side == 0.0:
+		return false
+	var mine := 0
+	var others := 0
+	for node: Node in Scope.nodes(_enemy, &"enemies"):
+		var ally := node as Enemy
+		if ally == null or ally == _enemy or ally.faction != _enemy.faction or ally.target() != target \
+				or ally.health.is_dead or absf(ally.global_position.y - _enemy.global_position.y) > 40.0:
+			continue
+		var side := signf(ally.global_position.x - target.global_position.x)
+		var ally_mind := ally.mind()
+		if ally_mind != null and ally_mind.post != 0.0:
+			side = ally_mind.post
+		if side != my_side:
+			others += 1
+			continue
+		mine += 1
+		# Quem dá a volta é o de trás; o da frente segue na briga.
+		if absf(ally.global_position.x - target.global_position.x) > absf(to_target.x):
+			return false
+	return mine >= others + 1
+
+
+# --- Briga de longe -------------------------------------------------------------
 
 func _plant() -> void:
 	_fatigue = 0.0

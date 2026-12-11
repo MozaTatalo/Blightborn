@@ -17,6 +17,7 @@ size = Vector2(28, 96)
 size = Vector2(64, 136)
 
 [node name="Gravedigger" instance=ExtResource("1_colossus")]
+temper = null
 voice = &"digger"
 spawn_time = 0.8
 move_speed = 72.0

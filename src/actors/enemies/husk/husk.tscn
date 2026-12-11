@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://src/actors/enemies/enemy.gd" id="1_enemy"]
+[ext_resource type="Resource" path="res://src/actors/enemies/brain/husk_temper.tres" id="90_temper"]
 [ext_resource type="Script" path="res://src/actors/enemies/enemy_sprite_visual.gd" id="2_visual"]
 [ext_resource type="Script" path="res://src/components/health_component.gd" id="3_health"]
 [ext_resource type="Script" path="res://src/components/hurtbox.gd" id="4_hurtbox"]
@@ -33,6 +34,7 @@ radius = 11.0
 collision_layer = 4
 collision_mask = 33
 script = ExtResource("1_enemy")
+temper = ExtResource("90_temper")
 spawn_time = 1.25
 moves = Array[ExtResource("13_move")]([ExtResource("14_claw"), ExtResource("15_pounce"), ExtResource("16_spit")])
 

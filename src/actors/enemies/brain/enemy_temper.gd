@@ -5,6 +5,11 @@ extends Resource
 ## lógica, só o que o designer ajusta. Cada inimigo aponta para o seu em
 ## [member Enemy.temper]; sem temperamento, vale a perseguição simples.
 
+## Briga de longe (Vigia): segura a faixa de conforto do tiro e recua de quem
+## chega. Desligado = briga de perto (Carcaça): a distância é a do golpe, e a
+## cabeça decide cerco, fúria e espera.
+@export var keeps_distance: bool = true
+
 @export_group("Faixa de conforto")
 ## Folga (px) para dentro do alcance mínimo do tiro: mais perto que isso, o
 ## alvo "entrou no espaço dele".
@@ -30,3 +35,19 @@ extends Resource
 @export var patience: float = 4.0
 ## Depois de desistir do posto, tempo (s) em que pode descer de beirada.
 @export var release_time: float = 6.0
+
+@export_group("Bando")
+## Dá a volta para o outro lado do alvo quando o bando está todo de um lado.
+@export var flanks: bool = false
+## Tempo máximo (s) tentando dar a volta, e descanso (s) até tentar de novo.
+@export var flank_timeout: float = 4.0
+@export var flank_rest: float = 6.0
+
+@export_group("Ler o alvo")
+## Chance (0 a 1) de entrar em fúria quando o alvo usa a atadura por perto:
+## por [member frenzy_time] s vem para cima sem hesitar.
+@export_range(0.0, 1.0, 0.05) var heal_frenzy: float = 0.0
+@export var frenzy_time: float = 2.2
+@export var frenzy_range: float = 260.0
+## Com o alvo caído (invulnerável), espera à distância em vez de bater no vazio.
+@export var waits_downed: bool = false

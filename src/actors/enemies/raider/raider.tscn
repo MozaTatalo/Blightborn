@@ -7,6 +7,7 @@
 [ext_resource type="Resource" path="res://src/actors/enemies/moves/pounce.tres" id="11_pounce"]
 
 [node name="Raider" instance=ExtResource("1_roamer")]
+temper = null
 voice = &"raider"
 faction = &"raider"
 moves = Array[ExtResource("9_move")]([ExtResource("10_claw"), ExtResource("11_pounce")])
