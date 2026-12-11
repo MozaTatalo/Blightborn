@@ -1,6 +1,7 @@
 extends Control
-## As quatro habilidades da classe, numa moldura de ferro logo abaixo das
-## barras de vida e mana (canto de cima à esquerda).
+## As quatro habilidades da classe, em casas de ferro de borda fina penduradas
+## por presilhas no fio de experiência, logo abaixo das barras de vida e mana
+## (canto de cima à esquerda).
 ##
 ## Cada casa mostra o ícone da habilidade (assets/ui/skills/<id>.png, do
 ## PixelLab), a tecla numa plaquinha embaixo, o nível em tracinhos, se há mana
@@ -14,17 +15,16 @@ extends Control
 ## pixel duro.
 
 const BACK := Color(0.04, 0.03, 0.03, 0.92)
-## Puxa o ferro da moldura para o tom (mais escuro e quente) da peça da vida.
-const IRON_TINT := Color(0.84, 0.78, 0.80)
 const PLATE := Color(0.07, 0.06, 0.07)
 const PLATE_RIM := Color(0.30, 0.29, 0.31)
 const FRAME_ART: Texture2D = preload("res://assets/ui/hud/skill_frame.png")
-## Canto de cima da moldura na tela e a escala da arte.
-const STRIP_AT := Vector2(4, 54)
-const SCALE := 0.59
+## Canto de cima da moldura na tela e a escala da arte. As presilhas (topo
+## da arte) abraçam o fio de experiência desenhado por [HudBars].
+const STRIP_AT := Vector2(55.0, 44.0 + 1.0 / 3.0)
+const SCALE := 0.827
 ## Vãos das casas, em pixels da arte (números de build_skill_frame.py).
 const HOLES: Array[Rect2] = [
-	Rect2(50, 14, 35, 35), Rect2(114, 14, 35, 35), Rect2(178, 14, 35, 35), Rect2(242, 14, 35, 35),
+	Rect2(5, 14, 25, 25), Rect2(42, 14, 25, 25), Rect2(79, 14, 25, 25), Rect2(116, 14, 25, 25),
 ]
 ## Tamanho do ícone na tela: 32 px da arte a dois terços.
 const ICON := Vector2(64.0 / 3.0, 64.0 / 3.0)
@@ -95,7 +95,7 @@ func _draw() -> void:
 func _draw_over() -> void:
 	if hero == null or hero.health.is_dead:
 		return
-	_over.draw_texture_rect(FRAME_ART, Rect2(STRIP_AT, FRAME_ART.get_size() * SCALE), false, IRON_TINT)
+	_over.draw_texture_rect(FRAME_ART, Rect2(STRIP_AT, FRAME_ART.get_size() * SCALE), false)
 	var skills := hero.hero_class.skills
 	var accent := hero.hero_class.trail_color
 	for index: int in mini(skills.size(), HOLES.size()):

@@ -1,5 +1,5 @@
 extends Control
-## Retrato, nome, nível e barras de vida, mana e experiência do herói
+## Retrato, nível e barras de vida, mana e experiência do herói
 ## (canto superior esquerdo). Também anuncia o nível novo no meio da tela.
 ##
 ## O retrato vem de [PortraitCatalog] pelo id do herói e treme junto com as
@@ -22,6 +22,8 @@ const XP := Color(0.80, 0.66, 0.30)
 const LEVEL_SHOUT := 2.6
 const GHOST_DELAY := 0.45
 const NAME := Color(0.82, 0.78, 0.70)
+## Fio de ferro em volta da experiência (a haste das casas de habilidade).
+const XP_RIM := Color(0.27, 0.25, 0.27)
 const XP_BACK := Color(0.03, 0.02, 0.02, 0.95)
 ## Canto de cima da peça da HUD (moldura + barras) na tela.
 const HUD_AT := Vector2(2, 2)
@@ -30,7 +32,7 @@ const LEVEL := Color(0.95, 0.82, 0.45)
 const MARK_STEP := 25.0
 
 @export var hero: Hero
-@export var xp_size: Vector2 = Vector2(44, 3)
+@export var xp_size: Vector2 = Vector2(107, 3)
 
 var _ghost_ratio: float = 1.0
 var _ghost_wait: float = 0.0
@@ -38,7 +40,7 @@ var _shake: float = 0.0
 ## Aviso de nível novo: 1 quando sobe, escoa até 0.
 var _level_flash: float = 0.0
 ## Distância (px) da ponta da barra de mana até as brasas.
-const SIGNATURE_GAP := 34.0
+const SIGNATURE_GAP := 38.0
 var _font: Font
 
 
@@ -100,11 +102,13 @@ func _draw() -> void:
 	HudOrnate.draw_value(self, "health", corner, _font, hero.health.current_health, hero.health.max_health)
 	HudOrnate.draw_value(self, "mana", corner, _font, floori(mana_now), roundi(hero.mana.max_mana))
 
-	# Experiência: um fio fino sob a mana; enche até o próximo nível.
+	# Experiência: um fio fino sob a mana; enche até o próximo nível. É nele
+	# que as casas de habilidade se penduram (ver [SkillBar]).
 	var mana_tube := HudOrnate.tube("mana", corner)
 	var xp_rect := Rect2(Vector2(mana_tube.position.x, mana_tube.end.y + 6.0), xp_size)
 	var xp_needed := HeroProgress.xp_needed(hero.data.id)
 	var xp_ratio := float(HeroProgress.xp(hero.data.id)) / xp_needed if xp_needed > 0 else 1.0
+	draw_rect(xp_rect.grow(0.5), XP_RIM)
 	draw_rect(xp_rect, XP_BACK)
 	draw_rect(Rect2(xp_rect.position + Vector2.ONE, Vector2((xp_size.x - 2.0) * xp_ratio, xp_size.y - 2.0)),
 		XP.lerp(Color.WHITE, _level_flash))
@@ -113,10 +117,6 @@ func _draw() -> void:
 	HudSignature.draw(self, Vector2(mana_tube.end.x + SIGNATURE_GAP, mana_tube.get_center().y - HudSignature.SIZE * 0.5),
 		hero.signature, _font, Controls.skill_key(slot))
 
-	# Nome e classe na linha do fio de experiência (as habilidades ficam logo
-	# abaixo, ver [SkillBar]).
-	var label := "%s · %s" % [hero.data.display_name.to_upper(), hero.hero_class.title.to_upper()]
-	var name_at := Vector2(xp_rect.end.x + 5.0, xp_rect.get_center().y + 2.5)
 	if _level_flash > 0.0 and not _banner_busy():
 		var shout := "NÍVEL %d" % HeroProgress.level(hero.data.id)
 		var shout_at := Vector2(0, 118)
@@ -126,8 +126,6 @@ func _draw() -> void:
 		if free > 0:
 			var hint := "%d ponto%s para gastar na santa" % [free, "" if free == 1 else "s"]
 			draw_string(_font, shout_at + Vector2(0, 12), hint, HORIZONTAL_ALIGNMENT_CENTER, size.x, 8, Color(NAME, _level_flash))
-	draw_string(_font, name_at + Vector2.ONE, label, HORIZONTAL_ALIGNMENT_LEFT, 260, 7, Color(0, 0, 0, 0.8))
-	draw_string(_font, name_at, label, HORIZONTAL_ALIGNMENT_LEFT, 260, 7, NAME)
 	# Modo Deus ligado (teste): lembrete discreto acima da vida.
 	if hero.health.undying:
 		var god_at := Vector2(HudOrnate.tube("health", corner).position.x + 4.0, corner.y + 16.0)
