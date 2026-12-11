@@ -16,9 +16,9 @@ const SICK := Color(0.56, 0.74, 0.24)
 const BLOOD := Color(0.74, 0.13, 0.10)
 const BACK := Color(0.05, 0.04, 0.06)
 ## Pedaço do ferro da HUD que serve de medalhão, e o vão dele (px da arte).
-const MEDALLION := Rect2(0, 0, 104, 122)
-const HOLE := Rect2(23, 28, 68, 66)
-const SCALE := 0.26
+const MEDALLION := Rect2(0, 0, 104, 124)
+const HOLE := Rect2(32, 35, 56, 54)
+const SCALE := 0.316
 const BAND_NAMES: Array[String] = ["Contida", "Disputada", "Tomada"]
 const _POINTS := 28
 

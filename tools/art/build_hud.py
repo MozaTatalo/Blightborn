@@ -1,18 +1,20 @@
 """Monta a HUD do herói a partir da arte gerada no PixelLab.
 
 Entrada (art_src/ui/hud):
-  hud_pixellab.png   a peça inteira em ferro escuro: medalhão do retrato com
-                     espinhos no topo, engastes redondos pequenos (só um fica) e as
-                     duas barras finas (vida em cima, mana embaixo), tudo com
-                     o miolo vazado.
+  hud_pixellab.png   a peça inteira em ferro escuro: medalhão redondo do
+                     retrato com espinhos, um engaste pequeno (nível), as
+                     duas barras com ponta de lança (vida em cima, mana
+                     embaixo) e quatro casas de borda fina penduradas por
+                     presilhas sob a mana (habilidades), tudo com o miolo
+                     vazado.
   fill_pixellab.png  folha antiga de onde sai só o líquido vermelho.
 
 Saída (assets/ui/hud), todas na mesma tela:
   hud_frame.png      o ferro
   health_full.png    líquido da vida        health_empty.png  canal vazio
   mana_full.png      líquido da mana (azul) mana_empty.png    canal vazio
-e imprime onde ficam o retrato, os engastes e o trecho útil de cada barra:
-copiar para as constantes de src/ui/hud/hud_ornate.gd.
+e imprime onde ficam o retrato, o engaste, o trecho útil de cada barra e as
+casas: copiar para BOXES em src/ui/hud/hud_ornate.gd.
 
 Precisa de numpy, Pillow e scipy.
 
@@ -29,44 +31,19 @@ ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "art_src/ui/hud"
 OUT = ROOT / "assets/ui/hud"
 
-# O medalhão veio esticado para os lados (oval): as colunas até aqui são
-# apertadas pela metade e ele vira círculo.
-MEDALLION_UNTIL = 206
-MEDALLION_SQUEEZE = 0.5
-# Trecho liso das barras (colunas da folha original) tirado para encurtá-las.
-BAR_CUT = (300, 440)
 # Líquido vermelho na folha antiga (x0, y0, x1, y1).
 FILL_BOX = (120, 87, 590, 108)
-# A peça veio com dois engastes pequenos; só o da esquerda fica (nível do
-# herói). O de baixo é apagado e o aro do medalhão por baixo dele é refeito
-# com um trecho limpo do próprio aro, girado em volta do centro.
-DROP_SLOT_MARGIN = 9.0
-RIM_PATCH_TURN = -0.8  # radianos: de onde vem o trecho limpo
-RIM_PROBE_ANGLE = 0.8  # direção limpa usada para medir o raio de fora do aro
+# O engaste pequeno (nível) veio com o miolo pintado de preto em vez de
+# vazado: é a mancha preta redonda deste tamanho (lado, em pixels).
+LEVEL_SIDE = (9, 18)
+LEVEL_DARK = 26
+ALPHA_MIN = 40
+# Linha de um vão de barra só conta com esta fração da largura da maior.
+BAR_ROW_MIN = 0.6
+IRON_DARK = (11, 2, 9, 255)
 
 # Giro de matiz que leva o vermelho do sangue ao azul da mana.
 MANA_HUE_SHIFT = 0.62
-
-
-def _resize(image: Image.Image, size: tuple[int, int]) -> Image.Image:
-    """Reduz sem franja escura na borda (cor pré-multiplicada pelo alfa)."""
-    data = np.array(image).astype(np.float32) / 255.0
-    data[..., :3] *= data[..., 3:4]
-    small = np.array(Image.fromarray((data * 255).astype(np.uint8)).resize(size, Image.LANCZOS)).astype(np.float32) / 255.0
-    alpha = np.maximum(small[..., 3:4], 1e-4)
-    small[..., :3] = np.clip(small[..., :3] / alpha, 0, 1)
-    return Image.fromarray((small * 255).astype(np.uint8))
-
-
-def _layout(sheet: Image.Image) -> Image.Image:
-    """Medalhão redondo e barras mais curtas."""
-    left = sheet.crop((0, 0, MEDALLION_UNTIL, sheet.height))
-    left = _resize(left, (round(MEDALLION_UNTIL * MEDALLION_SQUEEZE), sheet.height))
-    out = Image.new("RGBA", (left.width + BAR_CUT[0] - MEDALLION_UNTIL + sheet.width - BAR_CUT[1], sheet.height))
-    out.paste(left, (0, 0))
-    out.paste(sheet.crop((MEDALLION_UNTIL, 0, BAR_CUT[0], sheet.height)), (left.width, 0))
-    out.paste(sheet.crop((BAR_CUT[1], 0, sheet.width, sheet.height)), (left.width + BAR_CUT[0] - MEDALLION_UNTIL, 0))
-    return out.crop(out.getbbox())
 
 
 def _holes(frame: np.ndarray) -> list[np.ndarray]:
@@ -84,31 +61,16 @@ def _box(mask: np.ndarray) -> list[int]:
     return [int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1]
 
 
-def _drop_slot(frame: np.ndarray, portrait: np.ndarray, slot: np.ndarray) -> np.ndarray:
-    """Apaga um engaste pequeno e refaz o aro do medalhão por baixo dele."""
-    box = _box(portrait)
-    cx, cy = (box[0] + box[2]) / 2.0, (box[1] + box[3]) / 2.0
-    sbox = _box(slot)
-    sx, sy = (sbox[0] + sbox[2]) / 2.0, (sbox[1] + sbox[3]) / 2.0
-    reach = max(sbox[2] - sbox[0], sbox[3] - sbox[1]) / 2.0 + DROP_SLOT_MARGIN
-    # Raio de fora do aro, medido numa direção sem enfeites.
-    outer = (box[2] - box[0]) / 2.0
-    while frame[round(cy + np.sin(RIM_PROBE_ANGLE) * (outer + 1)), round(cx + np.cos(RIM_PROBE_ANGLE) * (outer + 1)), 3] > 128:
-        outer += 1.0
-    out = frame.copy()
-    cos, sin = np.cos(RIM_PATCH_TURN), np.sin(RIM_PATCH_TURN)
-    height, width = frame.shape[:2]
-    for y in range(height):
-        for x in range(width):
-            if np.hypot(x + 0.5 - sx, y + 0.5 - sy) > reach or portrait[y, x]:
-                continue
-            dx, dy = x + 0.5 - cx, y + 0.5 - cy
-            if np.hypot(dx, dy) > outer + 0.5:
-                out[y, x] = 0
-                continue
-            fx, fy = cx + dx * cos - dy * sin, cy + dx * sin + dy * cos
-            out[y, x] = frame[int(fy), int(fx)]
-    return out
+def _level_slot(frame: np.ndarray) -> list[int]:
+    """Caixa do miolo preto do engaste pequeno."""
+    dark = (frame[..., 3] > 200) & (frame[..., :3].max(axis=2) < LEVEL_DARK)
+    labels, count = ndimage.label(dark)
+    for index in range(1, count + 1):
+        box = _box(labels == index)
+        width, height = box[2] - box[0], box[3] - box[1]
+        if LEVEL_SIDE[0] <= width <= LEVEL_SIDE[1] and abs(width - height) <= 2 and (labels == index).sum() > 0.6 * width * height:
+            return box
+    raise SystemExit("engaste do nível não encontrado")
 
 
 def _liquid(fill: Image.Image, hole: np.ndarray) -> Image.Image:
@@ -139,31 +101,45 @@ def _shift_red(image: Image.Image, shift: float) -> Image.Image:
     return Image.fromarray(data)
 
 
+def _rect(box: list[int]) -> str:
+    return "Rect2(%d, %d, %d, %d)" % (box[0], box[1], box[2] - box[0], box[3] - box[1])
+
+
 def build() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    frame_image = _layout(Image.open(SRC / "hud_pixellab.png").convert("RGBA"))
+    sheet = Image.open(SRC / "hud_pixellab.png").convert("RGBA")
+    data = np.array(sheet)
+    data[data[..., 3] <= ALPHA_MIN] = 0
+    sheet = Image.fromarray(data)
+    frame_image = sheet.crop(sheet.getbbox())
     frame = np.array(frame_image)
     holes = _holes(frame)
-    # O maior vão é o retrato; os dois compridos, as barras; os dois
-    # pequenos, os engastes (esquerda e embaixo).
+    # O maior vão é o retrato; os dois compridos, as barras (vida em cima);
+    # os quadrados, as casas de habilidade, da esquerda para a direita.
     portrait = holes[0]
     wide = sorted((h for h in holes[1:] if _box(h)[2] - _box(h)[0] > 3 * (_box(h)[3] - _box(h)[1])), key=lambda h: _box(h)[1])
-    small = sorted((h for h in holes[1:] if not any(h is w for w in wide)), key=lambda h: _box(h)[0])
+    square = sorted((h for h in holes[1:] if not any(h is w for w in wide)), key=lambda h: _box(h)[0])
     fill = Image.open(SRC / "fill_pixellab.png").convert("RGBA").crop(FILL_BOX)
     print("size", frame_image.size)
-    print("portrait", _box(portrait))
-    frame = _drop_slot(frame, portrait, small[1])
-    frame_image = Image.fromarray(frame)
-    print("slot", _box(small[0]))
+    print('"portrait": %s,' % _rect(_box(portrait)))
+    print('"slot": %s,' % _rect(_level_slot(frame)))
     for name, hole in zip(("health", "mana"), wide):
+        # Um vão de barra pode vir com uma rebarba (frestas da presilha):
+        # só valem as linhas largas; a rebarba é tapada de ferro escuro.
+        rows = hole.sum(axis=1)
+        burr = hole & (rows < BAR_ROW_MIN * rows.max())[:, None]
+        hole = hole & ~burr
+        frame[burr] = IRON_DARK
         liquid = _liquid(fill, hole)
         empty = _empty(liquid)
         if name == "mana":
             liquid = _shift_red(liquid, MANA_HUE_SHIFT)
         liquid.save(OUT / f"{name}_full.png")
         empty.save(OUT / f"{name}_empty.png")
-        print(name, _box(hole))
-    frame_image.save(OUT / "hud_frame.png")
+        print('"%s": %s,' % (name, _rect(_box(hole))))
+    for index, hole in enumerate(square):
+        print('"skill_%d": %s,' % (index, _rect(_box(hole))))
+    Image.fromarray(frame).save(OUT / "hud_frame.png")
 
 
 if __name__ == "__main__":

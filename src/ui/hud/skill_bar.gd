@@ -1,7 +1,7 @@
 extends Control
-## As quatro habilidades da classe, em casas de ferro de borda fina penduradas
-## por presilhas no fio de experiência, logo abaixo das barras de vida e mana
-## (canto de cima à esquerda).
+## As quatro habilidades da classe, nas casas de ferro penduradas sob a barra
+## de mana (canto de cima à esquerda). As casas fazem parte da peça da HUD
+## ([HudOrnate], desenhada por [HudBars]); aqui entra o que vai dentro.
 ##
 ## Cada casa mostra o ícone da habilidade (assets/ui/skills/<id>.png, do
 ## PixelLab), a tecla numa plaquinha embaixo, o nível em tracinhos, se há mana
@@ -9,25 +9,12 @@ extends Control
 ## que faltam). Ao soltar, o nome da habilidade aparece embaixo no meio da
 ## tela; a suprema (IV) ganha uma entrada com o retrato do herói.
 ##
-## A moldura vem de tools/art/build_skill_frame.py ([constant HOLES] são os
-## vãos que ele imprime). O ferro é arte fina e entra reduzido com filtro
-## liso, numa camada por cima ([member _over]); os ícones ficam por baixo, em
-## pixel duro.
+## Fundo e ícone ficam por baixo do ferro da peça (este nó desce uma camada);
+## níveis, recarga e teclas vão por cima ([member _over]).
 
 const BACK := Color(0.04, 0.03, 0.03, 0.92)
 const PLATE := Color(0.07, 0.06, 0.07)
 const PLATE_RIM := Color(0.30, 0.29, 0.31)
-const FRAME_ART: Texture2D = preload("res://assets/ui/hud/skill_frame.png")
-## Canto de cima da moldura na tela e a escala da arte. As presilhas (topo
-## da arte) abraçam o fio de experiência desenhado por [HudBars].
-const STRIP_AT := Vector2(55.0, 44.0 + 1.0 / 3.0)
-const SCALE := 0.827
-## Vãos das casas, em pixels da arte (números de build_skill_frame.py).
-const HOLES: Array[Rect2] = [
-	Rect2(5, 14, 25, 25), Rect2(42, 14, 25, 25), Rect2(79, 14, 25, 25), Rect2(116, 14, 25, 25),
-]
-## Tamanho do ícone na tela: 32 px da arte a dois terços.
-const ICON := Vector2(64.0 / 3.0, 64.0 / 3.0)
 ## Altura (a contar de baixo) do nome da habilidade ao soltar.
 const NAME_FROM_BOTTOM := 52.0
 const OFF := Color(0.36, 0.34, 0.32)
@@ -57,9 +44,10 @@ var _over: Control
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_font = ThemeDB.fallback_font
+	z_index = -1
 	_over = Control.new()
 	_over.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_over.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_over.z_index = 2
 	_over.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_over.draw.connect(_draw_over)
 	add_child(_over)
@@ -80,7 +68,7 @@ func _draw() -> void:
 	if hero == null or hero.health.is_dead:
 		return
 	var skills := hero.hero_class.skills
-	for index: int in mini(skills.size(), HOLES.size()):
+	for index: int in mini(skills.size(), HudOrnate.SKILL_SLOTS):
 		_draw_slot(_icon_rect(index), hero.skill_at(index), index)
 	if _name_left > 0.0 and _shown != null:
 		var alpha := minf(_name_left / 0.3, 1.0)
@@ -95,12 +83,11 @@ func _draw() -> void:
 func _draw_over() -> void:
 	if hero == null or hero.health.is_dead:
 		return
-	_over.draw_texture_rect(FRAME_ART, Rect2(STRIP_AT, FRAME_ART.get_size() * SCALE), false)
 	var skills := hero.hero_class.skills
 	var accent := hero.hero_class.trail_color
-	for index: int in mini(skills.size(), HOLES.size()):
+	for index: int in mini(skills.size(), HudOrnate.SKILL_SLOTS):
 		var skill := hero.skill_at(index)
-		var rect := _icon_rect(index).grow(-0.5)
+		var rect := _icon_rect(index).grow(-0.75)
 		var cooldown := hero.skill_cooldown_left(index)
 		var ready := hero.skill_ready(index)
 		_draw_level(rect, skill, accent)
@@ -116,14 +103,10 @@ func _draw_over() -> void:
 		_draw_key(rect, index, ready)
 
 
-## Onde o ícone da casa [param index] cai na tela: centrado no vão da moldura
-## e um fio maior que ele (o ferro morde a borda). Preso a terços de pixel:
-## na tela cheia (3x) o ícone de 32 px vira 64 px exatos, sem borrar.
+## O vão da casa [param index] na peça da HUD ([HudOrnate]), um fio maior:
+## o ícone entra por baixo do ferro, que é desenhado depois por [HudBars].
 func _icon_rect(index: int) -> Rect2:
-	var hole: Rect2 = HOLES[index]
-	var center := STRIP_AT + hole.get_center() * SCALE
-	var at := ((center - ICON * 0.5) * 3.0).round() / 3.0
-	return Rect2(at, ICON)
+	return HudOrnate.skill_box(index, HudOrnate.corner).grow(0.75)
 
 
 ## Nível da habilidade: uma marca por nível possível, acesa até o atual.

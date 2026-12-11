@@ -22,7 +22,7 @@ const XP := Color(0.80, 0.66, 0.30)
 const LEVEL_SHOUT := 2.6
 const GHOST_DELAY := 0.45
 const NAME := Color(0.82, 0.78, 0.70)
-## Fio de ferro em volta da experiência (a haste das casas de habilidade).
+## Fio de ferro em volta da experiência.
 const XP_RIM := Color(0.27, 0.25, 0.27)
 const XP_BACK := Color(0.03, 0.02, 0.02, 0.95)
 ## Canto de cima da peça da HUD (moldura + barras) na tela.
@@ -32,7 +32,7 @@ const LEVEL := Color(0.95, 0.82, 0.45)
 const MARK_STEP := 25.0
 
 @export var hero: Hero
-@export var xp_size: Vector2 = Vector2(107, 3)
+@export var xp_height: float = 3.0
 
 var _ghost_ratio: float = 1.0
 var _ghost_wait: float = 0.0
@@ -40,7 +40,10 @@ var _shake: float = 0.0
 ## Aviso de nível novo: 1 quando sobe, escoa até 0.
 var _level_flash: float = 0.0
 ## Distância (px) da ponta da barra de mana até as brasas.
-const SIGNATURE_GAP := 38.0
+const SIGNATURE_GAP := 22.0
+## Distância (px) do pé das casas de habilidade até o fio de experiência
+## (as plaquinhas das teclas ficam no meio).
+const XP_DROP := 10.0
 var _font: Font
 
 
@@ -76,6 +79,7 @@ func _draw() -> void:
 		return
 	var shake := Vector2(randf_range(-2, 2), randf_range(-2, 2)).round() * _shake
 	var corner := HUD_AT + shake
+	HudOrnate.corner = corner
 	var accent := hero.data.glow_color
 	if _shake > 0.05:
 		accent = accent.lerp(HEALTH.lightened(0.3), _shake)
@@ -102,15 +106,17 @@ func _draw() -> void:
 	HudOrnate.draw_value(self, "health", corner, _font, hero.health.current_health, hero.health.max_health)
 	HudOrnate.draw_value(self, "mana", corner, _font, floori(mana_now), roundi(hero.mana.max_mana))
 
-	# Experiência: um fio fino sob a mana; enche até o próximo nível. É nele
-	# que as casas de habilidade se penduram (ver [SkillBar]).
+	# Experiência: um fio fino sob as casas de habilidade, da largura delas;
+	# enche até o próximo nível.
 	var mana_tube := HudOrnate.tube("mana", corner)
-	var xp_rect := Rect2(Vector2(mana_tube.position.x, mana_tube.end.y + 6.0), xp_size)
+	var first := HudOrnate.skill_box(0, corner)
+	var last := HudOrnate.skill_box(HudOrnate.SKILL_SLOTS - 1, corner)
+	var xp_rect := Rect2(Vector2(first.position.x, first.end.y + XP_DROP), Vector2(last.end.x - first.position.x, xp_height))
 	var xp_needed := HeroProgress.xp_needed(hero.data.id)
 	var xp_ratio := float(HeroProgress.xp(hero.data.id)) / xp_needed if xp_needed > 0 else 1.0
 	draw_rect(xp_rect.grow(0.5), XP_RIM)
 	draw_rect(xp_rect, XP_BACK)
-	draw_rect(Rect2(xp_rect.position + Vector2.ONE, Vector2((xp_size.x - 2.0) * xp_ratio, xp_size.y - 2.0)),
+	draw_rect(Rect2(xp_rect.position + Vector2.ONE, Vector2((xp_rect.size.x - 2.0) * xp_ratio, xp_rect.size.y - 2.0)),
 		XP.lerp(Color.WHITE, _level_flash))
 	# Recurso próprio do herói (Brasa do Aurélio): logo depois da ponta da mana.
 	var slot := hero.signature.data.awakened_slot if hero.signature.is_active() else 0
