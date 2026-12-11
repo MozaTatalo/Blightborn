@@ -9,7 +9,7 @@ extends SceneTree
 const AT := 30
 const NEAR_AT := 150
 const STEPS := 330
-const GALLOWS := Vector2(54.0 - 12.0, 0.0)
+const GALLOWS := Vector2(60.0 - 12.0, 0.0)
 
 var _frame: int = 0
 var _hero: Node2D

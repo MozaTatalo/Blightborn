@@ -22,6 +22,13 @@ const WALL_GAP := 6.0
 ## Laje de pedra: espessura (px) e sombra de baixo.
 const LEDGE_THICKNESS := 14.0
 const SINK := 1.0
+## Pilar debaixo de laje a céu aberto: quanto é mais estreito que ela de
+## cada lado (px) e o véu que o joga para o fundo.
+const PIER_INSET := 12.0
+const PIER_SHADE := Color(0.02, 0.02, 0.04, 0.28)
+## Laje mais larga que isto leva dois pilares, desta largura (px).
+const PIER_WIDE := 110.0
+const PIER_WIDTH := 34.0
 const EDGE := Color(0.03, 0.03, 0.04)
 ## Na camada da frente, quanto do topo de cada maciço fica de fora (px): pés
 ## e miudezas que afundam um pouco no piso continuam à mostra.
@@ -58,6 +65,8 @@ func _draw() -> void:
 		# Laje solta: a face de baixo fica em sombra.
 		if solid.end.y < 0.0:
 			draw_rect(Rect2(solid.position.x, solid.end.y - 2.0, solid.size.x, 2.0), EDGE)
+			if not front and not _has_wall_behind(solid):
+				_draw_pier(solid)
 	if front:
 		return
 	for platform: Dictionary in _layout.platforms:
@@ -166,6 +175,8 @@ func _draw_brace(at: float, top: float, side: float) -> void:
 ## a face de baixo em sombra, sem nenhum esteio.
 func _draw_ledge(x: float, top: float, width: float) -> void:
 	var rect := Rect2(x, top, width, LEDGE_THICKNESS)
+	if not _has_wall_behind(rect):
+		_draw_pier(rect)
 	# A sombra que a laje joga na parede, para ela sair da parede e não boiar.
 	draw_rect(Rect2(x + 3.0, rect.end.y, width - 3.0, 4.0), Color(0.0, 0.0, 0.0, 0.35))
 	_fill(BLOCK, rect)
@@ -173,6 +184,64 @@ func _draw_ledge(x: float, top: float, width: float) -> void:
 	draw_rect(Rect2(x, rect.end.y - 2.0, width, 2.0), EDGE)
 	draw_rect(Rect2(x, top, 1.0, LEDGE_THICKNESS), EDGE)
 	draw_rect(Rect2(x + width - 1.0, top, 1.0, LEDGE_THICKNESS), EDGE)
+
+
+## A laje tem de onde sair: a parede do fundo passa atrás dela ou uma das
+## pontas encosta num maciço.
+func _has_wall_behind(rect: Rect2) -> bool:
+	for wall: Rect2 in _layout.back_walls:
+		if wall.has_point(rect.get_center()):
+			return true
+	return _against_wall(rect.position.x - WALL_GAP, rect.position.y) \
+		or _against_wall(rect.end.x + WALL_GAP, rect.position.y)
+
+
+## A céu aberto não há parede de onde a laje saia: ela vira o topo de um
+## pilar de alvenaria em ruína que desce até o chão, mais estreito que ela
+## e escurecido (fica atrás de quem passa). Sem isso a laje boiava no céu
+## (Italo, 2026-12-11).
+func _draw_pier(slab: Rect2) -> void:
+	var below := _support_below(slab.get_center().x, slab.end.y)
+	if below == INF:
+		return
+	var bottom := below - slab.end.y
+	if bottom <= 0.0:
+		return
+	# Laje curta: um pilar só. Laje comprida: um em cada ponta (um maciço
+	# do tamanho dela viraria um prédio preto no meio do céu).
+	var shafts: Array[Rect2] = []
+	if slab.size.x <= PIER_WIDE:
+		shafts.append(Rect2(slab.position.x + PIER_INSET, slab.end.y, slab.size.x - PIER_INSET * 2.0, bottom))
+	else:
+		shafts.append(Rect2(slab.position.x + PIER_INSET, slab.end.y, PIER_WIDTH, bottom))
+		shafts.append(Rect2(slab.end.x - PIER_INSET - PIER_WIDTH, slab.end.y, PIER_WIDTH, bottom))
+	for shaft: Rect2 in shafts:
+		var foot := _support_below(shaft.get_center().x, slab.end.y)
+		if foot == INF:
+			continue
+		shaft.size.y = foot - slab.end.y
+		if not _is_solid_top(shaft.get_center().x, foot):
+			# Em cima de tabuado não vai pilar de pedra: um esteio de madeira.
+			var post := roundf(shaft.get_center().x - POST.get_width() * 0.5)
+			draw_texture_rect(POST, Rect2(post, slab.end.y, POST.get_width(), shaft.size.y), true)
+			continue
+		_fill(BLOCK, shaft)
+		# O capitel: uma fiada um pouco mais larga debaixo da laje.
+		var collar := Rect2(shaft.position.x - 4.0, slab.end.y, shaft.size.x + 8.0, minf(8.0, shaft.size.y))
+		_fill(BLOCK, collar)
+		draw_rect(shaft, PIER_SHADE)
+		draw_rect(collar, PIER_SHADE)
+		draw_rect(Rect2(shaft.position.x, shaft.position.y, 1.0, shaft.size.y), EDGE)
+		draw_rect(Rect2(shaft.end.x - 1.0, shaft.position.y, 1.0, shaft.size.y), EDGE)
+		draw_rect(Rect2(collar.position.x, collar.end.y - 1.0, collar.size.x, 1.0), EDGE)
+
+
+## O apoio na altura [param y] debaixo de [param x] é maciço (e não tábua).
+func _is_solid_top(x: float, y: float) -> bool:
+	for solid: Rect2 in _solids:
+		if x >= solid.position.x and x <= solid.end.x and is_equal_approx(solid.position.y, y):
+			return true
+	return false
 
 
 ## Há maciço (ou a borda da sala) encostado no ponto, à altura do tabuado.

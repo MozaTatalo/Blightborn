@@ -1,20 +1,20 @@
 class_name RoomGate
 extends StaticBody2D
-## A grade que fecha a passagem da frente de uma sala de missão até o
-## último morador cair. É parede enquanto está descida; aberta, sobe e
-## some, e a parede recua para o fundo do vão: dá para entrar nele e
+## O portão levadiço que fecha a passagem da frente de uma sala de raid até
+## o último morador cair. É parede enquanto está descido; aberto, a grade
+## sobe para dentro do arco e fica lá, e a parede recua para o fundo do vão: dá para entrar nele e
 ## esperar o grupo, mas não para sair andando.
 ##
 ## [param rect] é o vão da passagem, em coordenadas da sala. No servidor só
 ## a colisão importa ([member collision_only]).
 
-const IRON := Color(0.16, 0.15, 0.17)
-const IRON_LIGHT := Color(0.34, 0.33, 0.36)
-const RUST := Color(0.36, 0.2, 0.12)
+## A grade do portão levadiço, quadro a quadro: do chão (0) até erguida
+## (último). Feita por tools/art/gen_raid_gate.py a partir da fachada
+## [code]gate_raid[/code]; cada quadro tem o tamanho da fachada.
+const SHEET := preload("res://assets/stage/raid_gate.png")
+const FRAMES := 10
 ## Tempo (s) que a grade leva para subir.
-const RISE_TIME := 0.7
-## Quanto a grade entra na sala além da parede (px), para se ver de frente.
-const INSET := 10.0
+const RISE_TIME := 1.1
 
 var collision_only: bool = false
 
@@ -65,23 +65,13 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	if collision_only or _risen >= 1.0:
+	if collision_only:
 		return
-	# A grade fica na boca do vão, do lado de dentro da sala.
-	var x := _rect.end.x + 2.0 if _rect.end.x <= 0.0 else _rect.position.x - INSET
-	var top := _rect.position.y
-	var height := _rect.size.y * (1.0 - _risen)
-	var bars := 4
-	for index: int in bars:
-		var bar_x := x + index * 3.0
-		draw_rect(Rect2(bar_x, top, 2.0, height), IRON)
-		draw_rect(Rect2(bar_x, top, 1.0, height), IRON_LIGHT if index % 2 == 0 else RUST)
-	# Travessas.
-	var rung := top + 10.0
-	while rung < top + height - 4.0:
-		draw_rect(Rect2(x - 1.0, rung, bars * 3.0 + 1.0, 2.0), IRON)
-		rung += 22.0
-	# As pontas de baixo.
-	if height > 6.0:
-		for index: int in bars:
-			draw_rect(Rect2(x + index * 3.0, top + height - 3.0, 2.0, 3.0), RUST)
+	# A grade desliza dentro do arco da fachada (a mesma peça, cortada pela
+	# borda da sala): o quadro é do tamanho da fachada e fica em cima dela.
+	var frame_size := Vector2(SHEET.get_width() / float(FRAMES), SHEET.get_height())
+	var eased := _risen * _risen * (3.0 - 2.0 * _risen)
+	var frame := clampi(roundi(eased * (FRAMES - 1)), 0, FRAMES - 1)
+	var edge := _rect.end.x if _rect.end.x <= 0.0 else _rect.position.x
+	var corner := Vector2(roundf(edge - frame_size.x * 0.5), _rect.end.y - frame_size.y)
+	draw_texture_rect_region(SHEET, Rect2(corner, frame_size), Rect2(Vector2(frame * frame_size.x, 0.0), frame_size))

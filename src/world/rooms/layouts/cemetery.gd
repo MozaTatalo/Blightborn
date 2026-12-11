@@ -85,7 +85,7 @@ static func build() -> RoomLayout:
 	room.add_prop(&"grave_slab", 1610.0)
 	room.add_prop(&"grave_tilted", 1690.0)
 	room.add_prop(&"grave_cross", 1760.0, STEP)
-	room.add_prop(&"dead_tree_0", 1850.0)
+	room.add_prop(&"dead_tree_0", 1780.0)
 	room.add_prop(&"tombstones", 1960.0)
 	room.add_prop(&"candles", 2120.0, TIER * 2.0)
 	room.add_prop(&"wall_mid_0", 1100.0)

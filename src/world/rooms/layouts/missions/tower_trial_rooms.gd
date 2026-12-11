@@ -59,9 +59,9 @@ static func _cells(mission: MissionData, stage: int, rng: RandomNumberGenerator)
 	room.add_prop(&"wall_torch", 110.0, 70.0)
 	room.add_prop(&"weapon_rack", 200.0)
 	# As celas: uma fila de grades debaixo de cada lance da galeria.
-	for x: float in [430.0, 520.0, 610.0, 700.0, 1090.0, 1180.0, 1270.0]:
+	for x: float in [520.0, 610.0, 700.0, 1090.0, 1180.0, 1270.0]:
 		room.add_prop(&"cell_bars", x)
-	room.add_prop(&"brazier", 330.0)
+	room.add_prop(&"brazier", 262.0)
 	room.add_prop(&"skull_pile", 860.0)
 	room.add_prop(&"chopping_block", 930.0)
 	room.add_prop(&"brazier", 1000.0)
@@ -161,13 +161,13 @@ static func _scaffold(mission: MissionData, stage: int, rng: RandomNumberGenerat
 		room.add_summon(StringName("sentenced_%d" % slot), &"husk", [220.0, 520.0, 780.0, 1080.0][slot])
 	room.add_prop(&"brazier", 80.0)
 	room.add_prop(&"gibbet", 220.0)
-	room.add_prop(&"gallows", 520.0)
+	room.add_prop(&"gibbet", 520.0)
 	room.add_prop(&"gallows_lever", 600.0)
 	room.add_prop(&"chopping_block", 680.0)
-	room.add_prop(&"gallows", 780.0, 0.0, true)
+	room.add_prop(&"gibbet", 780.0, 0.0, true)
 	# A forca do próprio Carrasco: ele espera pendurado nela (a corda do
-	# sprite fica 12 px à esquerda dos pés; a argola, 54 px do meio da peça).
-	room.add_prop(&"gallows_tall", 1022.0, 0.0, true)
+	# sprite fica 12 px à esquerda dos pés; a argola, 60 px do meio da peça).
+	room.add_prop(&"gallows_tall", 1028.0, 0.0, true)
 	room.add_prop(&"gibbet", 1160.0)
 	room.add_prop(&"brazier", 1220.0)
 	room.scatter(rng, SCATTER, 12.0, size.x - 12.0, 18)

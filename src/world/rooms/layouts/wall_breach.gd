@@ -105,7 +105,6 @@ static func build() -> RoomLayout:
 	room.add_prop(&"gibbet", 540.0, TIER)
 	room.add_prop(&"rubble_1", BREACH.x - 60.0, STEP)
 	room.add_prop(&"rubble_2", BREACH.y + 60.0, STEP)
-	room.add_prop(&"floor_collapse", (BREACH.x + BREACH.y) * 0.5 - 56.0, STEP)
 	room.add_prop(&"brazier", 1540.0, TIER * 2.0)
 	room.add_prop(&"gibbet", 1660.0, TIER)
 	room.add_prop(&"tower_hoarding", 2040.0)

@@ -28,7 +28,7 @@ static func build() -> RoomLayout:
 	room.add_side_exit(&"west", RoomExit.Edge.LEFT, 0.0, &"wall_breach", &"east", "Falha na Muralha")
 
 	# A porta por onde a raid sobe, no fundo; a fogueira no meio.
-	room.add_facade(MissionRooms.DOOR_FINAL, SIZE.x)
+	room.add_facade(MissionRooms.DOOR_OPEN, SIZE.x)
 	room.add_raid_fire(MISSION, 450.0)
 	room.add_prop(&"bedroll", 372.0)
 	room.add_prop(&"bedroll", 530.0, 0.0, true)

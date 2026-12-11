@@ -12,9 +12,13 @@ extends RefCounted
 
 const ENTRY := &"in"
 const EXIT := &"out"
-## Peça da porta entre duas salas de missão, e a da porta da sala final.
-const DOOR := &"gate_cistern"
-const DOOR_FINAL := &"gate_skulls"
+## O portão levadiço de toda porta de raid, a da sala do chefe também
+## (Italo, 2026-12-11): a fachada sem a grade ([RoomGate] desenha a grade
+## subindo), a mesma com a grade no chão (a porta por onde se chegou, que
+## fecha atrás do grupo) e a de grade erguida (porta que já se pode cruzar).
+const DOOR := &"gate_raid"
+const DOOR_SHUT := &"gate_raid_shut"
+const DOOR_OPEN := &"gate_cistern"
 ## Tipo dos que chegam em onda num final de defesa: sabem sempre onde o
 ## grupo e a pira estão.
 const SWARM := &"husk_swarm"
@@ -75,15 +79,14 @@ static func frame(mission: MissionData, stage: int, title: String, subtitle: Str
 	room.sealed = true
 	room.add_side_exit(ENTRY, RoomExit.Edge.LEFT, in_height, &"", &"")
 	# Cada porta é a mesma peça dos dois lados, cortada ao meio pela borda:
-	# a saída de uma sala é a chegada da seguinte. A última porta, a que dá
-	# na sala final, é a de crânios.
+	# a saída de uma sala é a chegada da seguinte.
 	var last := mission.rooms - 1
 	if stage > 0:
-		room.add_facade(DOOR_FINAL if stage == last else DOOR, 0.0, in_height)
+		room.add_facade(DOOR_SHUT, 0.0, in_height)
 	if stage < last:
 		room.add_side_exit(EXIT, RoomExit.Edge.RIGHT, out_height, room_id(mission.id, stage + 1), ENTRY, "adiante")
 		room.gate = EXIT
-		room.add_facade(DOOR_FINAL if stage + 1 == last else DOOR, size.x, out_height)
+		room.add_facade(DOOR, size.x, out_height)
 		room.add_gateway(EXIT, 30.0, 68.0, false, 151.0)
 	return room
 

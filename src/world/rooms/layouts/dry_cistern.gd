@@ -135,7 +135,7 @@ static func build() -> RoomLayout:
 	# A escada desce do Adarve até o andaime de cima.
 	room.add_hanging(&"hang_ladder", (TOP_GAP.x + TOP_GAP.y) * 0.5, -36.0)
 	room.add_prop(&"brazier", 110.0)
-	room.add_prop(&"pillar", 220.0)
+	room.add_prop(&"pillar", 340.0)
 	room.add_prop(&"well", 560.0)
 	room.add_prop(&"skull_pile", 720.0)
 	room.add_prop(&"rubble_1", 1120.0)
@@ -150,7 +150,7 @@ static func build() -> RoomLayout:
 	room.add_prop(&"stake_skull", 150.0, TIER * 4.0)
 	room.add_prop(&"brazier", 1700.0, TIER * 3.0)
 	room.add_prop(&"crate", 1770.0, TIER * 3.0)
-	room.add_prop(&"brazier", 1100.0, TIER * 5.0)
+	room.add_prop(&"brazier", 1040.0, TIER * 5.0)
 	room.scatter(rng, SCATTER, 12.0, PIT.x - 8.0, 18)
 	room.scatter(rng, SCATTER, PIT.y + 8.0, SIZE.x - 12.0, 20)
 	return room
