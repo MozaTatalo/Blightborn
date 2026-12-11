@@ -5,16 +5,18 @@ Entrada (art_src/ui/hud):
                      retrato com espinhos, um engaste pequeno (nível), as
                      duas barras com ponta de lança (vida em cima, mana
                      embaixo) e quatro casas de borda fina penduradas por
-                     presilhas sob a mana (habilidades), tudo com o miolo
-                     vazado.
+                     presilhas sob a mana, tudo com o miolo vazado. As casas
+                     saem da peça e viram uma casa avulsa; as barras são
+                     alongadas.
   fill_pixellab.png  folha antiga de onde sai só o líquido vermelho.
 
 Saída (assets/ui/hud), todas na mesma tela:
   hud_frame.png      o ferro
   health_full.png    líquido da vida        health_empty.png  canal vazio
   mana_full.png      líquido da mana (azul) mana_empty.png    canal vazio
-e imprime onde ficam o retrato, o engaste, o trecho útil de cada barra e as
-casas: copiar para BOXES em src/ui/hud/hud_ornate.gd.
+  skill_slot.png     uma casa de habilidade avulsa (só a borda)
+e imprime onde ficam o retrato, o engaste e o trecho útil de cada barra:
+copiar para BOXES em src/ui/hud/hud_ornate.gd.
 
 Precisa de numpy, Pillow e scipy.
 
@@ -38,6 +40,20 @@ FILL_BOX = (120, 87, 590, 108)
 LEVEL_SIDE = (9, 18)
 LEVEL_DARK = 26
 ALPHA_MIN = 40
+# As casas de habilidade vieram penduradas na mana por presilhas. Saem da
+# peça: tudo abaixo desta linha, a partir desta coluna (px da peça recortada),
+# e as pontas das presilhas que sobem acima da borda da mana.
+SLOTS_BELOW = 86
+SLOTS_FROM = 118
+CLASP_TIP_ROW = 80
+CLASP_TIP_UNTIL = 252
+# Casa que vira a casa avulsa (0 = a da esquerda) e a borda em volta do vão.
+SLOT_MODEL = 1
+SLOT_BORDER = 3
+SLOT_CLEAN = 5
+# Trecho liso das barras (colunas) repetido para alongá-las.
+STRETCH_COLUMNS = (165, 200)
+STRETCH_TIMES = 2
 # Linha de um vão de barra só conta com esta fração da largura da maior.
 BAR_ROW_MIN = 0.6
 IRON_DARK = (11, 2, 9, 255)
@@ -101,6 +117,32 @@ def _shift_red(image: Image.Image, shift: float) -> Image.Image:
     return Image.fromarray(data)
 
 
+def _split_slots(frame: np.ndarray) -> np.ndarray:
+    """Tira as casas de habilidade (e as presilhas) de baixo da mana e grava
+    uma casa avulsa, sem presilha, em skill_slot.png."""
+    holes = [h for h in _holes(frame) if abs((_box(h)[2] - _box(h)[0]) - (_box(h)[3] - _box(h)[1])) <= 3 and _box(h)[1] > SLOTS_BELOW]
+    box = _box(sorted(holes, key=lambda h: _box(h)[0])[SLOT_MODEL])
+    tile = frame[box[1] - SLOT_BORDER:box[3] + SLOT_BORDER, box[0] - SLOT_BORDER:box[2] + SLOT_BORDER].copy()
+    tile[SLOT_BORDER:-SLOT_BORDER, SLOT_BORDER:-SLOT_BORDER] = 0
+    # A linha de cima do recorte é só presilha; e onde a presilha cruzava a
+    # borda de cima, vale uma coluna limpa da própria borda.
+    tile = tile[1:]
+    tile[:SLOT_BORDER - 1, SLOT_CLEAN + 1:-SLOT_CLEAN - 1] = tile[:SLOT_BORDER - 1, SLOT_CLEAN:SLOT_CLEAN + 1]
+    Image.fromarray(tile).save(OUT / "skill_slot.png")
+    print("skill_slot", tile.shape[1], tile.shape[0], "borda", SLOT_BORDER)
+    out = frame.copy()
+    out[SLOTS_BELOW:, SLOTS_FROM:] = 0
+    out[CLASP_TIP_ROW, SLOTS_FROM:CLASP_TIP_UNTIL] = 0
+    return out
+
+
+def _stretch(frame: np.ndarray) -> np.ndarray:
+    """Alonga as duas barras repetindo um trecho liso delas."""
+    piece = frame[:, STRETCH_COLUMNS[0]:STRETCH_COLUMNS[1]]
+    parts = [frame[:, :STRETCH_COLUMNS[1]]] + [piece] * STRETCH_TIMES + [frame[:, STRETCH_COLUMNS[1]:]]
+    return np.concatenate(parts, axis=1)
+
+
 def _rect(box: list[int]) -> str:
     return "Rect2(%d, %d, %d, %d)" % (box[0], box[1], box[2] - box[0], box[3] - box[1])
 
@@ -113,12 +155,14 @@ def build() -> None:
     sheet = Image.fromarray(data)
     frame_image = sheet.crop(sheet.getbbox())
     frame = np.array(frame_image)
+    frame = _split_slots(frame)
+    frame = _stretch(frame)
+    frame_image = Image.fromarray(frame)
     holes = _holes(frame)
-    # O maior vão é o retrato; os dois compridos, as barras (vida em cima);
-    # os quadrados, as casas de habilidade, da esquerda para a direita.
-    portrait = holes[0]
-    wide = sorted((h for h in holes[1:] if _box(h)[2] - _box(h)[0] > 3 * (_box(h)[3] - _box(h)[1])), key=lambda h: _box(h)[1])
-    square = sorted((h for h in holes[1:] if not any(h is w for w in wide)), key=lambda h: _box(h)[0])
+    # Os dois vãos compridos são as barras (vida em cima); o maior dos
+    # outros, o retrato.
+    wide = sorted((h for h in holes if _box(h)[2] - _box(h)[0] > 3 * (_box(h)[3] - _box(h)[1])), key=lambda h: _box(h)[1])
+    portrait = next(h for h in holes if not any(h is w for w in wide))
     fill = Image.open(SRC / "fill_pixellab.png").convert("RGBA").crop(FILL_BOX)
     print("size", frame_image.size)
     print('"portrait": %s,' % _rect(_box(portrait)))
@@ -137,8 +181,6 @@ def build() -> None:
         liquid.save(OUT / f"{name}_full.png")
         empty.save(OUT / f"{name}_empty.png")
         print('"%s": %s,' % (name, _rect(_box(hole))))
-    for index, hole in enumerate(square):
-        print('"skill_%d": %s,' % (index, _rect(_box(hole))))
     Image.fromarray(frame).save(OUT / "hud_frame.png")
 
 

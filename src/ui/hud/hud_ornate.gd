@@ -3,15 +3,14 @@ extends RefCounted
 ## A peça ornamentada da HUD do herói: um medalhão redondo de ferro escuro
 ## com espinhos para o retrato, um aro pequeno nele (nível do herói), duas
 ## barras com ponta de lança que saem do medalhão (vida em cima, mana
-## embaixo) e quatro casas de borda fina penduradas sob a mana (habilidades,
-## preenchidas por [SkillBar]).
+## embaixo). As casas de habilidade são da [SkillBar].
 ##
 ## A arte vem de [code]tools/art/build_hud.py[/code]: o ferro numa camada, e
 ## para cada barra o líquido cheio e o fundo vazio, todos na mesma tela.
 ## [constant BOXES] diz onde ficam os vãos. A arte é mais fina que a pixel
 ## art do cenário e entra reduzida ([constant SCALE]).
 
-const SCALE := 0.75
+const SCALE := 0.7
 
 const TEXT := Color(0.96, 0.92, 0.84)
 const TEXT_EDGE := Color(0.03, 0.02, 0.02, 0.9)
@@ -32,15 +31,9 @@ const _CIRCLE_POINTS := 40
 const BOXES := {
 	"portrait": Rect2(32, 35, 56, 54),
 	"slot": Rect2(81, 81, 12, 13),
-	"health": Rect2(114, 43, 148, 12),
-	"mana": Rect2(114, 67, 139, 14),
-	"skill_0": Rect2(126, 92, 25, 25),
-	"skill_1": Rect2(161, 92, 25, 25),
-	"skill_2": Rect2(196, 92, 25, 25),
-	"skill_3": Rect2(231, 92, 25, 25),
+	"health": Rect2(114, 43, 218, 12),
+	"mana": Rect2(114, 67, 209, 14),
 }
-## Quantas casas de habilidade a peça tem.
-const SKILL_SLOTS := 4
 
 const _DIR := "res://assets/ui/hud/"
 
@@ -58,11 +51,6 @@ static func size() -> Vector2:
 ## Trecho útil de um tubo na tela ([param kind]: "health" ou "mana").
 static func tube(kind: String, at: Vector2) -> Rect2:
 	return _box(kind, at)
-
-
-## Vão da casa de habilidade [param index] na tela.
-static func skill_box(index: int, at: Vector2) -> Rect2:
-	return _box("skill_%d" % index, at)
 
 
 ## O retrato recortado em círculo no vão do medalhão.

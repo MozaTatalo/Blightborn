@@ -32,7 +32,7 @@ const LEVEL := Color(0.95, 0.82, 0.45)
 const MARK_STEP := 25.0
 
 @export var hero: Hero
-@export var xp_height: float = 3.0
+@export var xp_size: Vector2 = Vector2(100, 3)
 
 var _ghost_ratio: float = 1.0
 var _ghost_wait: float = 0.0
@@ -41,9 +41,8 @@ var _shake: float = 0.0
 var _level_flash: float = 0.0
 ## Distância (px) da ponta da barra de mana até as brasas.
 const SIGNATURE_GAP := 22.0
-## Distância (px) do pé das casas de habilidade até o fio de experiência
-## (as plaquinhas das teclas ficam no meio).
-const XP_DROP := 10.0
+## Distância (px) do pé do vidro da mana até o fio de experiência.
+const XP_DROP := 5.0
 var _font: Font
 
 
@@ -106,12 +105,9 @@ func _draw() -> void:
 	HudOrnate.draw_value(self, "health", corner, _font, hero.health.current_health, hero.health.max_health)
 	HudOrnate.draw_value(self, "mana", corner, _font, floori(mana_now), roundi(hero.mana.max_mana))
 
-	# Experiência: um fio fino sob as casas de habilidade, da largura delas;
-	# enche até o próximo nível.
+	# Experiência: um fio fino sob a mana; enche até o próximo nível.
 	var mana_tube := HudOrnate.tube("mana", corner)
-	var first := HudOrnate.skill_box(0, corner)
-	var last := HudOrnate.skill_box(HudOrnate.SKILL_SLOTS - 1, corner)
-	var xp_rect := Rect2(Vector2(first.position.x, first.end.y + XP_DROP), Vector2(last.end.x - first.position.x, xp_height))
+	var xp_rect := Rect2(Vector2(mana_tube.position.x + 2.0, mana_tube.end.y + XP_DROP), xp_size)
 	var xp_needed := HeroProgress.xp_needed(hero.data.id)
 	var xp_ratio := float(HeroProgress.xp(hero.data.id)) / xp_needed if xp_needed > 0 else 1.0
 	draw_rect(xp_rect.grow(0.5), XP_RIM)
