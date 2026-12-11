@@ -1,0 +1,186 @@
+[
+  {
+    "id": "claw_swing",
+    "prompt": "fast sharp claws slicing through the air, quick tight whoosh like a sword swing, thin and aggressive, clean air cut, very short, single sound effect",
+    "negative": "music, melody, speech, voice, growl, snarl, breathing, wet, squelch, gore, bone crack, snap, click, metal ring, clang, impact, thud, explosion, low quality, distortion, repetition, multiple swipes",
+    "seconds": 0.5,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 125.3,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 11001,
+        "flac": "art_src/audio/brutos/claw_swing/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 11002,
+        "flac": "art_src/audio/brutos/claw_swing/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 11003,
+        "flac": "art_src/audio/brutos/claw_swing/3.flac"
+      },
+      {
+        "n": 4,
+        "seed": 11004,
+        "flac": "art_src/audio/brutos/claw_swing/4.flac"
+      },
+      {
+        "n": 5,
+        "seed": 11005,
+        "flac": "art_src/audio/brutos/claw_swing/5.flac"
+      },
+      {
+        "n": 6,
+        "seed": 11006,
+        "flac": "art_src/audio/brutos/claw_swing/6.flac"
+      },
+      {
+        "n": 7,
+        "seed": 11007,
+        "flac": "art_src/audio/brutos/claw_swing/7.flac"
+      },
+      {
+        "n": 8,
+        "seed": 11008,
+        "flac": "art_src/audio/brutos/claw_swing/8.flac"
+      }
+    ]
+  },
+  {
+    "id": "claw_swing_heavy",
+    "prompt": "big monster arm swiping hard through the air, heavy fast whoosh with a low rush of wind, like a heavy blade swing, short, single sound effect",
+    "negative": "music, melody, speech, voice, growl, snarl, breathing, wet, squelch, gore, bone crack, snap, metal ring, clang, impact, thud, explosion, low quality, distortion, repetition, multiple swipes",
+    "seconds": 0.6,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 89.7,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 11101,
+        "flac": "art_src/audio/brutos/claw_swing_heavy/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 11102,
+        "flac": "art_src/audio/brutos/claw_swing_heavy/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 11103,
+        "flac": "art_src/audio/brutos/claw_swing_heavy/3.flac"
+      },
+      {
+        "n": 4,
+        "seed": 11104,
+        "flac": "art_src/audio/brutos/claw_swing_heavy/4.flac"
+      },
+      {
+        "n": 5,
+        "seed": 11105,
+        "flac": "art_src/audio/brutos/claw_swing_heavy/5.flac"
+      },
+      {
+        "n": 6,
+        "seed": 11106,
+        "flac": "art_src/audio/brutos/claw_swing_heavy/6.flac"
+      }
+    ]
+  },
+  {
+    "id": "body_drop",
+    "prompt": "a limp heavy body collapsing onto a stone floor, soft heavy thump followed by cloth and limbs slumping and settling, a full sack of sand dropped on the ground, dull and weighty with a short rustle after, single sound effect",
+    "negative": "music, melody, speech, voice, scream, groan, heartbeat, drum, kick drum, bass pulse, wet, squelch, splash, metal, bones, whoosh, explosion, low quality, distortion, multiple falls, footsteps, repetition",
+    "seconds": 1.2,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 123.1,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 11201,
+        "flac": "art_src/audio/brutos/body_drop/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 11202,
+        "flac": "art_src/audio/brutos/body_drop/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 11203,
+        "flac": "art_src/audio/brutos/body_drop/3.flac"
+      },
+      {
+        "n": 4,
+        "seed": 11204,
+        "flac": "art_src/audio/brutos/body_drop/4.flac"
+      },
+      {
+        "n": 5,
+        "seed": 11205,
+        "flac": "art_src/audio/brutos/body_drop/5.flac"
+      },
+      {
+        "n": 6,
+        "seed": 11206,
+        "flac": "art_src/audio/brutos/body_drop/6.flac"
+      },
+      {
+        "n": 7,
+        "seed": 11207,
+        "flac": "art_src/audio/brutos/body_drop/7.flac"
+      },
+      {
+        "n": 8,
+        "seed": 11208,
+        "flac": "art_src/audio/brutos/body_drop/8.flac"
+      }
+    ]
+  },
+  {
+    "id": "body_drop_dirt",
+    "prompt": "a dead creature falling over onto dirt and gravel, heavy muffled flop with grit and dust scattering, body slumping, weighty, single sound effect",
+    "negative": "music, melody, speech, voice, scream, groan, heartbeat, drum, kick drum, bass pulse, wet, squelch, splash, metal, whoosh, explosion, low quality, distortion, multiple falls, footsteps, repetition",
+    "seconds": 1.2,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 82.7,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 11301,
+        "flac": "art_src/audio/brutos/body_drop_dirt/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 11302,
+        "flac": "art_src/audio/brutos/body_drop_dirt/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 11303,
+        "flac": "art_src/audio/brutos/body_drop_dirt/3.flac"
+      },
+      {
+        "n": 4,
+        "seed": 11304,
+        "flac": "art_src/audio/brutos/body_drop_dirt/4.flac"
+      },
+      {
+        "n": 5,
+        "seed": 11305,
+        "flac": "art_src/audio/brutos/body_drop_dirt/5.flac"
+      },
+      {
+        "n": 6,
+        "seed": 11306,
+        "flac": "art_src/audio/brutos/body_drop_dirt/6.flac"
+      }
+    ]
+  }
+]

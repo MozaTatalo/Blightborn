@@ -29,7 +29,7 @@ const CHOSEN: Dictionary[StringName, int] = {
 	&"knockdown": 2, &"getup": 3, &"fire_inferno": 2, &"fire_global": 2,
 	&"fire_x_burst": 2, &"blade_wave": 2, &"dodge_dark": 1, &"dodge": 2, &"dodge_soft": 6, &"getup_dark": 8,
 	&"fire_swirl2": 4, &"fire_wave2": 1, &"grave_burst2": 2, &"fire_slash": 2, &"ignite_sizzle": 5, &"burn_loop": 1,
-	&"body_fall": 5, &"spit_hit": 3, &"body_fall_dry": 2, &"body_fall_bone": 6, &"body_fall_armor": 2, &"body_fall_big": 4,
+	&"body_fall": 5, &"spit_hit": 3, &"body_fall_dry": 2, &"claw_swing_heavy": 5, &"body_fall_bone": 6, &"body_fall_armor": 2, &"body_fall_big": 4,
 }
 
 ## Nomes antigos (quem chama) -> som novo. Um mesmo nome pode servir a vários lugares.
@@ -62,7 +62,7 @@ const POOLS: Dictionary[StringName, Array] = {
 
 ## Som novo ainda sem arquivo -> som sintetizado parecido.
 const SYNTH_FALLBACK: Dictionary[StringName, StringName] = {
-	&"hurt_impact": &"hurt", &"husk_growl": &"growl", &"husk_claw": &"enemy_swing", &"claw_bone": &"enemy_swing",
+	&"hurt_impact": &"hurt", &"husk_growl": &"growl", &"husk_claw": &"enemy_swing", &"claw_bone": &"enemy_swing", &"claw_swing_heavy": &"enemy_swing",
 	&"husk_death": &"enemy_death", &"ui_deny": &"deny", &"jump": &"dodge", &"dodge_dark": &"dodge", &"dodge_soft": &"dodge", &"getup_dark": &"dodge", &"land": &"step",
 	&"step_stone": &"step", &"step_dirt": &"step", &"step_wood": &"step", &"climb": &"step",
 	&"knockdown": &"hit_heavy", &"getup": &"dodge", &"level_up": &"bell", &"ui_move": &"step",

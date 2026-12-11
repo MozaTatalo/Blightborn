@@ -1,0 +1,10 @@
+[
+ {"id": "claw_swing", "prompt": "fast sharp claws slicing through the air, quick tight whoosh like a sword swing, thin and aggressive, clean air cut, very short, single sound effect",
+  "negative": "music, melody, speech, voice, growl, snarl, breathing, wet, squelch, gore, bone crack, snap, click, metal ring, clang, impact, thud, explosion, low quality, distortion, repetition, multiple swipes", "seconds": 0.5, "variations": 8},
+ {"id": "claw_swing_heavy", "prompt": "big monster arm swiping hard through the air, heavy fast whoosh with a low rush of wind, like a heavy blade swing, short, single sound effect",
+  "negative": "music, melody, speech, voice, growl, snarl, breathing, wet, squelch, gore, bone crack, snap, metal ring, clang, impact, thud, explosion, low quality, distortion, repetition, multiple swipes", "seconds": 0.6, "variations": 6},
+ {"id": "body_drop", "prompt": "a limp heavy body collapsing onto a stone floor, soft heavy thump followed by cloth and limbs slumping and settling, a full sack of sand dropped on the ground, dull and weighty with a short rustle after, single sound effect",
+  "negative": "music, melody, speech, voice, scream, groan, heartbeat, drum, kick drum, bass pulse, wet, squelch, splash, metal, bones, whoosh, explosion, low quality, distortion, multiple falls, footsteps, repetition", "seconds": 1.2, "variations": 8},
+ {"id": "body_drop_dirt", "prompt": "a dead creature falling over onto dirt and gravel, heavy muffled flop with grit and dust scattering, body slumping, weighty, single sound effect",
+  "negative": "music, melody, speech, voice, scream, groan, heartbeat, drum, kick drum, bass pulse, wet, squelch, splash, metal, whoosh, explosion, low quality, distortion, multiple falls, footsteps, repetition", "seconds": 1.2, "variations": 6}
+]

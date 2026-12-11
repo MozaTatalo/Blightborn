@@ -22,12 +22,12 @@ const MOMENTS: Dictionary[StringName, StringName] = {
 ## (Colosso e Mãe das Carcaças).
 const VOICES: Dictionary[StringName, Dictionary] = {
 	&"husk": {
-		&"strike": [&"claw_bone", -6.0, 1.0],
+		&"strike": [&"claw_swing_heavy", -6.0, 1.0],
 		&"spit": [&"spit", -8.0, 1.0], &"spawn": [&"spawn_earth", -5.0, 1.0],
 		&"fall": [&"knockdown", -12.0, 1.1],
 	},
 	&"watcher": {
-		&"strike": [&"claw_bone", -6.0, 1.1],
+		&"strike": [&"claw_swing_heavy", -6.0, 1.1],
 		&"spit": [&"watcher_shard", -6.0, 1.0], &"spawn": [&"spawn_earth", -5.0, 1.0],
 		&"fall": [&"knockdown", -12.0, 1.1],
 	},
@@ -38,12 +38,12 @@ const VOICES: Dictionary[StringName, Dictionary] = {
 		&"fall": [&"knockdown", -8.0, 0.9],
 	},
 	&"colossus": {
-		&"strike": [&"claw_bone", -3.0, 0.75],
+		&"strike": [&"claw_swing_heavy", -3.0, 0.75],
 		&"spit": [&"spit", -6.0, 0.8], &"spawn": [&"colossus_roar", -6.0, 1.0],
 		&"death": [&"boss_death", -2.0, 1.0], &"fall": [&"boss_stomp", -4.0, 1.0],
 	},
 	&"mother": {
-		&"strike": [&"claw_bone", -3.0, 0.7],
+		&"strike": [&"claw_swing_heavy", -3.0, 0.7],
 		&"spit": [&"spit", -6.0, 0.75], &"spawn": [&"colossus_roar", -5.0, 0.9],
 		&"death": [&"boss_death", 0.0, 0.9], &"fall": [&"boss_stomp", -3.0, 0.9],
 	},
