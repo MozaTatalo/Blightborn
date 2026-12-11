@@ -34,3 +34,7 @@ var pack: StringName = &""
 ## pé sozinho, só quando o chefe chama, e pode voltar a cada chamado. Não
 ## conta para limpar a sala.
 var summon: bool = false
+## Quantos mortos guardados sobem a cada chamado do chefe (os primeiros que
+## não estiverem de pé). A sala guarda mais covas do que isso, para o chamado
+## vir cheio mesmo com alguns da leva anterior ainda vivos.
+const SUMMON_BATCH := 4

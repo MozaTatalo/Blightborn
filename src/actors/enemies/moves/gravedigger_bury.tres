@@ -12,3 +12,5 @@ cooldown = 14.0
 windup_scale = 2.6
 active = 0.5
 recovery_scale = 1.0
+clods = 3
+clod_damage = 0.5

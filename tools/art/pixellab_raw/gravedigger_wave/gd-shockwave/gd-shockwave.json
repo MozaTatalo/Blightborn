@@ -1,0 +1,183 @@
+{
+ "frames": [
+  {
+   "filename": "gd-shockwave 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 46
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 46
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 46
+   },
+   "pivot": {
+    "x": 0.47619047619047616,
+    "y": 0.9130434782608695
+   },
+   "duration": 83
+  },
+  {
+   "filename": "gd-shockwave 1.png",
+   "frame": {
+    "x": 84,
+    "y": 0,
+    "w": 84,
+    "h": 46
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 46
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 46
+   },
+   "pivot": {
+    "x": 0.47619047619047616,
+    "y": 0.9130434782608695
+   },
+   "duration": 83
+  },
+  {
+   "filename": "gd-shockwave 2.png",
+   "frame": {
+    "x": 168,
+    "y": 0,
+    "w": 84,
+    "h": 46
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 46
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 46
+   },
+   "pivot": {
+    "x": 0.47619047619047616,
+    "y": 0.9130434782608695
+   },
+   "duration": 83
+  },
+  {
+   "filename": "gd-shockwave 3.png",
+   "frame": {
+    "x": 0,
+    "y": 46,
+    "w": 84,
+    "h": 46
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 46
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 46
+   },
+   "pivot": {
+    "x": 0.47619047619047616,
+    "y": 0.9130434782608695
+   },
+   "duration": 83
+  },
+  {
+   "filename": "gd-shockwave 4.png",
+   "frame": {
+    "x": 84,
+    "y": 46,
+    "w": 84,
+    "h": 46
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 46
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 46
+   },
+   "pivot": {
+    "x": 0.47619047619047616,
+    "y": 0.9130434782608695
+   },
+   "duration": 83
+  },
+  {
+   "filename": "gd-shockwave 5.png",
+   "frame": {
+    "x": 168,
+    "y": 46,
+    "w": 84,
+    "h": 46
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 84,
+    "h": 46
+   },
+   "sourceSize": {
+    "w": 84,
+    "h": 46
+   },
+   "pivot": {
+    "x": 0.47619047619047616,
+    "y": 0.9130434782608695
+   },
+   "duration": 83
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "gd-shockwave.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 252,
+   "h": 92
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "origin",
+   "x": 40,
+   "y": 42
+  },
+  "frameTags": [
+   {
+    "name": "gd-shockwave",
+    "from": 0,
+    "to": 5,
+    "direction": "forward"
+   }
+  ]
+ }
+}

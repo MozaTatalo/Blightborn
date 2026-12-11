@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="EnemyMove" format=3]
+
+[ext_resource type="Script" path="res://src/actors/enemies/moves/enemy_move.gd" id="1_move"]
+
+[resource]
+script = ExtResource("1_move")
+id = &"toss"
+special = &"dirt_toss"
+min_range = 150.0
+max_range = 330.0
+cooldown = 7.0
+windup_scale = 1.5
+active = 0.3
+recovery_scale = 1.0
+clods = 3
+clod_damage = 0.5
