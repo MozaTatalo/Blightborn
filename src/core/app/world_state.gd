@@ -319,7 +319,7 @@ func global_boss_line() -> String:
 	if not global_boss_awake:
 		return ""
 	return "%s despertou · %s · vida %d%%" % [WorldAtlas.GLOBAL_BOSS_TITLE,
-		WorldAtlas.build(WorldAtlas.GLOBAL_BOSS_ROOM).title, global_boss_health]
+		WorldAtlas.title_of(WorldAtlas.GLOBAL_BOSS_ROOM), global_boss_health]
 
 
 static func event_title(kind: int) -> String:

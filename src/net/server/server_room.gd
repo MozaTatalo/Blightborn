@@ -455,12 +455,24 @@ func remove_player(player: ServerPlayer) -> void:
 
 
 ## A ficha do jogador mudou (classe, árvore): refaz o herói no mesmo lugar.
+## Fora do Refúgio (fogueira do acampamento) ele segue com a vida que falta
+## e a mana de agora: trocar de build não cura, nem desfaz o descanso.
 func respawn_player(player: ServerPlayer) -> void:
-	var at := player.hero.global_position if is_instance_valid(player.hero) else Vector2.ZERO
-	var side := player.hero.facing.x if is_instance_valid(player.hero) else 1.0
-	if is_instance_valid(player.hero):
-		player.hero.queue_free()
+	var old := player.hero if is_instance_valid(player.hero) else null
+	var at := old.global_position if old != null else Vector2.ZERO
+	var side := old.facing.x if old != null else 1.0
+	var keeps := old != null and layout != null
+	# Caído não se levanta trocando de build.
+	if keeps and old.health.is_dead:
+		return
+	var missing := old.health.max_health - old.health.current_health if keeps else 0
+	var mana := old.mana.current if keeps else 0.0
+	if old != null:
+		old.queue_free()
 	_spawn_hero(player, at, side)
+	if keeps:
+		player.hero.health.current_health = maxi(player.hero.health.max_health - missing, 1)
+		player.hero.mana.current = clampf(mana, 0.0, player.hero.mana.max_mana)
 
 
 ## Passagem pela qual quem está em [param at] saiu (ou está saindo) da sala.

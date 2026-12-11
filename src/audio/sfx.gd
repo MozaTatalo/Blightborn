@@ -97,8 +97,12 @@ var _loops: Dictionary = {}  # StringName -> {"player": AudioStreamPlayer, "coun
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	_load_files()
-	_build_synth()
+	# O servidor não toca nada: não carrega os sons (são a maior parte da memória dele).
+	if _silent_process():
+		muted = true
+	else:
+		_load_files()
+		_build_synth()
 	for i: int in VOICES:
 		var voice := AudioStreamPlayer.new()
 		add_child(voice)
@@ -241,6 +245,12 @@ func _pick(id: StringName) -> AudioStream:
 		i = (i + 1 + randi() % (list.size() - 1)) % list.size()
 	_last[id] = i
 	return list[i]
+
+
+## Este processo é só o servidor (aberto com [code]--server[/code]): sem som.
+static func _silent_process() -> bool:
+	return OS.get_cmdline_user_args().has("--server") or OS.get_cmdline_args().has("--server") \
+		or OS.has_feature("dedicated_server")
 
 
 func _load_files() -> void:
