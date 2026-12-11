@@ -260,12 +260,16 @@ func _spawn_enemy(index: int, spawn: RoomSpawn) -> void:
 func _on_special_cast(special: StringName) -> void:
 	if special != &"raise_dead":
 		return
+	var raised := 0
 	for index: int in layout.spawns.size():
 		var spawn := layout.spawns[index]
 		if not spawn.summon or enemies.has(index):
 			continue
 		fallen.erase(index)
 		_spawn_enemy(index, spawn)
+		raised += 1
+		if raised >= RoomSpawn.SUMMON_BATCH:
+			break
 
 
 func _on_enemy_animation(animation: StringName, index: int) -> void:

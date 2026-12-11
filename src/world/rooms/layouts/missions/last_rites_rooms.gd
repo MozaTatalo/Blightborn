@@ -110,8 +110,11 @@ static func _pyre(mission: MissionData, stage: int, rng: RandomNumberGenerator) 
 		room.add_spawn(StringName("lackey_%d" % room.spawns.size()), MissionRooms.SWARM, x)
 	room.add_boss(&"gravedigger", &"gravedigger", "O Coveiro", 1000.0)
 	# Os que ele levanta das covas quando crava a pá ("levantar os mortos").
-	for slot: int in 4:
-		room.add_summon(StringName("raised_%d" % slot), &"husk", [380.0, 520.0, 780.0, 920.0][slot])
+	# Quatro por chamado ([constant RoomSpawn.SUMMON_BATCH]); oito covas, para
+	# a segunda leva subir inteira com a primeira ainda de pé.
+	for slot: int in 8:
+		room.add_summon(StringName("raised_%d" % slot), &"husk",
+			[380.0, 520.0, 780.0, 920.0, 240.0, 450.0, 640.0, 1080.0][slot])
 	room.add_wall_row(rng, 0, 6, 2.0, 4.4)
 	room.add_wall_row(rng, 35, 41, 2.0, 4.4)
 	room.add_prop(&"dead_tree_0", 150.0)

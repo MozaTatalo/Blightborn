@@ -102,9 +102,10 @@ func render(render_tick: float) -> void:
 		enemy.windup_progress = lerpf(from["windup"], to["windup"], weight) if float(to["windup"]) >= float(from["windup"]) else float(from["windup"])
 		if int(from["animation"]) != int(puppet["animation"]) or int(from["serial"]) != int(puppet["serial"]):
 			var first := int(puppet["serial"]) < 0
+			var previous: StringName = NetProtocol.ENEMY_ANIMATIONS[clampi(int(puppet["animation"]), 0, NetProtocol.ENEMY_ANIMATIONS.size() - 1)]
 			puppet["animation"] = from["animation"]
 			puppet["serial"] = from["serial"]
-			_play(enemy, NetProtocol.ENEMY_ANIMATIONS[clampi(int(from["animation"]), 0, NetProtocol.ENEMY_ANIMATIONS.size() - 1)], first)
+			_play(enemy, NetProtocol.ENEMY_ANIMATIONS[clampi(int(from["animation"]), 0, NetProtocol.ENEMY_ANIMATIONS.size() - 1)], first, previous)
 
 
 ## Um inimigo apanhou (o servidor avisou): faíscas, sangue e o número.
@@ -138,14 +139,16 @@ func show_death(id: int) -> void:
 		_population.puppet_died(id)
 
 
-func _play(enemy: Enemy, animation: StringName, first: bool) -> void:
+func _play(enemy: Enemy, animation: StringName, first: bool, previous: StringName = &"") -> void:
 	enemy.play_animation(animation)
 	enemy.hurtbox.set_invulnerable(&"puppet", animation == &"spawn" or animation == &"dead" or animation == &"lurk")
 	# Quem já estava na sala quando o herói chegou não anuncia nada.
 	if first and animation != &"spawn":
 		return
 	# O cuspe: a gota aqui é só desenho; o dano vem do servidor.
-	if animation == AcidSpit.ANIMATION:
+	if enemy.echo_cast(animation, previous):
+		pass
+	elif animation == AcidSpit.ANIMATION:
 		if enemy.shoots_shards():
 			BoneShard.spawn(enemy, enemy.spit_aim, 0, 0.0, true)
 		else:

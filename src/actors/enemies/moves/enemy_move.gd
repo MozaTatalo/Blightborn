@@ -22,7 +22,8 @@ extends Resource
 @export_group("Especial")
 ## Golpe que não é do corpo nem cuspe (chefes). &"bury_ward": joga terra no que
 ## o grupo defende (a pira); &"raise_dead": levanta os mortos guardados na sala
-## ([member RoomSpawn.summon]); &"burrow": afunda e surge embaixo do alvo.
+## ([member RoomSpawn.summon]); &"burrow": afunda e surge embaixo do alvo;
+## &"dirt_toss": joga torrões de terra com a pá para onde olha ([DirtClod]).
 @export var special: StringName = &""
 ## Dano que, levado durante a antecipação, interrompe o golpe (e ele cambaleia).
 ## 0 = não se interrompe.
@@ -60,6 +61,27 @@ extends Resource
 ## cravada do Coveiro pega além da pá. 0 = só onde a arma aparece.
 @export var ground_reach: float = 0.0
 
+@export_group("Onda de choque")
+## Alcance (px) da onda que corre pelo chão depois do golpe ([GroundWave]):
+## pula-se por cima, morre na beira do piso ou na parede. 0 = sem onda.
+@export var wave_range: float = 0.0
+## De onde a onda nasce, à frente dos pés (px), e a velocidade (px/s).
+@export var wave_start: float = 100.0
+@export var wave_speed: float = 260.0
+## Dano da onda, como fração do dano do inimigo.
+@export var wave_damage: float = 0.8
+## Com a vida abaixo desta fração, sai também uma onda para trás.
+@export_range(0.0, 1.0, 0.05) var wave_back_below: float = 0.0
+
+@export_group("Torrões")
+## Torrões de terra ([DirtClod]) que o golpe solta: ao surgir da cova
+## (&"burrow"), este tanto para cada lado; jogando com a pá (&"dirt_toss",
+## &"bury_ward"), este tanto para a frente. Máximo 3.
+@export_range(0, 3) var clods: int = 0
+## Dano de cada torrão, como fração do dano do inimigo.
+@export var clod_damage: float = 0.5
+
+@export_group("Peso")
 ## Depois de acertar, salta para trás com esta velocidade (px/s): a
 ## estocada do Vigia o joga para longe do alvo, já com o tiro pronto.
 ## 0 = fica onde está.

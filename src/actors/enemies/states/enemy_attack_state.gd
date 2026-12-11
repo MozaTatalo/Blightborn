@@ -18,8 +18,8 @@ enum Phase { WINDUP, ACTIVE, GAP, RECOVERY }
 const AIM_LOCK_TIME := 0.2
 ## Afundar (&"burrow"): fração da antecipação gasta descendo; depois disso o
 ## monte de terra corre atrás do alvo a esta velocidade (px/s).
-const BURROW_SINK := 0.4
-const BURROW_SPEED := 240.0
+const BURROW_SINK := 0.36
+const BURROW_SPEED := 380.0
 
 var _move: EnemyMove
 var _phase: Phase = Phase.WINDUP
@@ -121,6 +121,10 @@ func _start_phase(phase: Phase) -> void:
 			_aim_point = enemy.target_position() if enemy.has_target() else enemy.global_position + enemy.facing * _move.engage
 			enemy.play_animation(_windup_animation())
 			EnemySounds.play(enemy, _windup_animation())
+			# Levantar os mortos: eles começam a romper a terra junto com a
+			# conjuração, não depois dela (pedido do Italo, 2026-12-11).
+			if _move.special == &"raise_dead":
+				enemy.special_cast.emit(&"raise_dead")
 		Phase.ACTIVE:
 			_phase_time_left = _move.active
 			enemy.windup_progress = 0.0
@@ -148,6 +152,9 @@ func _start_phase(phase: Phase) -> void:
 				Vfx.dust(enemy.global_position, 3)
 			enemy.play_animation(_anim(&"strike"))
 			EnemySounds.play(enemy, _anim(&"strike"))
+			# A pá cravou: a onda de choque sai correndo pelo chão.
+			if _move.wave_range > 0.0:
+				GroundWave.cast(enemy, _move)
 		Phase.GAP:
 			_phase_time_left = _move.hit_gap
 			enemy.hitbox.deactivate()
@@ -172,7 +179,7 @@ func _windup_animation() -> StringName:
 			return &"raise"
 		&"burrow":
 			return &"burrow"
-		&"lasso":
+		&"lasso", &"dirt_toss":
 			return &"spit_windup"
 	return &"spit_windup" if _move.spit else _anim(&"windup")
 
@@ -185,8 +192,14 @@ func _cast() -> void:
 			var pyre := enemy.ward()
 			if pyre != null:
 				pyre.health.take_damage(roundi(pyre.health.max_health * _move.ward_damage), enemy)
+			if _move.clods > 0:
+				DirtClod.volley(enemy, _move)
+		&"dirt_toss":
+			enemy.play_animation(&"spit_mid")
+			EnemySounds.play(enemy, &"spit_mid")
+			DirtClod.volley(enemy, _move)
 		&"raise_dead":
-			enemy.special_cast.emit(&"raise_dead")
+			pass  # os mortos já estão saindo: foram chamados no começo da conjuração
 		&"lasso":
 			# A corda estica até [member EnemyMove.max_range]: quem ela pega
 			# é puxado para os pés dele ([method Enemy.is_pulling]).
@@ -205,6 +218,9 @@ func _cast() -> void:
 			enemy.hitbox.activate(roundi(enemy.attack_damage * _move.damage_scale),
 				enemy.attack_knockback * _move.knockback_scale)
 			Vfx.dust(enemy.global_position, 6)
+			# A terra que ele rompe voa em torrões para os dois lados.
+			if _move.clods > 0:
+				DirtClod.burst(enemy, _move)
 	if _move.special != &"raise_dead":
 		enemy.special_cast.emit(_move.special)
 

@@ -9,6 +9,7 @@
 [ext_resource type="Resource" path="res://src/actors/enemies/moves/gravedigger_raise_rage.tres" id="7_raise_rage"]
 [ext_resource type="Resource" path="res://src/actors/enemies/moves/gravedigger_burrow.tres" id="8_burrow"]
 [ext_resource type="Resource" path="res://src/actors/enemies/moves/gravedigger_sweep_rage.tres" id="9_sweep_rage"]
+[ext_resource type="Resource" path="res://src/actors/enemies/moves/gravedigger_toss.tres" id="10_toss"]
 
 [sub_resource type="RectangleShape2D" id="Shape_body"]
 size = Vector2(28, 96)
@@ -22,7 +23,7 @@ voice = &"digger"
 spawn_time = 0.8
 move_speed = 72.0
 attack_windup = 0.6
-moves = Array[ExtResource("2_move")]([ExtResource("8_burrow"), ExtResource("5_bury"), ExtResource("7_raise_rage"), ExtResource("6_raise"), ExtResource("4_slam"), ExtResource("9_sweep_rage"), ExtResource("3_sweep")])
+moves = Array[ExtResource("2_move")]([ExtResource("8_burrow"), ExtResource("5_bury"), ExtResource("7_raise_rage"), ExtResource("6_raise"), ExtResource("4_slam"), ExtResource("10_toss"), ExtResource("9_sweep_rage"), ExtResource("3_sweep")])
 attack_damage = 18
 xp_reward = 60
 

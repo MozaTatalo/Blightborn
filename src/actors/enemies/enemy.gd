@@ -524,6 +524,34 @@ func wall_ahead(side: float, probe: float = 18.0) -> bool:
 	return not get_world_2d().direct_space_state.intersect_ray(query).is_empty()
 
 
+## Boneco de um inimigo do servidor: a animação [param animation] acabou de
+## começar (a anterior era [param previous]); solta, só de desenho, a onda ou
+## os torrões que o golpe de verdade soltou lá. Tudo sai de números fixos do
+## golpe, por isso nada disso viaja pela rede.
+func echo_cast(animation: StringName, previous: StringName) -> bool:
+	for move: EnemyMove in moves:
+		if move.wave_range > 0.0 and move.animation != &"" and animation == StringName("%s_strike" % move.animation):
+			GroundWave.cast(self, move, true)
+			return true
+		if move.clods <= 0:
+			continue
+		if move.special == &"burrow" and animation == &"spawn" and previous == &"burrow":
+			DirtClod.burst(self, move, true)
+			return true
+		if (move.special == &"dirt_toss" or move.special == &"bury_ward") and animation == &"spit_mid":
+			DirtClod.volley(self, move, true)
+			return true
+	return false
+
+
+## Tem cuspe ou tiro no repertório (o aviso dele é de outra cor).
+func spits() -> bool:
+	for move: EnemyMove in moves:
+		if move.spit:
+			return true
+	return false
+
+
 ## Atira lascas de osso ([BoneShard]) em vez de cuspir ([AcidSpit]).
 func shoots_shards() -> bool:
 	for move: EnemyMove in repertoire():
