@@ -221,7 +221,8 @@ func _on_packet(peer: int, packet: PackedByteArray) -> void:
 
 
 func _on_hello(peer: int, buffer: StreamPeerBuffer) -> void:
-	if _peers.has(peer) or buffer.get_available_bytes() < 2:
+	# Um "olá" por conexão: repetir não zera as tentativas nem o prazo do login.
+	if _peers.has(peer) or _pending.has(peer) or buffer.get_available_bytes() < 2:
 		return
 	var version := buffer.get_u16()
 	if version != NetProtocol.VERSION:

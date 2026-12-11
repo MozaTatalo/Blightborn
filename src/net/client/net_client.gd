@@ -322,7 +322,7 @@ func _physics_process(delta: float) -> void:
 func _process(delta: float) -> void:
 	# O aviso de rede some enquanto um menu está aberto, para não riscar o painel.
 	if _label != null:
-		_label.visible = get_tree().get_nodes_in_group(Interactable.MODAL_GROUP).is_empty()
+		_label.visible = get_tree().get_node_count_in_group(Interactable.MODAL_GROUP) == 0
 	if not _joined or not is_instance_valid(_hero):
 		return
 	# O desenho do herói volta devagar para cima do corpo depois de uma correção.
@@ -859,7 +859,9 @@ func _on_event(buffer: StreamPeerBuffer) -> void:
 			var index := buffer.get_u8()
 			buffer.get_u16()
 			var by := buffer.get_u16()
-			WorldState.boss_slayers[_room_id] = nick if by == my_id else _remote.nick_of(by)
+			# O "golpe final de..." é só do chefe: abate comum não troca o nome.
+			if _is_boss_spawn(index):
+				WorldState.boss_slayers[_room_id] = nick if by == my_id else _remote.nick_of(by)
 			_enemies.show_death(index)
 		NetProtocol.EV_HERO_HIT:
 			var id := buffer.get_u16()
@@ -889,6 +891,14 @@ func _on_event(buffer: StreamPeerBuffer) -> void:
 				Sfx.play(&"bandage", -6.0)
 				Vfx.ring(at, Color(0.85, 0.8, 0.7), 20.0)
 				Vfx.damage_number(at, amount, Color(0.6, 0.85, 0.5))
+
+
+## O morador de número [param index] da sala de agora é o chefe dela.
+func _is_boss_spawn(index: int) -> bool:
+	var map := get_tree().get_first_node_in_group(&"room_map") as RoomMap
+	if map == null or map.layout == null or index < 0 or index >= map.layout.spawns.size():
+		return false
+	return map.layout.spawns[index].is_boss
 
 
 ## Missão: a passagem da frente da sala abriu ([param instant]: já estava

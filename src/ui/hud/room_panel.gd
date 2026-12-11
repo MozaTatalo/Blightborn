@@ -178,7 +178,7 @@ func _on_mission_failed() -> void:
 func _on_global_boss_changed(awake: bool) -> void:
 	if awake:
 		_banner("%s DESPERTOU" % WorldAtlas.GLOBAL_BOSS_TITLE.to_upper(),
-			"no %s   ·   a vida dela é uma só, para a região inteira" % WorldAtlas.build(WorldAtlas.GLOBAL_BOSS_ROOM).title, BLOOD)
+			"no %s   ·   a vida dela é uma só, para a região inteira" % WorldAtlas.title_of(WorldAtlas.GLOBAL_BOSS_ROOM), BLOOD)
 		Sfx.play(&"bell", -2.0)
 
 

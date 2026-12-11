@@ -136,7 +136,7 @@ func _boss(rect: Rect2) -> void:
 		_text("dorme. o estandarte sobe quando ela acordar", Vector2(left, rect.position.y + 50.0), width, HORIZONTAL_ALIGNMENT_LEFT, 8, TEXT_DIM)
 		return
 	_bar(Rect2(left, rect.position.y + 42.0, width, 6.0), WorldState.global_boss_health / 100.0, BLOOD)
-	_text("desperta · %s" % WorldAtlas.build(WorldAtlas.GLOBAL_BOSS_ROOM).title, Vector2(left, rect.position.y + 62.0), width, HORIZONTAL_ALIGNMENT_LEFT, 8, TEXT)
+	_text("desperta · %s" % WorldAtlas.title_of(WorldAtlas.GLOBAL_BOSS_ROOM), Vector2(left, rect.position.y + 62.0), width, HORIZONTAL_ALIGNMENT_LEFT, 8, TEXT)
 	_text("vida %d%%" % WorldState.global_boss_health, Vector2(left, rect.position.y + 62.0), width, HORIZONTAL_ALIGNMENT_RIGHT, 8, EMBER)
 
 

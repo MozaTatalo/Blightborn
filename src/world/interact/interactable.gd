@@ -46,7 +46,7 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	var now := enabled and _hero_inside and get_tree().get_nodes_in_group(MODAL_GROUP).is_empty()
+	var now := enabled and _hero_inside and get_tree().get_node_count_in_group(MODAL_GROUP) == 0
 	if now != focused:
 		focused = now
 		focus_changed.emit(focused)
