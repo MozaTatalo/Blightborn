@@ -259,7 +259,7 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
-	add_to_group(&"hero")
+	Scope.join(self, &"hero")
 	health.damaged.connect(_on_damaged)
 	health.died.connect(_on_died)
 	hitbox.hit_landed.connect(_on_hit_landed)

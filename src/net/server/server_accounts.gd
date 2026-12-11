@@ -37,6 +37,8 @@ func open(identity: String) -> Dictionary:
 			var saved: Variant = (parsed as Dictionary).get("state")
 			if saved is Dictionary:
 				(account["state"] as AccountState).load_dict(saved)
+			if refund_run(account["state"], (parsed as Dictionary).get("run")):
+				account["dirty"] = true
 	elif import_local_profile:
 		var old := Profile.read_disk()
 		if not old.is_empty():
@@ -44,6 +46,23 @@ func open(identity: String) -> Dictionary:
 		account["dirty"] = true
 	_loaded[identity] = account
 	return account
+
+
+## Uma incursão ficou gravada na conta: o servidor fechou com o jogador fora
+## do Refúgio. A culpa não é dele, então volta tudo como se tivesse chegado
+## andando: as cinzas carregadas, as ataduras e as provisões levadas.
+## Devolve se havia o que devolver.
+static func refund_run(state: AccountState, run: Variant) -> bool:
+	if not run is Dictionary:
+		return false
+	var data: Dictionary = run
+	state.add_ashes(clampi(int(data.get("carried", 0)), 0, 1000000))
+	state.return_supply(SupplyCatalog.BANDAGE, clampi(int(data.get("bandages", 0)), 0, SupplyCatalog.BANDAGE_CARRY))
+	if data.get("supplies") is Array:
+		for supply_id: Variant in data["supplies"]:
+			if SupplyCatalog.find(StringName(str(supply_id))) != null:
+				state.return_supply(StringName(str(supply_id)), 1)
+	return true
 
 
 ## Passa a conta de [param from] para [param to], se [param to] ainda não
@@ -81,7 +100,10 @@ func _save(account: Dictionary) -> void:
 	if file == null:
 		push_error("ServerAccounts: não consegui gravar %s" % path)
 		return
-	file.store_string(JSON.stringify({"nick": account["nick"], "state": (account["state"] as AccountState).to_dict()}))
+	var data := {"nick": account["nick"], "state": (account["state"] as AccountState).to_dict()}
+	if account.has("run"):
+		data["run"] = account["run"]
+	file.store_string(JSON.stringify(data))
 	file.close()
 	DirAccess.rename_absolute(path + ".tmp", path)
 	account["dirty"] = false

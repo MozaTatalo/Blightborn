@@ -327,7 +327,7 @@ func use_bandage(player: ServerPlayer) -> void:
 	if hero.health.current_health >= hero.health.max_health:
 		return
 	player.bandages -= 1
-	player.profile_dirty = true
+	player.touch()
 	hero.health.heal(SupplyCatalog.BANDAGE_HEAL)
 	var buffer := _event(NetProtocol.EV_HEAL)
 	buffer.put_u16(player.id)

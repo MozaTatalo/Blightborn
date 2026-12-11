@@ -92,7 +92,7 @@ func add(info: Dictionary) -> void:
 	hero.collision_mask = 0
 	hero.visible = false  # aparece quando chegar a primeira posição
 	_parent.add_child(hero)
-	hero.remove_from_group(&"hero")
+	Scope.leave(hero, &"hero")
 	hero.hurtbox.set_deferred("monitorable", false)
 	hero.add_child(_name_tag(str(info.get("nick", ""))))
 	_puppets[id] = {"hero": hero, "animation": -1, "serial": -1, "nick": str(info.get("nick", ""))}

@@ -35,7 +35,7 @@ static func build(foot_at: Vector2, rise: float) -> Ladder:
 
 
 func _ready() -> void:
-	add_to_group(GROUP)
+	Scope.join(self, GROUP)
 	queue_redraw()
 
 

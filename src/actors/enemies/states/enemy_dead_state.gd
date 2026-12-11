@@ -9,7 +9,7 @@ var _stained: bool = false
 
 func enter(_msg: Dictionary = {}) -> void:
 	_time_left = CORPSE_TIME
-	enemy.remove_from_group(&"enemies")
+	Scope.leave(enemy, &"enemies")
 	enemy.hurtbox.set_deferred("monitorable", false)
 	enemy.collision_layer = 0
 	enemy.velocity = enemy.velocity_toward(enemy.last_hit_direction, enemy.last_hit_knockback * 1.4)

@@ -175,7 +175,7 @@ Conta aproximada (o protótipo de risco confirma):
 
 ## Resultado do protótipo (etapa 0)
 
-Feito em 2026-12-02, em `prototypes/netcode` (projeto Godot separado do jogo, com os números de movimento do herói de verdade). Servidor que manda em tudo, cliente que só envia botões, predição e correção, compensação de atraso da esquiva, 30 inimigos e até 50 heróis na sala. Medido no modo sem tela, numa máquina de nuvem comum.
+Feito em 2026-12-02, em `prototypes/netcode` (apagado em 2026-12-11, está no histórico do git; projeto Godot separado do jogo, com os números de movimento do herói de verdade). Servidor que manda em tudo, cliente que só envia botões, predição e correção, compensação de atraso da esquiva, 30 inimigos e até 50 heróis na sala. Medido no modo sem tela, numa máquina de nuvem comum.
 
 **Servidor com 50 heróis e 30 inimigos na sala**
 

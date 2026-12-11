@@ -200,7 +200,7 @@ func _on_mission_ended(won: bool, _ashes: int) -> void:
 	RunRecord.finish(0, WorldState.kills, true)
 	WorldState.arrival_exit = &""
 	WorldState.rest()
-	SceneFlow.go_to_lobby()
+	SceneFlow.go_to_surely(SceneFlow.LOBBY)
 
 
 ## O servidor aceitou o abandono: volta já, com as ataduras que sobraram.
@@ -213,7 +213,7 @@ func _on_mission_abandoned() -> void:
 	RunRecord.finish(0, WorldState.kills, true)
 	WorldState.arrival_exit = &""
 	WorldState.rest()
-	SceneFlow.go_to_lobby()
+	SceneFlow.go_to_surely(SceneFlow.LOBBY)
 
 
 ## O que o grupo defendia caiu: volta com as ataduras, sem as cinzas daqui.
@@ -227,7 +227,7 @@ func _on_mission_failed() -> void:
 	RunRecord.finish(0, WorldState.kills, true)
 	WorldState.arrival_exit = &""
 	WorldState.rest()
-	SceneFlow.go_to_lobby()
+	SceneFlow.go_to_surely(SceneFlow.LOBBY)
 
 
 func _on_hero_died() -> void:

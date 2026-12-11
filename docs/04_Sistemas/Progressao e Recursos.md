@@ -5,6 +5,9 @@ status: em-progresso
 
 # Progressão e Recursos
 
+> [!note] Arena de ondas removida (2026-12-11)
+> O `WaveDirector`, a cena `test_arena`, o `WavePanel` e a `ReturnBreach` saíram do código: eram o teste de antes das salas interligadas e nada mais chegava neles. O que este documento diz sobre ondas fica como histórico.
+
 ## Objetivo
 Dar motivo para voltar à arena e peso para a decisão de sair dela. Uma única moeda, as **cinzas**, liga tudo: ganha-se lutando, só fica com quem volta vivo, e gasta-se no Refúgio nos nós da árvore (permanentes) e em provisões (uma incursão). Sustenta os pilares de escassez e desvantagem do [[Pilares de Design]]: nada é dado, e morrer custa.
 

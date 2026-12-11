@@ -24,6 +24,19 @@ const MAX_PACKET := 4096
 const LOGIN_PATIENCE := 360.0
 ## Tentativas de login por conexão.
 const LOGIN_TRIES := 5
+## Segundos que uma conexão nova tem para dizer "olá". Quem conecta e fica
+## mudo só ocupa vaga.
+const HELLO_PATIENCE := 10.0
+## Conexões sem login ao mesmo tempo, no total e por endereço. O resto das
+## [constant NetProtocol.MAX_PLAYERS] vagas fica para quem já entrou.
+const WAITING_MAX := 24
+const WAITING_PER_ADDRESS := 3
+## Pedidos de conta: cada jogador junta até [constant ASK_BURST] e ganha
+## [constant ASK_RATE] por segundo. Cada pedido reenvia a ficha inteira.
+const ASK_BURST := 20.0
+const ASK_RATE := 5.0
+## Abaixo disto o servidor não está dando conta dos 60 passos por segundo.
+const STEPS_LATE := 57.0
 ## De quantos em quantos passos o servidor repete a hora do mundo (20 s).
 const CLOCK_EVERY := 60 * 20
 
@@ -64,6 +77,11 @@ var _idle: float = 0.0
 var _auth := ServerAuth.new()
 ## Conexões que ainda não disseram quem são: conexão -> { since, tries, busy, key }.
 var _pending: Dictionary[int, Dictionary] = {}
+## Conexões que ainda nem disseram "olá": conexão -> quando chegou.
+var _fresh: Dictionary[int, float] = {}
+## Para o relatório: passos dados e a hora da última conta.
+var _steps_seen: int = 0
+var _steps_since: int = 0
 
 
 ## [param local_only]: servidor de desenvolvimento, só desta máquina. Além
@@ -89,7 +107,12 @@ func start(port: int, local_only: bool) -> Error:
 	if error != OK:
 		return error
 	_api.root_path = get_path()
+	# Sem repasse: por padrão a Godot avisa cada jogador das conexões dos
+	# outros e deixa um mandar pacote direto para o outro por dentro do
+	# servidor. Aqui todo pacote é entre o jogador e o servidor.
+	_api.server_relay = false
 	_api.multiplayer_peer = peer
+	_api.peer_connected.connect(_on_peer_connected)
 	_api.peer_disconnected.connect(_on_peer_disconnected)
 	_api.peer_packet.connect(_on_packet)
 	return OK
@@ -105,6 +128,7 @@ func _physics_process(delta: float) -> void:
 	_api.poll()
 	var began := Time.get_ticks_usec()
 	tick += 1
+	_steps_seen += 1
 	for player: ServerPlayer in _players.values():
 		if player.room != null and is_instance_valid(player.hero) and player.hero.is_node_ready():
 			_step_player(player, delta)
@@ -140,10 +164,7 @@ func _physics_process(delta: float) -> void:
 	if tick % 60 == 0 and _region.works.changed:
 		_works_changed()
 	if tick % 300 == 0:
-		_accounts.flush()
-		_auth.save()
-		if _region.dirty or _region.works.dirty:
-			_region.save()
+		save_all()
 	step_usec = lerpf(step_usec, float(Time.get_ticks_usec() - began), 0.05)
 	if quit_when_empty:
 		_idle = 0.0 if not _api.get_peers().is_empty() else _idle + delta
@@ -153,8 +174,51 @@ func _physics_process(delta: float) -> void:
 
 # --- Conexões ----------------------------------------------------------------------
 
+## Grava tudo o que mudou: contas (com o que cada um carrega na incursão),
+## sessões de login e a região. Roda a cada 5 s e quando o servidor fecha.
+func save_all() -> void:
+	for player: ServerPlayer in _players.values():
+		player.note_run()
+	_accounts.flush()
+	_auth.save()
+	if _region.dirty or _region.works.dirty:
+		_region.save()
+
+
+## O servidor está fechando por conta própria (janela fechada, servidor local
+## vazio): grava antes de sair. Um SIGTERM (systemd, kill) mata a Godot na
+## hora, sem aviso; aí vale a gravação a cada 5 s (medido em 2026-12-11).
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_EXIT_TREE:
+		if _api.multiplayer_peer != null:
+			save_all()
+
+
+## Chegou uma conexão. Ela ainda não é ninguém: tem [constant HELLO_PATIENCE]
+## para dizer "olá", e quem não entrou não pode lotar o servidor.
+func _on_peer_connected(peer: int) -> void:
+	if _local_only:
+		return
+	var address := _address_of(peer)
+	var same := 0
+	for other: int in _fresh.keys() + _pending.keys():
+		if _address_of(other) == address:
+			same += 1
+	if _fresh.size() + _pending.size() >= WAITING_MAX or same >= WAITING_PER_ADDRESS:
+		(_api.multiplayer_peer as ENetMultiplayerPeer).disconnect_peer(peer)
+		return
+	_fresh[peer] = ServerRoom.now()
+
+
+func _address_of(peer: int) -> String:
+	var enet := _api.multiplayer_peer as ENetMultiplayerPeer
+	var link := enet.get_peer(peer) if enet != null else null
+	return link.get_remote_address() if link != null else ""
+
+
 func _on_peer_disconnected(peer: int) -> void:
 	_pending.erase(peer)
+	_fresh.erase(peer)
 	if not _peers.has(peer):
 		return
 	var player: ServerPlayer = _players[_peers[peer]]
@@ -224,6 +288,7 @@ func _on_hello(peer: int, buffer: StreamPeerBuffer) -> void:
 	# Um "olá" por conexão: repetir não zera as tentativas nem o prazo do login.
 	if _peers.has(peer) or _pending.has(peer) or buffer.get_available_bytes() < 2:
 		return
+	_fresh.erase(peer)
 	var version := buffer.get_u16()
 	if version != NetProtocol.VERSION:
 		var reject := StreamPeerBuffer.new()
@@ -312,6 +377,10 @@ func _refuse(peer: int, reason: String) -> void:
 
 ## Quem ficou tempo demais sem dizer quem é sai.
 func _expire_pending() -> void:
+	for peer: int in _fresh.keys():
+		if ServerRoom.now() - _fresh[peer] > HELLO_PATIENCE:
+			_fresh.erase(peer)
+			(_api.multiplayer_peer as ENetMultiplayerPeer).disconnect_peer(peer)
 	for peer: int in _pending.keys():
 		if ServerRoom.now() - float(_pending[peer]["since"]) > LOGIN_PATIENCE:
 			_refuse(peer, "O login demorou demais.")
@@ -937,7 +1006,7 @@ func _camp_request(player: ServerPlayer, ask: Dictionary, hero_id: StringName) -
 			var room_left := maxi(_region.bandage_carry() - player.bandages, 0)
 			if alive and player.in_run and room_left > 0:
 				player.bandages += state.take_supply(SupplyCatalog.BANDAGE, room_left)
-				player.profile_dirty = true
+				player.touch()
 		"hero":
 			state.select_hero(hero_id)
 		"class":
@@ -1044,6 +1113,11 @@ func _on_request(player: ServerPlayer, buffer: StreamPeerBuffer) -> void:
 	if not parsed is Dictionary:
 		return
 	var ask: Dictionary = parsed
+	# Pedido demais de uma vez: ignora, mas manda a ficha de novo depois,
+	# para a tela do jogador não ficar mostrando o que não aconteceu.
+	if not player.may_ask(ServerRoom.now(), ASK_BURST, ASK_RATE):
+		player.profile_dirty = true
+		return
 	var state := player.state()
 	var hero_id := StringName(str(ask.get("hero", "")))
 	if str(ask.get("do", "")).begins_with("raid_"):
@@ -1080,7 +1154,10 @@ func _on_request(player: ServerPlayer, buffer: StreamPeerBuffer) -> void:
 		_leave_mission(player)
 	if _at_camp(player):
 		_camp_request(player, ask, hero_id)
-	if player.room == null or player.room.layout == null:
+	# A ficha só muda no Refúgio. "Entre salas" (já saiu de uma, ainda não
+	# entrou na outra) no meio de uma incursão não é o Refúgio.
+	var at_refuge := player.room.layout == null if player.room != null else not player.in_run
+	if at_refuge:
 		match str(ask.get("do", "")):
 			"region_support":
 				_support_region(player, StringName(str(ask.get("id", ""))))
@@ -1338,5 +1415,16 @@ func _send(peer: int, buffer: StreamPeerBuffer, reliable: bool) -> void:
 	_api.send_bytes(buffer.data_array, peer, mode, 0)
 
 
+## Uma linha de saúde do servidor, impressa a cada 10 s. "passos/s" é o
+## ritmo de verdade do servidor inteiro (salas, inimigos, física); o "custo"
+## é só a parte desta classe (rede e retratos).
 func report() -> String:
-	return "passo %d | jogadores %d | salas %d | custo do passo %.3f ms" % [tick, _players.size(), _rooms.size(), step_usec / 1000.0]
+	var now := Time.get_ticks_msec()
+	var rate := 60.0
+	if _steps_since > 0 and now > _steps_since:
+		rate = _steps_seen * 1000.0 / float(now - _steps_since)
+	_steps_seen = 0
+	_steps_since = now
+	var line := "passo %d | jogadores %d | salas %d | sem login %d | %.1f passos/s | custo da rede %.3f ms" % [
+		tick, _players.size(), _rooms.size(), _fresh.size() + _pending.size(), rate, step_usec / 1000.0]
+	return line + (" | ATRASADO" if rate < STEPS_LATE else "")

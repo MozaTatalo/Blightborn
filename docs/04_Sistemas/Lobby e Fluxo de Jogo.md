@@ -5,6 +5,9 @@ status: em-progresso
 
 # Lobby e Fluxo de Jogo
 
+> [!note] Arena de ondas removida (2026-12-11)
+> O `WaveDirector`, a cena `test_arena`, o `WavePanel` e a `ReturnBreach` saíram do código: eram o teste de antes das salas interligadas e nada mais chegava neles. O que este documento diz sobre ondas fica como histórico.
+
 ## Objetivo
 Dar ao jogador um lugar seguro antes do combate. O jogo deixa de abrir direto na arena: o herói surge no **Refúgio**, anda livre e só entra em combate quando decide atravessar a **Brecha**. O Refúgio é o respiro entre incursões e o lugar onde, no futuro, entram escolha de herói, talentos e recursos. Reforça o tom do [[GDD - Visao Geral]]: o abrigo é pobre, o fogo é pequeno e as covas no canto lembram quem não voltou.
 

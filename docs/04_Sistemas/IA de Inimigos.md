@@ -5,6 +5,9 @@ status: em-progresso
 
 # IA de Inimigos
 
+> [!note] Arena de ondas removida (2026-12-11)
+> O `WaveDirector`, a cena `test_arena`, o `WavePanel` e a `ReturnBreach` saíram do código: eram o teste de antes das salas interligadas e nada mais chegava neles. O que este documento diz sobre ondas fica como histórico.
+
 ## Objetivo
 Inimigos que ameaçam de verdade, mas são **justos de ler**. O jogador morre por erro próprio, nunca por golpe invisível (ver [[Pilares de Design]] e [[Game Feel e Impacto]]).
 

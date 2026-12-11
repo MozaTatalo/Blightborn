@@ -2,13 +2,12 @@ extends CanvasLayer
 ## Autoload [code]SceneFlow[/code]: troca de cena com escurecimento.
 ##
 ## É o único lugar que conhece os caminhos das cenas do jogo. Quem quer mudar
-## de lugar chama [method go_to_lobby], [method go_to_arena], [method go_to_training] ou
+## de lugar chama [method go_to_lobby], [method go_to_training] ou
 ## [method go_to_room].
 
 signal scene_changed(path: String)
 
 const LOBBY := "res://src/world/lobby/lobby.tscn"
-const ARENA := "res://src/world/test_arena/test_arena.tscn"
 const TRAINING := "res://src/world/training/training.tscn"
 ## Cena única de todas as salas do mundo: qual sala montar vem do [code]WorldState[/code].
 const ROOM := "res://src/world/rooms/room.tscn"
@@ -20,6 +19,8 @@ const QUICK_IN := 0.28
 
 var _veil: ColorRect
 var _busy: bool = false
+## Troca pedida por [method go_to_surely] durante outra: [caminho, rápida].
+var _next: Array = []
 
 
 func _ready() -> void:
@@ -42,10 +43,6 @@ func go_to_lobby(quick: bool = false) -> void:
 	go_to(LOBBY, quick)
 
 
-func go_to_arena() -> void:
-	go_to(ARENA)
-
-
 func go_to_training() -> void:
 	go_to(TRAINING)
 
@@ -53,6 +50,17 @@ func go_to_training() -> void:
 ## Sala do mundo apontada pelo [code]WorldState[/code].
 func go_to_room() -> void:
 	go_to(ROOM, true)
+
+
+## Troca que não pode se perder: o servidor já decidiu (a missão acabou, o
+## herói ficou esperando noutra sala). Se outra troca está em andamento, esta
+## acontece logo depois dela; [method go_to] nesse caso só ignora o pedido, e
+## o jogador ficava preso numa sala que não existe mais.
+func go_to_surely(path: String, quick: bool = false) -> void:
+	if _busy:
+		_next = [path, quick]
+		return
+	go_to(path, quick)
 
 
 func go_to(path: String, quick: bool = false) -> void:
@@ -66,6 +74,10 @@ func go_to(path: String, quick: bool = false) -> void:
 	scene_changed.emit(path)
 	await _fade(0.0, QUICK_IN if quick else FADE_IN)
 	_busy = false
+	if not _next.is_empty():
+		var next := _next
+		_next = []
+		go_to(next[0], next[1])
 
 
 func _fade(alpha: float, duration: float) -> void:

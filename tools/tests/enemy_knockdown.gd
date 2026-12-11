@@ -1,5 +1,5 @@
 extends SceneTree
-## Confere o tombo da Carcaça: o corte que sobe (↑↑ no combo) lança a carcaça
+## Confere o tombo da Carcaça: o corte que sobe (↑ + Z no combo) lança a carcaça
 ## para o ar, ela cai derrubada, fica no chão e se levanta para brigar de novo.
 ##
 ## Uso: godot --headless -s tools/tests/enemy_knockdown.gd
@@ -42,7 +42,9 @@ func _on_physics_frame() -> void:
 	if _frame == 96:
 		_hero.global_position = _enemy.global_position - Vector2(30.0, 0.0)
 		_hero.set_facing(Vector2.RIGHT)
-		# O corte que sobe, direto (os dois toques dependem de relógio de verdade).
+		# O corte que sobe fica trancado na árvore: o teste o libera.
+		_hero.moves_free = true
+		# O corte que sobe, direto (sem depender da seta e do Z no meio do combo).
 		_hero.state_machine.transition_to(&"Attack", {"directional": 2, "combo_index": 1, "used": 2})
 	if _enemy != null and is_instance_valid(_enemy):
 		_peak = minf(_peak, _enemy.global_position.y)
