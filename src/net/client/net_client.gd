@@ -142,6 +142,11 @@ func _ready() -> void:
 	add_child(_enemies)
 	_build_label()
 	var host := str(options.get("connect", NetProtocol.DEFAULT_HOST))
+	# Scripts de teste (-s) rodam sem servidor, a não ser que peçam um com
+	# --connect: cada teste fica sozinho, igual em toda rodada, e não sobra
+	# processo de servidor dividido com o teste seguinte.
+	if host == "" and get_tree().get_script() != null and not options.has("local-server"):
+		return
 	if host == "":
 		# Ninguém indicou servidor: usa o desta máquina, abrindo um se não houver.
 		host = "127.0.0.1"
@@ -632,7 +637,10 @@ func _release_held() -> void:
 
 # --- Recebimento ---------------------------------------------------------------------
 
-func _on_packet(_peer: int, packet: PackedByteArray) -> void:
+func _on_packet(peer: int, packet: PackedByteArray) -> void:
+	# Só o servidor fala com este jogo; pacote de outro jogador é forjado.
+	if peer != MultiplayerPeer.TARGET_PEER_SERVER:
+		return
 	# O retrato é o único pacote não confiável que chega: é o que pode se perder.
 	if fake_loss > 0.0 and not packet.is_empty() and packet[0] == NetProtocol.SNAPSHOT and randf() < fake_loss:
 		return
@@ -662,7 +670,7 @@ func _handle_packet(packet: PackedByteArray) -> void:
 				_resume_run = true
 				WorldState.room_id = waiting_in
 				WorldState.arrival_exit = &""
-				SceneFlow.go_to_room()
+				SceneFlow.go_to_surely(SceneFlow.ROOM, true)
 			elif _hero != null:
 				_send_enter()
 		NetProtocol.REJECT:
@@ -829,9 +837,9 @@ func _on_profile(buffer: StreamPeerBuffer) -> void:
 		# Nunca jogou: acorda na Pilha, fora dos muros, e chega ao Refúgio andando.
 		WorldState.room_id = WorldAtlas.INTRO[0]
 		WorldState.arrival_exit = &""
-		SceneFlow.go_to_room()
+		SceneFlow.go_to_surely(SceneFlow.ROOM, true)
 	elif not _got_profile and differs and _room_id == WorldAtlas.REFUGE:
-		SceneFlow.go_to_lobby()
+		SceneFlow.go_to_surely(SceneFlow.LOBBY)
 	_got_profile = true
 
 

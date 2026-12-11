@@ -139,7 +139,7 @@ Animações só para dar vida ao herói, no estilo dos gestos do LoL. Só começ
 - Código: `src/core/state_machine/` (genérico) e `src/actors/heroes/states/` (concreto).
 - Estados não trocam de estado sozinhos: emitem `transition_requested` e a `StateMachine` decide.
 - A máquina é genérica: inimigos usarão a mesma, com estados próprios.
-- Cena de teste: `src/world/test_arena/test_arena.tscn` (cena principal), com bonecos de treino.
+- Cena de teste: o Pátio de Treino (`src/world/training/training.tscn`), com bonecos de treino. A antiga `test_arena` foi apagada em 2026-12-11.
 
 ## Questões em aberto
 - Recurso de combate (stamina?) deve custar esquiva/ataque? Ver [[Questoes em Aberto]].

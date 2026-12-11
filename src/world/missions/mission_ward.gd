@@ -45,7 +45,7 @@ func _ready() -> void:
 		_fire.scale = Vector2(1.5, 1.5)
 		add_child(_fire)
 		return
-	add_to_group(GROUP)
+	Scope.join(self, GROUP)
 	var hurtbox := Hurtbox.new()
 	hurtbox.collision_layer = HERO_HURTBOX_LAYER
 	hurtbox.collision_mask = 0

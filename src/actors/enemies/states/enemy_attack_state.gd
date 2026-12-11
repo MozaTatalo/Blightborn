@@ -43,7 +43,7 @@ var _hidden: bool = false
 
 func enter(msg: Dictionary = {}) -> void:
 	_move = msg.get("move", enemy.repertoire()[0])
-	enemy.add_to_group(&"enemy_spitting" if _move.spit else &"enemy_attacking")
+	Scope.join(enemy, &"enemy_spitting" if _move.spit else &"enemy_attacking")
 	enemy.velocity.x = 0.0
 	enemy.rest_move(_move)
 	_done = 0
@@ -57,8 +57,8 @@ func exit() -> void:
 	if enemy.health.damaged.is_connected(_on_damaged):
 		enemy.health.damaged.disconnect(_on_damaged)
 	_set_hidden(false)
-	enemy.remove_from_group(&"enemy_attacking")
-	enemy.remove_from_group(&"enemy_spitting")
+	Scope.leave(enemy, &"enemy_attacking")
+	Scope.leave(enemy, &"enemy_spitting")
 	enemy.hitbox.deactivate()
 	enemy.hitbox.use_box(Rect2())
 	enemy.windup_progress = 0.0

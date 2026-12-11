@@ -23,7 +23,6 @@ const RESTART_DELAY := 0.7
 const COLUMN := 250.0
 
 @export var hero: Hero
-@export var director: WaveDirector
 
 var _time: float = -1.0
 var _place: String = ""
@@ -60,10 +59,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _on_hero_died() -> void:
 	var was_in_run := RunRecord.in_run
-	_place = WorldAtlas.title_of(WorldState.room_id) if director == null else ""
-	_kills = director.kills if director else WorldState.kills
-	if director:
-		RunRecord.finish(director.wave, director.kills, false)
+	_place = WorldAtlas.title_of(WorldState.room_id)
+	_kills = WorldState.kills
 	# A sala fecha a conta no mesmo sinal; lê depois que ela fechar.
 	_open.call_deferred(was_in_run)
 
@@ -171,9 +168,7 @@ func _draw_row(row: Dictionary, index: int, left: float, y: float, sign_text: St
 
 func _where_line() -> String:
 	var parts: PackedStringArray = []
-	if director:
-		parts.append("Onda %d" % director.wave)
-	elif _place != "":
+	if _place != "":
 		parts.append("Onde caiu: %s" % _place)
 	parts.append("%d abate%s" % [_kills, "" if _kills == 1 else "s"])
 	return "   ·   ".join(parts)

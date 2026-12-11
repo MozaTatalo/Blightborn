@@ -230,7 +230,7 @@ func _ready() -> void:
 		hurtbox.hit_received.connect(_on_hit_received)
 		hitbox.aim(facing)
 		return
-	add_to_group(&"enemies")
+	Scope.join(self, &"enemies")
 	strafe_sign = 1.0 if randf() < 0.5 else -1.0
 	hurtbox.hit_received.connect(_on_hit_received)
 	health.damaged.connect(_on_damaged)

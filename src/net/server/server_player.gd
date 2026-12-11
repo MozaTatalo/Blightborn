@@ -62,6 +62,19 @@ var rtt_ticks: float = 0.0
 ## pedida duas vezes seguidas precisa recomeçar na tela dos outros).
 var animation: int = 0
 var animation_serial: int = 0
+## Pedidos de conta que ainda pode fazer, e quando foi o último.
+var _asks: float = 0.0
+var _asked_at: float = 0.0
+
+
+## Gasta um pedido de conta, se ainda tem ([constant NetServer.ASK_BURST]).
+func may_ask(now: float, burst: float, rate: float) -> bool:
+	_asks = minf(_asks + (now - _asked_at) * rate, burst) if _asked_at > 0.0 else burst
+	_asked_at = now
+	if _asks < 1.0:
+		return false
+	_asks -= 1.0
+	return true
 
 
 func reset_inputs() -> void:
@@ -84,6 +97,25 @@ func state() -> AccountState:
 func touch() -> void:
 	account["dirty"] = true
 	profile_dirty = true
+	note_run()
+
+
+## Anota na conta o que ele carrega agora, para ir junto ao disco: se o
+## servidor cair ou for reiniciado, a conta devolve tudo na volta
+## ([method ServerAccounts.refund_run]). Só suja a conta se mudou.
+func note_run() -> void:
+	if not in_run:
+		if account.has("run"):
+			account.erase("run")
+			account["dirty"] = true
+		return
+	var supplies: Array[String] = []
+	for supply_id: StringName in run_supplies:
+		supplies.append(String(supply_id))
+	var run := {"carried": floori(carried_ashes), "bandages": bandages, "supplies": supplies}
+	if account.get("run") != run:
+		account["run"] = run
+		account["dirty"] = true
 
 
 ## Sai do Refúgio (mundo ou missão): separa o que vai junto. As ataduras
