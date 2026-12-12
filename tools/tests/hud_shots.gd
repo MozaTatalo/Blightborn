@@ -3,7 +3,7 @@ extends SceneTree
 ## sala, com uma habilidade em recarga, para conferir o desenho ampliado.
 ##
 ## Uso: xvfb-run -a -s "-screen 0 1920x1080x24" godot --rendering-driver opengl3 \
-##   --resolution 1920x1080 -s tools/tests/hud_shots.gd -- PASTA [CENA] [OPCAO]
+##   --resolution 1920x1080 -s tools/tests/hud_shots.gd -- PASTA [CENA]
 
 var _frame: int = 0
 var _folder: String = ""
@@ -12,8 +12,6 @@ var _folder: String = ""
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
 	_folder = args[0] if not args.is_empty() else "."
-	if args.size() > 2:
-		load("res://src/ui/hud/hud_ornate.gd").set(&"option", args[2])
 	change_scene_to_file(args[1] if args.size() > 1 else "res://src/world/rooms/room.tscn")
 	process_frame.connect(_on_frame)
 
@@ -37,6 +35,8 @@ func _on_frame() -> void:
 			gauge.set(&"charge", 0.6)
 			gauge.set(&"burn_left", 4.0)
 			hero.get(&"mana").set(&"current", 30.0)
+			# Selo da região (usa o mesmo medalhão): força uma praga visível.
+			root.get_node(^"WorldState").set(&"plague", 40)
 			var cooldowns: Array = hero.get(&"_skill_cooldowns")
 			cooldowns[0] = 2.4
 		203:

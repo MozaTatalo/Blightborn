@@ -1,7 +1,7 @@
 class_name HudOrnate
 extends RefCounted
 ## A peça ornamentada da HUD do herói: um medalhão redondo de ferro escuro
-## com espinhos para o retrato, um aro pequeno nele (nível do herói), duas
+## rendilhado, com espinhos, para o retrato, um aro pequeno nele (nível do herói), duas
 ## barras com ponta de lança que saem do medalhão (vida em cima, mana
 ## embaixo). As casas de habilidade são da [SkillBar].
 ##
@@ -10,7 +10,7 @@ extends RefCounted
 ## [constant BOXES] diz onde ficam os vãos. A arte é mais fina que a pixel
 ## art do cenário e entra reduzida ([constant SCALE]).
 
-const SCALE := 0.7
+const SCALE := 0.65
 
 const TEXT := Color(0.96, 0.92, 0.84)
 const TEXT_EDGE := Color(0.03, 0.02, 0.02, 0.9)
@@ -29,10 +29,10 @@ const _CIRCLE_POINTS := 40
 ## Vãos da peça, em pixels da arte. São os números que build_hud.py
 ## imprime: mudou a arte, copie para cá.
 const BOXES := {
-	"portrait": Rect2(32, 35, 56, 54),
-	"slot": Rect2(81, 81, 12, 13),
-	"health": Rect2(114, 43, 218, 12),
-	"mana": Rect2(114, 67, 209, 14),
+	"portrait": Rect2(28, 32, 60, 60),
+	"slot": Rect2(87, 84, 19, 19),
+	"health": Rect2(100, 43, 234, 12),
+	"mana": Rect2(101, 67, 216, 13),
 }
 
 const _DIR := "res://assets/ui/hud/"
@@ -45,7 +45,7 @@ static var corner: Vector2 = Vector2.ZERO
 
 ## Tamanho da peça inteira na tela.
 static func size() -> Vector2:
-	return _texture("hud_frame").get_size() * _scale()
+	return _texture("hud_frame").get_size() * SCALE
 
 
 ## Trecho útil de um tubo na tela ([param kind]: "health" ou "mana").
@@ -55,10 +55,8 @@ static func tube(kind: String, at: Vector2) -> Rect2:
 
 ## O retrato recortado em círculo no vão do medalhão.
 ## [param scale] troca a escala da peça (o medalhão solto dos menus).
-static func draw_portrait(canvas: CanvasItem, at: Vector2, id: StringName, accent: Color, scale: float = -1.0) -> void:
-	if scale <= 0.0:
-		scale = _scale()
-	var box: Rect2 = _boxes()["portrait"]
+static func draw_portrait(canvas: CanvasItem, at: Vector2, id: StringName, accent: Color, scale: float = SCALE) -> void:
+	var box: Rect2 = BOXES["portrait"]
 	var hole := Rect2(at + box.position * scale, box.size * scale).grow(1.5)
 	var center := hole.get_center()
 	var radius := hole.size * 0.5
@@ -102,14 +100,14 @@ static func draw_slot(canvas: CanvasItem, key: String, at: Vector2, font: Font, 
 ## líquido (pulsar com pouca vida, brilhar com a mana cheia).
 static func draw_liquid(canvas: CanvasItem, kind: String, at: Vector2, ratio: float, tint: Color = Color.WHITE) -> void:
 	var empty := _texture(kind + "_empty")
-	canvas.draw_texture_rect(empty, Rect2(at, empty.get_size() * _scale()), false)
+	canvas.draw_texture_rect(empty, Rect2(at, empty.get_size() * SCALE), false)
 	if ratio <= 0.0:
 		return
 	var span := tube(kind, at)
 	var filled := span.position.x - at.x + span.size.x * clampf(ratio, 0.0, 1.0)
-	var height := empty.get_height() * _scale()
+	var height := empty.get_height() * SCALE
 	canvas.draw_texture_rect_region(_texture(kind + "_full"), Rect2(at, Vector2(filled, height)),
-		Rect2(Vector2.ZERO, Vector2(filled, height) / _scale()), tint)
+		Rect2(Vector2.ZERO, Vector2(filled, height) / SCALE), tint)
 	if ratio < 1.0:
 		# Menisco: um fio claro onde o líquido acaba.
 		canvas.draw_rect(Rect2(at.x + filled - 0.5, span.position.y + 0.5, 0.5, span.size.y - 1.0), Color(1, 1, 1, 0.55))
@@ -141,7 +139,7 @@ static func draw_ticks(canvas: CanvasItem, kind: String, at: Vector2, total: flo
 ## O ferro, por cima do retrato e dos líquidos.
 static func draw_frame(canvas: CanvasItem, at: Vector2) -> void:
 	var frame := _texture("hud_frame")
-	canvas.draw_texture_rect(frame, Rect2(at, frame.get_size() * _scale()), false)
+	canvas.draw_texture_rect(frame, Rect2(at, frame.get_size() * SCALE), false)
 
 
 ## O número "atual/máximo" no meio da barra.
@@ -161,41 +159,12 @@ static func potion_icon() -> Texture2D:
 	return _textures["potion_icon"]
 
 
-## PROVISÓRIO: opções novas da peça para o Italo escolher (pastas em
-## assets/ui/hud, números de tools/art/build_hud_options.py). "" = a atual.
-const OPTIONS := {
-	"r1": {"scale": 0.65, "tip": 14.0, "boxes": {
-		"portrait": Rect2(28, 32, 60, 60), "slot": Rect2(87, 84, 19, 19),
-		"health": Rect2(100, 43, 234, 12), "mana": Rect2(101, 67, 216, 13)}},
-	"r2": {"scale": 0.9, "tip": 22.0, "boxes": {
-		"portrait": Rect2(12, 21, 43, 43), "slot": Rect2(51, 60, 10, 10),
-		"health": Rect2(79, 23, 189, 15), "mana": Rect2(80, 47, 122, 14)}},
-}
-static var option: String = "":
-	set(value):
-		option = value
-		_textures.clear()
-
-
-## Quanto a ponta de lança da mana passa do padrão (a brasa vem depois dela).
-static func tip_extra() -> float:
-	return OPTIONS[option]["tip"] if option != "" else 0.0
-
-
-static func _scale() -> float:
-	return OPTIONS[option]["scale"] if option != "" else SCALE
-
-
-static func _boxes() -> Dictionary:
-	return OPTIONS[option]["boxes"] if option != "" else BOXES
-
-
 static func _box(key: String, at: Vector2) -> Rect2:
-	var box: Rect2 = _boxes()[key]
-	return Rect2(at + box.position * _scale(), box.size * _scale())
+	var box: Rect2 = BOXES[key]
+	return Rect2(at + box.position * SCALE, box.size * SCALE)
 
 
 static func _texture(key: String) -> Texture2D:
 	if not _textures.has(key):
-		_textures[key] = load(_DIR + option + ("/" if option != "" else "") + key + ".png")
+		_textures[key] = load(_DIR + key + ".png")
 	return _textures[key]

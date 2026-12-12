@@ -18,9 +18,9 @@ const CARD_GAP := 4.0
 const LIST_WIDTH := 196.0
 const BODY_TOP := 70.0
 ## Pedaço do ferro da HUD que serve de medalhão (pixels da arte).
-const MEDALLION := Rect2(0, 0, 104, 124)
+const MEDALLION := Rect2(0, 0, 108, 125)
 ## Escala do medalhão solto no cabeçalho (o vão fica com uns 34 px).
-const MEDALLION_SCALE := 0.6
+const MEDALLION_SCALE := 0.56
 
 
 func _build() -> void:
@@ -64,7 +64,7 @@ func _draw_menu() -> void:
 
 ## Retrato no medalhão, nome, fala e a bolsa de cinzas.
 func _header(panel: Rect2) -> void:
-	var at := panel.position + Vector2(-2, -9)
+	var at := panel.position + Vector2(1.5, -6)
 	HudOrnate.draw_portrait(self, at, SPEAKER, EMBER, MEDALLION_SCALE)
 	var iron: Texture2D = load("res://assets/ui/hud/hud_frame.png")
 	draw_texture_rect_region(iron, Rect2(at, MEDALLION.size * MEDALLION_SCALE), MEDALLION)
