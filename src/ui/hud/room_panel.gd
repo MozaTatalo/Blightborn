@@ -69,9 +69,9 @@ func _draw() -> void:
 	# Na introdução não há o que abater: o contador só atrapalha as dicas.
 	if not (map and map.layout and map.layout.id in WorldAtlas.INTRO):
 		_text("ABATES %d" % WorldState.kills, Vector2(width - 108, 24), 100, HORIZONTAL_ALIGNMENT_RIGHT, 8, TEXT_DIM)
-	_text(_carried_line(), Vector2(8, 118), 300, HORIZONTAL_ALIGNMENT_LEFT, 8, TEXT_DIM)
+	_text(_carried_line(), Vector2(8, 104), 300, HORIZONTAL_ALIGNMENT_LEFT, 8, TEXT_DIM)
 	if WorldState.mission() != null:
-		_text(_mission_line(), Vector2(8, 128), 400, HORIZONTAL_ALIGNMENT_LEFT, 8, EMBER)
+		_text(_mission_line(), Vector2(8, 114), 400, HORIZONTAL_ALIGNMENT_LEFT, 8, EMBER)
 	else:
 		RegionSeal.draw(self, Vector2(width * 0.5, 20.0), _font, _time, true)
 

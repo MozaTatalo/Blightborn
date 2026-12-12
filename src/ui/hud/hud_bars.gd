@@ -35,7 +35,7 @@ const LEVEL := Color(0.95, 0.82, 0.45)
 const MARK_STEP := 25.0
 
 @export var hero: Hero
-@export var xp_size: Vector2 = Vector2(100, 3)
+@export var xp_size: Vector2 = Vector2(85, 3)
 
 var _ghost_ratio: float = 1.0
 var _ghost_wait: float = 0.0
@@ -43,9 +43,9 @@ var _shake: float = 0.0
 ## Aviso de nível novo: 1 quando sobe, escoa até 0.
 var _level_flash: float = 0.0
 ## Distância (px) da ponta da barra de mana até as brasas.
-const SIGNATURE_GAP := 36.0
+const SIGNATURE_GAP := 31.0
 ## Distância (px) do pé do vidro da mana até o fio de experiência.
-const XP_DROP := 5.0
+const XP_DROP := 4.0
 var _font: Font
 
 
@@ -110,7 +110,7 @@ func _draw() -> void:
 
 	# Experiência: um fio fino sob a mana; enche até o próximo nível.
 	var mana_tube := HudOrnate.tube("mana", corner)
-	var xp_rect := Rect2(Vector2(mana_tube.position.x + 10.0, mana_tube.end.y + XP_DROP), xp_size)
+	var xp_rect := Rect2(Vector2(mana_tube.position.x + 8.0, mana_tube.end.y + XP_DROP), xp_size)
 	var xp_needed := HeroProgress.xp_needed(hero.data.id)
 	var xp_ratio := float(HeroProgress.xp(hero.data.id)) / xp_needed if xp_needed > 0 else 1.0
 	draw_rect(xp_rect.grow(0.5), XP_RIM)

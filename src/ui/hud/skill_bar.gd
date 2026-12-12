@@ -21,8 +21,8 @@ const FIRST_HOLE := Rect2(3, 2, 25, 25)
 const STEP := 37.0
 ## Canto do primeiro vão (a contar do pé do vidro da mana, à esquerda) e o
 ## lado do vão, em px da tela: logo abaixo da mana, no começo das barras.
-const SLOTS_AT := Vector2(4, 14)
-const HOLE_SIDE := 20.0
+const SLOTS_AT := Vector2(10, 12)
+const HOLE_SIDE := 17.0
 const STRIP_SCALE := HOLE_SIDE / 25.0
 
 const BACK := Color(0.04, 0.03, 0.03, 0.92)

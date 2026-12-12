@@ -10,7 +10,7 @@ extends RefCounted
 ## [constant BOXES] diz onde ficam os vãos. A arte é mais fina que a pixel
 ## art do cenário e entra reduzida ([constant SCALE]).
 
-const SCALE := 0.65
+const SCALE := 0.55
 
 const TEXT := Color(0.96, 0.92, 0.84)
 const TEXT_EDGE := Color(0.03, 0.02, 0.02, 0.9)
