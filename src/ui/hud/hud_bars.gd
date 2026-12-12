@@ -18,7 +18,6 @@ const HEALTH := Color(0.66, 0.10, 0.09)
 const HEALTH_GHOST := Color(0.9, 0.82, 0.7)
 const MANA := Color(0.30, 0.46, 0.82)
 ## Risco do custo da próxima habilidade na barra de mana.
-const MANA_GOAL := Color(0.86, 0.94, 1.0)
 const MANA_FULL := Color(0.62, 0.78, 1.0)
 const XP := Color(0.80, 0.66, 0.30)
 ## Segundos que o aviso de nível novo fica na tela.
@@ -104,7 +103,6 @@ func _draw() -> void:
 	HudOrnate.draw_ticks(self, "mana", corner, hero.mana.max_mana, MARK_STEP, 0.7)
 
 	HudOrnate.draw_frame(self, corner)
-	_draw_mana_goal(corner)
 	HudOrnate.draw_slot(self, "slot", corner, _font, str(HeroProgress.level(hero.data.id)), LEVEL.lerp(Color.WHITE, _level_flash))
 	HudOrnate.draw_value(self, "health", corner, _font, hero.health.current_health, hero.health.max_health)
 
@@ -136,32 +134,6 @@ func _draw() -> void:
 		var god_at := Vector2(HudOrnate.tube("health", corner).position.x + 4.0, corner.y + 16.0)
 		draw_string(_font, god_at + Vector2.ONE, "MODO DEUS", HORIZONTAL_ALIGNMENT_LEFT, 260, 7, Color(0, 0, 0, 0.8))
 		draw_string(_font, god_at, "MODO DEUS", HORIZONTAL_ALIGNMENT_LEFT, 260, 7, LEVEL)
-
-
-## Risco na barra de mana: até onde ela precisa encher para pagar a
-## habilidade mais barata que ainda não dá para soltar. Some quando todas
-## cabem na mana (ou quando ela não acaba, no Refúgio).
-func _draw_mana_goal(corner: Vector2) -> void:
-	if hero.mana.is_endless():
-		return
-	var goal := 0.0
-	for skill: SkillData in hero.hero_class.skills:
-		var cost := skill.mana_cost()
-		if cost > hero.mana.current and cost <= hero.mana.max_mana and (goal <= 0.0 or cost < goal):
-			goal = cost
-	if goal <= 0.0:
-		return
-	var tube := HudOrnate.tube("mana", corner)
-	var x := tube.position.x + tube.size.x * goal / hero.mana.max_mana
-	var glow := 0.65 + 0.35 * sin(Time.get_ticks_msec() / 220.0)
-	var color := Color(MANA_GOAL, glow)
-	draw_rect(Rect2(x - 1.0, tube.position.y, 2.0, tube.size.y), Color(0, 0, 0, 0.6))
-	draw_rect(Rect2(x - 0.5, tube.position.y, 1.0, tube.size.y), color)
-	# Duas setinhas, em cima e embaixo do vidro, apontando para o risco.
-	for side: float in [-1.0, 1.0]:
-		var tip := Vector2(x, tube.get_center().y + side * (tube.size.y * 0.5 - 0.5))
-		var base := tip + Vector2(0, side * 3.0)
-		draw_colored_polygon(PackedVector2Array([tip, base + Vector2(-2.5, 0), base + Vector2(2.5, 0)]), color)
 
 
 func _banner_busy() -> bool:
