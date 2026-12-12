@@ -34,7 +34,7 @@ func _on_frame() -> void:
 			gauge.set(&"burned", 2)
 			gauge.set(&"charge", 0.6)
 			gauge.set(&"burn_left", 4.0)
-			hero.get(&"mana").set(&"current", 55.0)
+			hero.get(&"mana").set(&"current", 30.0)
 			var cooldowns: Array = hero.get(&"_skill_cooldowns")
 			cooldowns[0] = 2.4
 		203:
