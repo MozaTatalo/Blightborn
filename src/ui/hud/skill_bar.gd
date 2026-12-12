@@ -4,8 +4,9 @@ extends Control
 ##
 ## Cada casa mostra o ícone da habilidade (assets/ui/skills/<id>.png, do
 ## PixelLab), a tecla numa plaquinha embaixo, o nível em tracinhos, se há mana
-## para soltar e, depois de usada, a recarga (casa escurecida com os segundos
-## que faltam). Ao soltar, o nome da habilidade aparece embaixo no meio da
+## para soltar e a recarga: o ícone só fica colorido quando a habilidade pode
+## sair; sem mana ou recarregando fica em preto e branco, e na recarga os
+## segundos que faltam contam por cima. Ao soltar, o nome da habilidade aparece embaixo no meio da
 ## tela; a suprema (IV) ganha uma entrada com o retrato do herói.
 ##
 ## A borda das casas é arte fina (assets/ui/hud/skill_strip_thin.png, de
@@ -31,7 +32,8 @@ const PLATE_RIM := Color(0.30, 0.29, 0.31)
 const NAME_FROM_BOTTOM := 52.0
 const OFF := Color(0.36, 0.34, 0.32)
 const TEXT := Color(0.82, 0.78, 0.70)
-const MANA := Color(0.30, 0.46, 0.82)
+## Tom do ícone em preto e branco: um pouco apagado, para não brigar com os acesos.
+const STARVED_TINT := Color(0.72, 0.72, 0.74)
 ## Pasta dos ícones: o nome do arquivo é o começo do id da habilidade.
 const ICONS := "res://assets/ui/skills/"
 const NAME_TIME := 1.3
@@ -49,6 +51,8 @@ var _name_left: float = 0.0
 var _cut_in_left: float = 0.0
 ## id da habilidade -> ícone (null = sem arte, mostra só a tecla).
 var _icons: Dictionary = {}
+## id da habilidade -> o mesmo ícone em preto e branco (não pode sair).
+var _grey_icons: Dictionary = {}
 ## Camada de cima (ferro, níveis, recarga, teclas), com filtro liso.
 var _over: Control
 
@@ -148,23 +152,22 @@ func _draw_slot(rect: Rect2, skill: SkillData, index: int) -> void:
 	var accent := hero.hero_class.trail_color
 	draw_rect(rect, BACK)
 	var icon := _icon(skill)
+	# Colorido só quando dá para soltar. Sem mana ou recarregando, o ícone
+	# perde a cor (preto e branco); na recarga, os segundos contam por cima.
 	if icon != null:
-		# Sem mana ou recarregando, o ícone fica apagado.
-		draw_texture_rect(icon, rect, false, Color.WHITE if ready else Color(0.42, 0.40, 0.40))
+		if ready:
+			draw_texture_rect(icon, rect, false)
+		else:
+			draw_texture_rect(_grey(skill, icon), rect, false, STARVED_TINT)
 	if ready:
 		draw_rect(rect, Color(accent, (0.45 if icon != null else 0.16 + 0.5) * _pulse[index]))
-	elif cooldown <= 0.0:
-		# Quanto falta: a casa enche de baixo para cima com a mana que já existe.
-		var ratio := clampf(hero.mana.current / skill.mana_cost(), 0.0, 1.0)
-		var fill := rect
-		fill.position.y += fill.size.y * (1.0 - ratio)
-		fill.size.y *= ratio
-		draw_rect(fill, Color(MANA, 0.35))
+	elif icon == null:
+		draw_rect(rect, Color(OFF, 0.25))
 	if cooldown > 0.0:
 		# Recarregando: sombra que escorre de cima para baixo.
 		var shade := rect
 		shade.size.y *= clampf(cooldown / skill.cooldown(), 0.0, 1.0)
-		draw_rect(shade, Color(0, 0, 0, 0.62))
+		draw_rect(shade, Color(0, 0, 0, 0.5))
 	var denied := hero.skill_denied_left(index)
 	if denied > 0.0:
 		# Apertou no ar: a casa pisca em vermelho (só no chão vale).
@@ -197,6 +200,24 @@ func _icon(skill: SkillData) -> Texture2D:
 			break
 	_icons[skill.id] = found
 	return found
+
+
+## O ícone sem cor (cinzas pela luminância), feito uma vez por habilidade.
+func _grey(skill: SkillData, icon: Texture2D) -> Texture2D:
+	if _grey_icons.has(skill.id):
+		return _grey_icons[skill.id]
+	var image := icon.get_image()
+	if image.is_compressed():
+		image.decompress()
+	image.convert(Image.FORMAT_RGBA8)
+	for y: int in image.get_height():
+		for x: int in image.get_width():
+			var pixel := image.get_pixel(x, y)
+			var light := pixel.get_luminance()
+			image.set_pixel(x, y, Color(light, light, light, pixel.a))
+	var grey := ImageTexture.create_from_image(image)
+	_grey_icons[skill.id] = grey
+	return grey
 
 
 ## Entrada da suprema: faixa escura, retrato deslizando e o nome em cima.
