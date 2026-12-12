@@ -19,9 +19,9 @@ const SLOTS := 4
 const STRIP: Texture2D = preload("res://assets/ui/hud/skill_strip_thin.png")
 const FIRST_HOLE := Rect2(3, 2, 25, 25)
 const STEP := 37.0
-## Canto do primeiro vão (a contar do canto da peça da HUD) e o lado do vão,
-## em px da tela: logo abaixo da mana, alinhado ao começo das barras.
-const SLOTS_AT := Vector2(84, 71)
+## Canto do primeiro vão (a contar do pé do vidro da mana, à esquerda) e o
+## lado do vão, em px da tela: logo abaixo da mana, no começo das barras.
+const SLOTS_AT := Vector2(4, 14)
 const HOLE_SIDE := 20.0
 const STRIP_SCALE := HOLE_SIDE / 25.0
 
@@ -121,7 +121,8 @@ func _draw_over() -> void:
 
 ## Canto da tira na tela (preso a terços de pixel).
 func _strip_at() -> Vector2:
-	var at := HudOrnate.corner + SLOTS_AT - FIRST_HOLE.position * STRIP_SCALE
+	var mana := HudOrnate.tube("mana", HudOrnate.corner)
+	var at := Vector2(mana.position.x, mana.end.y) + SLOTS_AT - FIRST_HOLE.position * STRIP_SCALE
 	return (at * 3.0).round() / 3.0
 
 

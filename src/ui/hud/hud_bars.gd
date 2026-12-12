@@ -119,7 +119,7 @@ func _draw() -> void:
 		XP.lerp(Color.WHITE, _level_flash))
 	# Recurso próprio do herói (Brasa do Aurélio): logo depois da ponta da mana.
 	var slot := hero.signature.data.awakened_slot if hero.signature.is_active() else 0
-	HudSignature.draw(self, Vector2(mana_tube.end.x + SIGNATURE_GAP, mana_tube.get_center().y - HudSignature.SIZE * 0.5),
+	HudSignature.draw(self, Vector2(mana_tube.end.x + SIGNATURE_GAP + HudOrnate.tip_extra(), mana_tube.get_center().y - HudSignature.SIZE * 0.5),
 		hero.signature, _font, Controls.skill_key(slot))
 
 	if _level_flash > 0.0 and not _banner_busy():
