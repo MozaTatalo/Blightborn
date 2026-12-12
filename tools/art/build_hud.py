@@ -47,6 +47,8 @@ SLOTS_BELOW = 86
 SLOTS_FROM = 118
 CLASP_TIP_ROW = 80
 CLASP_TIP_UNTIL = 252
+# Linhas da borda de cima da barra de mana (ferro acima do vidro).
+MANA_TOP_EDGE = (63, 67)
 # Casa que vira a casa avulsa (0 = a da esquerda) e a borda em volta do vão.
 SLOT_MODEL = 1
 SLOT_BORDER = 3
@@ -133,6 +135,14 @@ def _split_slots(frame: np.ndarray) -> np.ndarray:
     out = frame.copy()
     out[SLOTS_BELOW:, SLOTS_FROM:] = 0
     out[CLASP_TIP_ROW, SLOTS_FROM:CLASP_TIP_UNTIL] = 0
+    # A haste das presilhas ficou colada na borda de baixo da mana, com os
+    # tocos das presilhas: a borda de baixo passa a ser a de cima espelhada.
+    rod = np.nonzero(out[SLOTS_BELOW - 1, :, 3])[0]
+    rod = rod[rod >= SLOTS_FROM]
+    top = out[MANA_TOP_EDGE[0]:MANA_TOP_EDGE[1], rod]
+    bottom = SLOTS_BELOW - 1 - top.shape[0]
+    out[bottom:bottom + top.shape[0], rod] = top[::-1]
+    out[SLOTS_BELOW - 1, rod] = 0
     return out
 
 
