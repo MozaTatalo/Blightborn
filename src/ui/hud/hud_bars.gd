@@ -8,8 +8,9 @@ extends Control
 ## A vida perdida fica um instante em claro antes de escoar ("barra fantasma"):
 ## mostra o tamanho do golpe que acabou de entrar. A mana é cortada em quatro
 ## quartos de 25: cada um paga um degrau de habilidade (ver [SkillData]).
-## As duas barras trazem o número "atual/máximo" escrito por cima e são
-## desenhadas por [HudOrnate]: um medalhão redondo de ferro escuro para o
+## A vida traz o número "atual/máximo" escrito por cima; a mana não tem
+## número (lê-se pelos quartos e pelo risco do custo da próxima habilidade).
+## As duas são desenhadas por [HudOrnate]: um medalhão redondo de ferro escuro para o
 ## retrato, com as duas barras saindo dele. O aro pequeno ao lado do medalhão
 ## mostra o nível do herói.
 
@@ -106,7 +107,6 @@ func _draw() -> void:
 	_draw_mana_goal(corner)
 	HudOrnate.draw_slot(self, "slot", corner, _font, str(HeroProgress.level(hero.data.id)), LEVEL.lerp(Color.WHITE, _level_flash))
 	HudOrnate.draw_value(self, "health", corner, _font, hero.health.current_health, hero.health.max_health)
-	HudOrnate.draw_value(self, "mana", corner, _font, floori(mana_now), roundi(hero.mana.max_mana))
 
 	# Experiência: um fio fino sob a mana; enche até o próximo nível.
 	var mana_tube := HudOrnate.tube("mana", corner)
