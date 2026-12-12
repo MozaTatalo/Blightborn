@@ -31,6 +31,7 @@ var _left_early: bool = false
 var _left_late: bool = false
 var _creep_x: float = 0.0
 var _shots: String = ""
+var _walked_in_place: bool = false
 
 
 func _initialize() -> void:
@@ -80,6 +81,9 @@ func _on_physics_frame() -> void:
 			_hold_from = _watcher.global_position.x
 		elif _frame > 110:
 			_hold_drift = maxf(_hold_drift, absf(_watcher.global_position.x - _hold_from))
+			# Parado segurando o lugar não pode estar com a animação de andar.
+			if _frame > 130 and _state() == &"Chase" and _watcher.get(&"animation_now") == &"chase":
+				_walked_in_place = true
 	elif _frame < 860:
 		# Parte 2: herói chega devagar (36 px/s), sem passar de 30 px.
 		if _frame == 260:
@@ -129,11 +133,11 @@ func _on_physics_frame() -> void:
 func _report() -> void:
 	# Dos 600 quadros da parte 2 (10 s), em quantos estava recuando.
 	var share := float(_retreat_frames) / 600.0
-	print("1) andou parado no alcance (px): ", _hold_drift)
+	print("1) andou parado no alcance (px): ", _hold_drift, " | animação de andar sem sair do lugar: ", _walked_in_place)
 	print("2) fração do tempo recuando: ", share, " | brigou: ", _fought)
 	print("3) caiu da laje encurralado: ", _fell_cornered)
 	print("4) largou o alto cedo: ", _left_early, " | desceu depois: ", _left_late)
-	var ok := _hold_drift <= 8.0 and share < 0.5 and _fought \
+	var ok := _hold_drift <= 8.0 and not _walked_in_place and share < 0.5 and _fought \
 			and not _fell_cornered and not _left_early and _left_late
 	print("OK" if ok else "FALHOU")
 	quit(0 if ok else 1)

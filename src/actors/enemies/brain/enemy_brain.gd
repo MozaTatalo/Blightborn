@@ -315,7 +315,11 @@ func _think(to_target: Vector2, away: float, elapsed: float) -> void:
 	var shot := _enemy.shot_move()
 	var near := _near(shot)
 	var far := _far(shot)
-	var too_close := distance < near
+	# Alvo em outro andar não entra "no espaço dele" pelo lado: conta a
+	# distância de verdade (quem está embaixo, colado na beira, está longe).
+	var level := absf(to_target.y) <= _enemy.height_tolerance
+	var gap := distance if level else to_target.length()
+	var too_close := gap < near
 	var reach := shot.height if shot != null and shot.height > 0.0 else _enemy.height_tolerance
 	var in_height := absf(to_target.y) <= reach
 	# Sem tiro possível daqui: longe demais, alto/baixo demais ou algo na frente.
@@ -340,10 +344,11 @@ func _think(to_target: Vector2, away: float, elapsed: float) -> void:
 	scores[Stance.PRESS] = 0.0
 	if too_close:
 		# Quanto mais dentro do espaço dele, mais vontade de abrir.
-		var closeness := 1.0 - distance / maxf(near, 1.0)
+		var closeness := 1.0 - gap / maxf(near, 1.0)
 		scores[Stance.HOLD] = 0.3
 		scores[Stance.RETREAT] = 0.0 if firm else 0.6 + 0.4 * closeness
-		if _enemy.melee_engage() > 0.0:
+		# Partir para cima só com o alvo no mesmo andar (senão o golpe não pega).
+		if level and _enemy.melee_engage() > 0.0:
 			scores[Stance.PRESS] = (0.75 if firm else 0.2) + 0.2 * closeness
 	var best := stance
 	var best_score := scores[stance] + (0.1 if _commit_left > 0.0 else 0.0)
