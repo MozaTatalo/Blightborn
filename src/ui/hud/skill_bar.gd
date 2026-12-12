@@ -8,28 +8,22 @@ extends Control
 ## que faltam). Ao soltar, o nome da habilidade aparece embaixo no meio da
 ## tela; a suprema (IV) ganha uma entrada com o retrato do herói.
 ##
-## A borda das casas é arte fina (assets/ui/hud/skill_strip_<estilo>.png, de
+## A borda das casas é arte fina (assets/ui/hud/skill_strip_thin.png, de
 ## tools/art/build_skill_slots.py) e entra reduzida com filtro liso, numa camada por
 ## cima ([member _over]); os ícones ficam por baixo, em pixel duro.
 
 const SLOTS := 4
-## Estilos da borda: a tira das quatro casas e os vãos dela (px da arte, os
-## números de tools/art/build_skill_slots.py).
-const STYLES := {
-	"thin": {"art": preload("res://assets/ui/hud/skill_strip_thin.png"), "first": Rect2(3, 2, 25, 25), "step": 37.0},
-	"studs": {"art": preload("res://assets/ui/hud/skill_strip_studs.png"), "first": Rect2(11, 7, 43, 43), "step": 69.0},
-	"plate": {"art": preload("res://assets/ui/hud/skill_strip_plate.png"), "first": Rect2(14, 9, 34, 35), "step": 44.0},
-}
-static var style: String = "thin"
-## Onde as casas ficam: canto da primeira (a contar do canto da peça da HUD),
-## e lado do vão, em px da tela (a folga entre casas vem da tira).
-const LAYOUTS := {
-	"a": {"at": Vector2(84, 71), "hole": 20.0},
-	"b": {"at": Vector2(131, 71), "hole": 20.0},
-	"c": {"at": Vector2(6, 92), "hole": 20.0},
-	"d": {"at": Vector2(84, 70), "hole": 16.0},
-}
-static var layout: String = "a"
+## A tira das quatro casas, o vão da primeira e o passo entre casas (px da
+## arte, os números de tools/art/build_skill_slots.py).
+const STRIP: Texture2D = preload("res://assets/ui/hud/skill_strip_thin.png")
+const FIRST_HOLE := Rect2(3, 2, 25, 25)
+const STEP := 37.0
+## Canto do primeiro vão (a contar do canto da peça da HUD) e o lado do vão,
+## em px da tela: logo abaixo da mana, alinhado ao começo das barras.
+const SLOTS_AT := Vector2(84, 71)
+const HOLE_SIDE := 20.0
+const STRIP_SCALE := HOLE_SIDE / 25.0
+
 const BACK := Color(0.04, 0.03, 0.03, 0.92)
 const PLATE := Color(0.07, 0.06, 0.07)
 const PLATE_RIM := Color(0.30, 0.29, 0.31)
@@ -100,8 +94,7 @@ func _draw() -> void:
 func _draw_over() -> void:
 	if hero == null or hero.health.is_dead:
 		return
-	var strip: Texture2D = STYLES[style]["art"]
-	_over.draw_texture_rect(strip, Rect2(_strip_at(), strip.get_size() * _strip_scale()), false)
+	_over.draw_texture_rect(STRIP, Rect2(_strip_at(), STRIP.get_size() * STRIP_SCALE), false)
 	var skills := hero.hero_class.skills
 	var accent := hero.hero_class.trail_color
 	for index: int in mini(skills.size(), SLOTS):
@@ -122,26 +115,16 @@ func _draw_over() -> void:
 		_draw_key(rect, index, ready)
 
 
-## Escala da tira na tela: o vão dela vira o lado pedido pelo layout.
-func _strip_scale() -> float:
-	var first: Rect2 = STYLES[style]["first"]
-	return float(LAYOUTS[layout]["hole"]) / first.size.x
-
-
 ## Canto da tira na tela (preso a terços de pixel).
 func _strip_at() -> Vector2:
-	var first: Rect2 = STYLES[style]["first"]
-	var at: Vector2 = HudOrnate.corner + LAYOUTS[layout]["at"] - first.position * _strip_scale()
+	var at := HudOrnate.corner + SLOTS_AT - FIRST_HOLE.position * STRIP_SCALE
 	return (at * 3.0).round() / 3.0
 
 
 ## O vão da casa [param index] na tela.
 func _hole(index: int) -> Rect2:
-	var spec: Dictionary = STYLES[style]
-	var first: Rect2 = spec["first"]
-	var scale := _strip_scale()
-	var at := _strip_at() + (first.position + Vector2(float(spec["step"]) * index, 0)) * scale
-	return Rect2(at, first.size * scale)
+	var at := _strip_at() + (FIRST_HOLE.position + Vector2(STEP * index, 0)) * STRIP_SCALE
+	return Rect2(at, FIRST_HOLE.size * STRIP_SCALE)
 
 
 ## Onde o ícone entra: o vão e um fio a mais (a borda morde o ícone).
