@@ -14,6 +14,8 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage
 
+from defringe_portraits import defringe
+
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "assets/portraits"
 SIZE = 192
@@ -28,7 +30,9 @@ def cut(source: Path, name: str, x0: int, y0: int, side: int) -> None:
     solid = ~np.isin(labels, list(edge))
     alpha = np.clip((ndimage.gaussian_filter(solid.astype(np.float32), 0.8) - 0.3) / 0.5, 0, 1)
     image = Image.fromarray(np.dstack([crop, alpha * 255]).astype(np.uint8))
-    image.resize((SIZE, SIZE), Image.LANCZOS).save(OUT / f"{name}.png")
+    small = np.array(image.resize((SIZE, SIZE), Image.LANCZOS))
+    # Sem a auréola clara de papel na beirada (ver defringe_portraits.py).
+    Image.fromarray(defringe(small)).save(OUT / f"{name}.png")
 
 
 if __name__ == "__main__":

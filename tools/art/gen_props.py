@@ -22,7 +22,7 @@ from PIL import Image
 import props_castle as castle
 import props_masonry as masonry
 import props_objects as objects
-from common import ASSETS, pack_atlas, save_json, save_png
+from common import ASSETS, clean_grey_fringe, pack_atlas, save_json, save_png
 from side import Sprite
 
 PROPS: dict[str, dict] = {}
@@ -41,6 +41,8 @@ def register(name: str, sprite: Sprite, kind: str = "prop", outline: bool = True
 
 
 PIXELLAB = Path(__file__).parent / "props_pixellab"
+#: Peças do PixelLab feitas de fios soltos, onde a limpeza de borda não entra.
+PIXELLAB_LACY = ("hang_", "ivy")
 ## Redução de cada peça do PixelLab (1.0 = como veio). As peças saem do
 ## PixelLab grandes; as que precisam caber no castelo são reduzidas aqui.
 PIXELLAB_SCALE = {
@@ -116,6 +118,10 @@ def register_pixellab() -> None:
         pixels = np.asarray(image).copy()
         pixels[..., 3] = np.where(pixels[..., 3] > 127, 255, 0)
         pixels[pixels[..., 3] == 0] = 0
+        # Pontilhado cinza da borda do recorte (ver clean_grey_fringe). Peça
+        # rendada (corrente, teia, hera) fica de fora: nela o cinza solto é desenho.
+        if not name.startswith(PIXELLAB_LACY):
+            pixels = clean_grey_fringe(pixels)
         height, width = pixels.shape[:2]
         if name in PIXELLAB_FLAT_BASE or name.startswith("corpse_"):
             loose = _loose_rows(pixels)
