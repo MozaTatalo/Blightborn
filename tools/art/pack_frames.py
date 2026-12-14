@@ -28,7 +28,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-from common import ASSETS, ROOT, save_json, save_png
+from common import ASSETS, ROOT, clean_white_crumbs, save_json, save_png
 from strike_boxes import measure as measure_strikes
 
 SOURCE = ROOT / "art_src"
@@ -51,8 +51,14 @@ ATTACKS = ("attack_1", "attack_2", "attack_3")
 WRAP = 48
 
 
+#: Teto de branco do personagem em montagem (``white_cap`` do meta.json): tom
+#: para onde vão as migalhas brancas coladas no desenho. Ver ``clean_white_crumbs``.
+_white_cap: tuple[int, int, int] | None = None
+
+
 def _load(folder: Path) -> list[np.ndarray]:
-    return [np.array(Image.open(path).convert("RGBA")) for path in sorted(folder.glob("*.png"))]
+    return [clean_white_crumbs(np.array(Image.open(path).convert("RGBA")), _white_cap)
+            for path in sorted(folder.glob("*.png"))]
 
 
 def _phases(count: int) -> list[int]:
@@ -88,6 +94,8 @@ def pack(character: Path) -> None:
     relative = character.relative_to(SOURCE)
     meta_path = character / "meta.json"
     meta = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else {}
+    global _white_cap
+    _white_cap = tuple(meta["white_cap"]) if meta.get("white_cap") else None
     found: dict[str, list[np.ndarray]] = {}
     for animation in sorted(path for path in character.iterdir() if path.is_dir()):
         frames = _frames(animation)

@@ -149,3 +149,78 @@ def crop_to_content(rgba: np.ndarray, anchor: tuple[int, int]) -> tuple[np.ndarr
         return rgba[:1, :1], (0, 0)
     x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
     return rgba[y0:y1, x0:x1], (anchor[0] - int(x0), anchor[1] - int(y0))
+
+
+# ---------------------------------------------------------------------------
+# Limpeza de migalhas brancas (sobras de efeito do PixelLab)
+# ---------------------------------------------------------------------------
+#: A partir deste valor no canal mais escuro, com pouca cor, o pixel é
+#: "branco de efeito": nenhum tom do desenho base dos personagens chega aí.
+WHITE_MIN = 200
+WHITE_SPREAD = 40
+#: Mancha branca até este tamanho é migalha; maior que isso é efeito de
+#: verdade (rastro da lâmina, estouro do golpe) e fica como está.
+WHITE_CRUMB = 30
+
+
+def _blobs(mask: np.ndarray) -> list[np.ndarray]:
+    """Manchas (vizinhança de 8) de uma máscara, como listas de (y, x)."""
+    seen = np.zeros_like(mask)
+    height, width = mask.shape
+    blobs = []
+    for y, x in zip(*np.nonzero(mask)):
+        if seen[y, x]:
+            continue
+        seen[y, x] = True
+        stack, cells = [(y, x)], []
+        while stack:
+            cy, cx = stack.pop()
+            cells.append((cy, cx))
+            for ny in range(max(cy - 1, 0), min(cy + 2, height)):
+                for nx in range(max(cx - 1, 0), min(cx + 2, width)):
+                    if mask[ny, nx] and not seen[ny, nx]:
+                        seen[ny, nx] = True
+                        stack.append((ny, nx))
+        blobs.append(np.array(cells))
+    return blobs
+
+
+def clean_white_crumbs(frame: np.ndarray, cap: tuple[int, int, int] | None = None) -> np.ndarray:
+    """Tira de um quadro RGBA as migalhas brancas que o PixelLab deixa.
+
+    O PixelLab desenha estouros e riscos brancos nos golpes e larga restos
+    deles nos quadros seguintes (pontos soltos no ar, fio branco na lâmina).
+    Mancha branca pequena **solta** do desenho é apagada; pequena e **colada**
+    no desenho (fio da lâmina, olho) é rebaixada para ``cap``, o tom mais
+    claro do personagem, quando ``cap`` é dado. Manchas grandes não mudam.
+    Também põe o alfa em tudo-ou-nada (sem pixel meio transparente).
+    """
+    out = frame.copy()
+    out[..., 3] = np.where(out[..., 3] > 127, 255, 0)
+    out[out[..., 3] == 0] = 0
+    rgb = out[..., :3].astype(int)
+    solid = out[..., 3] > 0
+    white = solid & (rgb.min(-1) >= WHITE_MIN) & (rgb.max(-1) - rgb.min(-1) < WHITE_SPREAD)
+    other = np.pad(solid & ~white, 1)
+    blobs = _blobs(white)
+    for blob in blobs:
+        if len(blob) > WHITE_CRUMB:
+            continue
+        ys, xs = blob[:, 0], blob[:, 1]
+        touching = sum(int(other[ys + dy, xs + dx].sum()) for dy in range(3) for dx in range(3))
+        if touching == 0:
+            out[ys, xs] = 0
+        elif cap is not None:
+            out[ys, xs, :3] = cap
+    # Ponto claro e sem cor boiando fora do corpo (resto de risco com a borda
+    # acinzentada). Só em quadro sem efeito grande, para não roer um estouro.
+    if not any(len(blob) > WHITE_CRUMB for blob in blobs):
+        pieces = _blobs(out[..., 3] > 0)
+        body = max((len(piece) for piece in pieces), default=0)
+        for piece in pieces:
+            if len(piece) == body or len(piece) > WHITE_CRUMB:
+                continue
+            tones = rgb[piece[:, 0], piece[:, 1]]
+            if tones.mean() >= 140 and (tones.max(-1) - tones.min(-1)).mean() < WHITE_SPREAD:
+                out[piece[:, 0], piece[:, 1]] = 0
+    return out
