@@ -224,3 +224,58 @@ def clean_white_crumbs(frame: np.ndarray, cap: tuple[int, int, int] | None = Non
             if tones.mean() >= 140 and (tones.max(-1) - tones.min(-1)).mean() < WHITE_SPREAD:
                 out[piece[:, 0], piece[:, 1]] = 0
     return out
+
+
+#: Borda cinza: pixel sem cor, mais claro que o contorno, em grupinho de até
+#: FRINGE_SIZE na beira do recorte.
+FRINGE_DARK = 34
+FRINGE_LIGHT = 40
+FRINGE_SPREAD = 34
+FRINGE_SIZE = 3
+
+
+def clean_grey_fringe(frame: np.ndarray) -> np.ndarray:
+    """Tira o pontilhado cinza que o PixelLab deixa em volta do contorno.
+
+    As animações do PixelLab saem com pixels cinza soltos na beira do
+    desenho (resto de suavização contra o fundo), bem visíveis em volta da
+    capa e do cachecol. Grupinho cinza de até ``FRINGE_SIZE`` pixels que
+    encosta no vazio e no contorno escuro: se está no lugar do contorno
+    (tem desenho colorido atrás), vira contorno; se está do lado de fora,
+    é apagado. Cinza de verdade (cabelo, lâmina, armadura) forma manchas
+    maiores e não é tocado.
+    """
+    out = frame.copy()
+    rgb = out[..., :3].astype(int)
+    solid = out[..., 3] > 0
+    luma = 0.299 * rgb[..., 0] + 0.587 * rgb[..., 1] + 0.114 * rgb[..., 2]
+    grey = solid & (rgb.max(-1) - rgb.min(-1) < FRINGE_SPREAD) & (luma >= FRINGE_LIGHT)
+    dark = solid & (luma < FRINGE_DARK)
+    height, width = solid.shape
+    for blob in _blobs(grey):
+        if len(blob) > FRINGE_SIZE:
+            continue
+        own = {(int(y), int(x)) for y, x in blob}
+        open_air, outline, behind = False, [], False
+        for y, x in own:
+            for dy in (-1, 0, 1):
+                for dx in (-1, 0, 1):
+                    ny, nx = y + dy, x + dx
+                    if (ny, nx) in own:
+                        continue
+                    inside = 0 <= ny < height and 0 <= nx < width
+                    if not inside or not solid[ny, nx]:
+                        open_air = open_air or dy == 0 or dx == 0
+                    elif dark[ny, nx]:
+                        outline.append((luma[ny, nx], ny, nx))
+                    else:
+                        behind = True
+        if not open_air or not outline:
+            continue
+        ys, xs = blob[:, 0], blob[:, 1]
+        if behind:
+            _, oy, ox = min(outline)
+            out[ys, xs] = frame[oy, ox]
+        else:
+            out[ys, xs] = 0
+    return out

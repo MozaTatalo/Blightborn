@@ -28,7 +28,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-from common import ASSETS, ROOT, clean_white_crumbs, save_json, save_png
+from common import ASSETS, ROOT, clean_grey_fringe, clean_white_crumbs, save_json, save_png
 from strike_boxes import measure as measure_strikes
 
 SOURCE = ROOT / "art_src"
@@ -57,7 +57,7 @@ _white_cap: tuple[int, int, int] | None = None
 
 
 def _load(folder: Path) -> list[np.ndarray]:
-    return [clean_white_crumbs(np.array(Image.open(path).convert("RGBA")), _white_cap)
+    return [clean_grey_fringe(clean_white_crumbs(np.array(Image.open(path).convert("RGBA")), _white_cap))
             for path in sorted(folder.glob("*.png"))]
 
 
