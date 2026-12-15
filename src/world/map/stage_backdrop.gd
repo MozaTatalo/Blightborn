@@ -89,9 +89,6 @@ const SEAL_CLEAR := 50.0
 const STILL_MOON := Vector2(452.0, -158.0)
 ## Cor do sol quando roça o horizonte.
 const LOW_SUN := Color(1.0, 0.62, 0.36)
-## Cor dos raios de luz da lua e do sol.
-const MOON_LIGHT := Color(0.72, 0.82, 0.7)
-const SUN_LIGHT := Color(1.0, 0.9, 0.7)
 
 ## Faixas em que o céu da hora é pintado (degraus, como na arte).
 const SKY_BANDS := 14
@@ -146,16 +143,6 @@ const MIST_LAYERS: Array[Dictionary] = [
 	{"drift": 4.0, "scroll": 0.16, "sink": 18.0, "alpha": 0.34},
 	{"drift": -6.0, "scroll": 0.38, "sink": 34.0, "alpha": 0.26},
 ]
-## Raios de luz do astro que está no céu: quantos, abertura de cada um
-## (rad), comprimento (px) e opacidade. Balançam devagar.
-const RAY_ANGLES: Array[float] = [-0.62, -0.3, -0.04, 0.24, 0.55]
-const RAY_WIDTH := 0.085
-const RAY_LENGTH := 330.0
-const RAY_ALPHA := 0.12
-
-## Onde está o astro visível (tela) e a cor da luz dele; INF = nenhum.
-var _orb_at: Vector2 = Vector2.INF
-var _orb_light: Color = Color.WHITE
 
 
 func _ready() -> void:
@@ -241,7 +228,6 @@ func _paint() -> void:
 			_painter.draw_rect(Rect2(0.0, from, size.x, floorf(sky_start + band * (index + 1)) - from), color)
 	_paint_orbs(size.x, horizon)
 	_paint_clouds(size.x, horizon, center.x)
-	_paint_rays()
 	_paint_crows(size)
 	for index: int in _strips.size():
 		# A bruma entra antes da última faixa (apaga o que está longe) e de
@@ -304,24 +290,6 @@ func _paint_mist(mist: Dictionary, width: float, horizon: float, camera_x: float
 		x += period
 
 
-## Raios de luz descendo do astro, em leque; as faixas do fundo os recortam.
-func _paint_rays() -> void:
-	if _orb_at == Vector2.INF:
-		return
-	for index: int in RAY_ANGLES.size():
-		var sway := sin(_time * 0.21 + index * 1.7) * 0.035
-		var angle := PI * 0.5 + RAY_ANGLES[index] + sway
-		var wide := RAY_WIDTH * (0.7 + 0.6 * absf(sin(index * 2.3)))
-		var color := _orb_light
-		color.a = RAY_ALPHA * (0.6 + 0.4 * sin(_time * 0.33 + index * 2.1))
-		var near := Vector2.from_angle(angle) * 14.0
-		_painter.draw_colored_polygon(PackedVector2Array([
-			(_orb_at + near).round(),
-			(_orb_at + Vector2.from_angle(angle - wide) * RAY_LENGTH).round(),
-			(_orb_at + Vector2.from_angle(angle + wide) * RAY_LENGTH).round(),
-		]), color)
-
-
 ## Bruma em degraus subindo do horizonte, na cor do ar.
 func _paint_haze(width: float, horizon: float, strength: float) -> void:
 	var air := _air()
@@ -359,11 +327,8 @@ func _paint_village_plague(at: Vector2, height: float) -> void:
 ## sempre em lados opostos (o sol das 6h às 18h, a lua das 18h às 6h). Quem
 ## está abaixo do horizonte some atrás da cidade morta e do chão.
 func _paint_orbs(width: float, horizon: float) -> void:
-	_orb_at = Vector2.INF
 	if orbs_hour < 0.0:
-		_orb_at = Vector2(STILL_MOON.x, horizon + STILL_MOON.y)
-		_orb_light = MOON_LIGHT
-		_painter.draw_texture(_moon, _orb_at - _moon.get_size() * 0.5)
+		_painter.draw_texture(_moon, Vector2(STILL_MOON.x, horizon + STILL_MOON.y) - _moon.get_size() * 0.5)
 		return
 	var angle := (orbs_hour - 6.0) / 12.0 * PI
 	var center := Vector2(width * 0.5, horizon)
@@ -375,14 +340,8 @@ func _paint_orbs(width: float, horizon: float) -> void:
 		# Perto do horizonte o sol avermelha.
 		var tone := LOW_SUN.lerp(Color.WHITE, smoothstep(0.0, 0.55, sin(angle)))
 		_painter.draw_texture(_sun, (center + sun_swing - _sun.get_size() * 0.5).round(), tone)
-		if sun_swing.y < -20.0:
-			_orb_at = center + sun_swing
-			_orb_light = tone.lerp(SUN_LIGHT, 0.5)
 	if moon_swing.y > -30.0:
 		_painter.draw_texture(_moon, (center - moon_swing - _moon.get_size() * 0.5).round())
-		if moon_swing.y > 20.0:
-			_orb_at = center - moon_swing
-			_orb_light = MOON_LIGHT
 
 
 ## Altura do arco para [param orb] sem encostar no selo da praga.
