@@ -235,6 +235,7 @@ func _build_props() -> void:
 func _place(prop_name: StringName, at: Vector2, parent: Node2D = _scenery) -> Sprite2D:
 	var sprite := _catalog.make_sprite(prop_name)
 	sprite.position = at.round()
+	PropSway.apply(sprite, prop_name)
 	parent.add_child(sprite)
 	return sprite
 

@@ -41,6 +41,8 @@ void fragment() {
 	// Neblina: bancos largos que derivam devagar; achatada em Y (deitada no chão).
 	float n = fbm(vec2(world.x, world.y * 2.0) / 110.0 + vec2(TIME * 0.035, TIME * 0.012));
 	float fog = smoothstep(0.42, 0.8, n);
+	// Rasteira: some para o alto da tela, não cobre o céu.
+	fog *= smoothstep(0.2, 0.65, UV.y);
 	fog = floor(fog * 5.0) / 5.0 * fog_strength;  // degraus, sem gradiente liso
 
 	vec2 centered = UV - 0.5;

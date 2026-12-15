@@ -49,6 +49,12 @@ var vista: StringName = &"road"
 var horizon_lift: float = 0.0
 ## Cor da escuridão da sala (CanvasModulate).
 var darkness: Color = Color(0.6, 0.62, 0.72)
+## O que anda no ar da sala (ver [AmbientMotes]): vazio = o padrão (cinza e
+## brasa a céu aberto, poeira em sala fechada); [code]&"fireflies"[/code] =
+## vaga-lumes da praga; [code]&"rain"[/code] = chuva fina.
+var weather: StringName = &""
+## Força da neblina rasteira da sala (0 a 1); negativa = a padrão.
+var fog: float = -1.0
 var solids: Array[Rect2] = []
 ## Plataformas: x da ponta esquerda, altura acima do chão e largura (px).
 var platforms: Array[Dictionary] = []

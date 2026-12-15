@@ -420,6 +420,7 @@ func _build_props() -> void:
 		var sprite := _catalog.make_sprite(prop_name)
 		sprite.position = at.round()
 		sprite.flip_h = prop.get("flip", false)
+		PropSway.apply(sprite, prop_name)
 		if prop.get("hang", false):
 			# Presa pelo alto: o topo do desenho fica no ponto dado.
 			sprite.offset.y = 0.0
