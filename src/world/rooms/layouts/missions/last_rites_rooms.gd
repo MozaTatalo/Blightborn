@@ -109,8 +109,10 @@ static func _pyre(mission: MissionData, stage: int, rng: RandomNumberGenerator) 
 	for x: float in [520.0, 700.0, 860.0]:
 		room.add_spawn(StringName("lackey_%d" % room.spawns.size()), MissionRooms.SWARM, x)
 	room.add_boss(&"gravedigger", &"gravedigger", "O Coveiro", 1000.0)
-	# O serviço dele: o morto que estava enterrando, de costas para a porta,
-	# quando o grupo chega (a entrada do chefe, ver gravedigger.tscn).
+	# A entrada dele (ver gravedigger.tscn): sai de trás da torre arrastando
+	# um morto e o arremessa no grupo; o morto levanta onde cair.
+	room.add_summon(&"thrown_body", &"husk", 790.0).thrown = true
+	# O serviço dele: a cova que estava enchendo.
 	room.add_prop(&"grave_fill", 1092.0)
 	# Os que ele levanta das covas quando crava a pá ("levantar os mortos").
 	# Quatro por chamado ([constant RoomSpawn.SUMMON_BATCH]); oito covas, para

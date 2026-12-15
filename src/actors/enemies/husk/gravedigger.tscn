@@ -11,6 +11,7 @@
 [ext_resource type="Resource" path="res://src/actors/enemies/moves/gravedigger_burrow.tres" id="8_burrow"]
 [ext_resource type="Resource" path="res://src/actors/enemies/moves/gravedigger_sweep_rage.tres" id="9_sweep_rage"]
 [ext_resource type="Resource" path="res://src/actors/enemies/moves/gravedigger_toss.tres" id="10_toss"]
+[ext_resource type="Texture2D" path="res://assets/vfx/gravedigger_corpse.png" id="11_corpse"]
 
 [sub_resource type="RectangleShape2D" id="Shape_body"]
 size = Vector2(28, 96)
@@ -22,9 +23,12 @@ size = Vector2(64, 136)
 temper = ExtResource("90_temper")
 voice = &"digger"
 spawn_time = 0.8
-lurk_range = 280.0
+lurk_range = 300.0
 entrance_animation = &"entrance"
-entrance_time = 1.9
+entrance_time = 1.6
+entrance_from = Vector2(250, 0)
+entrance_speed = 78.0
+entrance_throw = 0.5
 move_speed = 72.0
 attack_windup = 0.6
 moves = Array[ExtResource("2_move")]([ExtResource("8_burrow"), ExtResource("5_bury"), ExtResource("7_raise_rage"), ExtResource("6_raise"), ExtResource("4_slam"), ExtResource("10_toss"), ExtResource("9_sweep_rage"), ExtResource("3_sweep")])
@@ -40,9 +44,7 @@ animation_fx = {
 &"spit_mid": [&"gd_dirt_throw", Vector2(40, -36)],
 &"spawn": [&"gd_emerge", Vector2(0, 0)]
 }
-frame_fx = {
-&"entrance": [9, &"gd_slam_dirt", Vector2(58, 0), 0.5]
-}
+drag_texture = ExtResource("11_corpse")
 trail_fx = &"gd_mound"
 trail_animation = &"burrow"
 

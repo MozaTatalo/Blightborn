@@ -56,10 +56,19 @@ const LEAP_MARGIN := 26.0
 @export var lurk_range: float = 0.0
 ## Entrada própria: com [member lurk_range], em vez de "spawn" toca esta
 ## animação ao sair da espera, por [member entrance_time] s (invulnerável).
-## É a do Coveiro: enterrando de costas, vira-se e crava a pá. O "spawn"
-## dele continua sendo sair da terra (golpe Cova).
+## O "spawn" do Coveiro continua sendo sair da terra (golpe Cova).
 @export var entrance_animation: StringName = &""
 @export var entrance_time: float = 1.5
+## Entrada andando: espera escondido neste ponto (relativo ao lugar dele) e,
+## quando alguém chega, vem a pé até o lugar (animação "drag", a
+## [member entrance_speed] px/s) antes da [member entrance_animation]. É a
+## do Coveiro: sai de trás da torre arrastando um morto pela corda.
+@export var entrance_from: Vector2 = Vector2.ZERO
+@export var entrance_speed: float = 70.0
+## Com valor: nesta fração da [member entrance_animation] ele arremessa o que
+## vinha arrastando ([ThrownBody]), que derruba quem pegar e, onde cair,
+## levanta como o primeiro morto da luta ([member RoomSpawn.thrown]).
+@export_range(0.0, 1.0, 0.01) var entrance_throw: float = 0.0
 
 @export_group("Movimento")
 @export var move_speed: float = 46.0
@@ -192,6 +201,9 @@ var strafe_sign: float = 1.0
 var alerted: bool = false
 ## Onde mora (posição global ao surgir): para onde volta ao desistir.
 var home: Vector2 = Vector2.ZERO
+## Onde o último golpe especial fez efeito (o morto arremessado caiu): quem
+## ouve [signal special_cast] lê daqui.
+var cast_point: Vector2 = Vector2.ZERO
 ## Altura (y global) abaixo da qual o inimigo caiu para fora da sala (num
 ## poço que leva à sala vizinha): volta para o seu lugar em vez de cair
 ## para sempre. INF = sem limite.

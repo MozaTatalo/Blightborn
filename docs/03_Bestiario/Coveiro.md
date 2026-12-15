@@ -9,11 +9,15 @@ Chefe da raid 1 (A Cova Grande). Cena: `src/actors/enemies/husk/gravedigger.tscn
 
 ## Entrada
 
-Quando o grupo entra na Cova Grande ele está **enterrando um morto, de costas** (animação `lurk`, em laço, invulnerável). Com um herói a 280 px (`lurk_range`), olha por cima do ombro, vira o corpo, ergue a pá e a crava no chão (`entrance`, 1,9 s, ainda invulnerável); só então luta. O `spawn` dele continua sendo sair da terra (golpe Cova).
+Quando o grupo entra na Cova Grande ele não está à vista: espera atrás da torre do fundo, 250 px além do lugar dele (`entrance_from`, animação `lurk`, sem desenho, invulnerável). Com um herói a 300 px do lugar dele (`lurk_range`), **vem a pé arrastando um morto amortalhado pela corda** (`drag`, 78 px/s). Chegando, iça o corpo por cima da cabeça e o **arremessa** (`entrance`, 1,6 s; o corpo sai na metade, `entrance_throw`). O corpo ([[#Corpo arremessado]]) cai a 210 px dele, derruba quem pegar e, onde caiu, **levanta a primeira carcaça da luta**. Só então ele luta. O `spawn` dele continua sendo sair da terra (golpe Cova).
 
-- Código: `Enemy.entrance_animation` / `entrance_time`, estado Spawn, `EnemySpriteVisual.frame_fx` (terra e tremor no quadro em que a pá crava).
-- Arte: `python tools/art/import_gravedigger_entrance.py` (brutos em `tools/art/pixellab_raw/gravedigger_entrance`), depois `pack_frames.py enemies/gravedigger`. Peça de cenário `grave_fill` (o morto na terra).
-- Teste: `tools/tests/gravedigger_entrance.gd`.
+### Corpo arremessado
+
+`ThrownBody` (`src/combat/thrown_body.gd`): arco fixo de 0,8 s, raio 16, 0,8x o dano dele, derruba. Ao cair avisa a sala (`special_cast` com `thrown_body` e `Enemy.cast_point`); o servidor levanta ali o morto marcado `RoomSpawn.thrown` (não entra na conta do Erguer os mortos). Nada novo viaja pela rede: o cliente solta o mesmo corpo só de desenho pela animação.
+
+- Código: `Enemy.entrance_animation` / `entrance_time` / `entrance_from` / `entrance_speed` / `entrance_throw`, estado Spawn (fases espera, chegada, entrada), `DraggedBody` (o morto na corda, filho do desenho).
+- Arte: `python tools/art/import_gravedigger_entrance.py` (brutos em `tools/art/pixellab_raw/gravedigger_entrance`), depois `pack_frames.py enemies/gravedigger`. O morto vira `assets/vfx/gravedigger_corpse.png` (clareado para linho sujo). Peça de cenário `grave_fill` (o morto na terra).
+- Testes: `tools/tests/gravedigger_entrance.gd` (chegada e arremesso) e `gravedigger_thrown_rise.gd` (a carcaça levanta onde o corpo caiu, na sala do servidor).
 
 ## Golpes
 

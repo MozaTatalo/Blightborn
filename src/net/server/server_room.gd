@@ -231,7 +231,7 @@ func _raiders_stand(spawn: RoomSpawn) -> bool:
 	return not spawn.invasion_only and region.band() != ServerRegion.Band.TAKEN
 
 
-func _spawn_enemy(index: int, spawn: RoomSpawn) -> void:
+func _spawn_enemy(index: int, spawn: RoomSpawn, at_x: float = NAN) -> void:
 	var scene: PackedScene = RoomPopulation.SCENES.get(spawn.kind)
 	if scene == null:
 		return
@@ -239,6 +239,8 @@ func _spawn_enemy(index: int, spawn: RoomSpawn) -> void:
 	enemy.name = "Enemy_%d" % index
 	enemy.roam_radius = spawn.roam
 	enemy.position = _map.to_global(spawn.at)
+	if not is_nan(at_x):
+		enemy.position.x = at_x
 	enemy.fall_floor = _map.to_global(Vector2(0.0, RoomLayout.DEPTH)).y
 	if mission and enemy.aggro_range > 0.0:
 		# Em missão é preciso derrubar todos: quem está no alto também nota
@@ -252,24 +254,38 @@ func _spawn_enemy(index: int, spawn: RoomSpawn) -> void:
 	enemy.health.damaged.connect(_on_enemy_damaged.bind(index, enemy))
 	enemy.died.connect(_on_enemy_died.bind(index))
 	enemy.tree_exiting.connect(_on_enemy_gone.bind(index, enemy))
-	enemy.special_cast.connect(_on_special_cast)
+	enemy.special_cast.connect(_on_special_cast.bind(enemy))
 
 
 ## Golpe especial de chefe que mexe na sala: "levantar os mortos" põe de pé,
 ## em volta da cova, os mortos guardados que não estão de pé.
-func _on_special_cast(special: StringName) -> void:
+func _on_special_cast(special: StringName, caster: Enemy) -> void:
+	if special == &"thrown_body":
+		_raise_thrown(caster.cast_point)
+		return
 	if special != &"raise_dead":
 		return
 	var raised := 0
 	for index: int in layout.spawns.size():
 		var spawn := layout.spawns[index]
-		if not spawn.summon or enemies.has(index):
+		if not spawn.summon or spawn.thrown or enemies.has(index):
 			continue
 		fallen.erase(index)
 		_spawn_enemy(index, spawn)
 		raised += 1
 		if raised >= RoomSpawn.SUMMON_BATCH:
 			break
+
+
+## O morto que o chefe arremessou na entrada levanta onde caiu.
+func _raise_thrown(at: Vector2) -> void:
+	for index: int in layout.spawns.size():
+		var spawn := layout.spawns[index]
+		if not spawn.thrown or enemies.has(index):
+			continue
+		fallen.erase(index)
+		_spawn_enemy(index, spawn, at.x)
+		return
 
 
 func _on_enemy_animation(animation: StringName, index: int) -> void:

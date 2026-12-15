@@ -1,0 +1,70 @@
+extends SceneTree
+## Confere, na sala do servidor, o fim da entrada do Coveiro: o corpo que
+## ele arremessa cai e, no mesmo lugar, levanta o primeiro morto da luta
+## ([member RoomSpawn.thrown]); "erguer os mortos" não gasta esse morto.
+##
+## Uso: godot --headless --fixed-fps 60 -s tools/tests/gravedigger_thrown_rise.gd
+
+const STEPS := 900
+
+var _room: Node
+var _frame: int = 0
+var _boss: Node2D
+var _cast_at: int = -1
+var _cast: Vector2 = Vector2.ZERO
+var _thrown_index: int = -1
+var _early: bool = false
+var _risen_x: float = -1.0e6
+
+
+func _initialize() -> void:
+	physics_frame.connect(_on_physics_frame)
+
+
+func _on_physics_frame() -> void:
+	_frame += 1
+	if _frame == 1:
+		var mission: RefCounted = load("res://src/systems/missions/mission_catalog.gd").call(&"find", &"last_rites")
+		var id: StringName = mission.call(&"room_id", int(mission.get(&"rooms")) - 1)
+		_room = load("res://src/net/server/server_room.gd").new(id)
+		_room.set(&"mission", true)
+		root.add_child(_room)
+		return
+	if _frame == 5:
+		var spawns: Array = _room.get(&"layout").get(&"spawns")
+		for index: int in spawns.size():
+			if spawns[index].get(&"thrown"):
+				_thrown_index = index
+		for enemy: Node in _room.get(&"enemies").values():
+			if enemy.scene_file_path.ends_with("gravedigger.tscn"):
+				_boss = enemy
+		if _boss == null or _thrown_index < 0:
+			print("sala sem chefe ou sem o morto arremessado  FALHOU")
+			quit(1)
+			return
+		_boss.connect(&"special_cast", func(special: StringName) -> void:
+			if special == &"thrown_body" and _cast_at < 0:
+				_cast_at = _frame
+				_cast = _boss.get(&"cast_point"))
+		# Alguém parado perto do lugar do chefe: é o que o faz vir.
+		var bait := Node2D.new()
+		_boss.get_parent().add_child(bait)
+		bait.global_position = _boss.global_position + Vector2(-500.0, 0.0)
+		load("res://src/core/util/scope.gd").call(&"join", bait, &"hero")
+	if _boss == null:
+		return
+	var enemies: Dictionary = _room.get(&"enemies")
+	if _cast_at < 0 and enemies.has(_thrown_index):
+		_early = true
+	if _cast_at > 0 and _risen_x < -1.0e5 and enemies.has(_thrown_index):
+		_risen_x = (enemies[_thrown_index] as Node2D).global_position.x
+	if (_cast_at > 0 and _frame >= _cast_at + 20) or _frame >= STEPS:
+		var ok := true
+		for check: Array in [["o corpo foi arremessado", _cast_at > 0],
+				["o morto não estava de pé antes", not _early],
+				["levantou onde o corpo caiu", absf(_risen_x - _cast.x) < 1.0]]:
+			print("%s: %s" % [check[0], "ok" if check[1] else "FALHOU"])
+			ok = ok and check[1]
+		print(_cast_at, " ", _cast, " ", _risen_x)
+		print("OK" if ok else "FALHOU")
+		quit(0 if ok else 1)

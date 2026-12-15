@@ -3,19 +3,22 @@
     python tools/art/import_gravedigger_entrance.py
     python tools/art/pack_frames.py enemies/gravedigger
 
-Quadros brutos em tools/art/pixellab_raw/gravedigger_entrance/<dig|turn>/NN.png
+Quadros brutos em tools/art/pixellab_raw/gravedigger_entrance/<pasta>/NN.png
 (personagem PixelLab "Coveiro (chefe)" 8a32bdce-2683-4146-930e-23b534728178,
-168 px, vista lateral, só "east"; voltam em tela de 224x200):
+168 px, vista lateral, só "east"):
 
-- ``dig``: do parado, crava a pá, tira terra, joga para a frente e volta ao
-  parado. Vira a espera ``lurk`` (em laço), ESPELHADA: ele trabalha de
-  costas para quem chega.
-- ``turn``: começa de costas (o parado espelhado), olha por cima do ombro,
-  vira o corpo todo, ergue a pá e crava no chão; termina no parado. Vira a
-  ``entrance``, usada como está: o giro está desenhado nos quadros.
+- ``drag``: anda curvado, um braço para trás puxando a corda (a corda e o
+  morto são desenhados pelo jogo, ver DraggedBody). Vira a ``drag``, em laço.
+- ``throw``: para, firma os pés, leva o braço atrás e arremessa por cima;
+  termina no parado. Vira a ``entrance``; o arremesso sai no quadro 6.
+- ``corpse_shroud.png``: o morto amortalhado (map-objects, vista lateral),
+  reduzido para assets/vfx/gravedigger_corpse.png.
+
+Guardados e sem uso (primeira versão da entrada, enterrando de costas):
+``dig`` (cavando em laço) e ``turn`` (de costas, vira e crava a pá).
 
 A terra que o PixelLab pinta vem preta chapada: é recolorida com os marrons
-de terra de cova do jogo (os mesmos da rampa ``earth`` dos efeitos).
+de terra de cova do jogo; no arremesso os pedaços soltos são apagados.
 """
 from __future__ import annotations
 
@@ -34,16 +37,21 @@ BASE = ROOT / "tools" / "art" / "pixellab_base" / "gravedigger_east_168.png"
 BASE_AT = (28, 28)
 EARTH = [(0x1A, 0x12, 0x0C), (0x2E, 0x20, 0x16), (0x45, 0x30, 0x1F), (0x5E, 0x43, 0x2B)]
 
-#: animação do jogo -> (origem, quadros, espelhar, meta)
+#: animação do jogo -> (origem, quadros, espelhar, tirar soltos, meta)
 ANIMATIONS = {
-    "lurk": ("dig", list(range(13)), True, {"fps": 7, "loop": True}),
-    "entrance": ("turn", [0, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16], False, {"fps": 8, "loop": False}),
+    "drag": ("drag", list(range(8)), False, False, {"fps": 7, "loop": True}),
+    "entrance": ("throw", list(range(13)), False, True, {"fps": 8, "loop": False}),
 }
+#: Animações da primeira versão, que saem da folha.
+RETIRED = ("lurk",)
+CORPSE_SCALE = 0.6
 
 
 def offset_of(source: str) -> tuple[int, int]:
     """Onde a tela do PixelLab cai na tela de 224: o último quadro é o parado."""
     last = sorted((RAW / source).glob("*.png"))[-1]
+    if Image.open(last).size == (224, 224):
+        return 0, 0  # gerada a partir de um quadro do jogo: já está no lugar
     box = Image.open(last).convert("RGBA").getbbox()
     base = Image.open(BASE).convert("RGBA").getbbox()
     return base[0] + BASE_AT[0] - box[0], base[3] + BASE_AT[1] - box[3]
@@ -116,7 +124,10 @@ def earth(pixels: np.ndarray) -> np.ndarray:
 def main() -> None:
     meta_path = TARGET / "meta.json"
     meta = json.loads(meta_path.read_text())
-    for name, (source, frames, mirror, info) in ANIMATIONS.items():
+    for name in RETIRED:
+        shutil.rmtree(TARGET / name, ignore_errors=True)
+        meta["animations"].pop(name, None)
+    for name, (source, frames, mirror, drop_loose, info) in ANIMATIONS.items():
         dx, dy = offset_of(source)
         folder = TARGET / name
         if folder.exists():
@@ -126,14 +137,30 @@ def main() -> None:
             raw = Image.open(RAW / source / f"{frame:02d}.png").convert("RGBA")
             canvas = Image.new("RGBA", (224, 224))
             canvas.paste(raw, (dx, dy))
-            pixels = earth(np.array(canvas))
+            pixels = np.array(canvas)
+            if drop_loose:
+                pixels[~body_of(pixels[..., 3] > 40)] = 0
+            pixels = earth(pixels)
             if mirror:
                 # Em volta do pivô (x = 112), para os pés ficarem no lugar.
                 pixels = pixels[:, ::-1].copy()
             Image.fromarray(pixels).save(folder / f"{index:02d}.png")
         meta["animations"][name] = info
     meta_path.write_text(json.dumps(meta, indent=2) + "\n")
-    print(f"Coveiro: lurk e entrance em {TARGET.relative_to(ROOT)}")
+    corpse = Image.open(RAW / "corpse_shroud.png").convert("RGBA")
+    corpse = corpse.crop(corpse.getbbox())
+    corpse = corpse.resize((round(corpse.width * CORPSE_SCALE), round(corpse.height * CORPSE_SCALE)), Image.NEAREST)
+    # A mortalha vem quase da cor do chão: clareia para linho sujo (o
+    # contorno escuro fica) para o corpo se ler arrastado e no ar.
+    data = np.asarray(corpse).astype(np.float32)
+    rgb = data[..., :3]
+    light = rgb.mean(axis=2, keepdims=True)
+    linen = light * np.array([1.9, 1.78, 1.55], dtype=np.float32) + 8.0
+    keep = (light < 38.0)
+    data[..., :3] = np.where(keep, rgb, np.clip(linen, 0, 255))
+    corpse = Image.fromarray(data.astype(np.uint8), "RGBA")
+    corpse.save(ROOT / "assets" / "vfx" / "gravedigger_corpse.png")
+    print(f"Coveiro: {', '.join(ANIMATIONS)} em {TARGET.relative_to(ROOT)}; morto {corpse.size}")
 
 
 if __name__ == "__main__":

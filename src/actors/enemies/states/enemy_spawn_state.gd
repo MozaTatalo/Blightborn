@@ -3,16 +3,30 @@ extends EnemyState
 ## ver de onde vem a ameaça.
 ##
 ## Com [member Enemy.lurk_range], antes disso fica à espera (animação
-## "lurk") até um herói chegar perto; só então a entrada começa.
+## "lurk") até um herói chegar perto; só então a entrada começa. A entrada
+## pode ser o nascer comum ("spawn"), uma animação própria
+## ([member Enemy.entrance_animation]) e, antes dela, uma chegada a pé
+## ([member Enemy.entrance_from]) com arremesso no fim
+## ([member Enemy.entrance_throw]).
 
+enum Phase { LURK, WALK, ENTER }
+
+var _phase: Phase = Phase.ENTER
 var _time_left: float = 0.0
-var _lurking: bool = false
+## O lugar dele na sala (onde a entrada termina).
+var _spot: Vector2 = Vector2.ZERO
+var _thrown: bool = true
 
 
 func enter(_msg: Dictionary = {}) -> void:
 	enemy.hurtbox.set_invulnerable(&"spawn", true)
-	_lurking = enemy.lurk_range > 0.0
-	if _lurking:
+	_spot = enemy.global_position
+	_thrown = true
+	if enemy.lurk_range > 0.0:
+		_phase = Phase.LURK
+		if _walks_in():
+			enemy.global_position = _spot + enemy.entrance_from
+			enemy.set_facing(-enemy.entrance_from)
 		enemy.play_animation(&"lurk")
 	else:
 		_begin()
@@ -23,23 +37,40 @@ func exit() -> void:
 
 
 func physics_update(delta: float) -> void:
-	if _lurking:
-		if not _hero_near():
-			return
-		_lurking = false
-		_begin()
-	_time_left -= delta
-	if _time_left <= 0.0:
-		transition_to(&"Chase")
+	match _phase:
+		Phase.LURK:
+			if not _hero_near():
+				return
+			if _walks_in():
+				_phase = Phase.WALK
+				enemy.play_animation(&"drag")
+			else:
+				_begin()
+		Phase.WALK:
+			var gap := _spot.x - enemy.global_position.x
+			enemy.set_facing(Vector2(gap, 0.0))
+			enemy.global_position.x += signf(gap) * minf(absf(gap), enemy.entrance_speed * delta)
+			if absf(_spot.x - enemy.global_position.x) < 0.5:
+				enemy.global_position.x = _spot.x
+				_begin()
+		Phase.ENTER:
+			_time_left -= delta
+			if not _thrown and _time_left <= enemy.entrance_time * (1.0 - enemy.entrance_throw):
+				_thrown = true
+				ThrownBody.cast(enemy)
+			if _time_left <= 0.0:
+				transition_to(&"Chase")
 
 
 func _begin() -> void:
-	if _lurking_entrance():
-		# Entrada própria: vira-se para quem chegou (o giro está no desenho).
+	_phase = Phase.ENTER
+	if enemy.lurk_range > 0.0 and enemy.entrance_animation != &"":
+		# Entrada própria, virado para quem chegou.
 		var hero := _nearest_hero()
 		if hero != null:
 			enemy.set_facing(hero.global_position - enemy.global_position)
 		_time_left = enemy.entrance_time
+		_thrown = enemy.entrance_throw <= 0.0
 		enemy.play_animation(enemy.entrance_animation)
 		return
 	_time_left = enemy.spawn_time
@@ -48,23 +79,21 @@ func _begin() -> void:
 	Vfx.dust(enemy.global_position, 8)
 
 
-func _lurking_entrance() -> bool:
-	return enemy.lurk_range > 0.0 and enemy.entrance_animation != &""
+func _walks_in() -> bool:
+	return enemy.entrance_from != Vector2.ZERO
+
+
+## Um herói chegou perto do lugar dele (não de onde ele espera escondido).
+func _hero_near() -> bool:
+	var hero := _nearest_hero()
+	return hero != null and absf(hero.global_position.x - _spot.x) <= enemy.lurk_range
 
 
 func _nearest_hero() -> Node2D:
 	var best: Node2D
 	for node: Node in Scope.nodes(enemy, &"hero"):
 		var hero := node as Node2D
-		if hero != null and (best == null or absf(hero.global_position.x - enemy.global_position.x)
-				< absf(best.global_position.x - enemy.global_position.x)):
+		if hero != null and (best == null or absf(hero.global_position.x - _spot.x)
+				< absf(best.global_position.x - _spot.x)):
 			best = hero
 	return best
-
-
-func _hero_near() -> bool:
-	for node: Node in Scope.nodes(enemy, &"hero"):
-		var hero := node as Node2D
-		if hero != null and absf(hero.global_position.x - enemy.global_position.x) <= enemy.lurk_range:
-			return true
-	return false

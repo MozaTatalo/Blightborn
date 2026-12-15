@@ -62,13 +62,13 @@
       "fps": 9,
       "loop": false
     },
-    "lurk": {
-      "fps": 7,
-      "loop": true
-    },
     "entrance": {
       "fps": 8,
       "loop": false
+    },
+    "drag": {
+      "fps": 7,
+      "loop": true
     }
   }
 }

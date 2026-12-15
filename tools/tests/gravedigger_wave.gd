@@ -78,6 +78,7 @@ func _on_physics_frame() -> void:
 			node.queue_free()
 	if _frame == 150:
 		_boss = load("res://src/actors/enemies/husk/gravedigger.tscn").instantiate()
+		_boss.set(&"lurk_range", 0.0)  # sem a entrada: já nasce lutando
 		_hero.get_parent().add_child(_boss)
 		_boss.global_position = AT
 		_boss.animation_requested.connect(func(animation: StringName) -> void:

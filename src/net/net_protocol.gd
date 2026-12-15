@@ -110,7 +110,7 @@ const SPIT_AIM_STEP := 4.0
 const ENEMY_ANIMATIONS: Array[StringName] = [&"idle", &"chase", &"spawn", &"windup", &"strike", &"recover", &"stagger", &"dead",
 	&"spit_windup", &"spit_near", &"spit_mid", &"spit_far",
 	&"jump", &"fall", &"knockdown_air", &"knockdown", &"getup", &"leap",
-	&"slam_windup", &"slam_strike", &"slam_recover", &"raise", &"burrow", &"lurk", &"entrance"]
+	&"slam_windup", &"slam_strike", &"slam_recover", &"raise", &"burrow", &"lurk", &"entrance", &"drag"]
 
 ## Estados do herói, na ordem em que viajam.
 const HERO_STATES: Array[StringName] = [&"Idle", &"Move", &"Air", &"Attack", &"Skill", &"Dodge", &"Hurt", &"Dead", &"Emote", &"Knockdown", &"GetUp", &"Climb", &"ClimbTop"]

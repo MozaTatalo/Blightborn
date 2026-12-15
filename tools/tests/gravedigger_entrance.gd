@@ -1,23 +1,34 @@
 extends SceneTree
-## Confere a entrada do Coveiro: fica enterrando um morto, de costas
-## ("lurk", invulnerável), enquanto o herói está longe; quando ele chega
-## perto, vira-se, crava a pá ("entrance") e só então persegue.
+## Confere a entrada do Coveiro: espera escondido atrás da torre
+## (invulnerável) enquanto o herói está longe; quando ele chega perto do
+## lugar do chefe, vem a pé arrastando o morto ("drag"), arremessa-o
+## ("entrance", [ThrownBody]: derruba quem pegar e avisa onde caiu) e só
+## então persegue.
 ##
 ## Uso: godot --headless --fixed-fps 60 -s tools/tests/gravedigger_entrance.gd
 ## Com uma pasta depois de "--", grava capturas (xvfb-run, opengl3).
 
 const AT := 30
 const NEAR_AT := 150
-const STEPS := 360
-const GRAVE := Vector2(92.0, 0.0)
+const STEPS := 560
+const THROWN := "thrown_body.gd"
 
 var _frame: int = 0
 var _hero: Node2D
 var _boss: Node2D
+var _spot: Vector2
 var _shots: String = ""
 var _log: Array = []
+var _hidden_far: bool = false
 var _shielded: bool = false
 var _left_at: int = -1
+var _bodies: int = 0
+var _hits: int = 0
+var _cast: Vector2 = Vector2.ZERO
+var _reached: float = -1.0
+## Tempo de jogo dentro da entrada (a pancada do corpo congela uns quadros).
+var _entering: bool = false
+var _entrance_clock: float = 0.0
 
 
 func _initialize() -> void:
@@ -36,61 +47,88 @@ func _on_physics_frame() -> void:
 		if node != _boss and not node.is_queued_for_deletion():
 			node.queue_free()
 	_hero.health.current_health = _hero.health.max_health
-	_hero.velocity = Vector2.ZERO
 	if _frame == AT:
+		_spot = _hero.global_position + Vector2(620.0, 0.0)
 		_boss = load("res://src/actors/enemies/husk/gravedigger.tscn").instantiate()
-		_boss.position = _hero.get_parent().to_local(_hero.global_position + Vector2(480.0, 0.0))
-		if _shots != "":
-			# Na captura ele tem de caber na tela enquanto espera.
-			_boss.position = _hero.get_parent().to_local(_hero.global_position + Vector2(250.0, 0.0))
-			_boss.set(&"lurk_range", 150.0)
-		_boss.animation_requested.connect(func(animation: StringName) -> void: _log.append([_frame, animation]))
+		_boss.position = _hero.get_parent().to_local(_spot)
+		_boss.animation_requested.connect(func(animation: StringName) -> void:
+			_log.append([_frame, animation])
+			if animation == &"entrance":
+				_entering = true
+				_reached = absf(_boss.global_position.x - _spot.x))
+		_boss.special_cast.connect(func(special: StringName) -> void:
+			if special == &"thrown_body":
+				_cast = _boss.get(&"cast_point"))
+		_hero.health.damaged.connect(func(_amount: int, _source: Node) -> void: _hits += 1)
 		_hero.get_parent().add_child(_boss)
 		_boss.get_node("StateMachine").state_changed.connect(func(from: StringName, _to: StringName) -> void:
 			if from == &"Spawn":
+				_entering = false
 				_left_at = _frame)
 		if _shots != "":
-			_lay_grave()
+			_watch(_spot + Vector2(-40.0, 0.0))
 	if _boss == null:
 		return
 	if _frame == NEAR_AT - 1:
 		_shielded = _boss.hurtbox.save_state().has(&"spawn") and _left_at < 0
-	if _frame == NEAR_AT:
-		_hero.global_position.x = _boss.global_position.x - (130.0 if _shots != "" else 170.0)
-	if _shots != "" and _frame >= NEAR_AT - 110 and _frame % 3 == 0 and _frame < NEAR_AT + 150:
+		_hidden_far = not (_boss.get_node("Visual") as CanvasItem).visible \
+			and absf(_boss.global_position.x - (_spot.x + 250.0)) < 1.0
+	if _frame >= NEAR_AT and _left_at < 0:
+		# No caminho do corpo arremessado (cai a 210 px do chefe).
+		_hero.global_position = _spot + Vector2(-205.0, 0.0)
+		_hero.velocity = Vector2.ZERO
+	if _entering:
+		_entrance_clock += Engine.time_scale / 60.0
+	_bodies = maxi(_bodies, _count(THROWN))
+	if _shots != "" and _frame >= NEAR_AT - 6 and _frame % 3 == 0 and _frame < NEAR_AT + 400:
 		root.get_texture().get_image().save_png("%s/%04d.png" % [_shots, _frame])
 	if _frame >= STEPS:
 		_report()
 
 
-## Só para a captura: o morto que ele enterra, como na Cova Grande.
-func _lay_grave() -> void:
-	var atlas: Texture2D = load("res://assets/tilesets/props.png")
-	var info: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/tilesets/props.json"))["props"]["grave_fill"]
-	var sprite := Sprite2D.new()
-	sprite.texture = atlas
-	sprite.region_enabled = true
-	sprite.region_rect = Rect2(info["region"][0], info["region"][1], info["region"][2], info["region"][3])
-	sprite.centered = false
-	sprite.offset = -Vector2(info["anchor"][0], info["anchor"][1])
-	_boss.get_parent().add_child(sprite)
-	_boss.get_parent().move_child(sprite, 0)
-	sprite.global_position = _boss.global_position + GRAVE
+func _count(script_name: String) -> int:
+	var total := 0
+	var stack: Array[Node] = [root]
+	while not stack.is_empty():
+		var node: Node = stack.pop_back()
+		var script: Script = node.get_script()
+		if script != null and script.resource_path.ends_with(script_name) and not node.is_queued_for_deletion():
+			total += 1
+		stack.append_array(node.get_children())
+	return total
+
+
+## Só para a captura: a câmera fica no lugar do chefe em vez de seguir o herói.
+func _watch(at: Vector2) -> void:
+	var camera := root.get_camera_2d()
+	if camera == null:
+		return
+	var anchor := Node2D.new()
+	_hero.get_parent().add_child(anchor)
+	anchor.global_position = at
+	camera.set(&"target", anchor)
 
 
 func _report() -> void:
 	print(_log)
-	var spawn_at := -1
+	var drag_at := -1
+	var enter_at := -1
 	for entry: Array in _log:
-		if entry[1] == &"entrance":
-			spawn_at = entry[0]
-	var wanted := int(round(float(_boss.get(&"entrance_time")) * 60.0))
+		if entry[1] == &"drag" and drag_at < 0:
+			drag_at = entry[0]
+		if entry[1] == &"entrance" and enter_at < 0:
+			enter_at = entry[0]
 	var ok := true
-	for check: Array in [["esperou enterrando, invulnerável", _shielded and _log.size() > 0 and _log[0][1] == &"lurk"],
-			["só começou com o herói perto", spawn_at >= NEAR_AT and spawn_at <= NEAR_AT + 3],
-			["entrada durou o tempo certo", _left_at > 0 and absi(_left_at - spawn_at - wanted) <= 3],
+	for check: Array in [["esperou escondido atrás, invulnerável", _shielded and _hidden_far and _log.size() > 0 and _log[0][1] == &"lurk"],
+			["só veio com o herói perto do lugar dele", drag_at >= NEAR_AT and drag_at <= NEAR_AT + 3],
+			["chegou a pé ao lugar dele", enter_at > drag_at + 120 and _reached >= 0.0 and _reached < 2.0],
+			["arremessou um corpo só", _bodies == 1],
+			["o corpo acertou quem estava na frente", _hits == 1],
+			["avisou onde o corpo caiu", absf(_cast.x - (_spot.x - 210.0)) < 16.0],
+			["entrada durou o tempo certo", _left_at > 0 and absf(_entrance_clock - float(_boss.get(&"entrance_time"))) <= 0.08],
 			["terminou virado para o herói", (_boss.get(&"facing") as Vector2).x < 0.0]]:
 		print("%s: %s" % [check[0], "ok" if check[1] else "FALHOU"])
 		ok = ok and check[1]
+	print(_bodies, " ", _hits, " ", _cast, " ", _reached, " ", _entrance_clock, " ", [drag_at, enter_at, _left_at])
 	print("OK" if ok else "FALHOU")
 	quit(0 if ok else 1)
