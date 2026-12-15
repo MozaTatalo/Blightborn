@@ -208,6 +208,9 @@ var cast_point: Vector2 = Vector2.ZERO
 ## velocidade (foi arremessado, ver [ThrownBody]) e [member thrown_by] é
 ## quem o arremessou. Cai, fica no chão e se levanta como num tombo.
 var thrown_in: Vector2 = Vector2.ZERO
+## Mortos guardados na sala que ainda estão na terra (a sala do servidor
+## mantém; -1 = ninguém contou). Com 0, o golpe &"exhume" não é escolhido.
+var spare_dead: int = -1
 var thrown_by: Enemy
 ## Altura (y global) abaixo da qual o inimigo caiu para fora da sala (num
 ## poço que leva à sala vizinha): volta para o seu lugar em vez de cair
@@ -491,6 +494,8 @@ func pick_move(offset: Vector2) -> EnemyMove:
 	for move: EnemyMove in repertoire():
 		if ratio < move.health_above or ratio > move.health_below:
 			continue
+		if move.special == &"exhume" and spare_dead == 0:
+			continue  # nenhum morto na terra para arrancar
 		if move.special == &"bury_ward":
 			if move_ready(move) and ward() != null:
 				return move

@@ -137,6 +137,7 @@ func _physics_process(delta: float) -> void:
 	if _check_left <= 0.0:
 		_check_left = 1.0
 		_populate()
+		_count_spare_dead()
 
 
 # --- Moradores -------------------------------------------------------------------
@@ -280,6 +281,20 @@ func _on_special_cast(special: StringName, caster: Enemy) -> void:
 			break
 
 
+## Diz a cada morador quantos mortos guardados ainda estão na terra: chefe
+## que arranca um para arremessar não tenta com a sala cheia.
+func _count_spare_dead() -> void:
+	if layout == null:
+		return
+	var spare := 0
+	for index: int in layout.spawns.size():
+		if layout.spawns[index].summon and not enemies.has(index):
+			spare += 1
+	for enemy: Enemy in enemies.values():
+		if is_instance_valid(enemy):
+			enemy.spare_dead = spare
+
+
 ## O morto que o chefe arremessa (na entrada ou no golpe Desenterrar) entra
 ## na sala voando da mão dele: o guardado para isso ([member
 ## RoomSpawn.thrown]) ou, com ele de pé, outro morto guardado.
@@ -298,6 +313,7 @@ func _raise_thrown(thrower: Enemy) -> void:
 		return
 	fallen.erase(pick)
 	_spawn_enemy(pick, layout.spawns[pick], thrower)
+	_count_spare_dead()
 
 
 func _on_enemy_animation(animation: StringName, index: int) -> void:

@@ -17,6 +17,21 @@ var _early: bool = false
 var _risen_x: float = -1.0e6
 var _risen_y: float = 0.0
 var _husk: Node2D
+var _spare_before: int = -2
+var _picks_full: bool = true
+var _picks_spare: bool = false
+
+
+## Com os outros golpes em espera, a 300 px ele escolhe o Desenterrar?
+func _picked_exhume() -> bool:
+	var waits: Dictionary = _boss.get(&"_cooldowns")
+	for _try: int in 40:
+		for move: Resource in _boss.get(&"moves"):
+			waits[move.get(&"id")] = 0.0 if move.get(&"id") == &"exhume" else 99.0
+		var picked: Resource = _boss.call(&"pick_move", Vector2(-300.0, 0.0))
+		if picked != null and picked.get(&"id") == &"exhume":
+			return true
+	return false
 
 
 func _initialize() -> void:
@@ -63,6 +78,12 @@ func _on_physics_frame() -> void:
 		_risen_x = _husk.global_position.x
 		_risen_y = _husk.global_position.y
 	if (_cast_at > 0 and _frame >= _cast_at + 200) or _frame >= STEPS:
+		# Golpe Desenterrar: com mortos na terra pode sair; sem nenhum, não.
+		_spare_before = _boss.get(&"spare_dead")
+		_boss.get(&"health").set(&"current_health", 10)
+		_picks_spare = _picked_exhume()
+		_boss.set(&"spare_dead", 0)
+		_picks_full = _picked_exhume()
 		var state := ""
 		var landed := Vector2.ZERO
 		if is_instance_valid(_husk):
@@ -73,9 +94,11 @@ func _on_physics_frame() -> void:
 				["o morto não estava de pé antes", not _early],
 				["entrou na sala na mão dele", absf(_risen_x - _cast.x) < 8.0 and absf(_risen_y - _cast.y) < 8.0],
 				["caiu à frente dele e se levantou", absf(landed.x - _cast.x) > 120.0 and landed.y > _cast.y + 60.0
-					and state != "Knockdown" and state != "Spawn"]]:
+					and state != "Knockdown" and state != "Spawn"],
+				["a sala contou os mortos que sobram na terra", _spare_before > 0],
+				["Desenterrar só sai com morto na terra", _picks_spare and not _picks_full]]:
 			print("%s: %s" % [check[0], "ok" if check[1] else "FALHOU"])
 			ok = ok and check[1]
-		print(_cast_at, " ", _cast, " ", _risen_x, " ", landed, " ", state)
+		print(_cast_at, " ", _cast, " ", _risen_x, " ", landed, " ", state, " ", _spare_before, " ", _picks_spare, " ", _picks_full)
 		print("OK" if ok else "FALHOU")
 		quit(0 if ok else 1)
