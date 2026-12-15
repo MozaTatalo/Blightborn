@@ -19,6 +19,8 @@ const MENDED_META := &"mended_at"
 
 ## Animação em que o laço está esticado ([method is_pulling]).
 const PULL_ANIMATION := &"spit_mid"
+## O laço arrasta até esta distância (px) dos pés dele: ao alcance do machado.
+const PULL_STOP := 58.0
 
 ## A última animação pedida ([method play_animation]).
 var animation_now: StringName = &""
@@ -759,8 +761,12 @@ func set_facing(screen_dir: Vector2) -> void:
 
 
 func play_animation(animation: StringName) -> void:
+	var pulled := is_pulling()
 	animation_now = animation
 	animation_requested.emit(animation)
+	# O laço saiu da mão: a corda dali em diante ([LassoRope]).
+	if is_pulling() and not pulled:
+		LassoRope.attach(self)
 
 
 ## Está com o laço esticado agora? Quem apanha nessa hora é puxado para ele

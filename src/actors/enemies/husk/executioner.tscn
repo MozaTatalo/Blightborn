@@ -7,6 +7,7 @@
 [ext_resource type="Resource" path="res://src/actors/enemies/moves/executioner_cleave.tres" id="5_cleave"]
 [ext_resource type="Resource" path="res://src/actors/enemies/moves/executioner_spin_rage.tres" id="6_spin_rage"]
 [ext_resource type="Resource" path="res://src/actors/enemies/moves/executioner_spin.tres" id="7_spin"]
+[ext_resource type="Resource" path="res://src/actors/enemies/brain/executioner_temper.tres" id="90_temper"]
 
 [sub_resource type="RectangleShape2D" id="Shape_body"]
 size = Vector2(26, 100)
@@ -15,7 +16,7 @@ size = Vector2(26, 100)
 size = Vector2(52, 142)
 
 [node name="Executioner" instance=ExtResource("1_colossus")]
-temper = null
+temper = ExtResource("90_temper")
 voice = &"digger"
 spawn_time = 1.5
 lurk_range = 300.0

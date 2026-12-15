@@ -9,8 +9,11 @@ Quadros brutos em tools/art/pixellab_raw/executioner/<animação>/NN.png
 
 Os nomes do jogo reaproveitam os que já viajam na rede:
 - machadada no cepo = slam_windup / slam_strike / slam_recover;
-- giro de machado = windup / strike / recover (o golpe comum);
-- laço = spit_windup (gira a corda) / spit_mid (corda esticada);
+- ceifada rasteira = windup / strike / recover (o golpe comum; "reap":
+  machado atrás, baixo, e varre o chão para a frente; pula-se por cima);
+- laço = spit_windup (tira a forca do pescoço e gira) / spit_mid (arremessa
+  para a frente e para baixo; "lasso2"). Da mão em diante a corda é do jogo
+  ([LassoRope]): nos quadros de braço estendido ela é apagada aqui;
 - sentença = raise (aponta e julga).
 
 Em cada quadro só fica o maior pedaço do desenho (o PixelLab pinta sangue
@@ -40,15 +43,21 @@ ANIMATIONS = {
     "slam_windup": ("cleave", [0, 1, 2, 3, 4], {"fps": 6, "loop": False}),
     "slam_strike": ("cleave", [5, 6], {"fps": 14, "loop": False}),
     "slam_recover": ("cleave", [7, 8, 9, 10, 11], {"fps": 6, "loop": False}),
-    "windup": ("spin", [0, 1, 2], {"fps": 6, "loop": False}),
-    "strike": ("spin", [7, 8], {"fps": 16, "loop": False}),
-    "recover": ("spin", [9, 10, 11], {"fps": 8, "loop": False}),
-    "spit_windup": ("lasso", [0, 1, 2, 3, 4, 5, 6], {"fps": 8, "loop": False}),
-    "spit_mid": ("lasso", [7, 8, 9, 10, 11], {"fps": 10, "loop": False}),
+    "windup": ("reap", [1, 3, 5, 6], {"fps": 8, "loop": False}),
+    "strike": ("reap", [7, 8], {"fps": 16, "loop": False}),
+    "recover": ("reap", [9, 10, 11], {"fps": 8, "loop": False}),
+    "spit_windup": ("lasso2", [0, 1, 2, 3, 4, 5, 6, 7], {"fps": 10, "loop": False}),
+    "spit_mid": ("lasso2", [8, 9, 10, 11], {"fps": 12, "loop": False}),
     "raise": ("sentence", range(8), {"fps": 7, "loop": False}),
     "stagger": ("stagger", range(4), {"fps": 10, "loop": False}),
     "dead": ("dead", range(12), {"fps": 9, "loop": False}),
 }
+
+#: Laço: quadros (da origem) com o braço já estendido e a ponta da mão
+#: (tela de 224). A corda desenhada dali para a frente sai: a do jogo estica
+#: até onde o herói está.
+LASSO_TAUT = (9, 10, 11)
+LASSO_HAND = (187, 118)
 
 #: A entrada: pendurado pela própria forca até alguém chegar ("lurk"), corta
 #: a corda com o machado, cai e se levanta ("spawn"). Quadros em telas
@@ -143,9 +152,9 @@ def rope_frame(source: str, frame: int, fix: str = "") -> np.ndarray:
 
 
 def main() -> None:
-    # Giro: uma faixa na altura da cintura (dá para pular por cima); a medida
+    # Ceifada: uma faixa rente ao chão (dá para pular por cima); a medida
     # automática pegava o capuz, porque ele luta curvado para a frente.
-    meta = {"pivot": PIVOT, "strikes": {"strike": [-10, -74, 128, 54]}, "animations": {}}
+    meta = {"pivot": PIVOT, "strikes": {"strike": [-4, -42, 124, 42]}, "animations": {}}
     for name, (source, frames, info) in ANIMATIONS.items():
         folder = TARGET / name
         if folder.exists():
@@ -154,7 +163,9 @@ def main() -> None:
         for index, frame in enumerate(frames):
             pixels = np.array(Image.open(RAW / source / f"{frame:02d}.png").convert("RGBA"))
             # No laço a corda esticada é fina e pode soltar do corpo: fica tudo.
-            pixels = clean(pixels, keep_loose=source in ("lasso", "dead"))
+            if source == "lasso2" and frame in LASSO_TAUT:
+                pixels[LASSO_HAND[1]:, LASSO_HAND[0]:] = 0
+            pixels = clean(pixels, keep_loose=source in ("lasso2", "dead"))
             Image.fromarray(pixels).save(folder / f"{index:02d}.png")
         meta["animations"][name] = info
     for name, frames, info in (("lurk", [rope_frame(*entry) for entry in LURK], {"fps": 2, "loop": True}),
