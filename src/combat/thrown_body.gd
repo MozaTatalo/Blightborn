@@ -1,117 +1,89 @@
 class_name ThrownBody
 extends Node2D
-## O morto que o Coveiro chega arrastando e arremessa no fim da entrada:
-## sobe girando, cai em arco e derruba quem pegar. Onde cai fica um instante
-## no chão e some: é dali que levanta o primeiro morto da luta
-## ([member RoomSpawn.thrown]; o servidor ouve [signal Enemy.special_cast]
-## com &"thrown_body" e lê [member Enemy.cast_point]).
+## O morto que o Coveiro traz pelo pescoço e arremessa no fim da entrada. É
+## uma Carcaça de verdade ([member RoomSpawn.thrown]): entra na sala já
+## voando ([member Enemy.thrown_in]), cai, fica no chão e se levanta para a
+## luta com as animações de tombo dela.
 ##
-## O arco é sempre o mesmo, então nada viaja pela rede: o cliente solta o
-## mesmo corpo só de desenho quando a animação chega ao quadro do arremesso.
+## Este nó vai de carona nela enquanto voa: é a pancada (derruba quem
+## pegar, com o dano de quem arremessou) e a deixa intocável até levantar.
+## Nada novo viaja pela rede: no cliente a Carcaça é um boneco como outro.
 
-const TEXTURE: Texture2D = preload("res://assets/vfx/gravedigger_corpse.png")
-const GRAVITY := 620.0
-## De onde sai (acima da cabeça dele, olhando para a direita), a que
-## distância cai e quanto tempo voa.
-const FROM := Vector2(24.0, -128.0)
-const REACH := 210.0
-const FLIGHT := 0.8
-const RADIUS := 16.0
+## De onde ela sai (a mão dele no quadro do arremesso, relativo aos pés e
+## olhando para a direita) e a velocidade com que sai.
+const FROM := Vector2(95.0, -95.0)
+const FLING := Vector2(330.0, -120.0)
+const RADIUS := 18.0
 const DAMAGE := 0.8
-## No chão: tempo parado e tempo sumindo (o morto já está levantando ali).
-const REST := 0.5
-const FADE := 0.6
 const HERO_HURTBOX := 8
+const SHIELD := &"thrown"
+## Depois de cair segue intocável este tempo (está largada no chão).
+const DOWN_GUARD := 0.5
 
-var velocity: Vector2 = Vector2.ZERO
+var _body: Enemy
 var _hitbox: Hitbox
-var _owner_enemy: Enemy
-var _side: float = 1.0
-var _landed: bool = false
-var _rest: float = 0.0
-var _spin: float = 0.0
-var _cosmetic: bool = false
+var _air: float = 0.0
+var _down: float = -1.0
 
 
-static func cast(from: Enemy, cosmetic: bool = false) -> ThrownBody:
-	var layer := Scope.first(from, &"vfx_layer")
-	var parent: Node = layer if layer != null else from.get_parent()
-	var body := ThrownBody.new()
-	body._owner_enemy = from
-	body._cosmetic = cosmetic
-	body._side = -1.0 if from.facing.x < 0.0 else 1.0
-	var out := DirtClod.arc(REACH - FROM.x, -FROM.y, FLIGHT)
-	body.velocity = Vector2(out.x * body._side, out.y)
+## Onde e com que velocidade o que [param thrower] arremessa sai.
+static func release_point(thrower: Enemy) -> Vector2:
+	var side := -1.0 if thrower.facing.x < 0.0 else 1.0
+	return thrower.global_position + Vector2(FROM.x * side, FROM.y)
+
+
+static func release_velocity(thrower: Enemy) -> Vector2:
+	var side := -1.0 if thrower.facing.x < 0.0 else 1.0
+	return Vector2(FLING.x * side, FLING.y)
+
+
+## Põe a pancada em [param body], que acabou de ser arremessado.
+static func ride(body: Enemy) -> ThrownBody:
+	var rider := ThrownBody.new()
+	rider._body = body
+	rider.position = Vector2(0.0, -24.0)
+	body.add_child(rider)
+	body.hurtbox.set_invulnerable(SHIELD, true)
+	var thrower := body.thrown_by
+	if body.puppet or not is_instance_valid(thrower):
+		return rider
 	var hitbox := Hitbox.new()
 	var shape := CollisionShape2D.new()
 	var circle := CircleShape2D.new()
 	circle.radius = RADIUS
 	shape.shape = circle
 	hitbox.add_child(shape)
-	hitbox.attacker = from
+	hitbox.attacker = thrower
 	hitbox.collision_layer = 0
 	hitbox.collision_mask = HERO_HURTBOX
 	hitbox.knockdown = true
-	body._hitbox = hitbox
-	body.add_child(hitbox)
-	parent.add_child(body)
-	body.global_position = from.global_position + Vector2(FROM.x * body._side, FROM.y)
-	if not cosmetic:
-		hitbox.activate(roundi(from.attack_damage * DAMAGE), from.attack_knockback)
-	from.tree_exiting.connect(body.queue_free)
-	return body
-
-
-func _ready() -> void:
-	z_index = 5
-	var mat := CanvasItemMaterial.new()
-	mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
-	material = mat
+	rider._hitbox = hitbox
+	rider.add_child(hitbox)
+	hitbox.activate(roundi(thrower.attack_damage * DAMAGE), thrower.attack_knockback)
+	return rider
 
 
 func _physics_process(delta: float) -> void:
-	if _landed:
-		_rest += delta
-		if _rest >= REST + FADE:
-			queue_free()
-		queue_redraw()
+	if not is_instance_valid(_body):
+		queue_free()
 		return
-	velocity.y += GRAVITY * delta
-	var step := velocity * delta
-	if velocity.y > 0.0:
-		var query := PhysicsRayQueryParameters2D.create(global_position, global_position + step, 1)
-		var hit := get_world_2d().direct_space_state.intersect_ray(query)
-		if hit:
-			global_position = hit["position"]
+	if _down < 0.0:
+		_air += delta
+		if _air > 0.1 and _body.is_on_floor():
 			_land()
-			return
-	global_position += step
-	_spin += delta * 7.0 * _side
-	queue_redraw()
-
-
-func _draw() -> void:
-	var size := TEXTURE.get_size()
-	var alpha := clampf(1.0 - (_rest - REST) / FADE, 0.0, 1.0) if _landed else 1.0
-	if _landed:
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2(_side, 1.0))
-		draw_texture(TEXTURE, Vector2(-size.x * 0.5, -size.y + 2.0), Color(0.9, 0.9, 0.94, alpha))
-	else:
-		draw_set_transform(Vector2.ZERO, _spin, Vector2(_side, 1.0))
-		draw_texture(TEXTURE, -size * 0.5, Color(0.9, 0.9, 0.94))
-	draw_set_transform(Vector2.ZERO)
+		return
+	_down += delta
+	if _down >= DOWN_GUARD:
+		_body.hurtbox.set_invulnerable(SHIELD, false)
+		queue_free()
 
 
 func _land() -> void:
-	_landed = true
-	velocity = Vector2.ZERO
-	get_tree().create_timer(0.05, false, true).timeout.connect(_hitbox.deactivate)
-	Vfx.dust(global_position, 8)
+	_down = 0.0
+	if _hitbox != null:
+		get_tree().create_timer(0.05, false, true).timeout.connect(_hitbox.deactivate)
+	Vfx.dust(_body.global_position, 10)
 	if SheetFx.has_sheet(&"gd_clod_burst"):
-		Vfx.sheet(&"gd_clod_burst", global_position, _side)
+		Vfx.sheet(&"gd_clod_burst", _body.global_position, 1.0)
 	GameFeel.shake(0.4)
 	Sfx.play(&"body_thud", -4.0)
-	if not _cosmetic and is_instance_valid(_owner_enemy):
-		_owner_enemy.cast_point = global_position
-		_owner_enemy.special_cast.emit(&"thrown_body")
-	queue_redraw()

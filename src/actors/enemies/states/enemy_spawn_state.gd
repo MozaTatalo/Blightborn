@@ -7,9 +7,11 @@ extends EnemyState
 ## pode ser o nascer comum ("spawn"), uma animação própria
 ## ([member Enemy.entrance_animation]) e, antes dela, uma chegada a pé
 ## ([member Enemy.entrance_from]) com arremesso no fim
-## ([member Enemy.entrance_throw]).
+## ([member Enemy.entrance_throw]: avisa a sala, que solta o arremessado).
+## Quem é arremessado ([member Enemy.thrown_in]) não nasce: passa direto
+## ao tombo, já voando.
 
-enum Phase { LURK, WALK, ENTER }
+enum Phase { LURK, WALK, ENTER, THROWN }
 
 var _phase: Phase = Phase.ENTER
 var _time_left: float = 0.0
@@ -22,6 +24,13 @@ func enter(_msg: Dictionary = {}) -> void:
 	enemy.hurtbox.set_invulnerable(&"spawn", true)
 	_spot = enemy.global_position
 	_thrown = true
+	if enemy.thrown_in != Vector2.ZERO:
+		# Arremessado para dentro da sala: não nasce, já chega voando.
+		_phase = Phase.THROWN
+		enemy.set_facing(Vector2(enemy.thrown_in.x, 0.0))
+		enemy.play_animation(&"knockdown_air")
+		ThrownBody.ride(enemy)
+		return
 	if enemy.lurk_range > 0.0:
 		_phase = Phase.LURK
 		if _walks_in():
@@ -38,6 +47,12 @@ func exit() -> void:
 
 func physics_update(delta: float) -> void:
 	match _phase:
+		Phase.THROWN:
+			var fling := enemy.thrown_in
+			enemy.thrown_in = Vector2.ZERO
+			# De frente para onde vai (o tombo vira de costas para a pancada).
+			enemy.last_hit_direction = Vector2(-signf(fling.x), 0.0)
+			transition_to(&"Knockdown", {"fling": fling})
 		Phase.LURK:
 			if not _hero_near():
 				return
@@ -57,7 +72,8 @@ func physics_update(delta: float) -> void:
 			_time_left -= delta
 			if not _thrown and _time_left <= enemy.entrance_time * (1.0 - enemy.entrance_throw):
 				_thrown = true
-				ThrownBody.cast(enemy)
+				enemy.cast_point = ThrownBody.release_point(enemy)
+				enemy.special_cast.emit(&"thrown_body")
 			if _time_left <= 0.0:
 				transition_to(&"Chase")
 

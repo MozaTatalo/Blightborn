@@ -31,9 +31,6 @@ const CLAW_TRAIL := Color(0.85, 0.9, 0.5)
 @export var animation_fx: Dictionary = {}
 ## Efeito repetido enquanto a animação [member trail_animation] está parada no
 ## último quadro (o monte de terra que corre embaixo do chão).
-## O que ele chega arrastando pela corda (animação "drag") e arremessa na
-## entrada: o morto do Coveiro. Vazio = nada.
-@export var drag_texture: Texture2D
 @export var trail_fx: StringName = &""
 @export var trail_animation: StringName = &""
 ## Entrada pelo alto (o Carrasco pendurado na forca): o corpo fica
@@ -44,8 +41,6 @@ const CLAW_TRAIL := Color(0.85, 0.9, 0.5)
 const TRAIL_EVERY := 0.28
 var _trail_wait: float = 0.0
 var _lift: float = 0.0
-var _dragged: DraggedBody
-var _dragged_gone: bool = false
 
 var _animation: StringName = &"spawn"
 ## Animação pedida pelo inimigo (a tocada pode ser uma substituta).
@@ -93,7 +88,6 @@ func _process(delta: float) -> void:
 	body.modulate = tint
 	_update_effects()
 	_update_trail(delta)
-	_update_dragged()
 
 
 ## Altura do corpo acima do chão na entrada pelo alto; no pouso, poeira.
@@ -123,37 +117,6 @@ func _update_trail(delta: float) -> void:
 	if _trail_wait <= 0.0:
 		_trail_wait = TRAIL_EVERY
 		Vfx.sheet(trail_fx, global_position, -1.0 if facing_left else 1.0)
-
-
-## O que ele arrasta e arremessa na entrada (o morto do Coveiro): segue
-## atrás dele na animação "drag", sobe por cima da cabeça no começo da
-## entrada e, no instante do arremesso, vira o [ThrownBody].
-func _update_dragged() -> void:
-	var hauling := _animation == &"drag" or (_animation == &"entrance" and not _dragged_gone)
-	if not hauling or drag_texture == null:
-		if _dragged != null:
-			_dragged.queue_free()
-			_dragged = null
-		return
-	if _dragged == null:
-		_dragged = DraggedBody.new()
-		_dragged.texture = drag_texture
-		add_child(_dragged)
-		move_child(_dragged, 0)
-	var side := -1.0 if enemy.facing.x < 0.0 else 1.0
-	var lift := 0.0
-	if _animation == &"entrance":
-		lift = clampf(_animation_time / maxf(enemy.entrance_time * enemy.entrance_throw, 0.01), 0.0, 1.0)
-		if lift >= 1.0:
-			_dragged_gone = true
-			_dragged.queue_free()
-			_dragged = null
-			# No boneco do cliente o corpo que voa é só desenho; o de verdade
-			# quem solta é o estado Spawn (servidor ou sala local).
-			if enemy.puppet:
-				ThrownBody.cast(enemy, true)
-			return
-	_dragged.place(side, lift)
 
 
 func _play_animation_fx(animation: StringName) -> void:
@@ -250,7 +213,6 @@ func _on_animation_requested(animation: StringName) -> void:
 				global_position + marker_at(&"weapon_tip", &"windup", last))
 	_animation = animation
 	_animation_time = 0.0
-	_dragged_gone = _dragged_gone and animation == &"entrance"
 	_play_animation_fx(animation)
 	match animation:
 		&"stagger":

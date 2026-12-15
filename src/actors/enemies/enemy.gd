@@ -204,6 +204,11 @@ var home: Vector2 = Vector2.ZERO
 ## Onde o último golpe especial fez efeito (o morto arremessado caiu): quem
 ## ouve [signal special_cast] lê daqui.
 var cast_point: Vector2 = Vector2.ZERO
+## Com valor, este inimigo não nasce: entra na sala já voando com esta
+## velocidade (foi arremessado, ver [ThrownBody]) e [member thrown_by] é
+## quem o arremessou. Cai, fica no chão e se levanta como num tombo.
+var thrown_in: Vector2 = Vector2.ZERO
+var thrown_by: Enemy
 ## Altura (y global) abaixo da qual o inimigo caiu para fora da sala (num
 ## poço que leva à sala vizinha): volta para o seu lugar em vez de cair
 ## para sempre. INF = sem limite.

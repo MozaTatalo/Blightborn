@@ -8,7 +8,7 @@
 		182
 	],
 	"directions": 1,
-	"columns": 125,
+	"columns": 129,
 	"animations": {
 		"idle": {
 			"start": 0,
@@ -72,42 +72,42 @@
 		},
 		"entrance": {
 			"start": 76,
-			"count": 13,
-			"fps": 8,
+			"count": 17,
+			"fps": 10,
 			"loop": false
 		},
 		"raise": {
-			"start": 89,
+			"start": 93,
 			"count": 12,
 			"fps": 8,
 			"loop": false
 		},
 		"slam_recover": {
-			"start": 101,
+			"start": 105,
 			"count": 6,
 			"fps": 8,
 			"loop": false
 		},
 		"slam_strike": {
-			"start": 107,
+			"start": 111,
 			"count": 2,
 			"fps": 14,
 			"loop": false
 		},
 		"slam_windup": {
-			"start": 109,
+			"start": 113,
 			"count": 4,
 			"fps": 6,
 			"loop": false
 		},
 		"spit_mid": {
-			"start": 113,
+			"start": 117,
 			"count": 5,
 			"fps": 12,
 			"loop": false
 		},
 		"spit_windup": {
-			"start": 118,
+			"start": 122,
 			"count": 7,
 			"fps": 8,
 			"loop": false

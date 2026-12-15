@@ -9,15 +9,15 @@ Chefe da raid 1 (A Cova Grande). Cena: `src/actors/enemies/husk/gravedigger.tscn
 
 ## Entrada
 
-Quando o grupo entra na Cova Grande ele não está à vista: espera atrás da torre do fundo, 250 px além do lugar dele (`entrance_from`, animação `lurk`, sem desenho, invulnerável). Com um herói a 300 px do lugar dele (`lurk_range`), **vem a pé arrastando um morto amortalhado pela corda** (`drag`, 78 px/s). Chegando, iça o corpo por cima da cabeça e o **arremessa** (`entrance`, 1,6 s; o corpo sai na metade, `entrance_throw`). O corpo ([[#Corpo arremessado]]) cai a 210 px dele, derruba quem pegar e, onde caiu, **levanta a primeira carcaça da luta**. Só então ele luta. O `spawn` dele continua sendo sair da terra (golpe Cova).
+Quando o grupo entra na Cova Grande ele não está à vista: espera atrás da torre do fundo, 250 px além do lugar dele (`entrance_from`, animação `lurk`, sem desenho, invulnerável). Com um herói a 300 px do lugar dele (`lurk_range`), **vem a pé com a pá no ombro e uma Carcaça erguida pelo pescoço** (`drag`, 78 px/s). Chegando, leva a Carcaça atrás da cabeça e a **arremessa** (`entrance`, 1,7 s; ela sai da mão a 47%, `entrance_throw`), depois desce a pá para as duas mãos. Só então ele luta. O `spawn` dele continua sendo sair da terra (golpe Cova).
 
-### Corpo arremessado
+### Carcaça arremessada
 
-`ThrownBody` (`src/combat/thrown_body.gd`): arco fixo de 0,8 s, raio 16, 0,8x o dano dele, derruba. Ao cair avisa a sala (`special_cast` com `thrown_body` e `Enemy.cast_point`); o servidor levanta ali o morto marcado `RoomSpawn.thrown` (não entra na conta do Erguer os mortos). Nada novo viaja pela rede: o cliente solta o mesmo corpo só de desenho pela animação.
+É uma Carcaça de verdade (`RoomSpawn.thrown`, fora da conta do Erguer os mortos). No arremesso o chefe avisa a sala (`special_cast` com `thrown_body`, `Enemy.cast_point` = a mão dele); o servidor a põe ali já voando (`Enemy.thrown_in` / `thrown_by`): ela pula o nascer, voa e cai com as animações de tombo, fica no chão, levanta e ataca. Em voo leva o `ThrownBody` (`src/combat/thrown_body.gd`): derruba quem pegar (0,8x o dano do chefe) e fica intocável até meio segundo depois de cair. Cai a uns 285 px dele. Nada novo viaja pela rede: no cliente ela é um boneco como outro.
 
-- Código: `Enemy.entrance_animation` / `entrance_time` / `entrance_from` / `entrance_speed` / `entrance_throw`, estado Spawn (fases espera, chegada, entrada), `DraggedBody` (o morto na corda, filho do desenho).
-- Arte: `python tools/art/import_gravedigger_entrance.py` (brutos em `tools/art/pixellab_raw/gravedigger_entrance`), depois `pack_frames.py enemies/gravedigger`. O morto vira `assets/vfx/gravedigger_corpse.png` (clareado para linho sujo). Peça de cenário `grave_fill` (o morto na terra).
-- Testes: `tools/tests/gravedigger_entrance.gd` (chegada e arremesso) e `gravedigger_thrown_rise.gd` (a carcaça levanta onde o corpo caiu, na sala do servidor).
+- Código: `Enemy.entrance_animation` / `entrance_time` / `entrance_from` / `entrance_speed` / `entrance_throw`, estado Spawn (fases espera, chegada, entrada, arremessado).
+- Arte: `python tools/art/import_gravedigger_entrance.py` (brutos em `tools/art/pixellab_raw/gravedigger_entrance`), depois `pack_frames.py enemies/gravedigger`. A Carcaça na mão dele é desenhada pelo PixelLab a partir de uma colagem com a Carcaça do jogo; no quadro em que ela se solta é apagada do desenho. Peça de cenário `grave_fill` (o morto na terra).
+- Testes: `tools/tests/gravedigger_entrance.gd` (chegada, arremesso, pancada, levantar) e `gravedigger_thrown_rise.gd` (o mesmo na sala do servidor).
 
 ## Golpes
 

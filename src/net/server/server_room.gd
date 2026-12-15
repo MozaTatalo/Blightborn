@@ -231,7 +231,7 @@ func _raiders_stand(spawn: RoomSpawn) -> bool:
 	return not spawn.invasion_only and region.band() != ServerRegion.Band.TAKEN
 
 
-func _spawn_enemy(index: int, spawn: RoomSpawn, at_x: float = NAN) -> void:
+func _spawn_enemy(index: int, spawn: RoomSpawn, thrower: Enemy = null) -> void:
 	var scene: PackedScene = RoomPopulation.SCENES.get(spawn.kind)
 	if scene == null:
 		return
@@ -239,8 +239,11 @@ func _spawn_enemy(index: int, spawn: RoomSpawn, at_x: float = NAN) -> void:
 	enemy.name = "Enemy_%d" % index
 	enemy.roam_radius = spawn.roam
 	enemy.position = _map.to_global(spawn.at)
-	if not is_nan(at_x):
-		enemy.position.x = at_x
+	if thrower != null:
+		# Arremessado pelo chefe: sai da mão dele, já voando.
+		enemy.position = thrower.cast_point
+		enemy.thrown_in = ThrownBody.release_velocity(thrower)
+		enemy.thrown_by = thrower
 	enemy.fall_floor = _map.to_global(Vector2(0.0, RoomLayout.DEPTH)).y
 	if mission and enemy.aggro_range > 0.0:
 		# Em missão é preciso derrubar todos: quem está no alto também nota
@@ -261,7 +264,7 @@ func _spawn_enemy(index: int, spawn: RoomSpawn, at_x: float = NAN) -> void:
 ## em volta da cova, os mortos guardados que não estão de pé.
 func _on_special_cast(special: StringName, caster: Enemy) -> void:
 	if special == &"thrown_body":
-		_raise_thrown(caster.cast_point)
+		_raise_thrown(caster)
 		return
 	if special != &"raise_dead":
 		return
@@ -277,14 +280,14 @@ func _on_special_cast(special: StringName, caster: Enemy) -> void:
 			break
 
 
-## O morto que o chefe arremessou na entrada levanta onde caiu.
-func _raise_thrown(at: Vector2) -> void:
+## O morto que o chefe arremessa na entrada entra na sala voando da mão dele.
+func _raise_thrown(thrower: Enemy) -> void:
 	for index: int in layout.spawns.size():
 		var spawn := layout.spawns[index]
 		if not spawn.thrown or enemies.has(index):
 			continue
 		fallen.erase(index)
-		_spawn_enemy(index, spawn, at.x)
+		_spawn_enemy(index, spawn, thrower)
 		return
 
 

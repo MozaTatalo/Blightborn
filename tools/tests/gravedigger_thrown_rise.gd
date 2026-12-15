@@ -1,7 +1,7 @@
 extends SceneTree
-## Confere, na sala do servidor, o fim da entrada do Coveiro: o corpo que
-## ele arremessa cai e, no mesmo lugar, levanta o primeiro morto da luta
-## ([member RoomSpawn.thrown]); "erguer os mortos" não gasta esse morto.
+## Confere, na sala do servidor, o fim da entrada do Coveiro: a Carcaça que
+## ele arremessa ([member RoomSpawn.thrown]) só entra na sala no arremesso,
+## sai da mão dele voando, cai à frente e se levanta.
 ##
 ## Uso: godot --headless --fixed-fps 60 -s tools/tests/gravedigger_thrown_rise.gd
 
@@ -15,6 +15,8 @@ var _cast: Vector2 = Vector2.ZERO
 var _thrown_index: int = -1
 var _early: bool = false
 var _risen_x: float = -1.0e6
+var _risen_y: float = 0.0
+var _husk: Node2D
 
 
 func _initialize() -> void:
@@ -57,14 +59,23 @@ func _on_physics_frame() -> void:
 	if _cast_at < 0 and enemies.has(_thrown_index):
 		_early = true
 	if _cast_at > 0 and _risen_x < -1.0e5 and enemies.has(_thrown_index):
-		_risen_x = (enemies[_thrown_index] as Node2D).global_position.x
-	if (_cast_at > 0 and _frame >= _cast_at + 20) or _frame >= STEPS:
+		_husk = enemies[_thrown_index]
+		_risen_x = _husk.global_position.x
+		_risen_y = _husk.global_position.y
+	if (_cast_at > 0 and _frame >= _cast_at + 200) or _frame >= STEPS:
+		var state := ""
+		var landed := Vector2.ZERO
+		if is_instance_valid(_husk):
+			state = String(_husk.get_node("StateMachine").get(&"current_state").name)
+			landed = _husk.global_position
 		var ok := true
 		for check: Array in [["o corpo foi arremessado", _cast_at > 0],
 				["o morto não estava de pé antes", not _early],
-				["levantou onde o corpo caiu", absf(_risen_x - _cast.x) < 1.0]]:
+				["entrou na sala na mão dele", absf(_risen_x - _cast.x) < 8.0 and absf(_risen_y - _cast.y) < 8.0],
+				["caiu à frente dele e se levantou", absf(landed.x - _cast.x) > 120.0 and landed.y > _cast.y + 60.0
+					and state != "Knockdown" and state != "Spawn"]]:
 			print("%s: %s" % [check[0], "ok" if check[1] else "FALHOU"])
 			ok = ok and check[1]
-		print(_cast_at, " ", _cast, " ", _risen_x)
+		print(_cast_at, " ", _cast, " ", _risen_x, " ", landed, " ", state)
 		print("OK" if ok else "FALHOU")
 		quit(0 if ok else 1)
