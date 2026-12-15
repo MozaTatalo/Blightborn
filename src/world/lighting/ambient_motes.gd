@@ -3,7 +3,9 @@ extends CanvasLayer
 ## Partículas de ambiente em pixel. O padrão: a céu aberto, cinza caindo de
 ## lado com o vento e uma ou outra brasa subindo; em sala fechada, poeira
 ## parada no ar que acende e apaga. A sala pode pedir outro tempo
-## ([member RoomLayout.weather]): vaga-lumes da praga ou chuva fina.
+## ([member RoomLayout.weather]): vaga-lumes da praga. A céu aberto, no mundo
+## (fora das missões), chove nas horas de chuva do [DayCycle]: a cinza e as
+## brasas somem enquanto a chuva engrossa.
 ## Só enfeite: não toca em nada do jogo.
 ##
 ## Ficam presas ao mundo (não à tela): ao andar, a câmera passa por elas, e
@@ -31,10 +33,15 @@ const RAIN_FALL := Vector2(-70.0, 300.0)
 var open_sky: bool = true
 ## Tempo pedido pela sala (ver [member RoomLayout.weather]).
 var weather: StringName = &""
+## Altura do piso de baixo no mundo (px): a chuva não passa dali para baixo
+## (senão cai por cima do chão em corte).
+var floor_y: float = INF
 
 var _motes: Array[Dictionary] = []
 var _painter: Node2D
 var _time: float = 0.0
+## Quanto chove agora (0 a 1).
+var _rain: float = 0.0
 
 
 func _ready() -> void:
@@ -65,7 +72,7 @@ func _ready() -> void:
 				"depth": 1.0, "phase": rng.randf() * TAU, "big": false, "kind": &"firefly",
 				"speed": Vector2(rng.randf_range(-4.0, 4.0), 0.0),
 			})
-	elif weather == &"rain":
+	if open_sky:
 		for index: int in RAIN_DROPS:
 			var depth := rng.randf_range(0.7, 1.3)
 			_motes.append({
@@ -81,6 +88,8 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
+	# Só o mundo aberto tem hora (e chuva); sem servidor é meio-dia... seco.
+	_rain = DayCycle.rain(DayCycle.hour()) if open_sky and DayCycle.synced() and WorldState.mission_id == &"" else 0.0
 	for mote: Dictionary in _motes:
 		var phase := float(mote["phase"])
 		var sway := Vector2(sin(_time * 0.9 + phase) * 5.0, 0.0)
@@ -96,6 +105,7 @@ func _process(delta: float) -> void:
 func _paint() -> void:
 	var camera := get_viewport().get_camera_2d()
 	var center := camera.get_screen_center_position() if camera else VIEW * 0.5
+	var rain_index := 0
 	for mote: Dictionary in _motes:
 		var shifted := (mote["at"] as Vector2) - center * float(mote["depth"])
 		var at := Vector2(fposmod(shifted.x, VIEW.x), fposmod(shifted.y, VIEW.y)).floor()
@@ -104,10 +114,15 @@ func _paint() -> void:
 		var color: Color
 		match kind:
 			&"rain":
+				rain_index += 1
+				if rain_index > _rain * RAIN_DROPS:
+					continue
 				color = RAIN
 				color.a = 0.16 + 0.12 * float(mote["depth"])
 				# Risco inclinado: um pixel por linha, andando para a esquerda.
 				for step: int in int(RAIN_LENGTH):
+					if at.y + step + center.y - VIEW.y * 0.5 >= floor_y:
+						break
 					_painter.draw_rect(Rect2(at + Vector2(-floorf(step * 0.25), step), Vector2.ONE), color)
 				continue
 			&"firefly":
@@ -122,10 +137,10 @@ func _paint() -> void:
 				continue
 			&"ember":
 				color = EMBER
-				color.a = 0.35 + 0.65 * (0.5 + 0.5 * sin(_time * 2.6 + phase * 3.0))
+				color.a = (0.35 + 0.65 * (0.5 + 0.5 * sin(_time * 2.6 + phase * 3.0))) * (1.0 - _rain)
 			&"ash":
 				color = ASH
-				color.a = 0.16 + 0.26 * (0.5 + 0.5 * sin(_time * 0.8 + phase * 3.0))
+				color.a = (0.16 + 0.26 * (0.5 + 0.5 * sin(_time * 0.8 + phase * 3.0))) * (1.0 - _rain)
 			_:
 				var pulse := 0.5 + 0.5 * sin(_time * 0.8 + phase * 3.0)
 				color = DUST

@@ -29,6 +29,12 @@ const MOMENTS: Array[Dictionary] = [
 	{"hour": 24.0, "tint": Color(0.74, 0.84, 1.15), "top": Color(0.05, 0.07, 0.14), "low": Color(0.1, 0.16, 0.26), "sky": 0.3},
 ]
 
+## Chuva: as horas do mundo em que chove (começo, fim), todo dia iguais e
+## para todos, porque saem da hora do servidor. [constant RAIN_RAMP] é
+## quanto (h) ela leva para engrossar e para passar. Provisório.
+const RAIN_HOURS: Array[Vector2] = [Vector2(1.0, 4.0), Vector2(9.5, 12.0)]
+const RAIN_RAMP := 0.4
+
 ## A hora que o servidor disse por último (-1 = ainda não disse) e quando.
 static var _synced_hour: float = -1.0
 static var _synced_at: int = 0
@@ -49,6 +55,11 @@ static func sync(hour: float) -> void:
 ## Cliente: sem servidor, o relógio volta ao meio-dia.
 static func forget() -> void:
 	_synced_hour = -1.0
+
+
+## Cliente: o servidor já disse a hora?
+static func synced() -> bool:
+	return _synced_hour >= 0.0
 
 
 ## Cliente: a hora do mundo agora.
@@ -77,6 +88,15 @@ static func look(at_hour: float) -> Dictionary:
 			"sky": lerpf(before["sky"], after["sky"], weight),
 		}
 	return MOMENTS[0]
+
+
+## Quanto chove (0 a 1) numa hora do mundo.
+static func rain(at_hour: float) -> float:
+	var wrapped := fposmod(at_hour, 24.0)
+	for spell: Vector2 in RAIN_HOURS:
+		if wrapped >= spell.x and wrapped <= spell.y:
+			return clampf(minf(wrapped - spell.x, spell.y - wrapped) / RAIN_RAMP, 0.0, 1.0)
+	return 0.0
 
 
 ## Nome do momento do dia, para avisos e testes.

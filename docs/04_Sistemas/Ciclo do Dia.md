@@ -48,3 +48,7 @@ As peças são `assets/stage/moon.png` e `sun.png` (feitas por `tools/art/gen_st
 
 - Duração do ciclo e proporção entre dia e noite.
 - Versão futura: noite escura de verdade, luz das tochas importando, inimigos ou eventos que mudam com a hora.
+
+## Chuva
+
+Chove no mundo aberto inteiro, só nas salas a céu aberto (e no Refúgio), nas horas de `DayCycle.RAIN_HOURS` (provisório: da 1h às 4h e das 9h30 às 12h do mundo). Como sai da hora do servidor, todos veem a mesma chuva, sem mensagem de rede nova. Ela engrossa e passa aos poucos (`RAIN_RAMP`), e enquanto chove a cinza e as brasas do ar somem. Missões e salas fechadas não têm chuva. Quem desenha é o `AmbientMotes`; os riscos param na linha do piso.

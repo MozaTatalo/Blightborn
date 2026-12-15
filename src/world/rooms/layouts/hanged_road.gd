@@ -34,7 +34,6 @@ static func build() -> RoomLayout:
 	room.size = SIZE
 	room.floor = &"earth"
 	room.open_sky = true
-	room.weather = &"rain"
 	room.vista = &"approach"
 	room.darkness = Color(0.6, 0.62, 0.72)
 

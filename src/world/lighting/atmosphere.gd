@@ -34,6 +34,8 @@ func _add_finish() -> void:
 	motes.open_sky = layout == null or layout.get(&"open_sky") != false
 	if layout != null and layout.get(&"weather") != null:
 		motes.weather = layout.get(&"weather")
+	if map is Node2D:
+		motes.floor_y = (map as Node2D).global_position.y
 	if layout != null and layout.get(&"fog") != null and float(layout.get(&"fog")) >= 0.0 and _shader:
 		_shader.set_shader_parameter(&"fog_strength", float(layout.get(&"fog")))
 	scene.add_child(motes)
