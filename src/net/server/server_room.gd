@@ -152,7 +152,7 @@ func _populate() -> void:
 		if spawn.global_boss:
 			_populate_global_boss(index, spawn)
 			continue
-		if spawn.summon:
+		if spawn.summon and not spawn.hanged:
 			continue
 		if enemies.has(index):
 			continue
@@ -245,6 +245,7 @@ func _spawn_enemy(index: int, spawn: RoomSpawn, thrower: Enemy = null) -> void:
 		enemy.position = thrower.cast_point
 		enemy.thrown_in = ThrownBody.release_velocity(thrower)
 		enemy.thrown_by = thrower
+	enemy.hanged = spawn.hanged and thrower == null
 	enemy.fall_floor = _map.to_global(Vector2(0.0, RoomLayout.DEPTH)).y
 	if mission and enemy.aggro_range > 0.0:
 		# Em missão é preciso derrubar todos: quem está no alto também nota
@@ -272,6 +273,13 @@ func _on_special_cast(special: StringName, caster: Enemy) -> void:
 	var raised := 0
 	for index: int in layout.spawns.size():
 		var spawn := layout.spawns[index]
+		if spawn.hanged:
+			# Condenado: a Sentença solta os que ainda pendem; os que o
+			# grupo matou na corda não voltam.
+			var doomed: Enemy = enemies.get(index)
+			if doomed != null and is_instance_valid(doomed):
+				doomed.cut_down()
+			continue
 		if not spawn.summon or spawn.thrown or enemies.has(index):
 			continue
 		fallen.erase(index)
@@ -288,7 +296,12 @@ func _count_spare_dead() -> void:
 		return
 	var spare := 0
 	for index: int in layout.spawns.size():
-		if layout.spawns[index].summon and not enemies.has(index):
+		var kept := layout.spawns[index]
+		var doomed: Enemy = enemies.get(index)
+		if kept.hanged:
+			if doomed != null and is_instance_valid(doomed) and doomed.is_hanging():
+				spare += 1
+		elif kept.summon and not enemies.has(index):
 			spare += 1
 	for enemy: Enemy in enemies.values():
 		if is_instance_valid(enemy):

@@ -21,6 +21,7 @@ const MENDED_META := &"mended_at"
 const PULL_ANIMATION := &"spit_mid"
 ## O laço arrasta até esta distância (px) dos pés dele: ao alcance do machado.
 const PULL_STOP := 58.0
+const HANG_ANIMATION := &"hang"
 
 ## A última animação pedida ([method play_animation]).
 var animation_now: StringName = &""
@@ -213,6 +214,10 @@ var thrown_in: Vector2 = Vector2.ZERO
 ## Mortos guardados na sala que ainda estão na terra (a sala do servidor
 ## mantém; -1 = ninguém contou). Com 0, o golpe &"exhume" não é escolhido.
 var spare_dead: int = -1
+## Condenado: nasce pendurado na forca (animação "hang"), apanha ali e só
+## desce quando a Sentença do chefe o solta ([method cut_down]). Quem o mata
+## pendurado cortou a corda antes.
+var hanged: bool = false
 var thrown_by: Enemy
 ## Altura (y global) abaixo da qual o inimigo caiu para fora da sala (num
 ## poço que leva à sala vizinha): volta para o seu lugar em vez de cair
@@ -496,8 +501,8 @@ func pick_move(offset: Vector2) -> EnemyMove:
 	for move: EnemyMove in repertoire():
 		if ratio < move.health_above or ratio > move.health_below:
 			continue
-		if move.special == &"exhume" and spare_dead == 0:
-			continue  # nenhum morto na terra para arrancar
+		if (move.special == &"exhume" or move.special == &"raise_dead") and spare_dead == 0:
+			continue  # nenhum morto guardado para arrancar ou levantar
 		if move.special == &"bury_ward":
 			if move_ready(move) and ward() != null:
 				return move
@@ -767,10 +772,26 @@ func play_animation(animation: StringName) -> void:
 	# O laço saiu da mão: a corda dali em diante ([LassoRope]).
 	if is_pulling() and not pulled:
 		LassoRope.attach(self)
+	if animation == HANG_ANIMATION and not has_node(^"HangRope"):
+		HangRope.attach(self)
 
 
 ## Está com o laço esticado agora? Quem apanha nessa hora é puxado para ele
 ## (vale também para o boneco do cliente: só olha a animação).
+## Pendurado na forca, à espera da Sentença.
+func is_hanging() -> bool:
+	return animation_now == HANG_ANIMATION and not health.is_dead
+
+
+## A Sentença: a corda solta, ele despenca, levanta e vem.
+func cut_down() -> void:
+	if not is_hanging():
+		return
+	hanged = false
+	last_hit_direction = Vector2.ZERO
+	state_machine.transition_to(&"Knockdown", {"drop": true})
+
+
 func is_pulling() -> bool:
 	return pull_speed > 0.0 and animation_now == PULL_ANIMATION
 
@@ -822,6 +843,11 @@ func _on_damaged(amount: int, source: Node) -> void:
 	show_hit(amount, last_hit_direction, heavy, Color(0, 0, 0, 0), last_hit_crit)
 	last_hit_crit = 0
 	if health.is_dead:
+		return
+	if is_hanging():
+		# Pendurado apanha sem reagir: nem tranco, nem tombo, nem arrasto.
+		last_hit_displace = null
+		last_hit_knockdown = false
 		return
 	var state := state_machine.get_current_state_name()
 	var move := last_hit_displace

@@ -8,7 +8,7 @@
 		72
 	],
 	"directions": 1,
-	"columns": 77,
+	"columns": 85,
 	"animations": {
 		"idle": {
 			"start": 0,
@@ -76,26 +76,32 @@
 			"fps": 8,
 			"loop": false
 		},
-		"knockdown": {
+		"hang": {
 			"start": 62,
+			"count": 8,
+			"fps": 5,
+			"loop": true
+		},
+		"knockdown": {
+			"start": 70,
 			"count": 3,
 			"fps": 8,
 			"loop": false
 		},
 		"knockdown_air": {
-			"start": 65,
+			"start": 73,
 			"count": 4,
 			"fps": 10,
 			"loop": false
 		},
 		"spit_mid": {
-			"start": 69,
+			"start": 77,
 			"count": 4,
 			"fps": 12,
 			"loop": false
 		},
 		"spit_windup": {
-			"start": 73,
+			"start": 81,
 			"count": 4,
 			"fps": 8,
 			"loop": false

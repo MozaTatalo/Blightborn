@@ -1,5 +1,8 @@
-"""Põe em vista lateral pura duas peças da Torre do Carrasco que o PixelLab
+"""Põe em vista lateral pura a alavanca da Torre do Carrasco, que o PixelLab
 entregou em três quartos (Italo, 2026-12-15: "troncos em outra perspectiva").
+O cepo foi gerado de novo no PixelLab, já de lado (map-objects, view side,
+sem init_image, color_image = a peça antiga, text_guidance_scale 10): bruto
+em pixellab_raw/tower_props/chopping_block_side.png.
 
     python tools/art/flatten_tower_props.py
     python tools/art/gen_props.py
@@ -34,35 +37,6 @@ def _frame(pixels: np.ndarray) -> np.ndarray:
     return out
 
 
-def block() -> None:
-    raw = np.array(Image.open(RAW / "chopping_block_raw.png").convert("RGBA"))
-    # Só a casca, abaixo da face de cima e antes do cesto e das raízes; a
-    # outra metade é a mesma casca espelhada.
-    half = raw[15:41, 20:44].copy()
-    # (deslocada uns pixels para os veios não ficarem simétricos)
-    bark = np.concatenate([half, np.roll(half[:, ::-1], 7, axis=1)], axis=1)
-    bark[bark[..., 3] < 128] = (58, 40, 30, 255)
-    bark[..., 3] = 255
-    height, width = bark.shape[:2]
-    canvas = np.zeros((height + 8, width + 8, 4), dtype=np.uint8)
-    canvas[5:5 + height, 4:4 + width] = bark
-    # Pé do tronco: alarga 2 px rente ao chão.
-    canvas[height + 1:height + 5, 2:4] = bark[-4:, :2]
-    canvas[height + 1:height + 5, 4 + width:6 + width] = bark[-4:, -2:]
-    canvas[height + 3:height + 5, 1] = bark[-2:, 0]
-    canvas[height + 3:height + 5, 6 + width] = bark[-2:, -1]
-    # A boca do corte, de perfil: uma faixa clara fina com o talho do machado.
-    canvas[3:5, 4:4 + width] = (150, 126, 96, 255)
-    canvas[5, 4:4 + width] = (96, 74, 54, 255)
-    middle = 4 + width // 2 - 6
-    for depth in range(5):
-        canvas[3 + depth, middle - 4 + depth:middle + 5 - depth] = (30, 20, 16, 255)
-    # Sangue velho escorrido do talho.
-    for column, length in ((middle - 3, 9), (middle - 1, 15), (middle + 1, 12), (middle + 3, 7)):
-        canvas[8:8 + length, column] = (92, 22, 22, 255)
-    Image.fromarray(_frame(canvas)).save(OUT / "chopping_block.png")
-
-
 def lever() -> None:
     raw = np.array(Image.open(RAW / "gallows_lever_raw.png").convert("RGBA"))
     post = raw[19:67, 17:48].copy()           # sem a tampa de cima e sem a sapata em perspectiva
@@ -79,6 +53,5 @@ def lever() -> None:
 
 
 if __name__ == "__main__":
-    block()
     lever()
-    print("cepo e alavanca em vista lateral")
+    print("alavanca em vista lateral")

@@ -35,6 +35,10 @@ extends Resource
 ## Na recuperação fica na pose em que o golpe acabou, em vez de tocar a
 ## animação de recuo comum (que é a de outro golpe).
 @export var hold_pose: bool = false
+## "raise_dead" que só faz efeito no FIM da antecipação (a Sentença do
+## Carrasco): dá para interromper batendo nele. Desligado, os mortos começam
+## a subir junto com a conjuração (o Coveiro).
+@export var cast_late: bool = false
 
 @export_group("Quando usar")
 ## Só sai com a vida do inimigo nesta faixa (fração): fases de chefe.

@@ -123,7 +123,7 @@ func _start_phase(phase: Phase) -> void:
 			EnemySounds.play(enemy, _windup_animation())
 			# Levantar os mortos: eles começam a romper a terra junto com a
 			# conjuração, não depois dela (pedido do Italo, 2026-12-11).
-			if _move.special == &"raise_dead":
+			if _move.special == &"raise_dead" and not _move.cast_late:
 				enemy.special_cast.emit(&"raise_dead")
 		Phase.ACTIVE:
 			_phase_time_left = _move.active
@@ -205,7 +205,10 @@ func _cast() -> void:
 			EnemySounds.play(enemy, _anim(&"strike"))
 			enemy.cast_point = ThrownBody.release_point(enemy)
 		&"raise_dead":
-			pass  # os mortos já estão saindo: foram chamados no começo da conjuração
+			# Em geral os mortos já estão saindo (chamados no começo da
+			# conjuração); a Sentença só vale agora.
+			if _move.cast_late:
+				enemy.special_cast.emit(&"raise_dead")
 		&"lasso":
 			# A corda estica até [member EnemyMove.max_range]: quem ela pega
 			# é puxado para os pés dele ([method Enemy.is_pulling]).

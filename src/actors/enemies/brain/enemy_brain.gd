@@ -195,7 +195,8 @@ func _count_allies() -> int:
 	var count := 0
 	for node: Node in Scope.nodes(_enemy, &"enemies"):
 		var ally := node as Enemy
-		if ally != null and ally != _enemy and ally.faction == _enemy.faction and not ally.health.is_dead:
+		if ally != null and ally != _enemy and ally.faction == _enemy.faction and not ally.health.is_dead \
+				and not ally.is_hanging():
 			count += 1
 	return count
 

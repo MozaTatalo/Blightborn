@@ -47,6 +47,10 @@
     "spit_mid": {
       "fps": 12,
       "loop": false
+    },
+    "hang": {
+      "fps": 5,
+      "loop": true
     }
   }
 }

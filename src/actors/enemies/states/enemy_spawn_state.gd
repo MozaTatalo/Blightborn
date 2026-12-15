@@ -11,7 +11,7 @@ extends EnemyState
 ## Quem é arremessado ([member Enemy.thrown_in]) não nasce: passa direto
 ## ao tombo, já voando.
 
-enum Phase { LURK, WALK, ENTER, THROWN }
+enum Phase { LURK, WALK, ENTER, THROWN, HANG }
 
 var _phase: Phase = Phase.ENTER
 var _time_left: float = 0.0
@@ -31,6 +31,12 @@ func enter(_msg: Dictionary = {}) -> void:
 		enemy.play_animation(&"knockdown_air")
 		ThrownBody.ride(enemy)
 		return
+	if enemy.hanged:
+		# Condenado: pendurado e à mercê de quem quiser cortar a corda.
+		_phase = Phase.HANG
+		enemy.hurtbox.set_invulnerable(&"spawn", false)
+		enemy.play_animation(Enemy.HANG_ANIMATION)
+		return
 	if enemy.lurk_range > 0.0:
 		_phase = Phase.LURK
 		if _walks_in():
@@ -47,6 +53,8 @@ func exit() -> void:
 
 func physics_update(delta: float) -> void:
 	match _phase:
+		Phase.HANG:
+			pass  # espera a Sentença ([method Enemy.cut_down])
 		Phase.THROWN:
 			var fling := enemy.thrown_in
 			enemy.thrown_in = Vector2.ZERO

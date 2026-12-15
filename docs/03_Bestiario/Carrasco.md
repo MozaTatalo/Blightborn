@@ -18,11 +18,18 @@ Espera pendurado pela própria forca (`lurk`). Com um herói a 300 px corta a co
 | Ceifada | `executioner_spin` (+ `_rage`, dupla abaixo de metade da vida) | Leva o machado para trás, baixo, e **varre o chão** avançando. A área é rente ao chão (42 px de altura). | Pular por cima ou esquivar através. |
 | Machadada | `executioner_cleave` | Machado de cima para baixo (1,7x), lento. | Sair da frente; a recuperação é longa. |
 | Laço | `executioner_lasso` | De 130 a 300 px: tira a forca do pescoço, gira e arremessa. Quem ela pega é **arrastado até a frente dele** (58 px, ao alcance do machado). | Pular, esquivar ou ficar colado nele. |
-| Sentença | `executioner_sentence` | Aponta e julga: levanta os 4 condenados da sala. | Bater nele na antecipação. |
+| Sentença | `executioner_sentence` | Aponta e julga (1,4 s): **solta os condenados que ainda pendem das forcas** ([[#Condenados]]). Só sai com alguém na corda. | Matar os condenados na corda antes; ou 50 de dano nele na antecipação interrompe. |
 
 ### A corda do laço
 
 Na animação ele arremessa a forca; da mão em diante a corda é do jogo (`LassoRope`, `src/combat/lasso_rope.gd`): uma linha esticada da mão até quem foi pego, com a laçada apertada em volta, que encurta conforme o herói é arrastado. Se erra, a ponta voa até o fim do alcance; depois de soltar, cai frouxa aos pés dele. Só desenho, nasce com a animação `spit_mid`, nada viaja pela rede. O arrasto é o estado Hurt do herói com `speed` e `stop_x` (não freia até chegar).
+
+## Condenados
+
+Quatro Carcaças pendem das forcas do Cadafalso desde o começo (`RoomLayout.add_hanged`: forca sem gaiola `gibbet_bare` + `RoomSpawn.hanged`). Penduradas (`Enemy.hanged`, estado Spawn fase HANG, animação `hang`) apanham sem reagir: **matar uma na corda é cortar a corda antes**, ela não volta. A Sentença chama `Enemy.cut_down` nas que sobraram: despencam, levantam e atacam. Sem ninguém pendurado (`spare_dead` 0) o chefe não escolhe mais a Sentença. Penduradas não contam como lacaios para a cabeça dele. A corda é `HangRope` (`src/combat/hang_rope.gd`), só desenho; depois fica o toco no braço da forca.
+
+- Arte: `python tools/art/make_hanged.py` (forca sem gaiola e a Carcaça pendurada, feita do quadro mole do tranco, balançando).
+- Testes: `tools/tests/executioner_sentence.gd` (sala do servidor) e `hanged_shots.gd` (capturas).
 
 ## Cabeça
 
@@ -35,4 +42,4 @@ Na animação ele arremessa a forca; da mão em diante a corda é do jogo (`Lass
 
 ## Falta
 
-Sentença de verdade (cortar a corda dos condenados), fase 2 (enforcar um jogador), efeitos e falas. Sons ficam para depois.
+Fase 2 (enforcar um jogador), efeitos e falas. Sons ficam para depois.
