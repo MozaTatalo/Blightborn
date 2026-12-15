@@ -151,6 +151,11 @@ static func build() -> RoomLayout:
 	room.add_prop(&"brazier", 1700.0, TIER * 3.0)
 	room.add_prop(&"crate", 1770.0, TIER * 3.0)
 	room.add_prop(&"brazier", 1040.0, TIER * 5.0)
+	# Tochas de parede entre os braseiros: o posto não tem trecho no breu.
+	for x: float in [450.0, 790.0, 1370.0]:
+		room.add_prop(&"wall_torch", x, 70.0)
+	for x: float in [700.0, 1320.0]:
+		room.add_prop(&"wall_torch", x, TIER * 2.0 + 70.0)
 	room.scatter(rng, SCATTER, 12.0, PIT.x - 8.0, 18)
 	room.scatter(rng, SCATTER, PIT.y + 8.0, SIZE.x - 12.0, 20)
 	return room

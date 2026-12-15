@@ -16,6 +16,7 @@ const PLATFORM_THICKNESS := 6.0
 const PROP_SCENES: Dictionary[StringName, PackedScene] = {
 	&"brazier": preload("res://src/world/props/brazier.tscn"),
 	&"campfire": preload("res://src/world/props/campfire.tscn"),
+	&"wall_torch": preload("res://src/world/props/wall_torch.tscn"),
 }
 ## Quanto de parede aparece além da borda da sala (px).
 const VIEW_MARGIN := 16.0

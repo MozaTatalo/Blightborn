@@ -20,6 +20,17 @@ const FLAME_FPS := 12.0
 ## cobre a chama. 0 = a chama fica toda na frente da peça.
 @export var rim_height: float = 0.0
 
+## Poça de luz somada no que fica atrás do fogo (parede, ar): raio em px;
+## 0 = sem poça. A luz de verdade quase não aparece em pedra escura, e é a
+## poça que faz o fogo "iluminar" o lugar. Some quase toda de dia.
+@export var pool_radius: float = 0.0
+
+const POOL := preload("res://assets/vfx/light_pool.png")
+const POOL_COLOR := Color(1.0, 0.52, 0.22)
+const POOL_ALPHA := 0.55
+
+var _pool: Sprite2D
+
 ## Aceso ou apagado (fogueira que a região ainda não acendeu): apagado some
 ## a chama, o clarão e a luz, e fica só a lenha.
 var lit: bool = true:
@@ -54,6 +65,18 @@ func _ready() -> void:
 	if _glow:
 		_glow_scale = _glow.scale
 		_glow_alpha = _glow.modulate.a
+	if pool_radius > 0.0:
+		_pool = Sprite2D.new()
+		_pool.name = "Pool"
+		_pool.texture = POOL
+		_pool.position = Vector2(0.0, -ember_height)
+		_pool.z_index = -1
+		var additive := CanvasItemMaterial.new()
+		additive.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		additive.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+		_pool.material = additive
+		add_child(_pool)
+		move_child(_pool, 0)
 	_show_fire()
 
 
@@ -63,6 +86,8 @@ func _show_fire() -> void:
 	_flame.visible = lit
 	if _glow:
 		_glow.visible = lit
+	if _pool:
+		_pool.visible = lit
 	var light := get_node_or_null(^"Fire") as CanvasItem
 	if light:
 		light.visible = lit
@@ -78,6 +103,14 @@ func _process(delta: float) -> void:
 		var breath := 0.5 + 0.5 * sin(_time * 9.0) * sin(_time * 3.7 + 1.3)
 		_glow.scale = _glow_scale * (0.92 + 0.14 * breath)
 		_glow.modulate.a = _glow_alpha * (0.8 + 0.2 * breath)
+	if _pool:
+		# Quanto mais escura a cena, mais a poça aparece.
+		var scene := get_tree().current_scene
+		var dark: CanvasModulate = scene.get(&"darkness") if scene else null
+		var night := clampf((0.95 - dark.color.get_luminance()) * 2.2, 0.1, 1.0) if dark else 0.6
+		var wobble := 0.9 + 0.1 * sin(_time * 7.0) * sin(_time * 2.9 + 0.7)
+		_pool.modulate = Color(POOL_COLOR, POOL_ALPHA * night * wobble)
+		_pool.scale = Vector2.ONE * (pool_radius / 64.0) * (0.97 + 0.03 * wobble)
 	_ember_left -= delta
 	if _ember_left <= 0.0:
 		_ember_left = randf_range(0.25, 0.8)

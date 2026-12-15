@@ -117,10 +117,28 @@ var _miasma: Texture2D
 ## Linha do telhado em cada estandarte (px do alto da arte da vila).
 var _banner_roofs: Array[int] = []
 var _time: float = 0.0
+var _clouds: Texture2D
+
+## Nuvens: duas faixas da mesma arte, a de trás mais lenta e mais apagada.
+## Cada uma: quanto anda com a câmera, deriva (px/s), altura acima do
+## horizonte (px do pé da faixa) e opacidade.
+const CLOUD_LAYERS: Array[Dictionary] = [
+	{"scroll": 0.02, "drift": 1.6, "lift": 96.0, "alpha": 0.3, "shift": 210.0},
+	{"scroll": 0.04, "drift": 3.2, "lift": 44.0, "alpha": 0.5, "shift": 0.0},
+]
+## Bruma do horizonte (perspectiva do ar): altura (px), degraus e opacidade
+## máxima, atrás e na frente da faixa mais próxima.
+const HAZE_HEIGHT := 84.0
+const HAZE_STEPS := 6
+const HAZE_BACK := 0.5
+const HAZE_FRONT := 0.26
+## Cor da bruma quando o céu não tem hora (missões).
+const HAZE_STILL := Color(0.2, 0.27, 0.27)
 
 
 func _ready() -> void:
 	layer = -10
+	_clouds = load(STAGE + "clouds.png") as Texture2D
 	_sky = load(STAGE + "sky.png") as Texture2D
 	_moon = load(STAGE + "moon.png") as Texture2D
 	_sun = load(STAGE + "sun.png") as Texture2D
@@ -199,8 +217,13 @@ func _paint() -> void:
 			var from := floorf(sky_start + band * index)
 			_painter.draw_rect(Rect2(0.0, from, size.x, floorf(sky_start + band * (index + 1)) - from), color)
 	_paint_orbs(size.x, horizon)
+	_paint_clouds(size.x, horizon, center.x)
 	_paint_crows(size)
 	for index: int in _strips.size():
+		# A bruma entra antes da última faixa (apaga o que está longe) e de
+		# novo depois dela, mais rala (assenta o pé da faixa no ar).
+		if index == _strips.size() - 1:
+			_paint_haze(size.x, horizon, HAZE_BACK)
 		var strip: Dictionary = _strips[index]
 		var texture := _textures[index]
 		var width := float(texture.get_width())
@@ -217,7 +240,37 @@ func _paint() -> void:
 			if str(strip["file"]) == VILLAGE:
 				_paint_village_plague(Vector2(x, y), texture.get_height())
 			x += width
+	_paint_haze(size.x, horizon, HAZE_FRONT)
 	_painter.draw_rect(Rect2(0.0, horizon + _floor_sink, size.x, size.y), VOID)
+
+
+## Cor do ar ao longe: a do horizonte da hora, ou a parada das missões.
+func _air() -> Color:
+	return sky_low.lerp(HAZE_STILL, 1.0 - sky_cover) if sky_cover > 0.0 else HAZE_STILL
+
+
+## Nuvens tingidas pelo céu da hora, correndo devagar para a direita.
+func _paint_clouds(width: float, horizon: float, camera_x: float) -> void:
+	var air := _air()
+	# Mais claras que o ar de dia, quase só sombra à noite.
+	var tone := air.lerp(Color.WHITE, 0.3 * sky_cover)
+	var period := float(_clouds.get_width())
+	for cloud: Dictionary in CLOUD_LAYERS:
+		tone.a = float(cloud["alpha"])
+		var y := roundf(horizon - float(cloud["lift"]) - _clouds.get_height())
+		var x := -fposmod(roundf(camera_x * float(cloud["scroll"]) - _time * float(cloud["drift"]) + float(cloud["shift"])), period)
+		while x < width:
+			_painter.draw_texture(_clouds, Vector2(x, y), tone)
+			x += period
+
+
+## Bruma em degraus subindo do horizonte, na cor do ar.
+func _paint_haze(width: float, horizon: float, strength: float) -> void:
+	var air := _air()
+	var step := HAZE_HEIGHT / HAZE_STEPS
+	for index: int in HAZE_STEPS:
+		air.a = strength * pow(1.0 - float(index) / HAZE_STEPS, 1.5)
+		_painter.draw_rect(Rect2(0.0, roundf(horizon + _floor_sink - step * (index + 1)), width, ceilf(step)), air)
 
 
 ## O que a praga fez da vila, por cima de uma cópia da arte em [param at].

@@ -8,6 +8,8 @@ extends ColorRect
 ## Abaixo desta fração de vida a borda da tela pulsa em vermelho.
 @export_range(0.0, 1.0, 0.05) var danger_threshold: float = 0.35
 
+const GRADE := preload("res://assets/shaders/grade.gdshader")
+
 var _hurt: float = 0.0
 var _shader: ShaderMaterial
 
@@ -17,6 +19,31 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if hero:
 		hero.health.damaged.connect(func(_amount: int, _source: Node) -> void: _hurt = 1.0)
+	_add_finish.call_deferred()
+
+
+## O acabamento que vale para toda cena com atmosfera: partículas de
+## ambiente e o ajuste de cor da tela (acima da neblina, abaixo da HUD).
+func _add_finish() -> void:
+	var scene := get_parent().get_parent()
+	var map: Node = scene.get(&"map") if scene else null
+	var layout: Object = map.get(&"layout") if map else null
+	var motes := AmbientMotes.new()
+	motes.name = "AmbientMotes"
+	# O Refúgio (sem o campo) conta como céu aberto.
+	motes.open_sky = layout == null or layout.get(&"open_sky") != false
+	scene.add_child(motes)
+	var grade_layer := CanvasLayer.new()
+	grade_layer.name = "Grade"
+	grade_layer.layer = 6
+	var rect := ColorRect.new()
+	rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var grade := ShaderMaterial.new()
+	grade.shader = GRADE
+	rect.material = grade
+	grade_layer.add_child(rect)
+	scene.add_child(grade_layer)
 
 
 func _process(delta: float) -> void:
