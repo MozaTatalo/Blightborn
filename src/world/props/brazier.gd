@@ -24,6 +24,8 @@ const FLAME_FPS := 12.0
 ## 0 = sem poça. A luz de verdade quase não aparece em pedra escura, e é a
 ## poça que faz o fogo "iluminar" o lugar. Some quase toda de dia.
 @export var pool_radius: float = 0.0
+## Força da poça (1 = cheia). Fogo que fica contra o céu pede menos.
+@export_range(0.0, 1.5, 0.05) var pool_strength: float = 1.0
 
 const POOL := preload("res://assets/vfx/light_pool.png")
 const POOL_COLOR := Color(1.0, 0.52, 0.22)
@@ -109,7 +111,7 @@ func _process(delta: float) -> void:
 		var dark: CanvasModulate = scene.get(&"darkness") if scene else null
 		var night := clampf((0.95 - dark.color.get_luminance()) * 2.2, 0.1, 1.0) if dark else 0.6
 		var wobble := 0.9 + 0.1 * sin(_time * 7.0) * sin(_time * 2.9 + 0.7)
-		_pool.modulate = Color(POOL_COLOR, POOL_ALPHA * night * wobble)
+		_pool.modulate = Color(POOL_COLOR, POOL_ALPHA * pool_strength * night * wobble)
 		_pool.scale = Vector2.ONE * (pool_radius / 64.0) * (0.97 + 0.03 * wobble)
 	_ember_left -= delta
 	if _ember_left <= 0.0:

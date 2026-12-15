@@ -15,6 +15,7 @@ light_mode = 1
 [node name="Brazier" type="Node2D"]
 script = ExtResource("1_script")
 pool_radius = 105.0
+pool_strength = 0.6
 ember_height = 74.0
 rim_height = 61.0
 
