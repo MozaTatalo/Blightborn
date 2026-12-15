@@ -57,6 +57,8 @@ var _blade_ember_timer: float = 0.0
 
 func _ready() -> void:
 	super()
+	# A lanterna do herói clareia os heróis, não os outros atores.
+	body.light_mask = SideView.LIGHT_ACTORS | SideView.LIGHT_HEROES
 	if hero == null:
 		hero = owner as Hero
 	hero.animation_requested.connect(_on_animation_requested)
@@ -187,6 +189,7 @@ func _setup_blade_fire() -> void:
 	add_child(_blade_fire)
 	move_child(_blade_fire, body.get_index() + 1)
 	_blade_light = PointLight2D.new()
+	_blade_light.range_item_cull_mask = SideView.LIGHT_ALL
 	_blade_light.name = "BladeLight"
 	_blade_light.texture = SkillFx.glow_texture()
 	_blade_light.color = PyreFx.FLAME

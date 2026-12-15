@@ -81,6 +81,7 @@ func _ready() -> void:
 	material = mat
 	if not front:
 		_light = PointLight2D.new()
+		_light.range_item_cull_mask = SideView.LIGHT_ALL
 		_light.texture = SkillFx.glow_texture()
 		_light.color = PyreFx.FLAME
 		_light.position = body.get_center()

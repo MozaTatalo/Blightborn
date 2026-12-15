@@ -13,6 +13,14 @@ extends RefCounted
 const PLATFORM_LAYER := 32
 ## Camada de colisão das escadas em rampa (ver [Stairs]).
 const STAIR_LAYER := 64
+## Camadas de luz (light_mask / range_item_cull_mask): o cenário fica na 1 e
+## os atores na 2. Luz comum pega as duas; a lanterna do herói pega o
+## cenário e os heróis (camada 4), não os bichos nem os NPCs.
+const LIGHT_SCENERY := 1
+const LIGHT_ACTORS := 2
+const LIGHT_HEROES := 4
+const LIGHT_ALL := 3
+const LIGHT_LANTERN := 5
 ## Altura do corpo (relativa aos pés) onde ficam as áreas de golpe.
 const CHEST := Vector2(0.0, -26.0)
 

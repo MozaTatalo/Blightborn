@@ -103,6 +103,7 @@ color = Color(1, 0.82, 0.6, 1)
 energy = 1.35
 script = ExtResource("16_light")
 radius = 105.0
+scenery_only = true
 
 [node name="Hurtbox" type="Area2D" parent="." node_paths=PackedStringArray("health")]
 collision_layer = 8

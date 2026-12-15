@@ -8,6 +8,10 @@ extends PointLight2D
 ## Quanto a energia oscila (0 = fixa).
 @export_range(0.0, 0.5, 0.01) var flicker: float = 0.1
 
+## Luz que pega o cenário e o próprio herói, não os bichos nem os NPCs (a
+## lanterna do herói: senão parece que ele acende quem chega perto).
+@export var scenery_only: bool = false
+
 var _base_energy: float = 1.0
 var _time: float = 0.0
 
@@ -27,6 +31,7 @@ func _ready() -> void:
 	texture = gradient_texture
 	scale = Vector2(radius / 32.0, radius / 32.0 * 0.62)
 	_base_energy = energy
+	range_item_cull_mask = SideView.LIGHT_LANTERN if scenery_only else SideView.LIGHT_ALL
 	_time = randf() * 10.0
 
 

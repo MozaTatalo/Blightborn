@@ -40,6 +40,7 @@ func _ready() -> void:
 	_seed = randi()
 	if light_energy > 0.0:
 		_light = PointLight2D.new()
+		_light.range_item_cull_mask = SideView.LIGHT_ALL
 		_light.texture = glow_texture()
 		_light.color = light_color if light_color.a > 0.0 else color
 		_light.position = Vector2(distance * side, SideView.CHEST.y)

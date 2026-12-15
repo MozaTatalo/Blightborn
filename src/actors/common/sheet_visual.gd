@@ -65,6 +65,8 @@ func _ready() -> void:
 	_material = ShaderMaterial.new()
 	_material.shader = FLASH_SHADER
 	body.material = _material
+	# Camada de luz própria dos atores: a lanterna do herói não os acende.
+	body.light_mask = SideView.LIGHT_ACTORS
 	add_child(body)
 	overlay = CanvasOverlay.new()
 	overlay.name = "Overlay"
