@@ -17,7 +17,7 @@ Quando o grupo entra na Cova Grande ele não está à vista: espera atrás da to
 
 - Código: `Enemy.entrance_animation` / `entrance_time` / `entrance_from` / `entrance_speed` / `entrance_throw`, estado Spawn (fases espera, chegada, entrada, arremessado).
 - Arte: `python tools/art/import_gravedigger_entrance.py` (brutos em `tools/art/pixellab_raw/gravedigger_entrance`), depois `pack_frames.py enemies/gravedigger`. A Carcaça na mão dele é desenhada pelo PixelLab a partir de uma colagem com a Carcaça do jogo; no quadro em que ela se solta é apagada do desenho. Peça de cenário `grave_fill` (o morto na terra).
-- Testes: `tools/tests/gravedigger_entrance.gd` (chegada, arremesso, pancada, levantar) e `gravedigger_thrown_rise.gd` (o mesmo na sala do servidor).
+- Testes: `tools/tests/gravedigger_entrance.gd` (chegada, arremesso, pancada, levantar), `gravedigger_thrown_rise.gd` (o mesmo na sala do servidor) e `gravedigger_exhume.gd` (o golpe Desenterrar e a interrupção).
 
 ## Golpes
 
@@ -27,6 +27,7 @@ Quando o grupo entra na Cova Grande ele não está à vista: espera atrás da to
 | Pazada | `gravedigger_slam` | Pá de cima para baixo (1,5x). Ao cravar, solta uma **onda de choque** ([[#Onda de choque]]) que corre pelo chão até ~295 px dele. Abaixo de metade da vida a onda sai para os dois lados. | Pular a onda (20 px de altura) ou esquivar através dela. |
 | Enterrar | `gravedigger_toss` | À distância (150 a 360 px): joga **3 torrões** para onde olha, que caem a ~112, 208 e 304 px. | Ficar entre os pontos de queda, pular ou esquivar. |
 | Enterrar a pira | `gravedigger_bury` | Só com pira na sala: apaga parte dela; os torrões também voam. | Bater nele na antecipação (60 de dano interrompe). |
+| Desenterrar | `gravedigger_exhume` | Só abaixo de metade da vida, de 130 a 420 px: põe a pá no ombro, **enfia a mão na terra e arranca uma Carcaça** (2,4 s de aviso), leva atrás da cabeça e a arremessa ([[#Carcaça arremessada]]). Gasta o morto do arremesso ou, com ele de pé, um dos guardados nas covas. | Bater nele no puxão (60 de dano interrompe); pular ou esquivar a Carcaça, que cai a uns 285 px. |
 | Erguer os mortos | `gravedigger_raise` (+ `_rage`) | Os mortos **começam a sair da terra junto com a conjuração**; 4 por chamado (`RoomSpawn.SUMMON_BATCH`), a sala guarda 8 covas. | Matar os lacaios; eles não contam para limpar a sala. |
 | Cova | `gravedigger_burrow` | Abaixo de metade da vida: afunda, o monte corre a 380 px/s atrás do alvo e ele surge embaixo, **jogando 3 torrões para cada lado** (caem a ~90, 178 e 266 px). | Esquivar na saída; ficar entre os pontos de queda. |
 

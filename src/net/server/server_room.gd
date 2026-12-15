@@ -263,7 +263,7 @@ func _spawn_enemy(index: int, spawn: RoomSpawn, thrower: Enemy = null) -> void:
 ## Golpe especial de chefe que mexe na sala: "levantar os mortos" põe de pé,
 ## em volta da cova, os mortos guardados que não estão de pé.
 func _on_special_cast(special: StringName, caster: Enemy) -> void:
-	if special == &"thrown_body":
+	if special == &"thrown_body" or special == &"exhume":
 		_raise_thrown(caster)
 		return
 	if special != &"raise_dead":
@@ -280,15 +280,24 @@ func _on_special_cast(special: StringName, caster: Enemy) -> void:
 			break
 
 
-## O morto que o chefe arremessa na entrada entra na sala voando da mão dele.
+## O morto que o chefe arremessa (na entrada ou no golpe Desenterrar) entra
+## na sala voando da mão dele: o guardado para isso ([member
+## RoomSpawn.thrown]) ou, com ele de pé, outro morto guardado.
 func _raise_thrown(thrower: Enemy) -> void:
+	var pick := -1
 	for index: int in layout.spawns.size():
 		var spawn := layout.spawns[index]
-		if not spawn.thrown or enemies.has(index):
+		if not spawn.summon or enemies.has(index):
 			continue
-		fallen.erase(index)
-		_spawn_enemy(index, spawn, thrower)
+		if spawn.thrown:
+			pick = index
+			break
+		if pick < 0:
+			pick = index
+	if pick < 0:
 		return
+	fallen.erase(pick)
+	_spawn_enemy(pick, layout.spawns[pick], thrower)
 
 
 func _on_enemy_animation(animation: StringName, index: int) -> void:

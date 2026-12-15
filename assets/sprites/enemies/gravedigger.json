@@ -8,7 +8,7 @@
 		182
 	],
 	"directions": 1,
-	"columns": 129,
+	"columns": 162,
 	"animations": {
 		"idle": {
 			"start": 0,
@@ -76,38 +76,56 @@
 			"fps": 10,
 			"loop": false
 		},
-		"raise": {
+		"exhume_recover": {
 			"start": 93,
+			"count": 6,
+			"fps": 8,
+			"loop": false
+		},
+		"exhume_strike": {
+			"start": 99,
+			"count": 3,
+			"fps": 10,
+			"loop": false
+		},
+		"exhume_windup": {
+			"start": 102,
+			"count": 24,
+			"fps": 10,
+			"loop": false
+		},
+		"raise": {
+			"start": 126,
 			"count": 12,
 			"fps": 8,
 			"loop": false
 		},
 		"slam_recover": {
-			"start": 105,
+			"start": 138,
 			"count": 6,
 			"fps": 8,
 			"loop": false
 		},
 		"slam_strike": {
-			"start": 111,
+			"start": 144,
 			"count": 2,
 			"fps": 14,
 			"loop": false
 		},
 		"slam_windup": {
-			"start": 113,
+			"start": 146,
 			"count": 4,
 			"fps": 6,
 			"loop": false
 		},
 		"spit_mid": {
-			"start": 117,
+			"start": 150,
 			"count": 5,
 			"fps": 12,
 			"loop": false
 		},
 		"spit_windup": {
-			"start": 122,
+			"start": 155,
 			"count": 7,
 			"fps": 8,
 			"loop": false
@@ -120,6 +138,12 @@
 			-139,
 			94,
 			140
+		],
+		"exhume_strike": [
+			-10,
+			-146,
+			85,
+			143
 		],
 		"slam_strike": [
 			-10,

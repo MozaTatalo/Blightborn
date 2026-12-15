@@ -69,6 +69,18 @@
     "drag": {
       "fps": 7,
       "loop": true
+    },
+    "exhume_windup": {
+      "fps": 10,
+      "loop": false
+    },
+    "exhume_strike": {
+      "fps": 10,
+      "loop": false
+    },
+    "exhume_recover": {
+      "fps": 8,
+      "loop": false
     }
   }
 }

@@ -16,6 +16,9 @@ Quadros brutos em tools/art/pixellab_raw/gravedigger_entrance/<pasta>/NN.png
 - ``throw``: da pose, leva a Carcaça atrás da cabeça e a arremessa; termina
   no parado. Vira a ``entrance``. No quadro 8 a Carcaça já voa solta: é
   apagada do desenho, porque dali em diante é a Carcaça de verdade do jogo.
+- ``pull``: do parado, põe a pá no ombro, agacha, enfia a mão na terra e
+  arranca a Carcaça pelo pescoço; termina na pose de partida. Com o começo
+  do ``throw`` vira o golpe Desenterrar (``exhume_*``).
 
 Guardados e sem uso (primeira versão da entrada, enterrando de costas):
 ``dig`` (cavando em laço) e ``turn`` (de costas, vira e crava a pá).
@@ -37,10 +40,15 @@ BASE = ROOT / "tools" / "art" / "pixellab_base" / "gravedigger_east_168.png"
 #: O retrato de 168 fica a (28, 28) na tela de 224 do jogo (pés na linha 182).
 BASE_AT = (28, 28)
 
-#: animação do jogo -> (origem, quadros, tirar soltos, meta)
+#: animação do jogo -> ([(origem, quadros)...], tirar soltos, meta)
 ANIMATIONS = {
-    "drag": ("haul", list(range(8)), False, {"fps": 7, "loop": True}),
-    "entrance": ("throw", list(range(17)), True, {"fps": 10, "loop": False}),
+    "drag": ([("haul", list(range(8)))], False, {"fps": 7, "loop": True}),
+    "entrance": ([("throw", list(range(17)))], True, {"fps": 10, "loop": False}),
+    # Golpe "Desenterrar": puxa a Carcaça da terra e leva atrás da cabeça
+    # (antecipação), solta (golpe) e desce a pá (recuo).
+    "exhume_windup": ([("pull", list(range(17))), ("throw", list(range(1, 8)))], False, {"fps": 10, "loop": False}),
+    "exhume_strike": ([("throw", [8, 9, 10])], True, {"fps": 10, "loop": False}),
+    "exhume_recover": ([("throw", list(range(11, 17)))], True, {"fps": 8, "loop": False}),
 }
 #: Animações da primeira versão, que saem da folha.
 RETIRED = ("lurk",)
@@ -98,22 +106,25 @@ def main() -> None:
     for name in RETIRED:
         shutil.rmtree(TARGET / name, ignore_errors=True)
         meta["animations"].pop(name, None)
-    for name, (source, frames, drop_loose, info) in ANIMATIONS.items():
+    for name, (parts, drop_loose, info) in ANIMATIONS.items():
         folder = TARGET / name
         if folder.exists():
             shutil.rmtree(folder)
         folder.mkdir(parents=True)
-        for index, frame in enumerate(frames):
-            raw = Image.open(RAW / source / f"{frame:02d}.png").convert("RGBA")
-            # Tela 256 do PixelLab com o retrato a (28, 28): a de 224 do jogo
-            # é o canto de cima à esquerda.
-            pixels = np.array(raw.crop((0, 0, 224, 224)))
-            if name == "entrance" and frame == RELEASE_FRAME:
-                for x0, y0 in RELEASE_CUT:
-                    pixels[y0:, x0:] = 0
-            if drop_loose:
-                pixels[~body_of(pixels[..., 3] > 40)] = 0
-            Image.fromarray(pixels).save(folder / f"{index:02d}.png")
+        index = 0
+        for source, frames in parts:
+            for frame in frames:
+                raw = Image.open(RAW / source / f"{frame:02d}.png").convert("RGBA")
+                # Tela 256 do PixelLab com o retrato a (28, 28): a de 224 do
+                # jogo é o canto de cima à esquerda.
+                pixels = np.array(raw.crop((0, 0, 224, 224)))
+                if source == "throw" and frame == RELEASE_FRAME:
+                    for x0, y0 in RELEASE_CUT:
+                        pixels[y0:, x0:] = 0
+                if drop_loose:
+                    pixels[~body_of(pixels[..., 3] > 40)] = 0
+                Image.fromarray(pixels).save(folder / f"{index:02d}.png")
+                index += 1
         meta["animations"][name] = info
     meta_path.write_text(json.dumps(meta, indent=2) + "\n")
     print(f"Coveiro: {', '.join(ANIMATIONS)} em {TARGET.relative_to(ROOT)}")

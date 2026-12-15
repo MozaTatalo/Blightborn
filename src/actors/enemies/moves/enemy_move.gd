@@ -23,7 +23,8 @@ extends Resource
 ## Golpe que não é do corpo nem cuspe (chefes). &"bury_ward": joga terra no que
 ## o grupo defende (a pira); &"raise_dead": levanta os mortos guardados na sala
 ## ([member RoomSpawn.summon]); &"burrow": afunda e surge embaixo do alvo;
-## &"dirt_toss": joga torrões de terra com a pá para onde olha ([DirtClod]).
+## &"dirt_toss": joga torrões de terra com a pá para onde olha ([DirtClod]);
+## &"exhume": arranca um morto da terra e o arremessa ([ThrownBody]).
 @export var special: StringName = &""
 ## Dano que, levado durante a antecipação, interrompe o golpe (e ele cambaleia).
 ## 0 = não se interrompe.

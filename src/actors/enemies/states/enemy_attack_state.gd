@@ -198,6 +198,12 @@ func _cast() -> void:
 			enemy.play_animation(&"spit_mid")
 			EnemySounds.play(enemy, &"spit_mid")
 			DirtClod.volley(enemy, _move)
+		&"exhume":
+			# A Carcaça que ele arrancou da terra sai da mão: a sala a solta
+			# voando dali ([ThrownBody], [member Enemy.thrown_in]).
+			enemy.play_animation(_anim(&"strike"))
+			EnemySounds.play(enemy, _anim(&"strike"))
+			enemy.cast_point = ThrownBody.release_point(enemy)
 		&"raise_dead":
 			pass  # os mortos já estão saindo: foram chamados no começo da conjuração
 		&"lasso":
