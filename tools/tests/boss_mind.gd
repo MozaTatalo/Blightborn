@@ -33,8 +33,12 @@ func _spawn(path: String, offset: float) -> Node2D:
 	var body: Node2D = (load(path) as PackedScene).instantiate()
 	body.set(&"aggro_range", 0.0)
 	body.set(&"spawn_time", 0.05)
+	# Sem a entrada do chefe (chegada a pé e arremesso): aqui só a decisão.
+	body.set(&"lurk_range", 0.0)
+	body.set(&"entrance_animation", &"")
+	body.set(&"entrance_from", Vector2.ZERO)
+	body.position = Vector2(_hero.global_position.x + offset, _floor_y - 4.0)
 	_hero.get_parent().add_child(body)
-	body.global_position = Vector2(_hero.global_position.x + offset, _floor_y - 4.0)
 	(body.get(&"_cooldowns") as Dictionary).clear()
 	return body
 

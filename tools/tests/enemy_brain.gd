@@ -32,6 +32,7 @@ var _left_late: bool = false
 var _creep_x: float = 0.0
 var _shots: String = ""
 var _walked_in_place: bool = false
+var _in_place_frames: int = 0
 
 
 func _initialize() -> void:
@@ -82,8 +83,14 @@ func _on_physics_frame() -> void:
 		elif _frame > 110:
 			_hold_drift = maxf(_hold_drift, absf(_watcher.global_position.x - _hold_from))
 			# Parado segurando o lugar não pode estar com a animação de andar.
+			# (Ao voltar de um tiro a pose de andar dura um instante: só conta
+			# se passar de um terço de segundo.)
 			if _frame > 130 and _state() == &"Chase" and _watcher.get(&"animation_now") == &"chase":
-				_walked_in_place = true
+				_in_place_frames += 1
+				if _in_place_frames > 20:
+					_walked_in_place = true
+			else:
+				_in_place_frames = 0
 	elif _frame < 860:
 		# Parte 2: herói chega devagar (36 px/s), sem passar de 30 px.
 		if _frame == 260:
