@@ -97,6 +97,7 @@ func show_frame(animation: StringName, frame: int, facing: Vector2) -> void:
 		facing_left = facing.x < 0.0
 	body.region_rect = sheet.region(animation, frame)
 	body.flip_h = facing_left
+	_material.set_shader_parameter(&"facing", -1.0 if facing_left else 1.0)
 	body.offset = Vector2(sheet.pivot.x - sheet.frame_size.x if facing_left else -sheet.pivot.x, -sheet.pivot.y)
 
 

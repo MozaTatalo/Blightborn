@@ -51,6 +51,14 @@ func setup(layout: RoomLayout, catalog: PropCatalog, solids: Array[Rect2]) -> vo
 	queue_redraw()
 
 
+## Escurecer do chão para o fundo: começa a tantos px do piso, em degraus
+## de tantos px, até a cor (e a opacidade) final.
+const DEPTH_START := 22.0
+const DEPTH_STEP := 12.0
+const DEPTH_STEPS := 6
+const DEPTH_SHADE := Color(0.015, 0.012, 0.03, 0.72)
+
+
 func _draw() -> void:
 	if _layout == null:
 		return
@@ -69,6 +77,7 @@ func _draw() -> void:
 				_draw_pier(solid)
 	if front:
 		return
+	_draw_depth()
 	for platform: Dictionary in _layout.platforms:
 		var left := float(platform["x"])
 		var top := -float(platform["height"])
@@ -85,6 +94,24 @@ func _draw() -> void:
 		if decal.get("flip", false):
 			target = Rect2(top_left + Vector2(region.size.x, 0.0), Vector2(-region.size.x, region.size.y))
 		draw_texture_rect_region(_catalog.decals_texture, target, region)
+
+
+## O chão escurece para o fundo, em degraus: quem manda na tela é a linha
+## do piso, não meia tela de alvenaria igual. Só nos maciços que descem até
+## a base da sala, a partir do topo à mostra de cada um.
+func _draw_depth() -> void:
+	for solid: Rect2 in _solids:
+		if solid.end.y < 0.0:
+			continue
+		for span: Vector2 in _exposed_top(solid):
+			for index: int in DEPTH_STEPS:
+				var from := solid.position.y + DEPTH_START + DEPTH_STEP * index
+				if from >= solid.end.y:
+					break
+				var until := solid.end.y if index == DEPTH_STEPS - 1 else minf(from + DEPTH_STEP, solid.end.y)
+				var shade := DEPTH_SHADE
+				shade.a *= float(index + 1) / DEPTH_STEPS
+				draw_rect(Rect2(span.x, from, span.y - span.x, until - from), shade)
 
 
 ## Trechos (x inicial, x final) do topo de [param solid] que ficam à mostra,
