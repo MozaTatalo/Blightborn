@@ -37,6 +37,18 @@ def _frame(pixels: np.ndarray) -> np.ndarray:
     return out
 
 
+def block() -> None:
+    """O cepo do PixelLab vem com terra solta espalhada embaixo: com ela a
+    base do recorte fica mais baixa que o tronco e ele parece flutuar
+    (Italo, 2026-12-15). Corta tudo abaixo da última linha cheia do tronco."""
+    raw = np.array(Image.open(RAW / "chopping_block_side.png").convert("RGBA"))
+    solid = raw[..., 3] > 127
+    rows = solid.sum(axis=1)
+    base = int(np.flatnonzero(rows >= rows.max() * 0.85)[-1])
+    raw[base + 1:] = 0
+    Image.fromarray(raw).save(OUT / "chopping_block.png")
+
+
 def lever() -> None:
     raw = np.array(Image.open(RAW / "gallows_lever_raw.png").convert("RGBA"))
     post = raw[19:67, 17:48].copy()           # sem a tampa de cima e sem a sapata em perspectiva
@@ -53,5 +65,6 @@ def lever() -> None:
 
 
 if __name__ == "__main__":
+    block()
     lever()
     print("alavanca em vista lateral")
