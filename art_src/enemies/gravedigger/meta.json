@@ -47,7 +47,7 @@
       "loop": false
     },
     "burrow": {
-      "fps": 10,
+      "fps": 20,
       "loop": false
     },
     "spawn": {
@@ -60,6 +60,14 @@
     },
     "dead": {
       "fps": 9,
+      "loop": false
+    },
+    "lurk": {
+      "fps": 7,
+      "loop": true
+    },
+    "entrance": {
+      "fps": 8,
       "loop": false
     }
   }

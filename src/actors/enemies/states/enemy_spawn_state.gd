@@ -34,10 +34,32 @@ func physics_update(delta: float) -> void:
 
 
 func _begin() -> void:
+	if _lurking_entrance():
+		# Entrada própria: vira-se para quem chegou (o giro está no desenho).
+		var hero := _nearest_hero()
+		if hero != null:
+			enemy.set_facing(hero.global_position - enemy.global_position)
+		_time_left = enemy.entrance_time
+		enemy.play_animation(enemy.entrance_animation)
+		return
 	_time_left = enemy.spawn_time
 	enemy.play_animation(&"spawn")
 	EnemySounds.play(enemy, &"spawn")
 	Vfx.dust(enemy.global_position, 8)
+
+
+func _lurking_entrance() -> bool:
+	return enemy.lurk_range > 0.0 and enemy.entrance_animation != &""
+
+
+func _nearest_hero() -> Node2D:
+	var best: Node2D
+	for node: Node in Scope.nodes(enemy, &"hero"):
+		var hero := node as Node2D
+		if hero != null and (best == null or absf(hero.global_position.x - enemy.global_position.x)
+				< absf(best.global_position.x - enemy.global_position.x)):
+			best = hero
+	return best
 
 
 func _hero_near() -> bool:

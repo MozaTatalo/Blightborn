@@ -31,6 +31,9 @@ const CLAW_TRAIL := Color(0.85, 0.9, 0.5)
 @export var animation_fx: Dictionary = {}
 ## Efeito repetido enquanto a animação [member trail_animation] está parada no
 ## último quadro (o monte de terra que corre embaixo do chão).
+## Efeitos que nascem quando uma animação CHEGA a um quadro (a pá cravando
+## no meio da entrada): animação -> [quadro, id, deslocamento, tremor].
+@export var frame_fx: Dictionary = {}
 @export var trail_fx: StringName = &""
 @export var trail_animation: StringName = &""
 ## Entrada pelo alto (o Carrasco pendurado na forca): o corpo fica
@@ -41,6 +44,7 @@ const CLAW_TRAIL := Color(0.85, 0.9, 0.5)
 const TRAIL_EVERY := 0.28
 var _trail_wait: float = 0.0
 var _lift: float = 0.0
+var _frame_fx_done: bool = false
 
 var _animation: StringName = &"spawn"
 ## Animação pedida pelo inimigo (a tocada pode ser uma substituta).
@@ -88,6 +92,7 @@ func _process(delta: float) -> void:
 	body.modulate = tint
 	_update_effects()
 	_update_trail(delta)
+	_update_frame_fx()
 
 
 ## Altura do corpo acima do chão na entrada pelo alto; no pouso, poeira.
@@ -119,6 +124,23 @@ func _update_trail(delta: float) -> void:
 		Vfx.sheet(trail_fx, global_position, -1.0 if facing_left else 1.0)
 
 
+func _update_frame_fx() -> void:
+	if _frame_fx_done or not frame_fx.has(_animation):
+		return
+	var entry: Array = frame_fx[_animation]
+	if _current_frame() < int(entry[0]):
+		return
+	_frame_fx_done = true
+	var side := -1.0 if enemy.facing.x < 0.0 else 1.0
+	var offset: Vector2 = entry[2] if entry.size() > 2 else Vector2.ZERO
+	var at := global_position + Vector2(offset.x * side, offset.y)
+	Vfx.sheet(entry[1], at, side)
+	Vfx.dust(at, 6)
+	EnemySounds.play(enemy, &"slam_strike")
+	if entry.size() > 3:
+		GameFeel.shake(entry[3])
+
+
 func _play_animation_fx(animation: StringName) -> void:
 	if not animation_fx.has(animation):
 		return
@@ -130,7 +152,7 @@ func _play_animation_fx(animation: StringName) -> void:
 
 ## Barra de vida acima da cabeça (só depois de levar dano).
 func _draw_overlay(canvas: CanvasItem) -> void:
-	if _animation == &"dead" or _animation == &"spawn" or _animation == &"lurk":
+	if _animation == &"dead" or _animation == &"spawn" or _animation == &"lurk" or _animation == &"entrance":
 		return
 	var ratio := float(enemy.health.current_health) / float(enemy.health.max_health)
 	if ratio >= 1.0:
@@ -169,6 +191,8 @@ func _current_frame() -> int:
 	match _role(_animation):
 		&"spawn":
 			return sheet.frame_at_progress(_animation, _animation_time / enemy.spawn_time)
+		&"entrance":
+			return sheet.frame_at_progress(_animation, _animation_time / enemy.entrance_time)
 		&"windup":
 			return sheet.frame_at_progress(_animation, enemy.windup_progress)
 		&"getup":
@@ -207,6 +231,7 @@ func _on_animation_requested(animation: StringName) -> void:
 				global_position + marker_at(&"weapon_tip", &"windup", last))
 	_animation = animation
 	_animation_time = 0.0
+	_frame_fx_done = false
 	_play_animation_fx(animation)
 	match animation:
 		&"stagger":

@@ -54,6 +54,12 @@ const LEAP_MARGIN := 26.0
 ## até um herói chegar a esta distância. É a entrada do Carrasco: pendurado
 ## na forca até alguém subir ao cadafalso.
 @export var lurk_range: float = 0.0
+## Entrada própria: com [member lurk_range], em vez de "spawn" toca esta
+## animação ao sair da espera, por [member entrance_time] s (invulnerável).
+## É a do Coveiro: enterrando de costas, vira-se e crava a pá. O "spawn"
+## dele continua sendo sair da terra (golpe Cova).
+@export var entrance_animation: StringName = &""
+@export var entrance_time: float = 1.5
 
 @export_group("Movimento")
 @export var move_speed: float = 46.0

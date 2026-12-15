@@ -7,6 +7,14 @@ status: em-progresso
 
 Chefe da raid 1 (A Cova Grande). Cena: `src/actors/enemies/husk/gravedigger.tscn`; golpes em `src/actors/enemies/moves/gravedigger_*.tres`. Todos os números são provisórios.
 
+## Entrada
+
+Quando o grupo entra na Cova Grande ele está **enterrando um morto, de costas** (animação `lurk`, em laço, invulnerável). Com um herói a 280 px (`lurk_range`), olha por cima do ombro, vira o corpo, ergue a pá e a crava no chão (`entrance`, 1,9 s, ainda invulnerável); só então luta. O `spawn` dele continua sendo sair da terra (golpe Cova).
+
+- Código: `Enemy.entrance_animation` / `entrance_time`, estado Spawn, `EnemySpriteVisual.frame_fx` (terra e tremor no quadro em que a pá crava).
+- Arte: `python tools/art/import_gravedigger_entrance.py` (brutos em `tools/art/pixellab_raw/gravedigger_entrance`), depois `pack_frames.py enemies/gravedigger`. Peça de cenário `grave_fill` (o morto na terra).
+- Teste: `tools/tests/gravedigger_entrance.gd`.
+
 ## Golpes
 
 | Golpe | Arquivo | O que faz | Como escapar |
