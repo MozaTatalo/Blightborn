@@ -10,7 +10,7 @@ uniform float flash : hint_range(0.0, 1.0) = 0.0;
 uniform vec4 flash_color : source_color = vec4(1.0);
 uniform float light_gain : hint_range(0.0, 1.0) = 0.4;
 // Força do contorno de luz (0 = sem contorno).
-uniform float rim_gain : hint_range(0.0, 8.0) = 2.4;
+uniform float rim_gain : hint_range(0.0, 8.0) = 0.0;
 // -1 quando o quadro está espelhado (o lado da luz troca na textura).
 uniform float facing = 1.0;
 
