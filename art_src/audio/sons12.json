@@ -1,12 +1,12 @@
 [
+ {"id": "burrow_sink", "prompt": "a heavy creature sinking fast into loose dry earth, soil collapsing and swallowing it, deep rumbling slide of dirt and gravel pouring in, gritty and dry, single sound effect",
+  "negative": "music, melody, speech, voice, growl, groan, breathing, wet, squelch, splash, water, mud, metal, shovel clang, whoosh, explosion, footsteps, low quality, distortion, repetition", "seconds": 1.6, "variations": 8},
+ {"id": "burrow_emerge", "prompt": "something big bursting up out of the ground, violent eruption of dry soil and rocks, sharp heavy crack of earth at the start then clods and pebbles raining down, single sound effect",
+  "negative": "music, melody, speech, voice, growl, roar, groan, wet, squelch, splash, water, mud, metal, clang, fire, explosion boom, footsteps, low quality, distortion, repetition, multiple bursts", "seconds": 1.2, "variations": 8},
+ {"id": "summon_flame", "prompt": "dark magic spell summoning, eerie ghostly fire rising up from the ground, magical flames swelling and rushing upward with a shimmering whoosh, mystical and ominous, fantasy game spell cast, single sound effect",
+  "negative": "music, melody, choir, singing, speech, voice, scream, growl, explosion, gunshot, wet, squelch, water, metal, footsteps, low quality, distortion, repetition, crackling campfire loop", "seconds": 1.6, "variations": 8},
  {"id": "exhume_dig", "prompt": "a hand plunging deep into loose dry dirt and clawing through soil, earth being torn open, gritty digging and crumbling clods, dry and close, single sound effect",
   "negative": "music, melody, speech, voice, growl, groan, breathing, wet, squelch, splash, water, mud, metal, shovel clang, whoosh, explosion, footsteps, low quality, distortion, repetition", "seconds": 1.4, "variations": 8},
  {"id": "exhume_pull", "prompt": "a heavy body ripped out of the ground in one strong pull, burst of dry soil and roots tearing, dirt and pebbles raining down after, forceful and short, single sound effect",
-  "negative": "music, melody, speech, voice, growl, groan, scream, wet, squelch, splash, water, mud, metal, clang, explosion, footsteps, low quality, distortion, repetition, multiple pulls", "seconds": 1.0, "variations": 8},
- {"id": "husk_choke", "prompt": "a dry rasping undead creature letting out one short choked groan, hoarse dusty throat, weak and strangled, not wet, horror game monster, single short sound effect",
-  "negative": "music, melody, speech, words, human talking, scream, roar, laugh, wet, gurgle, squelch, splash, growl loop, breathing loop, low quality, distortion, repetition, multiple groans", "seconds": 0.9, "variations": 6},
- {"id": "body_throw", "prompt": "a heavy limp body hurled hard through the air, deep heavy whoosh with flapping cloth, big slow rush of wind, weighty throw, short, single sound effect",
-  "negative": "music, melody, speech, voice, growl, groan, scream, wet, squelch, metal ring, clang, impact, thud, explosion, low quality, distortion, repetition, multiple swings", "seconds": 0.8, "variations": 8},
- {"id": "body_slam", "prompt": "a thrown heavy body crashing hard onto dirt ground and tumbling, big dull slam with a burst of dust and gravel, limbs flopping and settling after, weighty, single sound effect",
-  "negative": "music, melody, speech, voice, scream, groan, heartbeat, drum, kick drum, bass pulse, wet, squelch, splash, metal, whoosh, explosion, low quality, distortion, multiple falls, footsteps, repetition", "seconds": 1.2, "variations": 6}
+  "negative": "music, melody, speech, voice, growl, groan, scream, wet, squelch, splash, water, mud, metal, clang, explosion, footsteps, low quality, distortion, repetition, multiple pulls", "seconds": 1.0, "variations": 8}
 ]
