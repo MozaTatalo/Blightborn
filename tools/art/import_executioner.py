@@ -42,7 +42,7 @@ ANIMATIONS = {
     "chase": ("chase", range(1, 9), {"fps": 8}),
     "slam_windup": ("cleave", [0, 1, 2, 3, 4], {"fps": 6, "loop": False}),
     "slam_strike": ("cleave", [5, 6], {"fps": 14, "loop": False}),
-    "slam_recover": ("cleave", [7, 8, 9, 10, 11], {"fps": 6, "loop": False}),
+    "slam_recover": ("cleave", [7, 8, 9, 10, 11], {"fps": 7, "loop": False}),
     "windup": ("reap", [1, 3, 5, 6], {"fps": 8, "loop": False}),
     "strike": ("reap", [7, 8], {"fps": 16, "loop": False}),
     "recover": ("reap", [9, 10, 11], {"fps": 8, "loop": False}),
@@ -111,6 +111,43 @@ def clean(pixels: np.ndarray, keep_loose: bool) -> np.ndarray:
     return pixels if keep_loose else largest_piece(pixels)
 
 
+#: Pés no chão: o PixelLab desenha a bota de trás uns pixels mais alta (um
+#: resto de três quartos) e, com a outra apoiada na linha do pivô, ela parece
+#: flutuar (Italo, 2026-12-16). Cada bota (ou o cabo do machado apoiado) que
+#: termina até FOOT_GAP px acima do chão desce até ele, esticando o cano.
+FOOT_ZONE = 176
+FOOT_GAP = 9
+FOOT_STRETCH = 170
+#: Animações em que um pé no ar é de propósito (passada, queda, morte).
+FEET_FREE = ("chase", "dead", "rope_grab", "rope_drop")
+
+
+def plant_feet(pixels: np.ndarray) -> np.ndarray:
+    ground = PIVOT[1]
+    solid = pixels[..., 3] > 40
+    lowest = np.full(solid.shape[1], -1)
+    for x in range(solid.shape[1]):
+        rows = np.flatnonzero(solid[:ground + 4, x])
+        if rows.size and rows[-1] >= FOOT_ZONE:
+            lowest[x] = rows[-1]
+    out = pixels.copy()
+    x = 0
+    while x < lowest.size:
+        if lowest[x] < 0:
+            x += 1
+            continue
+        end = x
+        while end + 1 < lowest.size and lowest[end + 1] >= 0:
+            end += 1
+        gap = ground - 1 - int(lowest[x:end + 1].max())
+        if 1 <= gap <= FOOT_GAP and end - x >= 2:
+            block = pixels[FOOT_STRETCH:ground - gap, x:end + 1].copy()
+            out[FOOT_STRETCH + gap:ground, x:end + 1] = block
+            out[FOOT_STRETCH:FOOT_STRETCH + gap, x:end + 1] = pixels[FOOT_STRETCH, x:end + 1]
+        x = end + 1
+    return out
+
+
 def rope_frame(source: str, frame: int, fix: str = "") -> np.ndarray:
     """Um quadro da entrada pela corda, recortado para a tela de 224 e com
     os enfeites que o PixelLab inventou apagados."""
@@ -166,6 +203,8 @@ def main() -> None:
             if source == "lasso2" and frame in LASSO_TAUT:
                 pixels[LASSO_HAND[1]:, LASSO_HAND[0]:] = 0
             pixels = clean(pixels, keep_loose=source in ("lasso2", "dead"))
+            if source not in FEET_FREE:
+                pixels = plant_feet(pixels)
             Image.fromarray(pixels).save(folder / f"{index:02d}.png")
         meta["animations"][name] = info
     for name, frames, info in (("lurk", [rope_frame(*entry) for entry in LURK], {"fps": 2, "loop": True}),

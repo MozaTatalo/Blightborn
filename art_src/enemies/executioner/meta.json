@@ -27,7 +27,7 @@
       "loop": false
     },
     "slam_recover": {
-      "fps": 6,
+      "fps": 7,
       "loop": false
     },
     "windup": {

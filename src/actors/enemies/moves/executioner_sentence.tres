@@ -13,5 +13,5 @@ max_range = 700.0
 cooldown = 26.0
 windup_scale = 2.4
 active = 0.3
-recovery_scale = 0.8
+recovery_scale = 0.5
 interrupt_damage = 50

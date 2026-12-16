@@ -6,9 +6,11 @@
 
 - ``props_pixellab/gibbet_bare.png``: a forca ``gibbet`` sem a corrente e a
   gaiola (tudo o que pende do braço), para pendurar um morto de verdade.
-- ``art_src/enemies/husk/hang``: a Carcaça enforcada, a partir do quadro mole
-  do tranco (cabeça caída para trás, braços soltos), erguida do chão e
-  balançando devagar em volta do pescoço. A corda é do jogo ([HangRope]).
+- ``art_src/enemies/husk/hang``: a Carcaça enforcada (pose do PixelLab, corpo
+  todo mole), balançando devagar em volta do laço. O laço e um palmo de corda
+  estão no desenho; dali até o braço da forca a corda é do jogo ([HangRope]).
+- ``props_pixellab/hanged_man.png``: a mesma Carcaça pendendo do teto (Sala
+  das Cordas), no lugar dos corpos de gente (Italo, 2026-12-16: "muito reais").
 """
 from __future__ import annotations
 
@@ -21,10 +23,20 @@ from common import ROOT
 
 PROPS = ROOT / "tools" / "art" / "props_pixellab"
 HUSK = ROOT / "art_src" / "enemies" / "husk"
-#: Quanto (px) o corpo fica acima do chão e o ponto do pescoço (na tela de 84).
-LIFT = 8
-NECK = (42, 21)
+#: A Carcaça enforcada como saiu do PixelLab (edit-images-v2 edit_with_text
+#: sobre draft.png = a Carcaça parada com uma corda desenhada até o pescoço):
+#: corpo todo mole, cabeça caída, braços e pés pendendo, laço no pescoço.
+RAW = ROOT / "tools" / "art" / "pixellab_raw" / "hanged" / "husk_hanged.png"
+#: Na tela de 128 do bruto: colunas da corda, linha do laço e dos dedos dos pés.
+ROPE_X = (68, 72)
+NOOSE = (70, 52)
+TOES = 109
+#: Os dedos dos pés ficam a isto (px) do chão; pivô da Carcaça na tela de 84.
+CLEAR = 6
+PIVOT = (43, 72)
 SWAY = [0.0, 1.5, 2.5, 1.5, 0.0, -1.5, -2.5, -1.5]
+#: O enforcado do teto da Sala das Cordas mede isto da ponta da corda aos pés.
+CEILING_DROP = 238
 
 
 def gibbet() -> None:
@@ -34,21 +46,36 @@ def gibbet() -> None:
 
 
 def husk() -> None:
-    limp = Image.open(HUSK / "stagger" / "00.png").convert("RGBA")
+    raw = Image.open(RAW).convert("RGBA")
+    # Corda no meio do pivô, dedos dos pés CLEAR px acima do chão.
+    left = (ROPE_X[0] + ROPE_X[1]) // 2 - PIVOT[0] - 1
+    top = TOES - (PIVOT[1] - CLEAR)
+    still = raw.crop((left, top, left + 84, top + 84))
+    centre = (NOOSE[0] - left, NOOSE[1] - top)
     folder = HUSK / "hang"
     folder.mkdir(exist_ok=True)
     for index, angle in enumerate(SWAY):
-        frame = limp.rotate(angle, resample=Image.NEAREST, center=NECK)
-        lifted = Image.new("RGBA", limp.size, (0, 0, 0, 0))
-        lifted.alpha_composite(frame, (0, -LIFT))
-        lifted.save(folder / f"{index:02d}.png")
+        still.rotate(angle, resample=Image.NEAREST, center=centre).save(folder / f"{index:02d}.png")
     meta_path = HUSK / "meta.json"
     meta = json.loads(meta_path.read_text())
     meta["animations"]["hang"] = {"fps": 5, "loop": True}
     meta_path.write_text(json.dumps(meta, indent=2) + "\n")
 
 
+def ceiling() -> None:
+    """O enforcado que pende do teto (``hanged_man``): a mesma Carcaça, com a
+    corda esticada para cima até dar CEILING_DROP de altura."""
+    raw = np.array(Image.open(RAW).convert("RGBA"))
+    solid = raw[..., 3] > 127
+    columns = np.flatnonzero(solid.any(axis=0))
+    body = raw[:TOES + 1, columns[0]:columns[-1] + 1]
+    extra = CEILING_DROP - body.shape[0]
+    rope = np.repeat(body[:1], extra, axis=0)
+    Image.fromarray(np.concatenate([rope, body], axis=0)).save(PROPS / "hanged_man.png")
+
+
 if __name__ == "__main__":
     gibbet()
     husk()
+    ceiling()
     print("forca sem gaiola e Carcaça pendurada")

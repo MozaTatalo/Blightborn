@@ -8,12 +8,11 @@ extends Node2D
 
 ## Gancho do braço da forca, relativo ao pé dela (forca sem espelhar).
 const HOOK := Vector2(22.0, -86.0)
-## Pescoço da Carcaça pendurada, relativo aos pés dela.
-const NECK_HEIGHT := 59.0
+## Onde a corda desenhada na Carcaça pendurada começa (alto do quadro), acima dos pés.
+const NECK_HEIGHT := 70.0
 const STUB := 9.0
-const ROPE := Color(0.45, 0.32, 0.22)
-const ROPE_DARK := Color(0.27, 0.18, 0.13)
-const OUTLINE := Color(0.09, 0.07, 0.07)
+const ROPE := Color(0.427, 0.302, 0.204)
+const OUTLINE := Color(0.067, 0.047, 0.043)
 
 var _enemy: Enemy
 var _cut: bool = false
@@ -39,13 +38,10 @@ func _process(_delta: float) -> void:
 
 
 func _draw() -> void:
-	var top := Vector2(0.0, HOOK.y)
-	var bottom := Vector2(0.0, HOOK.y + STUB) if _cut else Vector2(0.0, -NECK_HEIGHT)
+	# Mesma corda do desenho da Carcaça pendurada: 2 px lisos com contorno.
+	var side := -1.0 if is_instance_valid(_enemy) and _enemy.facing.x < 0.0 else 1.0
+	var x := 0.5 + 0.5 * side
+	var top := Vector2(x, HOOK.y)
+	var bottom := Vector2(x, HOOK.y + STUB) if _cut else Vector2(x, -NECK_HEIGHT)
 	draw_line(top, bottom, OUTLINE, 4.0)
-	var walked := 0.0
-	var light := true
-	while walked < bottom.y - top.y:
-		var piece := minf(4.0, bottom.y - top.y - walked)
-		draw_line(top + Vector2(0.0, walked), top + Vector2(0.0, walked + piece), ROPE if light else ROPE_DARK, 2.0)
-		walked += piece
-		light = not light
+	draw_line(top, bottom, ROPE, 2.0)

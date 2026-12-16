@@ -28,16 +28,16 @@ Na animação ele arremessa a forca; da mão em diante a corda é do jogo (`Lass
 
 Quatro Carcaças pendem das forcas do Cadafalso desde o começo (`RoomLayout.add_hanged`: forca sem gaiola `gibbet_bare` + `RoomSpawn.hanged`). Penduradas (`Enemy.hanged`, estado Spawn fase HANG, animação `hang`) apanham sem reagir: **matar uma na corda é cortar a corda antes**, ela não volta. A Sentença chama `Enemy.cut_down` nas que sobraram: despencam, levantam e atacam. Sem ninguém pendurado (`spare_dead` 0) o chefe não escolhe mais a Sentença. Penduradas não contam como lacaios para a cabeça dele. A corda é `HangRope` (`src/combat/hang_rope.gd`), só desenho; depois fica o toco no braço da forca.
 
-- Arte: `python tools/art/make_hanged.py` (forca sem gaiola e a Carcaça pendurada, feita do quadro mole do tranco, balançando).
+- Arte: `python tools/art/make_hanged.py` (forca sem gaiola; a Carcaça pendurada, pose própria do PixelLab de corpo mole com o laço no pescoço, balançando; e a mesma Carcaça pendendo do teto na Sala das Cordas, peça `hanged_man`).
 - Testes: `tools/tests/executioner_sentence.gd` (sala do servidor) e `hanged_shots.gd` (capturas).
 
 ## Cabeça
 
-`src/actors/enemies/brain/executioner_temper.tres` ([[Coveiro]] usa a mesma base): dá nota aos golpes que cabem (não repete, varia, longe prefere o laço), respira 1,1 s depois de 2 ou 3 golpes (0,6 s abaixo de metade da vida), só chama a Sentença sem condenados de pé, com eles vivos fica a 200 px e laça para puxar o herói para o meio do bando, e responde com o laço a quem se cura de longe.
+`src/actors/enemies/brain/executioner_temper.tres` ([[Coveiro]] usa a mesma base): dá nota aos golpes que cabem (não repete, varia, longe prefere o laço), respira 0,6 s depois de 2 ou 3 golpes (0,3 s abaixo de metade da vida), só chama a Sentença sem condenados de pé, com eles vivos fica a 200 px e laça para puxar o herói para o meio do bando, e responde com o laço a quem se cura de longe.
 
 ## Arte e testes
 
-- `python tools/art/import_executioner.py` (brutos em `tools/art/pixellab_raw/executioner`; `reap` = ceifada, `lasso2` = laço), depois `pack_frames.py enemies/executioner`.
+- `python tools/art/import_executioner.py` (apoia as duas botas na linha do chão, `plant_feet`: o PixelLab desenha a de trás mais alta; brutos em `tools/art/pixellab_raw/executioner`; `reap` = ceifada, `lasso2` = laço), depois `pack_frames.py enemies/executioner`.
 - `tools/tests/executioner_moves.gd` (golpes e o arrasto) e `tools/tests/boss_mind.gd -- --boss=executioner` (decisão).
 
 ## Falta

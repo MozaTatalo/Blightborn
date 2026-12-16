@@ -73,7 +73,7 @@
 		"slam_recover": {
 			"start": 65,
 			"count": 5,
-			"fps": 6,
+			"fps": 7,
 			"loop": false
 		},
 		"slam_strike": {

@@ -12,5 +12,5 @@ scores_moves = true
 chain_min = 2
 chain_max = 3
 rear_distance = 200.0
-breather = 1.1
-breather_rage = 0.6
+breather = 0.6
+breather_rage = 0.3
