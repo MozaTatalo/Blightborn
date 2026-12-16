@@ -90,10 +90,10 @@ static func build() -> RoomLayout:
 			[Vector3(1080.0, 0.0, 40.0), Vector3(1150.0, 0.0, 40.0), Vector3(1210.0, 0.0, 30.0)])
 	room.add_pack(&"street_mid", &"husk",
 			[Vector3(1360.0, 0.0, 60.0), Vector3(1520.0, 0.0, 60.0), Vector3(1700.0, 0.0, 60.0),
-			Vector3(1880.0, 0.0, 60.0), Vector3(2040.0, 0.0, 40.0)])
-	room.add_pack(&"well", &"husk", [Vector3(2130.0, 0.0, 30.0), Vector3(2350.0, 0.0, 30.0)])
+			Vector3(1880.0, 0.0, 60.0), Vector3(1990.0, 0.0, 40.0)])
+	room.add_pack(&"well", &"husk", [Vector3(2400.0, 0.0, 30.0), Vector3(2460.0, 0.0, 30.0)])
 	room.add_pack(&"street_east", &"husk",
-			[Vector3(2520.0, 0.0, 60.0), Vector3(2700.0, 0.0, 60.0), Vector3(2880.0, 0.0, 50.0)])
+			[Vector3(2520.0, 0.0, 60.0), Vector3(2700.0, 0.0, 60.0), Vector3(2820.0, 0.0, 50.0)])
 	room.add_pack(&"gallery_west", &"husk", [Vector3(320.0, GALLERY, 50.0), Vector3(900.0, GALLERY, 50.0)])
 	room.add_pack(&"gallery_mid", &"husk", [Vector3(1440.0, GALLERY, 50.0), Vector3(1760.0, GALLERY, 50.0)])
 	room.add_pack(&"gallery_east", &"husk", [Vector3(2780.0, GALLERY, 50.0)])
@@ -116,7 +116,6 @@ static func build() -> RoomLayout:
 	room.add_prop(&"trapdoor", WELL.y + 26.0, 0.0, true)
 	room.add_dangling(&"hang_ladder", (WELL.x + WELL.y) * 0.5, -5.0)
 	room.add_prop(&"rubble_1", WELL.x - 40.0)
-	room.add_prop(&"brazier", 1096.0)
 	room.add_prop(&"brazier", SIZE.x - 14.0)
 	# Quem morreu na porta de casa.
 	room.add_prop(&"corpse_peasant_a_blood", 520.0)

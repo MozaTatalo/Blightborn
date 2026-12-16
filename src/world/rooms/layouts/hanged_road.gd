@@ -82,7 +82,7 @@ static func build() -> RoomLayout:
 	# Um Vigia (atira lascas de osso) no alto do morro: obriga a subir.
 	room.add_spawn(&"hill_top_2", &"watcher", 1530.0, 92.0 + TIER, 50.0).pack = &"hill_top"
 	room.add_pack(&"graves", &"husk",
-			[Vector3(1900.0, 0.0, 60.0), Vector3(2080.0, 46.0, 60.0), Vector3(2220.0, 46.0, 60.0), Vector3(2540.0, 0.0, 60.0)])
+			[Vector3(1900.0, 0.0, 60.0), Vector3(2040.0, 46.0, 60.0), Vector3(2170.0, 46.0, 60.0), Vector3(2540.0, 0.0, 60.0)])
 	room.add_pack(&"graves_top", &"husk", [Vector3(2140.0, 46.0 + TIER, 60.0)])
 	# O mirante por cima do campo e o fim do aqueduto, junto da saída leste.
 	room.add_spawn(&"lookout_watcher", &"watcher", 1900.0, TIER * 2.0, 30.0).pack = &"graves_top"
@@ -128,7 +128,7 @@ static func build() -> RoomLayout:
 	room.add_prop(&"dead_tree_0", 1600.0, 92.0)
 	room.add_prop(&"gibbet", 1480.0, 92.0 + TIER)
 	room.add_prop(&"stake_skull", 1760.0)
-	room.add_prop(&"brazier", 1880.0, TIER * 2.0)
+	room.add_prop(&"brazier", 1850.0, TIER * 2.0)
 	room.add_prop(&"grave_cross", 2040.0, 46.0)
 	room.add_prop(&"grave_tilted", 2076.0, 46.0)
 	room.add_prop(&"grave_cross", 2180.0, 46.0)

@@ -109,7 +109,7 @@ static func build() -> RoomLayout:
 	# O largo e a igreja: braseiros dos que ainda tentaram rezar.
 	room.add_prop(&"corpse_washer_b_arrow1", 2060.0, 0.0, true)
 	room.add_prop(&"brazier", 2350.0)
-	room.add_prop(&"brazier", 2600.0)
+	room.add_prop(&"brazier", 2620.0)
 	room.add_prop(&"rubble_1", 2660.0)
 	room.scatter(rng, SCATTER, 12.0, SIZE.x - 140.0, 30)
 	return room

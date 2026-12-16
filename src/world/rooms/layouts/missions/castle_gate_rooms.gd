@@ -116,10 +116,10 @@ static func _moat(mission: MissionData, stage: int, rng: RandomNumberGenerator) 
 	room.add_ground(1400.0, size.x, bank)
 	room.add_hops(1220.0, 0.0, bank, 1.0)
 	# Um esteio caído no meio do fosso, para pular por cima de quem cerca.
-	room.add_platform(760.0, 70.0, 150.0)
-	MissionRooms.husks(room, [[200.0, bank, 40.0], [520.0, 0.0, 60.0], [640.0, 0.0, 70.0], [820.0, 70.0, 40.0],
+	room.add_platform(760.0, STEP, 150.0)
+	MissionRooms.husks(room, [[200.0, bank, 40.0], [520.0, 0.0, 60.0], [640.0, 0.0, 70.0], [820.0, STEP, 40.0],
 		[900.0, 0.0, 70.0], [1040.0, 0.0, 70.0], [1160.0, 0.0, 50.0], [1460.0, bank, 40.0], [1540.0, bank, 30.0]])
-	room.add_spawn(&"moat_watcher_w", &"watcher", 120.0, bank, 30.0)
+	room.add_spawn(&"moat_watcher_w", &"watcher", 220.0, bank, 30.0)
 	room.add_spawn(&"moat_watcher_e", &"watcher", 1500.0, bank, 30.0)
 	room.add_prop(&"brazier", 60.0, bank)
 	room.add_prop(&"stake_skull", 560.0)
@@ -127,7 +127,7 @@ static func _moat(mission: MissionData, stage: int, rng: RandomNumberGenerator) 
 	room.add_prop(&"corpse_guard_sit_bow_arrows", 980.0)
 	room.add_prop(&"stake_skull", 1100.0, 0.0, true)
 	room.add_prop(&"rubble_1", 1300.0)
-	room.add_prop(&"brazier", 1560.0, bank)
+	room.add_prop(&"brazier", 1580.0, bank)
 	room.scatter(rng, MOAT, 450.0, 1390.0, 30)
 	return room
 

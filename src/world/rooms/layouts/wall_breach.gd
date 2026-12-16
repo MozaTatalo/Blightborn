@@ -81,7 +81,7 @@ static func build() -> RoomLayout:
 	room.add_pack(&"gallery_west", &"husk",
 			[Vector3(460.0, TIER, 50.0), Vector3(600.0, TIER, 50.0)])
 	room.add_pack(&"breach", &"husk",
-			[Vector3(1080.0, STEP, 40.0), Vector3(1150.0, STEP, 40.0)])
+			[Vector3(1290.0, STEP, 30.0), Vector3(1340.0, STEP, 20.0)])
 	room.add_pack(&"tower_yard", &"husk",
 			[Vector3(1500.0, 0.0, 60.0), Vector3(1700.0, 0.0, 60.0), Vector3(1880.0, 0.0, 50.0)])
 	room.add_pack(&"tower_gallery", &"husk",
@@ -92,7 +92,7 @@ static func build() -> RoomLayout:
 	# ~4 Carcaças para 1 Vigia (Italo, 2026-12-08): o terceiro no alto da
 	# torre, por cima da galeria (só se chega pela escada).
 	room.add_spawn(&"tower_top_watcher", &"watcher", 1540.0, TIER * 2.0, 30.0).pack = &"tower_top"
-	room.add_raider(&"breach_raider_1", 900.0)
+	room.add_raider(&"breach_raider_1", 760.0)
 
 	# O parapeito falhado, as torres e a porta da Torre do Carrasco.
 	room.add_wall_row(rng, 0, 8, 0.0, 2.0)
@@ -104,7 +104,7 @@ static func build() -> RoomLayout:
 	room.add_prop(&"gibbet", 540.0, TIER)
 	room.add_prop(&"rubble_1", BREACH.x - 60.0, STEP)
 	room.add_prop(&"rubble_2", BREACH.y + 60.0, STEP)
-	room.add_prop(&"brazier", 1540.0, TIER * 2.0)
+	room.add_prop(&"brazier", 1495.0, TIER * 2.0)
 	room.add_prop(&"gibbet", 1660.0, TIER)
 	room.add_prop(&"tower_hoarding", 2040.0)
 	room.add_prop(&"gate_tower", SIZE.x)

@@ -71,7 +71,8 @@ static func build() -> RoomLayout:
 	room.add_side_exit(&"east", RoomExit.Edge.RIGHT, TERRACE.z, &"castle_front", &"west", "Frente do Portão")
 
 	# Os bandos: o pé da escada e cada patamar (18 Carcaças); o terraço da
-	# chegada fica só com um Vigia, para quem desce não cair num bando.
+	# chegada fica vazio: quem desce da fogueira não leva lasca na porta. O
+	# Vigia dele guarda o 3º patamar.
 	room.add_pack(&"foot", &"husk",
 			[Vector3(200.0, 0.0, 60.0), Vector3(320.0, 0.0, 50.0), Vector3(1000.0, 0.0, 60.0),
 			Vector3(1200.0, 0.0, 60.0), Vector3(1400.0, 0.0, 60.0), Vector3(1600.0, 0.0, 60.0),
@@ -88,7 +89,7 @@ static func build() -> RoomLayout:
 	room.add_spawn(&"landing_2_watcher_w", &"watcher", 600.0, 460.0, 20.0).pack = &"landing_2"
 	room.add_spawn(&"landing_2_watcher_e", &"watcher", 1240.0, 460.0, 20.0).pack = &"landing_2"
 	room.add_spawn(&"landing_3_watcher", &"watcher", 1460.0, 690.0, 20.0).pack = &"landing_3"
-	room.add_spawn(&"terrace_watcher", &"watcher", 1800.0, TERRACE.z, 20.0).pack = &"landing_3"
+	room.add_spawn(&"terrace_watcher", &"watcher", 1300.0, LANDINGS[2].z, 20.0).pack = &"landing_3"
 
 	# O pé da escada e o que caiu dos lances.
 	room.add_prop(&"brazier", 60.0)
@@ -96,10 +97,10 @@ static func build() -> RoomLayout:
 	room.add_prop(&"corpse_guard_sit_spear", 560.0)
 	room.add_prop(&"rubble_1", 1100.0)
 	room.add_prop(&"corpse_peasant_a_arrow1", 1400.0)
-	room.add_prop(&"brazier", 1720.0)
+	room.add_prop(&"brazier", 1740.0)
 	# Nos patamares: estandartes encostados na encosta, braseiros.
 	room.add_prop(&"banner_war", 1000.0, 230.0)
-	room.add_prop(&"brazier", 880.0, 230.0)
+	room.add_prop(&"brazier", 1000.0, 230.0)
 	room.add_prop(&"corpse_archer_a_arrow2", 900.0, 460.0, true)
 	room.add_prop(&"banner_war", 1180.0, 460.0)
 	room.add_prop(&"brazier", 840.0, 690.0)
