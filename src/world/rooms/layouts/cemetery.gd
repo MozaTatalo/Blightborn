@@ -32,7 +32,7 @@ static func build() -> RoomLayout:
 	room.title = "Cemitério"
 	room.subtitle = "enterraram gente que ainda respirava"
 	room.size = SIZE
-	room.floor = &"earth"
+	room.floor = &"soil"
 	room.open_sky = true
 	room.weather = &"fireflies"
 	room.fog = 0.36

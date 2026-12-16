@@ -27,7 +27,7 @@ static func build(mission: MissionData, stage: int) -> RoomLayout:
 static func _detour(mission: MissionData, stage: int, rng: RandomNumberGenerator) -> RoomLayout:
 	var size := Vector2(1500.0, 440.0)
 	var room := MissionRooms.frame(mission, stage, "O Desvio", "a estrada velha, por onde ninguém mais passa", size)
-	room.floor = &"earth"
+	room.floor = &"soil"
 	room.open_sky = true
 	room.darkness = SKY
 	room.add_ground(0.0, size.x)
@@ -60,7 +60,7 @@ static func _pit(mission: MissionData, stage: int, rng: RandomNumberGenerator) -
 	var size := Vector2(1700.0, 440.0)
 	var step := RoomLayout.STEP
 	var room := MissionRooms.frame(mission, stage, "A Vala Comum", "cavaram depressa e taparam mal", size, step * 2, step * 2)
-	room.floor = &"earth"
+	room.floor = &"soil"
 	room.open_sky = true
 	room.darkness = SKY
 	room.add_ground(0.0, size.x)
@@ -98,7 +98,7 @@ static func _pit(mission: MissionData, stage: int, rng: RandomNumberGenerator) -
 static func _pyre(mission: MissionData, stage: int, rng: RandomNumberGenerator) -> RoomLayout:
 	var size := Vector2(1300.0, 440.0)
 	var room := MissionRooms.frame(mission, stage, "A Cova Grande", "o Coveiro quer os dele de volta", size)
-	room.floor = &"earth"
+	room.floor = &"soil"
 	room.open_sky = true
 	room.darkness = Color(0.5, 0.5, 0.62)
 	room.add_ground(0.0, size.x)

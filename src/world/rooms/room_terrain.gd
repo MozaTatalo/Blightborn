@@ -63,13 +63,19 @@ func _draw() -> void:
 	if _layout == null:
 		return
 	var skip := FRONT_SKIP if front else 0.0
+	# Terra de fora da muralha: o chão é terra, e só o que é obra (lajes
+	# soltas, paredes da borda) continua de pedra (Italo, 2026-12-16).
+	var soil := _catalog.floor_fill(_layout.floor)
 	for solid: Rect2 in _solids:
-		_fill(BLOCK, solid.grow_side(SIDE_TOP, -skip))
+		var body := soil if soil != null and _is_ground(solid) else BLOCK
+		_fill(body, solid.grow_side(SIDE_TOP, -skip))
 	var cap := _catalog.floor_texture(_layout.floor)
+	var stone_cap := _catalog.floor_texture(_stone_floor())
 	for solid: Rect2 in _solids:
+		var top_cap := cap if soil == null or _is_ground(solid) else stone_cap
 		for span: Vector2 in _exposed_top(solid):
 			var height := minf(solid.size.y, CAP_HEIGHT)
-			_tile(cap, span.x, span.y, solid.position.y, height, skip)
+			_tile(top_cap, span.x, span.y, solid.position.y, height, skip)
 		# Laje solta: a face de baixo fica em sombra.
 		if solid.end.y < 0.0:
 			draw_rect(Rect2(solid.position.x, solid.end.y - 2.0, solid.size.x, 2.0), EDGE)
@@ -78,6 +84,9 @@ func _draw() -> void:
 	if front:
 		return
 	_draw_depth()
+	if soil != null:
+		_draw_soil_sides()
+	_draw_lip(soil != null)
 	for platform: Dictionary in _layout.platforms:
 		var left := float(platform["x"])
 		var top := -float(platform["height"])
@@ -112,6 +121,55 @@ func _draw_depth() -> void:
 				var shade := DEPTH_SHADE
 				shade.a *= float(index + 1) / DEPTH_STEPS
 				draw_rect(Rect2(span.x, from, span.y - span.x, until - from), shade)
+
+
+## Capim seco e torrõezinhos passando da linha do chão para cima, só no
+## chão de terra (desenho, sem colisão; os pés de quem passa ficam na frente).
+func _draw_lip(soil: bool) -> void:
+	var lip := _catalog.floor_lip(_layout.floor)
+	if lip == null:
+		return
+	var height := float(lip.get_height())
+	for solid: Rect2 in _solids:
+		if soil and not _is_ground(solid):
+			continue
+		for span: Vector2 in _exposed_top(solid):
+			_tile(lip, span.x, span.y, solid.position.y - height, height)
+
+
+## Barranco de terra: a face de lado de um chão mais alto ganha uma beira
+## escura, para o corte não se confundir com o chão de baixo.
+func _draw_soil_sides() -> void:
+	for solid: Rect2 in _solids:
+		if not _is_ground(solid):
+			continue
+		for side: float in [-1.0, 1.0]:
+			var outside := solid.position.x - 1.0 if side < 0.0 else solid.end.x + 1.0
+			if outside <= 0.0 or outside >= _layout.size.x:
+				continue
+			var until := minf(_support_below(outside, solid.position.y), solid.end.y)
+			if until - solid.position.y < 2.0:
+				continue
+			var edge := solid.position.x if side < 0.0 else solid.end.x - 1.0
+			draw_rect(Rect2(edge, solid.position.y + 1.0, 1.0, until - solid.position.y - 1.0), EDGE)
+			draw_rect(Rect2(edge - side, solid.position.y + 2.0, 1.0, until - solid.position.y - 2.0),
+					Color(EDGE, 0.45))
+
+
+## Maciço de chão: desce até o fundo da sala e fica dentro dela, ou é o
+## pé da parede da borda abaixo da linha do chão (debaixo de uma passagem).
+## Laje solta e parede acima do chão não contam.
+func _is_ground(solid: Rect2) -> bool:
+	if solid.end.y < 0.0:
+		return false
+	var inside := solid.position.x >= 0.0 and solid.end.x <= _layout.size.x
+	return inside or solid.position.y >= -1.0
+
+
+## O chão das peças de pedra (lajes, degraus) numa sala de terra: as lajes
+## gastas de sempre; nas outras salas, o próprio chão da sala.
+func _stone_floor() -> StringName:
+	return &"earth" if _layout.floor == &"soil" else _layout.floor
 
 
 ## Trechos (x inicial, x final) do topo de [param solid] que ficam à mostra,
@@ -207,7 +265,7 @@ func _draw_ledge(x: float, top: float, width: float) -> void:
 	# A sombra que a laje joga na parede, para ela sair da parede e não boiar.
 	draw_rect(Rect2(x + 3.0, rect.end.y, width - 3.0, 4.0), Color(0.0, 0.0, 0.0, 0.35))
 	_fill(BLOCK, rect)
-	_tile(_catalog.floor_texture(_layout.floor), x, x + width, top, LEDGE_THICKNESS)
+	_tile(_catalog.floor_texture(_stone_floor()), x, x + width, top, LEDGE_THICKNESS)
 	draw_rect(Rect2(x, rect.end.y - 2.0, width, 2.0), EDGE)
 	draw_rect(Rect2(x, top, 1.0, LEDGE_THICKNESS), EDGE)
 	draw_rect(Rect2(x + width - 1.0, top, 1.0, LEDGE_THICKNESS), EDGE)
