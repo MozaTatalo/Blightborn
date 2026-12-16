@@ -40,6 +40,8 @@ var explored: Dictionary = {}
 var gear: Dictionary = {}
 ## herói -> { casa ([enum GearData.Slot], como texto) -> peça vestida }
 var equipped: Dictionary = {}
+## Achados do mapa já pegos ([Finds]): id do achado -> tipo.
+var found: Dictionary = {}
 
 
 # --- Cinzas -----------------------------------------------------------------------
@@ -186,6 +188,32 @@ func complete_mission(mission_id: StringName) -> void:
 
 
 # --- Mapa --------------------------------------------------------------------------------
+
+func has_found(find_id: StringName) -> bool:
+	return found.has(String(find_id))
+
+
+## Marca o achado como pego. Devolve [code]false[/code] se já estava.
+func mark_found(find_id: StringName, kind: StringName) -> bool:
+	if has_found(find_id):
+		return false
+	found[String(find_id)] = String(kind)
+	return true
+
+
+## Quantos panos de atadura já achou.
+func cloth_found() -> int:
+	var count := 0
+	for kind: Variant in found.values():
+		if str(kind) == String(Finds.CLOTH):
+			count += 1
+	return count
+
+
+## Ataduras a mais que pode levar do Refúgio (pelos panos achados).
+func bandage_bonus() -> int:
+	return cloth_found() / Finds.CLOTH_PER_BANDAGE
+
 
 func has_explored(room_id: StringName) -> bool:
 	return explored.has(String(room_id))
@@ -334,6 +362,7 @@ func to_dict() -> Dictionary:
 		"supplies": supplies,
 		"missions": missions,
 		"explored": explored,
+		"found": found,
 		"gear": gear,
 		"equipped": equipped,
 		"works_given": works_given,
@@ -355,6 +384,7 @@ func load_dict(data: Dictionary) -> void:
 	works_given = int(data.get("works_given", 0))
 	missions = data.get("missions", {}) if data.get("missions") is Dictionary else {}
 	explored = data.get("explored", {}) if data.get("explored") is Dictionary else {}
+	found = data.get("found", {}) if data.get("found") is Dictionary else {}
 	gear = data.get("gear", {}) if data.get("gear") is Dictionary else {}
 	equipped = data.get("equipped", {}) if data.get("equipped") is Dictionary else {}
 	progress = data.get("progress", {}) if data.get("progress") is Dictionary else {}

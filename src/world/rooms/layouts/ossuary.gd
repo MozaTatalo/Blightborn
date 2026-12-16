@@ -99,6 +99,9 @@ static func build() -> RoomLayout:
 	room.add_prop(&"blight_medium", 2310.0)
 	room.add_prop(&"blight_large", 2364.0)
 	room.add_prop(&"candles", 80.0, TIER)
+	# Achados: nas duas saliências das pontas, longe da torre do meio.
+	room.add_find(Finds.CLOTH, 30.0, TIER)
+	room.add_find(Finds.ASH_POUCH, 2232.0, TIER)
 	room.add_prop(&"brazier", 200.0, TIER)
 	room.add_prop(&"candles", 2376.0, TIER)
 	room.add_prop(&"brazier", 2160.0, TIER)

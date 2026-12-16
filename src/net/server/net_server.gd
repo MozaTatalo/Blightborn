@@ -137,6 +137,7 @@ func _physics_process(delta: float) -> void:
 			_send_snapshots(room)
 	if tick % 15 == 0:
 		_gather_missions()
+		_check_finds()
 		for player: ServerPlayer in _players.values():
 			if player.profile_dirty:
 				_send_profile(player)
@@ -516,7 +517,7 @@ func _on_enter_room(player: ServerPlayer, buffer: StreamPeerBuffer) -> void:
 		player.finish_run(walked_in)
 		player.loadout = HeroLoadout.from_account(player.state())
 	elif not player.in_run:
-		player.begin_run(_region.bandage_carry())
+		player.begin_run(_bandages_for(false, player))
 		player.loadout = HeroLoadout.from_account(player.state())
 		player.loadout.supplies = player.run_supplies.duplicate()
 	if room_id != WorldAtlas.REFUGE and player.state().explore(room_id):
@@ -752,10 +753,29 @@ func _call_to_mission(player: ServerPlayer, mission: ServerMission, helper: bool
 	_send(player.peer, go, true)
 
 
-## Ataduras de quem sai agora: as contadas da região, ou metade para quem
-## responde a um Sinal de Socorro.
-func _bandages_for(helper: bool) -> int:
-	return ServerMission.helper_bandages(_region.bandage_carry()) if helper else _region.bandage_carry()
+## Ataduras de quem sai agora: as contadas da região (mais as dos panos
+## achados), ou metade para quem responde a um Sinal de Socorro.
+func _bandages_for(helper: bool, player: ServerPlayer = null) -> int:
+	var carry := _region.bandage_carry() + (player.state().bandage_bonus() if player != null else 0)
+	return ServerMission.helper_bandages(carry) if helper else carry
+
+
+## Achados ([Finds]): quem passa por um que ainda não pegou, pega. Só no
+## mundo aberto e vivo.
+func _check_finds() -> void:
+	for player: ServerPlayer in _players.values():
+		if player.room == null or player.mission != null or player.room.layout == null \
+				or player.room.layout.finds.is_empty() or not is_instance_valid(player.hero) \
+				or player.hero.health.is_dead:
+			continue
+		var at := player.room.local_point(player.hero.global_position)
+		for find: Dictionary in player.room.layout.finds:
+			if player.state().has_found(find["id"]) or not Finds.reaches(at, find["at"]):
+				continue
+			player.state().mark_found(find["id"], find["kind"])
+			if find["kind"] == Finds.ASH_POUCH:
+				player.carried_ashes += Finds.ASHES
+			player.touch()
 
 
 ## Chegou do Refúgio: começa a incursão e entra na sala em que a missão
@@ -765,7 +785,7 @@ func _enter_mission(player: ServerPlayer, mission: ServerMission, helper: bool, 
 	# Da fogueira desce-se no meio da incursão, com o que se carrega; do
 	# Refúgio (missão antiga, testes) começa-se uma nova.
 	if not player.in_run:
-		player.begin_run(_bandages_for(helper))
+		player.begin_run(_bandages_for(helper, player))
 		player.loadout = HeroLoadout.from_account(player.state())
 		player.loadout.supplies = player.run_supplies.duplicate()
 		player.carry = {}

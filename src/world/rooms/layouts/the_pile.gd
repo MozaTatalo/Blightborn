@@ -66,6 +66,8 @@ static func build() -> RoomLayout:
 	room.add_prop(&"corpse_cart", 110.0)
 	room.add_prop(&"corpse_peasant_a_blood", 205.0, 0.0, true)
 	room.add_prop(&"corpse_guard_b_arrow1", 1320.0, TIER)
+	# Achado: a bolsa do guarda, para quem acertou o arranco da fenda.
+	room.add_find(Finds.ASH_POUCH, 1368.0, TIER)
 	room.add_prop(&"corpse_smith_a", 1460.0, 0.0, true)
 	room.add_prop(&"corpse_washer_a_arrow1", 375.0)
 	room.add_prop(&"skull_pile", 250.0)

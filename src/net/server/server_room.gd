@@ -70,6 +70,11 @@ var _entities: Node2D
 var _check_left: float = 0.0
 
 
+## Ponto da sala (coordenadas do layout) de um ponto do mundo do servidor.
+func local_point(world: Vector2) -> Vector2:
+	return _map.to_local(world) if _map != null else Vector2.INF
+
+
 func _init(id: StringName, room_fallen: Dictionary = {}) -> void:
 	room_id = id
 	key = id
