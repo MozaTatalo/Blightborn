@@ -509,6 +509,8 @@ func _paint_back_wall(canvas: Node2D) -> void:
 					Rect2(left - x, top - y, right - left, bottom - top))
 				x += size.x
 			y += size.y
+		if layout.wall_shade > 0.0:
+			canvas.draw_rect(rect, Color(0.0, 0.0, 0.03, layout.wall_shade))
 	for window: Rect2 in layout.windows:
 		_paint_window(canvas, window, size)
 	# Ameias em cima de cada parede que acaba antes do teto.

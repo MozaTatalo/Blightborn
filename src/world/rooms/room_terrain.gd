@@ -33,6 +33,10 @@ const EDGE := Color(0.03, 0.03, 0.04)
 ## Na camada da frente, quanto do topo de cada maciço fica de fora (px): pés
 ## e miudezas que afundam um pouco no piso continuam à mostra.
 const FRONT_SKIP := 4.0
+## Sombra do maciço na parede do fundo: faixas de [constant WALL_SHADOW_STEP]
+## px, da quina para fora.
+const WALL_SHADOW: Array[Color] = [Color(0.0, 0.0, 0.02, 0.5), Color(0.0, 0.0, 0.02, 0.28), Color(0.0, 0.0, 0.02, 0.12)]
+const WALL_SHADOW_STEP := 3.0
 
 ## Camada da frente: repete só os maciços, por cima dos atores, para a
 ## espada ou a capa de quem encosta numa parede sumir atrás dela em vez de
@@ -66,6 +70,8 @@ func _draw() -> void:
 	# Terra de fora da muralha: o chão é terra, e só o que é obra (lajes
 	# soltas, paredes da borda) continua de pedra (Italo, 2026-12-16).
 	var soil := _catalog.floor_fill(_layout.floor)
+	if not front:
+		_draw_wall_shadows()
 	for solid: Rect2 in _solids:
 		var body := soil if soil != null and _is_ground(solid) else BLOCK
 		_fill(body, solid.grow_side(SIDE_TOP, -skip))
@@ -76,6 +82,8 @@ func _draw() -> void:
 		for span: Vector2 in _exposed_top(solid):
 			var height := minf(solid.size.y, CAP_HEIGHT)
 			_tile(top_cap, span.x, span.y, solid.position.y, height, skip)
+		if not front and _wall_behind_strip(solid.grow(2.0)):
+			_draw_side_edges(solid)
 		# Laje solta: a face de baixo fica em sombra.
 		if solid.end.y < 0.0:
 			draw_rect(Rect2(solid.position.x, solid.end.y - 2.0, solid.size.x, 2.0), EDGE)
@@ -107,6 +115,48 @@ func _draw() -> void:
 		if decal.get("flip", false):
 			target = Rect2(top_left + Vector2(region.size.x, 0.0), Vector2(-region.size.x, region.size.y))
 		draw_texture_rect_region(_catalog.decals_texture, target, region)
+
+
+## Sombra que cada maciço joga na parede do fundo, dos dois lados, e a
+## quina escura da face: sem isso o degrau de alvenaria some na parede de
+## alvenaria igual atrás dele (Escadarias do Castelo, pente fino 2026-12-16).
+## Desenhada antes dos maciços: o vizinho encostado cobre a sombra.
+func _draw_wall_shadows() -> void:
+	for solid: Rect2 in _solids:
+		for side: float in [-1.0, 1.0]:
+			var x := solid.position.x if side < 0.0 else solid.end.x
+			if x <= 0.0 or x >= _layout.size.x:
+				continue
+			for band: int in WALL_SHADOW.size():
+				var left := x + WALL_SHADOW_STEP * band if side > 0.0 else x - WALL_SHADOW_STEP * (band + 1)
+				var strip := Rect2(left, solid.position.y, WALL_SHADOW_STEP, minf(solid.size.y, _layout.size.y))
+				if not _wall_behind_strip(strip):
+					break
+				draw_rect(strip, WALL_SHADOW[band])
+
+
+## Linha escura nas faces de lado que não encostam em outro maciço.
+func _draw_side_edges(solid: Rect2) -> void:
+	for side: float in [-1.0, 1.0]:
+		var x := solid.position.x - 1.0 if side < 0.0 else solid.end.x + 1.0
+		if x <= 0.0 or x >= _layout.size.x:
+			continue
+		var covered := false
+		for other: Rect2 in _solids:
+			if other != solid and other.has_point(Vector2(x, solid.position.y + 2.0)):
+				covered = true
+				break
+		if covered:
+			continue
+		var edge_x := solid.position.x if side < 0.0 else solid.end.x - 2.0
+		draw_rect(Rect2(edge_x, solid.position.y, 2.0, solid.size.y), EDGE)
+
+
+func _wall_behind_strip(strip: Rect2) -> bool:
+	for wall: Rect2 in _layout.back_walls:
+		if wall.intersects(strip):
+			return true
+	return false
 
 
 ## O chão escurece para o fundo, em degraus: quem manda na tela é a linha

@@ -118,7 +118,7 @@ static func build() -> RoomLayout:
 	room.add_spawn(&"third_watcher", &"watcher", 1380.0, TIER * 3.0, 40.0).pack = &"third_east"
 	room.add_spawn(&"top_watcher", &"watcher", 1300.0, TIER * 5.0, 40.0).pack = &"fifth_east"
 	# Saqueadores: a cisterna é passagem, e eles disputam o chão com a praga.
-	room.add_raider(&"cistern_raider_1", 640.0)
+	room.add_raider(&"cistern_raider_1", 600.0)
 	room.add_raider(&"cistern_raider_2", 1100.0)
 	room.add_raider(&"cistern_raider_3", 1760.0, 0.0, 80.0, true)
 

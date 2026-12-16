@@ -25,12 +25,18 @@ const RIDGE_SPAN := Vector2(-95.0, 50.0)
 ## O poço que desce aos Túneis, no meio da rua do leste.
 const WELL := Vector2(2190.0, 2294.0)
 ## Largura de cada fachada no atlas (px), para encostar uma na outra.
-const WIDTHS: Dictionary[StringName, float] = {&"house_a": 236.0, &"house_b": 258.0, &"house_c": 338.0}
+const WIDTHS: Dictionary[StringName, float] = {
+	&"house_a": 236.0, &"house_a_boarded": 236.0, &"house_a_burnt": 236.0, &"house_b": 258.0, &"house_c": 338.0,
+}
+## Onde, na cumeeira (0 = ponta oeste, 1 = leste), fica a escada de mão de
+## cada casa de telhado reto, na ordem da rua: a mesma casa com a escada no
+## mesmo lugar três vezes lia como cópia (pente fino, 2026-12-16).
+const LADDER_SPOTS: Array[float] = [0.5, 0.15, 0.85]
 ## As fileiras de casas geminadas: x da ponta oeste e as casas [nome, flip].
 const ROWS: Array[Array] = [
 	[180.0, [[&"house_c", false], [&"house_a", false], [&"house_b", false]]],
-	[1260.0, [[&"house_b", true], [&"house_c", true], [&"house_a", false]]],
-	[2420.0, [[&"house_a", true], [&"house_b", false]]],
+	[1260.0, [[&"house_b", true], [&"house_c", true], [&"house_a_boarded", false]]],
+	[2420.0, [[&"house_a_burnt", true], [&"house_b", false]]],
 ]
 const SCATTER: Array[StringName] = [
 	&"pebbles_11", &"pebbles_12", &"planks", &"bones_0", &"pebbles_11", &"weeds_0", &"skull",
@@ -57,23 +63,26 @@ static func build() -> RoomLayout:
 	# andar de cima e, nas casas de telhado reto, a cumeeira (invisível: o
 	# desenho da casa já tem a viga) com a escada de mão que sobe a ela.
 	var ridges: Array[float] = []
+	var ladders: Array[float] = []
 	for row: Array in ROWS:
 		var x: float = row[0]
 		for house: Array in row[1]:
 			var width: float = WIDTHS[house[0]]
 			var middle := x + width * 0.5
 			room.add_prop(house[0], middle, 0.0, house[1])
-			if house[0] == &"house_a":
+			if String(house[0]).begins_with("house_a"):
 				var span := Vector2(-RIDGE_SPAN.y, -RIDGE_SPAN.x) if house[1] else RIDGE_SPAN
 				room.add_platform(middle + span.x, RIDGE, span.y - span.x, &"roof")
+				var spot := LADDER_SPOTS[ladders.size() % LADDER_SPOTS.size()]
+				ladders.append(middle + lerpf(span.x + 12.0, span.y - 12.0, spot))
 				ridges.append(middle + (span.x + span.y) * 0.5)
 			x += width
 		room.add_platform(row[0], GALLERY, x - float(row[0]))
 		# Uma laje de pedra em cada ponta da galeria, para subir no pulo.
 		room.add_hops(float(row[0]) - 26.0, 0.0, GALLERY, 1.0)
 		room.add_hops(x + 26.0, 0.0, GALLERY, -1.0)
-	for ridge: float in ridges:
-		room.add_ladder(ridge, GALLERY, RIDGE)
+	for ladder: float in ladders:
+		room.add_ladder(ladder, GALLERY, RIDGE)
 
 	room.add_side_exit(&"west", RoomExit.Edge.LEFT, 0.0, &"breach_camp", &"east", "Acampamento")
 	room.add_prop(&"gate_tower", 0.0, 0.0, true)
@@ -105,8 +114,8 @@ static func build() -> RoomLayout:
 	room.add_spawn(&"gallery_mid_watcher", &"watcher", 1300.0, GALLERY, 30.0).pack = &"gallery_mid"
 	room.add_spawn(&"gallery_east_watcher", &"watcher", 2890.0, GALLERY, 30.0).pack = &"gallery_east"
 	# Saqueadores revirando o beco quando a praga não manda.
-	room.add_raider(&"houses_raider_1", 1110.0)
-	room.add_raider(&"houses_raider_2", 1180.0, 0.0, 60.0)
+	room.add_raider(&"houses_raider_1", 1265.0)
+	room.add_raider(&"houses_raider_2", 1325.0, 0.0, 20.0)
 
 	# O beco e o poço: carroça, barris, a boca do poço com a escada pendurada.
 	room.add_prop(&"brazier", 60.0)

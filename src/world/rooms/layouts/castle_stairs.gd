@@ -47,6 +47,8 @@ static func build() -> RoomLayout:
 	room.vista = &"high"
 	room.horizon_lift = 120.0
 	room.darkness = Color(0.58, 0.6, 0.7)
+	# A encosta mais escura que os lances: quem sobe lê onde pisa.
+	room.wall_shade = 0.38
 	room.add_back_wall(HILL.position.x, HILL.position.y, HILL.size.x, HILL.size.y, true)
 	room.add_ground(0.0, TERRACE.x)
 	room.add_ground(TERRACE.x, TERRACE.y, TERRACE.z)
@@ -78,14 +80,14 @@ static func build() -> RoomLayout:
 			Vector3(1200.0, 0.0, 60.0), Vector3(1400.0, 0.0, 60.0), Vector3(1600.0, 0.0, 60.0),
 			Vector3(1680.0, 0.0, 40.0)])
 	room.add_pack(&"landing_1", &"husk",
-			[Vector3(940.0, 230.0, 40.0), Vector3(1060.0, 230.0, 40.0), Vector3(1180.0, 230.0, 40.0),
-			Vector3(1280.0, 230.0, 30.0)])
+			[Vector3(960.0, 230.0, 30.0), Vector3(1080.0, 230.0, 40.0), Vector3(1200.0, 230.0, 40.0),
+			Vector3(1300.0, 230.0, 30.0)])
 	room.add_pack(&"landing_2", &"husk",
 			[Vector3(700.0, 460.0, 40.0), Vector3(840.0, 460.0, 40.0), Vector3(980.0, 460.0, 40.0),
 			Vector3(1100.0, 460.0, 30.0)])
 	room.add_pack(&"landing_3", &"husk",
 			[Vector3(900.0, 690.0, 40.0), Vector3(1040.0, 690.0, 40.0), Vector3(1180.0, 690.0, 40.0)])
-	room.add_spawn(&"landing_1_watcher", &"watcher", 900.0, 230.0, 20.0).pack = &"landing_1"
+	room.add_spawn(&"landing_1_watcher", &"watcher", 885.0, 230.0, 15.0).pack = &"landing_1"
 	room.add_spawn(&"landing_2_watcher_w", &"watcher", 600.0, 460.0, 20.0).pack = &"landing_2"
 	room.add_spawn(&"landing_2_watcher_e", &"watcher", 1240.0, 460.0, 20.0).pack = &"landing_2"
 	room.add_spawn(&"landing_3_watcher", &"watcher", 1460.0, 690.0, 20.0).pack = &"landing_3"
@@ -100,7 +102,7 @@ static func build() -> RoomLayout:
 	room.add_prop(&"brazier", 1740.0)
 	# Nos patamares: estandartes encostados na encosta, braseiros.
 	room.add_prop(&"banner_war", 1000.0, 230.0)
-	room.add_prop(&"brazier", 1000.0, 230.0)
+	room.add_prop(&"brazier", 1420.0, 230.0)
 	room.add_prop(&"corpse_archer_a_arrow2", 900.0, 460.0, true)
 	room.add_prop(&"banner_war", 1180.0, 460.0)
 	room.add_prop(&"brazier", 840.0, 690.0)

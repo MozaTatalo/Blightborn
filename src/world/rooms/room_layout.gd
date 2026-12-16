@@ -63,6 +63,9 @@ var solids: Array[Rect2] = []
 var platforms: Array[Dictionary] = []
 ## Trechos cobertos pela parede do fundo.
 var back_walls: Array[Rect2] = []
+## Véu escuro por cima da parede do fundo (0 = nada): afasta a parede dos
+## degraus e lajes de alvenaria igual que ficam na frente dela.
+var wall_shade: float = 0.0
 ## Arcos abertos na parede do fundo, por onde se vê o céu e o fundo do palco
 ## (ver [method add_window]).
 var windows: Array[Rect2] = []

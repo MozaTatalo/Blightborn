@@ -90,7 +90,7 @@ static func build() -> RoomLayout:
 	room.add_spawn(&"aqueduct_watcher", &"watcher", 2610.0, TIER, 50.0).pack = &"aqueduct"
 	# Na Invasão eles chegam até a porta do Refúgio.
 	room.add_raider(&"road_raider_1", 1020.0, 0.0, 80.0, true)
-	room.add_raider(&"road_raider_2", 2560.0, 0.0, 80.0, true)
+	room.add_raider(&"road_raider_2", 2620.0, 0.0, 80.0, true)
 
 	# A muralha do Refúgio ainda de pé junto do portão; o resto é o muro
 	# velho da estrada, cada vez mais roído.
