@@ -35,11 +35,12 @@ const VOICES: Dictionary[StringName, Dictionary] = {
 	# Coveiro. Italo (2026-12-16): afundar = burrow_sink 6, invocar com a
 	# chama = summon_flame 7 (fogo mágico subindo), Desenterrar = mão
 	# rasgando a terra (exhume_dig 4) + o puxão (EXTRA). Surgir da terra
-	# ainda é o antigo: ele pediu outro (terra estourando, sem explosão).
+	# = terra estourando (burrow_emerge2 5) com o monte de terra arremessado
+	# (burrow_emerge3 8, EXTRA) logo depois: ele escolheu os dois.
 	&"digger": {
 		&"strike": [&"digger_shovel", -4.0, 1.0], &"slam": [&"digger_slam", -2.0, 1.0],
 		&"burrow": [&"burrow_sink", -4.0, 1.0], &"spit": [&"spit", -8.0, 0.9],
-		&"spawn": [&"digger_burrow", -6.0, 1.1],
+		&"spawn": [&"burrow_emerge2", -3.0, 1.0],
 		&"raise": [&"summon_flame", -4.0, 1.0], &"exhume": [&"exhume_dig", -4.0, 1.0],
 		&"fall": [&"knockdown", -8.0, 0.9],
 	},
@@ -70,7 +71,10 @@ const VOICES: Dictionary[StringName, Dictionary] = {
 ## segundos depois]. Desenterrar: o puxão sai quando a Carcaça desponta da
 ## terra (quadro 12 de 24 da antecipação, a 10 quadros/s).
 const EXTRA: Dictionary[StringName, Dictionary] = {
-	&"digger": {&"exhume": [&"exhume_pull", -3.0, 1.0, 1.15]},
+	&"digger": {
+		&"exhume": [&"exhume_pull", -3.0, 1.0, 1.15],
+		&"spawn": [&"burrow_emerge3", -6.0, 1.0, 0.08],
+	},
 }
 
 
