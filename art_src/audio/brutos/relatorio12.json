@@ -1,0 +1,257 @@
+[
+  {
+    "id": "burrow_sink",
+    "prompt": "a heavy creature sinking fast into loose dry earth, soil collapsing and swallowing it, deep rumbling slide of dirt and gravel pouring in, gritty and dry, single sound effect",
+    "negative": "music, melody, speech, voice, growl, groan, breathing, wet, squelch, splash, water, mud, metal, shovel clang, whoosh, explosion, footsteps, low quality, distortion, repetition",
+    "seconds": 1.6,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 118.4,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 12001,
+        "flac": "art_src/audio/brutos/burrow_sink/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 12002,
+        "flac": "art_src/audio/brutos/burrow_sink/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 12003,
+        "flac": "art_src/audio/brutos/burrow_sink/3.flac"
+      },
+      {
+        "n": 4,
+        "seed": 12004,
+        "flac": "art_src/audio/brutos/burrow_sink/4.flac"
+      },
+      {
+        "n": 5,
+        "seed": 12005,
+        "flac": "art_src/audio/brutos/burrow_sink/5.flac"
+      },
+      {
+        "n": 6,
+        "seed": 12006,
+        "flac": "art_src/audio/brutos/burrow_sink/6.flac"
+      },
+      {
+        "n": 7,
+        "seed": 12007,
+        "flac": "art_src/audio/brutos/burrow_sink/7.flac"
+      },
+      {
+        "n": 8,
+        "seed": 12008,
+        "flac": "art_src/audio/brutos/burrow_sink/8.flac"
+      }
+    ]
+  },
+  {
+    "id": "burrow_emerge",
+    "prompt": "something big bursting up out of the ground, violent eruption of dry soil and rocks, sharp heavy crack of earth at the start then clods and pebbles raining down, single sound effect",
+    "negative": "music, melody, speech, voice, growl, roar, groan, wet, squelch, splash, water, mud, metal, clang, fire, explosion boom, footsteps, low quality, distortion, repetition, multiple bursts",
+    "seconds": 1.2,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 112.7,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 12101,
+        "flac": "art_src/audio/brutos/burrow_emerge/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 12102,
+        "flac": "art_src/audio/brutos/burrow_emerge/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 12103,
+        "flac": "art_src/audio/brutos/burrow_emerge/3.flac"
+      },
+      {
+        "n": 4,
+        "seed": 12104,
+        "flac": "art_src/audio/brutos/burrow_emerge/4.flac"
+      },
+      {
+        "n": 5,
+        "seed": 12105,
+        "flac": "art_src/audio/brutos/burrow_emerge/5.flac"
+      },
+      {
+        "n": 6,
+        "seed": 12106,
+        "flac": "art_src/audio/brutos/burrow_emerge/6.flac"
+      },
+      {
+        "n": 7,
+        "seed": 12107,
+        "flac": "art_src/audio/brutos/burrow_emerge/7.flac"
+      },
+      {
+        "n": 8,
+        "seed": 12108,
+        "flac": "art_src/audio/brutos/burrow_emerge/8.flac"
+      }
+    ]
+  },
+  {
+    "id": "summon_flame",
+    "prompt": "dark magic spell summoning, eerie ghostly fire rising up from the ground, magical flames swelling and rushing upward with a shimmering whoosh, mystical and ominous, fantasy game spell cast, single sound effect",
+    "negative": "music, melody, choir, singing, speech, voice, scream, growl, explosion, gunshot, wet, squelch, water, metal, footsteps, low quality, distortion, repetition, crackling campfire loop",
+    "seconds": 1.6,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 113.1,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 12201,
+        "flac": "art_src/audio/brutos/summon_flame/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 12202,
+        "flac": "art_src/audio/brutos/summon_flame/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 12203,
+        "flac": "art_src/audio/brutos/summon_flame/3.flac"
+      },
+      {
+        "n": 4,
+        "seed": 12204,
+        "flac": "art_src/audio/brutos/summon_flame/4.flac"
+      },
+      {
+        "n": 5,
+        "seed": 12205,
+        "flac": "art_src/audio/brutos/summon_flame/5.flac"
+      },
+      {
+        "n": 6,
+        "seed": 12206,
+        "flac": "art_src/audio/brutos/summon_flame/6.flac"
+      },
+      {
+        "n": 7,
+        "seed": 12207,
+        "flac": "art_src/audio/brutos/summon_flame/7.flac"
+      },
+      {
+        "n": 8,
+        "seed": 12208,
+        "flac": "art_src/audio/brutos/summon_flame/8.flac"
+      }
+    ]
+  },
+  {
+    "id": "exhume_dig",
+    "prompt": "a hand plunging deep into loose dry dirt and clawing through soil, earth being torn open, gritty digging and crumbling clods, dry and close, single sound effect",
+    "negative": "music, melody, speech, voice, growl, groan, breathing, wet, squelch, splash, water, mud, metal, shovel clang, whoosh, explosion, footsteps, low quality, distortion, repetition",
+    "seconds": 1.4,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 109.7,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 12301,
+        "flac": "art_src/audio/brutos/exhume_dig/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 12302,
+        "flac": "art_src/audio/brutos/exhume_dig/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 12303,
+        "flac": "art_src/audio/brutos/exhume_dig/3.flac"
+      },
+      {
+        "n": 4,
+        "seed": 12304,
+        "flac": "art_src/audio/brutos/exhume_dig/4.flac"
+      },
+      {
+        "n": 5,
+        "seed": 12305,
+        "flac": "art_src/audio/brutos/exhume_dig/5.flac"
+      },
+      {
+        "n": 6,
+        "seed": 12306,
+        "flac": "art_src/audio/brutos/exhume_dig/6.flac"
+      },
+      {
+        "n": 7,
+        "seed": 12307,
+        "flac": "art_src/audio/brutos/exhume_dig/7.flac"
+      },
+      {
+        "n": 8,
+        "seed": 12308,
+        "flac": "art_src/audio/brutos/exhume_dig/8.flac"
+      }
+    ]
+  },
+  {
+    "id": "exhume_pull",
+    "prompt": "a heavy body ripped out of the ground in one strong pull, burst of dry soil and roots tearing, dirt and pebbles raining down after, forceful and short, single sound effect",
+    "negative": "music, melody, speech, voice, growl, groan, scream, wet, squelch, splash, water, mud, metal, clang, explosion, footsteps, low quality, distortion, repetition, multiple pulls",
+    "seconds": 1.0,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 104.4,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 12401,
+        "flac": "art_src/audio/brutos/exhume_pull/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 12402,
+        "flac": "art_src/audio/brutos/exhume_pull/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 12403,
+        "flac": "art_src/audio/brutos/exhume_pull/3.flac"
+      },
+      {
+        "n": 4,
+        "seed": 12404,
+        "flac": "art_src/audio/brutos/exhume_pull/4.flac"
+      },
+      {
+        "n": 5,
+        "seed": 12405,
+        "flac": "art_src/audio/brutos/exhume_pull/5.flac"
+      },
+      {
+        "n": 6,
+        "seed": 12406,
+        "flac": "art_src/audio/brutos/exhume_pull/6.flac"
+      },
+      {
+        "n": 7,
+        "seed": 12407,
+        "flac": "art_src/audio/brutos/exhume_pull/7.flac"
+      },
+      {
+        "n": 8,
+        "seed": 12408,
+        "flac": "art_src/audio/brutos/exhume_pull/8.flac"
+      }
+    ]
+  }
+]
