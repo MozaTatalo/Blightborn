@@ -38,7 +38,7 @@ IDLE_AT = (24, 18)
 PIVOT = [140, 207]
 #: As botas na pose de guarda ficam 6 px à frente e 2 px abaixo das do
 #: "idle": a fase 2 é puxada de volta para os pés não escorregarem na virada.
-GUARD_NUDGE = (-6, -2)
+GUARD_NUDGE = (-16, -10)
 
 #: animação do jogo -> (pasta de origem, quadros, meta).
 ANIMATIONS = {
