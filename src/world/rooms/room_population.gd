@@ -18,6 +18,7 @@ const SCENES: Dictionary[StringName, PackedScene] = {
 	# Vigia: ex-guarda da muralha, atira lascas de osso de longe.
 	&"watcher": preload("res://src/actors/enemies/husk/watcher.tscn"),
 	&"colossus": preload("res://src/actors/enemies/husk/husk_colossus.tscn"),
+	&"colossus_gate": preload("res://src/actors/enemies/husk/colossus_gate.tscn"),
 	&"raider": preload("res://src/actors/enemies/raider/raider.tscn"),
 	&"plague_mother": preload("res://src/actors/enemies/husk/plague_mother.tscn"),
 	# Missões: o chefe provisório do ossário e as carcaças das ondas de defesa.

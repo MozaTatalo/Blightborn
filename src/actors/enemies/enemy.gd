@@ -128,6 +128,16 @@ const LEAP_MARGIN := 26.0
 ## e os olhos acendem: começa a fase 2). Vazio = sem virada.
 @export var rage_move: EnemyMove
 @export_range(0.0, 1.0, 0.05) var rage_below: float = 0.5
+## Fase 2 com outra folha de poses: depois da virada, cada animação daqui é
+## trocada pela do valor (o Colosso do Portão anda e espera com o portão na
+## frente: idle -> guard_idle).
+@export var phase_animations: Dictionary[StringName, StringName] = {}
+## Animações em que um escudo cobre a frente: golpe que chega pela frente e
+## por baixo do alto do escudo não vale ([method blocks]). Vale também no
+## boneco do cliente, que só sabe a animação.
+@export var guard_animations: Array[StringName] = []
+## Altura (px acima dos pés) do alto do escudo: quem bate de cima dele passa.
+@export var guard_height: float = 130.0
 ## Temperamento: os pesos com que o [EnemyBrain] decide onde ficar. Vazio =
 ## perseguição simples (sem cabeça).
 @export var temper: EnemyTemper
@@ -296,6 +306,9 @@ func make_puppet() -> void:
 func _ready() -> void:
 	if barks != &"":
 		BossBarks.attach(self, barks, bark_head)
+	if not guard_animations.is_empty():
+		hurtbox.blocker = blocks
+		hurtbox.hit_blocked.connect(_on_hit_blocked)
 	if puppet:
 		hurtbox.hit_received.connect(_on_hit_received)
 		hitbox.aim(facing)
@@ -791,6 +804,8 @@ func set_facing(screen_dir: Vector2) -> void:
 
 
 func play_animation(animation: StringName) -> void:
+	if raged and phase_animations.has(animation):
+		animation = phase_animations[animation]
 	var pulled := is_pulling()
 	animation_now = animation
 	animation_requested.emit(animation)
@@ -852,6 +867,25 @@ func noose_released(hero: Hero, outcome: StringName) -> void:
 ## Está segurando alguém pendurado na corda agora?
 func is_hoisting() -> bool:
 	return animation_now in HOIST_ANIMATIONS
+
+
+## O golpe de [param hitbox] bate no escudo? Só com a guarda erguida
+## ([member guard_animations]), vindo da frente e abaixo do alto do escudo:
+## pela costas ou pulando por cima, passa.
+func blocks(hitbox: Hitbox) -> bool:
+	if not animation_now in guard_animations or health.is_dead:
+		return false
+	var attacker := hitbox.get_attacker() as Node2D
+	var from := attacker.global_position if attacker != null else hitbox.global_position
+	if signf(from.x - global_position.x) != signf(facing.x):
+		return false
+	return hitbox.global_position.y > global_position.y - guard_height
+
+
+func _on_hit_blocked(hitbox: Hitbox) -> void:
+	var point := Vector2(global_position.x + facing.x * 40.0, hitbox.global_position.y)
+	Vfx.sparks(point, Vector2(-facing.x, -0.3), 10)
+	Sfx.play(&"hit_armor", -4.0, randf_range(0.8, 0.95))
 
 
 # --- Reações a componentes --------------------------------------------------

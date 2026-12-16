@@ -66,6 +66,13 @@ extends Resource
 ## cravada do Coveiro pega além da pá. 0 = só onde a arma aparece.
 @export var ground_reach: float = 0.0
 
+@export_group("Aríete")
+## Avançando na fase ativa e batendo numa parede, fica cravado nela este
+## tempo (s), de costas abertas (animação "stuck"). 0 = não crava.
+@export var stick_time: float = 0.0
+## Teto (s) da corrida do aríete: sem parede pela frente, para aqui.
+@export var charge_time: float = 0.0
+
 @export_group("Onda de choque")
 ## Alcance (px) da onda que corre pelo chão depois do golpe ([GroundWave]):
 ## pula-se por cima, morre na beira do piso ou na parede. 0 = sem onda.

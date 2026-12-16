@@ -9,8 +9,11 @@ extends RefCounted
 ## (uns 20%), cerca de um terço das subidas por escada de mão e o resto no
 ## pulo, nenhuma escada na sala do chefe, lajes a céu aberto com pilar.
 ##
-## Provisório (etapa 3 do plano): o chefe é o Colosso de Carcaças de antes,
-## com outro nome. O Colosso do Portão de verdade (desmontável) é a etapa 4.
+## O chefe é o Colosso do Portão ([code]colossus_gate.tscn[/code]): guardas
+## fundidos ao portão levadiço. Na metade da vida arranca o portão das costas
+## e passa a usá-lo de escudo (ideia do Italo): de frente nada passa, então o
+## grupo flanqueia ou pula por cima; o aríete crava na parede e abre as
+## costas; o portão batido no chão solta uma onda e abre a guarda.
 ## Os cabrestantes da casa da guarda ainda não são objetivo (o PixelLab não
 ## deu um de lado em 2 gerações); a sala abre ao ser limpa, como as outras.
 
@@ -195,7 +198,7 @@ static func _gate(mission: MissionData, stage: int, rng: RandomNumberGenerator) 
 	room.add_ground(0.0, size.x)
 	room.add_platform(120.0, 54.0, 140.0, &"ledge")
 	room.add_platform(1000.0, 54.0, 140.0, &"ledge")
-	room.add_boss(&"colossus", &"colossus", "O Colosso do Portão", 900.0)
+	room.add_boss(&"colossus", &"colossus_gate", "O Colosso do Portão", 900.0)
 	room.add_prop(&"brazier", 70.0)
 	room.add_prop(&"banner_war", 380.0)
 	room.add_prop(&"keep_gate", 650.0)

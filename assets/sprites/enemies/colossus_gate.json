@@ -1,0 +1,161 @@
+{
+	"frame": [
+		272,
+		248
+	],
+	"pivot": [
+		140,
+		207
+	],
+	"directions": 1,
+	"columns": 114,
+	"animations": {
+		"idle": {
+			"start": 0,
+			"count": 8,
+			"fps": 6,
+			"loop": true
+		},
+		"dead": {
+			"start": 8,
+			"count": 13,
+			"fps": 9,
+			"loop": false
+		},
+		"chase": {
+			"start": 21,
+			"count": 8,
+			"fps": 8,
+			"loop": true
+		},
+		"windup": {
+			"start": 29,
+			"count": 6,
+			"fps": 9,
+			"loop": false
+		},
+		"strike": {
+			"start": 35,
+			"count": 2,
+			"fps": 14,
+			"loop": false
+		},
+		"recover": {
+			"start": 37,
+			"count": 3,
+			"fps": 7,
+			"loop": false
+		},
+		"stagger": {
+			"start": 40,
+			"count": 4,
+			"fps": 10,
+			"loop": false
+		},
+		"guard_chase": {
+			"start": 44,
+			"count": 8,
+			"fps": 7,
+			"loop": false
+		},
+		"guard_idle": {
+			"start": 52,
+			"count": 8,
+			"fps": 6,
+			"loop": false
+		},
+		"quake_recover": {
+			"start": 60,
+			"count": 5,
+			"fps": 7,
+			"loop": false
+		},
+		"quake_strike": {
+			"start": 65,
+			"count": 2,
+			"fps": 14,
+			"loop": false
+		},
+		"quake_windup": {
+			"start": 67,
+			"count": 4,
+			"fps": 8,
+			"loop": false
+		},
+		"rage": {
+			"start": 71,
+			"count": 11,
+			"fps": 7,
+			"loop": false
+		},
+		"ram_recover": {
+			"start": 82,
+			"count": 3,
+			"fps": 8,
+			"loop": false
+		},
+		"ram_strike": {
+			"start": 85,
+			"count": 6,
+			"fps": 12,
+			"loop": false
+		},
+		"ram_windup": {
+			"start": 91,
+			"count": 3,
+			"fps": 8,
+			"loop": false
+		},
+		"slam_recover": {
+			"start": 94,
+			"count": 3,
+			"fps": 7,
+			"loop": false
+		},
+		"slam_strike": {
+			"start": 97,
+			"count": 2,
+			"fps": 14,
+			"loop": false
+		},
+		"slam_windup": {
+			"start": 99,
+			"count": 7,
+			"fps": 9,
+			"loop": false
+		},
+		"stuck": {
+			"start": 106,
+			"count": 8,
+			"fps": 9,
+			"loop": false
+		}
+	},
+	"wrap": 48,
+	"strikes": {
+		"strike": [
+			10,
+			-105,
+			100,
+			50
+		],
+		"quake_strike": [
+			-10,
+			-96,
+			87,
+			100
+		],
+		"ram_strike": [
+			-10,
+			-157,
+			108,
+			157
+		],
+		"slam_strike": [
+			-10,
+			-133,
+			97,
+			139
+		]
+	}
+}

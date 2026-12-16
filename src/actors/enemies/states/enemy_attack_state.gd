@@ -56,6 +56,8 @@ var _done: int = 0
 var _taken: int = 0
 ## Afundado (&"burrow"): some até surgir embaixo do alvo.
 var _hidden: bool = false
+## Aríete: tempo correndo na fase ativa.
+var _charged: float = 0.0
 
 
 func enter(msg: Dictionary = {}) -> void:
@@ -65,6 +67,7 @@ func enter(msg: Dictionary = {}) -> void:
 	enemy.rest_move(_move)
 	_done = 0
 	_taken = 0
+	_charged = 0.0
 	_hoisted = false
 	_hold_time = 0.0
 	_hold_taken = 0
@@ -116,6 +119,9 @@ func physics_update(delta: float) -> void:
 				_start_phase(Phase.ACTIVE)
 		Phase.ACTIVE:
 			enemy.step(delta)
+			if _move.stick_time > 0.0:
+				_charge(delta)
+				return
 			if _phase_time_left <= 0.0:
 				_done += 1
 				if _done >= (_move.spit_count if _move.spit else _move.hits):
@@ -221,6 +227,25 @@ func _windup_animation() -> StringName:
 		&"rage":
 			return &"rage"
 	return &"spit_windup" if _move.spit else _anim(&"windup")
+
+
+## Aríete: corre com o golpe ligado até bater numa parede (crava e fica
+## preso [member EnemyMove.stick_time], de costas abertas) ou até
+## [member EnemyMove.charge_time] (para e recua normal).
+func _charge(delta: float) -> void:
+	_charged += delta
+	enemy.velocity.x = enemy.facing.x * _move.lunge
+	if enemy.wall_ahead(enemy.facing.x, 26.0) or enemy.is_on_wall():
+		enemy.velocity = Vector2.ZERO
+		Vfx.dust(enemy.global_position + Vector2(enemy.facing.x * 60.0, 0.0), 8)
+		Sfx.play(&"boss_stomp", -2.0, 0.8)
+		_start_phase(Phase.RECOVERY)
+		_phase_time_left = _move.stick_time
+		enemy.play_animation(&"stuck")
+		return
+	if _charged >= maxf(_move.charge_time, _move.active) or not enemy.floor_ahead(enemy.facing.x, 40.0):
+		enemy.velocity.x = 0.0
+		_start_phase(Phase.RECOVERY)
 
 
 ## O golpe especial faz efeito (fim da antecipação).

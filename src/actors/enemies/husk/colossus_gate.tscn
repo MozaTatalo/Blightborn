@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://src/actors/enemies/husk/husk_colossus.tscn" id="1_colossus"]
+[ext_resource type="Script" path="res://src/actors/enemies/moves/enemy_move.gd" id="2_move"]
+[ext_resource type="Resource" path="res://src/actors/enemies/moves/gate_ram.tres" id="3_ram"]
+[ext_resource type="Resource" path="res://src/actors/enemies/moves/gate_quake.tres" id="4_quake"]
+[ext_resource type="Resource" path="res://src/actors/enemies/moves/gate_bash.tres" id="5_bash"]
+[ext_resource type="Resource" path="res://src/actors/enemies/moves/gate_thrust.tres" id="6_thrust"]
+[ext_resource type="Resource" path="res://src/actors/enemies/moves/gate_rage.tres" id="7_rage"]
+[ext_resource type="Resource" path="res://src/actors/enemies/brain/colossus_temper.tres" id="90_temper"]
+
+[sub_resource type="RectangleShape2D" id="Shape_body"]
+size = Vector2(44, 110)
+
+[sub_resource type="RectangleShape2D" id="Shape_hurtbox"]
+size = Vector2(76, 150)
+
+[node name="ColossusGate" instance=ExtResource("1_colossus")]
+temper = ExtResource("90_temper")
+voice = &"colossus"
+move_speed = 46.0
+attack_windup = 0.7
+attack_recovery = 0.9
+attack_damage = 24
+moves = Array[ExtResource("2_move")]([ExtResource("5_bash"), ExtResource("6_thrust"), ExtResource("4_quake"), ExtResource("3_ram")])
+rage_move = ExtResource("7_rage")
+phase_animations = Dictionary[StringName, StringName]({
+&"idle": &"guard_idle",
+&"chase": &"guard_chase",
+&"stagger": &"guard_idle"
+})
+guard_animations = Array[StringName]([&"guard_idle", &"guard_chase", &"ram_windup", &"ram_strike", &"quake_windup"])
+guard_height = 140.0
+heft = 3
+xp_reward = 120
+
+[node name="Visual" parent="." index="0"]
+modulate = Color(1, 1, 1, 1)
+scale = Vector2(1, 1)
+sheet_path = "res://assets/sprites/enemies/colossus_gate"
+
+[node name="BodyShape" parent="." index="1"]
+position = Vector2(0, -55)
+shape = SubResource("Shape_body")
+
+[node name="HealthComponent" parent="." index="2"]
+max_health = 900
+
+[node name="Shape" parent="Hurtbox" index="0"]
+position = Vector2(6, -75)
+shape = SubResource("Shape_hurtbox")

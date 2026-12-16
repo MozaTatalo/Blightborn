@@ -9,8 +9,13 @@ extends Area2D
 signal hit_received(hitbox: Hitbox)
 ## Um golpe encostou, mas a área estava invulnerável (ex.: esquiva no tempo).
 signal hit_evaded(hitbox: Hitbox)
+## Um golpe encostou, mas bateu num escudo ([member blocker]): sem dano.
+signal hit_blocked(hitbox: Hitbox)
 
 @export var health: HealthComponent
+## Função (hitbox) -> bool: verdadeiro quando o golpe bate num escudo e não
+## vale (o portão do Colosso do Portão). Vazia = nada bloqueia.
+var blocker: Callable
 
 var invulnerable: bool:
 	get:
@@ -69,6 +74,9 @@ func receive_hit(hitbox: Hitbox) -> bool:
 func _judge(hitbox: Hitbox, damage: int) -> bool:
 	if invulnerable:
 		hit_evaded.emit(hitbox)
+		return false
+	if blocker.is_valid() and blocker.call(hitbox):
+		hit_blocked.emit(hitbox)
 		return false
 	hit_received.emit(hitbox)
 	if health:

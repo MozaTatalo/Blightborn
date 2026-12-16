@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="EnemyMove" format=3]
+
+[ext_resource type="Script" path="res://src/actors/enemies/moves/enemy_move.gd" id="1_move"]
+
+[resource]
+script = ExtResource("1_move")
+id = &"gate_ram"
+animation = &"ram"
+health_below = 0.5
+min_range = 120.0
+max_range = 700.0
+engage = 260.0
+cooldown = 6.0
+windup_scale = 1.4
+active = 0.2
+recovery_scale = 1.2
+lunge = 440.0
+damage_scale = 1.4
+knockback_scale = 1.6
+stick_time = 3.0
+charge_time = 1.6
