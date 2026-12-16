@@ -466,4 +466,17 @@ Ordem de construção: 1) Casas do Reino e as ligações; 2) Praça do Reino, Es
 - Três fileiras de sobrados geminados (fachadas `house_a/b/c` do PixelLab, de frente pura, `tools/art/gen_town.py`) separadas por um beco e pelo poço dos Túneis.
 - Três alturas: rua; galeria de tábuas na frente do andar de cima (90 px, uma laje de pedra em cada ponta); cumeeira reta das `house_a` (238 px, plataforma `roof` sem desenho, escada de mão da galeria).
 - 22 Carcaças em 8 bandos, 5 Vigias (cumeeiras e pontas das galerias), 2 Saqueadores no beco.
-- Saídas: oeste para o Acampamento (porta leste dele, portão levadiço descido até vencer o Carrasco); poço no chão para a ponta leste dos Túneis (vão do teto trancado do lado dos Túneis). A ponta leste vai dar na Praça do Reino (etapa 2).
+- Saídas: oeste para o Acampamento (porta leste dele, portão levadiço descido até vencer o Carrasco); poço no chão para a ponta leste dos Túneis (vão do teto trancado do lado dos Túneis); leste para a Praça do Reino. O poço é atalho: a carta do mundo (`WorldChart`) não usa `RoomExit.shortcut` para pôr salas no lugar, e sala que cairia em cima de outra desce na carta.
+
+### Praça do Reino (`kingdom_square`, feito)
+- 2800x480, a céu aberto, vista `town`. Peças do PixelLab em `tools/art/gen_square.py` (10 gerações): `fountain_king` (chafariz seco com o rei sem cabeça; a cabeça foi apagada à mão), `arcade` (três arcos, topo reto), `church_front`.
+- Feira queimada (oeste), arcada com passeio a 137 px (lajes de pedra nas pontas), chafariz com a borda da bacia pisável (55 px), largo aberto, andaime de reparo (138 px, escada de mão) e a igreja fechada.
+- 26 Carcaças, 4 Vigias (passeio, bacia, andaime), 3 Saqueadores (1 só na invasão).
+
+### Escadarias do Castelo (`castle_stairs`, feito)
+- 1900x1100, encosta do castelo como parede do fundo (com ameias e arcos abertos).
+- Quatro lances de pedra cheia em zigue-zague (degrau de 46 px, 60 de largura) e três patamares (230, 460, 690); o terraço do alto (920) dá na Frente do Portão.
+- Atalho: escada de mão do chão ao 2º patamar. 18 Carcaças, 5 Vigias; o terraço da chegada só tem um Vigia.
+
+### Frente do Portão (`castle_front`, feito)
+- 900x300, segura, a fogueira da raid 3. Até a raid "Portão do Castelo" existir, a fogueira leva às salas antigas da nave (`one_body`), que só abre depois do Carrasco.

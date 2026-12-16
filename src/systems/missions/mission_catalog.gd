@@ -44,6 +44,12 @@ static func all() -> Array[MissionData]:
 		_missions[1].fire_room = &"tower_foot"
 		_missions[1].boss_title = "o Carrasco"
 		_missions[1].after = &"last_rites"
+		# Raid 3: a fogueira fica na Frente do Portão, no alto das Escadarias
+		# do Castelo. Por enquanto leva às salas antigas da nave; a raid do
+		# Portão do Castelo toma o lugar dela na etapa seguinte.
+		_missions[2].fire_room = &"castle_front"
+		_missions[2].boss_title = "o Colosso"
+		_missions[2].after = &"tower_trial"
 	return _missions
 
 

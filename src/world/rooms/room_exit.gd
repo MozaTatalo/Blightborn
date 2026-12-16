@@ -27,6 +27,10 @@ var arrive_facing: float = 1.0
 var label: String = ""
 ## Chave que abre esta passagem ([WorldKeys]); vazia = sempre aberta.
 var requires: StringName = &""
+## Atalho entre trechos longe um do outro (o poço das Casas do Reino que dá
+## nos Túneis): a carta do mundo não usa esta passagem para pôr as salas no
+## lugar, só a desenha.
+var shortcut: bool = false
 
 
 func is_side() -> bool:

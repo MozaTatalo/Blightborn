@@ -80,22 +80,46 @@ func to_chart(room_id: StringName, point: Vector2) -> Vector2:
 # --- Montagem ---------------------------------------------------------------------
 
 ## Espalha as salas a partir da primeira, seguindo as passagens. A primeira
-## ligação que alcança uma sala decide o lugar dela.
+## ligação que alcança uma sala decide o lugar dela. Atalhos
+## ([member RoomExit.shortcut]) só valem para salas que nada mais alcança.
 func _place() -> void:
 	var first := WorldAtlas.FIRST_ROOM
 	origins[first] = Vector2.ZERO
-	var queue: Array[StringName] = [first]
-	while not queue.is_empty():
-		var room_id: StringName = queue.pop_front()
-		for exit: RoomExit in exits_of(room_id):
-			if origins.has(exit.to_room):
-				continue
-			origins[exit.to_room] = _neighbour_origin(room_id, exit)
-			queue.append(exit.to_room)
+	for use_shortcuts: bool in [false, true]:
+		var queue: Array[StringName] = []
+		queue.assign(origins.keys())
+		while not queue.is_empty():
+			var room_id: StringName = queue.pop_front()
+			for exit: RoomExit in exits_of(room_id):
+				if origins.has(exit.to_room) or (exit.shortcut and not use_shortcuts):
+					continue
+				origins[exit.to_room] = _free_spot(exit.to_room, _neighbour_origin(room_id, exit))
+				queue.append(exit.to_room)
 	rooms = [WorldAtlas.REFUGE]
 	for room_id: StringName in WorldAtlas.ROOMS:
 		if origins.has(room_id):
 			rooms.append(room_id)
+
+
+## O mundo não é plano (passa-se por baixo da muralha, sobe-se por dentro de
+## torres): a sala que cairia em cima de outra já posta desce na carta até
+## ficar livre, e a ligação entre as duas sai torta.
+func _free_spot(room_id: StringName, origin: Vector2) -> Vector2:
+	var room_size := size_of(room_id)
+	for attempt: int in 40:
+		var here := Rect2(origin - Vector2(0.0, room_size.y), room_size).grow(GAP * 0.5 - 1.0)
+		var clash := false
+		for other: StringName in origins:
+			if other == room_id:
+				continue
+			var there := rect(other)
+			if here.intersects(there):
+				origin.y = there.end.y + GAP + room_size.y
+				clash = true
+				break
+		if not clash:
+			return origin
+	return origin
 
 
 func _neighbour_origin(room_id: StringName, exit: RoomExit) -> Vector2:

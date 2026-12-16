@@ -78,8 +78,10 @@ static func build() -> RoomLayout:
 	room.add_side_exit(&"west", RoomExit.Edge.LEFT, 0.0, &"breach_camp", &"east", "Acampamento")
 	room.add_prop(&"gate_tower", 0.0, 0.0, true)
 	room.add_gateway(&"west")
+	room.add_side_exit(&"east", RoomExit.Edge.RIGHT, 0.0, &"kingdom_square", &"west", "Praça do Reino")
 	var well := room.add_bottom_exit(&"tunnels", WELL.x, WELL.y, WELL.x - 30.0, &"ossuary", &"kingdom", "Túneis")
 	well.arrive_facing = 1.0
+	well.shortcut = true
 
 	# Os bandos: a rua de cada fileira, o beco, o poço e as galerias.
 	room.add_pack(&"street_west", &"husk",

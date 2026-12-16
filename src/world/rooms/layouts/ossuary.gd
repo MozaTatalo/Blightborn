@@ -55,7 +55,8 @@ static func build() -> RoomLayout:
 	# Na ponta leste, o poço que sobe para dentro da muralha: uma escada de
 	# mão da saliência até o patamar debaixo da boca.
 	room.add_ladder((KINGDOM_GAP.x + KINGDOM_GAP.y) * 0.5, TIER, KINGDOM_LANDING, KINGDOM_GAP.y - KINGDOM_GAP.x + 40.0)
-	room.add_top_exit(&"kingdom", KINGDOM_GAP.x, KINGDOM_GAP.y, &"kingdom_houses", &"tunnels", "Casas do Reino")
+	var kingdom := room.add_top_exit(&"kingdom", KINGDOM_GAP.x, KINGDOM_GAP.y, &"kingdom_houses", &"tunnels", "Casas do Reino")
+	kingdom.shortcut = true
 	room.add_lock(&"kingdom", &"executioner")
 	room.add_shaft_light(&"kingdom", Color(0.6, 0.62, 0.76))
 

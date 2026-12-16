@@ -40,7 +40,7 @@ const CAMPS: Array[StringName] = [&"breach_camp"]
 
 const ROOMS: Array[StringName] = [
 	&"the_pile", &"intro_road", &"pile_gate", &"hanged_road", &"cemetery", &"gravedigger_yard", &"dry_cistern", &"ossuary", &"rampart", &"wall_breach", &"breach_camp", &"tower_foot",
-	&"kingdom_houses",
+	&"kingdom_houses", &"kingdom_square", &"castle_stairs", &"castle_front",
 ]
 
 
@@ -68,6 +68,12 @@ static func build(room_id: StringName, sealed: bool = false) -> RoomLayout:
 			layout = TowerFoot.build()
 		&"kingdom_houses":
 			layout = KingdomHouses.build()
+		&"kingdom_square":
+			layout = KingdomSquare.build()
+		&"castle_stairs":
+			layout = CastleStairs.build()
+		&"castle_front":
+			layout = CastleFront.build()
 		&"the_pile":
 			layout = ThePile.build()
 		&"intro_road":
