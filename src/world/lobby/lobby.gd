@@ -120,6 +120,8 @@ const SURVIVORS := [
 	[&"guard_spear", &"stall_merchant", 70.0, 150.0],
 	[&"guard_sword", &"beacon", -50.0, 50.0],
 	[&"guard_bow", &"bell", 30.0, 30.0],
+	# O preso da cela do Pé da Torre: só depois de o Carrasco cair.
+	[&"prisoner_freed", &"camp_tents", 60.0, 120.0, &"executioner"],
 ]
 
 ## Os lojistas que só conversam por enquanto: id (falas, retrato e folha
@@ -135,6 +137,8 @@ func _spawn_survivors() -> Array[RefugeSurvivor]:
 	var entities := hero.get_parent()
 	for entry: Array in SURVIVORS:
 		if not map.layout.markers.has(entry[1]):
+			continue
+		if entry.size() > 4 and not WorldKeys.has(Profile.state, entry[4]):
 			continue
 		var base := map.marker_position(entry[1])
 		var start := base + Vector2(randf_range(entry[2], entry[3]), 0.0)

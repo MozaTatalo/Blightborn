@@ -117,6 +117,25 @@ func _build_raid_fire() -> void:
 	point.interacted.connect(menu.open)
 
 
+## Fundo escuro da cela e o preso atrás das grades: os dois por baixo das
+## peças do cenário (a grade [code]cell_open[/code] fica na frente dele) e
+## por cima da parede do fundo.
+const CAGE_Z := -13
+const CAGE_SIZE := Vector2(56.0, 68.0)
+
+
+func _cage(survivor: RefugeSurvivor, feet: Vector2) -> void:
+	var dark := ColorRect.new()
+	dark.name = "CellDark"
+	dark.color = Color(0.04, 0.03, 0.05)
+	dark.size = CAGE_SIZE
+	dark.z_index = CAGE_Z
+	hero.get_parent().add_child(dark)
+	dark.global_position = feet - Vector2(CAGE_SIZE.x * 0.5, CAGE_SIZE.y)
+	survivor.z_index = CAGE_Z
+	survivor.modulate = Color(0.72, 0.7, 0.76)
+
+
 ## O acampamento, se a sala é um: a gente de fundo e a fogueira que a região
 ## acende junta (apagada até a obra ficar de pé).
 func _build_camp() -> void:
@@ -126,14 +145,17 @@ func _build_camp() -> void:
 		return
 	var voices: Array[RefugeSurvivor] = []
 	for entry: Dictionary in layout.bystanders:
+		var until: StringName = entry.get("until", &"")
+		if until != &"" and WorldKeys.has(Profile.state, until):
+			continue
 		var span: Vector2 = entry["span"]
 		var survivor := RefugeSurvivor.make(entry["who"], Vector2.ZERO, Vector2.ZERO)
+		if entry.get("caged", false):
+			_cage(survivor, map.to_global(entry["at"]))
 		hero.get_parent().add_child(survivor)
 		survivor.global_position = map.to_global(entry["at"])
 		survivor.span = Vector2(map.to_global(Vector2(span.x, 0.0)).x, map.to_global(Vector2(span.y, 0.0)).x)
 		voices.append(survivor)
-	if layout.camp_fire.is_empty():
-		return
 	if not voices.is_empty():
 		# Os guardas também contam o que viram, como a gente do Refúgio.
 		var murmur := RefugeMurmur.new()
@@ -141,6 +163,8 @@ func _build_camp() -> void:
 		murmur.hero = hero
 		murmur.speakers = voices
 		add_child(murmur)
+	if layout.camp_fire.is_empty():
+		return
 	var tree_menu := TreeMenu.new()
 	var class_menu := ClassSelectMenu.new()
 	var hero_menu: ListMenu = (load("res://src/ui/lobby/hero_select_menu.gd") as GDScript).new()

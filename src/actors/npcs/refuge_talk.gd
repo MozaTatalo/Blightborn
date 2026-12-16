@@ -137,6 +137,19 @@ const ECHOES: Dictionary[StringName, Array] = {
 		[&"ossuary", "Tem uma coisa grande nos Túneis. Quando ela acorda, o chão aqui treme."],
 		["key:gravedigger", "Passou pelo Coveiro, então a Passarela abriu. Cuidado: lá em cima a guarda ainda atira."],
 	],
+	# O preso da cela do Pé da Torre, enquanto o Carrasco está de pé.
+	&"prisoner": [
+		["", "Não abre. Se faltar um aqui embaixo, ele desce para contar."],
+		["", "Ele sobe um de nós por dia. Eu sou o último que ainda responde."],
+		["", "Lá em cima ele chama de cura. Daqui eu ouço o que ele cura."],
+		["", "Se você subir e ele cair, eu saio. Se não cair, não me conte."],
+	],
+	# O mesmo preso, solto, no Refúgio depois que o Carrasco caiu.
+	&"prisoner_freed": [
+		["", "A chave estava no cinto dele. Sempre esteve. Eu via de dentro."],
+		["", "Durmo de porta aberta agora. Não consigo de outro jeito."],
+		["", "Contei os que ele subiu. Trinta e um. Alguém tem que lembrar o número."],
+	],
 	&"guard_bow": [
 		["", "Daqui eu conto as fogueiras no vale. Toda semana tem uma a menos."],
 		["", "Os corvos não descem mais. Nem eles querem essa carne."],
