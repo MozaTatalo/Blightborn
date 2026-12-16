@@ -1,0 +1,235 @@
+{
+ "frames": [
+  {
+   "filename": "exe-cleave-chips 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 72,
+    "h": 36
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 72,
+    "h": 36
+   },
+   "sourceSize": {
+    "w": 72,
+    "h": 36
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8888888888888888
+   },
+   "duration": 71
+  },
+  {
+   "filename": "exe-cleave-chips 1.png",
+   "frame": {
+    "x": 72,
+    "y": 0,
+    "w": 72,
+    "h": 36
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 72,
+    "h": 36
+   },
+   "sourceSize": {
+    "w": 72,
+    "h": 36
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8888888888888888
+   },
+   "duration": 71
+  },
+  {
+   "filename": "exe-cleave-chips 2.png",
+   "frame": {
+    "x": 144,
+    "y": 0,
+    "w": 72,
+    "h": 36
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 72,
+    "h": 36
+   },
+   "sourceSize": {
+    "w": 72,
+    "h": 36
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8888888888888888
+   },
+   "duration": 71
+  },
+  {
+   "filename": "exe-cleave-chips 3.png",
+   "frame": {
+    "x": 0,
+    "y": 36,
+    "w": 72,
+    "h": 36
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 72,
+    "h": 36
+   },
+   "sourceSize": {
+    "w": 72,
+    "h": 36
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8888888888888888
+   },
+   "duration": 71
+  },
+  {
+   "filename": "exe-cleave-chips 4.png",
+   "frame": {
+    "x": 72,
+    "y": 36,
+    "w": 72,
+    "h": 36
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 72,
+    "h": 36
+   },
+   "sourceSize": {
+    "w": 72,
+    "h": 36
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8888888888888888
+   },
+   "duration": 71
+  },
+  {
+   "filename": "exe-cleave-chips 5.png",
+   "frame": {
+    "x": 144,
+    "y": 36,
+    "w": 72,
+    "h": 36
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 72,
+    "h": 36
+   },
+   "sourceSize": {
+    "w": 72,
+    "h": 36
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8888888888888888
+   },
+   "duration": 71
+  },
+  {
+   "filename": "exe-cleave-chips 6.png",
+   "frame": {
+    "x": 0,
+    "y": 72,
+    "w": 72,
+    "h": 36
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 72,
+    "h": 36
+   },
+   "sourceSize": {
+    "w": 72,
+    "h": 36
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8888888888888888
+   },
+   "duration": 71
+  },
+  {
+   "filename": "exe-cleave-chips 7.png",
+   "frame": {
+    "x": 72,
+    "y": 72,
+    "w": 72,
+    "h": 36
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 72,
+    "h": 36
+   },
+   "sourceSize": {
+    "w": 72,
+    "h": 36
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.8888888888888888
+   },
+   "duration": 71
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "exe-cleave-chips.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 216,
+   "h": 108
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "origin",
+   "x": 36,
+   "y": 32
+  },
+  "frameTags": [
+   {
+    "name": "exe-cleave-chips",
+    "from": 0,
+    "to": 7,
+    "direction": "forward"
+   }
+  ]
+ }
+}

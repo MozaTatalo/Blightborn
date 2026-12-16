@@ -50,6 +50,13 @@ ANIMATIONS = {
     "spit_mid": ("lasso2", [8, 9, 10, 11], {"fps": 12, "loop": False}),
     "raise": ("sentence", range(8), {"fps": 7, "loop": False}),
     "stagger": ("stagger", range(4), {"fps": 10, "loop": False}),
+    # Fase 2: a virada (a mesma pose da Sentença) e o Enforcar ("hoist_out":
+    # braço estendido à frente, o enforcado pende do punho). A corda do
+    # punho para baixo é do jogo ([NooseRope]).
+    "rage": ("sentence", range(8), {"fps": 7, "loop": False}),
+    "hoist": ("hoist", [1, 2], {"fps": 8, "loop": False}),
+    "hoist_hold": ("hoist", [3, 4, 5, 6, 7], {"fps": 6, "loop": True}),
+    "yank": ("hoist", [2, 1, 0], {"fps": 10, "loop": False}),
     "dead": ("dead", range(12), {"fps": 9, "loop": False}),
 }
 
@@ -58,6 +65,14 @@ ANIMATIONS = {
 #: até onde o herói está.
 LASSO_TAUT = (9, 10, 11)
 LASSO_HAND = (187, 118)
+
+#: Enforcar: altura do punho (linha, tela de 224) em cada quadro de "hoist".
+#: A corda desenhada é cortada logo abaixo dele (o resto cai fora como
+#: pedaço solto) a partir de HOIST_ROPE_X.
+#: Os brutos vêm em tela de 256 de largura: a de 224 é o miolo (HOIST_CROP).
+HOIST_FIST_Y = {0: 104, 1: 86, 2: 72, 3: 74, 4: 74, 5: 74, 6: 74, 7: 74}
+HOIST_ROPE_X = 164
+HOIST_CROP = 16
 
 #: A entrada: pendurado pela própria forca até alguém chegar ("lurk"), corta
 #: a corda com o machado, cai e se levanta ("spawn"). Quadros em telas
@@ -202,6 +217,10 @@ def main() -> None:
             # No laço a corda esticada é fina e pode soltar do corpo: fica tudo.
             if source == "lasso2" and frame in LASSO_TAUT:
                 pixels[LASSO_HAND[1]:, LASSO_HAND[0]:] = 0
+            if source == "hoist":
+                pixels = pixels[:, HOIST_CROP:HOIST_CROP + 224].copy()
+                cut = HOIST_FIST_Y[frame] + 8
+                pixels[cut:cut + 4, HOIST_ROPE_X:] = 0
             pixels = clean(pixels, keep_loose=source in ("lasso2", "dead"))
             if source not in FEET_FREE:
                 pixels = plant_feet(pixels)

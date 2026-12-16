@@ -55,6 +55,18 @@ func nearest(at: Vector2) -> Enemy:
 	return best
 
 
+## O mais forte da sala (o chefe, para os robôs de teste).
+func strongest() -> Enemy:
+	var best: Enemy = null
+	for id: int in _puppets:
+		var enemy := _enemy_of(id)
+		if enemy == null or enemy.health.current_health <= 0:
+			continue
+		if best == null or enemy.health.max_health > best.health.max_health:
+			best = enemy
+	return best
+
+
 ## Guarda um retrato. [param enemies]: número ->
 ## { pos, animation, serial, flags, health, windup, aim }.
 func push(tick: int, enemies: Dictionary) -> void:

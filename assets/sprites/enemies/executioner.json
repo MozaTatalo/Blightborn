@@ -8,7 +8,7 @@
 		186
 	],
 	"directions": 1,
-	"columns": 89,
+	"columns": 107,
 	"animations": {
 		"idle": {
 			"start": 0,
@@ -58,45 +58,69 @@
 			"fps": 10,
 			"loop": false
 		},
-		"lurk": {
+		"hoist": {
 			"start": 53,
+			"count": 2,
+			"fps": 8,
+			"loop": false
+		},
+		"hoist_hold": {
+			"start": 55,
+			"count": 5,
+			"fps": 6,
+			"loop": true
+		},
+		"lurk": {
+			"start": 60,
 			"count": 4,
 			"fps": 2,
 			"loop": true
 		},
+		"rage": {
+			"start": 64,
+			"count": 8,
+			"fps": 7,
+			"loop": false
+		},
 		"raise": {
-			"start": 57,
+			"start": 72,
 			"count": 8,
 			"fps": 7,
 			"loop": false
 		},
 		"slam_recover": {
-			"start": 65,
+			"start": 80,
 			"count": 5,
 			"fps": 7,
 			"loop": false
 		},
 		"slam_strike": {
-			"start": 70,
+			"start": 85,
 			"count": 2,
 			"fps": 14,
 			"loop": false
 		},
 		"slam_windup": {
-			"start": 72,
+			"start": 87,
 			"count": 5,
 			"fps": 6,
 			"loop": false
 		},
 		"spit_mid": {
-			"start": 77,
+			"start": 92,
 			"count": 4,
 			"fps": 12,
 			"loop": false
 		},
 		"spit_windup": {
-			"start": 81,
+			"start": 96,
 			"count": 8,
+			"fps": 10,
+			"loop": false
+		},
+		"yank": {
+			"start": 104,
+			"count": 3,
 			"fps": 10,
 			"loop": false
 		}

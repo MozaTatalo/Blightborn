@@ -22,6 +22,9 @@ const PULL_ANIMATION := &"spit_mid"
 ## O laço arrasta até esta distância (px) dos pés dele: ao alcance do machado.
 const PULL_STOP := 58.0
 const HANG_ANIMATION := &"hang"
+## Enforcar (fase 2 do Carrasco): ergue o herói pela corda, segura no alto
+## e dá o tranco. Desenhos da corda em [NooseRope].
+const HOIST_ANIMATIONS: Array[StringName] = [&"hoist", &"hoist_hold", &"yank"]
 
 ## A última animação pedida ([method play_animation]).
 var animation_now: StringName = &""
@@ -50,6 +53,10 @@ const LEAP_MARGIN := 26.0
 @export var faction: StringName = &"plague"
 ## Voz: qual jogo de sons ele usa (ver [EnemySounds]).
 @export var voice: StringName = &"husk"
+## Falas (chefes): o jogo de frases de [BossBarks]; vazio = calado. E a
+## altura da cabeça, de onde a frase sobe.
+@export var barks: StringName = &""
+@export var bark_head: float = 150.0
 
 ## Quanto dura o nascer (sair do chão). Invulnerável e inofensivo nesse tempo.
 @export var spawn_time: float = 0.8
@@ -116,6 +123,11 @@ const LEAP_MARGIN := 26.0
 ## Repertório de golpes, do mais curto ao mais longo ([EnemyMove]). Vazio =
 ## um golpe só, feito dos números acima (chefes).
 @export var moves: Array[EnemyMove] = []
+## Virada de fase (chefes): ao cair abaixo de [member rage_below] da vida
+## pela primeira vez, larga o que fazia e faz este golpe (o Carrasco aponta
+## e os olhos acendem: começa a fase 2). Vazio = sem virada.
+@export var rage_move: EnemyMove
+@export_range(0.0, 1.0, 0.05) var rage_below: float = 0.5
 ## Temperamento: os pesos com que o [EnemyBrain] decide onde ficar. Vazio =
 ## perseguição simples (sem cabeça).
 @export var temper: EnemyTemper
@@ -224,6 +236,17 @@ var thrown_by: Enemy
 ## para sempre. INF = sem limite.
 var fall_floor: float = INF
 
+## Enforcar ([member EnemyMove.special] &"hang"): o laço desta vez pendura
+## quem pegar. [member noose_throw] vale do arremesso até o fim do golpe;
+## [member noose_victim] é quem a corda pegou (só um por vez) e
+## [member noose_outcome] diz como o último enforcamento acabou
+## (ver [member HangedState.outcome]).
+var noose_throw: bool = false
+var noose_victim: Hero
+var noose_outcome: StringName = &""
+## Já virou de fase ([member rage_move]).
+var raged: bool = false
+
 ## Boneco: só mostra o que o servidor manda (ver [method make_puppet]).
 var puppet: bool = false
 ## Herói que deu o último golpe (quem leva o crédito do abate).
@@ -271,6 +294,8 @@ func make_puppet() -> void:
 
 
 func _ready() -> void:
+	if barks != &"":
+		BossBarks.attach(self, barks, bark_head)
 	if puppet:
 		hurtbox.hit_received.connect(_on_hit_received)
 		hitbox.aim(facing)
@@ -774,6 +799,8 @@ func play_animation(animation: StringName) -> void:
 		LassoRope.attach(self)
 	if animation == HANG_ANIMATION and not has_node(^"HangRope"):
 		HangRope.attach(self)
+	if animation in HOIST_ANIMATIONS and not has_node(^"NooseRope"):
+		NooseRope.attach(self)
 
 
 ## Está com o laço esticado agora? Quem apanha nessa hora é puxado para ele
@@ -794,6 +821,37 @@ func cut_down() -> void:
 
 func is_pulling() -> bool:
 	return pull_speed > 0.0 and animation_now == PULL_ANIMATION
+
+
+## Até onde o laço arrasta (px à frente dos pés): no Enforcar, até embaixo
+## do punho estendido ([constant NooseRope.HANG_X]).
+func pull_stop() -> float:
+	return NooseRope.HANG_X if noose_throw else PULL_STOP
+
+
+## O laço que está no ar agora enforca quem pegar (e ainda não pegou ninguém)?
+func hangs() -> bool:
+	return noose_throw and noose_victim == null and is_pulling()
+
+
+## A corda do Enforcar pegou [param hero]: primeiro ele é arrastado até a
+## frente (como no laço comum), depois erguido ([member EnemyAttackState]).
+func noose_caught(hero: Hero) -> void:
+	noose_victim = hero
+	noose_outcome = &""
+
+
+## O enforcado saiu da corda (cortada, largada, tranco, morte...).
+func noose_released(hero: Hero, outcome: StringName) -> void:
+	if hero != noose_victim:
+		return
+	noose_victim = null
+	noose_outcome = outcome if outcome != &"" else &"dropped"
+
+
+## Está segurando alguém pendurado na corda agora?
+func is_hoisting() -> bool:
+	return animation_now in HOIST_ANIMATIONS
 
 
 # --- Reações a componentes --------------------------------------------------
@@ -844,6 +902,8 @@ func _on_damaged(amount: int, source: Node) -> void:
 	last_hit_crit = 0
 	if health.is_dead:
 		return
+	if _try_rage():
+		return
 	if is_hanging():
 		# Pendurado apanha sem reagir: nem tranco, nem tombo, nem arrasto.
 		last_hit_displace = null
@@ -872,6 +932,23 @@ func _on_damaged(amount: int, source: Node) -> void:
 	var holds_poise := not heavy and (unflinching or (poise_while_attacking and state == &"Attack"))
 	if not holds_poise:
 		state_machine.transition_to(&"Stagger")
+
+
+## Caiu abaixo de [member rage_below]: começa a virada de fase, por cima do
+## que estiver fazendo (menos nascer e cair).
+func _try_rage() -> bool:
+	if rage_move == null or raged or puppet:
+		return false
+	if float(health.current_health) / float(health.max_health) >= rage_below:
+		return false
+	var state := state_machine.get_current_state_name()
+	if state in [&"Spawn", &"Dead", &"Knockdown"]:
+		return false
+	raged = true
+	last_hit_displace = null
+	last_hit_knockdown = false
+	state_machine.transition_to(&"Attack", {"move": rage_move})
+	return true
 
 
 ## Soma o golpe no limite de golpes no ar. Verdadeiro quando o golpe não deve
