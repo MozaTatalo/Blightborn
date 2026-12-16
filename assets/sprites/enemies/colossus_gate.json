@@ -8,7 +8,7 @@
 		207
 	],
 	"directions": 1,
-	"columns": 114,
+	"columns": 115,
 	"animations": {
 		"idle": {
 			"start": 0,
@@ -78,54 +78,54 @@
 		},
 		"quake_windup": {
 			"start": 67,
-			"count": 4,
+			"count": 5,
 			"fps": 8,
 			"loop": false
 		},
 		"rage": {
-			"start": 71,
+			"start": 72,
 			"count": 11,
 			"fps": 7,
 			"loop": false
 		},
 		"ram_recover": {
-			"start": 82,
+			"start": 83,
 			"count": 3,
 			"fps": 8,
 			"loop": false
 		},
 		"ram_strike": {
-			"start": 85,
+			"start": 86,
 			"count": 6,
 			"fps": 12,
 			"loop": false
 		},
 		"ram_windup": {
-			"start": 91,
+			"start": 92,
 			"count": 3,
 			"fps": 8,
 			"loop": false
 		},
 		"slam_recover": {
-			"start": 94,
+			"start": 95,
 			"count": 3,
 			"fps": 7,
 			"loop": false
 		},
 		"slam_strike": {
-			"start": 97,
+			"start": 98,
 			"count": 2,
 			"fps": 14,
 			"loop": false
 		},
 		"slam_windup": {
-			"start": 99,
+			"start": 100,
 			"count": 7,
 			"fps": 9,
 			"loop": false
 		},
 		"stuck": {
-			"start": 106,
+			"start": 107,
 			"count": 8,
 			"fps": 9,
 			"loop": false
@@ -141,9 +141,9 @@
 		],
 		"quake_strike": [
 			-10,
-			-168,
-			88,
-			179
+			-148,
+			101,
+			161
 		],
 		"ram_strike": [
 			-10,

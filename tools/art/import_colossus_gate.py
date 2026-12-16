@@ -58,9 +58,9 @@ ANIMATIONS = {
     "ram_strike": ("g_ram", [3, 4, 5, 6, 7, 8], {"fps": 12}),
     "ram_recover": ("g_ram", [2, 1, 0], {"fps": 8, "loop": False}),
     "stuck": ("g_stuck", range(1, 9), {"fps": 9}),
-    "quake_windup": ("g_slam", [1, 2, 3, 4], {"fps": 8, "loop": False}),
-    "quake_strike": ("g_slam", [5, 6], {"fps": 14, "loop": False}),
-    "quake_recover": ("g_slam", [7, 8, 9, 10, 12], {"fps": 7, "loop": False}),
+    "quake_windup": ("g_slam", [1, 2, 3, 4, 5], {"fps": 8, "loop": False}),
+    "quake_strike": ("g_slam", [6, 7], {"fps": 14, "loop": False}),
+    "quake_recover": ("g_slam", [8, 9, 10, 11, 12], {"fps": 7, "loop": False}),
     "dead": ("dead", range(13), {"fps": 9, "loop": False}),
 }
 #: A pose de partida de cada pasta (para encaixar): None = o "idle".
