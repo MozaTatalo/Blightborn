@@ -5,6 +5,7 @@
 [resource]
 script = ExtResource("1_move")
 id = &"lasso"
+health_above = 0.5
 special = &"lasso"
 hold_pose = true
 min_range = 130.0

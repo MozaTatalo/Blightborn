@@ -18,11 +18,36 @@ Espera pendurado pela própria forca (`lurk`). Com um herói a 300 px corta a co
 | Ceifada | `executioner_spin` (+ `_rage`, dupla abaixo de metade da vida) | Leva o machado para trás, baixo, e **varre o chão** avançando. A área é rente ao chão (42 px de altura). | Pular por cima ou esquivar através. |
 | Machadada | `executioner_cleave` | Machado de cima para baixo (1,7x), lento. | Sair da frente; a recuperação é longa. |
 | Laço | `executioner_lasso` | De 130 a 300 px: tira a forca do pescoço, gira e arremessa. Quem ela pega é **arrastado até a frente dele** (58 px, ao alcance do machado). | Pular, esquivar ou ficar colado nele. |
+| Enforcar (fase 2) | `executioner_noose` | Abaixo de metade da vida, no lugar do Laço: pendura quem pegar. Ver [[#Fase 2: o Enforcar]]. | Z corta a corda; companheiro bate na corda. |
 | Sentença | `executioner_sentence` | Aponta e julga (1,4 s): **solta os condenados que ainda pendem das forcas** ([[#Condenados]]). Só sai com alguém na corda. | Matar os condenados na corda antes; ou 50 de dano nele na antecipação interrompe. |
 
 ### A corda do laço
 
 Na animação ele arremessa a forca; da mão em diante a corda é do jogo (`LassoRope`, `src/combat/lasso_rope.gd`): uma linha esticada da mão até quem foi pego, com a laçada apertada em volta, que encurta conforme o herói é arrastado. Se erra, a ponta voa até o fim do alcance; depois de soltar, cai frouxa aos pés dele. Só desenho, nasce com a animação `spit_mid`, nada viaja pela rede. O arrasto é o estado Hurt do herói com `speed` e `stop_x` (não freia até chegar).
+
+## Fase 2: o Enforcar
+
+Abaixo de metade da vida, na primeira vez que apanha, ele **vira de fase** (`rage_move` = `executioner_rage`, animação `rage`, a pose da Sentença com os olhos roxos acendendo, efeito `exe_rage_eyes`): 1,2 s sem apanhar, e fala. Daí em diante o Laço comum sai do repertório (`health_above 0.5`) e entra o **Enforcar** (`executioner_noose`, special `&"hang"`, espera 10 s).
+
+1. Arremessa a corda como no Laço. Quem ela pega é arrastado até embaixo do punho dele (`NooseRope.HANG_X`, 81 px à frente).
+2. Ele estende o braço e ergue o herói pela corda (`hoist`, depois `hoist_hold` em laço): o herói fica pendurado no estado `Hanged` (`src/actors/heroes/states/hanged_state.gd`), 26 px acima do chão (corda curta à vista entre o punho e o pescoço), sem controle, sem apanhar de mais nada, perdendo 7% da vida por segundo (o aperto sozinho não mata).
+3. Saídas:
+   - **sozinho:** cada Z é um corte na corda (`hanged_cut`); 4 cortes e ela arrebenta (uns 1,3 s);
+   - **companheiro:** a corda tem área que apanha (`NooseRope`, só no lado que manda); cada golpe nela vale 2 cortes;
+   - **bater nele:** 80 de dano enquanto segura e ele larga (golpe pesado também o faz largar).
+   Habilidades não servem: só saem com os pés no chão.
+4. Corda arrebentada ou largada: o herói cai de pé, com 0,6 s de piedade, e o Carrasco fica **1,5 s atordoado** (janela do grupo).
+5. Ninguém soltou em 3,5 s: **o tranco** (`yank`). 1,6x o dano dele e o herói vai ao chão.
+
+Na rede: `Hanged` é estado que o servidor põe à força no cliente (`FORCIBLE`); os cortes do próprio enforcado são previstos (mesmas teclas nos dois lados); o resto chega pelo estado oficial. Rede versão 84.
+
+- Arte: `python tools/art/import_executioner.py` (`hoist` dos brutos `pixellab_raw/executioner/hoist`, tela 256 cortada para 224, corda desenhada cortada abaixo do punho) e `python tools/art/import_hanged_hero.py` (Aurélio `hanged`/`hanged_cut`, alinhados pelo nó da corda; fica um toco de 6 px acima do nó), depois `pack_frames.py` das duas folhas.
+- Teste: `tools/tests/executioner_noose.gd` (virada, cortar sozinho, tranco, companheiro, bater nele). Robô online: `--net-bot=far` (fica a 200 px e corta a corda) ou `victim` (espera o tranco), com `{"do":"debug_stage","boss_hp":0.45}` depois do `raid_go` (só no servidor desta máquina: pula para a sala do chefe).
+
+## Efeitos e falas
+
+- Efeitos (PixelLab VFX, artista lite, brutos em `tools/art/pixellab_raw/executioner_fx`): `exe_rage_eyes` (olhos na virada), `exe_cleave_chips` (lascas de pedra na machadada), `rope_fray` (fios da corda a cada corte e quando arrebenta).
+- Falas (`src/actors/enemies/boss_barks.gd`, `barks = &"executioner"`): frase curta que sobe por cima da cabeça, sem som, disparada pela animação (entrada, Sentença, virada, Enforcar, corda cortada, tranco, morte). **Texto provisório: o Italo escreve as definitivas.**
 
 ## Condenados
 
@@ -42,4 +67,4 @@ Quatro Carcaças pendem das forcas do Cadafalso desde o começo (`RoomLayout.add
 
 ## Falta
 
-Fase 2 (enforcar um jogador), efeitos e falas. Sons ficam para depois.
+Texto definitivo das falas (Italo). Sons ficam para depois.

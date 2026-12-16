@@ -221,6 +221,14 @@
     "climb_top_down": {
       "fps": 12,
       "loop": false
+    },
+    "hanged": {
+      "fps": 8,
+      "loop": true
+    },
+    "hanged_cut": {
+      "fps": 20,
+      "loop": false
     }
   }
 }
