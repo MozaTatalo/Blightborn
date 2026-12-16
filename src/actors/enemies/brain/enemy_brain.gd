@@ -178,6 +178,10 @@ func _rate(move: EnemyMove, distance: float) -> float:
 	# Levantar os mortos: sozinho quer muito; com lacaios vivos, não.
 	if move.special == &"raise_dead":
 		score += 0.8 if _allies == 0 else -0.6 * _allies
+	# Laço: com o bando vivo, puxa o alvo para o meio dele; e é a resposta
+	# para quem se cura de longe.
+	if move.special == &"lasso" or move.special == &"hang":
+		score += (0.3 if _allies > 0 else 0.0) + (0.6 if eager() else 0.0)
 	# Alvo acabou de se curar: o golpe mais rápido.
 	if eager():
 		score += 0.5 / maxf(move.windup_scale, 0.3) - (0.6 if move.special == &"raise_dead" else 0.0)
@@ -191,7 +195,8 @@ func _count_allies() -> int:
 	var count := 0
 	for node: Node in Scope.nodes(_enemy, &"enemies"):
 		var ally := node as Enemy
-		if ally != null and ally != _enemy and ally.faction == _enemy.faction and not ally.health.is_dead:
+		if ally != null and ally != _enemy and ally.faction == _enemy.faction and not ally.health.is_dead \
+				and not ally.is_hanging():
 			count += 1
 	return count
 

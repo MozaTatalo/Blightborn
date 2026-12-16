@@ -46,15 +46,15 @@ PIXELLAB_LACY = ("hang_", "ivy")
 ## Redução de cada peça do PixelLab (1.0 = como veio). As peças saem do
 ## PixelLab grandes; as que precisam caber no castelo são reduzidas aqui.
 PIXELLAB_SCALE = {
-    "cell_bars": 0.9, "hanged_man": 0.8, "chopping_block": 0.6, "gallows_lever": 0.7,
+    "cell_bars": 0.9, "hanged_man": 1.0, "chopping_block": 0.7, "gallows_lever": 0.7,
     "body_pile": 0.8, "corpse_cart": 0.75,
     "stall_0": 0.7, "stall_1": 0.7, "stall_2": 0.7, "well": 0.62, "altar": 0.55,
     "war_board": 0.5, "cart": 0.6, "laundry": 0.6, "cauldron": 0.7, "sacks": 0.6,
     "anvil": 0.55, "barrel": 0.5, "grave_cross": 0.6, "bedroll": 0.6, "statue": 0.65,
     "brazier": 0.5, "beacon": 0.55, "banner_war": 0.8, "banner_furled": 0.8,
     "bell_frame": 0.62, "bell": 0.62,
-    "tombstones": 0.5, "dead_tree": 0.9, "buttress": 0.72, "ivy": 0.6, "palisade_patch": 0.62,
-    "weapon_rack": 0.45, "camp_table": 0.42, "gibbet": 0.62, "crate_stack": 0.42, "gate_tower": 0.84, "gate_tower_out": 0.84, "tower_hoarding": 0.84, "tower_crest": 0.84,
+    "tombstones": 0.5, "dead_tree": 0.9, "dead_tree_side": 0.9, "buttress": 0.72, "ivy": 0.6, "palisade_patch": 0.62,
+    "weapon_rack": 0.45, "camp_table": 0.42, "gibbet": 0.62, "gibbet_bare": 0.62, "crate_stack": 0.42, "gate_tower": 0.84, "gate_tower_out": 0.84, "tower_hoarding": 0.84, "tower_crest": 0.84, "chapel_ruin": 0.9,
     "training_dummy": 0.45, "training_dummy_a": 0.45, "stake_skull": 0.5, "stake_body": 0.55,
     "grave_tilted": 0.4, "rubble_1": 0.4, "grave_fill": 0.75,
     "gate_cistern": 0.8, "gate_raid": 0.8, "gate_raid_shut": 0.8, "gate_colossus": 0.9, "gate_nave": 0.9, "rock_rubble": 0.5, "rock_slope": 1.2, "gate_skulls": 0.9, "crypt_hatch": 0.8, "trapdoor": 0.6,
@@ -63,13 +63,13 @@ PIXELLAB_SCALE = {
 }
 ## Quantas linhas da base de cada peça ficam enterradas atrás do piso. O
 ## Italo quer as peças inteiras, apoiadas em cima da linha do piso (0).
-PIXELLAB_SINK: dict[str, int] = {}
+PIXELLAB_SINK: dict[str, int] = {"dead_tree": 5, "dead_tree_side": 11}
 PIXELLAB_SINK_DEFAULT = 0
 ## Peças que vieram do PixelLab com a base torta (estacas e pontas de corda
 ## abaixo do corpo, pedestal em leve perspectiva): o que sobra abaixo da
 ## primeira linha "cheia" é cortado, para a base ficar reta sobre o piso.
 CORPSE_SINK = 2
-PIXELLAB_FLAT_BASE = {"body_pile", "corpse_cart", "corpse_peasant_a", "corpse_peasant_b", "corpse_guard_a", "corpse_guard_b", "corpse_woman_a", "corpse_woman_b", "corpse_smith_a", "corpse_smith_b", "corpse_elder_a", "corpse_elder_b", "corpse_washer_a", "corpse_washer_b", "corpse_archer_a", "corpse_archer_b", "tent", "tent_b", "pavilion", "statue", "rubble_1", "grave_tilted", "grave_fill"}
+PIXELLAB_FLAT_BASE = {"body_pile", "corpse_cart", "corpse_peasant_a", "corpse_peasant_b", "corpse_guard_a", "corpse_guard_b", "corpse_woman_a", "corpse_woman_b", "corpse_smith_a", "corpse_smith_b", "corpse_elder_a", "corpse_elder_b", "corpse_washer_a", "corpse_washer_b", "corpse_archer_a", "corpse_archer_b", "tent", "tent_front", "tent_b", "pavilion", "statue", "rubble_1", "grave_tilted", "grave_fill", "chapel_ruin"}
 PIXELLAB_FLAT_MAX = 12
 
 

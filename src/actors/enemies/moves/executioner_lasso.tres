@@ -5,6 +5,7 @@
 [resource]
 script = ExtResource("1_move")
 id = &"lasso"
+health_above = 0.5
 special = &"lasso"
 hold_pose = true
 min_range = 130.0
@@ -12,7 +13,7 @@ max_range = 300.0
 height = 40.0
 engage = 220.0
 cooldown = 7.0
-windup_scale = 1.1
-active = 0.28
+windup_scale = 1.4
+active = 0.32
 recovery_scale = 0.7
 damage_scale = 0.5

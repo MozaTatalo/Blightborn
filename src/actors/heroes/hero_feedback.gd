@@ -158,6 +158,14 @@ func damaged(amount: int, knock_dir: Vector2) -> void:
 	Vfx.damage_number(_hero.global_position, amount, Color(0.95, 0.25, 0.2), true)
 
 
+## Enforcado: um corte na corda acima da cabeça.
+func noose_cut() -> void:
+	if muted:
+		return
+	var side := -1.0 if _hero.facing.x < 0.0 else 1.0
+	Vfx.rope_snap(_hero.drawn_position() + Vector2(0.0, -HangedState.NECK_HEIGHT - HangedState.ROPE_STUB - 2.0), side)
+
+
 ## Derrubado: o corpo bateu de costas no chão.
 func knocked_down() -> void:
 	if muted:

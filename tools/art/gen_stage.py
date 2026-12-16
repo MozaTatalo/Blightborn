@@ -369,7 +369,11 @@ def main(preview_dir=None) -> None:
     save_png(backwall(), OUT / "backwall.png")
     save_json({
         "period": PERIOD,
-        "floors": {"stone": "floor_stone.png", "earth": "floor_earth.png"},
+        "floors": {"stone": "floor_stone.png", "earth": "floor_earth.png", "soil": "floor_soil.png"},
+        # A terra de fora da muralha (gen_soil.py): recheio próprio no lugar da
+        # alvenaria e capim passando da linha do chão.
+        "fills": {"soil": "fill_soil.png"},
+        "lips": {"soil": "lip_soil.png"},
     }, OUT / "stage.json")
 
 

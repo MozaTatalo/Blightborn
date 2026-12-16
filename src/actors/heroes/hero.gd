@@ -92,6 +92,8 @@ const EMOTE_ACTIONS: Array[StringName] = [&"emote_1", &"emote_2", &"emote_3", &"
 const LANTERN_Y := -28.0
 ## Segundos sem apanhar até a Recuperação de HP voltar a curar.
 const REGEN_PAUSE := 5.0
+## Tranco do Enforcar: dano como múltiplo do dano do Carrasco (provisório).
+const YANK_DAMAGE := 1.6
 
 ## Códigos dos golpes direcionais: os lados (dois toques) são -1 e +1;
 ## cima e baixo são a seta segurada ao atacar.
@@ -196,6 +198,8 @@ var afterimage_time: float = 0.0
 ## Habilidades como a Pira da Vila pulam só na tela: o corpo fica no chão
 ## onde começou, então não sobe em plataforma nem muda de andar.
 var lift: float = 0.0
+## A última animação pedida ([method play_animation]).
+var animation_now: StringName = &""
 var lift_speed: float = 0.0
 ## Segundos já passados na próxima animação pedida (o mergulho pousa direto
 ## no quadro do impacto). Quem pede a animação define e zera em seguida.
@@ -577,7 +581,24 @@ func strike_box(animation: StringName) -> Rect2:
 
 
 func play_animation(animation: StringName) -> void:
+	animation_now = animation
 	animation_requested.emit(animation)
+
+
+## Pendurado pela corda do Carrasco (vale também no boneco dos outros jogadores).
+func is_hanged() -> bool:
+	return animation_now == &"hanged" or animation_now == &"hanged_cut"
+
+
+## O tranco do Enforcar: ninguém soltou a tempo. Dano pesado e vai ao chão.
+## Só quem manda na vida tira o dano; no cliente só cai (a vida chega do servidor).
+func yank_noose(holder: Enemy) -> void:
+	if gains_mana and holder != null and is_instance_valid(holder):
+		_knockdown_hit = true
+		health.take_damage(roundi(holder.attack_damage * YANK_DAMAGE), holder)
+		if state_machine.get_current_state_name() != &"Hanged":
+			return
+	state_machine.transition_to(&"Knockdown", {"knockback_dir": -facing})
 
 
 func can_dodge() -> bool:
@@ -968,10 +989,16 @@ func _on_damaged(amount: int, source: Node) -> void:
 	if unstoppable:
 		grant_mercy(hurt_mercy)
 		return
+	# Enforcar (fase 2 do Carrasco): a corda é a mesma do laço, mas depois
+	# de arrastado o herói é erguido por ele (ver [HangedState]).
+	if source is Enemy and (source as Enemy).hangs():
+		(source as Enemy).noose_caught(self)
 	# Laço do Carrasco: em vez de empurrar, puxa para os pés dele.
 	if source is Enemy and (source as Enemy).is_pulling():
 		grant_mercy(hurt_mercy)
-		state_machine.transition_to(&"Hurt", {"knockback_dir": -knock_dir, "speed": (source as Enemy).pull_speed})
+		var puller := source as Enemy
+		var stop := puller.global_position.x + signf(global_position.x - puller.global_position.x) * puller.pull_stop()
+		state_machine.transition_to(&"Hurt", {"knockback_dir": -knock_dir, "speed": puller.pull_speed, "stop_x": stop})
 		return
 	# Golpe no ar ou golpe que derruba: cai de costas e levanta, sem apanhar
 	# nesse tempo (a piedade só conta depois de ficar de pé).

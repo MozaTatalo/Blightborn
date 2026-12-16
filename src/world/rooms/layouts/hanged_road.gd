@@ -32,7 +32,7 @@ static func build() -> RoomLayout:
 	room.title = "Arredores da Muralha"
 	room.subtitle = "ninguém voltou para tirar os corpos"
 	room.size = SIZE
-	room.floor = &"earth"
+	room.floor = &"soil"
 	room.open_sky = true
 	room.vista = &"approach"
 	room.darkness = Color(0.6, 0.62, 0.72)

@@ -12,7 +12,7 @@ const SHADER := preload("res://assets/shaders/prop_sway.gdshader")
 ## (px) e ritmo. Pano é mais rápido que corrente; corda longa, mais lenta.
 const TABLE: Dictionary[StringName, Dictionary] = {
 	&"gibbet": {"rect": Rect2(28, 14, 32, 86), "reach": 2.0, "pace": 1.1},
-	&"hanged_man": {"rect": Rect2(0, 0, 22, 238), "reach": 3.0, "pace": 0.7},
+	&"hanged_man": {"rect": Rect2(0, 0, 40, 238), "reach": 3.0, "pace": 0.7},
 	&"gallows_tall": {"rect": Rect2(134, 40, 22, 66), "reach": 2.0, "pace": 1.0},
 	&"pennant": {"rect": Rect2(0, 6, 33, 57), "reach": 1.6, "pace": 1.9},
 	&"laundry": {"rect": Rect2(16, 12, 54, 40), "reach": 1.6, "pace": 1.8},

@@ -32,7 +32,7 @@ static func build() -> RoomLayout:
 	room.title = "Cemitério"
 	room.subtitle = "enterraram gente que ainda respirava"
 	room.size = SIZE
-	room.floor = &"earth"
+	room.floor = &"soil"
 	room.open_sky = true
 	room.weather = &"fireflies"
 	room.fog = 0.36
@@ -86,8 +86,7 @@ static func build() -> RoomLayout:
 	room.add_prop(&"grave_cross", 1530.0, STEP)
 	room.add_prop(&"grave_slab", 1610.0)
 	room.add_prop(&"grave_tilted", 1690.0)
-	room.add_prop(&"grave_cross", 1760.0, STEP)
-	room.add_prop(&"dead_tree_0", 1780.0)
+	room.add_prop(&"dead_tree_side", 1770.0, STEP)
 	room.add_prop(&"tombstones", 1960.0)
 	room.add_prop(&"candles", 2120.0, TIER * 2.0)
 	room.add_prop(&"wall_mid_0", 1100.0)
@@ -101,7 +100,7 @@ static func build() -> RoomLayout:
 	room.add_prop(&"dead_tree_1", 600.0, STEP)
 	room.add_prop(&"stake_skull", 480.0)
 	room.add_prop(&"grave_tilted", 360.0)
-	room.add_prop(&"chapel_wall", 210.0)
+	room.add_prop(&"chapel_ruin", 236.0)
 	room.add_prop(&"brazier", 120.0)
 	room.scatter(rng, SCATTER, 12.0, 556.0, 10)
 	room.scatter(rng, SCATTER, 560.0, 900.0, 6, STEP)

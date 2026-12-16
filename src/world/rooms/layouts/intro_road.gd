@@ -24,7 +24,7 @@ static func build() -> RoomLayout:
 	room.title = "A Estrada"
 	room.subtitle = "os mortos daqui não ficam deitados"
 	room.size = SIZE
-	room.floor = &"earth"
+	room.floor = &"soil"
 	room.open_sky = true
 	room.vista = &"road"
 	room.darkness = Color(0.56, 0.57, 0.68)

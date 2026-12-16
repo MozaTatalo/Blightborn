@@ -90,6 +90,26 @@ func floor_texture(floor_name: StringName) -> Texture2D:
 	return _floor_textures[floor_name]
 
 
+## Recheio próprio dos maciços de chão de [param floor_name] (a terra de
+## fora da muralha), ou null: aí o recheio é a alvenaria de sempre.
+func floor_fill(floor_name: StringName) -> Texture2D:
+	return _stage_texture(&"fills", floor_name)
+
+
+## Faixa que passa da linha do chão para cima (capim seco), ou null.
+func floor_lip(floor_name: StringName) -> Texture2D:
+	return _stage_texture(&"lips", floor_name)
+
+
+func _stage_texture(group: StringName, floor_name: StringName) -> Texture2D:
+	var key := StringName("%s/%s" % [group, floor_name])
+	if not _floor_textures.has(key):
+		var files: Dictionary = _stage.get(String(group), {})
+		var file := str(files.get(String(floor_name), ""))
+		_floor_textures[key] = load(STAGE + file) as Texture2D if not file.is_empty() else null
+	return _floor_textures[key]
+
+
 func floor_period() -> float:
 	return float(_stage.get("period", 256))
 

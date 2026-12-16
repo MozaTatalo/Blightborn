@@ -42,7 +42,7 @@ static func _hall(mission: MissionData, stage: int, title: String, subtitle: Str
 static func _yard(mission: MissionData, stage: int, rng: RandomNumberGenerator) -> RoomLayout:
 	var size := Vector2(1400.0, 440.0)
 	var room := MissionRooms.frame(mission, stage, "O Adro", "enterravam aqui quem não cabia lá dentro", size)
-	room.floor = &"earth"
+	room.floor = &"soil"
 	room.open_sky = true
 	room.darkness = Color(0.58, 0.6, 0.7)
 	room.add_ground(0.0, size.x)
@@ -80,8 +80,10 @@ static func _narthex(mission: MissionData, stage: int, rng: RandomNumberGenerato
 	room.add_prop(&"brazier", 80.0)
 	room.add_prop(&"pillar", 200.0)
 	room.add_prop(&"pillar", 470.0)
-	room.add_prop(&"candles", 600.0, step)
-	room.add_prop(&"statue", 750.0, step)
+	# A santa fica fora de baixo da tábua (que passava na frente dela).
+	room.add_prop(&"candles", 560.0, step)
+	room.add_prop(&"statue", 600.0, step)
+	room.add_prop(&"candles", 640.0, step)
 	room.add_prop(&"candles", 900.0, step)
 	room.add_prop(&"pillar", 1030.0)
 	room.add_prop(&"skull_pile", 1200.0)
@@ -193,9 +195,9 @@ static func _altar(mission: MissionData, stage: int, rng: RandomNumberGenerator)
 	room.add_prop(&"pillar", 640.0)
 	room.add_prop(&"brazier", 740.0)
 	room.add_prop(&"pillar", 840.0)
-	room.add_prop(&"candles", 930.0)
-	room.add_prop(&"altar", 985.0)
-	room.add_prop(&"statue", 1050.0)
-	room.add_prop(&"blight_large", 1070.0)
+	# O altar fica depois da ponta da tábua, encostado na parede do fundo.
+	room.add_prop(&"candles", 965.0)
+	room.add_prop(&"altar", 1045.0)
+	room.add_prop(&"blight_large", 1000.0)
 	room.scatter(rng, NAVE, 12.0, size.x - 12.0, 34)
 	return room

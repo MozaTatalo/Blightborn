@@ -7,6 +7,9 @@
 [ext_resource type="Resource" path="res://src/actors/enemies/moves/executioner_cleave.tres" id="5_cleave"]
 [ext_resource type="Resource" path="res://src/actors/enemies/moves/executioner_spin_rage.tres" id="6_spin_rage"]
 [ext_resource type="Resource" path="res://src/actors/enemies/moves/executioner_spin.tres" id="7_spin"]
+[ext_resource type="Resource" path="res://src/actors/enemies/brain/executioner_temper.tres" id="90_temper"]
+[ext_resource type="Resource" path="res://src/actors/enemies/moves/executioner_noose.tres" id="8_noose"]
+[ext_resource type="Resource" path="res://src/actors/enemies/moves/executioner_rage.tres" id="9_rage"]
 
 [sub_resource type="RectangleShape2D" id="Shape_body"]
 size = Vector2(26, 100)
@@ -15,14 +18,17 @@ size = Vector2(26, 100)
 size = Vector2(52, 142)
 
 [node name="Executioner" instance=ExtResource("1_colossus")]
-temper = null
+temper = ExtResource("90_temper")
 voice = &"digger"
+barks = &"executioner"
+bark_head = 156.0
 spawn_time = 1.5
 lurk_range = 300.0
 move_speed = 64.0
 attack_windup = 0.6
 pull_speed = 480.0
-moves = Array[ExtResource("2_move")]([ExtResource("3_sentence"), ExtResource("4_lasso"), ExtResource("5_cleave"), ExtResource("6_spin_rage"), ExtResource("7_spin")])
+moves = Array[ExtResource("2_move")]([ExtResource("3_sentence"), ExtResource("8_noose"), ExtResource("4_lasso"), ExtResource("5_cleave"), ExtResource("6_spin_rage"), ExtResource("7_spin")])
+rage_move = ExtResource("9_rage")
 attack_damage = 20
 xp_reward = 80
 
@@ -30,7 +36,10 @@ xp_reward = 80
 modulate = Color(1, 1, 1, 1)
 scale = Vector2(1, 1)
 sheet_path = "res://assets/sprites/enemies/executioner"
-animation_fx = {}
+animation_fx = {
+&"rage": [&"exe_rage_eyes", Vector2(-3, -141)],
+&"slam_strike": [&"exe_cleave_chips", Vector2(80, 0)]
+}
 spawn_lift = 60.0
 spawn_fall = Vector2(0.333, 0.417)
 

@@ -38,8 +38,10 @@ func _on_physics_frame() -> void:
 			node.queue_free()
 	if _frame == 150:
 		_boss = load("res://src/actors/enemies/husk/executioner.tscn").instantiate()
+		# Sem a entrada pela corda: o teste é dos golpes.
+		_boss.set(&"lurk_range", 0.0)
+		_boss.position = AT
 		_hero.get_parent().add_child(_boss)
-		_boss.global_position = AT
 		_boss.animation_requested.connect(_on_animation)
 		_hero.health.damaged.connect(func(_amount: int, _source: Node) -> void: _hits += 1)
 	if _frame >= STEPS:
@@ -53,7 +55,9 @@ func _on_physics_frame() -> void:
 		(_boss.get(&"_cooldowns") as Dictionary).clear()
 	if _loose > 0:
 		_loose -= 1
-		_pulled_to = minf(_pulled_to, absf(_boss.global_position.x - _hero.global_position.x))
+		# Só enquanto é arrastado: depois o Carrasco vem para cima e bate.
+		if (_hero.get(&"state_machine") as Node).call(&"get_current_state_name") == &"Hurt":
+			_pulled_to = minf(_pulled_to, absf(_boss.global_position.x - _hero.global_position.x))
 	else:
 		var gap := 60.0 if _frame < FAR_FROM else 220.0
 		_hero.global_position = Vector2(maxf(_boss.global_position.x - gap, 40.0), 0.0)
@@ -76,9 +80,10 @@ func _report() -> void:
 	print(_log)
 	print("laço puxou o herói até %.0f px" % _pulled_to)
 	var ok := true
-	for check: Array in [["giro de machado saiu", _count(&"strike") > 0], ["machadada no cepo saiu", _count(&"slam_strike") > 0],
+	for check: Array in [["ceifada saiu", _count(&"strike") > 0], ["machadada no cepo saiu", _count(&"slam_strike") > 0],
 			["acertou o herói", _hits > 0], ["sentença saiu", _count(&"raise") > 0],
-			["laço saiu", _count(&"spit_mid") > 0], ["laço puxou para perto", _pulled_to < 120.0]]:
+			["laço saiu", _count(&"spit_mid") > 0], ["laço puxou para perto", _pulled_to < 120.0],
+			["parou na frente dele, não embaixo", _pulled_to > 40.0]]:
 		print("%s %s" % ["ok   " if check[1] else "FALHA", check[0]])
 		ok = ok and check[1]
 	print("PASSOU" if ok else "FALHOU")

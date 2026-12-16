@@ -6,8 +6,9 @@ extends SceneTree
 ## 2) com 3 lacaios vivos: não levanta os mortos e fica atrás do bando.
 ##
 ## Uso: godot --headless --fixed-fps 60 -s tools/tests/boss_mind.gd
+## Outro chefe: acrescente "-- --boss=executioner" (o Carrasco).
 
-const BOSS := "res://src/actors/enemies/husk/gravedigger.tscn"
+var BOSS := "res://src/actors/enemies/husk/gravedigger.tscn"
 const HUSK := "res://src/actors/enemies/husk/husk.tscn"
 
 var _frame: int = 0
@@ -25,6 +26,9 @@ var _rear_frames: int = 0
 
 
 func _initialize() -> void:
+	for argument: String in OS.get_cmdline_user_args():
+		if argument.begins_with("--boss="):
+			BOSS = "res://src/actors/enemies/husk/%s.tscn" % argument.trim_prefix("--boss=")
 	change_scene_to_file("res://src/world/rooms/room.tscn")
 	physics_frame.connect(_on_physics_frame)
 
@@ -91,7 +95,7 @@ func _on_physics_frame() -> void:
 		for husk: Node2D in _husks:
 			husk.get(&"health").set(&"current_health", husk.get(&"health").get(&"max_health"))
 		_watch()
-		if _sequence.has(&"raise"):
+		if (_sequence.has(&"raise") or _sequence.has(&"sentence")):
 			_raised_escorted = true
 		if _boss.get(&"state_machine").call(&"get_current_state_name") == &"Chase" and _frame > 1900:
 			_rear_sum += absf(_boss.global_position.x - _hero.global_position.x)
@@ -110,8 +114,8 @@ func _report() -> void:
 		kinds[id] = true
 	var rear := _rear_sum / float(maxi(_rear_frames, 1))
 	print("1) sozinho: ", _solo)
-	print("   golpes diferentes: ", kinds.size(), " | levantou os mortos: ", kinds.has(&"raise"), " | respirou: ", _breathed)
+	print("   golpes diferentes: ", kinds.size(), " | levantou os mortos: ", (kinds.has(&"raise") or kinds.has(&"sentence")), " | respirou: ", _breathed)
 	print("2) com lacaios: ", _sequence, " | levantou os mortos: ", _raised_escorted, " | distância média: ", rear)
-	var ok := kinds.size() >= 3 and kinds.has(&"raise") and _breathed and not _raised_escorted and rear >= 130.0
+	var ok := kinds.size() >= 3 and (kinds.has(&"raise") or kinds.has(&"sentence")) and _breathed and not _raised_escorted and rear >= 130.0
 	print("OK" if ok else "FALHOU")
 	quit(0 if ok else 1)

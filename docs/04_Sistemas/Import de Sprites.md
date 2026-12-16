@@ -128,6 +128,13 @@ Padrões quando não há `meta.json`: `idle` 6 fps, `move` 10 fps, `dead` 9 fps;
 
 `"scale": 2` (opcional, ao lado de `pivot`) amplia o desenho na tela. Personagem de 64 px do PixelLab usa 2: fica com cerca de 100 px de altura, o tamanho dos outros atores, e com o mesmo grão de pixel do cenário.
 
+`"plant_feet"` (opcional) assenta no chão o pé que o PixelLab desenha flutuando. O PixelLab deixa um resto de três quartos: um pé sai 2 a 4 px mais alto que o outro e, com o mais baixo no pivô, o outro parece pairar (Italo, 2026-12-16). O montador desce esse pé até a linha do pivô esticando o cano da perna, só nas animações listadas (passada, pulo, queda e morte ficam de fora). Detalhes e campos em `tools/art/plant_feet.py`; exemplo da Carcaça:
+```json
+"plant_feet": { "zone": 4, "gap": 3, "stretch": 7, "min_width": 6,
+                "animations": ["idle", "windup", "strike", "recover", "stagger", "spit_windup", "spit_mid"] }
+```
+Regra do pivô: o pixel mais baixo dos **dois** pés parados fica na linha logo acima do pivô (`pivô.y - 1`). Ao conferir, medir cada pé separado, não só o pixel mais baixo do quadro.
+
 ### Retratos
 Rosto de cada personagem para a HUD e os diálogos: `assets/portraits/<nome>.png` (`wanderer`, `husk`, `collector`), **64×64 px**, direto na pasta (não passam pelo montador). Guia em [[Retratos e Dialogos]].
 

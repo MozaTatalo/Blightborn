@@ -35,7 +35,10 @@ var id: StringName
 var title: String = ""
 var subtitle: String = ""
 var size: Vector2 = Vector2(1280.0, 720.0)
-## Chão que cobre o terreno (ver assets/stage/stage.json).
+## Chão que cobre o terreno (ver assets/stage/stage.json): [code]&"stone"[/code]
+## (lajes), [code]&"earth"[/code] (lajes gastas com terra, pátio de castelo) ou
+## [code]&"soil"[/code] (terra batida de fora da muralha: o maciço do chão vira
+## terra com raízes e pedrinhas; lajes soltas e degraus seguem de pedra).
 var floor: StringName = &"stone"
 ## Sala a céu aberto: sem teto desenhado e com o céu de fundo.
 var open_sky: bool = false
@@ -417,6 +420,15 @@ func add_boss(spawn_id: StringName, kind: StringName, title_text: String, x: flo
 func add_summon(spawn_id: StringName, kind: StringName, x: float, height: float = 0.0) -> RoomSpawn:
 	var spawn := add_spawn(spawn_id, kind, x, height, 0.0)
 	spawn.summon = true
+	return spawn
+
+
+## Condenado pendurado numa forca: põe a forca (sem gaiola) em [param x] e o
+## morto debaixo do braço dela (ver [member RoomSpawn.hanged]).
+func add_hanged(spawn_id: StringName, kind: StringName, x: float, flip: bool = false) -> RoomSpawn:
+	add_prop(&"gibbet_bare", x, 0.0, flip)
+	var spawn := add_summon(spawn_id, kind, x + (-HangRope.HOOK.x if flip else HangRope.HOOK.x))
+	spawn.hanged = true
 	return spawn
 
 

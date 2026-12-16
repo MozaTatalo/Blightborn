@@ -156,19 +156,19 @@ static func _scaffold(mission: MissionData, stage: int, rng: RandomNumberGenerat
 	room.add_platform(300.0, 54.0, 140.0)
 	room.add_platform(860.0, 54.0, 140.0)
 	room.add_boss(&"executioner", &"executioner", "O Carrasco", 980.0)
-	# A sentença: os enforcados das forcas dos dois lados caem e levantam.
-	for slot: int in 4:
-		room.add_summon(StringName("sentenced_%d" % slot), &"husk", [220.0, 520.0, 780.0, 1080.0][slot])
+	# Os condenados: pendurados nas forcas desde o começo. A Sentença solta os
+	# que ainda pendem (caem, levantam e vêm); matar um na corda antes disso
+	# é um a menos na hora do chamado.
+	room.add_hanged(&"sentenced_0", &"husk", 220.0)
+	room.add_hanged(&"sentenced_1", &"husk", 520.0)
+	room.add_hanged(&"sentenced_2", &"husk", 780.0, true)
+	room.add_hanged(&"sentenced_3", &"husk", 1160.0)
 	room.add_prop(&"brazier", 80.0)
-	room.add_prop(&"gibbet", 220.0)
-	room.add_prop(&"gibbet", 520.0)
 	room.add_prop(&"gallows_lever", 600.0)
 	room.add_prop(&"chopping_block", 680.0)
-	room.add_prop(&"gibbet", 780.0, 0.0, true)
 	# A forca do próprio Carrasco: ele espera pendurado nela (a corda do
 	# sprite fica 12 px à esquerda dos pés; a argola, 60 px do meio da peça).
 	room.add_prop(&"gallows_tall", 1028.0, 0.0, true)
-	room.add_prop(&"gibbet", 1160.0)
 	room.add_prop(&"brazier", 1220.0)
 	room.scatter(rng, SCATTER, 12.0, size.x - 12.0, 18)
 	return room

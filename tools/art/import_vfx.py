@@ -37,6 +37,12 @@ RAMPS = {
     "spark": ["7a3410", "c8580e", "ff9a3c", "ffdc8c", "fff6d8"],
     # terra de cova (pá do Coveiro): marrons apagados, pedrisco claro no topo
     "earth": ["1a120c", "2e2016", "45301f", "5e432b", "7a5a3a", "9a7a55", "8a8478"],
+    # corda de cânhamo (laço e forca do Carrasco): mesmos tons da corda do jogo
+    "rope": ["1b130e", "45301e", "735c43", "9a7a55", "bc8944"],
+    # pedra do chão (lascas da machadada)
+    "stone": ["1c1b1f", "34323a", "4f4c55", "6e6a72", "8f8a8e", "b0aaa6"],
+    # roxo dos olhos do Carrasco (a virada de fase)
+    "violet": ["1a0a1f", "3a1440", "5e2269", "8a3a99", "b45fc7", "e0a8ef"],
 }
 
 

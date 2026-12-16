@@ -37,6 +37,10 @@ var summon: bool = false
 ## Com [member summon]: não sobe no chamado comum; é o morto que o chefe
 ## arremessa na entrada e levanta onde cair ([ThrownBody]).
 var thrown: bool = false
+## Com [member summon]: condenado. Já está na sala desde o começo, pendurado
+## na forca ([member Enemy.hanged]); o chamado do chefe o solta. Morto
+## pendurado, não volta.
+var hanged: bool = false
 ## Quantos mortos guardados sobem a cada chamado do chefe (os primeiros que
 ## não estiverem de pé). A sala guarda mais covas do que isso, para o chamado
 ## vir cheio mesmo com alguns da leva anterior ainda vivos.

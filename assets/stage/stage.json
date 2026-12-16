@@ -2,6 +2,13 @@
 	"period": 256,
 	"floors": {
 		"stone": "floor_stone.png",
-		"earth": "floor_earth.png"
+		"earth": "floor_earth.png",
+		"soil": "floor_soil.png"
+	},
+	"fills": {
+		"soil": "fill_soil.png"
+	},
+	"lips": {
+		"soil": "lip_soil.png"
 	}
 }
