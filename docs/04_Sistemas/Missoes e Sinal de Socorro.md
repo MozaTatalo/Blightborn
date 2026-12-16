@@ -33,7 +33,7 @@ Missões predefinidas, repetíveis, com objetivo e falas fixas. São o jeito de 
 |---|---|---|---|
 | Últimos Ritos | 3: O Desvio (4), A Vala Comum (6), A Pira dos Mortos | Defender a pira por 90 s (5 ondas, 15 carcaças) | 12 cinzas, 30 XP |
 | Dívida de Ossos | 4: Boca do Ossário (4), Galeria dos Nichos (6), Poço dos Novos (7), Câmara do Guardião | Chefe: O Guardião do Ossário, com 2 carcaças | 18 cinzas, 45 XP |
-| Um Corpo Só | 6: O Adro (4), O Nártex (5), A Nave Lateral (7), O Coro (6), Cripta dos Juntados (8), O Altar | Chefe: O Colosso de Carcaças | 40 cinzas, 120 XP |
+| Portão do Castelo (`castle_gate`, no lugar de Um Corpo Só desde 2026-12-16) | 5: A Ponte (8 + 2 Vigias), O Fosso (9 + 2), Casa da Guarda (9 + 2), Corredor das Lanças (10 + 3), O Portão | Chefe: O Colosso do Portão (por ora, o Colosso de Carcaças) | 40 cinzas, 120 XP |
 
 Entre parênteses, quantas carcaças cada sala tem. Conteúdo provisório: títulos, falas e prêmios estão em `src/systems/missions/mission_catalog.gd`, e as salas em `src/world/rooms/layouts/missions/`, para o Italo trocar. O Guardião do Ossário é um chefe provisório (o Colosso menor e mais claro, 360 de vida) até ter arte própria.
 

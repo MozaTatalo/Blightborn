@@ -479,4 +479,10 @@ Ordem de construção: 1) Casas do Reino e as ligações; 2) Praça do Reino, Es
 - Atalho: escada de mão do chão ao 2º patamar. 18 Carcaças, 5 Vigias; o terraço da chegada só tem um Vigia.
 
 ### Frente do Portão (`castle_front`, feito)
-- 900x300, segura, a fogueira da raid 3. Até a raid "Portão do Castelo" existir, a fogueira leva às salas antigas da nave (`one_body`), que só abre depois do Carrasco.
+- 900x300, segura, a fogueira da raid 3 (só abre depois do Carrasco).
+
+### Raid 3, Portão do Castelo (`castle_gate`, feito, provisório no chefe)
+- Tomou o lugar da raid antiga da nave (`one_body`, apagada; está no histórico do git). Salas em `layouts/missions/castle_gate_rooms.gd`.
+- 1 A Ponte (barricada, duas guaritas com Vigia no alto da torre), 2 O Fosso (desce pela escada da margem, briga no fundo de lama, sobe por lajes), 3 Casa da Guarda (salão e galeria dos besteiros), 4 Corredor das Lanças (baixo, três nichos de Vigia), 5 O Portão (sem escada, o chefe na frente da porta do castelo pregada).
+- Chefe provisório: o Colosso de Carcaças com o nome "O Colosso do Portão". O desmontável é a etapa 4.
+- Falta: os cabrestantes como objetivo da Casa da Guarda (o PixelLab não deu um de lado em 2 gerações) e a tranca do capítulo 2 (só quando o capítulo 2 existir).

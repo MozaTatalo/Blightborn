@@ -6,9 +6,7 @@ extends RefCounted
 ## raid entra.
 
 const SIZE := Vector2(900.0, 300.0)
-## Até a raid 3 ganhar as salas dela (Portão do Castelo), a fogueira leva à
-## raid antiga da nave ([code]one_body[/code]).
-const MISSION := &"one_body"
+const MISSION := &"castle_gate"
 
 
 static func build() -> RoomLayout:

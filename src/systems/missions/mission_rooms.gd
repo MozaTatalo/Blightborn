@@ -59,8 +59,8 @@ static func build(id: StringName) -> RoomLayout:
 			layout = LastRitesRooms.build(mission, stage)
 		&"tower_trial":
 			layout = TowerTrialRooms.build(mission, stage)
-		&"one_body":
-			layout = OneBodyRooms.build(mission, stage)
+		&"castle_gate":
+			layout = CastleGateRooms.build(mission, stage)
 	if layout != null:
 		layout.sealed = true
 	return layout

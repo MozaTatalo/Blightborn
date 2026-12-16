@@ -30,10 +30,10 @@ static func all() -> Array[MissionData]:
 					"Ele enforcava os condenados na porta da vila. Agora enforca quem passa, e chama de cura.",
 					"A guarda da torre foi a primeira. Suba com cuidado: nem todos ficaram na corda.",
 				]),
-			MissionData.make(&"one_body", "Um Corpo Só", "Atravesse a nave e derrube o Colosso de Carcaças",
-				6, MissionData.Goal.BOSS, 40, 120, [
-					"Na nave elas se juntaram. Muitas carcaças, um corpo só.",
-					"O caminho até ele é comprido. Se a coisa apertar, acenda o sinal: alguém do Refúgio sempre deve alguma coisa.",
+			MissionData.make(&"castle_gate", "Portão do Castelo", "Atravesse a ponte e derrube o Colosso do Portão",
+				5, MissionData.Goal.BOSS, 40, 120, [
+					"A ponte, o fosso, a casa da guarda e o corredor. No fim, o portão.",
+					"Tem alguma coisa de guarda no portão. Grande.",
 				]),
 		]
 		# Raid 1 do capítulo 1: a fogueira fica na Área do Coveiro, ao lado do Cemitério.
@@ -45,10 +45,9 @@ static func all() -> Array[MissionData]:
 		_missions[1].boss_title = "o Carrasco"
 		_missions[1].after = &"last_rites"
 		# Raid 3: a fogueira fica na Frente do Portão, no alto das Escadarias
-		# do Castelo. Por enquanto leva às salas antigas da nave; a raid do
-		# Portão do Castelo toma o lugar dela na etapa seguinte.
+		# do Castelo. Tomou o lugar da raid antiga da nave (Um Corpo Só).
 		_missions[2].fire_room = &"castle_front"
-		_missions[2].boss_title = "o Colosso"
+		_missions[2].boss_title = "o Colosso do Portão"
 		_missions[2].after = &"tower_trial"
 	return _missions
 
