@@ -12,7 +12,8 @@ extends RefCounted
 ## carrega. Não é ponto de renascer.
 ##
 ## Chega-se caindo pelo rombo da Falha na Muralha; sobe-se de volta pela
-## escada de mão do meio.
+## escada de mão do meio. A porta do leste dá nas Casas do Reino (só para
+## quem venceu o Carrasco).
 
 const SIZE := Vector2(880.0, 300.0)
 ## Vão do teto (o rombo da Falha, visto de baixo).
@@ -41,20 +42,26 @@ static func build() -> RoomLayout:
 	room.add_ladder((TOP_GAP.x + TOP_GAP.y) * 0.5, 0.0, LANDING)
 	room.add_top_exit(&"top", TOP_GAP.x, TOP_GAP.y, &"wall_breach", &"breach", "Falha na Muralha")
 	room.add_shaft_light(&"top", Color(0.72, 0.74, 0.9))
+	# A porta do leste dá nas Casas do Reino, dentro da muralha. Só passa
+	# quem já venceu o Carrasco: até lá o portão levadiço fica descido.
+	room.add_side_exit(&"east", RoomExit.Edge.RIGHT, 0.0, &"kingdom_houses", &"west", "Casas do Reino")
+	room.add_lock(&"east", &"executioner")
+	room.add_facade(MissionRooms.DOOR, SIZE.x)
+	room.add_gateway(&"east", 30.0, 68.0, false, 151.0)
 
 	# A cabana e o dormitório de um lado, a fogueira e as provisões do outro.
 	room.add_prop(&"tent_front", 112.0)
-	room.add_prop(&"weapon_rack", 616.0)
+	room.add_prop(&"weapon_rack", 590.0)
 	# O depósito do acampamento fica debaixo de um toldo de lona.
-	room.add_prop(&"canvas_shelter", 752.0)
+	room.add_prop(&"canvas_shelter", 700.0)
 	room.add_camp_fire(FIRE_X)
 	room.add_prop(&"bedroll", FIRE_X - 74.0)
 	room.add_prop(&"bedroll", FIRE_X + 78.0, 0.0, true)
-	room.add_prop(&"crate_stack", 706.0)
-	room.add_prop(&"barrel", 752.0)
-	room.add_prop(&"camp_table", 800.0)
+	room.add_prop(&"crate_stack", 660.0)
+	room.add_prop(&"barrel", 702.0)
+	room.add_prop(&"camp_table", 752.0)
 	room.add_prop(&"brazier", 40.0)
-	room.add_prop(&"brazier", SIZE.x - 30.0)
+	room.add_prop(&"brazier", 790.0)
 	room.scatter(rng, [&"pebbles_11", &"weeds_0", &"planks"] as Array[StringName], 30.0, SIZE.x - 30.0, 6)
 
 	# Os guardas: um de vigia ao pé da escada, dois junto do fogo.

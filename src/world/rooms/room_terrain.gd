@@ -91,7 +91,11 @@ func _draw() -> void:
 		var left := float(platform["x"])
 		var top := -float(platform["height"])
 		var width := float(platform["width"])
-		if platform.get("style", &"beam") == &"ledge":
+		var style: StringName = platform.get("style", &"beam")
+		if style == &"roof":
+			# Cumeeira de casa: o desenho da fachada já tem a viga.
+			continue
+		if style == &"ledge":
 			_draw_ledge(left, top, width)
 		else:
 			_draw_platform(left, top, width)

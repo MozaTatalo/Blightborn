@@ -4,7 +4,9 @@ extends RefCounted
 ## uma raid (decisão do Italo, 2026-12-06). Do Refúgio vê-se os Arredores,
 ## o Cemitério, os Túneis e o Posto Avançado; vencido o Coveiro, abre-se a
 ## Passarela da Muralha (e dela a Falha); vencido o Carrasco, as Casas do
-## Reino.
+## Reino (pela porta leste do Acampamento e pelo poço dos Túneis). Não há
+## chave nem item (Italo, 2026-12-11): é a conquista da raid. O motivo de
+## cada tranca na história é do Italo; o texto da placa mora em [method hint].
 ##
 ## Cada tranca é uma barreira física numa camada própria: o herói de quem
 ## ainda não venceu a raid colide com ela, o de quem venceu passa direto.

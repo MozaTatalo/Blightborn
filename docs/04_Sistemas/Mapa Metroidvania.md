@@ -447,3 +447,23 @@ Falta decidir:
 - [[Missoes e Sinal de Socorro]]
 - [[IA de Inimigos]]
 - [[Sistemas - Indice]]
+
+## Fechar o capítulo 1 (2026-12-16)
+
+Decisões do Italo (2026-12-11): **não há chave nem item**. Cada raid vencida abre o trecho seguinte; o motivo de cada bloqueio na história é dele (o texto da placa mora em `WorldKeys.hint`).
+
+| Vencer | Abre | Onde fica o bloqueio |
+| --- | --- | --- |
+| nada | Arredores, Cemitério, Túneis, Posto Avançado | |
+| Raid 1, o Coveiro | Passarela, Falha, Acampamento, Pé da Torre | subida do Posto para a Passarela |
+| Raid 2, o Carrasco | Casas do Reino, Praça do Reino, Escadarias, Frente do Portão | porta leste do Acampamento e poço dos Túneis |
+| Raid 3, o Colosso | capítulo 2 | portão do castelo |
+
+Ordem de construção: 1) Casas do Reino e as ligações; 2) Praça do Reino, Escadarias do Castelo e Frente do Portão (fogueira da raid 3); 3) raid 3 "Portão do Castelo" em salas; 4) o Colosso do Portão.
+
+### Casas do Reino (`kingdom_houses`, feito)
+- 3000x480, a céu aberto, vista `town` (castelo por cima dos telhados, a vila atrás).
+- Três fileiras de sobrados geminados (fachadas `house_a/b/c` do PixelLab, de frente pura, `tools/art/gen_town.py`) separadas por um beco e pelo poço dos Túneis.
+- Três alturas: rua; galeria de tábuas na frente do andar de cima (90 px, uma laje de pedra em cada ponta); cumeeira reta das `house_a` (238 px, plataforma `roof` sem desenho, escada de mão da galeria).
+- 22 Carcaças em 8 bandos, 5 Vigias (cumeeiras e pontas das galerias), 2 Saqueadores no beco.
+- Saídas: oeste para o Acampamento (porta leste dele, portão levadiço descido até vencer o Carrasco); poço no chão para a ponta leste dos Túneis (vão do teto trancado do lado dos Túneis). A ponta leste vai dar na Praça do Reino (etapa 2).

@@ -5,11 +5,10 @@ extends RefCounted
 ## trancada; ver [WorldKeys]).
 ##
 ## No alto do muro, a céu aberto, com o reino lá embaixo. No meio, o rombo:
-## o chão desabou e se vê o caminho para dentro dos muros, para as Casas do
-## Reino, fechado por uma grade até vencer o Carrasco. Por baixo das tábuas
-## desce-se ao Acampamento, o abrigo dos últimos guardas. No leste, a porta da
-## Torre do Carrasco, que dá no Pé da Torre (a fogueira da raid 2). As Casas
-## do Reino ainda não têm sala: a grade aparece fechada.
+## por baixo das tábuas desce-se ao Acampamento, o abrigo dos últimos
+## guardas, de onde sai a porta para as Casas do Reino (só depois de vencer o
+## Carrasco). No leste, a porta da Torre do Carrasco, que dá no Pé da Torre
+## (a fogueira da raid 2).
 
 const SIZE := Vector2(2200.0, 600.0)
 const TIER := 138.0
@@ -55,7 +54,7 @@ static func build() -> RoomLayout:
 	# Os dois lados do rombo ficaram tortos: um degrau de pedra de cada lado.
 	room.add_ground(BREACH.x - 120.0, BREACH.x, STEP)
 	room.add_ground(BREACH.y, BREACH.y + 120.0, STEP)
-	# Tábuas por cima do rombo: a grade das Casas do Reino fica embaixo delas.
+	# Tábuas por cima do rombo: o Acampamento fica embaixo delas.
 	room.add_platform(BREACH.x, STEP, BREACH.y - BREACH.x)
 
 	# As galerias de madeira dos vigias e a torre do Carrasco no leste.

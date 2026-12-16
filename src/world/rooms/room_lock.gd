@@ -1,7 +1,9 @@
 class_name RoomLock
 extends StaticBody2D
-## A tranca de uma passagem do mundo aberto ([WorldKeys]): uma grade de
-## ferro na boca do vão. É parede só para quem ainda não venceu a raid que a
+## A tranca de uma passagem do mundo aberto ([WorldKeys]): na porta lateral,
+## o portão levadiço das raids descido (a mesma folha do [RoomGate], por
+## cima da fachada [code]gate_raid[/code]); no vão do teto e no poço, uma
+## grade de ferro deitada. É parede só para quem ainda não venceu a raid que a
 ## abre (a barreira fica numa camada própria, que só o herói dessa conta
 ## enxerga); para quem venceu, a grade nem aparece.
 ##
@@ -16,12 +18,16 @@ var collision_only: bool = false
 var key: StringName = &""
 var _rect: Rect2
 var _across: bool = false
+## Porta lateral com fachada de portão: o pé do vão na borda da sala (x da
+## borda, y do piso). [constant Vector2.INF] = desenha a grade antiga.
+var _door_foot: Vector2 = Vector2.INF
 
 
-func setup(rect: Rect2, lock_key: StringName, across: bool) -> void:
+func setup(rect: Rect2, lock_key: StringName, across: bool, door_foot: Vector2 = Vector2.INF) -> void:
 	_rect = rect
 	key = lock_key
 	_across = across
+	_door_foot = door_foot
 	collision_layer = WorldKeys.bit(lock_key)
 	collision_mask = 0
 	var shape := CollisionShape2D.new()
@@ -50,6 +56,13 @@ func _draw() -> void:
 		var lock := Vector2(_rect.get_center().x, y + 4.0)
 		draw_rect(Rect2(lock + Vector2(-4.0, -3.0), Vector2(8.0, 8.0)), RUST)
 		draw_rect(Rect2(lock + Vector2(-3.0, -7.0), Vector2(6.0, 4.0)), IRON_LIGHT, false, 1.0)
+		return
+	if _door_foot != Vector2.INF:
+		# O portão levadiço descido, centrado na borda como a fachada.
+		var sheet := RoomGate.SHEET
+		var frame_size := Vector2(sheet.get_width() / float(RoomGate.FRAMES), sheet.get_height())
+		var corner := Vector2(roundf(_door_foot.x - frame_size.x * 0.5), _door_foot.y - frame_size.y)
+		draw_texture_rect_region(sheet, Rect2(corner, frame_size), Rect2(Vector2.ZERO, frame_size))
 		return
 	# Grade em pé na porta: barras de cima a baixo e travessas.
 	var bars := 5

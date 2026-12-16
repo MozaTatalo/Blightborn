@@ -7,14 +7,17 @@ extends RefCounted
 ## [RoomExit]). O Refúgio não é uma sala destas: é a cena do lobby, que
 ## participa do mundo pela ponta direita ([constant REFUGE_EXIT]).
 ##
-## Capítulo 1 até a Falha na Muralha (decisão do Italo, 2026-12-06). O
-## que fica além da grade só abre vencendo a raid ([WorldKeys]).
+## Capítulo 1 (decisões do Italo, 2026-12-06 e 2026-12-11). Cada raid
+## vencida abre o trecho seguinte ([WorldKeys]); não há chave nem item.
 ## [codeblock]
 ##                                    [Passarela da Muralha]--[Falha na Muralha]
 ##                                       # (grade: vencer o Coveiro)
-## [Refúgio]--[Arredores da Muralha]--[Posto Avançado]
-##                   |                      |
-## [Área do Coveiro]--[Cemitério]        [Túneis]
+##                                                          |
+##                                                   [Acampamento]--[Casas do Reino]
+##                                                          (grade: vencer o Carrasco)  |
+## [Refúgio]--[Arredores da Muralha]--[Posto Avançado]                               (poço)
+##                   |                      |                                          |
+## [Área do Coveiro]--[Cemitério]        [Túneis]------------------------------------------+
 ## [/codeblock]
 
 const REFUGE := &"refuge"
@@ -37,6 +40,7 @@ const CAMPS: Array[StringName] = [&"breach_camp"]
 
 const ROOMS: Array[StringName] = [
 	&"the_pile", &"intro_road", &"pile_gate", &"hanged_road", &"cemetery", &"gravedigger_yard", &"dry_cistern", &"ossuary", &"rampart", &"wall_breach", &"breach_camp", &"tower_foot",
+	&"kingdom_houses",
 ]
 
 
@@ -62,6 +66,8 @@ static func build(room_id: StringName, sealed: bool = false) -> RoomLayout:
 			layout = BreachCamp.build()
 		&"tower_foot":
 			layout = TowerFoot.build()
+		&"kingdom_houses":
+			layout = KingdomHouses.build()
 		&"the_pile":
 			layout = ThePile.build()
 		&"intro_road":

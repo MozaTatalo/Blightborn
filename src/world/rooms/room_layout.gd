@@ -140,7 +140,9 @@ func add_block(x: float, top: float, width: float, thickness: float = 16.0) -> v
 ## Plataforma (sobe-se pulando por baixo; baixo + pulo desce). O
 ## [param style] só muda o desenho: [code]&"beam"[/code] é a viga de madeira
 ## presa por mãos-francesas (ou encaixada na parede, se encostar numa);
-## [code]&"ledge"[/code] é uma laje de pedra saindo da parede do fundo.
+## [code]&"ledge"[/code] é uma laje de pedra saindo da parede do fundo;
+## [code]&"roof"[/code] não desenha nada: é a cumeeira de uma fachada de casa,
+## que já traz a viga no próprio desenho.
 func add_platform(x: float, height: float, width: float, style: StringName = &"beam") -> void:
 	platforms.append({"x": x, "height": height, "width": width, "style": style})
 

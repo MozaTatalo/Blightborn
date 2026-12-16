@@ -11,6 +11,9 @@ extends RefCounted
 const SIZE := Vector2(2400.0, 468.0)
 const TIER := 138.0
 const TOP_GAP := Vector2(1148.0, 1252.0)
+## O poço das Casas do Reino, na ponta leste (só para quem venceu o Carrasco).
+const KINGDOM_GAP := Vector2(2240.0, 2344.0)
+const KINGDOM_LANDING := SIZE.y - 55.0
 const SCATTER: Array[StringName] = [
 	&"bones_0", &"bones_1", &"bones_2", &"ribs", &"skull", &"skull", &"bones_1", &"pebbles_11", &"bones_0", &"ribs",
 ]
@@ -49,6 +52,12 @@ static func build() -> RoomLayout:
 	room.add_hops(2060.0, 0.0, TIER, -1.0)
 
 	room.add_top_exit(&"top", TOP_GAP.x, TOP_GAP.y, &"dry_cistern", &"pit", "Posto Avançado")
+	# Na ponta leste, o poço que sobe para dentro da muralha: uma escada de
+	# mão da saliência até o patamar debaixo da boca.
+	room.add_ladder((KINGDOM_GAP.x + KINGDOM_GAP.y) * 0.5, TIER, KINGDOM_LANDING, KINGDOM_GAP.y - KINGDOM_GAP.x + 40.0)
+	room.add_top_exit(&"kingdom", KINGDOM_GAP.x, KINGDOM_GAP.y, &"kingdom_houses", &"tunnels", "Casas do Reino")
+	room.add_lock(&"kingdom", &"executioner")
+	room.add_shaft_light(&"kingdom", Color(0.6, 0.62, 0.76))
 
 	# A torre é limpa (é a chegada); os bandos moram nas alas.
 	room.add_pack(&"west_floor", &"husk",
@@ -82,8 +91,8 @@ static func build() -> RoomLayout:
 	room.add_prop(&"blight_large", 2364.0)
 	room.add_prop(&"candles", 80.0, TIER)
 	room.add_prop(&"brazier", 200.0, TIER)
-	room.add_prop(&"candles", 2320.0, TIER)
-	room.add_prop(&"brazier", 2200.0, TIER)
+	room.add_prop(&"candles", 2376.0, TIER)
+	room.add_prop(&"brazier", 2160.0, TIER)
 	room.scatter(rng, SCATTER, 12.0, SIZE.x - 12.0, 78)
 	# Quem desceu armado para enfrentar a Mãe das Carcaças e ficou: tudo
 	# junto de uma lápide, de um pilar ou de um monte de crânios.

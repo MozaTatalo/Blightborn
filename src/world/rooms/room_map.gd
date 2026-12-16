@@ -349,7 +349,19 @@ func _build_locks() -> void:
 		lock.collision_only = collision_only
 		lock.z_index = FRONT_Z + 1
 		add_child(lock)
-		lock.setup(layout.lock_rect(exit), exit.requires, not exit.is_side())
+		var foot := Vector2.INF
+		if exit.is_side() and _has_gate_facade(exit):
+			foot = Vector2(0.0 if exit.edge == RoomExit.Edge.LEFT else layout.size.x, -exit.from)
+		lock.setup(layout.lock_rect(exit), exit.requires, not exit.is_side(), foot)
+
+
+## A porta [param exit] tem a fachada do portão levadiço das raids na borda.
+func _has_gate_facade(exit: RoomExit) -> bool:
+	var edge := 0.0 if exit.edge == RoomExit.Edge.LEFT else layout.size.x
+	for prop: Dictionary in layout.props:
+		if prop["name"] in [MissionRooms.DOOR, MissionRooms.DOOR_SHUT] and absf((prop["at"] as Vector2).x - edge) < 1.0:
+			return true
+	return false
 
 
 ## A sala foi limpa: a passagem da frente abre. [param instant]: já estava
