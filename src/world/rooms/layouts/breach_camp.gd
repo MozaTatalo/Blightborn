@@ -43,7 +43,7 @@ static func build() -> RoomLayout:
 	room.add_shaft_light(&"top", Color(0.72, 0.74, 0.9))
 
 	# A cabana e o dormitório de um lado, a fogueira e as provisões do outro.
-	room.add_prop(&"tent", 112.0)
+	room.add_prop(&"tent_front", 112.0)
 	room.add_prop(&"weapon_rack", 616.0)
 	# O depósito do acampamento fica debaixo de um toldo de lona.
 	room.add_prop(&"canvas_shelter", 752.0)
