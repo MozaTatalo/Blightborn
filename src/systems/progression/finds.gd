@@ -19,6 +19,11 @@ const CLOTH_PER_BANDAGE := 3
 const REACH := Vector2(22.0, 40.0)
 
 
+## Nome do achado, mostrado por cima dele quando o herói chega perto.
+static func title(kind: StringName) -> String:
+	return "Bolsa de cinzas" if kind == ASH_POUCH else "Pano de atadura"
+
+
 ## A peça do atlas que mostra o achado (o nome do tipo é o da peça).
 static func prop_of(kind: StringName) -> StringName:
 	return kind

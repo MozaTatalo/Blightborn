@@ -157,13 +157,13 @@ const CAGE_SIZE := Vector2(56.0, 68.0)
 func _cage(survivor: RefugeSurvivor, feet: Vector2) -> void:
 	var dark := ColorRect.new()
 	dark.name = "CellDark"
-	dark.color = Color(0.04, 0.03, 0.05)
+	dark.color = Color(0.1, 0.085, 0.08)
 	dark.size = CAGE_SIZE
 	dark.z_index = CAGE_Z
 	hero.get_parent().add_child(dark)
 	dark.global_position = feet - Vector2(CAGE_SIZE.x * 0.5, CAGE_SIZE.y)
 	survivor.z_index = CAGE_Z
-	survivor.modulate = Color(0.72, 0.7, 0.76)
+	survivor.modulate = Color(1.05, 1.0, 0.95)
 
 
 ## O acampamento, se a sala é um: a gente de fundo e a fogueira que a região

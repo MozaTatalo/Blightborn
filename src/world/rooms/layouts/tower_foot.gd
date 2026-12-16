@@ -39,6 +39,8 @@ static func build() -> RoomLayout:
 	# Na cela, o último que o Carrasco ainda não subiu (vivo, fala com quem
 	# passa); quando o Carrasco cai, ele sai e vai para o Refúgio.
 	room.add_prisoner(&"prisoner", 630.0, &"executioner")
+	# A vela dele, do lado de fora da grade: é por ela que se vê que tem gente.
+	room.add_prop(&"candles", 590.0)
 	room.add_prop(&"barrel_broken", 680.0)
 	room.add_prop(&"crate", 716.0)
 	room.add_prop(&"brazier", 800.0)
