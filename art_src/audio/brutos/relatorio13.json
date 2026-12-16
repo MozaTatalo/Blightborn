@@ -1,0 +1,104 @@
+[
+  {
+    "id": "burrow_emerge2",
+    "prompt": "the ground bursting open from below, a sudden heavy burst of dry soil, clods, gravel and small rocks thrown up and raining back down onto the ground, crumbly and gritty, short muffled thump at the very start, no boom, single sound effect",
+    "negative": "explosion, boom, blast, bomb, firework, gunshot, thunder, rumble tail, bass drop, cinematic hit, fire, music, melody, speech, voice, growl, roar, wet, squelch, splash, water, mud, metal, clang, footsteps, low quality, distortion, repetition, multiple bursts",
+    "seconds": 1.2,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 105.8,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 13001,
+        "flac": "art_src/audio/brutos/burrow_emerge2/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 13002,
+        "flac": "art_src/audio/brutos/burrow_emerge2/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 13003,
+        "flac": "art_src/audio/brutos/burrow_emerge2/3.flac"
+      },
+      {
+        "n": 4,
+        "seed": 13004,
+        "flac": "art_src/audio/brutos/burrow_emerge2/4.flac"
+      },
+      {
+        "n": 5,
+        "seed": 13005,
+        "flac": "art_src/audio/brutos/burrow_emerge2/5.flac"
+      },
+      {
+        "n": 6,
+        "seed": 13006,
+        "flac": "art_src/audio/brutos/burrow_emerge2/6.flac"
+      },
+      {
+        "n": 7,
+        "seed": 13007,
+        "flac": "art_src/audio/brutos/burrow_emerge2/7.flac"
+      },
+      {
+        "n": 8,
+        "seed": 13008,
+        "flac": "art_src/audio/brutos/burrow_emerge2/8.flac"
+      }
+    ]
+  },
+  {
+    "id": "burrow_emerge3",
+    "prompt": "a big pile of loose earth and stones heaved violently upward and scattering everywhere, dirt spraying out and pebbles bouncing and pattering on the ground, dry and textured, like a shovel load of gravel flung hard, single sound effect",
+    "negative": "explosion, boom, blast, bomb, firework, gunshot, thunder, rumble, bass drop, cinematic hit, fire, music, melody, speech, voice, growl, roar, wet, squelch, splash, water, mud, metal, clang, footsteps, low quality, distortion, repetition",
+    "seconds": 1.2,
+    "passos": 100,
+    "guidance": 7.0,
+    "segundos_total": 98.3,
+    "arquivos": [
+      {
+        "n": 1,
+        "seed": 13101,
+        "flac": "art_src/audio/brutos/burrow_emerge3/1.flac"
+      },
+      {
+        "n": 2,
+        "seed": 13102,
+        "flac": "art_src/audio/brutos/burrow_emerge3/2.flac"
+      },
+      {
+        "n": 3,
+        "seed": 13103,
+        "flac": "art_src/audio/brutos/burrow_emerge3/3.flac"
+      },
+      {
+        "n": 4,
+        "seed": 13104,
+        "flac": "art_src/audio/brutos/burrow_emerge3/4.flac"
+      },
+      {
+        "n": 5,
+        "seed": 13105,
+        "flac": "art_src/audio/brutos/burrow_emerge3/5.flac"
+      },
+      {
+        "n": 6,
+        "seed": 13106,
+        "flac": "art_src/audio/brutos/burrow_emerge3/6.flac"
+      },
+      {
+        "n": 7,
+        "seed": 13107,
+        "flac": "art_src/audio/brutos/burrow_emerge3/7.flac"
+      },
+      {
+        "n": 8,
+        "seed": 13108,
+        "flac": "art_src/audio/brutos/burrow_emerge3/8.flac"
+      }
+    ]
+  }
+]
