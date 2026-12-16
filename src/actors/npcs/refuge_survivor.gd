@@ -58,20 +58,12 @@ func stop_and_face(seconds: float, toward_x: float) -> void:
 		_facing = Vector2(signf(toward_x - global_position.x), 0.0)
 
 
-## Quem ainda não tem folha própria usa a de outro (provisório: o Italo faz
-## o definitivo).
-const SHEETS := {
-	&"prisoner": &"peasant",
-	&"prisoner_freed": &"peasant",
-}
-
-
 ## Cria um sobrevivente com a folha [param who] (assets/sprites/npcs/survivor_<who>).
 static func make(who: StringName, at: Vector2, walk_span: Vector2, facing: Vector2 = Vector2.LEFT) -> RefugeSurvivor:
 	var survivor := RefugeSurvivor.new()
 	survivor.name = "Survivor_%s" % who
 	survivor.who = who
-	survivor.sheet_path = "res://assets/sprites/npcs/survivor_%s" % SHEETS.get(who, who)
+	survivor.sheet_path = "res://assets/sprites/npcs/survivor_%s" % who
 	survivor.position = at
 	survivor.span = walk_span
 	survivor.rest_facing = facing

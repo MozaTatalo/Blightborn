@@ -506,14 +506,6 @@ func add_bystander(who: StringName, x: float, from: float = 0.0, to: float = 0.0
 	bystanders.append({"who": who, "at": Vector2(x, -height), "span": Vector2(x + from, x + to)})
 
 
-## Preso vivo atrás de uma cela ([code]cell_open[/code], posta aqui): só
-## aparece enquanto o herói não venceu a raid [param until_key] (depois ele
-## sai e vai para o Refúgio).
-func add_prisoner(who: StringName, x: float, until_key: StringName) -> void:
-	add_prop(&"cell_open", x)
-	bystanders.append({"who": who, "at": Vector2(x, 0.0), "span": Vector2(x, x), "caged": true, "until": until_key})
-
-
 func add_ward(title_text: String, x: float, height: float = 0.0) -> void:
 	ward_at = Vector2(x, -height)
 	ward_title = title_text
