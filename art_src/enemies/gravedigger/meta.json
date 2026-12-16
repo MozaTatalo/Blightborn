@@ -82,5 +82,39 @@
       "fps": 8,
       "loop": false
     }
+  },
+  "plant_feet": {
+    "zone": 5,
+    "gap": 5,
+    "stretch": 14,
+    "feet": [
+      [
+        107,
+        137
+      ]
+    ],
+    "keep": {
+      "stagger": [
+        1,
+        2
+      ]
+    },
+    "animations": [
+      "idle",
+      "windup",
+      "strike",
+      "recover",
+      "stagger",
+      "slam_windup",
+      "slam_strike",
+      "slam_recover",
+      "spit_windup",
+      "spit_mid",
+      "raise",
+      "exhume_windup",
+      "exhume_strike",
+      "exhume_recover",
+      "entrance"
+    ]
   }
 }

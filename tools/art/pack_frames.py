@@ -29,6 +29,7 @@ import numpy as np
 from PIL import Image
 
 from common import ASSETS, ROOT, clean_grey_fringe, clean_white_crumbs, save_json, save_png
+from plant_feet import plant_frames
 from strike_boxes import measure as measure_strikes
 
 SOURCE = ROOT / "art_src"
@@ -97,8 +98,12 @@ def pack(character: Path) -> None:
     global _white_cap
     _white_cap = tuple(meta["white_cap"]) if meta.get("white_cap") else None
     found: dict[str, list[np.ndarray]] = {}
+    # Pé que o PixelLab desenha flutuando desce até o chão (ver plant_feet.py).
+    feet = meta.get("plant_feet")
     for animation in sorted(path for path in character.iterdir() if path.is_dir()):
         frames = _frames(animation)
+        if frames and feet and animation.name in feet.get("animations", ()):
+            frames = plant_frames(frames, int(meta["pivot"][1]), feet, animation.name)
         if frames:
             found[animation.name] = frames
     if not found:

@@ -66,5 +66,20 @@
       "fps": 8,
       "loop": false
     }
+  },
+  "plant_feet": {
+    "zone": 4,
+    "gap": 3,
+    "stretch": 7,
+    "min_width": 6,
+    "animations": [
+      "idle",
+      "windup",
+      "strike",
+      "recover",
+      "stagger",
+      "spit_windup",
+      "spit_mid"
+    ]
   }
 }
