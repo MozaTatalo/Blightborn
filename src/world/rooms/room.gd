@@ -63,7 +63,6 @@ func _ready() -> void:
 	Net.enter_room(layout.id, hero, &"" if waking else entry.id)
 	_build_raid_fire()
 	_build_camp()
-	_build_finds()
 	if camera:
 		camera.set_bounds(map.camera_bounds())
 		camera.snap_to_target()
@@ -116,35 +115,6 @@ func _build_raid_fire() -> void:
 	point.global_position = map.to_global(fire["at"])
 	point.mark(map.prop_sprite(&"campfire", point.global_position))
 	point.interacted.connect(menu.open)
-
-
-## Achados da sala ([Finds]) que esta conta ainda não pegou: id -> peça.
-var _finds: Dictionary = {}
-
-
-func _build_finds() -> void:
-	if WorldState.mission_id != &"" or map.layout.finds.is_empty():
-		return
-	for find: Dictionary in map.layout.finds:
-		if Profile.state.has_found(find["id"]):
-			continue
-		var glint := FindGlint.make(find)
-		hero.get_parent().add_child(glint)
-		glint.global_position = map.to_global(find["at"])
-		_finds[find["id"]] = glint
-	if not _finds.is_empty():
-		Profile.changed.connect(_on_finds_changed)
-
-
-## O servidor disse que um achado foi pego: some do chão com o texto.
-func _on_finds_changed() -> void:
-	for find_id: StringName in _finds.keys():
-		if not Profile.state.has_found(find_id):
-			continue
-		var glint: FindGlint = _finds[find_id]
-		_finds.erase(find_id)
-		if is_instance_valid(glint):
-			glint.taken(Finds.pickup_text(glint.kind, Profile.state))
 
 
 ## Fundo escuro da cela e o preso atrás das grades: os dois por baixo das

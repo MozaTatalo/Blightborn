@@ -92,8 +92,6 @@ static func build() -> RoomLayout:
 	room.add_prop(&"dead_tree_side", 1770.0, STEP)
 	room.add_prop(&"tombstones", 1960.0)
 	room.add_prop(&"candles", 2120.0, TIER * 2.0)
-	# Achado: na ponta oeste do 2º andar do mausoléu, fora da descida.
-	room.add_find(Finds.CLOTH, 1975.0, TIER * 2.0)
 	room.add_prop(&"wall_mid_0", 1100.0)
 	room.add_prop(&"wall_high_1", 1160.0)
 	room.add_prop(&"wall_mid_2", 1260.0)

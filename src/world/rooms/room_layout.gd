@@ -123,8 +123,6 @@ var ward_title: String = ""
 var spawns: Array[RoomSpawn] = []
 ## Escadas de mão: cada uma com "x", "base" e "top" (alturas acima do chão).
 var ladders: Array[Dictionary] = []
-## Achados ([Finds]): id (único no mundo), tipo e ponto.
-var finds: Array[Dictionary] = []
 ## Pontes: tabuleiro fino de pedra com arcos por baixo, por onde se vê o
 ## fundo (ver [method add_bridge]).
 var bridges: Array[Dictionary] = []
@@ -141,13 +139,6 @@ func bounds() -> Rect2:
 ## acima do chão da sala (0 = o próprio chão). Desce até sumir da tela.
 func add_ground(from_x: float, to_x: float, top: float = 0.0) -> void:
 	solids.append(Rect2(from_x, -top, to_x - from_x, top + DEPTH))
-
-
-## Achado de [param kind] ([Finds]) largado em [param x], a [param height]
-## px do chão. O id sai da sala e da ordem: não reordenar os já postos
-## (a conta guarda quem pegou qual).
-func add_find(kind: StringName, x: float, height: float = 0.0) -> void:
-	finds.append({"id": StringName("%s_%d" % [id, finds.size()]), "kind": kind, "at": Vector2(x, -height)})
 
 
 ## Ponte de pedra no lugar do chão, de [param from_x] a [param to_x]: o

@@ -133,8 +133,6 @@ static func build() -> RoomLayout:
 	room.add_prop(&"gibbet", 1480.0, 92.0 + TIER)
 	room.add_prop(&"stake_skull", 1760.0)
 	room.add_prop(&"brazier", 1850.0, TIER * 2.0)
-	# Achado: no fundo do mirante, atrás do Vigia.
-	room.add_find(Finds.CLOTH, 1955.0, TIER * 2.0)
 	room.add_prop(&"grave_cross", 2040.0, 46.0)
 	room.add_prop(&"grave_tilted", 2076.0, 46.0)
 	room.add_prop(&"grave_cross", 2180.0, 46.0)
