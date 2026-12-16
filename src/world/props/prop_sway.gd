@@ -20,6 +20,7 @@ const TABLE: Dictionary[StringName, Dictionary] = {
 	&"hang_beams": {"rect": Rect2(0, 46, 141, 95), "reach": 1.6, "pace": 0.9},
 	&"ivy": {"rect": Rect2(0, 30, 101, 64), "reach": 1.0, "pace": 1.2},
 	&"tower_hoarding": {"rect": Rect2(0, 52, 16, 42), "reach": 1.0, "pace": 1.2},
+	&"watch_post": {"rect": Rect2(0, 18, 16, 38), "reach": 1.0, "pace": 1.2},
 }
 
 

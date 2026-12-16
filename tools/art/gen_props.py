@@ -54,7 +54,7 @@ PIXELLAB_SCALE = {
     "brazier": 0.5, "beacon": 0.55, "banner_war": 0.8, "banner_furled": 0.8,
     "bell_frame": 0.62, "bell": 0.62,
     "tombstones": 0.5, "dead_tree": 0.9, "buttress": 0.72, "ivy": 0.6, "palisade_patch": 0.62,
-    "weapon_rack": 0.45, "camp_table": 0.42, "gibbet": 0.62, "gibbet_bare": 0.62, "crate_stack": 0.42, "gate_tower": 0.84, "gate_tower_out": 0.84, "tower_hoarding": 0.84, "tower_crest": 0.84,
+    "weapon_rack": 0.45, "camp_table": 0.42, "gibbet": 0.62, "gibbet_bare": 0.62, "crate_stack": 0.42, "gate_tower": 0.84, "gate_tower_out": 0.84, "tower_hoarding": 0.84, "tower_crest": 0.84, "watch_post": 0.84, "chapel_ruin": 0.9,
     "training_dummy": 0.45, "training_dummy_a": 0.45, "stake_skull": 0.5, "stake_body": 0.55,
     "grave_tilted": 0.4, "rubble_1": 0.4, "grave_fill": 0.75,
     "gate_cistern": 0.8, "gate_raid": 0.8, "gate_raid_shut": 0.8, "gate_colossus": 0.9, "gate_nave": 0.9, "rock_rubble": 0.5, "rock_slope": 1.2, "gate_skulls": 0.9, "crypt_hatch": 0.8, "trapdoor": 0.6,
@@ -69,7 +69,7 @@ PIXELLAB_SINK_DEFAULT = 0
 ## abaixo do corpo, pedestal em leve perspectiva): o que sobra abaixo da
 ## primeira linha "cheia" é cortado, para a base ficar reta sobre o piso.
 CORPSE_SINK = 2
-PIXELLAB_FLAT_BASE = {"body_pile", "corpse_cart", "corpse_peasant_a", "corpse_peasant_b", "corpse_guard_a", "corpse_guard_b", "corpse_woman_a", "corpse_woman_b", "corpse_smith_a", "corpse_smith_b", "corpse_elder_a", "corpse_elder_b", "corpse_washer_a", "corpse_washer_b", "corpse_archer_a", "corpse_archer_b", "tent", "tent_front", "tent_b", "pavilion", "statue", "rubble_1", "grave_tilted", "grave_fill"}
+PIXELLAB_FLAT_BASE = {"body_pile", "corpse_cart", "corpse_peasant_a", "corpse_peasant_b", "corpse_guard_a", "corpse_guard_b", "corpse_woman_a", "corpse_woman_b", "corpse_smith_a", "corpse_smith_b", "corpse_elder_a", "corpse_elder_b", "corpse_washer_a", "corpse_washer_b", "corpse_archer_a", "corpse_archer_b", "tent", "tent_front", "tent_b", "pavilion", "statue", "rubble_1", "grave_tilted", "grave_fill", "chapel_ruin"}
 PIXELLAB_FLAT_MAX = 12
 
 

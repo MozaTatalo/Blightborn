@@ -70,7 +70,7 @@ static func build() -> RoomLayout:
 	room.add_prop(&"corpse_washer_a_arrow1", 375.0)
 	room.add_prop(&"skull_pile", 250.0)
 	room.add_prop(&"stake_skull", 300.0)
-	room.add_prop(&"dead_tree_0", 600.0)
+	room.add_prop(&"dead_tree", 495.0, RoomLayout.STEP)
 	room.add_prop(&"grave_tilted", 880.0, TIER)
 	room.add_prop(&"gibbet", 1290.0, TIER, true)
 	room.add_prop(&"dead_tree_1", 1440.0)
