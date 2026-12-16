@@ -8,6 +8,9 @@ extends SceneTree
 ## Sai com erro se achar alguma.
 
 const TOLERANCE := 2.0
+## Chão de terra: &"soil" (terra batida das salas de fora, ramo do chão de
+## terra); &"earth" enquanto esse ramo não chega na main.
+const DIRT: Array[StringName] = [&"soil", &"earth"]
 
 
 func _initialize() -> void:
@@ -31,7 +34,7 @@ func _initialize() -> void:
 			trees += 1
 			var at: Vector2 = piece["at"]
 			var where := "%s: árvore '%s' em x=%d, altura %d" % [room.get(&"id"), piece["name"], at.x, -at.y]
-			if room.get(&"floor") != &"earth":
+			if not DIRT.has(room.get(&"floor")):
 				print("%s: a sala não tem chão de terra (floor = %s)" % [where, room.get(&"floor")])
 				problems += 1
 				continue
