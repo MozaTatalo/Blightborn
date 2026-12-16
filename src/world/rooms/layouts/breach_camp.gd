@@ -44,14 +44,15 @@ static func build() -> RoomLayout:
 
 	# A cabana e o dormitório de um lado, a fogueira e as provisões do outro.
 	room.add_prop(&"tent", 112.0)
-	room.add_prop(&"weapon_rack", 640.0)
+	room.add_prop(&"weapon_rack", 616.0)
+	# O depósito do acampamento fica debaixo de um toldo de lona.
+	room.add_prop(&"canvas_shelter", 752.0)
 	room.add_camp_fire(FIRE_X)
 	room.add_prop(&"bedroll", FIRE_X - 74.0)
 	room.add_prop(&"bedroll", FIRE_X + 78.0, 0.0, true)
 	room.add_prop(&"crate_stack", 706.0)
 	room.add_prop(&"barrel", 752.0)
-	room.add_prop(&"crate", 782.0)
-	room.add_prop(&"camp_table", 836.0)
+	room.add_prop(&"camp_table", 800.0)
 	room.add_prop(&"brazier", 40.0)
 	room.add_prop(&"brazier", SIZE.x - 30.0)
 	room.scatter(rng, [&"pebbles_11", &"weeds_0", &"planks"] as Array[StringName], 30.0, SIZE.x - 30.0, 6)
