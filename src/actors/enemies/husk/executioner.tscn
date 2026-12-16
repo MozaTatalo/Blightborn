@@ -19,7 +19,7 @@ size = Vector2(52, 142)
 
 [node name="Executioner" instance=ExtResource("1_colossus")]
 temper = ExtResource("90_temper")
-voice = &"digger"
+voice = &"executioner"
 barks = &"executioner"
 bark_head = 156.0
 spawn_time = 1.5

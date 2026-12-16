@@ -1,0 +1,6 @@
+[
+ {"id": "burrow_emerge2", "prompt": "the ground bursting open from below, a sudden heavy burst of dry soil, clods, gravel and small rocks thrown up and raining back down onto the ground, crumbly and gritty, short muffled thump at the very start, no boom, single sound effect",
+  "negative": "explosion, boom, blast, bomb, firework, gunshot, thunder, rumble tail, bass drop, cinematic hit, fire, music, melody, speech, voice, growl, roar, wet, squelch, splash, water, mud, metal, clang, footsteps, low quality, distortion, repetition, multiple bursts", "seconds": 1.2, "variations": 8},
+ {"id": "burrow_emerge3", "prompt": "a big pile of loose earth and stones heaved violently upward and scattering everywhere, dirt spraying out and pebbles bouncing and pattering on the ground, dry and textured, like a shovel load of gravel flung hard, single sound effect",
+  "negative": "explosion, boom, blast, bomb, firework, gunshot, thunder, rumble, bass drop, cinematic hit, fire, music, melody, speech, voice, growl, roar, wet, squelch, splash, water, mud, metal, clang, footsteps, low quality, distortion, repetition", "seconds": 1.2, "variations": 8}
+]

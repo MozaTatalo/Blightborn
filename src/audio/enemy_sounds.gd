@@ -9,7 +9,8 @@ extends RefCounted
 
 ## Animação -> momento.
 const MOMENTS: Dictionary[StringName, StringName] = {
-	&"windup": &"windup", &"spit_windup": &"windup", &"slam_windup": &"windup", &"raise": &"windup",
+	&"windup": &"windup", &"spit_windup": &"windup", &"slam_windup": &"windup", &"raise": &"raise",
+	&"exhume_windup": &"exhume",
 	&"strike": &"strike", &"slam_strike": &"slam",
 	&"spit_near": &"spit", &"spit_mid": &"spit", &"spit_far": &"spit",
 	&"burrow": &"burrow", &"spawn": &"spawn", &"dead": &"death", &"knockdown": &"fall",
@@ -31,10 +32,21 @@ const VOICES: Dictionary[StringName, Dictionary] = {
 		&"spit": [&"watcher_shard", -6.0, 1.0], &"spawn": [&"spawn_earth", -5.0, 1.0],
 		&"fall": [&"knockdown", -12.0, 1.1],
 	},
+	# Coveiro. Italo (2026-12-16): afundar = burrow_sink 6, invocar com a
+	# chama = summon_flame 7 (fogo mágico subindo), Desenterrar = mão
+	# rasgando a terra (exhume_dig 4) + o puxão (EXTRA). Surgir da terra
+	# ainda é o antigo: ele pediu outro (terra estourando, sem explosão).
 	&"digger": {
 		&"strike": [&"digger_shovel", -4.0, 1.0], &"slam": [&"digger_slam", -2.0, 1.0],
-		&"burrow": [&"digger_burrow", -4.0, 1.0], &"spit": [&"spit", -8.0, 0.9],
+		&"burrow": [&"burrow_sink", -4.0, 1.0], &"spit": [&"spit", -8.0, 0.9],
 		&"spawn": [&"digger_burrow", -6.0, 1.1],
+		&"raise": [&"summon_flame", -4.0, 1.0], &"exhume": [&"exhume_dig", -4.0, 1.0],
+		&"fall": [&"knockdown", -8.0, 0.9],
+	},
+	# Carrasco: a voz antiga do Coveiro (sem a chama da invocação).
+	&"executioner": {
+		&"strike": [&"digger_shovel", -4.0, 1.0], &"slam": [&"digger_slam", -2.0, 1.0],
+		&"spit": [&"spit", -8.0, 0.9], &"spawn": [&"digger_burrow", -6.0, 1.1],
 		&"fall": [&"knockdown", -8.0, 0.9],
 	},
 	&"colossus": {
@@ -54,11 +66,19 @@ const VOICES: Dictionary[StringName, Dictionary] = {
 }
 
 
+## Som a mais, depois do primeiro: voz -> momento -> [som, dB, altura,
+## segundos depois]. Desenterrar: o puxão sai quando a Carcaça desponta da
+## terra (quadro 12 de 24 da antecipação, a 10 quadros/s).
+const EXTRA: Dictionary[StringName, Dictionary] = {
+	&"digger": {&"exhume": [&"exhume_pull", -3.0, 1.0, 1.15]},
+}
+
+
 ## Som do golpe do herói acertando cada voz: [som, volume dB, camada por
 ## baixo (ou vazio), volume da camada]. Italo (2026-12-09) escolheu o hit de
 ## jogo pesado nº 6 ("hit_enemy") para TODOS os inimigos.
 const MATERIAL: Dictionary[StringName, Array] = {
-	&"husk": [&"hit_enemy", -7.0, &"", 0.0], &"digger": [&"hit_enemy", -7.0, &"", 0.0],
+	&"husk": [&"hit_enemy", -7.0, &"", 0.0], &"digger": [&"hit_enemy", -7.0, &"", 0.0], &"executioner": [&"hit_enemy", -7.0, &"", 0.0],
 	&"watcher": [&"hit_enemy", -7.0, &"", 0.0], &"raider": [&"hit_enemy", -7.0, &"", 0.0],
 	&"colossus": [&"hit_enemy", -6.0, &"", 0.0], &"mother": [&"hit_enemy", -6.0, &"", 0.0],
 }
@@ -70,6 +90,7 @@ const OLDER: Dictionary[StringName, StringName] = {&"hit_meat": &"hit_flesh", &"
 ## animação "dead" (Carcaça e derivados: quadro 5 a 10 qps; Coveiro: quadro 8 a 9 qps).
 const BODY_FALL: Dictionary[StringName, Array] = {
 	&"husk": [&"body_thud", -3.0, 1.0, 0.50], &"digger": [&"body_thud", -1.0, 0.9, 0.88],
+	&"executioner": [&"body_thud", -1.0, 0.9, 0.88],
 	&"watcher": [&"body_fall_bone", -4.0, 1.0, 0.50], &"raider": [&"body_fall_armor", -4.0, 1.0, 0.50],
 	&"colossus": [&"body_fall_big", -1.0, 1.0, 0.52], &"mother": [&"body_fall_big", 0.0, 0.9, 0.55],
 }
@@ -108,6 +129,9 @@ static func play(enemy: Node, animation: StringName) -> void:
 	var sound: Array = VOICES.get(voice, VOICES[&"husk"]).get(moment, [])
 	if not sound.is_empty():
 		Sfx.play(sound[0], sound[1], sound[2])
+	var extra: Array = EXTRA.get(voice, {}).get(moment, [])
+	if not extra.is_empty() and enemy.is_inside_tree():
+		enemy.get_tree().create_timer(extra[3], false).timeout.connect(Sfx.play.bind(extra[0], extra[1], extra[2]))
 	if moment == &"death":
 		_body_fall(enemy, voice)
 
