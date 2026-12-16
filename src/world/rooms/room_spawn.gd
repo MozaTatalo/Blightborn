@@ -41,6 +41,10 @@ var thrown: bool = false
 ## na forca ([member Enemy.hanged]); o chamado do chefe o solta. Morto
 ## pendurado, não volta.
 var hanged: bool = false
+## Com [member hanged], no mundo aberto: emboscada. Despenca da corda
+## sozinho quando um herói passa a até tantos px dele (0 = só a Sentença
+## do chefe solta).
+var drop_range: float = 0.0
 ## Quantos mortos guardados sobem a cada chamado do chefe (os primeiros que
 ## não estiverem de pé). A sala guarda mais covas do que isso, para o chamado
 ## vir cheio mesmo com alguns da leva anterior ainda vivos.

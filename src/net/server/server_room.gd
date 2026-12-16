@@ -246,6 +246,7 @@ func _spawn_enemy(index: int, spawn: RoomSpawn, thrower: Enemy = null) -> void:
 		enemy.thrown_in = ThrownBody.release_velocity(thrower)
 		enemy.thrown_by = thrower
 	enemy.hanged = spawn.hanged and thrower == null
+	enemy.drop_range = spawn.drop_range if enemy.hanged else 0.0
 	enemy.fall_floor = _map.to_global(Vector2(0.0, RoomLayout.DEPTH)).y
 	if mission and enemy.aggro_range > 0.0:
 		# Em missão é preciso derrubar todos: quem está no alto também nota

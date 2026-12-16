@@ -444,10 +444,12 @@ func add_summon(spawn_id: StringName, kind: StringName, x: float, height: float 
 
 ## Condenado pendurado numa forca: põe a forca (sem gaiola) em [param x] e o
 ## morto debaixo do braço dela (ver [member RoomSpawn.hanged]).
-func add_hanged(spawn_id: StringName, kind: StringName, x: float, flip: bool = false) -> RoomSpawn:
-	add_prop(&"gibbet_bare", x, 0.0, flip)
-	var spawn := add_summon(spawn_id, kind, x + (-HangRope.HOOK.x if flip else HangRope.HOOK.x))
+func add_hanged(spawn_id: StringName, kind: StringName, x: float, flip: bool = false,
+		height: float = 0.0, drop_range: float = 0.0) -> RoomSpawn:
+	add_prop(&"gibbet_bare", x, height, flip)
+	var spawn := add_summon(spawn_id, kind, x + (-HangRope.HOOK.x if flip else HangRope.HOOK.x), height)
 	spawn.hanged = true
+	spawn.drop_range = drop_range
 	return spawn
 
 

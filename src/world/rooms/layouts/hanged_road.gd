@@ -19,6 +19,8 @@ const GRAVE_PIT := Vector2(2320.0, 2424.0)
 ## Altura de um andar acima do piso em que ele se apoia (três degraus):
 ## os postes do andaime alcançam e a escada de mão não cansa.
 const TIER := 138.0
+## Até onde (px, na horizontal) o enforcado de emboscada sente quem passa.
+const HANGED_DROP := 70.0
 const SCATTER: Array[StringName] = [
 	&"pebbles_11", &"pebbles_12", &"bones_0", &"bones_2", &"weeds_0", &"weeds_1", &"weeds_2", &"weeds_1", &"planks", &"skull",
 ]
@@ -71,13 +73,17 @@ static func build() -> RoomLayout:
 	# Os bandos: Vector3(x, altura, quanto vagueia).
 	room.add_pack(&"yard", &"husk",
 			[Vector3(470.0, 0.0, 60.0), Vector3(700.0, 0.0, 70.0), Vector3(900.0, 0.0, 70.0)])
-	room.add_pack(&"gallows", &"husk", [Vector3(740.0, TIER, 70.0)])
+	# Enforcados de emboscada (pente fino 2026-12-16): parecem só mais um
+	# corpo na forca e despencam em cima de quem passa por baixo. Tomaram
+	# o lugar de uma Carcaça do bando, a conta da sala não mudou.
+	room.add_hanged(&"gallows_hanged", &"husk", 660.0, false, TIER, HANGED_DROP).pack = &"gallows"
 	# Vigias (Italo, 2026-12-08: ~4 Carcaças para 1 Vigia em cada sala). Cada
 	# um num ponto alto que guarda uma passagem: é um pequeno desafio, não
 	# um atirador ao acaso. Só um atira por vez no mesmo alvo (Enemy.SHOOTERS).
 	room.add_spawn(&"gallows_watcher", &"watcher", 960.0, TIER, 50.0).pack = &"gallows"
 	room.add_pack(&"hill", &"husk",
-			[Vector3(1300.0, 92.0, 60.0), Vector3(1430.0, 92.0, 70.0), Vector3(1560.0, 92.0, 50.0)])
+			[Vector3(1430.0, 92.0, 70.0), Vector3(1560.0, 92.0, 50.0)])
+	room.add_hanged(&"hill_hanged", &"husk", 1350.0, false, 92.0, HANGED_DROP).pack = &"hill"
 	room.add_pack(&"hill_top", &"husk", [Vector3(1400.0, 92.0 + TIER, 70.0)])
 	# Um Vigia (atira lascas de osso) no alto do morro: obriga a subir.
 	room.add_spawn(&"hill_top_2", &"watcher", 1530.0, 92.0 + TIER, 50.0).pack = &"hill_top"
@@ -86,8 +92,8 @@ static func build() -> RoomLayout:
 	room.add_pack(&"graves_top", &"husk", [Vector3(2140.0, 46.0 + TIER, 60.0)])
 	# O mirante por cima do campo e o fim do aqueduto, junto da saída leste.
 	room.add_spawn(&"lookout_watcher", &"watcher", 1900.0, TIER * 2.0, 30.0).pack = &"graves_top"
-	room.add_pack(&"aqueduct", &"husk", [Vector3(2470.0, TIER, 60.0)])
 	room.add_spawn(&"aqueduct_watcher", &"watcher", 2610.0, TIER, 50.0).pack = &"aqueduct"
+	room.add_hanged(&"aqueduct_hanged", &"husk", 2500.0, true, TIER, HANGED_DROP).pack = &"aqueduct"
 	# Na Invasão eles chegam até a porta do Refúgio.
 	room.add_raider(&"road_raider_1", 1020.0, 0.0, 80.0, true)
 	room.add_raider(&"road_raider_2", 2620.0, 0.0, 80.0, true)
@@ -114,7 +120,6 @@ static func build() -> RoomLayout:
 	room.add_prop(&"brazier", 104.0)
 	room.add_prop(&"stake_skull", 300.0)
 	room.add_prop(&"stake_body", 420.0)
-	room.add_prop(&"gibbet", 660.0, TIER)
 	room.add_prop(&"gibbet", 900.0, TIER)
 	room.add_prop(&"brazier", 1030.0, TIER)
 	room.add_prop(&"dead_tree_1", 780.0)
@@ -123,7 +128,6 @@ static func build() -> RoomLayout:
 	room.add_prop(&"corpse_guard_b", 1060.0, 0.0, true)
 	room.add_prop(&"rubble_1", 1140.0, 46.0)
 	room.add_prop(&"brazier", 1200.0, 92.0)
-	room.add_prop(&"gibbet", 1350.0, 92.0)
 	room.add_prop(&"stake_body", 1480.0, 92.0)
 	room.add_prop(&"dead_tree_0", 1600.0, 92.0)
 	room.add_prop(&"gibbet", 1480.0, 92.0 + TIER)
@@ -134,7 +138,6 @@ static func build() -> RoomLayout:
 	room.add_prop(&"grave_cross", 2180.0, 46.0)
 	room.add_prop(&"dead_tree_0", 2260.0, 46.0)
 	room.add_prop(&"grave_tilted", 2290.0)
-	room.add_prop(&"gibbet", 2500.0, TIER)
 	room.add_prop(&"stake_body", 2760.0)
 	room.add_prop(&"dead_tree_1", 2900.0)
 	# A boca do aqueduto que leva à Cisterna, cortada pela borda.

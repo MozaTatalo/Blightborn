@@ -240,6 +240,9 @@ var spare_dead: int = -1
 ## desce quando a Sentença do chefe o solta ([method cut_down]). Quem o mata
 ## pendurado cortou a corda antes.
 var hanged: bool = false
+## Pendurado de emboscada: despenca sozinho quando um herói chega a até
+## tantos px (ver [member RoomSpawn.drop_range]).
+var drop_range: float = 0.0
 var thrown_by: Enemy
 ## Altura (y global) abaixo da qual o inimigo caiu para fora da sala (num
 ## poço que leva à sala vizinha): volta para o seu lugar em vez de cair

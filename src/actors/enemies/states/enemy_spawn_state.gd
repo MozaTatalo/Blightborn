@@ -54,7 +54,10 @@ func exit() -> void:
 func physics_update(delta: float) -> void:
 	match _phase:
 		Phase.HANG:
-			pass  # espera a Sentença ([method Enemy.cut_down])
+			# Espera a Sentença ([method Enemy.cut_down]); o de emboscada
+			# despenca sozinho em cima de quem passa por baixo.
+			if enemy.drop_range > 0.0 and _hero_under():
+				enemy.cut_down()
 		Phase.THROWN:
 			var fling := enemy.thrown_in
 			enemy.thrown_in = Vector2.ZERO
@@ -111,6 +114,19 @@ func _walks_in() -> bool:
 func _hero_near() -> bool:
 	var hero := _nearest_hero()
 	return hero != null and absf(hero.global_position.x - _spot.x) <= enemy.lurk_range
+
+
+## Herói a [member Enemy.drop_range] na horizontal e no mesmo andar (ou
+## logo abaixo) do pendurado.
+func _hero_under() -> bool:
+	for node: Node in Scope.nodes(enemy, &"hero"):
+		var hero := node as Node2D
+		if hero == null:
+			continue
+		var below := hero.global_position.y - _spot.y
+		if absf(hero.global_position.x - _spot.x) <= enemy.drop_range and below > -40.0 and below < 160.0:
+			return true
+	return false
 
 
 func _nearest_hero() -> Node2D:
