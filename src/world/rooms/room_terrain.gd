@@ -91,6 +91,8 @@ func _draw() -> void:
 				_draw_pier(solid)
 	if front:
 		return
+	for bridge: Dictionary in _layout.bridges:
+		_draw_bridge(bridge)
 	_draw_depth()
 	if soil != null:
 		_draw_soil_sides()
@@ -325,6 +327,55 @@ func _draw_ledge(x: float, top: float, width: float) -> void:
 	draw_rect(Rect2(x + width - 1.0, top, 1.0, LEDGE_THICKNESS), EDGE)
 
 
+## Os arcos debaixo do tabuleiro da ponte: alvenaria do tabuleiro até a base
+## da sala, com um vão de arco redondo em cada lance; pelo vão se vê o fundo.
+const BRIDGE_PIER := 26.0
+const BRIDGE_CROWN := 10.0
+
+
+func _draw_bridge(bridge: Dictionary) -> void:
+	var from := float(bridge["from"])
+	var to := float(bridge["to"])
+	var deck := float(bridge["deck"])
+	var bottom := RoomLayout.DEPTH
+	var bays := maxi(1, roundi((to - from) / float(bridge["bay"])))
+	var width := (to - from) / bays
+	var radius := (width - BRIDGE_PIER) * 0.5
+	var spring := deck + BRIDGE_CROWN + radius
+	for row: int in int(bottom - deck):
+		var y := deck + row
+		var half := radius
+		if y < spring:
+			var rise := spring - y
+			half = sqrt(maxf(0.0, radius * radius - rise * rise))
+		var x := from
+		for bay: int in bays:
+			var middle := from + width * (bay + 0.5)
+			var open_from := roundf(middle - half)
+			var open_to := roundf(middle + half)
+			if half < 1.0:
+				open_to = open_from
+			_fill(BLOCK, Rect2(x, y, open_from - x, 1.0))
+			if open_to > open_from:
+				draw_rect(Rect2(open_from - 1.0, y, 1.0, 1.0), EDGE)
+				draw_rect(Rect2(open_to, y, 1.0, 1.0), EDGE)
+			x = open_to
+		_fill(BLOCK, Rect2(x, y, to - x, 1.0))
+	# A alvenaria debaixo do tabuleiro fica na sombra; a beira do tabuleiro, escura.
+	for bay: int in bays + 1:
+		var pier := from + width * bay - BRIDGE_PIER * 0.5
+		draw_rect(Rect2(pier, deck, BRIDGE_PIER, bottom - deck), PIER_SHADE)
+	draw_rect(Rect2(from, deck - 2.0, to - from, 2.0), EDGE)
+	# Lá embaixo é fundo e escuro: o vão e a alvenaria somem em degraus.
+	var steps := 4
+	var fade_from := deck + (bottom - deck) * 0.35
+	var band := (bottom - fade_from) / steps
+	for index: int in steps:
+		var shade := DEPTH_SHADE
+		shade.a *= float(index + 1) / steps
+		draw_rect(Rect2(from, fade_from + band * index, to - from, band), shade)
+
+
 ## A laje tem de onde sair: a parede do fundo passa atrás dela ou uma das
 ## pontas encosta num maciço.
 func _has_wall_behind(rect: Rect2) -> bool:
@@ -379,6 +430,13 @@ func _draw_pier(slab: Rect2) -> void:
 func _is_solid_top(x: float, y: float) -> bool:
 	for solid: Rect2 in _solids:
 		if x >= solid.position.x and x <= solid.end.x and is_equal_approx(solid.position.y, y):
+			return true
+	# Laje de pedra (plataforma &"ledge") também segura pilar de pedra.
+	for platform: Dictionary in _layout.platforms:
+		if platform.get("style", &"beam") != &"ledge":
+			continue
+		var left := float(platform["x"])
+		if x >= left and x <= left + float(platform["width"]) and is_equal_approx(-float(platform["height"]), y):
 			return true
 	return false
 

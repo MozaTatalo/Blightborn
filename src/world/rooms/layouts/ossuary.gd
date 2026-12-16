@@ -28,6 +28,9 @@ static func build() -> RoomLayout:
 	room.subtitle = "por baixo do posto; algo veio de fora por aqui"
 	room.size = SIZE
 	room.darkness = Color(0.46, 0.46, 0.58)
+	# Túnel cavado, não castelo: rocha bruta no fundo e chão de terra batida.
+	room.wall_style = &"rock"
+	room.floor = &"earth"
 	room.add_back_wall(0.0, 0.0, SIZE.x, SIZE.y)
 	room.add_ground(0.0, SIZE.x)
 
@@ -73,19 +76,24 @@ static func build() -> RoomLayout:
 	room.add_global_boss(&"plague_mother", &"plague_mother", WorldAtlas.GLOBAL_BOSS_TITLE, 1200.0)
 
 	room.add_hanging(&"hang_roots", (TOP_GAP.x + TOP_GAP.y) * 0.5, -16.0)
-	room.add_prop(&"statue", 50.0)
+	room.add_prop(&"mine_cart", 64.0)
+	# Escoras de mina segurando as galerias e o 1º andar da torre (a travessa
+	# fica por baixo da tábua, para não parecer piso).
+	for shore: float in [550.0, 1000.0, 1400.0, 1850.0]:
+		room.add_prop(&"mine_frame", shore)
 	room.add_prop(&"candles", 96.0)
 	room.add_prop(&"skull_pile", 170.0)
 	room.add_prop(&"brazier", 210.0)
 	room.add_prop(&"grave_slab", 560.0)
-	room.add_prop(&"pillar", 760.0)
+	room.add_prop(&"rock_rubble", 760.0)
 	room.add_prop(&"skull_pile", 840.0)
 	room.add_prop(&"candles", 1150.0)
 	room.add_prop(&"altar", 1200.0)
 	room.add_prop(&"candles", 1250.0)
 	room.add_prop(&"skull_pile", 1560.0)
-	room.add_prop(&"pillar", 1640.0)
+	room.add_prop(&"rock_rubble", 1640.0, 0.0, true)
 	room.add_prop(&"grave_slab", 1840.0)
+	room.add_prop(&"mine_cart", 1950.0, 0.0, true)
 	room.add_prop(&"brazier", 2190.0)
 	room.add_prop(&"skull_pile", 2200.0)
 	room.add_prop(&"blight_medium", 2310.0)
@@ -96,7 +104,7 @@ static func build() -> RoomLayout:
 	room.add_prop(&"brazier", 2160.0, TIER)
 	room.scatter(rng, SCATTER, 12.0, SIZE.x - 12.0, 78)
 	# Quem desceu armado para enfrentar a Mãe das Carcaças e ficou: tudo
-	# junto de uma lápide, de um pilar ou de um monte de crânios.
+	# junto de uma lápide, de um desmoronado ou de um monte de crânios.
 	for remain: Array in [
 		[536.0, &"shield_broken", true], [586.0, &"sword_broken", false],
 		[736.0, &"greatsword_stuck", false], [868.0, &"helm_great", false],

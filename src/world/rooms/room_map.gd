@@ -7,6 +7,11 @@ extends Node2D
 ## específica: a sala montada é a que o [code]WorldState[/code] aponta.
 
 const BACKWALL := preload("res://assets/stage/backwall.png")
+## Paredes do fundo por estilo (RoomLayout.wall_style); o que não está aqui
+## usa a alvenaria.
+const BACKWALLS := {
+	&"rock": preload("res://assets/stage/backwall_rock.png"),
+}
 ## Moldura de pedra dos arcos abertos na parede do fundo.
 const WINDOW_FRAME := preload("res://assets/stage/window_frame.png")
 ## Coroa de ameias da parede do fundo que não vai até o teto.
@@ -491,8 +496,13 @@ func _make_light(data: Dictionary) -> FlickerLight:
 	return light
 
 
+func _wall_texture() -> Texture2D:
+	return BACKWALLS.get(layout.wall_style, BACKWALL)
+
+
 func _paint_back_wall(canvas: Node2D) -> void:
-	var size := Vector2(BACKWALL.get_size())
+	var wall := _wall_texture()
+	var size := Vector2(wall.get_size())
 	var walls := layout.back_walls.duplicate()
 	for window: Rect2 in layout.windows:
 		walls = _carve(walls, window)
@@ -505,7 +515,7 @@ func _paint_back_wall(canvas: Node2D) -> void:
 			while x < rect.end.x:
 				var left := maxf(x, rect.position.x)
 				var right := minf(x + size.x, rect.end.x)
-				canvas.draw_texture_rect_region(BACKWALL, Rect2(left, top, right - left, bottom - top),
+				canvas.draw_texture_rect_region(wall, Rect2(left, top, right - left, bottom - top),
 					Rect2(left - x, top - y, right - left, bottom - top))
 				x += size.x
 			y += size.y
@@ -547,7 +557,7 @@ func _paint_window(canvas: Node2D, window: Rect2, tile: Vector2) -> void:
 		var uvs := PackedVector2Array()
 		for point: Vector2 in points:
 			uvs.append(point / tile)
-		canvas.draw_polygon(points, PackedColorArray([Color.WHITE]), uvs, BACKWALL)
+		canvas.draw_polygon(points, PackedColorArray([Color.WHITE]), uvs, _wall_texture())
 	canvas.draw_texture(WINDOW_FRAME, window.position)
 
 

@@ -71,9 +71,10 @@ static func _inside(mission: MissionData, stage: int, title: String, subtitle: S
 static func _bridge(mission: MissionData, stage: int, rng: RandomNumberGenerator) -> RoomLayout:
 	var size := Vector2(1700.0, 420.0)
 	var room := _outside(mission, stage, "A Ponte", "a ponte desceu uma vez e não subiu mais", size)
-	room.add_ground(0.0, size.x)
+	# Ponte de verdade: tabuleiro fino com arcos, e o fosso lá embaixo pelos vãos.
+	room.add_bridge(0.0, size.x, 18.0, 170.0)
 	# A barricada: um degrau de pedra caída que se sobe no pulo.
-	room.add_ground(780.0, 900.0, STEP)
+	room.add_block(780.0, STEP, 120.0, STEP)
 	# As guaritas: o Vigia fica no alto da torre, entre as ameias (o desenho
 	# já tem o piso); sobe-se por lajes do lado de dentro da ponte.
 	room.add_prop(&"tower_hoarding", 380.0)
@@ -201,7 +202,11 @@ static func _gate(mission: MissionData, stage: int, rng: RandomNumberGenerator) 
 	room.add_boss(&"colossus", &"colossus_gate", "O Colosso do Portão", 900.0)
 	room.add_prop(&"brazier", 70.0)
 	room.add_prop(&"banner_war", 380.0)
-	room.add_prop(&"keep_gate", 650.0)
+	# O portão do castelo, vazio: a grade levadiça é o escudo do Colosso.
+	# Sobrou o sarilho e a corrente pendurada sem nada na ponta.
+	room.add_prop(&"gate_castle", 650.0)
+	room.add_prop(&"rubble_0", 520.0)
+	room.add_prop(&"rubble_2", 790.0, 0.0, true)
 	room.add_prop(&"banner_war", 920.0)
 	room.add_prop(&"brazier", 1230.0)
 	room.add_decal(&"helmet_fallen", 300.0)

@@ -353,6 +353,64 @@ def backwall(seed: int = 73) -> np.ndarray:
     return image
 
 
+def rockwall(seed: int = 91) -> np.ndarray:
+    """Parede de rocha dos túneis: lascas grandes de pedra bruta com fresta escura
+    entre elas, luz na beira de cima e veios de terra. Repete nos dois sentidos."""
+    cells = 5
+    size = PERIOD
+    step = size / cells
+    y, x = np.mgrid[0:size, 0:size]
+    best = np.full((size, size), 1e9)
+    second = np.full((size, size), 1e9)
+    owner = np.zeros((size, size), dtype=np.int64)
+    centre_x = np.zeros((size, size))
+    centre_y = np.zeros((size, size))
+    for gy in range(-1, cells + 1):
+        for gx in range(-1, cells + 1):
+            wx, wy = gx % cells, gy % cells
+            # Lascas mais largas que altas: camadas de rocha deitadas.
+            px = (gx + 0.15 + 0.7 * float(hash2(wx, wy, seed))) * step
+            py = (gy + 0.15 + 0.7 * float(hash2(wx, wy, seed + 1))) * step
+            dx, dy = (x - px) * 0.75, (y - py) * 1.6
+            dist = np.sqrt(dx * dx + dy * dy)
+            closer = dist < best
+            second = np.where(closer, best, np.minimum(second, dist))
+            best = np.where(closer, dist, best)
+            owner = np.where(closer, wy * cells + wx, owner)
+            centre_x = np.where(closer, px, centre_x)
+            centre_y = np.where(closer, py, centre_y)
+    # Fresta funda onde as lascas se encontram; em parte dela a rocha só
+    # dobra (sem fresta), para não virar calçamento.
+    gap = second - best
+    whole = fbm(x, y, 30, size, seed + 7)
+    crack = (gap < 2.0) & (whole > 0.38)
+    fold = (gap < 2.0) & ~crack
+    # Volume: cada lasca acende para cima e esquerda e escurece embaixo.
+    rel_y = (y - centre_y) / step
+    rel_x = (x - centre_x) / step
+    face = -rel_y * 2.2 - rel_x * 0.8
+    tone = 3 + np.round(face).astype(np.int64)
+    tone += np.round((hash2(owner, 0, seed + 3) - 0.5) * 2.0).astype(np.int64)
+    worn = fbm(x, y, 18, size, seed + 4)
+    tone += (worn > 0.64).astype(np.int64) - (worn < 0.34).astype(np.int64)
+    grain = hash2(x, y, seed + 5)
+    tone += (grain > 0.94).astype(np.int64) - (grain < 0.06).astype(np.int64)
+    tone = np.clip(tone, 1, 5)
+    image = _ramp_image("stone_warm", tone)
+    # Beira logo acima da fresta fica escura (sombra da lasca de cima).
+    shade = np.roll(crack, -1, axis=0) | np.roll(crack, -2, axis=0)
+    image[shade & ~crack] = RAMPS["stone_warm"][1]
+    image[crack] = RAMPS["stone_warm"][0]
+    image[fold] = RAMPS["stone_warm"][2]
+    # Veios de terra e raiz correndo deitados entre as camadas.
+    vein = fbm(x, y * 3, 40, size, seed + 6)
+    earth = (np.abs(vein - 0.5) < 0.025) & ~crack
+    image[earth] = RAMPS["dirt"][2]
+    rgba = np.dstack([image, np.full(image.shape[:2], 255, dtype=np.uint8)])
+    rgba[..., :3] = np.clip(rgba[..., :3] * np.array([0.5, 0.5, 0.58]), 0, 255).astype(np.uint8)
+    return rgba
+
+
 def main(preview_dir=None) -> None:
     print("Palco:")
     save_png(floor(0.6, 11), OUT / "floor_stone.png")
@@ -367,6 +425,7 @@ def main(preview_dir=None) -> None:
     save_png(fore(), OUT / "fore.png")
     save_png(block(), OUT / "block.png")
     save_png(backwall(), OUT / "backwall.png")
+    save_png(rockwall(), OUT / "backwall_rock.png")
     save_json({
         "period": PERIOD,
         "floors": {"stone": "floor_stone.png", "earth": "floor_earth.png", "soil": "floor_soil.png"},

@@ -22,8 +22,12 @@ static func build() -> RoomLayout:
 	room.vista = &"high"
 	room.horizon_lift = 120.0
 	room.darkness = Color(0.6, 0.6, 0.7)
-	# A muralha do castelo no fundo, com ameias e o céu por cima.
-	room.add_back_wall(0.0, 0.0, SIZE.x, 230.0, true)
+	# O alto das Escadarias é um largo a céu aberto: a muralha alta só no
+	# começo (é por onde se sobe), e dali para a frente um parapeito baixo,
+	# com o castelo inteiro do outro lado do fosso. Era igual ao Pé da Torre
+	# (pente fino 2026-12-16): agora é daqui que se vê para onde a raid vai.
+	room.add_back_wall(0.0, 0.0, 200.0, 170.0, true)
+	room.add_back_wall(200.0, 0.0, SIZE.x - 200.0, 58.0, true)
 	room.add_ground(0.0, SIZE.x)
 
 	room.add_side_exit(&"west", RoomExit.Edge.LEFT, 0.0, &"castle_stairs", &"east", "Escadarias do Castelo")

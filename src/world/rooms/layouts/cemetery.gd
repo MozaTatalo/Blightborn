@@ -45,10 +45,13 @@ static func build() -> RoomLayout:
 	room.add_ground(1720.0, 1820.0, STEP)
 	room.add_ground(560.0, 900.0, STEP)
 
-	# A chegada: torre de tábuas e lajes debaixo da vala, três andares.
-	room.add_platform(1900.0, TIER, 400.0)
-	room.add_platform(1960.0, TIER * 2.0, 280.0)
-	room.add_platform(2038.0, TIER * 3.0, 124.0)
+	# A chegada: o que sobrou de um mausoléu debaixo da vala, três andares de
+	# lajes de pedra em pilares (era um andaime de tábuas com lajes em
+	# cima de esteio, que não tinha nada a ver com cemitério; pente fino
+	# 2026-12-16). Continuam plataformas: sobe-se pulando por baixo.
+	room.add_platform(1900.0, TIER, 400.0, &"ledge")
+	room.add_platform(1960.0, TIER * 2.0, 280.0, &"ledge")
+	room.add_platform(2038.0, TIER * 3.0, 124.0, &"ledge")
 	room.add_hops(1860.0, 0.0, TIER, 1.0)
 	room.add_ladder(2200.0, TIER, TIER * 2.0)
 	room.add_hops(1990.0, TIER * 2.0, TIER * 3.0, 1.0)

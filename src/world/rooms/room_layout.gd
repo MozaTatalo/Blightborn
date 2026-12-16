@@ -66,6 +66,9 @@ var back_walls: Array[Rect2] = []
 ## Véu escuro por cima da parede do fundo (0 = nada): afasta a parede dos
 ## degraus e lajes de alvenaria igual que ficam na frente dela.
 var wall_shade: float = 0.0
+## Do que é a parede do fundo: &"brick" (alvenaria do castelo) ou &"rock"
+## (rocha bruta dos túneis cavados).
+var wall_style: StringName = &"brick"
 ## Arcos abertos na parede do fundo, por onde se vê o céu e o fundo do palco
 ## (ver [method add_window]).
 var windows: Array[Rect2] = []
@@ -120,6 +123,9 @@ var ward_title: String = ""
 var spawns: Array[RoomSpawn] = []
 ## Escadas de mão: cada uma com "x", "base" e "top" (alturas acima do chão).
 var ladders: Array[Dictionary] = []
+## Pontes: tabuleiro fino de pedra com arcos por baixo, por onde se vê o
+## fundo (ver [method add_bridge]).
+var bridges: Array[Dictionary] = []
 
 
 ## Retângulo da sala em coordenadas dela.
@@ -133,6 +139,14 @@ func bounds() -> Rect2:
 ## acima do chão da sala (0 = o próprio chão). Desce até sumir da tela.
 func add_ground(from_x: float, to_x: float, top: float = 0.0) -> void:
 	solids.append(Rect2(from_x, -top, to_x - from_x, top + DEPTH))
+
+
+## Ponte de pedra no lugar do chão, de [param from_x] a [param to_x]: o
+## tabuleiro ([param deck] px de grosso) é o piso, e por baixo dele correm
+## arcos de [param bay] px por onde aparece o fundo do palco (o fosso).
+func add_bridge(from_x: float, to_x: float, deck: float = 18.0, bay: float = 150.0) -> void:
+	solids.append(Rect2(from_x, 0.0, to_x - from_x, deck))
+	bridges.append({"from": from_x, "to": to_x, "deck": deck, "bay": bay})
 
 
 ## Laje solta: topo a [param top] px do chão, com [param thickness] de espessura.
