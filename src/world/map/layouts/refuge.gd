@@ -83,9 +83,9 @@ static func _back_wall(layout: MapLayout, rng: RandomNumberGenerator) -> void:
 			layout.walls[column] = &"rampart_1"
 		else:
 			layout.walls[column] = &"rampart_3"
-	# Encostado na muralha, atrás de tudo: o remendo de paliçada, a hera, a
-	# árvore morta, o contraforte e a torre de vigia.
-	layout.add_prop(&"dead_tree", 600)
+	# Encostado na muralha, atrás de tudo: o remendo de paliçada, a hera, o
+	# contraforte e a torre de vigia. Sem árvore: o pátio é de pedra e árvore
+	# só nasce em chão de terra (Italo, 2026-12-16).
 	layout.add_prop(&"palisade_patch", 440)
 	layout.add_prop(&"ivy", 776, IVY_LIFT)
 	layout.add_prop(&"ivy", 1462, IVY_LIFT)

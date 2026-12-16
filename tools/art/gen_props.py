@@ -63,7 +63,7 @@ PIXELLAB_SCALE = {
 }
 ## Quantas linhas da base de cada peça ficam enterradas atrás do piso. O
 ## Italo quer as peças inteiras, apoiadas em cima da linha do piso (0).
-PIXELLAB_SINK: dict[str, int] = {}
+PIXELLAB_SINK: dict[str, int] = {"dead_tree": 5, "dead_tree_side": 8}
 PIXELLAB_SINK_DEFAULT = 0
 ## Peças que vieram do PixelLab com a base torta (estacas e pontas de corda
 ## abaixo do corpo, pedestal em leve perspectiva): o que sobra abaixo da
