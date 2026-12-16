@@ -39,6 +39,28 @@ SWAY = [0.0, 1.5, 2.5, 1.5, 0.0, -1.5, -2.5, -1.5]
 CEILING_DROP = 238
 
 
+def hanged_raw() -> Image.Image:
+    """O bruto sem a laçada: o PixelLab desenhou um anel marrom na frente do
+    pescoço (Italo, 2026-12-16: "um círculo marrom... deixa só a corda, como
+    se estivesse atrás do corpo"). Da linha do laço para baixo, todo pixel
+    cor de corda vira o vizinho do corpo mais próximo; a corda acaba atrás."""
+    pixels = np.array(Image.open(RAW).convert("RGBA"))
+    colour = pixels[..., :3].astype(int)
+    rope = (np.abs(colour - np.array([109, 77, 52])).max(axis=2) < 22) & (pixels[..., 3] > 127)
+    rope[:NOOSE[1] - 2] = False
+    rope[NOOSE[1] + 8:] = False
+    rope[:, :NOOSE[0] - 12] = False
+    rope[:, NOOSE[0] + 12:] = False
+    body = (pixels[..., 3] > 127) & ~rope
+    body[:NOOSE[1] - 2, ROPE_X[0]:ROPE_X[1]] = False   # a corda de cima não serve de vizinho
+    ys, xs = np.nonzero(body)
+    out = pixels.copy()
+    for y, x in zip(*np.nonzero(rope)):
+        near = np.argmin((ys - y) ** 2 * 3 + (xs - x) ** 2)   # prefere o vizinho de lado
+        out[y, x] = pixels[ys[near], xs[near]]
+    return Image.fromarray(out)
+
+
 def gibbet() -> None:
     pixels = np.array(Image.open(PROPS / "gibbet.png").convert("RGBA"))
     pixels[24:, 56:] = 0   # corrente e gaiola: tudo abaixo do braço, à direita da escora
@@ -46,7 +68,7 @@ def gibbet() -> None:
 
 
 def husk() -> None:
-    raw = Image.open(RAW).convert("RGBA")
+    raw = hanged_raw()
     # Corda no meio do pivô, dedos dos pés CLEAR px acima do chão.
     left = (ROPE_X[0] + ROPE_X[1]) // 2 - PIVOT[0] - 1
     top = TOES - (PIVOT[1] - CLEAR)
@@ -65,7 +87,7 @@ def husk() -> None:
 def ceiling() -> None:
     """O enforcado que pende do teto (``hanged_man``): a mesma Carcaça, com a
     corda esticada para cima até dar CEILING_DROP de altura."""
-    raw = np.array(Image.open(RAW).convert("RGBA"))
+    raw = np.array(hanged_raw())
     solid = raw[..., 3] > 127
     columns = np.flatnonzero(solid.any(axis=0))
     body = raw[:TOES + 1, columns[0]:columns[-1] + 1]
