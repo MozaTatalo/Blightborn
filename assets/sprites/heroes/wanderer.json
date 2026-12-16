@@ -8,7 +8,7 @@
 		98
 	],
 	"directions": 1,
-	"columns": 292,
+	"columns": 306,
 	"animations": {
 		"idle": {
 			"start": 0,
@@ -248,20 +248,32 @@
 			"fps": 8,
 			"loop": false
 		},
-		"knockdown": {
+		"hanged": {
 			"start": 230,
+			"count": 8,
+			"fps": 8,
+			"loop": true
+		},
+		"hanged_cut": {
+			"start": 238,
+			"count": 6,
+			"fps": 20,
+			"loop": false
+		},
+		"knockdown": {
+			"start": 244,
 			"count": 3,
 			"fps": 12,
 			"loop": false
 		},
 		"knockdown_air": {
-			"start": 233,
+			"start": 247,
 			"count": 3,
 			"fps": 12,
 			"loop": false
 		},
 		"skill_awaken": {
-			"start": 236,
+			"start": 250,
 			"count": 4,
 			"fps": 8,
 			"loop": false,
@@ -272,7 +284,7 @@
 			]
 		},
 		"skill_charge": {
-			"start": 240,
+			"start": 254,
 			"count": 8,
 			"fps": 8,
 			"loop": false,
@@ -283,7 +295,7 @@
 			]
 		},
 		"skill_finale": {
-			"start": 248,
+			"start": 262,
 			"count": 7,
 			"fps": 8,
 			"loop": false,
@@ -294,7 +306,7 @@
 			]
 		},
 		"skill_plunge": {
-			"start": 255,
+			"start": 269,
 			"count": 6,
 			"fps": 8,
 			"loop": false,
@@ -305,7 +317,7 @@
 			]
 		},
 		"skill_sheath": {
-			"start": 261,
+			"start": 275,
 			"count": 8,
 			"fps": 8,
 			"loop": false,
@@ -316,7 +328,7 @@
 			]
 		},
 		"skill_sink_2": {
-			"start": 269,
+			"start": 283,
 			"count": 3,
 			"fps": 8,
 			"loop": false,
@@ -327,7 +339,7 @@
 			]
 		},
 		"skill_sink_3": {
-			"start": 272,
+			"start": 286,
 			"count": 3,
 			"fps": 8,
 			"loop": false,
@@ -338,7 +350,7 @@
 			]
 		},
 		"skill_spin": {
-			"start": 275,
+			"start": 289,
 			"count": 8,
 			"fps": 8,
 			"loop": false,
@@ -349,7 +361,7 @@
 			]
 		},
 		"stoke": {
-			"start": 283,
+			"start": 297,
 			"count": 9,
 			"fps": 8,
 			"loop": false,

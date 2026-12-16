@@ -37,7 +37,7 @@ static func attach(to: Enemy) -> LassoRope:
 	var rope := LassoRope.new()
 	rope._enemy = to
 	for move: EnemyMove in to.moves:
-		if move.special == &"lasso":
+		if move.special == &"lasso" or move.special == &"hang":
 			rope.reach = move.max_range
 	rope.z_index = 2
 	to.add_child(rope)

@@ -38,7 +38,7 @@ static func build() -> RoomLayout:
 	room.title = "A Pilha"
 	room.subtitle = "jogaram você aqui com os outros"
 	room.size = SIZE
-	room.floor = &"earth"
+	room.floor = &"soil"
 	room.open_sky = true
 	room.vista = &"road"
 	room.darkness = Color(0.55, 0.56, 0.66)

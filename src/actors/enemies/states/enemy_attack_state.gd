@@ -12,7 +12,7 @@ extends EnemyState
 ## O golpe vem do repertório do inimigo ([EnemyMove]), escolhido pelo estado
 ## Chase. msg: { "move": EnemyMove }; sem ele, o primeiro do repertório.
 
-enum Phase { WINDUP, ACTIVE, GAP, RECOVERY }
+enum Phase { WINDUP, ACTIVE, GAP, RECOVERY, HOLD }
 
 ## A mira para de acompanhar o alvo este tempo (s) antes do golpe.
 const AIM_LOCK_TIME := 0.2
@@ -30,7 +30,24 @@ const GROUND_WAVE_HEIGHT := 32.0
 const LASSO_TOP := -96.0
 const LASSO_HEIGHT := 84.0
 
+## Enforcar (&"hang"): o tempo até o arrastado chegar, a subida do braço e
+## o teto do tempo segurando (o enforcado tem o próprio relógio,
+## [constant HangedState.HOLD_MAX]; este é só a garantia).
+const REEL_MAX := 0.9
+const HOIST_TIME := 0.45
+const HOLD_CAP := HangedState.HOLD_MAX + 0.6
+## Dano que, levado segurando alguém, o faz largar a corda.
+const HOLD_BREAK := 80
+## Atordoado (s) quando a corda arrebenta ou ele larga: a janela do grupo.
+const CUT_STAGGER := 1.5
+## Recuperação (s) depois do tranco.
+const YANK_RECOVERY := 0.55
+
 var _windup: float = 0.5
+## Enforcar: já ergueu o herói; tempo na fase HOLD; dano levado nela.
+var _hoisted: bool = false
+var _hold_time: float = 0.0
+var _hold_taken: int = 0
 ## Onde o alvo estava quando a mira travou: o cuspe cai ali.
 var _aim_point: Vector2 = Vector2.ZERO
 ## Golpes (ou gotas) da sequência que já saíram.
@@ -48,8 +65,14 @@ func enter(msg: Dictionary = {}) -> void:
 	enemy.rest_move(_move)
 	_done = 0
 	_taken = 0
-	if _move.interrupt_damage > 0 and not enemy.health.damaged.is_connected(_on_damaged):
+	_hoisted = false
+	_hold_time = 0.0
+	_hold_taken = 0
+	if (_move.interrupt_damage > 0 or _move.special == &"hang") and not enemy.health.damaged.is_connected(_on_damaged):
 		enemy.health.damaged.connect(_on_damaged)
+	# A virada de fase: um instante só dele, sem apanhar.
+	if _move.special == &"rage":
+		enemy.hurtbox.set_invulnerable(&"rage", true)
 	_start_phase(Phase.WINDUP)
 
 
@@ -57,6 +80,10 @@ func exit() -> void:
 	if enemy.health.damaged.is_connected(_on_damaged):
 		enemy.health.damaged.disconnect(_on_damaged)
 	_set_hidden(false)
+	enemy.hurtbox.set_invulnerable(&"rage", false)
+	# Saiu do golpe segurando alguém (apanhou pesado, morreu...): larga a corda.
+	enemy.noose_throw = false
+	_drop_victim()
 	Scope.leave(enemy, &"enemy_attacking")
 	Scope.leave(enemy, &"enemy_spitting")
 	enemy.hitbox.deactivate()
@@ -102,6 +129,8 @@ func physics_update(delta: float) -> void:
 			enemy.apply_friction(delta)
 			if _phase_time_left <= 0.0:
 				_start_phase(Phase.ACTIVE)
+		Phase.HOLD:
+			_hold(delta)
 		Phase.RECOVERY:
 			# Saltando para trás (recuo da estocada): segue o embalo até pousar.
 			if _move.recoil > 0.0 and not enemy.is_on_floor():
@@ -159,10 +188,18 @@ func _start_phase(phase: Phase) -> void:
 			_phase_time_left = _move.hit_gap
 			enemy.hitbox.deactivate()
 			enemy.play_animation(_anim(&"recover"))
+		Phase.HOLD:
+			_hold_time = 0.0
+			enemy.hitbox.deactivate()
+			enemy.hitbox.use_box(Rect2())
 		Phase.RECOVERY:
 			_phase_time_left = enemy.attack_recovery * _move.recovery_scale
 			enemy.hitbox.deactivate()
 			enemy.hitbox.use_box(Rect2())
+			# Enforcar: a corda pegou alguém; em vez de recuar, puxa e ergue.
+			if _move.special == &"hang" and is_instance_valid(enemy.noose_victim):
+				_start_phase(Phase.HOLD)
+				return
 			if _move.recoil > 0.0 and enemy.is_on_floor():
 				enemy.leap_back(_move.recoil)
 			# Quem surgiu da terra termina de sair dela em vez de recuar; quem
@@ -179,8 +216,10 @@ func _windup_animation() -> StringName:
 			return &"raise"
 		&"burrow":
 			return &"burrow"
-		&"lasso", &"dirt_toss":
+		&"lasso", &"hang", &"dirt_toss":
 			return &"spit_windup"
+		&"rage":
+			return &"rage"
 	return &"spit_windup" if _move.spit else _anim(&"windup")
 
 
@@ -209,7 +248,8 @@ func _cast() -> void:
 			# conjuração); a Sentença só vale agora.
 			if _move.cast_late:
 				enemy.special_cast.emit(&"raise_dead")
-		&"lasso":
+		&"lasso", &"hang":
+			enemy.noose_throw = _move.special == &"hang"
 			# A corda estica até [member EnemyMove.max_range]: quem ela pega
 			# é puxado para os pés dele ([method Enemy.is_pulling]).
 			enemy.play_animation(Enemy.PULL_ANIMATION)
@@ -243,7 +283,12 @@ func _set_hidden(hidden: bool) -> void:
 
 
 func _on_damaged(amount: int, _source: Node) -> void:
-	if _phase != Phase.WINDUP or _hidden:
+	if _phase == Phase.HOLD:
+		_hold_taken += amount
+		if _hoisted and _hold_taken >= HOLD_BREAK:
+			_drop_victim()
+		return
+	if _move.interrupt_damage <= 0 or _phase != Phase.WINDUP or _hidden:
 		return
 	_taken += amount
 	if _taken >= _move.interrupt_damage:
@@ -277,3 +322,62 @@ func _spit() -> void:
 		AcidSpit.spawn(enemy, enemy.spit_aim, damage, knockback)
 	enemy.play_animation(AcidSpit.ANIMATION)
 	EnemySounds.play(enemy, AcidSpit.ANIMATION)
+
+
+## Enforcar, depois do arremesso: espera o arrastado chegar à frente dele,
+## ergue pela corda e segura até a corda arrebentar, alguém o fazer largar
+## ou o enforcado levar o tranco ([HangedState]).
+func _hold(delta: float) -> void:
+	_hold_time += delta
+	enemy.apply_friction(delta)
+	var victim := enemy.noose_victim
+	if not _hoisted:
+		if not is_instance_valid(victim) or victim.health.is_dead:
+			enemy.noose_victim = null
+			_start_phase(Phase.RECOVERY)
+			return
+		var state := victim.state_machine.get_current_state_name()
+		if state == &"Hurt" and _hold_time < REEL_MAX:
+			return  # ainda vem sendo arrastado
+		# Escapou no caminho (habilidade, esquiva...) ou parou longe demais.
+		var gap := absf(victim.global_position.x - enemy.global_position.x)
+		if not state in [&"Hurt", &"Idle", &"Move"] or gap > NooseRope.HANG_X + 40.0:
+			enemy.noose_victim = null
+			_start_phase(Phase.RECOVERY)
+			return
+		_hoisted = true
+		_hold_time = 0.0
+		_hold_taken = 0
+		enemy.set_facing(victim.global_position - enemy.global_position)
+		victim.global_position.x = enemy.global_position.x + signf(enemy.facing.x) * NooseRope.HANG_X
+		victim.state_machine.transition_to(&"Hanged", {"holder": enemy})
+		enemy.play_animation(&"hoist")
+		EnemySounds.play(enemy, &"hoist")
+		return
+	if is_instance_valid(victim):
+		if _hold_time >= HOIST_TIME and enemy.animation_now == &"hoist":
+			enemy.play_animation(&"hoist_hold")
+		if _hold_time >= HOLD_CAP:
+			_drop_victim()
+		return
+	# O enforcado saiu da corda: como?
+	if enemy.noose_outcome == &"yank":
+		enemy.play_animation(&"yank")
+		_phase = Phase.RECOVERY
+		_phase_time_left = YANK_RECOVERY
+		return
+	enemy.last_hit_direction = Vector2.ZERO
+	enemy.last_hit_knockback = 0.0
+	transition_to(&"Stagger", {"time": CUT_STAGGER})
+
+
+## Larga quem estiver na corda (pendurado cai solto; arrastado só para de vir).
+func _drop_victim() -> void:
+	var victim := enemy.noose_victim
+	if not is_instance_valid(victim):
+		enemy.noose_victim = null
+		return
+	if victim.state_machine.get_current_state_name() == &"Hanged":
+		(victim.state_machine.current_state as HangedState).let_go(&"dropped")
+	else:
+		enemy.noose_victim = null

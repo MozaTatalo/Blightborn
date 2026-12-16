@@ -36,7 +36,7 @@ const LOCAL_RETRIES := 3
 const KEY_PATH := "user://account.json"
 const HISTORY := 180
 ## Estados em que dá para pôr o herói à força quando o servidor discorda.
-const FORCIBLE: Array[StringName] = [&"Idle", &"Move", &"Air", &"Hurt", &"Dead", &"Knockdown", &"GetUp"]
+const FORCIBLE: Array[StringName] = [&"Idle", &"Move", &"Air", &"Hurt", &"Dead", &"Knockdown", &"GetUp", &"Hanged"]
 
 var status: Status = Status.OFFLINE
 var my_id: int = 0
@@ -343,6 +343,8 @@ func _process(delta: float) -> void:
 ## [code]--net-bot=tank[/code] não esquiva; [code]--net-bot=dodge[/code] não bate;
 ## [code]--net-bot=wait[/code] não sai do Refúgio nem da fogueira por conta própria (raids);
 ## [code]--net-bot=skills[/code] não esquiva e usa as habilidades I e III.
+## [code]--net-bot=far[/code] fica a uns 200 px do inimigo sem bater (alvo do laço).
+## Enforcado, corta a corda no Z (menos o [code]victim[/code], que espera o tranco).
 func _bot_input() -> HeroInput:
 	var input := HeroInput.new()
 	var side := 1.0
@@ -354,7 +356,7 @@ func _bot_input() -> HeroInput:
 		# Fica no Refúgio ou sentado na fogueira: só sai chamado para uma raid.
 		side = 0.0
 	elif _room_id != WorldAtlas.REFUGE:
-		var enemy := _enemies.nearest(_hero.global_position)
+		var enemy := _enemies.strongest() if bot_mode in ["far", "victim"] else _enemies.nearest(_hero.global_position)
 		if enemy == null and WorldState.mission_id != &"":
 			# Em missão o caminho é sempre para a frente.
 			side = 1.0
@@ -363,15 +365,23 @@ func _bot_input() -> HeroInput:
 		else:
 			var offset := enemy.global_position - _hero.global_position
 			side = signf(offset.x) if absf(offset.x) > 18.0 else 0.0
-			if bot_mode != "dodge" and bot_mode != "victim" and absf(offset.x) < 30.0 and absf(offset.y) < 30.0 and _tick % 24 < 3:
+			if bot_mode == "far" or bot_mode == "victim":
+				# Fica a uns 200 px, no alcance do laço, sem bater.
+				side = signf(offset.x) if absf(offset.x) > 240.0 else (-signf(offset.x) if absf(offset.x) < 170.0 else 0.0)
+				if enemy.animation_now == &"lurk" or _hero.global_position.x < 40.0:
+					side = signf(offset.x) if absf(offset.x) > 150.0 else 0.0
+			if bot_mode != "dodge" and bot_mode != "victim" and bot_mode != "far" and absf(offset.x) < 30.0 and absf(offset.y) < 30.0 and _tick % 24 < 3:
 				input.buttons |= HeroInput.ATTACK
 			# Solta as habilidades quando dá (o servidor recusa sem mana ou em recarga).
 			if bot_mode == "skills" and absf(offset.x) < 40.0 and _tick % 24 >= 12 and _tick % 24 < 15:
 				input.buttons |= [HeroInput.SKILL_1, HeroInput.SKILL_3][(_tick / 24) % 2]
-			if bot_mode != "tank" and bot_mode != "victim" and bot_mode != "skills" and enemy.windup_progress > 0.72 and absf(offset.x) < 60.0:
+			if not bot_mode in ["tank", "victim", "skills", "far"] and enemy.windup_progress > 0.72 and absf(offset.x) < 60.0:
 				input.buttons |= HeroInput.DODGE
 			if offset.y < -30.0 and absf(offset.x) < 60.0 and _tick % 50 < 4:
 				input.buttons |= HeroInput.JUMP
+	# Enforcado (fase 2 do Carrasco): corta a corda no Z; o "victim" fica pendurado.
+	if _hero.is_hanged() and bot_mode != "victim" and _tick % 20 < 2:
+		input.buttons |= HeroInput.ATTACK
 	if RunRecord.bandages > 0 and _hero.health.current_health < _hero.health.max_health - 30 and _tick % 30 < 2:
 		input.buttons |= HeroInput.ITEM
 	# Degrau no caminho: pula.

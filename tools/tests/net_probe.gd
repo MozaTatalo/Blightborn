@@ -23,8 +23,24 @@ func setup(seconds: float) -> void:
 	_left = seconds
 
 
+var _last_state: StringName = &""
+var _last_anim: StringName = &""
+
+
 func _process(delta: float) -> void:
 	_elapsed += delta
+	# Troca de estado do herói e de animação do chefe, na hora (os relatos são de 2 em 2 s).
+	var me := get_tree().get_first_node_in_group(&"hero") as Node
+	if me != null:
+		var now: StringName = me.get(&"state_machine").get_current_state_name()
+		if now != _last_state:
+			_last_state = now
+			print("  t=%.2f heroi->%s vida=%d" % [_elapsed, now, me.get(&"health").current_health])
+		var boss: Node2D = Net.get(&"_enemies").strongest()
+		if boss != null and boss.get(&"animation_now") != _last_anim:
+			_last_anim = boss.get(&"animation_now")
+			if String(_last_anim) in ["rage", "hoist", "hoist_hold", "yank", "spit_mid", "stagger"]:
+				print("  t=%.2f chefe->%s" % [_elapsed, _last_anim])
 	if drop_at > 0.0 and _elapsed >= drop_at:
 		drop_at = 0.0
 		print("SONDA derrubando a conexao")
@@ -76,6 +92,6 @@ func _process(delta: float) -> void:
 			get_viewport().get_texture().get_image().save_png("%s/t%02d.png" % [shots, int(_elapsed)])
 		var near: Node2D = Net.get(&"_enemies").nearest(hero.global_position) if hero else null
 		if near != null:
-			print("  perto: %s em %s vida=%d aviso=%.2f" % [near.name, near.global_position.round(), near.get(&"health").current_health, near.get(&"windup_progress")])
+			print("  perto: %s em %s vida=%d aviso=%.2f anim=%s" % [near.name, near.global_position.round(), near.get(&"health").current_health, near.get(&"windup_progress"), near.get(&"animation_now")])
 	if _elapsed >= _left:
 		get_tree().quit()

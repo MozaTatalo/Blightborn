@@ -30,7 +30,7 @@ static func build() -> RoomLayout:
 	room.title = "Acampamento"
 	room.subtitle = "os últimos guardas da muralha. aqui dá para sentar"
 	room.size = SIZE
-	room.floor = &"earth"
+	room.floor = &"soil"
 	# Mais claro e mais quente que as outras salas fechadas: é abrigo.
 	room.darkness = Color(0.62, 0.58, 0.60)
 	room.add_back_wall(0.0, 0.0, SIZE.x, SIZE.y)

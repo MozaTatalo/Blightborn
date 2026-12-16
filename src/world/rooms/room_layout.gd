@@ -35,7 +35,10 @@ var id: StringName
 var title: String = ""
 var subtitle: String = ""
 var size: Vector2 = Vector2(1280.0, 720.0)
-## Chão que cobre o terreno (ver assets/stage/stage.json).
+## Chão que cobre o terreno (ver assets/stage/stage.json): [code]&"stone"[/code]
+## (lajes), [code]&"earth"[/code] (lajes gastas com terra, pátio de castelo) ou
+## [code]&"soil"[/code] (terra batida de fora da muralha: o maciço do chão vira
+## terra com raízes e pedrinhas; lajes soltas e degraus seguem de pedra).
 var floor: StringName = &"stone"
 ## Sala a céu aberto: sem teto desenhado e com o céu de fundo.
 var open_sky: bool = false

@@ -5,8 +5,10 @@ extends EnemyState
 var _time_left: float = 0.0
 
 
-func enter(_msg: Dictionary = {}) -> void:
-	_time_left = enemy.stagger_time
+## msg: { "time": s } para um atordoamento mais longo que o normal (a corda
+## do Enforcar arrebentou).
+func enter(msg: Dictionary = {}) -> void:
+	_time_left = float(msg.get("time", enemy.stagger_time))
 	enemy.velocity = enemy.velocity_toward(enemy.last_hit_direction, enemy.last_hit_knockback)
 	enemy.play_animation(&"stagger")
 

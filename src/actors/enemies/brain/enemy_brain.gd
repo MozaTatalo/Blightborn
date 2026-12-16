@@ -180,7 +180,7 @@ func _rate(move: EnemyMove, distance: float) -> float:
 		score += 0.8 if _allies == 0 else -0.6 * _allies
 	# Laço: com o bando vivo, puxa o alvo para o meio dele; e é a resposta
 	# para quem se cura de longe.
-	if move.special == &"lasso":
+	if move.special == &"lasso" or move.special == &"hang":
 		score += (0.3 if _allies > 0 else 0.0) + (0.6 if eager() else 0.0)
 	# Alvo acabou de se curar: o golpe mais rápido.
 	if eager():

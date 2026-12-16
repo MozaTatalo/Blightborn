@@ -19,7 +19,7 @@ static func build() -> RoomLayout:
 	room.title = "Portão do Refúgio"
 	room.subtitle = "tem fumaça lá dentro. tem gente."
 	room.size = SIZE
-	room.floor = &"earth"
+	room.floor = &"soil"
 	room.open_sky = true
 	room.vista = &"road"
 	room.darkness = Color(0.58, 0.6, 0.7)

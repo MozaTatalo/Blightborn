@@ -725,6 +725,16 @@ func _advance_mission(mission: ServerMission) -> void:
 	_board_changed()
 
 
+## Teste ("debug_stage"): avança a missão sala a sala até a última.
+func _advance_mission_to_last(mission: ServerMission) -> void:
+	_open_stage(mission, mission.data.rooms - 1)
+	mission.at_gate = Vector2i.ZERO
+	for member: ServerPlayer in _players.values():
+		if member.mission == mission and member.peer != 0:
+			_call_to_mission(member, mission, member.helper, true)
+	_board_changed()
+
+
 ## Diz ao jogo de [param player] para ir à sala em que a missão está; ele
 ## chega pelo pedido de entrada de sempre. [param moving]: ele já está na
 ## missão e só muda de sala (segue com a vida e as ataduras que tem).
@@ -1131,6 +1141,17 @@ func _on_request(player: ServerPlayer, buffer: StreamPeerBuffer) -> void:
 			player.exit_taken = RoomExit.new()
 			player.exit_taken.to_room = warp
 			player.exit_taken.to_exit = layout.exits.keys()[0]
+	if str(ask.get("do", "")) == "debug_stage" and _local_only and player.mission != null:
+		# Teste: o grupo pula direto para a última sala da missão (o chefe).
+		# Com "boss_hp" (fração), o chefe começa com essa vida.
+		var quest := player.mission
+		if not quest.last_stage():
+			_advance_mission_to_last(quest)
+		var hp := float(ask.get("boss_hp", 0.0))
+		if hp > 0.0 and quest.room != null:
+			for enemy: Enemy in quest.room.enemies.values():
+				if is_instance_valid(enemy) and (enemy.rage_move != null or enemy.lurk_range > 0.0):
+					enemy.health.current_health = maxi(roundi(enemy.health.max_health * hp), 1)
 	if str(ask.get("do", "")) == "debug_god" and _local_only:
 		# Modo Deus (teste): vale em qualquer sala, mas só no servidor desta máquina.
 		player.god_mode = bool(ask.get("on", false))

@@ -1,1 +1,20 @@
-{"pivot": [50, 86]}
+{
+  "pivot": [
+    50,
+    87
+  ],
+  "plant_feet": {
+    "zone": 4,
+    "gap": 3,
+    "stretch": 6,
+    "feet": [
+      [
+        52,
+        57
+      ]
+    ],
+    "animations": [
+      "idle"
+    ]
+  }
+}

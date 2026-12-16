@@ -11,6 +11,7 @@ const SPARK := Color(1.0, 0.86, 0.55)
 const DUST := Color(0.42, 0.38, 0.34, 0.7)
 const EMBER := Color(1.0, 0.55, 0.15)
 const SPORE := Color(0.72, 0.85, 0.3)
+const ROPE_FIBER := Color(0.55, 0.40, 0.27)
 
 
 ## Faíscas de impacto, na direção do golpe: o clarão do PixelLab (hit_spark)
@@ -46,6 +47,19 @@ func dust(at: Vector2, count: int = 3) -> void:
 	if burst == null:
 		return
 	burst.emit(count, DUST, Vector2.ZERO, PI, Vector2(6, 22), Vector2(4, 14), 20.0, Vector2(0.25, 0.5))
+
+
+## Fios de corda arrebentando (o laço do Carrasco cortado). [param big]: a
+## corda partiu de vez; senão é só um corte nos fios.
+func rope_snap(at: Vector2, side: float = 1.0, big: bool = false) -> void:
+	sheet(&"rope_fray", at, side)
+	if big:
+		# Partiu de vez: fios para os dois lados, um pouco abaixo.
+		sheet(&"rope_fray", at + Vector2(0.0, 6.0), -side, Vector2.ZERO, 0.05)
+	var burst := _burst(at)
+	if burst == null:
+		return
+	burst.emit(6 if big else 3, ROPE_FIBER, Vector2.UP, PI, Vector2(30, 90), Vector2(10, 40), 260.0, Vector2(0.3, 0.6))
 
 
 ## Brasas subindo (fogo).

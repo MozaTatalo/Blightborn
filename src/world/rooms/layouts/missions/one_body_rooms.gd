@@ -42,7 +42,7 @@ static func _hall(mission: MissionData, stage: int, title: String, subtitle: Str
 static func _yard(mission: MissionData, stage: int, rng: RandomNumberGenerator) -> RoomLayout:
 	var size := Vector2(1400.0, 440.0)
 	var room := MissionRooms.frame(mission, stage, "O Adro", "enterravam aqui quem não cabia lá dentro", size)
-	room.floor = &"earth"
+	room.floor = &"soil"
 	room.open_sky = true
 	room.darkness = Color(0.58, 0.6, 0.7)
 	room.add_ground(0.0, size.x)
