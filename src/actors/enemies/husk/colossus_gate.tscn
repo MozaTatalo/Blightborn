@@ -29,7 +29,7 @@ phase_animations = Dictionary[StringName, StringName]({
 &"chase": &"guard_chase",
 &"stagger": &"guard_idle"
 })
-guard_animations = Array[StringName]([&"guard_idle", &"guard_chase", &"ram_windup", &"ram_strike", &"quake_windup"])
+guard_animations = Array[StringName]([&"guard_idle", &"guard_chase", &"ram_windup", &"ram_strike"])
 guard_height = 140.0
 heft = 3
 xp_reward = 120
