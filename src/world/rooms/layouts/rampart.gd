@@ -107,10 +107,10 @@ static func build() -> RoomLayout:
 	room.add_raider(&"rampart_raider_1", 1360.0)
 	room.add_raider(&"rampart_raider_2", 2700.0, 0.0, 60.0, true)
 
-	# O parapeito: baixo e falhado. Guaritas de madeira do adarve, atrás do muro.
-	room.add_prop(&"watch_post", 396.0)
-	room.add_prop(&"watch_post", 1360.0, 0.0, true)
-	room.add_prop(&"watch_post", 2330.0)
+	# O parapeito: baixo e falhado. Torres do adarve, atrás do muro.
+	room.add_prop(&"tower_hoarding", 396.0)
+	room.add_prop(&"tower_crest", 1360.0)
+	room.add_prop(&"tower_hoarding", 2330.0)
 	room.add_wall_row(rng, 0, 6, 1.0, 2.6)
 	room.add_wall_row(rng, 10, 20, 0.0, 1.6)
 	room.add_wall_row(rng, 41, 58, 0.0, 2.0)

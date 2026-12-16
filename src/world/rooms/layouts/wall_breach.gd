@@ -99,7 +99,7 @@ static func build() -> RoomLayout:
 	room.add_wall_row(rng, 0, 8, 0.0, 2.0)
 	room.add_wall_row(rng, 12, 30, 0.0, 1.6)
 	room.add_wall_row(rng, 40, 46, 0.0, 2.4)
-	room.add_prop(&"watch_post", 620.0)
+	room.add_prop(&"tower_crest", 620.0)
 	room.add_prop(&"brazier", 80.0)
 	room.add_prop(&"stake_body", 240.0)
 	room.add_prop(&"gibbet", 540.0, TIER)
@@ -107,7 +107,7 @@ static func build() -> RoomLayout:
 	room.add_prop(&"rubble_2", BREACH.y + 60.0, STEP)
 	room.add_prop(&"brazier", 1540.0, TIER * 2.0)
 	room.add_prop(&"gibbet", 1660.0, TIER)
-	room.add_prop(&"watch_post", 2040.0, 0.0, true)
+	room.add_prop(&"tower_hoarding", 2040.0)
 	room.add_prop(&"gate_tower", SIZE.x)
 	room.add_prop(&"brazier", SIZE.x - 140.0)
 	# Os últimos guardas da muralha, mortos sentados de costas para o que

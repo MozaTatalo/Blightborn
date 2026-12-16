@@ -99,10 +99,9 @@ static func build() -> RoomLayout:
 	for column: int in 5:
 		room.add_prop([&"rampart_2", &"rampart_1", &"rampart_3", &"rampart_0", &"rampart_2"][column], 84.0 + column * 32.0)
 	room.add_prop(&"buttress", 244.0)
-	# Guaritas de madeira da estrada velha, atrás do muro roído (as torrinhas
-	# de pedra pareciam miniatura ao lado das torres de verdade).
-	room.add_prop(&"watch_post", 1010.0)
-	room.add_prop(&"watch_post", 2860.0, 0.0, true)
+	# Torres da muralha antiga, atrás do muro roído.
+	room.add_prop(&"tower_crest", 1010.0)
+	room.add_prop(&"tower_hoarding", 2860.0)
 	room.add_wall_row(rng, 8, 15, 0.0, 2.4)
 	room.add_wall_row(rng, 19, 31, 0.0, 3.0)
 	room.add_wall_row(rng, 55, 62, 0.0, 3.6)
