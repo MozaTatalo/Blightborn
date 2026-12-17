@@ -194,7 +194,7 @@ Os `[auto]` estão em `tools/tests/damage_formulas.gd`.
 
 ## Decisões pendentes
 
-1. **Faixa de nível por capítulo (pilar).** Hoje os inimigos têm números fixos e o herói não tem teto por região. No nível 34 o primeiro corte já mata uma Carcaça (34 de vida); no nível 80 o herói bate 8,9× mais e aguenta ~8,9× mais do que no nível 1 (≈ 79× mais forte contra o mesmo bicho), e qualquer pesado corta os golpes com interrupção dos chefes. Opções: (a) **recomendado**: cada capítulo tem uma faixa de nível e o herói acima dela tem o dano e a defesa "encostados" no teto da faixa enquanto estiver lá (estilo nível sincronizado, combina com jogo só online e com quem volta para ajudar amigo); (b) inimigos sobem com o nível de quem está na sala; (c) deixar como está e só garantir que a XP do cap. 1 não leve longe do nível dele.
+1. ~~Faixa de nível por capítulo~~ **Decidido (Italo, 2026-12-17): deixar como está.** Inimigos seguem com números fixos por capítulo e o herói não é limitado. Consequência: o cuidado fica na curva de XP: a XP do cap. 1 não pode levar o herói muito acima do nível pensado para ele (vai para o GDD de [[Niveis e Arvore de Habilidades]]). Quem farmar raid de propósito vai atropelar a sala; isso é aceito.
 2. **Crítico que some** no arredondamento: recomendado garantir +1 de dano em todo crítico (`maxi(..., amount + tier)`).
 3. **Mana por alvo** em sala abarrotada: recomendado manter por alvo (premia entrar no meio do grupo, que combina com combate técnico) mas com teto por golpe, por exemplo até 3 alvos contam.
 4. **Mana do golpe devolvido** pelo socorro da habilidade: recomendado devolver também essa mana (tira o laço).
@@ -202,7 +202,7 @@ Os `[auto]` estão em `tools/tests/damage_formulas.gd`.
 ## Checagem dos pilares
 
 Veredito: **RESSALVAS**.
-- **Desvantagem constante** e anti-pilar **não é power fantasy**: quebrados pela soma "Poder +1/nível, Defesa +1/nível, vida +5/nível" com inimigos de número fixo (Fórmulas: dano do herói e Defesa). Decisão pendente 1.
+- **Desvantagem constante** e anti-pilar **não é power fantasy**: enfraquecidos pela soma "Poder +1/nível, Defesa +1/nível, vida +5/nível" com inimigos de número fixo. O Italo escolheu manter (decisão 1); o pilar passa a depender da curva de XP de cada capítulo.
 - **Combate técnico**: servido pelo peso escondido de cada golpe, esquiva perfeita dando mana e crítico sem teto só por equipamento; enfraquecido pelo crítico ser sorte. A ideia de **Punição** em [[Atributos do Heroi]] (bônus contra inimigo derrubado/no ar/de costas) serviria melhor esse pilar que o crítico.
 - [[Pilares de Design]] está desatualizado (pergunta sobre i-frames já respondida, jogo agora é só online): vale o Italo revisar.
 
