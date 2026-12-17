@@ -52,6 +52,8 @@ var is_server: bool = false
 var local_server: bool = false
 ## Modo Deus (teste) ligado para este jogador, como o servidor diz.
 var god_mode: bool = false
+## Invisível para os inimigos (teste; o servidor confirma na conta).
+var unseen: bool = false
 ## Teste: o herói anda sozinho em vez de ler o teclado.
 var bot: bool = false
 var bot_mode: String = ""
@@ -235,6 +237,7 @@ func enter_room(room_id: StringName, hero: Hero, arrival: StringName = &"") -> v
 	leave_room()
 	_hero = hero
 	hero.set_god_mode(god_mode)
+	hero.set_unseen(unseen, not is_online())
 	# Na introdução ninguém morre: a vida para em 1 (o servidor faz igual).
 	hero.health.floor_one = room_id in WorldAtlas.INTRO
 	_room_id = room_id
@@ -528,6 +531,54 @@ func set_god_mode(on: bool) -> void:
 	god_mode = on
 	if is_instance_valid(_hero):
 		_hero.set_god_mode(on)
+
+
+## Invisível para os inimigos (teste, mesma trava do Modo Deus).
+func set_unseen(on: bool) -> void:
+	if not god_mode_allowed():
+		return
+	if is_online():
+		request({"do": "debug_unseen", "on": on})
+		return
+	unseen = on
+	if is_instance_valid(_hero):
+		_hero.set_unseen(on)
+
+
+## Limpa (true) ou põe de pé (false) todos os inimigos da sala (teste).
+func debug_enemies(clear: bool) -> void:
+	if not god_mode_allowed():
+		return
+	if is_online():
+		request({"do": "debug_clear" if clear else "debug_summon"})
+	elif clear:
+		for enemy: Node in Scope.nodes(get_tree().current_scene, &"enemies"):
+			enemy.queue_free()
+	elif not SceneFlow.is_busy() and WorldState.mission_id == &"":
+		# Sem servidor, quem está de pé é o que a sala cria ao abrir.
+		WorldState.room_state(WorldState.room_id).revive_common()
+		SceneFlow.go_to_room()
+
+
+## Raid (teste): o grupo passa para a sala seguinte sem limpar esta.
+func debug_next_room() -> void:
+	if god_mode_allowed() and is_online() and WorldState.mission_id != &"":
+		request({"do": "debug_next"})
+
+
+## Vai direto para a sala [param room_id] do mundo (teste), chegando pela
+## primeira passagem dela, como se tivesse vindo andando.
+func warp(room_id: StringName) -> void:
+	if not god_mode_allowed() or SceneFlow.is_busy() or WorldState.mission_id != &"" or room_id not in WorldAtlas.ROOMS:
+		return
+	if is_instance_valid(_hero) and _hero.health.is_dead:
+		return
+	var layout := WorldAtlas.build(room_id)
+	if is_online():
+		request({"do": "debug_warp", "room": String(room_id)})
+	WorldState.room_id = room_id
+	WorldState.arrival_exit = layout.exits.keys()[0]
+	SceneFlow.go_to_room()
 
 
 ## Volta ao Refúgio na hora (teste, mesma trava do Modo Deus). Sem custo:
@@ -826,6 +877,10 @@ func _on_profile(buffer: StreamPeerBuffer) -> void:
 		god_mode = bool(data.get("god", false))
 		if is_instance_valid(_hero):
 			_hero.set_god_mode(god_mode)
+	if bool(data.get("unseen", false)) != unseen:
+		unseen = bool(data.get("unseen", false))
+		if is_instance_valid(_hero):
+			_hero.set_unseen(unseen, false)
 	var hero_before := Profile.selected_hero
 	var class_before := Profile.selected_class(hero_before)
 	if data.get("account") is Dictionary:

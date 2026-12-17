@@ -70,6 +70,32 @@ var _entities: Node2D
 var _check_left: float = 0.0
 
 
+## Teste: tira da sala todos os moradores de pé, sem prêmio e sem mexer na
+## praga (contam como caídos agora e voltam no tempo de sempre). Em missão
+## eles morrem de verdade, para a grade abrir e a raid andar.
+func debug_clear() -> void:
+	for index: int in enemies.keys():
+		var enemy: Enemy = enemies[index]
+		if not is_instance_valid(enemy) or enemy.health.is_dead:
+			continue
+		if mission:
+			enemy.health.take_damage(enemy.health.current_health + 99999, null)
+			continue
+		if not layout.spawns[index].global_boss:
+			fallen[index] = now()
+		enemies.erase(index)
+		enemy_animation.erase(index)
+		enemy.queue_free()
+
+
+## Teste: põe de pé agora todos os moradores da sala que estão caídos.
+func debug_summon() -> void:
+	if layout == null:
+		return
+	fallen.clear()
+	_populate()
+
+
 func _init(id: StringName, room_fallen: Dictionary = {}) -> void:
 	room_id = id
 	key = id
@@ -579,6 +605,7 @@ func _spawn_hero(player: ServerPlayer, at: Vector2, side: float) -> void:
 		hero.died.connect(func() -> void: hero_fell.emit())
 		hero.strike_released.connect(_on_strike.bind(player))
 	hero.set_god_mode(player.god_mode)
+	hero.set_unseen(player.unseen)
 	# Na introdução ninguém morre: a vida para em 1.
 	hero.health.floor_one = layout != null and layout.id in WorldAtlas.INTRO
 	player.hero = hero

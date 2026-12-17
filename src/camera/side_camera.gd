@@ -32,6 +32,10 @@ const ZOOM_SPEED := 7.0
 ## Rapidez com que a câmera troca de andar.
 const FLOOR_SPEED := 5.0
 
+## Zoom de base (teste, menu do Esc): menor que 1 afasta para ver a sala
+## inteira. Fica valendo de uma sala para a outra.
+static var test_zoom: float = 1.0
+
 var _trauma: float = 0.0
 var _last_msec: int = 0
 var _span := Vector2(-INF, INF)
@@ -69,10 +73,10 @@ func _physics_process(delta: float) -> void:
 	if body != null and absf(body.velocity.x) > 5.0:
 		lead = signf(body.velocity.x) * look_ahead
 	_focus_left = maxf(_focus_left - delta, 0.0)
-	var wanted := _focus_zoom if _focus_left > 0.0 else 1.0
+	var wanted := _focus_zoom * test_zoom if _focus_left > 0.0 else test_zoom
 	zoom = Vector2.ONE * lerpf(zoom.x, wanted, 1.0 - exp(-ZOOM_SPEED * delta))
-	if absf(zoom.x - 1.0) < 0.004 and wanted == 1.0:
-		zoom = Vector2.ONE
+	if absf(zoom.x - wanted) < 0.004:
+		zoom = Vector2.ONE * wanted
 	var weight := 1.0 - exp(-follow_speed * delta)
 	# Desceu ao porão (ou voltou): a linha do chão acompanha, sem tranco.
 	_floor_y = lerpf(_floor_y, _wanted_floor(), 1.0 - exp(-FLOOR_SPEED * delta))

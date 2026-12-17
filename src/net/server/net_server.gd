@@ -1157,6 +1157,19 @@ func _on_request(player: ServerPlayer, buffer: StreamPeerBuffer) -> void:
 		player.god_mode = bool(ask.get("on", false))
 		if is_instance_valid(player.hero):
 			player.hero.set_god_mode(player.god_mode)
+	if str(ask.get("do", "")) == "debug_unseen" and _local_only:
+		# Invisível (teste): os inimigos não veem nem acertam.
+		player.unseen = bool(ask.get("on", false))
+		if is_instance_valid(player.hero):
+			player.hero.set_unseen(player.unseen)
+	if str(ask.get("do", "")) == "debug_clear" and _local_only and player.room != null and player.room.layout != null:
+		player.room.debug_clear()
+	if str(ask.get("do", "")) == "debug_summon" and _local_only and player.room != null and player.room.layout != null:
+		player.room.debug_summon()
+	if str(ask.get("do", "")) == "debug_next" and _local_only and player.mission != null \
+			and not player.mission.done and not player.mission.last_stage():
+		# Teste: o grupo passa para a sala seguinte da raid sem limpar esta.
+		_advance_mission(player.mission)
 	if str(ask.get("do", "")) == "debug_home" and _local_only:
 		# Voltar ao Refúgio (teste): guarda o que carrega, como quem chega andando.
 		# O cliente pede a sala do Refúgio logo depois.

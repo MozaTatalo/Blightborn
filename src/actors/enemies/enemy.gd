@@ -340,6 +340,8 @@ func _ready() -> void:
 func has_target() -> bool:
 	if is_instance_valid(_target) and (_is_dead(_target) or not _target.is_inside_tree()):
 		_target = null
+	if is_instance_valid(_target) and _target is Hero and (_target as Hero).unseen:
+		_target = null
 	if is_instance_valid(_target) and aggro_range > 0.0 and not _in_sight(_target, leash_factor):
 		_target = null
 	if not is_instance_valid(_target):

@@ -68,6 +68,9 @@ func _process(delta: float) -> void:
 					WorldState.room_id = StringName(str(ask["warp"]))
 					WorldState.arrival_exit = &""
 					SceneFlow.go_to_room()
+				elif ask.has("call"):
+					# Teste: chama uma função do Net (ex.: {"call":"warp","args":["cemetery"]}).
+					Net.callv(StringName(str(ask["call"])), ask.get("args", []))
 				elif ask.has("pause"):
 					# Teste de tela: abre o menu do Esc (pausa).
 					get_tree().paused = true

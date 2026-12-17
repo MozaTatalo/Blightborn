@@ -218,8 +218,10 @@ func _paint() -> void:
 	var camera := viewport.get_camera_2d()
 	var size := viewport.get_visible_rect().size
 	var center := camera.get_screen_center_position() if camera else size * 0.5
-	# Onde o y = 0 do mundo (o chão) cai na tela.
-	var horizon := roundf(size.y * 0.5 - center.y - horizon_lift)
+	# Onde o y = 0 do mundo (o chão) cai na tela. Com a câmera afastada (zoom
+	# de teste), o fundo distante fica do mesmo tamanho e só desce junto do chão.
+	var zoom := camera.zoom.y if camera else 1.0
+	var horizon := roundf(size.y * 0.5 - center.y * zoom - horizon_lift)
 	_painter.draw_rect(Rect2(Vector2.ZERO, size), VOID)
 	_painter.draw_texture(_sky, Vector2(0.0, horizon - SKY_HORIZON))
 	if sky_cover > 0.0:

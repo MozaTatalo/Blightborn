@@ -43,6 +43,8 @@ var room_serial: int = 0
 var exit_taken: RoomExit
 ## Modo Deus (teste, só no servidor desta máquina): não perde vida, mana sem fim.
 var god_mode: bool = false
+## Invisível para os inimigos (teste, só servidor desta máquina).
+var unseen: bool = false
 ## Vida e mana levadas de uma sala do mundo para a outra ({} = começa do zero).
 var carry: Dictionary = {}
 
@@ -160,6 +162,7 @@ func profile_dict() -> Dictionary:
 	return {
 		"nick": nick,
 		"god": god_mode,
+		"unseen": unseen,
 		"account": state().to_dict(),
 		"run": {
 			"in_run": in_run, "carried": floori(carried_ashes), "bandages": bandages, "supplies": supplies,

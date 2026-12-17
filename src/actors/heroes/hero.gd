@@ -958,6 +958,24 @@ func _on_hit_received(source_hitbox: Hitbox) -> void:
 
 ## Modo Deus (teste): apanha normalmente (tranco, derrubada), mas a vida
 ## não desce e a mana não acaba.
+## Invisível (teste): nenhum inimigo vê nem acerta. No servidor ele sai do
+## grupo dos heróis (os inimigos procuram por ele) e o corpo fica
+## invulnerável; no cliente só fica meio transparente, para saber que está ligado.
+var unseen: bool = false
+
+
+func set_unseen(on: bool, authority: bool = true) -> void:
+	unseen = on
+	modulate.a = 0.55 if on else 1.0
+	if not authority:
+		return
+	hurtbox.set_invulnerable(&"unseen", on)
+	if on:
+		Scope.leave(self, &"hero")
+	elif is_inside_tree():
+		Scope.join(self, &"hero")
+
+
 func set_god_mode(on: bool) -> void:
 	health.undying = on
 	mana.god = on
