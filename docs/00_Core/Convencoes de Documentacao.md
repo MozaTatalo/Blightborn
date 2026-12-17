@@ -48,5 +48,10 @@ status: rascunho | em-progresso | finalizado
 - Toda nota termina com uma seção **Relacionados**.
 - Toda nota nova deve ser linkada a partir do índice da sua seção.
 
+## Documento de sistema (GDD)
+- Sistemas novos ou revisados seguem [[Template - Sistema]], escrito pela skill `design-system` (`.claude/skills/design-system/SKILL.md`): fórmulas com tabela de variáveis e limites testados, casos-limite com resultado exato, parâmetros com faixa segura e critérios de aceite DADO/QUANDO/ENTÃO.
+- Critério marcado `[auto]` vira teste em `tools/tests/`.
+- O mapa dos sistemas e a ordem dos próximos fica em [[Sistemas - Indice]].
+
 ## Relacionados
 - [[Home]]

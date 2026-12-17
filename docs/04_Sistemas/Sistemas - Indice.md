@@ -1,57 +1,96 @@
 ---
 tags: [blightborn, sistema]
-status: rascunho
+status: em-progresso
 ---
 
 # Sistemas — Índice
 
-Sistemas de jogo e seu status.
+Mapa dos sistemas do jogo, do que depende de quê e de qual documento já está no
+formato completo da skill `design-system` (fórmulas com limites testados,
+casos-limite, parâmetros com faixa segura, critérios de aceite). Para escrever
+ou completar um, peça "design-system <nome>" ou siga [[Template - Sistema]].
 
-| Sistema               | Status      | Nota |
-|-----------------------|-------------|------|
-| Arquitetura (Godot 4) | em-progresso | [[Arquitetura do Projeto]] |
-| Visão lateral (plataforma) | em-progresso | [[Visao Lateral]] |
-| Máquina de estados do herói | em-progresso | [[Maquina de Estados do Heroi]] |
-| Classes e habilidades | em-progresso | [[Classes e Habilidades]] |
-| Combate (game feel)   | em-progresso | [[Game Feel e Impacto]] |
-| Níveis, árvore e combos | em-progresso | [[Niveis e Arvore de Habilidades]] |
-| Progressão do herói   | em-progresso | [[Niveis e Arvore de Habilidades]], [[Progressao e Recursos]] |
-| Recursos e escassez   | em-progresso | [[Progressao e Recursos]] |
-| Loot e itens          | não iniciado | —   |
-| IA de inimigos        | em-progresso | [[IA de Inimigos]] |
-| Online (rede e servidor) | rascunho | [[Arquitetura Online]] |
-| Arte (pixel art gerada) | em-progresso | [[Pipeline de Arte]] |
-| Retratos e diálogos | em-progresso | [[Retratos e Dialogos]] |
-| Import de sprites | em-progresso | [[Import de Sprites]] |
-| Mapa e cenário        | em-progresso | [[Mapa e Cenario]] |
-| Lobby e fluxo de jogo | em-progresso | [[Lobby e Fluxo de Jogo]] |
-| Mundo e salas         | em-progresso | [[Mundo e Salas]] |
-| Mapa metroidvania (proposta) | rascunho | [[Mapa Metroidvania]] |
+**GDD**: ✅ completo no formato novo · 🟡 doc antigo (falta fórmulas/casos/critérios) · ⚠️ doc desatualizado · — sem doc.
+**Ordem**: próximos a passar pela skill (1 = primeiro). Critério: sistemas com
+mais números provisórios e que travam o fechamento do cap. 1.
+
+## Base (outros dependem destes)
+
+| Sistema | Depende de | Doc | GDD | Ordem |
+|---|---|---|---|---|
+| Arquitetura do projeto (Godot 4) | — | [[Arquitetura do Projeto]] | 🟡 | — |
+| Online (servidor, sincronia, autoridade) | Arquitetura | [[Arquitetura Online]] | 🟡 | — |
+| Visão lateral (pulo, gravidade, plataformas) | Arquitetura | [[Visao Lateral]] | 🟡 | — |
+| Máquina de estados do herói | Visão lateral | [[Maquina de Estados do Heroi]] | 🟡 | — |
+
+## Núcleo (o combate)
+
+| Sistema | Depende de | Doc | GDD | Ordem |
+|---|---|---|---|---|
+| **Dano e defesa** | Atributos, Brasa, Áreas de acerto, Online | [[Dano e Defesa]] | ✅ rascunho | feito |
+| Áreas de acerto | Visão lateral | [[Areas de Acerto]] | 🟡 | — |
+| Classes e habilidades (pesos, mana, recargas) | Dano e defesa | [[Classes e Habilidades]] | 🟡 | 4 |
+| Assinatura e Brasa | Dano e defesa | [[Assinatura e Brasa]] | 🟡 | 5 |
+| Deslocamento de inimigos | Áreas de acerto | [[Deslocamento de Inimigos]] | 🟡 | — |
+| IA e números dos inimigos | Dano e defesa | [[IA de Inimigos]], [[Bestiario - Indice]] | 🟡 | 3 |
+| Game feel e impacto | Dano e defesa | [[Game Feel e Impacto]] | 🟡 | — |
+
+## Progressão e economia
+
+| Sistema | Depende de | Doc | GDD | Ordem |
+|---|---|---|---|---|
+| Atributos do herói | Níveis, Equipamento | [[Atributos do Heroi]] | 🟡 | — |
+| Níveis, XP e árvore (+ faixa de nível por capítulo) | Dano e defesa | [[Niveis e Arvore de Habilidades]] | 🟡 | 1 |
+| Cinzas, ataduras e estoque (o que entra e o que sai) | Níveis, Mundo vivo | [[Progressao e Recursos]] | 🟡 | 2 |
+| Inventário e equipamento | Atributos | [[Inventario e Equipamento]] | 🟡 | 7 |
+| Saque (loot) | Equipamento, Cinzas | — | — | 8 |
+
+## Mundo
+
+| Sistema | Depende de | Doc | GDD | Ordem |
+|---|---|---|---|---|
+| Mundo e salas interligadas | Visão lateral | [[Mundo e Salas]] | 🟡 | — |
+| Mapa em capítulos e raids | Mundo e salas | [[Mapa Metroidvania]] | 🟡 | — |
+| Mundo vivo (praga, eventos, obras, chefe global) | Online, Mundo e salas | [[Mundo Vivo Online]] | 🟡 | 6 |
+| Missões e Sinal de Socorro | — | [[Missoes e Sinal de Socorro]] | ⚠️ missões viraram raids e o Socorro saiu do design (2026-12-06) | — |
+| Refúgio e fluxo de cenas | Mundo e salas | [[Lobby e Fluxo de Jogo]] | ⚠️ Brecha e arena saíram | — |
+| Ciclo do dia | Mundo e salas | [[Ciclo do Dia]] | 🟡 | — |
+| Escadas e escada de mão | Visão lateral | [[Escadas]], [[Escada de Mao]] | 🟡 | — |
+| Mapa e cenário | Mundo e salas | [[Mapa e Cenario]] | 🟡 | — |
+
+## Apresentação
+
+| Sistema | Depende de | Doc | GDD | Ordem |
+|---|---|---|---|---|
+| Pipeline de arte e import de sprites | — | [[Pipeline de Arte]], [[Import de Sprites]] | 🟡 | — |
+| Padrão de efeitos (PixelLab VFX) | Pipeline de arte | [[Padrao de Efeitos]] | 🟡 | — |
+| Retratos e diálogos | — | [[Retratos e Dialogos]] | 🟡 | — |
+| Efeitos sonoros | — | [[Efeitos Sonoros]] | 🟡 | — |
 
 ## Notas
-- [[Mapa Metroidvania]] — estudo dos melhores metroidvanias, capítulos de mapa aberto com refúgio, 3 raids (as missões do jogo) e chave em partes, e regras de sala abarrotada (proposta)
+- [[Dano e Defesa]] — primeiro GDD no formato novo: fórmulas do golpe, crítico, defesa e mana, com teste em `tools/tests/damage_formulas.gd`
+- [[Mapa Metroidvania]] — capítulos de mapa aberto com refúgio, raids e regras de sala abarrotada
 - [[Arquitetura do Projeto]] — engine, configuração, pastas e princípios de código
 - [[Visao Lateral]] — câmera de lado, pulo, gravidade, plataformas e controles
 - [[Assinatura e Brasa]] — Z segurado + recurso próprio do herói (Brasa do Aurélio) e limite de golpes no ar
 - [[Maquina de Estados do Heroi]] — Idle, Move, Air, Attack (combo), Skill, Dodge, Hurt, Dead
-- [[Classes e Habilidades]] — quatro classes por herói, orçamento de equilíbrio, mana e as quatro habilidades
-- [[Game Feel e Impacto]] — pesquisa, hitstop, tremor, sons e atmosfera
-- [[Padrao de Efeitos]] — padrão de estética e caminho dos efeitos do PixelLab VFX
-- [[IA de Inimigos]] — estados, aviso de ataque, fila de ataque e ondas
-- [[Pipeline de Arte]] — especificações de sprites e tiles, paleta e como regerar a arte
-- [[Retratos e Dialogos]] — retrato na HUD, caixa de diálogo, onde pôr cada imagem e como é o rosto de cada personagem
-- [[Mapa e Cenario]] — como o mapa é montado, palco, andaimes, parallax e colisão
-- [[Lobby e Fluxo de Jogo]] — o Refúgio, a Brecha e a ida e volta da arena
-- [[Mundo e Salas]] — salas interligadas pelas bordas, moradores, chefe do mundo e o preparo para o co-op
-- [[Niveis e Arvore de Habilidades]] — XP, nível 1 a 80, pontos e a árvore do herói (habilidades, combo, passivas)
+- [[Classes e Habilidades]] — classes, orçamento de equilíbrio, mana e as quatro habilidades
+- [[Game Feel e Impacto]] — hitstop, tremor, sons e atmosfera
+- [[Padrao de Efeitos]] — estética e caminho dos efeitos do PixelLab VFX
+- [[IA de Inimigos]] — estados, aviso de ataque, cérebro por pontuação
+- [[Pipeline de Arte]] — sprites, tiles, paleta
+- [[Retratos e Dialogos]] — retrato na HUD, caixa de diálogo
+- [[Mapa e Cenario]] — como o mapa é montado, parallax e colisão
+- [[Lobby e Fluxo de Jogo]] — o Refúgio e as cenas
+- [[Mundo e Salas]] — salas interligadas pelas bordas, chefe do mundo, co-op
+- [[Niveis e Arvore de Habilidades]] — XP, nível 1 a 80, pontos e árvore
 - [[Progressao e Recursos]] — cinzas, provisões e progresso gravado
-- [[Inventario e Equipamento]] — inventário na tecla I, casas de equipamento e o que saiu da HUD
-- [[Atributos do Heroi]] — os 9 atributos que podem subir (decisão do Italo) e as regras de cada um
-- [[Arquitetura Online]] — servidor dedicado, sincronização das salas, hospedagem e plano de etapas
-
-Para documentar um sistema, use [[Template - Sistema]].
+- [[Inventario e Equipamento]] — inventário na tecla I e casas de equipamento
+- [[Atributos do Heroi]] — os 9 atributos que sobem e as regras de cada um
+- [[Arquitetura Online]] — servidor dedicado, sincronia, hospedagem
+- [[Escada de Mao]] — subir, descer, soltar e como montar sala com ela
 
 ## Relacionados
 - [[Home]]
 - [[GDD - Visao Geral]]
-- [[Escada de Mao]]: escada de mão entre andares (subir, descer, soltar) e como montar sala com ela
+- [[Template - Sistema]]
