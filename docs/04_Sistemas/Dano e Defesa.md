@@ -73,7 +73,7 @@ Cada golpe tem peso: o pesado do combo tira mais que dois cortes, a Brasa queima
 ### Crítico
 
 **nível_crítico** = mín(⌊chance⌋, 3) + (1 se sorteio < fração de chance), teto 3
-**dano_crítico** = arred( dano × (1 + bônus)^nível_crítico )
+**dano_crítico** = máx( arred( dano × (1 + bônus)^nível_crítico ), dano + nível_crítico )
 
 | Variável | Tipo | Faixa | Origem | O que é |
 |---|---|---|---|---|
@@ -83,7 +83,7 @@ Cada golpe tem peso: o pesado do combo tira mais que dois cortes, a Brasa queima
 
 **Saída:** ×1,05 (base) até ×8 (3º nível com +100%).
 **Exemplo:** pesado de 18, crítico de 1º nível com bônus base: 18 × 1,05 = 18,9 → **19**.
-**Limites testados:** chance 0 → nunca. Chance 3,0 ou mais → sempre 3º nível (×8 com bônus cheio). **Bônus base com golpe pequeno some no arredondamento:** corte 1 (8) × 1,05 = 8,4 → **8**: o jogo mostra crítico e o dano é igual (ver Decisões pendentes).
+**Limites testados:** chance 0 → nunca. Chance 3,0 ou mais → sempre 3º nível (×8 com bônus cheio). Bônus base em golpe pequeno: corte 1 (8) × 1,05 = 8,4 arredondaria para 8, então vale o piso de +1 por nível: **9** (corrigido em 2026-12-17; antes o crítico sumia).
 
 ### Defesa (dano recebido)
 
@@ -106,7 +106,7 @@ General: 100 no nível 1, 495 no nível 80.
 
 ### Mana do golpe
 
-**mana_por_acerto** = peso × 0,45 × (1 + Ganho de Mana) — **por alvo acertado**
+**mana_por_acerto** = peso × 0,45 × (1 + Ganho de Mana) — por alvo acertado, **só os 3 primeiros alvos de cada golpe** (`Hero.MANA_TARGETS`)
 **mana_por_dano_recebido** = dano_recebido × 0,3 × (1 + Ganho de Mana)
 Esquiva perfeita: +10.
 
@@ -116,8 +116,8 @@ Esquiva perfeita: +10.
 | 0,45 / 0,3 | float | — | ajustável (`Hero.mana_per_damage`, `mana_per_damage_taken`) | taxa |
 | Ganho de Mana | float | 0–1,0 | calculado (teto +100%) | equipamento |
 
-**Saída:** combo inteiro num alvo: 16,2 de 100. Pesado em 5 Carcaças: 40,5.
-**Limites testados:** sem teto de alvos: numa sala abarrotada, um pesado que pega 8 bichos dá 65 de mana (com +100% de Ganho, a barra enche num golpe). Laço positivo (mais bicho → mais mana → mais habilidade de área → mais bicho acertado) — ver Decisões pendentes.
+**Saída:** combo inteiro num alvo: 16,2 de 100. Pesado em 3 ou mais Carcaças: 24,3.
+**Limites testados:** pesado que pega 8 bichos dá 24,3 (antes do teto dava 65; com +100% de Ganho, 48,6 em vez de encher a barra). O laço "mais bicho → mais mana → mais habilidade de área" continua existindo, mas segurado.
 
 ### Regeneração
 
@@ -132,8 +132,9 @@ Nível 80 com 1%: 4,95 por segundo, vida cheia em ~100 s.
 - **Se** quem bateu morre antes do servidor julgar o golpe: o golpe não vale ("o jogador foi mais rápido").
 - **Se** o herói se afastou mais que a distância original + 16 px enquanto o servidor esperava: o golpe erra.
 - **Se** o golpe que ativaria o socorro da habilidade matou o herói: sem socorro (morto não se cura).
-- **Se** o socorro da habilidade devolve a vida: **a mana ganha por apanhar (×0,3) fica**. Apanhar e soltar habilidade logo em seguida dá mana de graça. Pequeno, mas é um laço repetível (ver Decisões pendentes).
-- **Se** crítico de 1º nível com bônus base cai num golpe de peso ≤ 9 no nível 1: dano igual ao normal, mas o jogo mostra crítico.
+- **Se** o socorro da habilidade devolve a vida: também tira a mana que aquele golpe deu (`ManaComponent.drain`, para em 0). Se essa mana foi justamente a que pagou a habilidade, o herói fica com o que sobrar (mínimo 0).
+- **Se** sai crítico em golpe pequeno: soma pelo menos 1 por nível de crítico.
+- **Se** um golpe acerta mais de 3 alvos: todos apanham, mas só os 3 primeiros dão mana.
 - **Se** o herói está muito acima do nível da região: ver checagem dos pilares (corta Carcaça de um golpe a partir do nível 34; o pesado de nível 80 passa os 50/60 de `interrupt_damage` dos chefes num golpe só, então todo preparo de golpe com interrupção é cortado).
 - **Se** golpe de inimigo bate no portão do Colosso (`blocker`): bloqueado, sem dano, sem esquiva perfeita.
 - **Se** está na introdução: vida para em 1.
@@ -184,26 +185,28 @@ Pesado tem hitstop de 0,12 s e tremor 0,55; cortes 0,05–0,06 s. Mercê de 0,7 
 - **DADO** Defesa 0, **QUANDO** chega golpe de 41, **ENTÃO** a vida desce 41. **DADO** Defesa 100, **ENTÃO** desce 21 (20,5 arredondado). `[auto]`
 - **DADO** Defesa 10000, **QUANDO** chega golpe de 1, **ENTÃO** a vida desce 1. `[auto]`
 - **DADO** chance de crítico 0, **QUANDO** 1000 sorteios, **ENTÃO** nenhum crítico. **DADO** chance 3,5, **ENTÃO** todos de 3º nível. **DADO** chance 1,0, **ENTÃO** todos de 1º nível. `[auto]`
-- **DADO** bônus de crítico +100%, **QUANDO** 3º nível em golpe de 10, **ENTÃO** 80. `[auto]`
+- **DADO** bônus de crítico +100%, **QUANDO** 3º nível em golpe de 10, **ENTÃO** 80. **DADO** bônus base +5%, **QUANDO** 1º nível no corte de 8, **ENTÃO** 9. `[auto]`
+- **DADO** um golpe de peso 18, **QUANDO** acerta 8 alvos, **ENTÃO** a mana sobe 3 × 18 × 0,45 = 24,3. `[auto]`
+- **DADO** herói com 40 de mana, **QUANDO** apanha 20 e o socorro da habilidade desfaz o golpe, **ENTÃO** a vida volta e a mana volta a 40. `[auto]`
 - **DADO** nível 80 sem equipamento, **ENTÃO** Poder 89, Defesa 79, vida extra 395. `[auto]`
 - **DADO** a vida na introdução, **QUANDO** um golpe maior que a vida chega, **ENTÃO** a vida fica em 1. **DADO** Modo Deus, **ENTÃO** a vida não desce e o sinal de dano sai. `[auto]`
 - **DADO** um golpe que pega duas Carcaças, **QUANDO** acerta, **ENTÃO** cada uma apanha uma vez e a Brasa aquece uma vez só. `[jogando]`
 - **DADO** dois jogadores no online com 150 ms, **QUANDO** um esquiva no tempo certo de um golpe da Carcaça, **ENTÃO** não perde vida. `[jogando]` (cruza com [[Arquitetura Online]])
 
-Os `[auto]` estão em `tools/tests/damage_formulas.gd`.
+Os `[auto]` estão em `tools/tests/damage_formulas.gd` e `tools/tests/hero_mana_rules.gd`.
 
-## Decisões pendentes
+## Decisões (todas tomadas)
 
 1. ~~Faixa de nível por capítulo~~ **Decidido (Italo, 2026-12-17): deixar como está.** Inimigos seguem com números fixos por capítulo e o herói não é limitado. Consequência: o cuidado fica na curva de XP: a XP do cap. 1 não pode levar o herói muito acima do nível pensado para ele (vai para o GDD de [[Niveis e Arvore de Habilidades]]). Quem farmar raid de propósito vai atropelar a sala; isso é aceito.
-2. **Crítico que some** no arredondamento: recomendado garantir +1 de dano em todo crítico (`maxi(..., amount + tier)`).
-3. **Mana por alvo** em sala abarrotada: recomendado manter por alvo (premia entrar no meio do grupo, que combina com combate técnico) mas com teto por golpe, por exemplo até 3 alvos contam.
-4. **Mana do golpe devolvido** pelo socorro da habilidade: recomendado devolver também essa mana (tira o laço).
+2. **Feito (Italo, 2026-12-17):** todo crítico soma pelo menos +1 por nível.
+3. **Feito (Italo, 2026-12-17):** só 3 alvos por golpe dão mana.
+4. **Feito (Italo, 2026-12-17):** o socorro da habilidade devolve a vida e tira a mana que o golpe deu.
 
 ## Checagem dos pilares
 
 Veredito: **RESSALVAS**.
 - **Desvantagem constante** e anti-pilar **não é power fantasy**: enfraquecidos pela soma "Poder +1/nível, Defesa +1/nível, vida +5/nível" com inimigos de número fixo. O Italo escolheu manter (decisão 1); o pilar passa a depender da curva de XP de cada capítulo.
-- **Combate técnico**: servido pelo peso escondido de cada golpe, esquiva perfeita dando mana e crítico sem teto só por equipamento; enfraquecido pelo crítico ser sorte. A ideia de **Punição** em [[Atributos do Heroi]] (bônus contra inimigo derrubado/no ar/de costas) serviria melhor esse pilar que o crítico.
+- **Combate técnico**: servido pelo peso escondido de cada golpe e pela esquiva perfeita dando mana; enfraquecido pelo crítico ser sorte. A ideia de **Punição** em [[Atributos do Heroi]] (bônus contra inimigo derrubado/no ar/de costas) serviria melhor esse pilar que o crítico.
 - [[Pilares de Design]] está desatualizado (pergunta sobre i-frames já respondida, jogo agora é só online): vale o Italo revisar.
 
 ## Relacionados

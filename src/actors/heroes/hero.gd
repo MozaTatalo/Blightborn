@@ -158,6 +158,11 @@ var moves_free: bool = false:
 		refresh_signature_slots()
 ## O golpe em curso já aqueceu a assinatura (vale uma vez por golpe).
 var _heated_swing: bool = false
+## Quantos alvos do golpe em curso já deram mana (até [constant MANA_TARGETS]).
+var _mana_hits: int = 0
+## Quantos alvos de um mesmo golpe enchem a mana: numa sala abarrotada um
+## pesado no meio do bando não enche a barra inteira de uma vez.
+const MANA_TARGETS := 3
 
 ## Lado para onde o herói está virado: (1, 0) direita ou (-1, 0) esquerda.
 ## Golpes e habilidades saem sempre para esse lado.
@@ -225,6 +230,8 @@ const SKILL_DENIED_TIME := 0.35
 var _mercy_left: float = 0.0
 ## Dano do último golpe que valeu, para [method undo_last_hit].
 var _last_hit_damage: int = 0
+## Mana ganha com esse mesmo golpe (devolvida junto, ver [method undo_last_hit]).
+var _last_hit_mana: float = 0.0
 ## O golpe que acabou de valer derruba (anotado entre o acerto e o dano).
 var _knockdown_hit: bool = false
 ## Recuperação de HP: segundos que faltam para voltar a curar depois de
@@ -267,7 +274,9 @@ func _ready() -> void:
 	health.damaged.connect(_on_damaged)
 	health.died.connect(_on_died)
 	hitbox.hit_landed.connect(_on_hit_landed)
-	attack_started.connect(func(_attack: AttackData) -> void: _heated_swing = false)
+	attack_started.connect(func(_attack: AttackData) -> void:
+		_heated_swing = false
+		_mana_hits = 0)
 	perfect_dodge.connect(func() -> void: signature.flash())
 	signature.changed.connect(func() -> void: feedback.signature_changed(signature.whole() > 0))
 	hurtbox.hit_evaded.connect(_on_hit_evaded)
@@ -830,7 +839,7 @@ func save_state() -> Dictionary:
 		"prev_buttons": _prev_buttons, "sprint_side": _sprint_side,
 		"dodge_cooldown": _dodge_cooldown_left, "skill_cooldowns": _skill_cooldowns.duplicate(),
 		"mercy": _mercy_left, "coyote": _coyote_left, "drop": _drop_left, "on_stair": _on_stair, "ladder_block": _ladder_block,
-		"signature": signature.save_state(), "heated_swing": _heated_swing, "dive_spent": dive_spent,
+		"signature": signature.save_state(), "heated_swing": _heated_swing, "mana_hits": _mana_hits, "dive_spent": dive_spent,
 		"current_attack": current_attack, "unstoppable": unstoppable,
 		"perfect_dodge_awarded": perfect_dodge_awarded,
 		"lift": lift, "lift_speed": lift_speed,
@@ -865,6 +874,7 @@ func load_state(state: Dictionary) -> void:
 	_ladder_block = state.get("ladder_block", 0.0)
 	signature.load_state(state.get("signature", {}))
 	_heated_swing = state.get("heated_swing", false)
+	_mana_hits = state.get("mana_hits", 0)
 	dive_spent = state.get("dive_spent", false)
 	current_attack = state["current_attack"]
 	unstoppable = state["unstoppable"]
@@ -917,15 +927,24 @@ func _on_hit_landed(_hurtbox: Hurtbox) -> void:
 	feedback.hit_landed(current_attack.hitstop, current_attack.shake, current_attack.heavy, _hurtbox.get_parent())
 	# A mana vem do peso do golpe, não do dano final: subir de nível ou dar
 	# crítico não enche a barra mais rápido (só o Ganho de Mana faz isso).
-	_gain_mana(current_attack.damage * mana_per_damage)
+	_gain_swing_mana(current_attack.damage)
 	_heat_signature(current_attack)
 
 
 func _on_strike_landed(_hurtbox: Hurtbox, area: StrikeArea, feeds_mana: bool) -> void:
 	feedback.hit_landed(area.strike.hitstop, area.strike.shake, area.strike.heavy, _hurtbox.get_parent())
 	if feeds_mana:
-		_gain_mana(area.strike.damage * mana_per_damage)
+		_gain_swing_mana(area.strike.damage)
 		_heat_signature(current_attack)
+
+
+## Mana de um alvo acertado pelo golpe em curso: só os
+## [constant MANA_TARGETS] primeiros alvos de cada golpe contam.
+func _gain_swing_mana(weight: int) -> void:
+	if _mana_hits >= MANA_TARGETS:
+		return
+	_mana_hits += 1
+	_gain_mana(weight * mana_per_damage)
 
 
 ## Golpe do combo básico acertou: aquece a assinatura uma vez por golpe. O
@@ -985,15 +1004,19 @@ func set_god_mode(on: bool) -> void:
 	mana.changed.emit(mana.current, mana.max_mana)
 
 
-## Devolve a vida tirada pelo último golpe (a habilidade saiu por cima dele).
+## Devolve a vida tirada pelo último golpe (a habilidade saiu por cima dele)
+## e tira a mana que esse golpe tinha dado: o golpe desfeito não paga nada.
 func undo_last_hit() -> void:
 	if _last_hit_damage > 0 and not health.is_dead:
 		health.heal(_last_hit_damage)
+		mana.drain(_last_hit_mana)
 	_last_hit_damage = 0
+	_last_hit_mana = 0.0
 
 
 func _on_damaged(amount: int, source: Node) -> void:
 	_last_hit_damage = amount
+	_last_hit_mana = 0.0
 	_regen_wait = REGEN_PAUSE
 	var knocks_down := _knockdown_hit or not grounded
 	_knockdown_hit = false
@@ -1003,7 +1026,9 @@ func _on_damaged(amount: int, source: Node) -> void:
 	feedback.damaged(amount, knock_dir)
 	if health.is_dead:
 		return  # _on_died cuida do resto.
+	var mana_before := mana.current
 	_gain_mana(amount * mana_per_damage_taken)
+	_last_hit_mana = mana.current - mana_before
 	if unstoppable:
 		grant_mercy(hurt_mercy)
 		return

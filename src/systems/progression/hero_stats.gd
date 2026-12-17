@@ -129,11 +129,12 @@ static func roll_crit(chance: float) -> int:
 
 
 ## Dano de um golpe que deu crítico de nível [param tier]: o bônus se aplica
-## uma vez por nível (com +100%: 2x, 4x, 8x).
+## uma vez por nível (com +100%: 2x, 4x, 8x). Todo crítico soma pelo menos
+## 1 por nível: o bônus pequeno não some no arredondamento (Italo, 2026-12-17).
 static func crit_amount(amount: int, tier: int, bonus: float) -> int:
 	if tier <= 0:
 		return amount
-	return roundi(amount * pow(1.0 + bonus, tier))
+	return maxi(roundi(amount * pow(1.0 + bonus, tier)), amount + tier)
 
 
 func value(stat: StringName) -> float:

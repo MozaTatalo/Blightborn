@@ -54,5 +54,13 @@ func gain(amount: float) -> void:
 	changed.emit(current, max_mana)
 
 
+## Tira [param amount] sem pedir (devolução de mana ganha à toa); para em 0.
+func drain(amount: float) -> void:
+	if amount <= 0.0 or is_endless() or current <= 0.0:
+		return
+	current = maxf(current - amount, 0.0)
+	changed.emit(current, max_mana)
+
+
 func fill() -> void:
 	gain(max_mana)

@@ -45,9 +45,9 @@ func _initialize() -> void:
 	var capped: Object = stats_script.new()
 	capped.call("add", &"crit_damage", 5.0)
 	_expect_true("bônus do crítico com teto de +100%", is_equal_approx(float(capped.call("crit_damage")), 1.0))
-	# Decisão pendente 2 do GDD: com o bônus base (+5%) o crítico some no corte de 8.
-	if int(stats_script.call("crit_amount", 8, 1, 0.05)) == 8:
-		print("AVISO: crítico de 1º nível com bônus base não muda o corte de 8 (decisão pendente 2)")
+	# Todo crítico soma pelo menos 1 por nível (Italo, 2026-12-17).
+	_expect("crítico de 1º nível com +5% no corte de 8", int(stats_script.call("crit_amount", 8, 1, 0.05)), 9)
+	_expect("crítico de 3º nível com +5% no corte de 8", int(stats_script.call("crit_amount", 8, 3, 0.05)), 11)
 
 	# Introdução (vida para em 1) e Modo Deus (vida não desce, o sinal sai).
 	var intro: Node = health_script.new()
