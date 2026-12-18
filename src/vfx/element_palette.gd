@@ -22,6 +22,9 @@ const RAMPS := {
 	&"blood": ["1e0203", "4c0709", "8c1014", "c62026", "ea4a4c", "fa8e86", "ffe2da"],
 	&"holy": ["3a2606", "7a540c", "b8880e", "e6b82a", "f8dc5e", "fff09e", "fffce8"],
 	&"shadow": ["0e0618", "28103f", "46206c", "6c3c9e", "9668ca", "c6a2ee", "f2e6ff"],
+	## Aço: faísca de golpe sem elemento (lâmina batendo). Não é elemento de
+	## herói e o teste do Esc não troca.
+	&"steel": ["0c0d12", "262a36", "4a5468", "7d8aa0", "b4c0d2", "e2e8f2", "ffffff"],
 }
 const STEPS := 7
 ## Família do desenho de origem -> brilhos onde ele troca de degrau. Cada
@@ -65,8 +68,8 @@ static func is_smooth() -> bool:
 
 ## O elemento que vale de fato para um efeito do elemento [param element].
 static func resolve(element: StringName) -> StringName:
-	if element == &"":
-		return &""
+	if element == &"" or element == &"steel":
+		return element
 	return override if override != &"" else element
 
 
@@ -99,7 +102,11 @@ static func material(element: StringName, hot: bool = false, source: StringName 
 		if source == &"soft":
 			mat.set_shader_parameter(&"soften", 0.9)
 			mat.set_shader_parameter(&"luma", true)
-			mat.set_shader_parameter(&"shade", 0.5)
+			mat.set_shader_parameter(&"shade", 0.45)
+			# A folha da lâmina é clara demais para a rampa lisa: sem isso o
+			# rastro desenhado no golpe vira uma barra branca.
+			mat.set_shader_parameter(&"lift", -0.18 + (0.25 if hot else 0.0))
+			mat.set_shader_parameter(&"gain", 1.0)
 		_materials[key] = mat
 		return mat
 	mat.shader = preload("res://src/vfx/element_ramp.gdshader")

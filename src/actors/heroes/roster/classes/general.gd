@@ -167,14 +167,17 @@ static func _directionals() -> Dictionary[StringName, AttackData]:
 ## cortes. Nível 3: os cortes deixam um X no ar que estoura logo depois.
 static func _passing_cut(level: int) -> SkillData:
 	# O avanço leva junto quem ele pega no caminho (os menores).
-	var dash := SkillKit.carry(SkillKit.front(14, 16.0, 16.0, 120.0), 0.20)
+	# Visual: a faixa de fogo do cometa presa ao herói durante o avanço
+	# (Vfx "fire_comet"; no pixel, o corte de antes).
+	var dash := SkillKit.carry(SkillKit.look(SkillKit.front(14, 16.0, 16.0, 120.0), &"fire_comet", 0.16), 0.20)
 	dash.sound = &"fire_dash"  # rajada de fogo rasgando o ar no avanço
 	var strikes: Array[SkillStrike] = [dash]
 	if level >= 2:
-		strikes.append(SkillKit.look(SkillKit.front(14, 16.0, 16.0, 120.0, false, &"", 0.09), &"rising"))
+		# 2º corte: a fenda abre em leque no corpo de quem foi levado (Vfx "fire_slit").
+		strikes.append(SkillKit.look(SkillKit.front(14, 16.0, 16.0, 120.0, false, &"", 0.09), &"fire_slit"))
 	if level >= 3:
-		# Os dois cortes deixam um X de fogo no ar que estoura junto com o
-		# último acerto (folha do PixelLab, ver Vfx "fire_x").
+		# Os dois cortes deixam um X de fogo que estoura junto com o último
+		# acerto (Vfx "fire_x"; no liso o X fecha em cima de quem foi cortado).
 		strikes.append(SkillKit.look(SkillKit.front(0, 4.0, 24.0, 0.0, false, &"", 0.02), &"fire_x", 0.50))
 		strikes.append(SkillKit.look(SkillKit.front(16, 12.0, 26.0, 160.0, true, &"", 0.50), &"none"))
 	var text: String = [
@@ -224,7 +227,8 @@ static func _seven_graves(level: int) -> SkillData:
 	var cuts := 3 if level == 1 else 6
 	var beats: Array[AttackData] = [
 		# Quem ele pega na entrada vem junto e fica preso na frente dos cortes.
-		SkillKit.beat(RUN, Vector3(0.10, 0.14, 0.08), 260.0, [SkillKit.carry(SkillKit.front(10, 16.0, 16.0, 60.0), 0.14 + 0.08 + CUT.x + 0.04)]),
+		SkillKit.beat(RUN, Vector3(0.10, 0.14, 0.08), 260.0, [SkillKit.carry(SkillKit.look(SkillKit.front(10, 16.0, 16.0, 60.0),
+			&"fire_comet", 0.14), 0.14 + 0.08 + CUT.x + 0.04)]),
 	]
 	var cut_time := CUT.x + CUT.y + CUT.z
 	for index: int in cuts:
@@ -234,7 +238,7 @@ static func _seven_graves(level: int) -> SkillData:
 		if index == cuts - 1:
 			grip += (DRAW if level >= 2 else 0.16) + (hold + POSE_TAIL if hold > 0.0 else 0.0)
 		var strikes: Array[SkillStrike] = [
-			SkillKit.carry(SkillKit.look(SkillKit.front(9, 18.0, 17.0, 20.0), &"slash" if index % 2 == 0 else &"rising"), grip),
+			SkillKit.carry(SkillKit.look(SkillKit.front(9, 18.0, 17.0, 20.0), _grave_cut(level, index)), grip),
 		]
 		if level >= 2:
 			# Cada risco dura até o instante em que o último corte sai.
@@ -249,6 +253,9 @@ static func _seven_graves(level: int) -> SkillData:
 	var reach := 30.0 if level == 1 else 62.0
 	var finish: Array[SkillStrike] = [SkillKit.fell(SkillKit.front(46, reach * 0.7, reach, 340.0, true))]
 	if level >= 2:
+		# O 7º corte é o risco longo que atravessa a constelação (no pixel, a lua pesada).
+		SkillKit.look(finish[0], &"fire_iaido")
+	if level >= 2:
 		finish.append(SkillKit.look(SkillKit.front(12, reach * 0.7, reach, 0.0, false, &"", 0.05), &"none"))
 	if level >= 3:
 		finish.append(SkillKit.look(SkillKit.front(12, reach * 0.7, reach, 0.0, false, &"", 0.10), &"none"))
@@ -260,6 +267,15 @@ static func _seven_graves(level: int) -> SkillData:
 	][level - 1]
 	return SkillKit.stage(_set_ablaze(SkillKit.ignite(SkillKit.skill(&"seven_graves", 3, "Sete Covas", text, beats))),
 		0.45 if level >= 3 else 0.0)
+
+
+## Desenho de cada corte da Sete Covas. Nível 1: a lua de sempre. Nível 2+:
+## o corte é o próprio risco que fica no ar (fire_nick: no estilo liso o
+## risco da constelação, ver Vfx._grave_constellation; no pixel, a lua).
+static func _grave_cut(level: int, index: int) -> StringName:
+	if level == 1:
+		return &"slash" if index % 2 == 0 else &"rising"
+	return &"fire_nick_down" if index % 2 == 0 else &"fire_nick_up"
 
 
 ## IV · Pira da Vila. Nível 1: carrega o fogo, salta e crava a lâmina numa

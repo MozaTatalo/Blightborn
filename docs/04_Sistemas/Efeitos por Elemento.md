@@ -66,6 +66,18 @@ Pedido do Italo (2026-12-18): os efeitos saem do pixel art e ficam lisos, como o
 - No liso a parede de chamas da Pira e a coluna da erupção ficam **atrás** dos atores (o miolo é opaco; herói e inimigo continuam legíveis).
 - Captura: `tools/tests/element_shots.gd -- <pasta> fire <a|b|c|d|e> [a_cada] <smooth|pixel>`.
 
+## Efeitos refeitos do zero (liso)
+
+Pedido do Italo (2026-12-18): não copiar as formas do PixelLab; refazer cada golpe. Conceitos no Claude Doc "VFX novos do Aurélio".
+
+- **Base**: faísca de acerto (`smooth_star_s/m/l`, giro sorteado, tamanho pela força, aço sem elemento), cinza caindo depois de todo fogo (`AshFx`), brasa na silhueta dos rastros da lâmina.
+- **I · Corte de Passagem**: faixa de fogo presa ao herói no avanço (`CometFx`), fenda que abre em leque no corpo (`smooth_slit_fan`), X em cima de cada inimigo cortado.
+- **III · Sete Covas** (nível 2+): cada corte é um risco reto que fica aceso **em volta do inimigo** e preso ao corpo dele (`SheetFx.pin`; `smooth_cut_draw` → `smooth_cut_hold` → `smooth_cut_flare`). O 7º corte é um risco longo e reto (`smooth_iaido`, look `fire_iaido`) e todos rasgam juntos; 3 dos 6 viram vela de cova atrás dos atores. Cortes do meio = look `fire_nick_down/up` (no liso sem lua; no pixel a lua de antes). Entrada correndo = faixa do I (`fire_comet`).
+- **II · Meia-Lua**: roda de fogo em duas metades (`smooth_wheel_back` atrás dos atores, mais escura; `smooth_wheel_front` na frente), fagulhas para fora e a meia-lua queimada no chão que vira fuligem (`smooth_scorch_moon`, alfa à parte para a fuligem aparecer). Nível 3: a onda virou uma roda em pé que rola no chão (`smooth_wheel_roll`, desenhada em `StrikeArea._draw_wheel`), deixa o chão ardendo e estoura no fim. A área de acerto da onda NÃO mudou. `smooth_wave` ficou sem uso.
+- **Z em chamas**: nos cortes da lâmina em habilidade de fogo, a `WeaponTrail` vira fogo (`set_fire`; textura `smooth_ribbon` esticada da base até além da ponta, a cauda esfria) e a lua solta por cima sai (`Vfx._blade_draws_fire`). Golpe pesado: a fenda fica 0,5 s.
+- **IV · Pira da Vila**: carga longa = círculo de brasas no chão (`smooth_ember_ring`), cinza subindo e ar tremendo (`HeatHazeFx` + `heat_haze.gdshader`, lê a tela e repõe o escuro do CanvasModulate). Cravar = rachadura de luz (`smooth_crack`) e coluna com a cabeça em rolo (`smooth_column`), atrás dos atores. Dança = a roda da Meia-Lua. Final = superflash (`Vfx.superflash`: cenário apaga + clarão na espada) e a parede de fogo que varre a tela de trás para a frente (`FireSweepFx`). **F despertado**: tudo dourado (`hot`), a onda vai e volta e a coluna do global é maior.
+- Captura com inimigo de verdade: `tools/tests/vfx_shots.gd -- skill_3 <pasta> 150 2 115 husk`.
+
 ## Próximos passos sugeridos
 
 - Biblioteca de formas em cinza no PixelLab (cortes, estouros, faíscas) que todo herói usa: um herói novo nasce com efeitos sem gastar geração.

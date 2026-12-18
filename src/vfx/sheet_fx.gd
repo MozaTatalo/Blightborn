@@ -35,6 +35,10 @@ var life: float = 0.0
 var flip_v: bool = false
 ## Multiplica o tamanho (só folhas lisas: pixel art nunca estica).
 var magnify: float = 1.0
+## Se tiver, o efeito anda preso a este nó (ex.: o risco cravado no corpo
+## de um inimigo que é arrastado), a [member pin_offset] dele.
+var pin: Node2D
+var pin_offset: Vector2 = Vector2.ZERO
 
 var _info: Dictionary = {}
 var _texture: Texture2D
@@ -56,6 +60,8 @@ func _init() -> void:
 
 
 func _process(delta: float) -> void:
+	if is_instance_valid(pin) and pin.is_inside_tree():
+		global_position = pin.global_position + pin_offset
 	super(delta)
 	if _light and _time < delay:
 		_light.energy = 0.0

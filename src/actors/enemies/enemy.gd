@@ -923,7 +923,10 @@ func show_hit(amount: int, direction: Vector2, heavy: bool, tint: Color = Color(
 		Vfx.damage_number(global_position, amount, tint)
 		return
 	var chest := global_position + Vector2(0, -12)
-	Vfx.sparks(chest, direction, (8 if heavy else 4) + 4 * crit)
+	# Golpe de quem pôs fogo nele: a faísca sai da cor do fogo (local e online,
+	# o corpo já está aceso quando o acerto chega).
+	var element := &"fire" if get_node_or_null(^"BurningFx_back") != null else &""
+	Vfx.sparks(chest, direction, (8 if heavy else 4) + 4 * crit, element)
 	Vfx.blood(chest, direction, 12 if heavy else 6, blood_color)
 	if crit > 0:
 		Vfx.crit_number(global_position, amount, crit)

@@ -28,7 +28,8 @@ const SOUNDS: Dictionary[StringName, Array] = {
 	&"fire_dash": [&"fire_dash", -3.0, 0.92, false],
 }
 ## Corte comum que põe fogo (Meia-Lua, Sete Covas): crepita junto do balanço.
-const BURNING_CUT: Array[StringName] = [&"fire_slash", &"fire_rising", &"fire_cleave", &"slash", &"rising", &"cleave"]
+const BURNING_CUT: Array[StringName] = [&"fire_slash", &"fire_rising", &"fire_cleave", &"slash", &"rising", &"cleave",
+	&"fire_nick_down", &"fire_nick_up", &"fire_iaido"]
 ## Vários efeitos iguais no mesmo instante (os seis riscos das Sete Covas
 ## estourando juntos) tocam uma vez só.
 const SAME_SOUND_GAP_MS := 80

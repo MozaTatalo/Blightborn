@@ -83,6 +83,7 @@ func _on_hit(hitbox: Hitbox) -> void:
 	if quiet:
 		return
 	var chest := global_position + Vector2(0, -26)
-	Vfx.sparks(chest, direction, 8 if hitbox.heavy else 4)
+	Vfx.sparks(chest, direction, (8 if hitbox.heavy else 4) + 4 * hitbox.crit_tier,
+		&"fire" if Affliction.is_fire(hitbox.affliction) else &"")
 	Vfx.dust(global_position, 2)
 	Vfx.damage_number(global_position + Vector2(0, -20), hitbox.damage, TEXT, hitbox.heavy)

@@ -39,6 +39,9 @@ var _time_scale: float = 1.0
 var _attack: AttackData
 var _ghosts: Array[Dictionary] = []  # { "at": Vector2 (global), "region": Rect2, "left": bool, "life": float }
 var _ghost_timer: float = 0.0
+## Vultos em brasa (estilo liso, habilidade de fogo): desenhados numa camada
+## própria que soma luz, atrás do corpo. Ver [method _draw_ember_ghosts].
+var _ember_layer: Node2D
 var _trail: WeaponTrail
 var _aura: ActorGlow
 ## Posição (fracionária) no golpe no quadro anterior; < 0 = sem golpe.
@@ -79,6 +82,14 @@ func _ready() -> void:
 	_aura.weapon_color = hero.hero_class.trail_color
 	add_child(_aura)
 	_setup_blade_fire()
+	_ember_layer = Node2D.new()
+	_ember_layer.name = "EmberGhosts"
+	var glow := ShaderMaterial.new()
+	glow.shader = preload("res://src/vfx/silhouette_add.gdshader")
+	_ember_layer.material = glow
+	_ember_layer.draw.connect(_draw_ember_ghosts)
+	add_child(_ember_layer)
+	move_child(_ember_layer, body.get_index())
 
 
 func _process(delta: float) -> void:
@@ -100,16 +111,22 @@ func _process(delta: float) -> void:
 		_ghost_timer -= delta
 		if _ghost_timer <= 0.0:
 			_ghost_timer = GHOST_INTERVAL
-			_ghosts.append({"at": global_position, "region": body.region_rect, "left": facing_left, "life": 1.0})
+			var ember := hero.blade_ablaze() and ElementPalette.is_smooth()
+			_ghosts.append({"at": global_position, "region": body.region_rect, "left": facing_left, "life": 1.0,
+				"ember": ember})
 	for ghost: Dictionary in _ghosts:
 		ghost["life"] = float(ghost["life"]) - delta / GHOST_LIFE
 	_ghosts = _ghosts.filter(func(ghost: Dictionary) -> bool: return float(ghost["life"]) > 0.0)
+	if _ember_layer:
+		_ember_layer.queue_redraw()
 
 
 func _draw() -> void:
 	draw_contact_shadow()
 	# Rastro da esquiva: cópias do quadro, esfriando.
 	for ghost: Dictionary in _ghosts:
+		if ghost.get("ember", false):
+			continue
 		var pivot := sheet.pivot * sheet.scale
 		var size := sheet.frame_size * sheet.scale
 		var at: Vector2 = (ghost["at"] as Vector2) - global_position - pivot
@@ -120,6 +137,24 @@ func _draw() -> void:
 			# volta dos pés.
 			target = Rect2(at.x + 2.0 * pivot.x - size.x, at.y, -size.x, size.y)
 		draw_texture_rect_region(sheet.texture, target, ghost["region"], Color(GHOST, 0.45 * float(ghost["life"])))
+
+
+## Vultos em brasa: a silhueta do quadro, cheia da cor do fogo do herói,
+## esfriando do laranja para o vermelho escuro (camada que soma luz).
+func _draw_ember_ghosts() -> void:
+	var tone := ElementPalette.light(_element(), PyreFx.FLAME)
+	for ghost: Dictionary in _ghosts:
+		if not ghost.get("ember", false):
+			continue
+		var life := float(ghost["life"])
+		var pivot := sheet.pivot * sheet.scale
+		var size := sheet.frame_size * sheet.scale
+		var at: Vector2 = (ghost["at"] as Vector2) - _ember_layer.global_position - pivot
+		var target := Rect2(at, size)
+		if ghost["left"]:
+			target = Rect2(at.x + 2.0 * pivot.x - size.x, at.y, -size.x, size.y)
+		var hot := tone.lerp(Color(0.55, 0.08, 0.03), 1.0 - life)
+		_ember_layer.draw_texture_rect_region(sheet.texture, target, ghost["region"], Color(hot, 0.7 * life))
 
 
 # --- Efeitos presos ao corpo ---------------------------------------------------
@@ -133,6 +168,10 @@ func _update_trail() -> void:
 	if counts.size() != 3 or not sheet.has_marker(&"weapon_tip") or hero.hero_class.ranged:
 		_last_swing = -1.0
 		return
+	# Z em chamas (liso): a fita é o fogo preso à lâmina (ver WeaponTrail.fire).
+	var tone := _element()
+	_trail.set_fire(hero.blade_ablaze() and ElementPalette.is_smooth() and tone != &"" and _animation != &"attack_run",
+		tone if tone != &"" else &"fire")
 	var swing := _attack_position()
 	var from := float(counts[0]) - 0.5
 	var to := float(counts[0] + counts[1]) + 1.0
@@ -207,6 +246,10 @@ func _update_blade_fire(frame: int, delta: float) -> void:
 		return
 	var starts: Dictionary = _blade_info.get("animations", {})
 	var lit := hero.blade_ablaze() and starts.has(String(_animation)) and _animation != &"dead"
+	# Liso: no avanço a faixa do cometa (CometFx) é o fogo; o rastro desenhado
+	# na folha da lâmina viraria uma barra por cima do corpo.
+	if lit and _animation == &"attack_run" and ElementPalette.is_smooth():
+		lit = false
 	_blade_fire.visible = lit
 	_blade_light.energy = move_toward(_blade_light.energy, BLADE_LIGHT if lit else 0.0, delta * 9.0)
 	if not lit:
