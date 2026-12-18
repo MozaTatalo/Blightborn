@@ -25,6 +25,12 @@ Formas (todas desenhadas por conta, nada copiado de outro jogo):
                    metade de trás (passa atrás do herói) e da frente
   smooth_scorch_moon   meia-lua queimada no chão que vira fuligem
   smooth_wheel_roll    roda de fogo em pé que rola no chão (II nível 3)
+  smooth_crack     rachadura de luz que corre pelo chão para os dois lados (IV)
+  smooth_column    coluna de fogo com a cabeça abrindo em rolo (IV)
+  smooth_ember_ring  círculo de brasas que acende no chão na carga (IV)
+  smooth_ribbon    fita de fogo presa à lâmina (Z em chamas): x = idade da
+                   amostra (0 = agora, 1 = cauda), y = da base (embaixo) à
+                   ponta da lâmina e às línguas além da ponta (em cima)
 
 Uso: python tools/art/gen_smooth_fx.py   (grava em assets/vfx/smooth/)
 """
@@ -328,6 +334,10 @@ def main():
     fire_wheel()
     scorch_moon()
     wheel_roll()
+    ribbon()
+    crack()
+    column()
+    ember_ring()
 
 
 def star(w, h, cx, cy, size, frame, frames, rays, ring, seed):
@@ -634,6 +644,140 @@ def wheel_roll():
         value = np.maximum.reduce([band * 0.85, rim, arms, hub])
         frames.append(finish(value, glow=0.55, soft=0.6, halo_px=4))
     save("smooth_wheel_roll", frames, (cx, cy), [45] * 8)
+
+
+def ribbon():
+    """Z em chamas: a textura que a WeaponTrail estica entre a base e a ponta
+    da lâmina em cada amostra. A ponta da lâmina fica a 3/4 da altura; o
+    quarto de cima são as línguas que passam da ponta."""
+    w, h = 96, 32
+    ys, xs = np.mgrid[0:h * S, 0:w * S].astype(np.float32)
+    u = (xs + 0.5) / (w * S)                      # idade: 0 = agora
+    v = 1.0 - (ys + 0.5) / (h * S)                # 0 = base, 1 = topo
+    tip = 0.75
+    lick = tongues(u * 1.0, 0, count=8, seed=91)
+    reach = tip + (0.06 + 0.2 * lick) * (0.4 + 0.6 * u ** 0.5)
+    blade = smoothstep(0.0, tip, v) ** 1.6 * (v <= tip)
+    edge = np.exp(-((v - tip + 0.03) / 0.045) ** 2) * 1.25 * (1 - 0.5 * u)
+    above = (v > tip) * (1 - smoothstep(tip, np.maximum(reach, tip + 0.01), v)) ** 1.2
+    value = np.maximum.reduce([blade * 0.5, edge, above * 0.8])
+    value *= (1 - smoothstep(0.55, 1.0, u)) * smoothstep(0.0, 0.04, u) * 0.6 + (1 - smoothstep(0.55, 1.0, u)) * 0.4
+    value *= smoothstep(0.0, 0.08, v)
+    os.makedirs(OUT, exist_ok=True)
+    frame = finish(value, glow=0.35, soft=0.8, halo_px=2)
+    frame.save(os.path.join(OUT, "smooth_ribbon.png"))
+    print("smooth_ribbon", frame.size)
+
+
+def crack():
+    """IV · cravar: a rachadura de luz sai do ponto da lâmina e corre pelo
+    chão para os dois lados, com galhos curtos, e esfria. Pé do quadro =
+    chão (a rachadura fica 2 px acima)."""
+    w, h, cx, cy = 200, 26, 100, 22
+    rng = np.random.default_rng(101)
+    path = {}
+    for side in (-1, 1):
+        xs = np.arange(0, 96, 6, dtype=np.float32)
+        ys = np.concatenate([[0.0], np.cumsum(rng.uniform(-1.6, 1.6, len(xs) - 1))]).clip(-3, 1.5)
+        path[side] = [(side * x, y) for x, y in zip(xs, ys)]
+    forks = [(side, int(i), rng.uniform(8, 14), rng.uniform(-0.8, -0.35)) for side in (-1, 1)
+             for i in rng.choice(np.arange(3, 13), 2, replace=False)]
+    frames = []
+    for k in range(9):
+        reach = [0.2, 0.5, 0.8, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0][k]
+        heat = [1.4, 1.35, 1.25, 1.1, 0.9, 0.7, 0.5, 0.32, 0.18][k]
+        value = np.zeros((h * S, w * S), np.float32)
+        for side in (-1, 1):
+            pts = path[side]
+            n = max(int(len(pts) * reach), 2)
+            for i in range(1, n):
+                fall = 1.0 - 0.55 * i / len(pts)
+                value = np.maximum(value, stroke(w, h, cx, cy, pts[i - 1], pts[i], 1.6 * fall + 0.4,
+                                                 heat=heat * fall) * 1.0)
+            for fs, i, length, ang in forks:
+                if fs != side or i >= n:
+                    continue
+                x0, y0 = pts[i]
+                tip = (x0 + side * math.cos(ang) * length * 0.6, y0 + math.sin(ang) * length)
+                value = np.maximum(value, stroke(w, h, cx, cy, (x0, y0), tip, 0.9, heat=heat * 0.8))
+        if k <= 1:
+            value = np.maximum(value, burst(w, h, cx, cy, k + 1, 7, rays=5, seed=103) * 0.8)
+        frames.append(finish(value, glow=0.6, soft=0.5, halo_px=4))
+    save("smooth_crack", frames, (cx, cy + 2), [30, 30, 35, 45, 60, 75, 90, 110, 130])
+
+
+def column():
+    """IV · a coluna da erupção: um jato sobe, bate no alto e a cabeça abre
+    num rolo de fogo (uma bola que cresce e bolos que viram para fora e
+    descem), o corpo queima em línguas e tudo vira fumaça. Base no pé do
+    quadro."""
+    w, h = 110, 200
+    bx, by = 55, 196
+    frames = []
+    tops = [50, 110, 150, 158, 160, 158, 152, 140, 122, 100, 76, 52]
+    heats = [1.3, 1.3, 1.25, 1.2, 1.1, 1.0, 0.92, 0.82, 0.68, 0.52, 0.38, 0.24]
+    widths = [8, 11, 14, 16, 17, 17, 16, 15, 13, 11, 9, 7]
+    for k in range(12):
+        top, heat, body_w = tops[k], heats[k], widths[k]
+        x, y = grid(w, h, bx, by)
+        up = -y
+        body = flame(w, h, k, 12, seed=111, base=(bx, by), tall=top * 1.08, wide=body_w * 2.6)
+        core = np.exp(-(x / (body_w * 0.45)) ** 2) * (up > 0) * (1 - smoothstep(top * 0.7, top, up)) * 0.75
+        value = np.maximum(body, core)
+        if k >= 2:
+            roll = (k - 2) / 9.0
+            hy = -top + 4 * roll
+            radius = 13 + 15 * math.sqrt(roll)
+            value = np.maximum(value, fireball(w, h, bx, by + hy, radius * 0.85, 1.0 - 0.45 * roll, k, seed=117))
+            # O rolo: bolos na borda da bola que viram para fora e descem.
+            rng = np.random.default_rng(113)
+            for j in range(7):
+                ang = np.pi + j * np.pi / 6
+                ox = math.cos(ang) * radius * (0.95 + 0.35 * roll)
+                oy = math.sin(ang) * radius * 0.7 + radius * 0.6 * roll * abs(math.cos(ang))
+                size = radius * rng.uniform(0.45, 0.6)
+                q = np.hypot(x - ox, y - (hy + oy)) / size
+                puff = (1 - smoothstep(0.5, 1.0, q)) * (0.5 + 0.4 * (1 - q).clip(0, 1))
+                value = np.maximum(value, puff * (0.95 - 0.55 * roll))
+            neck = np.exp(-(x / (body_w * 0.6)) ** 2) * smoothstep(top * 0.35, top * 0.75, up) * (up < top + 2) * 0.6
+            value = np.maximum(value, neck * (1 - 0.5 * roll))
+            if roll > 0.4:
+                value = np.maximum(value, smoke(w, h, bx, by + hy - radius, k - 6, 6, count=7, spread=radius, gray=0.24))
+        if k <= 1:
+            value = np.maximum(value, burst(w, h, bx, by - 4, k + 1, 7, rays=6, seed=115) * 0.9)
+        frames.append(finish(value * heat, glow=0.45, soft=0.7, halo_px=5))
+    save("smooth_column", frames, (bx, by), [35, 40, 45, 55, 60, 65, 70, 80, 90, 100, 110, 120], bottom=False)
+
+
+def ember_ring():
+    """IV · carga: as brasas do chão em volta dele acendem uma a uma (num
+    círculo deitado) e ficam acesas tremendo. O jogo estica a folha pela
+    duração da carga."""
+    w, h, cx, cy = 132, 24, 66, 12
+    radius, squash = 52.0, 0.17
+    count = 18
+    rng = np.random.default_rng(121)
+    angles = np.linspace(0, 2 * np.pi, count, endpoint=False) + rng.uniform(-0.12, 0.12, count)
+    order = rng.permutation(count)
+    frames = []
+    for k in range(10):
+        x, y = grid(w, h, cx, cy)
+        value = np.zeros_like(x)
+        lit = (k + 1) / 10.0 * count
+        for rank, j in enumerate(order):
+            if rank >= lit:
+                continue
+            ex = math.cos(angles[j]) * radius
+            ey = math.sin(angles[j]) * radius * squash
+            front = 0.65 + 0.35 * (math.sin(angles[j]) > 0)
+            pulse = 0.8 + 0.25 * math.sin(k * 1.9 + j)
+            size = rng.uniform(1.3, 2.2)
+            dot = np.exp(-(((x - ex) / (size * 1.6)) ** 2 + ((y - ey) / size) ** 2))
+            value = np.maximum(value, dot * pulse * front)
+        ring = np.exp(-((np.hypot(x, y / squash) - radius) / 5.0) ** 2) * 0.22 * (k / 9.0)
+        value = np.maximum(value, ring * (y > -1))
+        frames.append(finish(value, glow=0.7, soft=0.5, halo_px=3))
+    save("smooth_ember_ring", frames, (cx, cy), [90] * 10)
 
 
 def wave():

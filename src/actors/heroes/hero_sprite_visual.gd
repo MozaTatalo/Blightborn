@@ -168,6 +168,10 @@ func _update_trail() -> void:
 	if counts.size() != 3 or not sheet.has_marker(&"weapon_tip") or hero.hero_class.ranged:
 		_last_swing = -1.0
 		return
+	# Z em chamas (liso): a fita é o fogo preso à lâmina (ver WeaponTrail.fire).
+	var tone := _element()
+	_trail.set_fire(hero.blade_ablaze() and ElementPalette.is_smooth() and tone != &"" and _animation != &"attack_run",
+		tone if tone != &"" else &"fire")
 	var swing := _attack_position()
 	var from := float(counts[0]) - 0.5
 	var to := float(counts[0] + counts[1]) + 1.0

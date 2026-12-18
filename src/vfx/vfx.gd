@@ -220,7 +220,9 @@ func _skill(kind: StringName, at: Vector2, side: float, color: Color, radius: fl
 				_skill(&"fire_cleave", at, side, color, radius, distance, heavy, time)
 		&"fire_slash", &"fire_rising":
 			color = PyreFx.FLAME
-			if ElementPalette.is_smooth():
+			if ElementPalette.is_smooth() and _blade_draws_fire():
+				pass  # a fita de fogo presa à lâmina já é o corte (WeaponTrail.fire)
+			elif ElementPalette.is_smooth():
 				nodes.append(_smooth_cut(kind == &"fire_slash", radius, distance, false))
 			else:
 				var flame_cut := FlameSlashFx.new()
@@ -232,7 +234,9 @@ func _skill(kind: StringName, at: Vector2, side: float, color: Color, radius: fl
 			color = PyreFx.FLAME
 			var scorch := QuakeFx.new()
 			scorch.both_sides = false
-			if ElementPalette.is_smooth():
+			if ElementPalette.is_smooth() and _blade_draws_fire():
+				pass
+			elif ElementPalette.is_smooth():
 				nodes.append(_smooth_cut(true, radius, distance, true))
 			else:
 				var flame_cleave := FlameSlashFx.new()
@@ -253,7 +257,8 @@ func _skill(kind: StringName, at: Vector2, side: float, color: Color, radius: fl
 		&"fire_moon":
 			color = PyreFx.FLAME
 			if ElementPalette.is_smooth():
-				nodes.append(_smooth_spin(radius, 0.42))
+				# Giros da dança da Pira: a mesma roda da Meia-Lua.
+				nodes.append(_fire_wheel(at, side, radius, 0.42))
 			else:
 				var blaze_ring := MoonFx.new()
 				blaze_ring.fire = true
@@ -328,6 +333,11 @@ func _skill(kind: StringName, at: Vector2, side: float, color: Color, radius: fl
 			nodes.append(PyreFx.new())
 		&"scar":
 			nodes.append(ScarFx.new())
+		&"eruption" when ElementPalette.is_smooth():
+			# IV · cravar, liso: a rachadura de luz corre pelo chão e, um
+			# instante depois, a coluna sobe e a cabeça abre em rolo de fogo.
+			_eruption(at, side, 1.1, false)
+			nodes.append(QuakeFx.new())
 		&"eruption":
 			# Coluna estreita e alta no ponto do impacto, com o chão rachando.
 			var column := PyreFx.new()
@@ -337,6 +347,14 @@ func _skill(kind: StringName, at: Vector2, side: float, color: Color, radius: fl
 				# Liso, o miolo da chama é opaco: atrás, herói e inimigo ficam legíveis.
 				_behind_actors(column)
 			nodes.append(QuakeFx.new())
+		&"gold_pyre" when ElementPalette.is_smooth():
+			# F despertado, 1º tique, liso: a rachadura dourada e chamas curtas.
+			var short_gold := PyreFx.new()
+			short_gold.gold = true
+			short_gold.light_color = PyreFx.GOLD_CORE
+			_skill_fx(short_gold, at, side, color, radius, 0.0, heavy, time)
+			_behind_actors(short_gold)
+			_crack(at, side, true)
 		&"gold_pyre":
 			# F despertado, 1º tique: chamas curtas em volta, branco-douradas.
 			var short := PyreFx.new()
@@ -344,6 +362,16 @@ func _skill(kind: StringName, at: Vector2, side: float, color: Color, radius: fl
 			short.light_color = PyreFx.GOLD_CORE
 			_skill_fx(short, at, side, color, radius, 0.0, heavy, time)
 			_behind_actors(short)
+		&"gold_inferno" when ElementPalette.is_smooth():
+			# 2º tique, liso: a coluna dourada com a cabeça em rolo, mais larga.
+			_eruption(at, side, 1.45, true)
+			var low_gold := PyreFx.new()
+			low_gold.gold = true
+			low_gold.tall = 0.8
+			low_gold.duration = 1.1
+			low_gold.light_energy = 1.0
+			_skill_fx(low_gold, at, side, color, radius, 0.0, heavy, 1.1)
+			_behind_actors(low_gold)
 		&"gold_inferno":
 			# 2º tique: o inferno do fim da Pira, no mesmo alcance, dourado.
 			var blaze_gold := PyreFx.new()
@@ -353,6 +381,22 @@ func _skill(kind: StringName, at: Vector2, side: float, color: Color, radius: fl
 			blaze_gold.light_color = PyreFx.GOLD_CORE
 			_skill_fx(blaze_gold, at, side, color, radius, 0.0, heavy, 1.1)
 			_behind_actors(blaze_gold)
+		&"fire_global" when ElementPalette.is_smooth():
+			# 3º tique, liso: superflash e a parede de fogo dourada varre a
+			# tela de trás para a frente e VOLTA; a coluna gigante no meio.
+			var life_gold := time if time > 0.0 else 1.8
+			superflash(at, side, true)
+			var sweep_gold := FireSweepFx.new()
+			sweep_gold.gold = true
+			sweep_gold.bounce = true
+			sweep_gold.crest = 140.0
+			sweep_gold.travel = 0.5
+			sweep_gold.linger = maxf(life_gold - 1.0, 0.8)
+			_skill_fx(sweep_gold, at, side, color, 360.0, 0.0, heavy)
+			_behind_actors(sweep_gold)
+			_eruption(at, side, 1.8, true)
+			haze(at, Vector2(720.0, 200.0), life_gold + 0.6, 2.5)
+			ash(at + Vector2(0.0, -80.0), 46, Vector2(340.0, 70.0), 0.9, false, _tone if _tone != &"" else &"fire")
 		&"fire_global":
 			# 3º tique, o global: depois da pausa de impacto a tela inteira
 			# estoura em fogo branco-dourado (a cruz: coluna gigante no meio,
@@ -383,6 +427,17 @@ func _skill(kind: StringName, at: Vector2, side: float, color: Color, radius: fl
 				post.light_color = PyreFx.GOLD_CORE
 				_skill_fx(post, at + Vector2(end * (screen_half - 30.0), 0.0), side, color, 18.0, 0.0, heavy, life)
 				_behind_actors(post)
+		&"inferno" when ElementPalette.is_smooth():
+			# IV nível 3, liso: superflash na espada erguida e a parede de fogo
+			# varre a tela de trás para a frente, deixando tudo em brasa.
+			superflash(at, side, false)
+			var sweep := FireSweepFx.new()
+			sweep.linger = 1.1
+			_skill_fx(sweep, at, side, color, 340.0, 0.0, heavy)
+			_behind_actors(sweep)
+			haze(at, Vector2(680.0, 170.0), 2.0, 2.0)
+			ash(at + Vector2(0.0, -70.0), 40, Vector2(320.0, 60.0), 0.9, false, _tone if _tone != &"" else &"fire")
+			nodes.append(QuakeFx.new())
 		&"inferno":
 			var blaze := PyreFx.new()
 			blaze.tall = 2.3
@@ -594,6 +649,15 @@ func enemy_boxes_in(area: Rect2, from: Node) -> Array[Node2D]:
 	return out
 
 
+## Quem soltou o golpe está num corte da lâmina (attack_1..3...): no liso a
+## fita de fogo presa à lâmina desenha o corte, sem a lua solta por cima.
+func _blade_draws_fire() -> bool:
+	if not is_instance_valid(_owner):
+		return false
+	var animation := String(_owner.get(&"animation_now")) if &"animation_now" in _owner else ""
+	return animation.begins_with("attack") and animation != "attack_run"
+
+
 ## A folha lisa [param smooth] no estilo liso (ver [ElementPalette]), senão
 ## a de pixel art [param pixel]. As duas têm o mesmo ritmo de quadros.
 func _px_or_smooth(pixel: StringName, smooth: StringName) -> StringName:
@@ -618,6 +682,59 @@ func _smooth_spin(reach: float, time: float) -> SheetFx:
 	turn.magnify = reach / SMOOTH_SPIN_RADIUS
 	turn.light_energy = 1.0
 	return turn
+
+
+## IV · a rachadura de luz que corre pelo chão a partir de [param at].
+func _crack(at: Vector2, side: float, gold: bool) -> void:
+	var line := _fire_sheet(&"smooth_crack", Vector2.ZERO)
+	line.hot = gold
+	line.light_energy = 1.2
+	_skill_fx(line, at, side, PyreFx.FLAME, 90.0, 0.0, true)
+	if line.is_inside_tree():
+		_behind_actors(line)
+
+
+## IV · liso: rachadura, e um instante depois a coluna com a cabeça em rolo
+## (atrás dos atores), o ar tremendo em volta e cinza depois.
+func _eruption(at: Vector2, side: float, grow: float, gold: bool) -> void:
+	_crack(at, side, gold)
+	var column := _fire_sheet(&"smooth_column", Vector2.ZERO)
+	column.hot = gold
+	column.magnify = grow
+	column.delay = 0.05
+	column.light_energy = 2.2
+	column.light_color = PyreFx.GOLD_CORE if gold else PyreFx.FLAME
+	_skill_fx(column, at, side, PyreFx.FLAME, 30.0 * grow, 0.0, true)
+	if column.is_inside_tree():
+		_behind_actors(column)
+	haze(at, Vector2(70.0, 190.0) * grow, 1.2, 2.2)
+	ash(at + Vector2(0.0, -150.0 * grow), 14, Vector2(34.0 * grow, 20.0), 0.8, false, _tone if _tone != &"" else &"fire")
+
+
+## Superflash das habilidades grandes (IV nível 3 e o global do F): o
+## cenário apaga por um instante e um clarão sai da espada erguida.
+func superflash(at: Vector2, side: float, gold: bool) -> void:
+	if is_instance_valid(_owner):
+		dim(_owner, 0.88, 0.22)
+	var flash := _fire_sheet(&"smooth_star_l", Vector2.ZERO)
+	flash.hot = gold
+	flash.magnify = 2.4
+	flash.angle = randf() * TAU
+	flash.light_energy = 2.5
+	_skill_fx(flash, at + Vector2(side * 4.0, -58.0), side, PyreFx.FLAME, 30.0, 0.0, true)
+
+
+## Ar tremendo de calor num retângulo [param size] com a base em [param at].
+func haze(at: Vector2, size: Vector2, life: float, power: float = 2.5) -> void:
+	var layer := _layer(&"vfx_layer")
+	if layer == null or not ElementPalette.is_smooth():
+		return
+	var node := HeatHazeFx.new()
+	node.size = size
+	node.life = life
+	node.power = power
+	layer.add_child(node)
+	node.global_position = at
 
 
 ## II · Meia-Lua, liso: a roda de fogo em volta do peito em duas metades. A
@@ -695,6 +812,18 @@ func charge(at: Vector2, color: Color, time: float, radius: float = 46.0, elemen
 	node.element = element
 	node.hot = hot
 	_skill_fx(node, at, 1.0, color, radius, 0.0, false, time)
+	if element != &"" and ElementPalette.is_smooth() and time >= 0.5:
+		# Carga longa (Pira): o círculo de brasas acende no chão, a cinza SOBE
+		# do chão e o ar começa a tremer.
+		var ring := _fire_sheet(&"smooth_ember_ring", Vector2.ZERO, 0.9 / time)
+		ring.element = element
+		ring.hot = hot
+		ring.light_energy = 0.8
+		_skill_fx(ring, at, 1.0, color, radius, 0.0, false)
+		if ring.is_inside_tree():
+			_behind_actors(ring)
+		ash(at + Vector2(0.0, -3.0), int(time * 22.0), Vector2(radius * 0.9, 4.0), 0.0, true, element)
+		haze(at, Vector2(radius * 2.2, 90.0), time + 0.3, 1.6)
 
 
 ## As três brasas giram em volta do herói e voam para a lâmina erguida

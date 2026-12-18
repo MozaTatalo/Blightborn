@@ -7,12 +7,26 @@ extends Node2D
 ## some da cauda para a frente. Desenho aditivo e sem luz: brilha no escuro.
 
 const LIFE := 0.16
+## Em chamas (estilo liso): a fita vira fogo preso à lâmina e dura mais; no
+## golpe pesado fica uma fenda acesa no ar (Z em chamas).
+const FIRE_LIFE := 0.3
+const FIRE_HEAVY_LIFE := 0.5
+const FIRE_TEXTURE: Texture2D = preload("res://assets/vfx/smooth/smooth_ribbon.png")
+## Altura da ponta da lâmina na textura (o resto, para cima, são as línguas).
+const FIRE_TIP := 0.75
 
 var color: Color = Color(1.0, 0.93, 0.75)
 ## Golpe pesado deixa a fita mais larga e mais demorada.
 var heavy: bool = false
 
-var _samples: Array[Dictionary] = []  # { "base": Vector2, "tip": Vector2, "life": float (1 -> 0) }
+## Fogo do elemento ([member element]) no lugar da fita de luz. Ligue por
+## [method set_fire].
+var fire: bool = false
+var element: StringName = &"fire"
+var hot: bool = false
+
+var _samples: Array[Dictionary] = []
+var _plain: Material  # { "base": Vector2, "tip": Vector2, "life": float (1 -> 0) }
 
 
 func _ready() -> void:
@@ -20,12 +34,27 @@ func _ready() -> void:
 	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
 	material = mat
+	_plain = mat
+
+
+## Liga/desliga a fita de fogo (só troca o material quando muda).
+func set_fire(on: bool, tone: StringName = &"fire", awake: bool = false) -> void:
+	if on == fire and tone == element and awake == hot:
+		return
+	fire = on
+	element = tone
+	hot = awake
+	var painted := ElementPalette.material(element, hot, &"smooth") if fire else null
+	material = painted if painted != null else _plain
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS if painted != null else CanvasItem.TEXTURE_FILTER_PARENT_NODE
 
 
 func _process(delta: float) -> void:
 	if _samples.is_empty():
 		return
 	var life := LIFE * (1.6 if heavy else 1.0)
+	if fire:
+		life = FIRE_HEAVY_LIFE if heavy else FIRE_LIFE
 	for sample: Dictionary in _samples:
 		sample["life"] = float(sample["life"]) - delta / life
 	_samples = _samples.filter(func(sample: Dictionary) -> bool: return float(sample["life"]) > 0.0)
@@ -44,6 +73,9 @@ func clear() -> void:
 
 
 func _draw() -> void:
+	if fire and material != _plain:
+		_draw_fire()
+		return
 	for index: int in range(1, _samples.size()):
 		var older := _samples[index - 1]
 		var newer := _samples[index]
@@ -63,6 +95,31 @@ func _draw() -> void:
 		var a_edge := a1.lerp(a0, 0.14 * fade_a)
 		var b_edge := b1.lerp(b0, 0.14 * fade_b)
 		_quad(a_edge, a1, b1, b_edge, 0.5 * fade_a, fade_a, fade_b, 0.5 * fade_b, Color.WHITE)
+
+
+## A fita de fogo: cada par de amostras vira um quadrilátero texturizado da
+## base (perto da ponta) até além da ponta (as línguas). A cor do vértice
+## esfria a cauda (cinza menor = tom mais escuro da rampa).
+func _draw_fire() -> void:
+	for index: int in range(1, _samples.size()):
+		var older := _samples[index - 1]
+		var newer := _samples[index]
+		var a_tip := to_local(older["tip"] as Vector2)
+		var b_tip := to_local(newer["tip"] as Vector2)
+		if a_tip.distance_squared_to(b_tip) < 0.25:
+			continue
+		var a_base := a_tip.lerp(to_local(older["base"] as Vector2), 0.85)
+		var b_base := b_tip.lerp(to_local(newer["base"] as Vector2), 0.85)
+		var a_top := a_base.lerp(a_tip, 1.0 / FIRE_TIP)
+		var b_top := b_base.lerp(b_tip, 1.0 / FIRE_TIP)
+		var fade_a := float(older["life"])
+		var fade_b := float(newer["life"])
+		var cool_a := Color(fade_a, fade_a, fade_a, fade_a)
+		var cool_b := Color(fade_b, fade_b, fade_b, fade_b)
+		draw_primitive(PackedVector2Array([a_base, a_top, b_top, b_base]),
+			PackedColorArray([cool_a, cool_a, cool_b, cool_b]),
+			PackedVector2Array([Vector2(1.0 - fade_a, 1.0), Vector2(1.0 - fade_a, 0.0),
+				Vector2(1.0 - fade_b, 0.0), Vector2(1.0 - fade_b, 1.0)]), FIRE_TEXTURE)
 
 
 func _quad(p0: Vector2, p1: Vector2, p2: Vector2, p3: Vector2, a0: float, a1: float, a2: float, a3: float,
