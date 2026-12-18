@@ -186,14 +186,15 @@ func rest_state() -> StringName:
 ## sai uma vez por combo ([member SkillData.once_per_combo]). Ver
 ## docs/04_Sistemas/Habilidades no Combo.md.
 ##
-## [param only]: só aceita habilidades deste papel (a suprema cancelando
-## outra habilidade); vazio = qualquer uma.
+## [param only]: só aceita habilidades deste papel que entram no combo
+## ([member SkillData.chains]: a suprema cancelando outra habilidade); vazio =
+## qualquer uma.
 func try_skill(only: StringName = &"") -> bool:
 	for index: int in Hero.SKILL_ACTIONS.size():
 		if not hero.input_buffer.is_buffered(Hero.SKILL_ACTIONS[index]):
 			continue
 		var skill := hero.skill_now(index)
-		if only != &"" and (skill == null or skill.role != only):
+		if only != &"" and (skill == null or skill.role != only or not skill.chains):
 			continue
 		var in_air := not hero.grounded
 		if in_air and (skill == null or not skill.airborne):

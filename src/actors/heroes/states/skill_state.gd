@@ -82,8 +82,8 @@ func enter(msg: Dictionary = {}) -> void:
 		hero.skill_started.emit(_skill)
 	else:
 		hero.signature_started.emit(_skill)
-	# No meio de um combo a suprema pula a carga inicial.
-	var first := _skill.combo_skip if bool(msg.get("in_combo", false)) else 0
+	# No meio de um combo a suprema que entra nele pula a carga inicial.
+	var first := _skill.combo_skip if _skill.chains and bool(msg.get("in_combo", false)) else 0
 	_start_beat(clampi(first, 0, _skill.beats.size() - 1))
 
 
@@ -185,8 +185,9 @@ func _connected() -> bool:
 
 
 ## Cancelamentos da recuperação, só para peça de combo que acertou: a
-## suprema corta qualquer batida (topo da escada); Abrir e Emendar deixam
-## cortar a última batida com outra habilidade, Forte, Z ou pulo.
+## suprema que entra no combo ([member SkillData.chains]) corta qualquer
+## batida; Abrir e Emendar deixam cortar a última batida com outra
+## habilidade, Forte, Z ou pulo.
 func _try_cancel() -> bool:
 	if _signature or not _skill.is_combo_piece() or not _connected():
 		return false

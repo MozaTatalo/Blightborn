@@ -6,10 +6,10 @@ status: rascunho
 # Habilidades no Combo
 
 > [!summary] Resumo
-> As habilidades A S D F deixam de ser quatro ataques soltos em tamanhos e viram **peças de combo**: A abre, S emenda, D fecha e F é a Suprema (a bomba). Saem no chão e no ar, cancelam golpe que acertou e valem uma vez por combo.
+> As habilidades A S D F deixam de ser quatro ataques soltos em tamanhos e viram **peças de combo**: A abre, S emenda, D fecha e F é a Suprema (a bomba, uma ultimate à parte do combo). As peças saem no chão e no ar, cancelam golpe que acertou e valem uma vez por combo.
 > **Camada:** núcleo · **Prioridade:** cap. 1 · **Depende de:** [[Combate Aereo]], [[Classes e Habilidades]], [[Deslocamento de Inimigos]], [[Assinatura e Brasa]]
 
-**Estado:** protótipo no ramo `claude/project-thread-sxj7f1`, só no Aurélio, com animações e efeitos emprestados. Ligado por `General.COMBO_KIT` (`src/actors/heroes/roster/classes/general.gd`); falso devolve o kit antigo. Todos os números são provisórios.
+**Estado:** protótipo na main desde 2026-12-18 (PR 24), só no Aurélio. As três peças têm animação e efeito próprios desde a segunda leva (ver Visual e som); o Italo sentiu no .exe e pediu o F fora do combo. Ligado por `General.COMBO_KIT` (`src/actors/heroes/roster/classes/general.gd`); falso devolve o kit antigo. Todos os números são provisórios.
 
 ## Visão geral
 
@@ -30,8 +30,8 @@ Abrir de longe, trazer o bicho, lançar, subir junto, sumir em cinza e reaparece
 ### Regras centrais
 
 1. **Papéis** (`SkillData.role`): `OPEN` (A, abre), `EXTEND` (S, emenda), `FINISH` (D, fecha), `ULTIMATE` (F, Suprema). Os três primeiros são "peças de combo" (`SkillData.is_combo_piece`).
-2. **Escada de cancelamento:** Z → Forte → peça de combo → Suprema. Golpe que acertou cancela para a peça; peça que acertou cancela para a Suprema. Nunca o contrário.
-3. **Abrir e Emendar devolvem o controle** (`hands_back`): se acertaram, a recuperação pode ser cortada por Z, Forte, pulo ou outra habilidade. **Fechar** e a **Suprema** encerram: só a Suprema corta o Fecho.
+2. **Escada de cancelamento:** Z → Forte → peça de combo. Golpe que acertou cancela para a peça, nunca o contrário. A Suprema fica **fora** da escada: é uma ultimate à parte, sai inteira com a carga e nenhuma peça cancela nela (decisão do Italo em 2026-12-18, depois de jogar: "o F ficou meio perdido no combo, pode ser só uma ultimate mesmo"). O motor ainda sabe encaixar uma Suprema no combo, para um herói futuro que queira: `SkillData.chains` (com `combo_skip` para pular a carga).
+3. **Abrir e Emendar devolvem o controle** (`hands_back`): se acertaram, a recuperação pode ser cortada por Z, Forte, pulo ou outra habilidade. **Fechar** e a **Suprema** encerram e nada as corta.
 4. **Chão e ar:** toda peça tem forma de chão e de ar (`air_form`, `ground_form`). No ar o herói paira enquanto ela dura (`SkillState.HOVER_GRAVITY`).
 5. **No ar sem combo:** uma habilidade por pulo (`Hero.air_skill_spent`). Com o combo conectado (já acertou alguém, `ComboMeter.connected`) essa trava não vale. É o que impede "pular e soltar tudo".
 6. **Uma vez por combo** (`once_per_combo`, `per_combo`): no lugar da recarga em segundos. A casa volta quando o combo fecha (`ComboMeter.HOLD` s sem acertar).
@@ -48,7 +48,7 @@ Abrir de longe, trazer o bicho, lançar, subir junto, sumir em cinza e reaparece
 | A | Abrir | **Contrafogo** | Meia-lua de fogo que atravessa a fila e volta puxando quem tocou para a frente dele, em pé e tonto. No ar, traz o alvo para a altura dele. Alvo pesado demais (Colosso, chefe): é o Aurélio que desliza até ele. | Quem é puxado chega queimando | Sai para os dois lados |
 | S | Emendar | **Passo de Cinza** | Some em cinza, reaparece colado no último inimigo acertado e sobe um corte que relança. Os Fortes de "uma vez por combo" e o salto no ar voltam. Não pesa no limite do ar. | O corte tira do chão até quem está caído | Vale duas vezes por combo |
 | D | Fechar | **Sete Covas** | Cortes segurando o alvo, e o último crava no chão e estoura em volta (o alvo vira a bomba para quem está perto). Cortes, dano e alcance pela nota. No ar: corta no alto, desce cravando e estoura no pouso. | Estouro 30% maior | Libera a versão da nota S |
-| F | Suprema | **Pira da Vila** | A mesma de hoje. Mudou: uma peça que acertou cancela nela, e no meio do combo ela pula a carga inicial (`combo_skip`). | (como hoje) | (como hoje) |
+| F | Suprema | **Pira da Vila** | A mesma de antes do kit novo, inteira e com a carga. Não entra no combo (`chains` falso). | (como hoje) | (como hoje) |
 
 Saíram do kit: Corte de Passagem e Meia-Lua (o arrastão e o giro do Forte já fazem os dois). O código antigo fica guardado atrás de `COMBO_KIT`.
 
@@ -59,7 +59,7 @@ Saíram do kit: Corte de Passagem e Meia-Lua (o arrastão e o giro do Forte já 
 | Combo fechado | 1,6 s sem acertar | Um golpe acerta | Combo aberto |
 | Combo aberto | Um golpe acerta | 1,6 s sem acertar | Combo fechado (casas e nota zeram) |
 | Skill (Abrir/Emendar) | Tecla aceita (chão, ar, ou cancelando golpe que acertou) | Acertou + tecla na recuperação, ou fim das batidas | Attack, Jump, outra Skill, ou Idle/Fall |
-| Skill (Fechar) | Idem | Fim das batidas, ou F se acertou | Idle, ou Skill (Suprema) |
+| Skill (Fechar) | Idem | Fim das batidas | Idle |
 | Skill (Suprema) | Tecla aceita no chão | Fim das batidas | Idle |
 
 ### Interações com outros sistemas
@@ -160,13 +160,17 @@ Interagem: custo da peça × mínimo das notas (quanto de mana um combo S devolv
 
 ## Visual e som
 
-Tudo **emprestado** nesta etapa (nenhuma geração no PixelLab):
+Cada peça tem animação e efeito **próprios** desde 2026-12-18 (pedido do Italo depois de jogar o protótipo). Animações: 8 gerações no PixelLab (`tools/art/gen_combo_moves.py` → `import_combo_moves.py` → `pack_frames.py` → `gen_blade_fire.py`). Efeitos: folhas lisas em cinza de `tools/art/gen_smooth_fx.py`, pintadas pela rampa do elemento (ver [[Efeitos por Elemento]]).
 
-- Contrafogo: animação do 2º corte (no ar, o 3º da corrente); efeito da onda de fogo; som do avanço de fogo.
-- Passo de Cinza: sopro de cinza e brasas na saída e na chegada, rastro fantasma; animação do Forte que lança (no ar, a de subir junto).
-- Sete Covas: os riscos, a constelação e a erupção que já existiam; no ar, a corrente aérea e o mergulho.
+| Peça | Animação | Efeito |
+|---|---|---|
+| A · Contrafogo | `skill_backdraft` (estoca soltando a lua e arranca a lâmina para trás) e `skill_backdraft_air` | A lua voa em pé na altura do peito (`fire_backdraft`, folha `smooth_wave`); quem ela toca volta com riscos de fogo correndo para a lâmina e a lua virada por trás (`BackdraftFx`, folha `smooth_backdraft`) |
+| S · Passo de Cinza | `skill_ash_step` (agacha e sobe o corte) e `skill_ash_step_air` | Onde ele some fica o vulto se desfazendo em cinza (`AshGhostFx`) e um sopro (`smooth_ash_puff`); onde reaparece sobe uma presa curva de fogo (`fire_ash_fang`, `smooth_ash_fang`) |
+| D · Sete Covas | cortes `skill_graves_cut_a`/`_b` (no ar `_air_a`/`_air_b`) e o fecho `skill_graves_end` (ergue e crava de joelho) | No fecho o chão abre covas em leque, de dentro para fora, uma labareda por cova (`fire_graves`, `smooth_grave_fang`): de 3 a 7 covas, conforme o alcance do estouro |
 
-Para depois da aprovação do desenho: animação própria de cada peça (estimativa: menos de 20 gerações no PixelLab), ícone próprio do Contrafogo e do Passo de Cinza (hoje usam o da Meia-Lua e o do Corte de Passagem), efeito próprio do puxão (o ar voltando) pelo padrão de [[Padrao de Efeitos]].
+Regras de desenho que valeram aqui: o rastro **reto** do Contrafogo não acende (viraria uma barra de fogo atravessando o herói; `gen_blade_fire.COLD`); rastro gordo de corte esfria para dentro em vez de virar uma chapa amarela lisa (`FAT_COOL`, vale também para os Fortes); fogo opaco sempre atrás dos atores.
+
+Ainda **emprestado**: os sons das três peças (onda de fogo, corte de fogo, estouro das covas), os ícones do Contrafogo e do Passo de Cinza (Meia-Lua e Corte de Passagem), a entrada da Sete Covas (corrida e risco do cometa) e o mergulho final dela no ar.
 
 ## Sensação (game feel)
 
@@ -183,7 +187,7 @@ Para depois da aprovação do desenho: animação própria de cada peça (estima
 - **DADO** a nota 0 a 4, **QUANDO** aperta D, **ENTÃO** sai a versão da nota, o alvo termina cravado e as notas B, A e S devolvem Brasa. `[auto]` `--case=finish`, `--case=finishair`
 - **DADO** uma peça já usada no combo, **QUANDO** aperta de novo, **ENTÃO** é negada sem gastar mana e volta quando o combo fecha. `[auto]` `--case=once`
 - **DADO** o herói no ar sem ter acertado ninguém, **QUANDO** aperta A e depois S, **ENTÃO** só a primeira sai. `[auto]` `--case=airspam`
-- **DADO** a Sete Covas acertando, **QUANDO** aperta F, **ENTÃO** a Pira sai cancelando o Fecho e pula a carga. `[auto]` `--case=ultimate`
+- **DADO** a Sete Covas acertando, **QUANDO** aperta F, **ENTÃO** o Fecho não é cortado; depois dele, o F sai inteiro, com a carga. `[auto]` `--case=ultimate`
 - **DADO** o Pátio de Treino, **QUANDO** roda a rota A, Z, X, ↑, Z Z Z, X, S, Z Z, D, **ENTÃO** as três peças saem, o D sai na nota A e o combo termina na S. `[auto]` `combo_routes.gd --route=kit`
 - **DADO** um jogador no .exe, **QUANDO** tenta a rota na mão, **ENTÃO** consegue sem ler doc, e a casa riscada e a nota no D se entendem sozinhas. `[jogando]`
 - **DADO** duas pessoas online, **QUANDO** uma usa o Passo de Cinza num alvo que a outra está batendo, **ENTÃO** ele chega no alvo sem correção visível. `[jogando]` (não testado)
@@ -198,7 +202,9 @@ Escolhas do Italo, com a recomendação:
 4. **Passo de Cinza duas vezes por combo no nível 3**. Recomendo testar jogando: é o que mais pode deixar o combo longo demais.
 5. **Brasa devolvida pelo Fecho** (0,5 na B, 1 na A e na S). Recomendo manter e medir: três combos bons já dão o F despertado.
 6. **Nota do combo fora do Pátio de Treino**: hoje só aparece na casa do D. Recomendo mostrar o contador pequeno em qualquer sala quando passar de 5 acertos.
-7. **Animações próprias no PixelLab** para as três peças, depois de ele sentir o protótipo.
+7. ~~Animações próprias no PixelLab para as três peças~~: feito em 2026-12-18 a pedido dele (8 gerações). Falta ele ver e dizer o que ajustar.
+8. **Ícone próprio** do Contrafogo e do Passo de Cinza e **sons próprios** das três peças (hoje emprestados). Recomendo fazer junto, depois de ele aprovar as animações.
+9. **"Parada" de ultimate no F** (o tempo congela um instante, o fundo escurece e o herói faz a pose antes do golpe, como nos supers de jogo de luta). Recomendo: é o que faz uma ultimate à parte parecer um evento.
 
 ## Questões em aberto
 
@@ -215,3 +221,4 @@ Escolhas do Italo, com a recomendação:
 - [[Deslocamento de Inimigos]]
 - [[Assinatura e Brasa]]
 - [[Gramatica de Combos e Identidade dos Herois]]
+- [[Efeitos por Elemento]]

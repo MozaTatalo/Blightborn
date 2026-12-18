@@ -69,8 +69,11 @@ var chase: bool = false
 var by_grade: Array[SkillData] = []
 ## Fechar: fração de uma casa da assinatura (Brasa) devolvida se acertar.
 var ember_gain: float = 0.0
+## Suprema que entra no combo: uma peça que acertou cancela nela. Falso =
+## ultimate à parte, que só sai da guarda (o Aurélio, a pedido do Italo).
+var chains: bool = false
 ## Batidas do começo que são puladas quando ela sai no meio de um combo
-## (a carga inicial da suprema).
+## (a carga inicial de uma suprema que entra no combo, [member chains]).
 var combo_skip: int = 0
 ## Ícone emprestado: nome do arquivo em assets/ui/skills (sem .png) enquanto
 ## a habilidade não tem arte própria. Vazio = o do próprio id.

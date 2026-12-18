@@ -121,6 +121,15 @@ func _process(delta: float) -> void:
 		_ember_layer.queue_redraw()
 
 
+## O quadro que o herói mostra agora, para um efeito desenhar uma cópia
+## dele (o vulto de cinza do Passo de Cinza, ver [AshGhostFx]).
+func ghost_frame() -> Dictionary:
+	if sheet == null or sheet.texture == null:
+		return {}
+	return {"texture": sheet.texture, "region": body.region_rect, "left": facing_left,
+		"pivot": sheet.pivot * sheet.scale, "size": sheet.frame_size * sheet.scale}
+
+
 func _draw() -> void:
 	draw_contact_shadow()
 	# Rastro da esquiva: cópias do quadro, esfriando.

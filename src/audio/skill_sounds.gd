@@ -23,7 +23,11 @@ const SOUNDS: Dictionary[StringName, Array] = {
 	&"fire_x": [&"fire_x_burst", -2.0, 1.0, true],
 	&"wave": [&"fire_wave2", -2.0, 1.0, false],
 	&"fire_wave": [&"fire_wave2", -2.0, 0.95, false],
+	&"fire_backdraft": [&"fire_wave2", -2.0, 1.15, false],
 	&"fire_grave": [&"grave_burst2", -1.0, 1.0, true],
+	# Peças de combo (sons emprestados até terem os próprios).
+	&"fire_graves": [&"grave_burst2", 1.0, 0.85, false],
+	&"fire_ash_fang": [&"fire_slash", -3.0, 1.2, false],
 	# Sons forçados por [member SkillStrike.sound] (sem efeito próprio).
 	&"fire_dash": [&"fire_dash", -3.0, 0.92, false],
 }

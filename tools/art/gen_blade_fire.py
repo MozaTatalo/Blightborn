@@ -32,7 +32,16 @@ ANIMATIONS = ("attack_1", "attack_2", "attack_3", "attack_run", "attack_air",
               "skill_spin", "skill_charge", "skill_sheath", "skill_plunge",
               # Golpes fortes e fecho da corrente aérea (a lâmina acende no Forte).
               "attack_thrust", "attack_launch", "attack_riposte", "attack_slam", "attack_sweep",
-              "attack_air_3", "attack_hammer", "attack_air_rise", "attack_up", "attack_down", "attack_down_air")
+              "attack_air_3", "attack_hammer", "attack_air_rise", "attack_up", "attack_down", "attack_down_air",
+              # Peças de combo (Contrafogo, Passo de Cinza, Sete Covas).
+              "skill_backdraft", "skill_backdraft_air", "skill_ash_step", "skill_ash_step_air",
+              "skill_graves_cut_a", "skill_graves_cut_b", "skill_graves_cut_air_a", "skill_graves_cut_air_b",
+              "skill_graves_end")
+#: Quadros que ficam SEM labareda: o rastro reto do golpe viraria uma barra
+#: comprida de fogo atravessando o herói (o rastro continua lá, em aço).
+COLD = {"skill_backdraft": (2,), "skill_backdraft_air": (0, 1)}
+#: Rastro gordo: a quantos px da beirada o fogo esfria um degrau (o sombreado do rastro continua).
+FAT_COOL = (3, 7)
 #: Momentos da labareda por quadro do herói.
 PHASES = 4
 #: Máximo de colunas por faixa da folha ("wrap" no JSON).
@@ -170,6 +179,26 @@ def fire_cell(rgba: np.ndarray, blade: np.ndarray, phase: int, seed: int) -> np.
     cell[blade & (light <= 0.62), :3] = ramp[4]
     cell[blade & (light > 0.62), :3] = ramp[5]
     cell[blade & (light > 0.80), :3] = ramp[6]
+    # Rastro gordo (o leque de um corte): só a beirada fica branca de quente;
+    # para dentro o fogo esfria em degraus, senão vira uma chapa amarela lisa.
+    depth = np.zeros(blade.shape, dtype=int)
+    core = blade.copy()
+    for _ in range(FAT_COOL[-1]):
+        shrunk = core.copy()
+        shrunk[1:, :] &= core[:-1, :]
+        shrunk[:-1, :] &= core[1:, :]
+        shrunk[:, 1:] &= core[:, :-1]
+        shrunk[:, :-1] &= core[:, 1:]
+        shrunk[0, :] = shrunk[-1, :] = False
+        shrunk[:, 0] = shrunk[:, -1] = False
+        core = shrunk
+        depth += core
+    tone = np.where(light > 0.80, 6, np.where(light > 0.62, 5, 4))
+    for deep in FAT_COOL:
+        tone = tone - (depth >= deep)
+    tone = np.maximum(tone, 3)
+    inner = blade & (depth >= FAT_COOL[0])
+    cell[inner, :3] = np.array(ramp)[tone[inner]][:, :3]
     cell[blade, 3] = 255
     return cell
 
@@ -197,6 +226,8 @@ def build(hero: str) -> None:
             x, y = (source % wrap) * width, (source // wrap) * height
             frame = sheet[y:y + height, x:x + width]
             blade = blade_mask(frame)
+            if index in COLD.get(name, ()):
+                blade[:] = False
             ys, xs = np.nonzero(blade)
             centers.append([int(xs.mean()), int(ys.mean())] if len(xs) else [-1, -1])
             cell_x, band = (column % WRAP) * width, column // WRAP

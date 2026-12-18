@@ -138,11 +138,24 @@ func vanished(from: Vector2, to: Vector2) -> void:
 	if muted:
 		return
 	var element := _element()
+	# Onde ele estava: o vulto se desfaz em cinza e o sopro sobe.
+	var visual := _hero.get_node_or_null(^"Visual")
+	if visual != null and visual.has_method(&"ghost_frame"):
+		Vfx.ash_ghost(from, visual.call(&"ghost_frame"), element)
+	Vfx.ash_puff(from + SideView.CHEST)
 	Vfx.ash(from + SideView.CHEST, 14, Vector2(10.0, 22.0), 0.0, true, element)
 	Vfx.embers(from + SideView.CHEST, 6, element)
+	# Onde ele chega: cinza abrindo e brasas.
+	Vfx.ash_puff(to + SideView.CHEST, 0.8)
 	Vfx.embers(to + SideView.CHEST, 8, element)
 	Sfx.play(&"fire_dash", -8.0, 1.3)
-	_hero.afterimage_time = 0.12
+
+
+## Abrir: o puxão do Contrafogo pegou [param target] (até [param time] s).
+func pulled(target: Node2D, time: float) -> void:
+	if muted:
+		return
+	Vfx.backdraft(_hero, target, time, _element())
 
 
 ## Uma batida de habilidade começou a carregar.

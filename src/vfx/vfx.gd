@@ -218,6 +218,25 @@ func _skill(kind: StringName, at: Vector2, side: float, color: Color, radius: fl
 				nodes.append(line)
 			else:
 				_skill(&"fire_cleave", at, side, color, radius, distance, heavy, time)
+		&"fire_ash_fang":
+			# S · Passo de Cinza: a presa de fogo que sobe do chão na frente
+			# dele, junto do corte. Pixel: o corte que sobe.
+			if ElementPalette.is_smooth():
+				var fang := _fire_sheet(&"smooth_ash_fang", Vector2(distance - 8.0, 0.0))
+				fang.light_energy = 1.2
+				nodes.append(fang)
+				ash(at + Vector2(side * distance, -70.0), 10, Vector2(16.0, 40.0), 0.25, false,
+					_tone if _tone != &"" else &"fire")
+			else:
+				_skill(&"fire_rising", at, side, color, radius, distance, heavy, time)
+		&"fire_graves":
+			# D · Sete Covas, o fecho: as covas abrem em fila, de dentro para
+			# fora (uma no meio e até três de cada lado, pelo alcance). Liso:
+			# labaredas finas atrás dos atores. Pixel: o corte pesado em chamas.
+			if ElementPalette.is_smooth():
+				_graves(at, side, radius, distance)
+			else:
+				_skill(&"fire_cleave", at, side, color, radius, distance, heavy, time)
 		&"fire_stake":
 			# Estaca (↓ + Forte no ar): a lâmina crava e o chão estoura em
 			# volta. Liso: rachadura de luz e uma coluna curta, atrás dos
@@ -712,6 +731,73 @@ func _crack(at: Vector2, side: float, gold: bool) -> void:
 	_skill_fx(line, at, side, PyreFx.FLAME, 90.0, 0.0, true)
 	if line.is_inside_tree():
 		_behind_actors(line)
+
+
+## D · Sete Covas: a fila de covas do fecho. [param reach] é o alcance do
+## estouro; cada lado ganha uma cova a cada ~32 px (no máximo três), então a
+## nota S abre sete.
+func _graves(at: Vector2, side: float, reach: float, distance: float) -> void:
+	var per_side := clampi(roundi(reach / 32.0), 1, 3)
+	var gap := maxf(reach / per_side, 16.0)
+	var tone := _tone if _tone != &"" else &"fire"
+	for step: int in range(-per_side, per_side + 1):
+		var far := absi(step)
+		# As de trás espelham (a ponta da presa dobra para fora) e todas
+		# deitam um pouco para o seu lado: um leque, não uma fila de velas.
+		var out := -1.0 if step < 0 else 1.0
+		var fang := _fire_sheet(&"smooth_grave_fang", Vector2(out * (distance + step * gap), 0.0))
+		fang.element = tone
+		fang.delay = 0.055 * far
+		fang.magnify = [1.15, 0.92, 1.0, 0.8][far]
+		fang.angle = side * step * 0.12
+		fang.light_energy = 1.6 if far == 0 else 0.8
+		_skill_fx(fang, at, side * out, PyreFx.FLAME, 20.0, distance + step * gap, far == 0)
+		if fang.is_inside_tree():
+			_behind_actors(fang)
+	var middle := at + Vector2(side * distance, 0.0)
+	smooth_burst(middle + Vector2(0.0, -8.0), side, tone, true)
+	haze(middle, Vector2(reach * 2.0, 110.0), 0.7, 1.8)
+	ash(middle + Vector2(0.0, -90.0), 8 + 4 * per_side, Vector2(reach, 30.0), 0.6, false, tone)
+
+
+## A · Contrafogo: o puxão. A meia-lua volta trazendo [param pulled] e o ar
+## corre para a lâmina de [param puller] por até [param time] s. Ver [BackdraftFx].
+func backdraft(puller: Node2D, pulled: Node2D, time: float, element: StringName = &"fire") -> void:
+	if _layer(&"vfx_layer") == null or not ElementPalette.is_smooth() or puller == null or pulled == null:
+		return
+	var node := BackdraftFx.new()
+	node.puller = puller
+	node.pulled = pulled
+	node.hold = time
+	node.element = element
+	_skill_fx(node, puller.global_position, 1.0, PyreFx.FLAME, 30.0, 0.0, false)
+	if node.is_inside_tree():
+		_behind_actors(node)
+
+
+## S · Passo de Cinza: o vulto do herói se desfazendo em cinza em [param at]
+## ([param frame] vem de [method HeroSpriteVisual.ghost_frame]) e o sopro de
+## cinza em volta. Ver [AshGhostFx].
+func ash_ghost(at: Vector2, frame: Dictionary, element: StringName = &"fire") -> void:
+	var layer := _layer(&"vfx_layer")
+	if layer == null or frame.is_empty():
+		return
+	var node := AshGhostFx.new()
+	node.texture = frame["texture"]
+	node.region = frame["region"]
+	node.left = frame["left"]
+	node.pivot = frame["pivot"]
+	node.size = frame["size"]
+	node.ember = ElementPalette.spark(element, AshFx.EMBER)
+	layer.add_child(node)
+	node.global_position = at
+
+
+## Sopro de cinza (folha lisa em cinza, sem elemento) em [param at].
+func ash_puff(at: Vector2, grow: float = 1.0) -> void:
+	var puff := sheet(&"smooth_ash_puff", at)
+	if puff != null:
+		puff.magnify = grow
 
 
 ## IV · liso: rachadura, e um instante depois a coluna com a cabeça em rolo

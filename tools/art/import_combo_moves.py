@@ -46,6 +46,19 @@ ANIMATIONS: dict[str, tuple[str, list[int], list[int], bool]] = {
     "attack_hammer": ("air_hammer", [2, 3, 4, 5, 6, 7, 8], [3, 2, 2], False),
     # Relançar (↑ + Forte no ar): corte que sobe.
     "attack_air_rise": ("air_rise", [1, 2, 3, 4, 6, 8], [1, 2, 3], False),
+    # --- Peças de combo (docs/04_Sistemas/Habilidades no Combo.md) ---
+    # A · Contrafogo: estoca soltando a meia-lua e rasga a lâmina de volta (o puxão).
+    "skill_backdraft": ("backdraft", [1, 2, 3, 4, 5, 6, 7], [1, 1, 5], True),
+    "skill_backdraft_air": ("backdraft_air", [2, 3, 4, 5, 6], [1, 2, 2], False),
+    # S · Passo de Cinza: reaparece agachado e rasga para cima saindo do chão.
+    "skill_ash_step": ("ash_step", [1, 2, 3, 4, 5, 6, 7], [1, 2, 4], True),
+    "skill_ash_step_air": ("ash_step_air", [3, 4, 5, 6, 7, 8], [1, 2, 3], False),
+    # D · Sete Covas: os cortes secos (um clipe, dois cortes) e a cravada.
+    "skill_graves_cut_a": ("graves_cuts", [1, 2, 3], [1, 1, 1], True),
+    "skill_graves_cut_b": ("graves_cuts", [5, 6, 7], [1, 1, 1], True),
+    "skill_graves_cut_air_a": ("graves_cuts_air_b", [1, 2, 5], [1, 1, 1], False),
+    "skill_graves_cut_air_b": ("graves_cuts_air_b", [3, 4, 6], [1, 1, 1], False),
+    "skill_graves_end": ("graves_end", [3, 4, 5, 6, 7, 8], [2, 1, 3], True),
 }
 FEET = 97
 

@@ -292,6 +292,69 @@
         2,
         3
       ]
+    },
+    "skill_backdraft": {
+      "phases": [
+        1,
+        1,
+        5
+      ]
+    },
+    "skill_backdraft_air": {
+      "phases": [
+        1,
+        2,
+        2
+      ]
+    },
+    "skill_ash_step": {
+      "phases": [
+        1,
+        2,
+        4
+      ]
+    },
+    "skill_ash_step_air": {
+      "phases": [
+        1,
+        2,
+        3
+      ]
+    },
+    "skill_graves_cut_a": {
+      "phases": [
+        1,
+        1,
+        1
+      ]
+    },
+    "skill_graves_cut_b": {
+      "phases": [
+        1,
+        1,
+        1
+      ]
+    },
+    "skill_graves_cut_air_a": {
+      "phases": [
+        1,
+        1,
+        1
+      ]
+    },
+    "skill_graves_cut_air_b": {
+      "phases": [
+        1,
+        1,
+        1
+      ]
+    },
+    "skill_graves_end": {
+      "phases": [
+        2,
+        1,
+        3
+      ]
     }
   }
 }

@@ -792,5 +792,120 @@ def wave():
     save("smooth_wave", frames, (w, cy), [70] * 6)
 
 
+def backdraft():
+    """A · Contrafogo, o puxão: o ar voltando para a lâmina. Riscos finos de
+    fogo que correm da direita (o alvo) para a esquerda (o herói), cabeça
+    quente na frente e cauda que apaga. 6 quadros que emendam; o jogo estica
+    a folha do herói até o alvo."""
+    w, h, cx, cy = 96, 40, 0, 20
+    rng = np.random.default_rng(21)
+    lanes = [(-14, 0.00, 0.50, 2.0), (-9, 0.55, 0.40, 1.5), (-4, 0.25, 0.66, 2.8), (2, 0.80, 0.46, 1.9),
+             (7, 0.40, 0.60, 2.4), (13, 0.10, 0.38, 1.6), (-1, 0.65, 0.34, 1.4), (-11, 0.33, 0.44, 1.7),
+             (10, 0.72, 0.50, 2.0), (4, 0.05, 0.36, 1.5)]
+    frames = []
+    for i in range(6):
+        x, y = grid(w, h, cx, cy)
+        value = np.zeros_like(x)
+        for lane, phase, length, thick in lanes:
+            head = ((phase - i / 6.0) % 1.0) * (w + length * w) - length * w * 0.5
+            u = (x - head) / (length * w)                 # 0 na cabeça, 1 no fim da cauda
+            wobble = 1.2 * np.sin(x * 0.11 + phase * 9.0 + i * 1.05)
+            d = (y - lane - wobble) / (thick * (1.0 - 0.6 * np.clip(u, 0, 1)) + 0.05)
+            line = np.exp(-d * d) * np.clip(1 - u, 0, 1) ** 1.4 * (u >= 0)
+            tip = np.exp(-(((x - head) / 3.0) ** 2 + ((y - lane - wobble) / (thick * 1.3)) ** 2)) * 1.2
+            value = np.maximum(value, np.maximum(line * 1.05, tip))
+        # Some perto das duas pontas (o jogo estica: sem borda dura).
+        value *= smoothstep(0.0, 10.0, x) * (1 - smoothstep(w - 12.0, w, x))
+        frames.append(finish(value, glow=0.5, soft=0.5, halo_px=4))
+    save("smooth_backdraft", frames, (cx, cy), [45] * 6, bottom=True)
+
+
+def ash_fang():
+    """S · Passo de Cinza: o rasgo que sobe. Uma presa de fogo CURVA (garra)
+    que nasce aos pés dele, abre a barriga para a frente e fecha a ponta lá
+    em cima, com línguas no lado de fora; sobe em 2 quadros, segura e a
+    cauda apaga de baixo para cima virando fumaça."""
+    w, h, cx, cy = 100, 150, 30, 146
+    # Centro do arco: atrás e acima dos pés (a barriga fica 40 px à frente).
+    ox, oy, radius = cx - 22, cy - 52, 62
+    frames = []
+    steps = [(0.5, -1.0, 1.2), (1.0, -1.0, 1.25), (1.0, 0.0, 1.1), (1.0, 0.2, 0.95), (1.0, 0.42, 0.8),
+             (1.0, 0.62, 0.6), (1.0, 0.8, 0.38)]
+    for i, (head, tail, heat) in enumerate(steps):
+        thick = 15.0 - 1.4 * i
+        value = crescent(w, h, ox, oy, radius, thick, 0.95, -1.15, head, tail, heat, i, 1.1)
+        if i == 0:
+            value = np.maximum(value, burst(w, h, cx + 12, cy - 4, 1, 7, rays=5, seed=6) * 0.8)
+        if i >= 4:
+            value = np.maximum(value, smoke(w, h, cx + 30, cy - 60, i - 4, 3, count=4, spread=12, gray=0.2))
+        frames.append(finish(value, glow=0.45, soft=0.6, halo_px=4))
+    save("smooth_ash_fang", frames, (cx, cy), [35, 40, 55, 60, 70, 80, 90])
+
+
+def ash_puff():
+    """S · Passo de Cinza: o sopro de cinza onde ele some e onde reaparece.
+    Bolas fofas que abrem, sobem e somem. Folha em cinza, sem elemento."""
+    w, h, cx, cy = 80, 90, 40, 62
+    frames = []
+    for i in range(7):
+        t = i / 6.0
+        x, y = grid(w, h, cx, cy)
+        rng = np.random.default_rng(31)
+        value = np.zeros_like(x)
+        for _ in range(9):
+            ox, oy = rng.uniform(-1, 1) * 14, rng.uniform(-1, 0.4) * 22
+            size = rng.uniform(7, 12) * (0.55 + 0.9 * math.sqrt(t))
+            px = ox * (0.5 + 1.1 * math.sqrt(t))
+            py = oy * (0.6 + 0.7 * t) - 20 * t
+            q = np.hypot(x - px, (y - py) * 1.15) / size
+            value = np.maximum(value, (1 - smoothstep(0.35, 1.0, q)) * rng.uniform(0.6, 1.0))
+        value *= (1 - t) ** 1.1 * 0.85
+        frames.append(finish(value, glow=0.15, soft=1.2, halo_px=3))
+    save("smooth_ash_puff", frames, (cx, cy), [40, 50, 60, 70, 80, 90, 100])
+
+
+def grave_fang():
+    """D · Sete Covas, o fecho: uma cova. O chão estoura num clarão baixo e
+    uma labareda gorda no pé sobe afinando e dobrando a ponta para a frente
+    (uma presa, não uma vela), segura e desaba em fumaça. O jogo abre várias
+    em leque, de dentro para fora, cada uma deitada para o seu lado."""
+    w, h, cx, cy = 84, 118, 34, 112
+    frames = []
+    talls = [14, 58, 92, 98, 90, 78, 60, 40, 24, 12]
+    wides = [34, 34, 32, 30, 28, 25, 21, 16, 11, 7]
+    heats = [1.1, 1.05, 1.0, 0.95, 0.92, 0.88, 0.8, 0.62, 0.4, 0.18]
+    for i in range(10):
+        value = flame(w, h, i, 8, seed=23, base=(cx, cy + 2), tall=talls[i], wide=wides[i], cup=True) * heats[i]
+        # A ponta dobra para a frente: cada linha escorrega conforme a altura.
+        rows = value.shape[0]
+        foot = int((cy + 2) * S)
+        for row in range(min(foot, rows)):
+            lift = (foot - row) / (98.0 * S)
+            value[row] = np.roll(value[row], int(round(20.0 * S * lift ** 1.8)))
+        x, y = grid(w, h, cx, cy)
+        if i <= 2:
+            # Clarão baixo e largo no pé: a terra abrindo.
+            low = np.exp(-((x / (20.0 + 5 * i)) ** 2 + (y / 2.6) ** 2)) * (1.0 - 0.3 * i)
+            value = np.maximum(value, low)
+        if i == 0:
+            value = np.maximum(value, burst(w, h, cx, cy - 3, 1, 7, rays=6, seed=12) * 0.9)
+        if i >= 6:
+            value = np.maximum(value, smoke(w, h, cx + 12, cy - 44, i - 6, 4, count=4, spread=9, gray=0.2))
+        frames.append(finish(value, glow=0.45, soft=0.6, halo_px=4))
+    save("smooth_grave_fang", frames, (cx, cy), [40, 45, 55, 65, 70, 75, 80, 85, 90, 95])
+
+
+#: Folhas que saem pelo nome (python gen_smooth_fx.py backdraft ash_fang ...),
+#: sem refazer as outras.
+BY_NAME = {"backdraft": backdraft, "ash_fang": ash_fang, "ash_puff": ash_puff, "grave_fang": grave_fang}
+
+
 if __name__ == "__main__":
-    main()
+    import sys
+    if len(sys.argv) > 1:
+        for wanted in sys.argv[1:]:
+            BY_NAME[wanted]()
+    else:
+        main()
+        for build in BY_NAME.values():
+            build()
