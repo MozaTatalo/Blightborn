@@ -195,7 +195,15 @@ func _is_wave() -> bool:
 	return strike.fx == &"wave" or strike.fx == &"fire_wave"
 
 
-func _on_hit_landed(_hurtbox: Hurtbox) -> void:
+func _on_hit_landed(hurtbox: Hurtbox) -> void:
+	# EXPERIMENTO liso: estouro de luz onde o golpe de fogo pegou.
+	if Vfx.is_fire(strike.visual()) and is_instance_valid(hurtbox):
+		var at := hurtbox.global_position
+		for part: Node in hurtbox.get_children():
+			if part is CollisionShape2D:
+				at = (part as CollisionShape2D).global_position
+				break
+		Vfx.smooth_burst(at, -1.0 if _direction.x < 0.0 else 1.0, &"fire", strike.heavy)
 	if strike.shape == SkillStrike.Shape.BOLT and not strike.pierce:
 		Vfx.shards(global_position + SideView.CHEST, color, 4)
 		queue_free()

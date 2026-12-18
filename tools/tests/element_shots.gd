@@ -5,7 +5,8 @@ extends SceneTree
 ##
 ## Uso (precisa de tela; no container: xvfb-run):
 ##   godot --rendering-driver opengl3 --resolution 1280x720 --fixed-fps 60 \
-##     -s tools/tests/element_shots.gd -- <pasta> [elemento] [conjunto] [a_cada]
+##     -s tools/tests/element_shots.gd -- <pasta> [elemento] [conjunto] [a_cada] [estilo]
+## [estilo]: smooth (efeitos lisos, experimento) ou pixel.
 ## [elemento]: fire (padrão), off (desenho original), rot, frost, blood, holy,
 ## shadow. Ignorado se o
 ## jogo ainda não tem ElementPalette (captura do "antes").
@@ -16,6 +17,7 @@ extends SceneTree
 const SETS := {
 	"a": [&"fire_slash", &"fire_cleave", &"fire_halfmoon", &"fire_x", &"fire_moon"],
 	"b": [&"pyre", &"eruption", &"gold_pyre", &"fire_grave", &"burning"],
+	"c": [&"fire_slash", &"fire_rising", &"fire_cleave", &"fire_halfmoon", &"burst"],
 }
 const SHOTS: Array[int] = [5, 10, 16, 24, 34]
 const DAY_SKY := Color(0.66, 0.72, 0.78)
@@ -43,6 +45,8 @@ func _initialize() -> void:
 	if ResourceLoader.exists("res://src/vfx/element_palette.gd"):
 		var palette: Script = load("res://src/vfx/element_palette.gd")
 		palette.set(&"override", element if element != &"fire" else &"")
+		if args.size() > 4:
+			palette.set(&"style", StringName(args[4]))
 	_build()
 	process_frame.connect(_on_frame)
 
@@ -101,6 +105,8 @@ func _fire() -> void:
 			var kind: StringName = _kinds[index]
 			var at := _feet(row, index)
 			match kind:
+				&"burst":
+					vfx.call(&"smooth_burst", at + Vector2(30, -26), 1.0, &"fire", true)
 				&"burning":
 					var target: Node2D = _scene.get_node(^"Entities").get_child(row * _kinds.size() + index)
 					load("res://src/vfx/burning_fx.gd").call(&"kindle", target, 3.0)

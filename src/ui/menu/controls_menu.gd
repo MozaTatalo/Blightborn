@@ -20,6 +20,7 @@ const WARP_ROW := &"__warp"
 const ZOOM_ROW := &"__zoom"
 const HUD_ROW := &"__hud"
 const ELEMENT_ROW := &"__element"
+const STYLE_ROW := &"__fx_style"
 ## Afastamentos da câmera de teste (1 = o de sempre).
 const ZOOMS: Array[float] = [1.0, 0.75, 0.5, 0.35]
 ## Partes da HUD que "Esconder HUD" apaga (menus, conversa e tela de morte ficam).
@@ -91,6 +92,8 @@ func _build() -> void:
 		add_row(ELEMENT_ROW, "Elemento dos efeitos", "Pinta o fogo do herói com outro elemento, só para comparar (%s %s ou %s trocam)." % [
 			Controls.key(&"move_left"), Controls.key(&"move_right"), Controls.key(&"attack")],
 			"◂ %s ▸" % ElementPalette.override_name())
+		add_row(STYLE_ROW, "Estilo dos efeitos", "Experimento: efeitos lisos em alta resolução (como no MUGEN) ou os de pixel art de antes.",
+			ElementPalette.style_name())
 		add_header("CONTROLES")
 	for entry: Dictionary in KeyBindings.ACTIONS:
 		var action: StringName = entry["action"]
@@ -138,6 +141,9 @@ func _choose(row: Dictionary) -> void:
 		close()
 		Net.warp(_warp_rooms()[_warp_index])
 		return
+	elif row["id"] == STYLE_ROW:
+		_notice = "efeitos do herói: %s" % ElementPalette.toggle_style()
+		Sfx.play(&"ui_confirm", -10.0)
 	elif row["id"] == ZOOM_ROW or row["id"] == ELEMENT_ROW:
 		_cycle(row["id"], 1)
 		return

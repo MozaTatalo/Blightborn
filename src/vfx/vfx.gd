@@ -139,18 +139,24 @@ func _skill(kind: StringName, at: Vector2, side: float, color: Color, radius: fl
 			nodes.append(crack)
 		&"fire_slash", &"fire_rising":
 			color = PyreFx.FLAME
-			var flame_cut := FlameSlashFx.new()
-			flame_cut.downward = kind == &"fire_slash"
-			nodes.append(flame_cut)
+			if ElementPalette.is_smooth():
+				nodes.append(_smooth_cut(kind == &"fire_slash", radius, distance, false))
+			else:
+				var flame_cut := FlameSlashFx.new()
+				flame_cut.downward = kind == &"fire_slash"
+				nodes.append(flame_cut)
 			# O caminho do corte fica ardendo um pouco depois que a lâmina passa.
 			fire_lick(at, side, FlameSlashFx.burn_path(radius, distance, false), 0.8, 0.0, false, 0.12)
 		&"fire_cleave":
 			color = PyreFx.FLAME
-			var flame_cleave := FlameSlashFx.new()
-			flame_cleave.cleave = true
 			var scorch := QuakeFx.new()
 			scorch.both_sides = false
-			nodes.append(flame_cleave)
+			if ElementPalette.is_smooth():
+				nodes.append(_smooth_cut(true, radius, distance, true))
+			else:
+				var flame_cleave := FlameSlashFx.new()
+				flame_cleave.cleave = true
+				nodes.append(flame_cleave)
 			nodes.append(scorch)
 			# Corte pesado: o arco fica ardendo e o chão onde bateu pega fogo.
 			fire_lick(at, side, FlameSlashFx.burn_path(radius, distance, true), 0.9, 0.0, false, 0.14)
@@ -165,9 +171,12 @@ func _skill(kind: StringName, at: Vector2, side: float, color: Color, radius: fl
 			nodes.append(MoonFx.new())
 		&"fire_moon":
 			color = PyreFx.FLAME
-			var blaze_ring := MoonFx.new()
-			blaze_ring.fire = true
-			nodes.append(blaze_ring)
+			if ElementPalette.is_smooth():
+				nodes.append(_smooth_spin(radius, 0.42))
+			else:
+				var blaze_ring := MoonFx.new()
+				blaze_ring.fire = true
+				nodes.append(blaze_ring)
 		&"fire_trail":
 			# Chamas baixas no chão: o rastro que um giro em fogo deixa.
 			var low := PyreFx.new()
@@ -179,9 +188,12 @@ func _skill(kind: StringName, at: Vector2, side: float, color: Color, radius: fl
 		&"fire_halfmoon":
 			# II · Meia-Lua: a lua de fogo que fecha em anel e deixa chamas no
 			# chão. A folha toca no ritmo do giro (0,48 s).
-			var ring := _fire_sheet(&"aurelio_half_moon", Vector2.ZERO, 1.35)
-			ring.light_energy = 1.6
-			nodes.append(ring)
+			if ElementPalette.is_smooth():
+				nodes.append(_smooth_spin(radius + 10.0, 0.48))
+			else:
+				var ring := _fire_sheet(&"aurelio_half_moon", Vector2.ZERO, 1.35)
+				ring.light_energy = 1.6
+				nodes.append(ring)
 			# O anel deixa o chão em volta queimando (e fuligem quando apaga).
 			var reach := radius + 10.0
 			fire_lick(at, side, FireLickFx.ground_line(-reach, reach, 10.0), 1.8, 0.35, true, 0.30)
@@ -333,6 +345,42 @@ func _fire_sheet(id: StringName, origin: Vector2, speed: float = 1.0) -> SheetFx
 	node.speed = speed
 	node.light_color = PyreFx.FLAME
 	return node
+
+
+## EXPERIMENTO liso (ver ElementPalette.style): a lua de corte em alta
+## resolução no lugar do [FlameSlashFx], com o mesmo centro e alcance.
+func _smooth_cut(downward: bool, radius: float, distance: float, cleave: bool) -> SheetFx:
+	var reach := radius + (20.0 if cleave else 12.0)
+	var center := Vector2(maxf(distance - 10.0, 0.0), SideView.CHEST.y - (4.0 if cleave else 0.0))
+	var cut := _fire_sheet(&"smooth_crescent" if downward else &"smooth_rising", center)
+	cut.magnify = reach / SMOOTH_CUT_RADIUS
+	cut.light_energy = 1.0
+	return cut
+
+
+## EXPERIMENTO liso: o giro achatado em volta do peito (Meia-Lua, Pira).
+## [param time] = duração do giro (s).
+func _smooth_spin(reach: float, time: float) -> SheetFx:
+	var turn := _fire_sheet(&"smooth_spin", SideView.CHEST + Vector2(0.0, 4.0), 0.48 / time)
+	turn.magnify = reach / SMOOTH_SPIN_RADIUS
+	turn.light_energy = 1.0
+	return turn
+
+
+## EXPERIMENTO liso: estouro no ponto onde um golpe de [param element] acertou.
+func smooth_burst(at: Vector2, side: float, element: StringName, big: bool = false) -> void:
+	if not ElementPalette.is_smooth() or _layer(&"vfx_layer") == null:
+		return
+	var flash := _fire_sheet(&"smooth_burst", Vector2.ZERO)
+	flash.element = element
+	flash.magnify = 1.25 if big else 0.85
+	flash.light_energy = 0.0
+	_skill_fx(flash, at, side, PyreFx.FLAME, 10.0, 0.0, big)
+
+
+## Raio (px do jogo) da lua e do giro nas folhas lisas (gen_smooth_fx.py).
+const SMOOTH_CUT_RADIUS := 46.0
+const SMOOTH_SPIN_RADIUS := 50.0
 
 
 ## Fagulhas puxadas para o herói durante [param time] segundos de carga.

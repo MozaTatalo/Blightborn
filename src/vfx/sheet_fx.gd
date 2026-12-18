@@ -9,6 +9,9 @@ extends SkillFx
 ## Padrão de estética: docs/04_Sistemas/Padrao de Efeitos.md.
 
 const FOLDER := "res://assets/vfx/px/"
+## Efeitos lisos em alta resolução (tools/art/gen_smooth_fx.py): o json
+## traz [code]scale[/code] (o desenho é maior que o tamanho no jogo).
+const SMOOTH_FOLDER := "res://assets/vfx/smooth/"
 
 static var _cache: Dictionary = {}
 
@@ -30,6 +33,8 @@ var loop: bool = false
 var life: float = 0.0
 ## Espelha na vertical (troca a inclinação de um risco, por exemplo).
 var flip_v: bool = false
+## Multiplica o tamanho (só folhas lisas: pixel art nunca estica).
+var magnify: float = 1.0
 
 var _info: Dictionary = {}
 var _texture: Texture2D
@@ -38,7 +43,11 @@ var _length: float = 0.0
 
 ## A folha [param id] existe no jogo?
 static func has_sheet(id: StringName) -> bool:
-	return ResourceLoader.exists(FOLDER + id + ".png")
+	return ResourceLoader.exists(_folder(id) + id + ".png")
+
+
+static func _folder(id: StringName) -> String:
+	return SMOOTH_FOLDER if String(id).begins_with("smooth_") else FOLDER
 
 
 func _init() -> void:
@@ -64,6 +73,9 @@ func _ready() -> void:
 		_length += durations[index] / 1000.0
 	_length /= maxf(speed, 0.01)
 	duration = (delay + life if life > 0.0 else 1e9) if loop else delay + _length
+	if _info.has("scale"):
+		source = &"smooth"
+		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	super()
 	opaque()
 
@@ -74,7 +86,8 @@ func _paint(_t: float) -> void:
 	var frame := _frame_at(_time - delay)
 	var size := Vector2(_info.frame[0], _info.frame[1])
 	var anchor := Vector2(_info.anchor[0], _info.anchor[1])
-	draw_set_transform(origin * Vector2(side, 1.0), angle, Vector2(side, -1.0 if flip_v else 1.0))
+	var grow := float(_info.get("scale", 1.0)) * magnify
+	draw_set_transform(origin * Vector2(side, 1.0), angle, Vector2(side, -1.0 if flip_v else 1.0) * grow)
 	draw_texture_rect_region(_texture, Rect2(-anchor, size), Rect2(frame * size.x, 0.0, size.x, size.y))
 
 
@@ -99,9 +112,10 @@ static func _load(id: StringName) -> Array:
 	if _cache.has(id):
 		return _cache[id]
 	var entry: Array = []
-	if has_sheet(id) and ResourceLoader.exists(FOLDER + id + ".json"):
-		var json := load(FOLDER + id + ".json") as JSON
+	var folder := _folder(id)
+	if has_sheet(id) and ResourceLoader.exists(folder + id + ".json"):
+		var json := load(folder + id + ".json") as JSON
 		if json != null and json.data is Dictionary:
-			entry = [load(FOLDER + id + ".png"), json.data]
+			entry = [load(folder + id + ".png"), json.data]
 	_cache[id] = entry
 	return entry

@@ -49,7 +49,17 @@ const ORDER: Array[StringName] = [&"fire", &"off", &"rot", &"frost", &"blood", &
 ## .exe (menu do Esc); não vai para a rede nem fica salvo.
 static var override: StringName = &""
 
+## EXPERIMENTO (Italo, 2026-12-18): efeitos lisos em alta resolução, como
+## os do MUGEN ([code]smooth[/code]), ou os de pixel art de antes
+## ([code]pixel[/code]). Troca no menu do Esc (teste).
+static var style: StringName = &"smooth"
+
 static var _materials: Dictionary = {}
+
+
+## Os efeitos do herói estão no estilo liso (experimento)?
+static func is_smooth() -> bool:
+	return style == &"smooth"
 
 
 ## O elemento que vale de fato para um efeito do elemento [param element].
@@ -78,6 +88,14 @@ static func material(element: StringName, hot: bool = false, source: StringName 
 	if _materials.has(key):
 		return _materials[key]
 	var mat := ShaderMaterial.new()
+	if source == &"smooth":
+		# Desenho liso em cinza (tools/art/gen_smooth_fx.py): rampa sem degraus.
+		mat.shader = preload("res://src/vfx/element_smooth.gdshader")
+		mat.set_shader_parameter(&"ramp", _ramp_texture(id))
+		mat.set_shader_parameter(&"steps", STEPS)
+		mat.set_shader_parameter(&"lift", 0.25 if hot else 0.0)
+		_materials[key] = mat
+		return mat
 	mat.shader = preload("res://src/vfx/element_ramp.gdshader")
 	mat.set_shader_parameter(&"ramp", _ramp_texture(id))
 	mat.set_shader_parameter(&"steps", STEPS)
@@ -111,6 +129,16 @@ static func spark(element: StringName, fallback: Color) -> Color:
 	if id == &"" or id == &"fire" or id == &"off":
 		return fallback
 	return color(id, 4)
+
+
+## TESTE: troca o estilo dos efeitos (liso ou pixel). Devolve o nome.
+static func toggle_style() -> String:
+	style = &"pixel" if is_smooth() else &"smooth"
+	return style_name()
+
+
+static func style_name() -> String:
+	return "Liso (novo)" if is_smooth() else "Pixel (antes)"
 
 
 ## TESTE: passa para o próximo elemento (Fogo → Praga → ... → Fogo; para trás
