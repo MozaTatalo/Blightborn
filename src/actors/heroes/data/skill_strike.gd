@@ -30,6 +30,9 @@ var juggle: float = 0.0
 ## Não soma no limite de golpes no ar do inimigo (F despertado: os tiques
 ## lançam em escada e o limite não pode cortar a habilidade no meio).
 var air_free: bool = false
+## Pega quem está caído no chão e tira ele de lá (uma vez por tombo; ver
+## [member Enemy.otg_spent]). Sem isso, caído apanha mas não sai do chão.
+var otg: bool = false
 ## O que o acerto faz com o corpo do alvo (arrastar, puxar, erguer...); ver
 ## [Displacement]. Vazio = só o empurrão de sempre.
 var displace: Displacement

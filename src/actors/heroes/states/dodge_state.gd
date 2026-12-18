@@ -3,6 +3,8 @@ extends HeroState
 ## Lado: o do direcional; sem direcional, para onde o herói está virado.
 ## Funciona no chão e no ar (a gravidade só volta quando o arranco acaba).
 ## O herói não colide com inimigos, então atravessa um cerco.
+## Esquiva perfeita (um golpe passou pelos i-frames) abre a janela do revide:
+## Z na hora corta a esquiva (ver [method HeroState.try_riposte]).
 
 var _time_left: float = 0.0
 
@@ -25,6 +27,9 @@ func exit() -> void:
 
 func physics_update(delta: float) -> void:
 	_time_left -= delta
+	# Esquiva perfeita: o Z corta a esquiva e sai como revide.
+	if hero.riposte_left > 0.0 and try_riposte():
+		return
 	hero.step(delta, false)
 	if _time_left <= 0.0:
 		transition_to(rest_state())

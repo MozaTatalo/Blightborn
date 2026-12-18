@@ -15,11 +15,27 @@ func _setup() -> void:
 func try_combat_actions() -> bool:
 	if try_signature() or try_skill() or try_dodge() or try_jump():
 		return true
-	if try_heavy():
+	if try_riposte() or try_heavy():
 		return true
 	if hero.input_buffer.consume(&"attack") and not hero.combo.is_empty():
 		return try_attack(0)
 	return false
+
+
+## Revide: Z dentro da janela aberta por uma esquiva perfeita
+## ([member Hero.riposte_left]) sai como um corte rápido que já lança, virado
+## para quem errou o golpe. Vale no chão, uma vez por janela.
+func try_riposte() -> bool:
+	if hero.riposte_left <= 0.0 or not hero.grounded or not hero.heavies.has(ClassData.RIPOSTE):
+		return false
+	if not hero.input_buffer.is_buffered(&"attack"):
+		return false
+	hero.input_buffer.consume(&"attack")
+	hero.riposte_left = 0.0
+	if hero.riposte_side != 0.0:
+		hero.set_facing(Vector2(hero.riposte_side, 0.0))
+	transition_to(&"Attack", {"heavy": ClassData.RIPOSTE})
+	return true
 
 
 ## Golpe forte pedido no buffer, de fora de um golpe: no chão sai a estocada
@@ -47,8 +63,8 @@ func heavy_route(after: StringName, combo_index: int) -> StringName:
 	var aim := hero.heavy_aim
 	var key := &""
 	if not hero.grounded:
-		key = ClassData.AIR_RISE if aim == Hero.TAP_UP else ClassData.AIR_HEAVY
-		if key == ClassData.AIR_RISE and (hero.combo_has_spent(key) or not hero.heavies.has(key)):
+		key = ClassData.AIR_RISE if aim == Hero.TAP_UP else (ClassData.AIR_STAKE if aim == Hero.TAP_DOWN else ClassData.AIR_HEAVY)
+		if key != ClassData.AIR_HEAVY and (hero.combo_has_spent(key) or not hero.heavies.has(key)):
 			key = ClassData.AIR_HEAVY
 	elif aim == Hero.TAP_UP:
 		key = ClassData.RISE
@@ -57,7 +73,10 @@ func heavy_route(after: StringName, combo_index: int) -> StringName:
 	else:
 		match combo_index:
 			-1:
-				key = ClassData.HEAVY
+				# Correndo, o Forte vira o arrastão (se ainda não saiu neste combo).
+				var sweeps := hero.is_sprinting() and hero.heavies.has(ClassData.RUN_HEAVY) \
+						and not hero.combo_has_spent(ClassData.RUN_HEAVY)
+				key = ClassData.RUN_HEAVY if sweeps else ClassData.HEAVY
 			0:
 				key = ClassData.LAUNCH
 			1:
@@ -179,6 +198,26 @@ func try_skill() -> bool:
 		if awakened:
 			hero.signature.consume_burn()
 		transition_to(&"Skill", {"skill": skill})
+		return true
+	return false
+
+
+## Habilidade pedida no meio do combo aéreo, com o golpe já conectado: o
+## herói larga o combo, mergulha reto até o chão e ela sai no pouso (as
+## habilidades continuam sendo de chão; ver [method try_skill]). Só começa se
+## a habilidade pode sair agora (recarga e mana), para não mergulhar à toa.
+func try_skill_dive() -> bool:
+	if hero.grounded:
+		return false
+	for index: int in Hero.SKILL_ACTIONS.size():
+		if not hero.input_buffer.is_buffered(Hero.SKILL_ACTIONS[index]):
+			continue
+		var skill := hero.skill_at(index)
+		if skill == null or hero.skill_cooldown_left(index) > 0.0 or not hero.mana.can_afford(skill.mana_cost()):
+			return false
+		hero.input_buffer.consume(Hero.SKILL_ACTIONS[index])
+		hero.skill_dive = index
+		transition_to(&"Air")
 		return true
 	return false
 

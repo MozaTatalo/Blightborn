@@ -222,6 +222,9 @@ var last_hit_juggle: float = 0.0
 var gravity_scale: float = 1.0
 ## Já quicou no chão neste malabarismo (o quique vale uma vez até cair de vez).
 var floor_bounced: bool = false
+## Este tombo já foi tirado do chão por um golpe que pega caído
+## ([member SkillStrike.otg]); a vez volta quando ele se levanta.
+var otg_spent: bool = false
 ## Sparring (Pátio de Treino): não procura ninguém nem ataca; só apanha e
 ## reage (sobe, voa, quica). A vida fica por conta de quem o põe na cena.
 var sparring: bool = false
@@ -972,7 +975,7 @@ func _on_damaged(amount: int, source: Node) -> void:
 	last_hit_juggle = 0.0
 	if _count_air_hit(state):
 		return
-	if state == &"Knockdown" and not _knocked_airborne() and not _air_free_hit():
+	if state == &"Knockdown" and not _knocked_airborne() and not _air_free_hit() and not _take_otg():
 		# Caído no chão (ou levantando): apanha, mas nada o levanta de novo.
 		# É o que fecha o combo e impede repetir o lançador para sempre.
 		last_hit_knockdown = false
@@ -1045,6 +1048,17 @@ func _count_air_hit(state: StringName) -> bool:
 ## O último acerto não conta no limite do ar (F despertado).
 func _air_free_hit() -> bool:
 	return last_hit_source_hitbox is StrikeArea and (last_hit_source_hitbox as StrikeArea).strike.air_free
+
+
+## O último acerto pega caído ([member SkillStrike.otg]) e este tombo ainda
+## não gastou a vez: gasta e deixa o golpe tirar o corpo do chão.
+func _take_otg() -> bool:
+	if otg_spent or air_spent or not (last_hit_source_hitbox is StrikeArea):
+		return false
+	if not (last_hit_source_hitbox as StrikeArea).strike.otg:
+		return false
+	otg_spent = true
+	return true
 
 
 ## Derrubado e ainda voando (não caído no chão).

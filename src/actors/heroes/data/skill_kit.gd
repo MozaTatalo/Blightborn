@@ -100,6 +100,12 @@ static func spike(strike: SkillStrike, speed: float = 620.0, bounce: float = 260
 	return move(strike, displace)
 
 
+## Pega caído: tira do chão quem está derrubado (uma vez por tombo).
+static func otg(strike: SkillStrike) -> SkillStrike:
+	strike.otg = true
+	return strike
+
+
 ## Malabarismo: quem já está no ar sobe de novo a [param pop] px/s e cai
 ## devagar (ver [member SkillStrike.juggle]).
 static func juggled(strike: SkillStrike, pop: float) -> SkillStrike:

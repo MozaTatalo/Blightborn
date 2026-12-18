@@ -62,6 +62,8 @@ const AIR_JUMP := 0.78
 ## Marca em [member Hero.combo_spent] da corrente do Z no ar (uma por pulo;
 ## o salto no ar libera de novo).
 const AIR_CHAIN := &"air_chain"
+## Fonte da invulnerabilidade do revide (antecipação e golpe; ver [Hurtbox]).
+const RIPOSTE_GUARD := &"riposte"
 
 var _attack: AttackData
 var _combo_index: int = 0
@@ -106,6 +108,9 @@ func enter(msg: Dictionary = {}) -> void:
 	if _heavy != &"":
 		_attack = hero.heavies[_heavy]
 		hero.spend_in_combo(_heavy)
+		if _heavy == ClassData.AIR_RISE:
+			# Relançar abre a corrente aérea de novo (ele mesmo sai uma vez por combo).
+			hero.combo_spent.erase(AIR_CHAIN)
 	elif _air_index >= 0:
 		_attack = hero.air_combo[_air_index]
 		hero.spend_in_combo(AIR_CHAIN)
@@ -132,7 +137,9 @@ func enter(msg: Dictionary = {}) -> void:
 	# No ar o golpe leva o embalo do pulo e usa a animação de golpe aéreo.
 	_airborne = not hero.grounded
 	# Correndo, o primeiro golpe vira a investida: não freia e usa "attack_run".
-	_dashing = not _airborne and _directional == 0 and _heavy == &"" and _air_index < 0 and _combo_index == 0 and hero.is_sprinting()
+	# O arrastão (correndo + Forte) também leva o embalo da corrida.
+	_dashing = not _airborne and _directional == 0 and _air_index < 0 and hero.is_sprinting() \
+			and ((_heavy == &"" and _combo_index == 0) or _heavy == ClassData.RUN_HEAVY)
 	if not _airborne and not _dashing:
 		hero.velocity.x = 0.0
 	hero.current_attack = _attack
@@ -146,10 +153,14 @@ func enter(msg: Dictionary = {}) -> void:
 	_animation = animation
 	hero.play_animation(animation)
 	hero.attack_started.emit(_attack)
+	# Revide: sai de dentro da esquiva, então o golpe que ele acabou de
+	# evitar não pode pegar no meio do corte.
+	hero.hurtbox.set_invulnerable(RIPOSTE_GUARD, _heavy == ClassData.RIPOSTE)
 	_start_phase(Phase.WINDUP)
 
 
 func exit() -> void:
+	hero.hurtbox.set_invulnerable(RIPOSTE_GUARD, false)
 	hero.hitbox.deactivate()
 	hero.hitbox.use_box(Rect2())
 	hero.hitbox.juggle = 0.0
@@ -179,6 +190,10 @@ func physics_update(delta: float) -> void:
 				_start_phase(Phase.RECOVERY)
 		Phase.RECOVERY:
 			_drift(delta)
+			# No ar, com o golpe conectado, a habilidade pedida vira mergulho
+			# e sai no pouso; no chão ela sai na hora.
+			if hero.swing_connected and try_skill_dive():
+				return
 			if try_signature() or try_skill():
 				return
 			if hero.swing_connected and (_try_jump_cancel() or _try_chain()):
@@ -367,7 +382,7 @@ func _start_phase(phase: Phase) -> void:
 				hero.hitbox.activate(hero.attack_damage(_attack), hero.attack_knockback(_attack), false)
 				hero.feedback.swung(false)
 				return
-			if _directional != 0 and _airborne and _attack.land_strike:
+			if (_directional != 0 or _heavy != &"") and _airborne and not hero.grounded and _attack.land_strike:
 				_plunging = true
 				hero.play_animation(&"attack_down_air")
 				hero.velocity = Vector2(0.0, PLUNGE_SPEED)
@@ -399,6 +414,7 @@ func _start_phase(phase: Phase) -> void:
 		Phase.RECOVERY:
 			_phase_time_left = _attack.recovery
 			hero.hitbox.deactivate()
+			hero.hurtbox.set_invulnerable(RIPOSTE_GUARD, false)
 
 
 func _finish() -> void:

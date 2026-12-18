@@ -12,7 +12,9 @@ signal changed
 const SAVE_PATH := "user://controls.json"
 ## Versão do arquivo. A 5 separou "Subir/Pular" (↑, que já pula sozinha fora
 ## da escada) de "Pular" (Espaço): arquivo antigo perde o ↑ do Pular ao abrir.
-const VERSION := 5
+## A 6 pôs o golpe forte no X (era V) e deixou a esquiva só no Shift: arquivo
+## antigo que não mexeu nessas duas teclas passa para o padrão novo.
+const VERSION := 6
 ## Ações que o jogador pode trocar, na ordem em que aparecem na tela.
 const ACTIONS: Array[Dictionary] = [
 	{"action": &"move_left", "label": "Andar para a esquerda"},
@@ -182,9 +184,14 @@ func _load() -> void:
 		return
 	var saved: Dictionary = (parsed as Dictionary)["keys"]
 	var before_split := int((parsed as Dictionary).get("version", 1)) < 5
+	var before_heavy := int((parsed as Dictionary).get("version", 1)) < 6
+	# Forte no V (ou ainda sem tecla gravada) = o jogador não trocou: vai para o X.
+	var heavy_moves := before_heavy and _old_heavy(saved.get("heavy"))
 	for entry: Dictionary in ACTIONS:
 		var action: StringName = entry["action"]
 		if not saved.has(String(action)):
+			continue
+		if heavy_moves and action == &"heavy":
 			continue
 		var value: Variant = saved[String(action)]
 		var keys: Array[Key] = []
@@ -204,8 +211,23 @@ func _load() -> void:
 			keys.append(KEY_NONE)
 			if keys[0] == KEY_NONE:
 				keys.assign([KEY_SPACE, KEY_NONE])
+		if heavy_moves and action != &"heavy" and KEY_X in keys:
+			# O X agora é do golpe forte (a esquiva fica com a outra tecla).
+			keys[keys.find(KEY_X)] = KEY_NONE
+			if keys[0] == KEY_NONE and keys[1] == KEY_NONE:
+				keys.assign(factory)
 		for index: int in SLOTS:
 			if is_reserved(keys[index]) or (index > 0 and keys[index] == keys[0]):
 				keys[index] = KEY_NONE
 		if keys[0] != KEY_NONE or keys[1] != KEY_NONE:
 			_apply(action, keys)
+	if before_heavy:
+		_save()
+
+
+## O golpe forte gravado ainda é o de antes da versão 6 (V, ou nada)?
+func _old_heavy(value: Variant) -> bool:
+	if not (value is Array):
+		return true
+	var keys := value as Array
+	return keys.is_empty() or (int(keys[0]) == KEY_V and (keys.size() < 2 or int(keys[1]) == KEY_NONE))

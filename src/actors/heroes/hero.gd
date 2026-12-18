@@ -90,6 +90,11 @@ const EMOTE_ACTIONS: Array[StringName] = [&"emote_1", &"emote_2", &"emote_3", &"
 
 ## Gravidade (fração) enquanto segura alguém no ar no combo aéreo.
 const AIR_COMBO_GRAVITY := 0.55
+## Tempo (s) depois da esquiva perfeita em que o Z sai como revide.
+const RIPOSTE_WINDOW := 0.6
+## Velocidade (px/s) do mergulho que leva o herói ao chão para soltar a
+## habilidade pedida no meio do combo aéreo.
+const SKILL_DIVE_SPEED := 760.0
 ## Altura da lanterna sobre os pés (cena do herói).
 const LANTERN_Y := -28.0
 ## Segundos sem apanhar até a Recuperação de HP voltar a curar.
@@ -207,6 +212,13 @@ var jump_cancel_open: bool = false
 var heavy_aim: int = 0
 ## Já saltou no ar cancelando um golpe neste pulo (um por pulo; volta ao pisar).
 var air_jump_spent: bool = false
+## Janela do revide (s): aberta por uma esquiva perfeita; nela o Z sai como
+## o revide ([constant ClassData.RIPOSTE]) para o lado [member riposte_side].
+var riposte_left: float = 0.0
+var riposte_side: float = 0.0
+## Habilidade pedida no meio do combo aéreo (casa, ou -1): o herói mergulha
+## reto e ela sai no pouso (ver [method HeroState.try_skill_dive]).
+var skill_dive: int = -1
 ## Golpes fortes e lançadores já usados neste combo: cada um sai uma vez até
 ## o herói voltar à guarda (parado ou andando no chão).
 var combo_spent: Array[StringName] = []
@@ -395,6 +407,7 @@ func _tick_timers(delta: float) -> void:
 	if _sprint_side != 0 and signf(get_move_input().x) != float(_sprint_side):
 		_sprint_side = 0
 	_dodge_cooldown_left = maxf(_dodge_cooldown_left - delta, 0.0)
+	riposte_left = maxf(riposte_left - delta, 0.0)
 	# A queda lenta do combo aéreo só vale no meio dos golpes, no ar.
 	if grounded or state_machine.get_current_state_name() != &"Attack":
 		gravity_scale = 1.0
@@ -616,7 +629,9 @@ func set_facing(screen_dir: Vector2) -> void:
 func blade_ablaze() -> bool:
 	if remote_ablaze:
 		return true
-	return current_attack != null and current_attack.ablaze and state_machine.get_current_state_name() == &"Skill"
+	# Habilidade de fogo, ou golpe forte (a lâmina acende no Forte).
+	return current_attack != null and current_attack.ablaze \
+			and state_machine.get_current_state_name() in [&"Skill", &"Attack"]
 
 
 ## Área que a arma varre no desenho do golpe [param animation] (ver
@@ -905,7 +920,8 @@ func save_state() -> Dictionary:
 		"signature": signature.save_state(), "heated_swing": _heated_swing, "mana_hits": _mana_hits, "dive_spent": dive_spent,
 		"current_attack": current_attack, "unstoppable": unstoppable,
 		"swing_connected": swing_connected, "jump_cancel_open": jump_cancel_open, "heavy_aim": heavy_aim,
-		"air_jump_spent": air_jump_spent, "combo_spent": combo_spent.duplicate(), "gravity_scale": gravity_scale,
+		"air_jump_spent": air_jump_spent, "riposte_left": riposte_left, "riposte_side": riposte_side,
+		"skill_dive": skill_dive, "combo_spent": combo_spent.duplicate(), "gravity_scale": gravity_scale,
 		"perfect_dodge_awarded": perfect_dodge_awarded,
 		"lift": lift, "lift_speed": lift_speed,
 		"pending_strikes": _pending_strikes.duplicate(true),
@@ -946,6 +962,9 @@ func load_state(state: Dictionary) -> void:
 	jump_cancel_open = state.get("jump_cancel_open", false)
 	heavy_aim = state.get("heavy_aim", 0)
 	air_jump_spent = state.get("air_jump_spent", false)
+	riposte_left = state.get("riposte_left", 0.0)
+	riposte_side = state.get("riposte_side", 0.0)
+	skill_dive = state.get("skill_dive", -1)
 	combo_spent.assign(state.get("combo_spent", []))
 	gravity_scale = state.get("gravity_scale", 1.0)
 	unstoppable = state["unstoppable"]
@@ -1043,10 +1062,13 @@ func _heat_signature(attack: AttackData) -> void:
 	signature.heat(finisher, gains_mana)
 
 
-func _on_hit_evaded(_hitbox: Hitbox) -> void:
+func _on_hit_evaded(evaded: Hitbox) -> void:
 	if perfect_dodge_awarded or state_machine.get_current_state_name() != &"Dodge":
 		return
 	perfect_dodge_awarded = true
+	# Abre a janela do revide, virado para quem errou o golpe.
+	riposte_left = RIPOSTE_WINDOW
+	riposte_side = signf(evaded.global_position.x - global_position.x) if evaded != null else 0.0
 	_gain_mana(perfect_dodge_mana)
 	# Esquiva perfeita também atiça a assinatura (Aurélio: meia brasa).
 	if signature.is_active():

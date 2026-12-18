@@ -108,6 +108,7 @@ func physics_update(delta: float) -> void:
 			enemy.apply_friction(delta)
 			if _time >= maxf(enemy.getup_time, Enemy.AIR_LIMIT_GETUP_GUARD if enemy.air_spent else 0.0):
 				enemy.air_spent = false
+				enemy.otg_spent = false
 				transition_to(&"Chase")
 
 
