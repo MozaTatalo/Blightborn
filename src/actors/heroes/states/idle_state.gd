@@ -3,6 +3,7 @@ extends HeroState
 
 
 func enter(_msg: Dictionary = {}) -> void:
+	hero.reset_combo()
 	hero.play_animation(&"idle")
 
 

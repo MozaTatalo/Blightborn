@@ -48,6 +48,10 @@ var gap: float = 22.0
 var follow_height: bool = false
 ## PUSH e LIFT: bate na parede e volta, em vez de parar nela.
 var bounce: bool = false
+## SLAM, PUSH e LIFT: ao bater no chão, quica de volta para cima a esta
+## velocidade (px/s), uma vez por malabarismo, e dá para emendar de novo.
+## 0 = fica caído. Ver docs/04_Sistemas/Combate Aereo.md.
+var floor_bounce: float = 0.0
 
 
 static func make(move_kind: Kind, move_force: float, move_time: float = 0.0, move_power: int = MEDIUM) -> Displacement:

@@ -17,6 +17,28 @@ const DOWN := &"down"
 ## [member AttackData.pogo]). Sem ela, no ar vale o [constant DOWN].
 const DOWN_AIR := &"down_air"
 
+## Golpes fortes (botão Forte, X de fábrica). Ver docs/04_Sistemas/Combate Aereo.md.
+## Forte sozinho: estocada pesada que arremessa para a frente.
+const HEAVY := &"heavy"
+## Z → Forte: lançador (o inimigo sobe; Pular persegue).
+const LAUNCH := &"launch"
+## Z Z → Forte: giro pesado que arremessa e faz quicar na parede.
+const HEAVY_SPIN := &"heavy_spin"
+## Z Z Z → Forte e ↓ + Forte: crava, o inimigo quica no chão e sobe de novo.
+const HEAVY_SLAM := &"heavy_slam"
+## ↑ + Forte: corte que sobe e leva os dois para o alto.
+const RISE := &"rise"
+## Forte no ar: martelo para baixo; o inimigo bate no chão e quica.
+const AIR_HEAVY := &"air_heavy"
+## ↑ + Forte no ar: corte que sobe de novo (uma vez por combo).
+const AIR_RISE := &"air_rise"
+## Correndo + Forte: arrastão, atravessa o bando levando quem pega.
+const RUN_HEAVY := &"run_heavy"
+## ↓ + Forte no ar: estaca, cai reto e o chão estoura em volta (pega caído).
+const AIR_STAKE := &"air_stake"
+## Z logo depois de uma esquiva perfeita: revide que já sai lançando.
+const RIPOSTE := &"riposte"
+
 var id: StringName
 var title: String
 ## Nome da arma, para o jogador.
@@ -53,6 +75,11 @@ var combo_finishers: Array[AttackData] = []
 ## seta para cima/baixo, no meio do combo emendam um golpe extra. Chaves: [constant SIDE], [constant UP] e [constant DOWN].
 ## Classe sem a chave não tem aquele golpe.
 var directionals: Dictionary[StringName, AttackData] = {}
+## Golpes do botão Forte, nas chaves [constant HEAVY] a [constant RIPOSTE].
+## Classe sem a chave não tem aquele golpe.
+var heavies: Dictionary[StringName, AttackData] = {}
+## Z no ar: a corrente aérea, em ordem (recomeça depois de um salto no ar).
+var air_combo: Array[AttackData] = []
 ## Assinatura da classe: recurso próprio e "Z segurado" ([SignatureData]).
 ## Vazia = a classe não tem.
 var signature: SignatureData
@@ -69,4 +96,8 @@ func basic_attacks() -> Array[AttackData]:
 	for key: StringName in [SIDE, UP, DOWN, DOWN_AIR]:
 		if directionals.has(key):
 			attacks.append(directionals[key])
+	attacks.append_array(air_combo)
+	for key: StringName in [HEAVY, LAUNCH, HEAVY_SPIN, HEAVY_SLAM, RISE, AIR_HEAVY, AIR_RISE, RUN_HEAVY, AIR_STAKE, RIPOSTE]:
+		if heavies.has(key):
+			attacks.append(heavies[key])
 	return attacks

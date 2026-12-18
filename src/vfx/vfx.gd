@@ -218,6 +218,15 @@ func _skill(kind: StringName, at: Vector2, side: float, color: Color, radius: fl
 				nodes.append(line)
 			else:
 				_skill(&"fire_cleave", at, side, color, radius, distance, heavy, time)
+		&"fire_stake":
+			# Estaca (↓ + Forte no ar): a lâmina crava e o chão estoura em
+			# volta. Liso: rachadura de luz e uma coluna curta, atrás dos
+			# atores. Pixel: o corte pesado em chamas.
+			if ElementPalette.is_smooth():
+				_eruption(at, side, 0.42, false)
+				smooth_burst(at + Vector2(0.0, -6.0), side, _tone if _tone != &"" else &"fire", true)
+			else:
+				_skill(&"fire_cleave", at, side, color, radius, distance, heavy, time)
 		&"fire_slash", &"fire_rising":
 			color = PyreFx.FLAME
 			if ElementPalette.is_smooth() and _blade_draws_fire():
@@ -228,8 +237,10 @@ func _skill(kind: StringName, at: Vector2, side: float, color: Color, radius: fl
 				var flame_cut := FlameSlashFx.new()
 				flame_cut.downward = kind == &"fire_slash"
 				nodes.append(flame_cut)
-			# O caminho do corte fica ardendo um pouco depois que a lâmina passa.
-			fire_lick(at, side, FlameSlashFx.burn_path(radius, distance, false), 0.8, 0.0, false, 0.12)
+			# O caminho do corte fica ardendo um pouco depois que a lâmina passa
+			# (no ar não: a chama ficaria parada flutuando onde ele já não está).
+			if _owner_grounded():
+				fire_lick(at, side, FlameSlashFx.burn_path(radius, distance, false), 0.8, 0.0, false, 0.12)
 		&"fire_cleave":
 			color = PyreFx.FLAME
 			var scorch := QuakeFx.new()
@@ -651,6 +662,13 @@ func enemy_boxes_in(area: Rect2, from: Node) -> Array[Node2D]:
 
 ## Quem soltou o golpe está num corte da lâmina (attack_1..3...): no liso a
 ## fita de fogo presa à lâmina desenha o corte, sem a lua solta por cima.
+## Quem soltou o efeito está com os pés no chão (ou não dá para saber).
+func _owner_grounded() -> bool:
+	if not is_instance_valid(_owner) or not (&"grounded" in _owner):
+		return true
+	return bool(_owner.get(&"grounded"))
+
+
 func _blade_draws_fire() -> bool:
 	if not is_instance_valid(_owner):
 		return false

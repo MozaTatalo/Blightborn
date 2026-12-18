@@ -24,9 +24,15 @@ var heavy: bool = false
 var knocks_down: bool = false
 ## Lança o inimigo para cima a esta velocidade (px/s); ele cai derrubado.
 var launch: float = 0.0
+## Malabarismo: se o alvo já está no ar, sobe de novo a esta velocidade
+## (px/s) e cai devagar. 0 = não segura. Ver docs/04_Sistemas/Combate Aereo.md.
+var juggle: float = 0.0
 ## Não soma no limite de golpes no ar do inimigo (F despertado: os tiques
 ## lançam em escada e o limite não pode cortar a habilidade no meio).
 var air_free: bool = false
+## Pega quem está caído no chão e tira ele de lá (uma vez por tombo; ver
+## [member Enemy.otg_spent]). Sem isso, caído apanha mas não sai do chão.
+var otg: bool = false
 ## O que o acerto faz com o corpo do alvo (arrastar, puxar, erguer...); ver
 ## [Displacement]. Vazio = só o empurrão de sempre.
 var displace: Displacement

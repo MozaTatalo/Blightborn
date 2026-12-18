@@ -18,8 +18,18 @@ extends HeroState
 ##   uma vez por combo; depois do de cima só cabe o de baixo, e o de baixo
 ##   encerra.
 ##
+## - Cancelar no acerto (estudo do MUGEN, docs/04_Sistemas/Combate Aereo.md):
+##   golpe que ACERTOU emenda o próximo (Z, Forte, pulo de perseguição) logo
+##   no começo da recuperação; golpe que errou espera a recuperação inteira.
+## - Botão Forte: sai diferente conforme onde entra no combo (ver
+##   [method HeroState.heavy_route]); cada golpe forte uma vez por combo.
+## - Z no ar: corrente aérea ([member Hero.air_combo]); acertando, o herói e
+##   quem apanha ficam no alto juntos ([member AttackData.hang] e
+##   [member AttackData.juggle]).
+##
 ## msg: { "combo_index": int } ou, para um golpe direcional,
-## { "directional": int (toque), "combo_index": int (onde o combo segue), "used": int }
+## { "directional": int (toque), "combo_index": int (onde o combo segue), "used": int },
+## ou { "heavy": StringName } (golpe forte), ou { "air_index": int } (Z no ar).
 
 enum Phase { WINDUP, ACTIVE, RECOVERY }
 
@@ -42,6 +52,18 @@ const DIVE_LAND := &"dive_land"
 const DIVE_BOX := Rect2(-4.0, -16.0, 60.0, 36.0)
 ## Marcas de [member _used]: golpes direcionais já gastos neste combo.
 const USED: Dictionary[StringName, int] = {ClassData.SIDE: 1, ClassData.UP: 2, ClassData.DOWN: 4}
+## Passos de física que o pulo do cancelamento espera: se o Z ou o Forte
+## chegar logo depois da seta ↑, vale o golpe para cima, não o pulo.
+const JUMP_CANCEL_DELAY := 3
+## Pulo de perseguição (cancelando um lançador no chão) e salto no ar
+## (cancelando um golpe aéreo), em fração do pulo normal.
+const CHASE_JUMP := 1.08
+const AIR_JUMP := 0.78
+## Marca em [member Hero.combo_spent] da corrente do Z no ar (uma por pulo;
+## o salto no ar libera de novo).
+const AIR_CHAIN := &"air_chain"
+## Fonte da invulnerabilidade do revide (antecipação e golpe; ver [Hurtbox]).
+const RIPOSTE_GUARD := &"riposte"
 
 var _attack: AttackData
 var _combo_index: int = 0
@@ -65,6 +87,10 @@ var _plunging: bool = false
 var _animation: StringName = &""
 ## Golpe para baixo do ar ([member AttackData.pogo]) em curso.
 var _pogo: bool = false
+## Golpe forte em curso (chave de [ClassData]) ou vazio.
+var _heavy: StringName = &""
+## Golpe da corrente do Z no ar em curso, ou -1.
+var _air_index: int = -1
 
 
 func enter(msg: Dictionary = {}) -> void:
@@ -73,7 +99,23 @@ func enter(msg: Dictionary = {}) -> void:
 	_used = int(msg.get("used", 0))
 	_queued = 0
 	_plunging = false
-	_attack = hero.directional_attack(_directional, not hero.grounded) if _directional != 0 else hero.combo[_combo_index]
+	_heavy = msg.get("heavy", &"")
+	_air_index = int(msg.get("air_index", -1))
+	if _heavy != &"" and not hero.heavies.has(_heavy):
+		_heavy = &""
+	if _air_index >= hero.air_combo.size():
+		_air_index = -1
+	if _heavy != &"":
+		_attack = hero.heavies[_heavy]
+		hero.spend_in_combo(_heavy)
+		if _heavy == ClassData.AIR_RISE:
+			# Relançar abre a corrente aérea de novo (ele mesmo sai uma vez por combo).
+			hero.combo_spent.erase(AIR_CHAIN)
+	elif _air_index >= 0:
+		_attack = hero.air_combo[_air_index]
+		hero.spend_in_combo(AIR_CHAIN)
+	else:
+		_attack = hero.directional_attack(_directional, not hero.grounded) if _directional != 0 else hero.combo[_combo_index]
 	if _attack == null:
 		# Direcional que não cabe aqui (ex.: segundo mergulho no mesmo pulo):
 		# vira o golpe comum.
@@ -88,19 +130,22 @@ func enter(msg: Dictionary = {}) -> void:
 	if absi(_directional) == 1:
 		# Golpe para o lado: vira para o lado dos dois toques.
 		hero.set_facing(Vector2(_directional, 0.0))
-	elif _directional == 0:
-		# Mira no início de cada golpe: o lado do movimento pedido.
+	elif _directional == 0 and not (_heavy != &"" or _air_index > 0):
+		# Mira no início de cada golpe: o lado do movimento pedido (no meio da
+		# corrente aérea e nos fortes emendados ele segue de frente pro alvo).
 		hero.set_facing(hero.get_attack_aim())
 	# No ar o golpe leva o embalo do pulo e usa a animação de golpe aéreo.
 	_airborne = not hero.grounded
 	# Correndo, o primeiro golpe vira a investida: não freia e usa "attack_run".
-	_dashing = not _airborne and _directional == 0 and _combo_index == 0 and hero.is_sprinting()
+	# O arrastão (correndo + Forte) também leva o embalo da corrida.
+	_dashing = not _airborne and _directional == 0 and _air_index < 0 and hero.is_sprinting() \
+			and ((_heavy == &"" and _combo_index == 0) or _heavy == ClassData.RUN_HEAVY)
 	if not _airborne and not _dashing:
 		hero.velocity.x = 0.0
 	hero.current_attack = _attack
 	var animation := _attack.animation
-	if _pogo:
-		pass  # o golpe para baixo do ar tem animação própria
+	if _pogo or _heavy != &"" or _air_index >= 0:
+		pass  # mergulho, fortes e corrente aérea têm animação própria
 	elif _airborne:
 		animation = &"attack_air"
 	elif _dashing:
@@ -108,17 +153,24 @@ func enter(msg: Dictionary = {}) -> void:
 	_animation = animation
 	hero.play_animation(animation)
 	hero.attack_started.emit(_attack)
+	# Revide: sai de dentro da esquiva, então o golpe que ele acabou de
+	# evitar não pode pegar no meio do corte.
+	hero.hurtbox.set_invulnerable(RIPOSTE_GUARD, _heavy == ClassData.RIPOSTE)
 	_start_phase(Phase.WINDUP)
 
 
 func exit() -> void:
+	hero.hurtbox.set_invulnerable(RIPOSTE_GUARD, false)
 	hero.hitbox.deactivate()
 	hero.hitbox.use_box(Rect2())
+	hero.hitbox.juggle = 0.0
+	hero.jump_cancel_open = false
 
 
 func physics_update(delta: float) -> void:
 	_phase_time_left -= delta
 	_note_directional()
+	hero.jump_cancel_open = _attack.jump_cancel and hero.swing_connected and _phase != Phase.WINDUP
 
 	match _phase:
 		Phase.WINDUP:
@@ -138,7 +190,13 @@ func physics_update(delta: float) -> void:
 				_start_phase(Phase.RECOVERY)
 		Phase.RECOVERY:
 			_drift(delta)
+			# No ar, com o golpe conectado, a habilidade pedida vira mergulho
+			# e sai no pouso; no chão ela sai na hora.
+			if hero.swing_connected and try_skill_dive():
+				return
 			if try_signature() or try_skill():
+				return
+			if hero.swing_connected and (_try_jump_cancel() or _try_chain()):
 				return
 			if _queued != 0 and _phase_time_left <= _attack.recovery * (1.0 - DIRECTIONAL_CANCEL):
 				_start_directional()
@@ -167,6 +225,81 @@ func _pogo_update(delta: float) -> void:
 	elif _phase_time_left <= -LAND_TIMEOUT:
 		hero.hitbox.deactivate()
 		transition_to(rest_state())
+
+
+## Acertou e pediu pulo: no chão, pulo de perseguição (sobe atrás de quem foi
+## lançado); no ar, um salto (um por pulo) que libera a corrente aérea de novo.
+func _try_jump_cancel() -> bool:
+	if not _attack.jump_cancel or hero.input_buffer.age(&"jump") < JUMP_CANCEL_DELAY:
+		return false
+	if not hero.grounded and hero.air_jump_spent:
+		return false
+	hero.input_buffer.consume(&"jump")
+	if hero.grounded:
+		hero.jump()
+		hero.velocity.y *= CHASE_JUMP
+	else:
+		hero.air_jump_spent = true
+		hero.velocity.y = -hero.jump_speed * AIR_JUMP
+		hero.combo_spent.erase(AIR_CHAIN)
+		hero.feedback.jumped()
+	hero.set_facing(hero.get_move_input())
+	# Pulo inteiro: soltar a seta não encurta (é perseguição, não pulo comum).
+	transition_to(&"Air", {"bounce": true})
+	return true
+
+
+## Acertou: o próximo golpe pedido (Z ou Forte) sai já, sem esperar a
+## recuperação. Errar não abre nada (ver [method _finish]).
+func _try_chain() -> bool:
+	if hero.input_buffer.is_buffered(&"heavy"):
+		var key := heavy_route(_heavy, _heavy_after())
+		hero.input_buffer.consume(&"heavy")
+		if key != &"":
+			hero.input_buffer.consume(&"attack")
+			transition_to(&"Attack", {"heavy": key})
+			return true
+	if _queued != 0:
+		return false  # o direcional guardado tem a vez
+	if not hero.input_buffer.is_buffered(&"attack"):
+		return false
+	var next := _next_attack()
+	if next.is_empty():
+		return false
+	hero.input_buffer.consume(&"attack")
+	transition_to(&"Attack", next)
+	return true
+
+
+## O golpe do Z que vem depois deste (msg do estado Attack), ou vazio se o
+## combo acabou aqui. No ar segue a corrente aérea; no chão, o combo.
+func _next_attack() -> Dictionary:
+	if _heavy != &"" or _pogo or Hero.directional_key(_directional) in [ClassData.UP, ClassData.DOWN]:
+		if not hero.grounded and not hero.combo_has_spent(AIR_CHAIN) and not hero.air_combo.is_empty():
+			return {"air_index": 0}
+		return {}
+	if _air_index >= 0:
+		return {"air_index": _air_index + 1} if _air_index + 1 < hero.air_combo.size() else {}
+	if not hero.grounded:
+		if not hero.combo_has_spent(AIR_CHAIN) and not hero.air_combo.is_empty():
+			return {"air_index": 0}
+		return {}
+	var next_index := _next_index()
+	if next_index < hero.combo.size():
+		return {"combo_index": next_index, "used": _used}
+	return {}
+
+
+## Em que ponto do combo do chão está este golpe, para o Forte que emenda
+## (-1 = fora do combo do chão).
+func _heavy_after() -> int:
+	if _air_index >= 0 or _pogo:
+		return -1
+	if absi(_directional) == 1:
+		return maxi(_combo_index - 1, -1)
+	if _directional != 0:
+		return -1
+	return 0 if _dashing else _combo_index
 
 
 ## Guarda o golpe direcional pedido neste passo, se ele ainda cabe.
@@ -249,16 +382,19 @@ func _start_phase(phase: Phase) -> void:
 				hero.hitbox.activate(hero.attack_damage(_attack), hero.attack_knockback(_attack), false)
 				hero.feedback.swung(false)
 				return
-			if _directional != 0 and _airborne and _attack.land_strike:
+			if (_directional != 0 or _heavy != &"") and _airborne and not hero.grounded and _attack.land_strike:
 				_plunging = true
 				hero.play_animation(&"attack_down_air")
 				hero.velocity = Vector2(0.0, PLUNGE_SPEED)
 				hero.afterimage_time = 0.3
 				return
-			if _directional != 0 and _attack.rise > 0.0 and not _airborne:
-				# Corte que sobe: sai do chão junto com a lâmina.
+			if _attack.rise > 0.0 and (_heavy != &"" or (_directional != 0 and not _airborne)):
+				# Corte que sobe: sai do chão (ou sobe de novo no ar) junto com a lâmina.
 				hero.velocity.y = -_attack.rise
 				_airborne = true
+			elif _attack.rise < 0.0 and _heavy != &"" and not hero.grounded:
+				# Martelo: desce junto com o golpe.
+				hero.velocity.y = -_attack.rise
 			if _dashing:
 				hero.velocity = hero.velocity_toward(hero.facing, hero.move_speed * hero.sprint_multiplier * DASH_BOOST)
 			elif not (_airborne and not hero.grounded) or _attack.rise > 0.0:
@@ -267,6 +403,8 @@ func _start_phase(phase: Phase) -> void:
 				hero.hitbox.affliction = hero.hero_class.affliction
 				hero.hitbox.knockdown = _attack.knocks_down
 				hero.hitbox.launch = _attack.launch
+				hero.hitbox.juggle = _attack.juggle
+				hero.hitbox.basic = true
 				# O golpe pega onde a lâmina passa no desenho desta animação.
 				hero.hitbox.use_box(hero.strike_box(_animation))
 				hero.hitbox.activate(hero.attack_damage(_attack), hero.attack_knockback(_attack), _attack.heavy)
@@ -276,16 +414,33 @@ func _start_phase(phase: Phase) -> void:
 		Phase.RECOVERY:
 			_phase_time_left = _attack.recovery
 			hero.hitbox.deactivate()
+			hero.hurtbox.set_invulnerable(RIPOSTE_GUARD, false)
 
 
 func _finish() -> void:
 	if _queued != 0:
 		_start_directional()
 		return
+	# Errou (ou não pediu a tempo): o Forte pedido ainda emenda no fim.
+	if hero.input_buffer.is_buffered(&"heavy"):
+		var key := heavy_route(_heavy, _heavy_after())
+		hero.input_buffer.consume(&"heavy")
+		if key != &"":
+			hero.input_buffer.consume(&"attack")
+			transition_to(&"Attack", {"heavy": key})
+			return
+	if _air_index >= 0 or _heavy != &"":
+		# Corrente aérea e fortes: no fim só segue a corrente do ar.
+		var next := _next_attack() if not hero.grounded else {}
+		if not next.is_empty() and hero.input_buffer.consume(&"attack"):
+			transition_to(&"Attack", next)
+			return
+		transition_to(rest_state())
+		return
 	# A investida termina na guarda: o toque seguinte abre o combo do começo.
 	# Depois de um fecho (cima ou baixo) o combo acabou.
 	var next_index := _next_index()
-	if absi(_directional) <= 1 and next_index < hero.combo.size() and hero.input_buffer.consume(&"attack"):
+	if _heavy == &"" and absi(_directional) <= 1 and next_index < hero.combo.size() and hero.input_buffer.consume(&"attack"):
 		transition_to(&"Attack", {"combo_index": next_index, "used": _used})
 		return
 	transition_to(rest_state())
@@ -296,7 +451,7 @@ func save_state() -> Dictionary:
 		"combo_index": _combo_index, "phase": _phase, "time_left": _phase_time_left,
 		"airborne": _airborne, "dashing": _dashing,
 		"directional": _directional, "used": _used, "queued": _queued, "plunging": _plunging,
-		"animation": _animation, "pogo": _pogo,
+		"animation": _animation, "pogo": _pogo, "heavy": _heavy, "air_index": _air_index,
 	}
 
 
@@ -307,7 +462,13 @@ func load_state(state: Dictionary) -> void:
 	_queued = state["queued"]
 	_plunging = state["plunging"]
 	_pogo = state.get("pogo", false)
-	if _pogo:
+	_heavy = state.get("heavy", &"")
+	_air_index = state.get("air_index", -1)
+	if _heavy != &"":
+		_attack = hero.heavies[_heavy]
+	elif _air_index >= 0:
+		_attack = hero.air_combo[_air_index]
+	elif _pogo:
 		_attack = hero.directionals[ClassData.DOWN_AIR]
 	else:
 		_attack = hero.directional_attack(_directional) if _directional != 0 else hero.combo[_combo_index]

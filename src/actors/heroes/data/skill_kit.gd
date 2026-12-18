@@ -92,6 +92,27 @@ static func slam(strike: SkillStrike, speed: float = 620.0, power: int = Displac
 	return move(strike, Displacement.make(Displacement.Kind.SLAM, speed, 0.0, power))
 
 
+## Martelo: joga o alvo para baixo a [param speed] px/s; no chão ele quica
+## de volta a [param bounce] px/s (uma vez por malabarismo) e pode apanhar de novo.
+static func spike(strike: SkillStrike, speed: float = 620.0, bounce: float = 260.0, power: int = Displacement.MEDIUM) -> SkillStrike:
+	var displace := Displacement.make(Displacement.Kind.SLAM, speed, 0.0, power)
+	displace.floor_bounce = bounce
+	return move(strike, displace)
+
+
+## Pega caído: tira do chão quem está derrubado (uma vez por tombo).
+static func otg(strike: SkillStrike) -> SkillStrike:
+	strike.otg = true
+	return strike
+
+
+## Malabarismo: quem já está no ar sobe de novo a [param pop] px/s e cai
+## devagar (ver [member SkillStrike.juggle]).
+static func juggled(strike: SkillStrike, pop: float) -> SkillStrike:
+	strike.juggle = pop
+	return strike
+
+
 ## Prende no chão por [param time] segundos: não anda nem bate.
 static func pin(strike: SkillStrike, time: float = 1.0, power: int = Displacement.MEDIUM) -> SkillStrike:
 	return move(strike, Displacement.make(Displacement.Kind.PIN, 0.0, time, power))

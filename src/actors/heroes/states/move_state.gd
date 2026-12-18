@@ -11,6 +11,7 @@ var _sprinting: bool = false
 
 
 func enter(_msg: Dictionary = {}) -> void:
+	hero.reset_combo()
 	_step_left = STEP_INTERVAL * 0.5
 	_sprinting = hero.is_sprinting()
 	hero.play_animation(&"run" if _sprinting else &"move")

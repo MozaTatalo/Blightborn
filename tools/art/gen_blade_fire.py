@@ -6,7 +6,8 @@ com labaredas subindo da lâmina. O personagem não é redesenhado: a folha
 dele fica intacta e esta sai ao lado, só com o fogo.
 
 Saída (assets/sprites/heroes/<heroi>_fire.png + .json):
-- colunas = quadros das animações de ANIMATIONS, na ordem;
+- colunas = quadros das animações de ANIMATIONS, na ordem, em faixas de até
+  WRAP colunas ("wrap" no JSON; cada faixa tem PHASES linhas);
 - linhas = PHASES momentos da labareda (o jogo troca de linha para o fogo
   tremer mesmo com o quadro do herói parado);
 - o quadro tem o mesmo tamanho e pivô da folha do herói;
@@ -28,9 +29,14 @@ from common import ASSETS, RAMPS, hash2, save_json, save_png
 
 #: Animações que podem tocar com a lâmina acesa (golpes e poses de habilidade).
 ANIMATIONS = ("attack_1", "attack_2", "attack_3", "attack_run", "attack_air",
-              "skill_spin", "skill_charge", "skill_sheath", "skill_plunge")
+              "skill_spin", "skill_charge", "skill_sheath", "skill_plunge",
+              # Golpes fortes e fecho da corrente aérea (a lâmina acende no Forte).
+              "attack_thrust", "attack_launch", "attack_riposte", "attack_slam", "attack_sweep",
+              "attack_air_3", "attack_hammer", "attack_air_rise", "attack_up", "attack_down", "attack_down_air")
 #: Momentos da labareda por quadro do herói.
 PHASES = 4
+#: Máximo de colunas por faixa da folha ("wrap" no JSON).
+WRAP = 48
 #: Altura máxima (px) da labareda acima do aço.
 REACH = 11
 #: Menor tamanho (px) de uma mancha de aço para contar como lâmina: o cabelo
@@ -176,7 +182,10 @@ def build(hero: str) -> None:
     wrap = info.get("wrap", 0) or sheet.shape[1] // width
     names = [name for name in ANIMATIONS if name in info["animations"]]
     total = sum(info["animations"][name]["count"] for name in names)
-    out = np.zeros((height * PHASES, width * total, 4), dtype=np.uint8)
+    # Folha em faixas de até WRAP colunas (placas de vídeo limitam a largura
+    # da textura): cada faixa tem PHASES linhas.
+    bands = (total + WRAP - 1) // WRAP
+    out = np.zeros((height * PHASES * bands, width * min(total, WRAP), 4), dtype=np.uint8)
     starts = {}
     centers = []
     column = 0
@@ -190,12 +199,13 @@ def build(hero: str) -> None:
             blade = blade_mask(frame)
             ys, xs = np.nonzero(blade)
             centers.append([int(xs.mean()), int(ys.mean())] if len(xs) else [-1, -1])
+            cell_x, band = (column % WRAP) * width, column // WRAP
             for phase in range(PHASES):
-                out[phase * height:(phase + 1) * height, column * width:(column + 1) * width] = \
-                    fire_cell(frame, blade, phase, seed=column * 13 + 5)
+                row = (band * PHASES + phase) * height
+                out[row:row + height, cell_x:cell_x + width] = fire_cell(frame, blade, phase, seed=column * 13 + 5)
             column += 1
     save_png(out, base.parent / f"{hero}_fire.png")
-    save_json({"frame": [width, height], "phases": PHASES, "animations": starts, "centers": centers}, base.parent / f"{hero}_fire.json")
+    save_json({"frame": [width, height], "phases": PHASES, "wrap": WRAP, "animations": starts, "centers": centers}, base.parent / f"{hero}_fire.json")
 
 
 if __name__ == "__main__":

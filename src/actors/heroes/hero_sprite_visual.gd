@@ -265,8 +265,13 @@ func _update_blade_fire(frame: int, delta: float) -> void:
 		_blade_light.color = ElementPalette.light(element, PyreFx.FLAME)
 	var size := sheet.frame_size
 	var column := int(starts[String(_animation)]) + frame
-	var phase := int(_time * BLADE_FIRE_FPS) % int(_blade_info.get("phases", 1))
-	_blade_fire.region_rect = Rect2(column * size.x, phase * size.y, size.x, size.y)
+	var phases := int(_blade_info.get("phases", 1))
+	var phase := int(_time * BLADE_FIRE_FPS) % phases
+	# A folha vem em faixas de "wrap" colunas, cada uma com as suas linhas de labareda.
+	var wrap := int(_blade_info.get("wrap", 0))
+	var band := column / wrap if wrap > 0 else 0
+	var cell := column % wrap if wrap > 0 else column
+	_blade_fire.region_rect = Rect2(cell * size.x, (band * phases + phase) * size.y, size.x, size.y)
 	_blade_fire.flip_h = body.flip_h
 	_blade_fire.offset = body.offset
 	_blade_fire.scale = body.scale

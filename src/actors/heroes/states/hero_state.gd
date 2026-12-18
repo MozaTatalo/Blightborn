@@ -15,9 +15,77 @@ func _setup() -> void:
 func try_combat_actions() -> bool:
 	if try_signature() or try_skill() or try_dodge() or try_jump():
 		return true
+	if try_riposte() or try_heavy():
+		return true
 	if hero.input_buffer.consume(&"attack") and not hero.combo.is_empty():
 		return try_attack(0)
 	return false
+
+
+## Revide: Z dentro da janela aberta por uma esquiva perfeita
+## ([member Hero.riposte_left]) sai como um corte rápido que já lança, virado
+## para quem errou o golpe. Vale no chão, uma vez por janela.
+func try_riposte() -> bool:
+	if hero.riposte_left <= 0.0 or not hero.grounded or not hero.heavies.has(ClassData.RIPOSTE):
+		return false
+	if not hero.input_buffer.is_buffered(&"attack"):
+		return false
+	hero.input_buffer.consume(&"attack")
+	hero.riposte_left = 0.0
+	if hero.riposte_side != 0.0:
+		hero.set_facing(Vector2(hero.riposte_side, 0.0))
+	transition_to(&"Attack", {"heavy": ClassData.RIPOSTE})
+	return true
+
+
+## Golpe forte pedido no buffer, de fora de um golpe: no chão sai a estocada
+## pesada (com ↑ o corte que sobe junto, com ↓ a crava); no ar, o martelo
+## (com ↑ o corte que sobe de novo). Ver docs/04_Sistemas/Combate Aereo.md.
+func try_heavy() -> bool:
+	if not hero.input_buffer.is_buffered(&"heavy"):
+		return false
+	var key := heavy_route(&"", -1)
+	if key == &"":
+		hero.input_buffer.consume(&"heavy")
+		return false
+	hero.input_buffer.consume(&"heavy")
+	hero.input_buffer.consume(&"attack")
+	transition_to(&"Attack", {"heavy": key})
+	return true
+
+
+## Qual golpe forte sai agora ([ClassData]) ou vazio. [param after]: golpe
+## forte em curso (forte não emenda em forte); [param combo_index]: golpe do Z
+## no chão em curso (-1 = nenhum). A seta segurada no aperto manda primeiro.
+func heavy_route(after: StringName, combo_index: int) -> StringName:
+	if after != &"":
+		return &""
+	var aim := hero.heavy_aim
+	var key := &""
+	if not hero.grounded:
+		key = ClassData.AIR_RISE if aim == Hero.TAP_UP else (ClassData.AIR_STAKE if aim == Hero.TAP_DOWN else ClassData.AIR_HEAVY)
+		if key != ClassData.AIR_HEAVY and (hero.combo_has_spent(key) or not hero.heavies.has(key)):
+			key = ClassData.AIR_HEAVY
+	elif aim == Hero.TAP_UP:
+		key = ClassData.RISE
+	elif aim == Hero.TAP_DOWN:
+		key = ClassData.HEAVY_SLAM
+	else:
+		match combo_index:
+			-1:
+				# Correndo, o Forte vira o arrastão (se ainda não saiu neste combo).
+				var sweeps := hero.is_sprinting() and hero.heavies.has(ClassData.RUN_HEAVY) \
+						and not hero.combo_has_spent(ClassData.RUN_HEAVY)
+				key = ClassData.RUN_HEAVY if sweeps else ClassData.HEAVY
+			0:
+				key = ClassData.LAUNCH
+			1:
+				key = ClassData.HEAVY_SPIN
+			_:
+				key = ClassData.HEAVY_SLAM
+	if not hero.heavies.has(key) or hero.combo_has_spent(key):
+		return &""
+	return key
 
 
 ## Ataque segurado com carga do recurso próprio: queima 1 carga e solta a
@@ -134,6 +202,26 @@ func try_skill() -> bool:
 	return false
 
 
+## Habilidade pedida no meio do combo aéreo, com o golpe já conectado: o
+## herói larga o combo, mergulha reto até o chão e ela sai no pouso (as
+## habilidades continuam sendo de chão; ver [method try_skill]). Só começa se
+## a habilidade pode sair agora (recarga e mana), para não mergulhar à toa.
+func try_skill_dive() -> bool:
+	if hero.grounded:
+		return false
+	for index: int in Hero.SKILL_ACTIONS.size():
+		if not hero.input_buffer.is_buffered(Hero.SKILL_ACTIONS[index]):
+			continue
+		var skill := hero.skill_at(index)
+		if skill == null or hero.skill_cooldown_left(index) > 0.0 or not hero.mana.can_afford(skill.mana_cost()):
+			return false
+		hero.input_buffer.consume(Hero.SKILL_ACTIONS[index])
+		hero.skill_dive = index
+		transition_to(&"Air")
+		return true
+	return false
+
+
 ## Aperto de habilidade logo depois de um golpe (até [member Hero.skill_rescue]
 ## segundos de tranco ou de queda, [param elapsed]): a habilidade sai mesmo
 ## assim e o dano daquele golpe é devolvido. É o que garante a regra "apertou
@@ -153,6 +241,10 @@ func try_attack(combo_index: int) -> bool:
 	if combo_index == 0 and not hero.grounded and hero.held_directional() == Hero.TAP_DOWN \
 			and hero.directional_attack(Hero.TAP_DOWN, true) != null:
 		transition_to(&"Attack", {"directional": Hero.TAP_DOWN, "combo_index": 0})
+		return true
+	if combo_index == 0 and not hero.grounded and not hero.air_combo.is_empty():
+		# Z no ar: a corrente aérea.
+		transition_to(&"Attack", {"air_index": 0})
 		return true
 	transition_to(&"Attack", {"combo_index": combo_index})
 	return true
