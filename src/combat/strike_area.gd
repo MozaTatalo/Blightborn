@@ -14,8 +14,11 @@ const ENEMY_HURTBOX_MASK := 16
 ## Folha da onda de corte (tools/art/gen_fx.py).
 const WAVE: Texture2D = preload("res://assets/vfx/wave.png")
 const WAVE_FIRE: Texture2D = preload("res://assets/vfx/wave_fire.png")
-## A mesma onda no estilo liso (tools/art/gen_smooth_fx.py), 3x maior.
-const WAVE_SMOOTH: Texture2D = preload("res://assets/vfx/smooth/smooth_wave.png")
+## Liso: a onda de fogo vira uma roda em pé que rola no chão (II nível 3).
+const WHEEL_SMOOTH: Texture2D = preload("res://assets/vfx/smooth/smooth_wheel_roll.png")
+const WHEEL_FRAMES := 8
+## Raio da roda no jogo (px) e o quanto ela anda a cada meia volta da folha.
+const WHEEL_RADIUS := 17.0
 const WAVE_FRAMES := 6
 ## Passo (px) entre as brasas que a onda de fogo deixa para trás.
 const EMBER_STEP := 14.0
@@ -101,6 +104,11 @@ func _physics_process(delta: float) -> void:
 				Vfx.fire_lick(global_position, 1.0, PackedVector2Array([Vector2.ZERO]), 1.3, 0.3)
 		_travelled += step
 		if _travelled >= strike.reach:
+			if strike.fx == &"fire_wave" and _smooth:
+				# A roda estoura onde acaba (no último da fila).
+				var end := global_position + Vector2(0.0, -WHEEL_RADIUS)
+				Vfx.smooth_burst(end, -1.0 if _direction.x < 0.0 else 1.0, &"fire", true)
+				Vfx.ash(end, 6, Vector2(16.0, 10.0), 0.3)
 			queue_free()
 		queue_redraw()
 		return
@@ -123,11 +131,8 @@ func _draw() -> void:
 		var nose := strike.radius + 3.0
 		var region := Rect2(frame * cell.x, 0, cell.x, cell.y)
 		if fire and _smooth:
-			# Liso: a folha é 3x maior; no jogo ocupa um terço dela.
-			sheet = WAVE_SMOOTH
-			region = Rect2(frame * sheet.get_width() / float(WAVE_FRAMES), 0,
-					sheet.get_width() / float(WAVE_FRAMES), sheet.get_height())
-			cell = region.size / 3.0
+			_draw_wheel()
+			return
 		if _direction.x < 0.0:
 			var corner := (lift + Vector2(-nose, -cell.y * 0.5)).round()
 			draw_texture_rect_region(sheet, Rect2(corner + Vector2(cell.x, 0.0), Vector2(-cell.x, cell.y)), region, tint)
@@ -139,6 +144,20 @@ func _draw() -> void:
 	draw_line(lift + tail, lift, Color(color, 0.55), maxf(strike.radius * 0.5, 2.0))
 	draw_line(lift + tail * 0.4, lift, Color(1, 1, 1, 0.9), 1.0)
 	draw_circle(lift, maxf(strike.radius * 0.45, 1.5), Color(color, 0.9))
+
+
+## Liso: a roda de fogo rolando, com o pé no chão; gira pelo caminho andado
+## (a folha dá meia volta em 8 quadros) e espelha indo para a esquerda.
+func _draw_wheel() -> void:
+	var cell := Vector2(WHEEL_SMOOTH.get_width() / float(WHEEL_FRAMES), WHEEL_SMOOTH.get_height())
+	var frame := int(_travelled / (PI * WHEEL_RADIUS) * WHEEL_FRAMES) % WHEEL_FRAMES
+	var region := Rect2(frame * cell.x, 0.0, cell.x, cell.y)
+	# Centro do aro no quadro da folha (gen_smooth_fx.wheel_roll: 46, 32).
+	var anchor := Vector2(46.0, 32.0)
+	var mirror := -1.0 if _direction.x < 0.0 else 1.0
+	draw_set_transform(Vector2(0.0, -WHEEL_RADIUS - 1.0), 0.0, Vector2(mirror / 3.0, 1.0 / 3.0))
+	draw_texture_rect_region(WHEEL_SMOOTH, Rect2(-anchor * 3.0, cell), region)
+	draw_set_transform(Vector2.ZERO)
 
 
 ## Junta ao acerto a área que a arma varre: na frente para um acerto à

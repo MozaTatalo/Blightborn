@@ -270,7 +270,9 @@ func _skill(kind: StringName, at: Vector2, side: float, color: Color, radius: fl
 			# II · Meia-Lua: a lua de fogo que fecha em anel e deixa chamas no
 			# chão. A folha toca no ritmo do giro (0,48 s).
 			if ElementPalette.is_smooth():
-				nodes.append(_smooth_spin(radius + 10.0, 0.48))
+				# Liso: roda de fogo com frente e costas (a metade de trás passa
+				# atrás do herói), fagulhas para fora e a meia-lua queimada no chão.
+				nodes.append(_fire_wheel(at, side, radius + 10.0, 0.48))
 			else:
 				var ring := _fire_sheet(&"aurelio_half_moon", Vector2.ZERO, 1.35)
 				ring.light_energy = 1.6
@@ -616,6 +618,39 @@ func _smooth_spin(reach: float, time: float) -> SheetFx:
 	turn.magnify = reach / SMOOTH_SPIN_RADIUS
 	turn.light_energy = 1.0
 	return turn
+
+
+## II · Meia-Lua, liso: a roda de fogo em volta do peito em duas metades. A
+## de trás vai para trás dos atores (mais escura), a da frente fica na
+## frente; o chão fica com a meia-lua queimada que vira fuligem. Devolve a
+## metade da frente (o nó que [method _skill] ainda vai pôr na cena).
+func _fire_wheel(at: Vector2, side: float, reach: float, time: float) -> SheetFx:
+	var grow := reach / SMOOTH_SPIN_RADIUS
+	var speed := 0.48 / time
+	var back := _fire_sheet(&"smooth_wheel_back", SideView.CHEST + Vector2(0.0, 4.0), speed)
+	back.magnify = grow
+	back.light_energy = 0.0
+	_skill_fx(back, at, side, PyreFx.FLAME, reach, 0.0, false)
+	if back.is_inside_tree():
+		_behind_actors(back)
+	var scorch := _fire_sheet(&"smooth_scorch_moon", Vector2(0.0, 1.0))
+	scorch.magnify = grow
+	scorch.delay = time * 0.55
+	scorch.light_energy = 0.6
+	_skill_fx(scorch, at, side, PyreFx.FLAME, reach, 0.0, false)
+	if scorch.is_inside_tree():
+		_behind_actors(scorch)
+	# Fagulhas cuspidas para fora do disco, para os dois lados.
+	var sparks := _burst(at + SideView.CHEST + Vector2(0.0, 4.0))
+	if sparks != null:
+		sparks.unshaded = true
+		sparks.soft(ElementPalette.material(_tone if _tone != &"" else &"fire", false, &"smooth"))
+		sparks.emit(16, Color(1, 1, 1), Vector2(side, -0.15), PI, Vector2(110, 230), Vector2(20, 60), 200.0,
+			Vector2(0.18, 0.4))
+	var front := _fire_sheet(&"smooth_wheel_front", SideView.CHEST + Vector2(0.0, 4.0), speed)
+	front.magnify = grow
+	front.light_energy = 1.0
+	return front
 
 
 ## Estilo liso: estouro no ponto onde um golpe de [param element] acertou.

@@ -21,6 +21,10 @@ Formas (todas desenhadas por conta, nada copiado de outro jogo):
   smooth_cut_draw / smooth_cut_hold / smooth_cut_flare   constelação de
                    riscos da Sete Covas: risca, fica aceso, estoura
   smooth_iaido     o 7º corte da Sete Covas, longo e reto
+  smooth_wheel_back / smooth_wheel_front   roda de fogo da Meia-Lua (II),
+                   metade de trás (passa atrás do herói) e da frente
+  smooth_scorch_moon   meia-lua queimada no chão que vira fuligem
+  smooth_wheel_roll    roda de fogo em pé que rola no chão (II nível 3)
 
 Uso: python tools/art/gen_smooth_fx.py   (grava em assets/vfx/smooth/)
 """
@@ -321,6 +325,9 @@ def main():
     grave_burst()
     wave()
     constellation()
+    fire_wheel()
+    scorch_moon()
+    wheel_roll()
 
 
 def star(w, h, cx, cy, size, frame, frames, rays, ring, seed):
@@ -534,6 +541,99 @@ def constellation():
             value = np.maximum(value, burst(w, h, cx + half - 6, cy, 1, 7, rays=5, seed=53) * 0.5)
         frames.append(finish(value, glow=0.6, soft=0.5, halo_px=4))
     save("smooth_iaido", frames, (cx, cy), [25, 40, 45, 50, 60, 70])
+
+
+def wheel_disk(w, h, cx, cy, radius, squash, thick, head, length, heat, frame):
+    """Disco de fogo achatado (visto meio de lado): uma faixa larga que a
+    ponta corre, com línguas saindo para fora e deitando para trás, e um
+    redemoinho fraco no miolo."""
+    x, y = grid(w, h, cx, cy)
+    yy = y / squash
+    r = np.hypot(x, yy)
+    a = np.mod(np.arctan2(yy, x), 2 * np.pi)
+    behind = np.mod(head - a, 2 * np.pi)
+    u = np.clip(1 - behind / length, 0, 1)
+    out = r - radius
+    lick = tongues(a / (2 * np.pi) + out * 0.006, frame, count=10, seed=61) * u ** 0.4
+    band = np.exp(-(np.minimum(out, 0) / (thick * 1.5)) ** 2) * np.exp(-(np.maximum(out, 0) / (thick * (0.3 + 2.4 * lick))) ** 2)
+    rim = np.exp(-((out + thick * 0.1) / (thick * 0.25)) ** 2) * 1.4
+    swirl = 0.5 + 0.5 * np.sin(a * 3 - r * 0.18 + frame * 0.9)
+    inner = (1 - smoothstep(radius * 0.6, radius, r)) * smoothstep(radius * 0.15, radius * 0.6, r) * swirl * 0.3
+    value = np.maximum.reduce([band, rim, inner]) * u ** 0.6 * (0.7 + 0.5 * u)
+    value *= 0.35 + 0.65 * smoothstep(0.0, 0.22, behind)   # ponta arredondada, sem corte reto
+    return value * heat
+
+
+def fire_wheel():
+    """II · Meia-Lua: a roda de fogo em volta do herói, em duas folhas. A
+    metade de trás (em cima no quadro) é desenhada atrás do herói e mais
+    escura; a da frente, na frente e clara. Mesmo ritmo do smooth_spin."""
+    w, h, cx, cy = 132, 64, 66, 32
+    back, front = [], []
+    for index in range(10):
+        t = index / 9
+        head = -0.4 + t * 3.2 * np.pi
+        length = min(1.4 + t * 5.0, 5.2)
+        heat = 1.0 if t < 0.65 else 1.0 - (t - 0.65) / 0.4
+        value = wheel_disk(w, h, cx, cy, 50, 0.42, 11.0, head, length, heat * 1.2, index)
+        x, y = grid(w, h, cx, cy)
+        far = 1 - smoothstep(-3.0, 3.0, y)
+        back.append(finish(value * far * 0.72, glow=0.5, soft=0.6, halo_px=4))
+        front.append(finish(value * (1 - far), glow=0.6, soft=0.6, halo_px=4))
+    save("smooth_wheel_back", back, (cx, cy), [48] * 10)
+    save("smooth_wheel_front", front, (cx, cy), [48] * 10)
+
+
+def scorch_moon():
+    """II · a meia-lua queimada no chão (a frente do anel, deitada): acende em
+    brasa, esfria em fuligem escura e some. Cinza baixo = tom mais escuro da
+    rampa, então o alfa é guardado à parte para a fuligem aparecer."""
+    w, h, cx, cy = 132, 20, 66, 6
+    x, y = grid(w, h, cx, cy)
+    radius, squash = 50.0, 0.12
+    yy = y / squash
+    r = np.hypot(x, yy)
+    arc = (yy >= -2) * np.exp(-((r - radius) / 7.0) ** 2)
+    rng = np.random.default_rng(71)
+    grain = blur(rng.uniform(0.6, 1.0, arc.shape).astype(np.float32), 1.5)
+    frames = []
+    steps = [(1.0, 1.0), (0.85, 1.0), (0.6, 1.0), (0.4, 0.95), (0.22, 0.9), (0.12, 0.85), (0.08, 0.7),
+             (0.06, 0.5), (0.05, 0.3), (0.04, 0.12)]
+    for glow_level, alpha_level in steps:
+        shape = blur(arc * grain, 0.8 * S)
+        gray = np.clip(shape * glow_level * 1.1, 0, 1)
+        alpha = np.clip(shape * 1.6, 0, 1) * alpha_level
+        rgba = np.zeros(gray.shape + (4,), np.uint8)
+        rgba[..., 0] = rgba[..., 1] = rgba[..., 2] = (gray * 255).astype(np.uint8)
+        rgba[..., 3] = (alpha * 255).astype(np.uint8)
+        frames.append(Image.fromarray(rgba, "RGBA"))
+    save("smooth_scorch_moon", frames, (cx, cy), [90, 110, 130, 150, 170, 190, 210, 230, 250, 270])
+
+
+def wheel_roll():
+    """II nível 3: roda de fogo em pé que rola pelo chão. O aro gira, o fogo
+    sai do aro e escorre para trás e para cima como uma bola de fogo
+    rolando (o jogo espelha quando ela vai para a esquerda). Braços curvos
+    no miolo dão o giro. 8 quadros que emendam (meia volta)."""
+    w, h, cx, cy = 76, 60, 46, 32
+    radius = 17.0
+    frames = []
+    for index in range(8):
+        x, y = grid(w, h, cx, cy)
+        r = np.hypot(x, y)
+        a = np.arctan2(y, x)
+        spin = index * np.pi / 8
+        out = r - radius
+        lick = tongues((a + spin) / (2 * np.pi), index, count=8, seed=81)
+        back = smoothstep(-0.4, 1.0, -np.cos(a)) * (0.7 + 0.3 * smoothstep(-1.0, 0.5, -np.sin(a)))
+        reach = 1.6 + (5.0 + 16.0 * lick) * back
+        band = np.exp(-(np.minimum(out, 0) / 4.0) ** 2) * np.exp(-(np.maximum(out, 0) / reach) ** 2)
+        rim = np.exp(-((out + 0.8) / 1.3) ** 2) * 1.35
+        arms = (0.5 + 0.5 * np.cos(3 * (a + spin) + r * 0.22)) ** 5 * (r < radius) * smoothstep(2.0, radius, r) * 0.75
+        hub = np.exp(-(r / 3.0) ** 2)
+        value = np.maximum.reduce([band * 0.85, rim, arms, hub])
+        frames.append(finish(value, glow=0.55, soft=0.6, halo_px=4))
+    save("smooth_wheel_roll", frames, (cx, cy), [45] * 8)
 
 
 def wave():

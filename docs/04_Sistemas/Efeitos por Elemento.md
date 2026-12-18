@@ -73,6 +73,7 @@ Pedido do Italo (2026-12-18): não copiar as formas do PixelLab; refazer cada go
 - **Base**: faísca de acerto (`smooth_star_s/m/l`, giro sorteado, tamanho pela força, aço sem elemento), cinza caindo depois de todo fogo (`AshFx`), brasa na silhueta dos rastros da lâmina.
 - **I · Corte de Passagem**: faixa de fogo presa ao herói no avanço (`CometFx`), fenda que abre em leque no corpo (`smooth_slit_fan`), X em cima de cada inimigo cortado.
 - **III · Sete Covas** (nível 2+): cada corte é um risco reto que fica aceso **em volta do inimigo** e preso ao corpo dele (`SheetFx.pin`; `smooth_cut_draw` → `smooth_cut_hold` → `smooth_cut_flare`). O 7º corte é um risco longo e reto (`smooth_iaido`, look `fire_iaido`) e todos rasgam juntos; 3 dos 6 viram vela de cova atrás dos atores. Cortes do meio = look `fire_nick_down/up` (no liso sem lua; no pixel a lua de antes). Entrada correndo = faixa do I (`fire_comet`).
+- **II · Meia-Lua**: roda de fogo em duas metades (`smooth_wheel_back` atrás dos atores, mais escura; `smooth_wheel_front` na frente), fagulhas para fora e a meia-lua queimada no chão que vira fuligem (`smooth_scorch_moon`, alfa à parte para a fuligem aparecer). Nível 3: a onda virou uma roda em pé que rola no chão (`smooth_wheel_roll`, desenhada em `StrikeArea._draw_wheel`), deixa o chão ardendo e estoura no fim. A área de acerto da onda NÃO mudou. `smooth_wave` ficou sem uso.
 - Captura com inimigo de verdade: `tools/tests/vfx_shots.gd -- skill_3 <pasta> 150 2 115 husk`.
 
 ## Próximos passos sugeridos
