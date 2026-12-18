@@ -68,6 +68,7 @@ static func spawn(from: Node2D, data: SkillStrike, aim: Vector2, final_damage: i
 	area.affliction = data.affliction
 	area.knockdown = data.knocks_down
 	area.launch = data.launch
+	area.juggle = data.juggle
 	area.displace = data.displace
 	# Acerto sem dano é só cenografia (risco no ar, chamas de enfeite).
 	if data.damage > 0 and not cosmetic:

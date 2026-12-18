@@ -20,6 +20,8 @@ func enter(msg: Dictionary = {}) -> void:
 func physics_update(delta: float) -> void:
 	if try_skill() or try_dodge() or try_jump():
 		return
+	if try_heavy():
+		return
 	if hero.input_buffer.consume(&"attack") and not hero.combo.is_empty() and try_attack(0):
 		return
 	if try_climb():

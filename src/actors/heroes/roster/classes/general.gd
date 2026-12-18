@@ -38,8 +38,8 @@ static func build() -> ClassData:
 	c.trail_color = Color(0.82, 0.9, 1.0)
 	c.ratings = {"dano": 3, "alcance": 3, "ritmo": 3, "defesa": 3, "controle": 3}
 	c.combo = [
-		HeroData.attack(&"slash_1", A1, 8, Vector3(0.10, 0.08, 0.22), 45.0, 80.0, 0.05, 0.2),
-		HeroData.attack(&"slash_2", A2, 10, Vector3(0.12, 0.08, 0.26), 50.0, 95.0, 0.06, 0.25),
+		HeroData.attack(&"slash_1", A1, 8, Vector3(0.10, 0.08, 0.22), 45.0, 80.0, 0.07, 0.2),
+		HeroData.attack(&"slash_2", A2, 10, Vector3(0.12, 0.08, 0.26), 50.0, 95.0, 0.08, 0.25),
 		HeroData.attack(&"heavy", A3, 18, Vector3(0.22, 0.10, 0.40), 85.0, 210.0, 0.12, 0.55, true),
 	]
 	# Nó "Quarto Golpe": depois do golpe pesado, um giro que varre em volta.
@@ -49,7 +49,13 @@ static func build() -> ClassData:
 	], true)
 	spin.lunge_speed = 30.0
 	c.combo_finishers = [spin]
+	# No chão o Z também segura no ar quem já está voando (o quique do martelo,
+	# o fim de um lançamento): é o que deixa emendar Z → Forte de novo.
+	for attack: AttackData in c.combo:
+		attack.juggle = 120.0
 	c.directionals = _directionals()
+	c.heavies = _heavies()
+	c.air_combo = _air_combo()
 	c.skills = [
 		SkillKit.ranked([_passing_cut(1), _passing_cut(2), _passing_cut(3)]),
 		SkillKit.ranked([_half_moon(1), _half_moon(2), _half_moon(3)]),
@@ -126,6 +132,86 @@ static func _awakened_pyre() -> SkillData:
 	var skill := SkillKit.skill(&"village_pyre_awakened", 4, "Pira da Vila (despertada)",
 		"Com as três brasas queimadas, ele crava a lâmina e a vila inteira volta a arder, até a sala toda queimar.", beats)
 	return SkillKit.stage(skill, 0.92, 1.0)
+
+
+## Botão Forte (V). Sai diferente conforme onde entra (estudo do MUGEN, ver
+## docs/04_Sistemas/Combate Aereo.md). Animações EMPRESTADAS de outros golpes
+## até o Italo aprovar o sistema; depois cada um ganha a sua no PixelLab.
+## - Forte sozinho: estocada pesada, arremessa para a frente e quica na parede.
+## - Z → Forte: lançador. O inimigo sobe; Pular (ou ↑) persegue no ar.
+## - Z Z → Forte: giro pesado, dois acertos; o segundo arremessa.
+## - Z Z Z → Forte (ou ↓ + Forte): crava; o inimigo quica no chão e sobe.
+## - ↑ + Forte: corte que sobe e leva os dois para o alto.
+## - Forte no ar: martelo; o inimigo bate no chão e quica (dá para emendar).
+## - ↑ + Forte no ar: corte que sobe de novo, uma vez por combo.
+## Números provisórios.
+static func _heavies() -> Dictionary[StringName, AttackData]:
+	var thrust := SkillKit.shot(&"heavy_thrust", RUN, Vector3(0.16, 0.10, 0.36), [
+		SkillKit.push(SkillKit.look(SkillKit.front(20, 18.0, 22.0, 220.0, true), &"cleave"), 560.0, true),
+	], true)
+	thrust.lunge_speed = 150.0
+	thrust.hitstop = 0.12
+	thrust.shake = 0.5
+	var launch := SkillKit.shot(&"launcher", UP, Vector3(0.10, 0.08, 0.32), [
+		SkillKit.fell(SkillKit.look(SkillKit.front(14, 14.0, 26.0, 60.0, true), &"rising"), 430.0),
+	], true)
+	launch.lunge_speed = 30.0
+	launch.jump_cancel = true
+	launch.hitstop = 0.10
+	var spin := SkillKit.shot(&"heavy_spin", SPIN, Vector3(0.08, 0.26, 0.30), [
+		SkillKit.around(8, 30.0, 60.0, false, &"", 0.02),
+		SkillKit.push(SkillKit.look(SkillKit.around(14, 36.0, 200.0, true, &"", 0.16), &"moon"), 480.0, true),
+	], true)
+	spin.lunge_speed = 40.0
+	spin.hitstop = 0.10
+	var slam := SkillKit.shot(&"heavy_slam", DOWN, Vector3(0.12, 0.08, 0.34), [
+		SkillKit.spike(SkillKit.front(18, 16.0, 26.0, 60.0, true), 520.0, 330.0),
+	], true)
+	slam.jump_cancel = true
+	slam.hitstop = 0.12
+	slam.shake = 0.45
+	var rise := SkillKit.shot(&"rise_cut", UP, Vector3(0.08, 0.10, 0.26), [
+		SkillKit.fell(SkillKit.look(SkillKit.front(13, 14.0, 26.0, 40.0, true), &"rising"), 360.0),
+	], true)
+	rise.lunge_speed = 30.0
+	rise.rise = 320.0
+	rise.jump_cancel = true
+	rise.hitstop = 0.09
+	var hammer := SkillKit.shot(&"air_hammer", A3, Vector3(0.10, 0.08, 0.30), [
+		# No ar, corte para baixo (o "cleave" racha o chão e ficaria flutuando).
+		SkillKit.spike(SkillKit.look(SkillKit.front(16, 14.0, 28.0, 40.0, true), &"slash"), 640.0, 230.0),
+	], true)
+	# O herói desce junto com o martelo: os dois chegam ao chão quase juntos
+	# e dá para emendar Z → Forte no quique.
+	hammer.rise = -360.0
+	hammer.hitstop = 0.12
+	hammer.shake = 0.45
+	var air_rise := SkillKit.shot(&"air_rise", UP, Vector3(0.07, 0.10, 0.24), [
+		SkillKit.fell(SkillKit.look(SkillKit.front(12, 14.0, 26.0, 40.0, true), &"rising"), 330.0),
+	], true)
+	air_rise.rise = 280.0
+	air_rise.jump_cancel = true
+	air_rise.hitstop = 0.09
+	return {
+		ClassData.HEAVY: thrust, ClassData.LAUNCH: launch, ClassData.HEAVY_SPIN: spin,
+		ClassData.HEAVY_SLAM: slam, ClassData.RISE: rise, ClassData.AIR_HEAVY: hammer, ClassData.AIR_RISE: air_rise,
+	}
+
+
+## Z no ar: três cortes que seguram o inimigo e o herói no alto (cada acerto
+## faz os dois pararem de cair e descerem devagar juntos). Acertou, Pular dá
+## um salto no ar (um por pulo) e a corrente recomeça. Animações emprestadas.
+static func _air_combo() -> Array[AttackData]:
+	var first := HeroData.attack(&"air_1", AIR, 7, Vector3(0.06, 0.07, 0.15), 20.0, 30.0, 0.07, 0.15)
+	var second := HeroData.attack(&"air_2", SIDE, 8, Vector3(0.06, 0.07, 0.17), 20.0, 30.0, 0.07, 0.18)
+	var third := HeroData.attack(&"air_3", UP, 10, Vector3(0.07, 0.08, 0.22), 20.0, 40.0, 0.09, 0.25)
+	for attack: AttackData in [first, second, third]:
+		attack.hang = 95.0
+		attack.juggle = 95.0
+		attack.jump_cancel = true
+	third.juggle = 150.0
+	third.hang = 120.0
+	return [first, second, third]
 
 
 ## Golpes direcionais: no meio (ou no fim) do combo, dois toques numa seta de

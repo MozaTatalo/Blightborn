@@ -215,6 +215,16 @@ var last_hit_crit: int = 0
 ## O último golpe derruba, e com quanto lança para cima (px/s; 0 = só o tombo).
 var last_hit_knockdown: bool = false
 var last_hit_launch: float = 0.0
+## Malabarismo do último golpe (px/s; ver [member Hitbox.juggle]).
+var last_hit_juggle: float = 0.0
+## Fração da gravidade que vale agora: no malabarismo ele cai mais devagar,
+## junto com o herói que o segura no ar.
+var gravity_scale: float = 1.0
+## Já quicou no chão neste malabarismo (o quique vale uma vez até cair de vez).
+var floor_bounced: bool = false
+## Sparring (Pátio de Treino): não procura ninguém nem ataca; só apanha e
+## reage (sobe, voa, quica). A vida fica por conta de quem o põe na cena.
+var sparring: bool = false
 ## Deslocamento do último golpe ([Displacement]), quem bateu e onde.
 var last_hit_displace: Displacement
 var last_hit_source: Node2D
@@ -338,6 +348,9 @@ func _ready() -> void:
 ## ainda não despistou. Com vários na sala, fica com o que notou até
 ## perdê-lo e então escolhe o mais perto.
 func has_target() -> bool:
+	if sparring:
+		alerted = false
+		return false
 	if is_instance_valid(_target) and (_is_dead(_target) or not _target.is_inside_tree()):
 		_target = null
 	if is_instance_valid(_target) and _target is Hero and (_target as Hero).unseen:
@@ -759,7 +772,7 @@ func velocity_toward(screen_dir: Vector2, speed: float) -> Vector2:
 ## Aplica a gravidade e move o corpo. Todo estado chama isto uma vez por
 ## quadro de física.
 func step(delta: float) -> void:
-	velocity.y = minf(velocity.y + gravity * delta, max_fall_speed)
+	velocity.y = minf(velocity.y + gravity * gravity_scale * delta, max_fall_speed)
 	move_and_slide()
 	if global_position.y > fall_floor:
 		global_position = home
@@ -901,6 +914,7 @@ func _on_hit_received(source_hitbox: Hitbox) -> void:
 	last_hit_crit = source_hitbox.crit_tier
 	last_hit_knockdown = source_hitbox.knockdown or source_hitbox.launch > 0.0
 	last_hit_launch = source_hitbox.launch
+	last_hit_juggle = source_hitbox.juggle
 	var source := source_hitbox.get_attacker() as Node2D
 	last_hit_displace = source_hitbox.displace
 	last_hit_source = source
@@ -954,7 +968,19 @@ func _on_damaged(amount: int, source: Node) -> void:
 	var state := state_machine.get_current_state_name()
 	var move := last_hit_displace
 	last_hit_displace = null
+	var juggle := last_hit_juggle
+	last_hit_juggle = 0.0
 	if _count_air_hit(state):
+		return
+	if state == &"Knockdown" and not _knocked_airborne() and not _air_free_hit():
+		# Caído no chão (ou levantando): apanha, mas nada o levanta de novo.
+		# É o que fecha o combo e impede repetir o lançador para sempre.
+		last_hit_knockdown = false
+		return
+	if juggle > 0.0 and move == null and not last_hit_knockdown and state == &"Knockdown":
+		# Golpe do combo aéreo num corpo que já está no ar: sobe de novo e
+		# cai devagar, acompanhando quem bate (ver docs/04_Sistemas/Combate Aereo.md).
+		state_machine.current_state.call(&"juggle", juggle, last_hit_source)
 		return
 	if move != null and move.moves(heft) and _displace(move):
 		last_hit_knockdown = false
@@ -997,14 +1023,14 @@ func _try_rage() -> bool:
 ## mais mexer no corpo: o limite estourou agora (ele despenca) ou já tinha
 ## estourado (apanha caindo, sem ser erguido de novo).
 func _count_air_hit(state: StringName) -> bool:
-	if last_hit_source_hitbox is StrikeArea and (last_hit_source_hitbox as StrikeArea).strike.air_free:
+	if _air_free_hit():
 		return false
 	if air_spent:
 		last_hit_knockdown = false
 		return true
 	if is_on_floor() and state != &"Held":
 		return false
-	if last_hit_source_hitbox is StrikeArea:
+	if last_hit_source_hitbox is StrikeArea and not last_hit_source_hitbox.basic:
 		air_load += AIR_LOAD_SKILL
 	else:
 		air_load += AIR_LOAD_HEAVY if last_hit_heavy else AIR_LOAD_LIGHT
@@ -1014,6 +1040,17 @@ func _count_air_hit(state: StringName) -> bool:
 	last_hit_knockdown = false
 	state_machine.transition_to(&"Knockdown", {"drop": true})
 	return true
+
+
+## O último acerto não conta no limite do ar (F despertado).
+func _air_free_hit() -> bool:
+	return last_hit_source_hitbox is StrikeArea and (last_hit_source_hitbox as StrikeArea).strike.air_free
+
+
+## Derrubado e ainda voando (não caído no chão).
+func _knocked_airborne() -> bool:
+	var current := state_machine.current_state
+	return current != null and current.has_method(&"is_airborne") and bool(current.call(&"is_airborne"))
 
 
 ## Pisou no chão fora de um tombo: o malabarismo acabou, a conta zera.
@@ -1040,7 +1077,7 @@ func _displace(move: Displacement) -> bool:
 			fling = Vector2(away * last_hit_knockback * 0.25, -move.force)
 		Displacement.Kind.SLAM:
 			fling = Vector2(0.0, move.force)
-	state_machine.transition_to(&"Knockdown", {"fling": fling, "bounce": move.bounce})
+	state_machine.transition_to(&"Knockdown", {"fling": fling, "bounce": move.bounce, "floor_bounce": move.floor_bounce})
 	return true
 
 

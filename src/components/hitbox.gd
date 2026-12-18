@@ -29,6 +29,11 @@ var knockdown: bool = false
 ## Golpe que lança para cima: velocidade vertical (px/s) dada a quem é
 ## atingido, que também cai derrubado. 0 = não lança.
 var launch: float = 0.0
+## Malabarismo: alvo que já está no ar sobe de novo a esta velocidade (px/s).
+var juggle: float = 0.0
+## O acerto é de um golpe do Z ou do Forte (combo básico): no limite de
+## golpes no ar conta como golpe, não como habilidade.
+var basic: bool = false
 ## Deslocamento que o golpe causa no alvo ([Displacement]) ou vazio.
 var displace: Displacement
 ## Quem bate, quando o hitbox não pertence à cena dele (projéteis, áreas de
@@ -105,7 +110,7 @@ func use_box(box: Rect2) -> void:
 func save_state() -> Dictionary:
 	return {
 		"active": _active, "damage": damage, "knockback": knockback, "heavy": heavy,
-		"affliction": affliction, "knockdown": knockdown, "launch": launch, "hit": _already_hit.duplicate(), "box": _box,
+		"affliction": affliction, "knockdown": knockdown, "launch": launch, "juggle": juggle, "hit": _already_hit.duplicate(), "box": _box,
 	}
 
 
@@ -116,6 +121,7 @@ func load_state(state: Dictionary) -> void:
 	affliction = state["affliction"]
 	knockdown = state.get("knockdown", false)
 	launch = state.get("launch", 0.0)
+	juggle = state.get("juggle", 0.0)
 	_already_hit.assign(state["hit"])
 	_active = state["active"]
 	_box = state.get("box", Rect2())

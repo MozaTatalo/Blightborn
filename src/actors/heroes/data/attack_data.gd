@@ -36,6 +36,18 @@ extends Resource
 ## Lança o inimigo para cima a esta velocidade (px/s); ele cai derrubado.
 @export var launch: float = 0.0
 
+@export_group("Combo aéreo")
+## Malabarismo: se quem apanha já está no ar, sobe de novo a esta velocidade
+## (px/s) e cai devagar junto com o herói. 0 = não segura no ar.
+## Ver docs/04_Sistemas/Combate Aereo.md.
+@export var juggle: float = 0.0
+## No ar, o herói que acerta este golpe para de cair e sobe a esta
+## velocidade (px/s): os dois ficam no alto juntos. 0 = segue a queda.
+@export var hang: float = 0.0
+## Acertou: "Pular" (ou ↑) cancela a recuperação num pulo de perseguição
+## (no chão) ou num salto no ar (uma vez por pulo).
+@export var jump_cancel: bool = false
+
 @export_group("Encenação de habilidade")
 ## Impulso vertical (px/s) no começo da fase ativa: positivo salta, negativo
 ## mergulha.

@@ -88,6 +88,8 @@ const EMOTE_ACTIONS: Array[StringName] = [&"emote_1", &"emote_2", &"emote_3", &"
 ## Invulnerabilidade (s) que sobra depois de ficar de pé.
 @export var getup_mercy: float = 0.35
 
+## Gravidade (fração) enquanto segura alguém no ar no combo aéreo.
+const AIR_COMBO_GRAVITY := 0.55
 ## Altura da lanterna sobre os pés (cena do herói).
 const LANTERN_Y := -28.0
 ## Segundos sem apanhar até a Recuperação de HP voltar a curar.
@@ -189,6 +191,28 @@ var grounded: bool = false
 
 ## Golpes direcionais da classe, já com os bônus (chaves de [ClassData]).
 var directionals: Dictionary[StringName, AttackData] = {}
+## Golpes do botão Forte (chaves [constant ClassData.HEAVY] a
+## [constant ClassData.AIR_RISE]) e a corrente do Z no ar. Ver
+## docs/04_Sistemas/Combate Aereo.md.
+var heavies: Dictionary[StringName, AttackData] = {}
+var air_combo: Array[AttackData] = []
+## O golpe em curso já acertou alguém: abre o cancelamento (próximo golpe
+## sem esperar a recuperação, pulo de perseguição). Errou, espera tudo.
+var swing_connected: bool = false
+## O golpe em curso aceita "cima" como pulo agora (cancelamento no acerto):
+## o estado Attack liga, [method tick] lê no passo seguinte.
+var jump_cancel_open: bool = false
+## Seta para cima/baixo segurada quando o Forte foi apertado ([constant TAP_UP],
+## [constant TAP_DOWN] ou 0): decide qual golpe forte sai.
+var heavy_aim: int = 0
+## Já saltou no ar cancelando um golpe neste pulo (um por pulo; volta ao pisar).
+var air_jump_spent: bool = false
+## Golpes fortes e lançadores já usados neste combo: cada um sai uma vez até
+## o herói voltar à guarda (parado ou andando no chão).
+var combo_spent: Array[StringName] = []
+## Fração da gravidade agora: no combo aéreo, depois de acertar, ele cai
+## devagar junto com quem está segurando no ar.
+var gravity_scale: float = 1.0
 ## Golpe direcional pedido neste passo, ou 0: -1/+1 são dois toques numa
 ## seta de lado; [constant TAP_UP]/[constant TAP_DOWN] são o ataque apertado
 ## segurando a seta para cima/baixo. Vale só neste passo: o estado Attack guarda.
@@ -276,7 +300,8 @@ func _ready() -> void:
 	hitbox.hit_landed.connect(_on_hit_landed)
 	attack_started.connect(func(_attack: AttackData) -> void:
 		_heated_swing = false
-		_mana_hits = 0)
+		_mana_hits = 0
+		swing_connected = false)
 	perfect_dodge.connect(func() -> void: signature.flash())
 	signature.changed.connect(func() -> void: feedback.signature_changed(signature.whole() > 0))
 	hurtbox.hit_evaded.connect(_on_hit_evaded)
@@ -317,7 +342,7 @@ func tick(next: HeroInput, delta: float) -> void:
 	# da escada só se sai pulando com "Pular", o Espaço). Se o jogador puser a
 	# mesma tecla nas duas ações, ali ela vale como ↑, não como pulo.
 	var state := state_machine.get_current_state_name()
-	var up_busy := state == &"Attack" or state == &"Climb" or state == &"ClimbTop"
+	var up_busy := (state == &"Attack" and not jump_cancel_open) or state == &"Climb" or state == &"ClimbTop"
 	if pressed & HeroInput.UP and up_busy:
 		pressed &= ~HeroInput.JUMP
 	for action: StringName in HeroInput.PRESS_ACTIONS:
@@ -334,6 +359,11 @@ func tick(next: HeroInput, delta: float) -> void:
 	# Cima e baixo não são dois toques: é a seta segurada na hora do ataque.
 	if pressed & HeroInput.ATTACK and held_directional() != 0:
 		directional_tap = held_directional()
+	if pressed & HeroInput.HEAVY:
+		heavy_aim = held_directional()
+		if heavy_aim != 0:
+			# Seta + Forte é golpe, não pulo.
+			input_buffer.consume(&"jump")
 	_tick_timers(delta)
 	state_machine.physics_step(delta)
 	_tick_strikes(delta)
@@ -360,10 +390,16 @@ func _tick_regen(delta: float) -> void:
 func _tick_timers(delta: float) -> void:
 	if grounded:
 		dive_spent = false
+		air_jump_spent = false
 	# A corrida dura enquanto a direção dos dois toques continuar apertada.
 	if _sprint_side != 0 and signf(get_move_input().x) != float(_sprint_side):
 		_sprint_side = 0
 	_dodge_cooldown_left = maxf(_dodge_cooldown_left - delta, 0.0)
+	# A queda lenta do combo aéreo só vale no meio dos golpes, no ar.
+	if grounded or state_machine.get_current_state_name() != &"Attack":
+		gravity_scale = 1.0
+	if state_machine.get_current_state_name() != &"Attack":
+		jump_cancel_open = false
 	_tick_regen(delta)
 	for index: int in _skill_cooldowns.size():
 		_skill_cooldowns[index] = maxf(_skill_cooldowns[index] - delta, 0.0)
@@ -487,7 +523,7 @@ func _apply_lift() -> void:
 ## quadro de física. [param with_gravity] falso = voo reto (esquiva).
 func step(delta: float, with_gravity: bool = true) -> void:
 	if with_gravity:
-		velocity.y = minf(velocity.y + gravity * delta, max_fall_speed)
+		velocity.y = minf(velocity.y + gravity * gravity_scale * delta, max_fall_speed)
 	steer_stairs()
 	move_and_slide()
 	grounded = is_on_floor()
@@ -763,6 +799,10 @@ func _apply_data() -> void:
 	directionals.clear()
 	for key: StringName in c.directionals:
 		directionals[key] = c.directionals[key]
+	heavies.clear()
+	for key: StringName in c.heavies:
+		heavies[key] = c.heavies[key]
+	air_combo.assign(c.air_combo)
 	if signature.data != c.signature:
 		signature.setup(c.signature)
 	refresh_signature_slots()
@@ -789,10 +829,32 @@ func _build_combo(source: ClassData) -> Array[AttackData]:
 	return attacks
 
 
+## Golpe do combo básico: Z no chão e no ar, direcionais e o botão Forte.
+## Enche a mana e aquece a assinatura; habilidade não.
+func is_basic_attack(attack: AttackData) -> bool:
+	return attack != null and (attack in combo or attack in directionals.values() \
+		or attack in heavies.values() or attack in air_combo)
+
+
+## Golpe do combo ([param key] de [ClassData]) já usado neste combo?
+func combo_has_spent(key: StringName) -> bool:
+	return key in combo_spent
+
+
+func spend_in_combo(key: StringName) -> void:
+	if key not in combo_spent:
+		combo_spent.append(key)
+
+
+## O combo acabou (o herói voltou à guarda): tudo pode sair de novo.
+func reset_combo() -> void:
+	combo_spent.clear()
+
+
 ## O golpe é do Z (combo, direcionais, Z segurado): usa o Dano de Ataque.
 ## Senão é batida de uma das 4 habilidades: Dano Especial.
 func _is_z_attack(attack: AttackData) -> bool:
-	if attack in combo or attack in directionals.values():
+	if is_basic_attack(attack):
 		return true
 	if signature.data == null:
 		return false
@@ -805,12 +867,13 @@ func _is_z_attack(attack: AttackData) -> bool:
 func _spawn_strike(attack: AttackData, strike: SkillStrike, animation: StringName = &"") -> void:
 	if health.is_dead or replaying or not spawns_strikes:
 		return
-	var basic := attack in combo or attack in directionals.values()
+	var basic := is_basic_attack(attack)
 	var mult := stats.attack_scale() if _is_z_attack(attack) else stats.special_scale()
 	if animation == &"":
 		animation = attack.animation
 	var area := StrikeArea.spawn(self, strike, facing, roundi(strike.damage * mult * signature.damage_mult()),
 		strike.knockback, hero_class.trail_color, false, strike_box(animation))
+	area.basic = basic
 	area.set_crit(stats.crit_chance(), stats.crit_damage())
 	# Só o combo básico enche a mana; habilidade não se paga sozinha.
 	var feeds_mana := basic
@@ -841,6 +904,8 @@ func save_state() -> Dictionary:
 		"mercy": _mercy_left, "coyote": _coyote_left, "drop": _drop_left, "on_stair": _on_stair, "ladder_block": _ladder_block,
 		"signature": signature.save_state(), "heated_swing": _heated_swing, "mana_hits": _mana_hits, "dive_spent": dive_spent,
 		"current_attack": current_attack, "unstoppable": unstoppable,
+		"swing_connected": swing_connected, "jump_cancel_open": jump_cancel_open, "heavy_aim": heavy_aim,
+		"air_jump_spent": air_jump_spent, "combo_spent": combo_spent.duplicate(), "gravity_scale": gravity_scale,
 		"perfect_dodge_awarded": perfect_dodge_awarded,
 		"lift": lift, "lift_speed": lift_speed,
 		"pending_strikes": _pending_strikes.duplicate(true),
@@ -877,6 +942,12 @@ func load_state(state: Dictionary) -> void:
 	_mana_hits = state.get("mana_hits", 0)
 	dive_spent = state.get("dive_spent", false)
 	current_attack = state["current_attack"]
+	swing_connected = state.get("swing_connected", false)
+	jump_cancel_open = state.get("jump_cancel_open", false)
+	heavy_aim = state.get("heavy_aim", 0)
+	air_jump_spent = state.get("air_jump_spent", false)
+	combo_spent.assign(state.get("combo_spent", []))
+	gravity_scale = state.get("gravity_scale", 1.0)
 	unstoppable = state["unstoppable"]
 	perfect_dodge_awarded = state["perfect_dodge_awarded"]
 	lift = state.get("lift", 0.0)
@@ -924,6 +995,7 @@ func _on_leveled_up(hero_id: StringName, level: int) -> void:
 func _on_hit_landed(_hurtbox: Hurtbox) -> void:
 	if current_attack == null:
 		return
+	_confirm_swing(current_attack)
 	feedback.hit_landed(current_attack.hitstop, current_attack.shake, current_attack.heavy, _hurtbox.get_parent())
 	# A mana vem do peso do golpe, não do dano final: subir de nível ou dar
 	# crítico não enche a barra mais rápido (só o Ganho de Mana faz isso).
@@ -932,10 +1004,22 @@ func _on_hit_landed(_hurtbox: Hurtbox) -> void:
 
 
 func _on_strike_landed(_hurtbox: Hurtbox, area: StrikeArea, feeds_mana: bool) -> void:
+	if feeds_mana and current_attack != null and current_attack.strikes.has(area.strike):
+		_confirm_swing(current_attack)
 	feedback.hit_landed(area.strike.hitstop, area.strike.shake, area.strike.heavy, _hurtbox.get_parent())
 	if feeds_mana:
 		_gain_swing_mana(area.strike.damage)
 		_heat_signature(current_attack)
+
+
+## O golpe em curso acertou: abre o cancelamento e, no ar, segura o herói no
+## alto (ele para de cair e cai devagar junto com quem apanha).
+func _confirm_swing(attack: AttackData) -> void:
+	var first := not swing_connected
+	swing_connected = true
+	if first and not grounded and attack.hang > 0.0:
+		velocity.y = minf(velocity.y, -attack.hang)
+		gravity_scale = AIR_COMBO_GRAVITY
 
 
 ## Mana de um alvo acertado pelo golpe em curso: só os
@@ -950,11 +1034,12 @@ func _gain_swing_mana(weight: int) -> void:
 ## Golpe do combo básico acertou: aquece a assinatura uma vez por golpe. O
 ## fecho (último do combo e os direcionais para cima e para baixo) vale mais.
 func _heat_signature(attack: AttackData) -> void:
-	if attack == null or _heated_swing or not (attack in combo or attack in directionals.values()):
+	if attack == null or _heated_swing or not is_basic_attack(attack):
 		return
 	_heated_swing = true
 	var finisher: bool = (not combo.is_empty() and attack == combo.back()) or attack in [
-		directionals.get(ClassData.UP), directionals.get(ClassData.DOWN), directionals.get(ClassData.DOWN_AIR)]
+		directionals.get(ClassData.UP), directionals.get(ClassData.DOWN), directionals.get(ClassData.DOWN_AIR)] \
+		or attack in heavies.values()
 	signature.heat(finisher, gains_mana)
 
 

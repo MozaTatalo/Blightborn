@@ -35,6 +35,14 @@ func is_buffered(action: StringName) -> bool:
 	return _ticks_left.has(action)
 
 
+## Passos de física desde o aperto de [param action] (0 no próprio passo);
+## -1 se não está no buffer.
+func age(action: StringName) -> int:
+	if not _ticks_left.has(action):
+		return -1
+	return roundi(buffer_window * Engine.physics_ticks_per_second) + 1 - _ticks_left[action]
+
+
 ## Consome a ação: retorna [code]true[/code] uma única vez por aperto.
 func consume(action: StringName) -> bool:
 	if is_buffered(action):

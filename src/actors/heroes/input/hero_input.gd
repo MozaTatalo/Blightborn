@@ -31,10 +31,13 @@ const EMOTE_4 := 16384
 const EMOTE_5 := 32768
 ## "Cima" como direcional (segurar ao atacar: corte que sobe; escada). O pulo tem o botão dele.
 const UP := 65536
+## Golpe forte (botão próprio, V de fábrica). Sozinho, no meio do combo e no
+## ar cada um sai diferente (ver docs/04_Sistemas/Combate Aereo.md).
+const HEAVY := 131072
 
 ## Botões que valem pelo aperto (entram no [InputBuffer]), com a ação do mapa de teclas.
 const PRESS_ACTIONS: Dictionary[StringName, int] = {
-	&"jump": JUMP, &"attack": ATTACK, &"dodge": DODGE,
+	&"jump": JUMP, &"attack": ATTACK, &"heavy": HEAVY, &"dodge": DODGE,
 	&"skill_1": SKILL_1, &"skill_2": SKILL_2, &"skill_3": SKILL_3, &"skill_4": SKILL_4,
 	&"emote_1": EMOTE_1, &"emote_2": EMOTE_2, &"emote_3": EMOTE_3, &"emote_4": EMOTE_4, &"emote_5": EMOTE_5,
 }

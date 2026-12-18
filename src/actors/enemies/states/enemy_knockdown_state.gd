@@ -19,12 +19,20 @@ const LAUNCH_BACK_FACTOR := 0.25
 const MIN_AIR := 0.08
 ## Fração da velocidade que sobra depois de quicar na parede.
 const BOUNCE_FACTOR := 0.5
+## Malabarismo (golpe com [member Hitbox.juggle] no ar): gravidade enquanto
+## ele está sendo segurado no alto, e quanto ele acompanha o lado de quem bate.
+## Ver docs/04_Sistemas/Combate Aereo.md. Números provisórios.
+const JUGGLE_GRAVITY := 0.55
+const JUGGLE_FOLLOW := 0.9
+const JUGGLE_PUSH := 12.0
 
 var _phase: Phase = Phase.AIR
 var _time: float = 0.0
 ## Bate na parede e volta (uma vez), com esta velocidade de lado.
 var _bounce: bool = false
 var _fly_speed: float = 0.0
+## Quica no chão ao cair (px/s para cima), uma vez; 0 = fica caído.
+var _floor_bounce: float = 0.0
 
 
 ## msg (tudo opcional; vem de um [Displacement], ver [method Enemy._displace]):
@@ -46,6 +54,8 @@ func enter(msg: Dictionary = {}) -> void:
 		enemy.velocity = Vector2(back * push, -(launch if launch > 0.0 else enemy.knockdown_pop))
 	enemy.last_hit_launch = 0.0
 	_bounce = msg.get("bounce", false)
+	_floor_bounce = float(msg.get("floor_bounce", 0.0))
+	enemy.gravity_scale = 1.0
 	_fly_speed = enemy.velocity.x
 	_phase = Phase.AIR
 	_time = 0.0
@@ -63,9 +73,23 @@ func physics_update(delta: float) -> void:
 				enemy.velocity = Vector2(-_fly_speed * BOUNCE_FACTOR, minf(enemy.velocity.y, -enemy.knockdown_pop * 0.6))
 				Vfx.dust(enemy.global_position + SideView.CHEST, 5)
 				Sfx.play(&"knockdown", -8.0)
-			if _time >= MIN_AIR and enemy.is_on_floor():
+			if _time >= MIN_AIR and enemy.is_on_floor() and _floor_bounce > 0.0 and not enemy.floor_bounced and not enemy.air_spent:
+				# Martelo: bate no chão e quica de volta, uma vez; a conta do
+				# ar continua (o quique não é cair de vez).
+				enemy.floor_bounced = true
+				enemy.velocity = Vector2(enemy.velocity.x * 0.4, -_floor_bounce)
+				enemy.gravity_scale = JUGGLE_GRAVITY
+				_floor_bounce = 0.0
+				_time = 0.0
+				enemy.play_animation(&"knockdown_air")
+				Vfx.dust(enemy.global_position, 8)
+				GameFeel.shake(0.35)
+				EnemySounds.play(enemy, &"knockdown")
+			elif _time >= MIN_AIR and enemy.is_on_floor():
 				# Caiu: a conta de golpes no ar zera (ver Enemy.air_limit).
 				enemy.air_load = 0.0
+				enemy.floor_bounced = false
+				enemy.gravity_scale = 1.0
 				_phase = Phase.DOWN
 				_time = 0.0
 				enemy.play_animation(&"knockdown")
@@ -89,3 +113,23 @@ func physics_update(delta: float) -> void:
 
 func exit() -> void:
 	enemy.hurtbox.set_invulnerable(&"air_limit", false)
+	enemy.gravity_scale = 1.0
+
+
+## Ainda voando (não caído no chão nem levantando).
+func is_airborne() -> bool:
+	return _phase == Phase.AIR
+
+
+## Golpe do combo aéreo: sobe de novo a [param pop] px/s, perto de quem bate
+## ([param source]), e passa a cair devagar. A animação não recomeça.
+func juggle(pop: float, source: Node2D) -> void:
+	if _phase != Phase.AIR:
+		return
+	var side := signf(enemy.last_hit_direction.x)
+	var follow := 0.0
+	if source is CharacterBody2D:
+		follow = (source as CharacterBody2D).velocity.x * JUGGLE_FOLLOW
+	enemy.velocity = Vector2(follow + side * JUGGLE_PUSH, -pop)
+	enemy.gravity_scale = JUGGLE_GRAVITY
+	_fly_speed = enemy.velocity.x
