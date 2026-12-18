@@ -364,6 +364,34 @@
         6
       ],
       "beat": true
+    },
+    "attack_spin": {
+      "phases": [
+        3,
+        6,
+        3
+      ]
+    },
+    "attack_rise": {
+      "phases": [
+        3,
+        3,
+        5
+      ]
+    },
+    "attack_stake": {
+      "phases": [
+        3,
+        1,
+        7
+      ]
+    },
+    "attack_air_1": {
+      "phases": [
+        2,
+        1,
+        6
+      ]
     }
   }
 }

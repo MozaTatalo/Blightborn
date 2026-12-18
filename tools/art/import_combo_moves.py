@@ -27,8 +27,9 @@ from common import ROOT
 
 TARGET = ROOT / "art_src" / "heroes" / "wanderer"
 RAW = ROOT / "tools" / "art" / "pixellab_raw" / "combo_moves"
-#: animação do jogo -> (pasta bruta, quadros usados, fases [preparo, golpe, volta], pés no chão)
-ANIMATIONS: dict[str, tuple[str, list[int], list[int], bool]] = {
+#: animação do jogo -> (pasta bruta, quadros usados, fases [preparo, golpe, volta], pés no chão).
+#: Pés no chão: True/False, ou os quadros (da animação) que estão no chão, quando só parte dela é no ar.
+ANIMATIONS: dict[str, tuple[str, list[int], list[int], bool | range]] = {
     # Estocada (Forte sozinho): arma a espada no ombro e estoca reto.
     "attack_thrust": ("heavy_thrust_b", [1, 2, 3, 4, 5, 6, 7, 8], [2, 2, 4], True),
     # Lançador (Z → Forte): agacha e sobe a lâmina do chão até acima da cabeça.
@@ -46,6 +47,19 @@ ANIMATIONS: dict[str, tuple[str, list[int], list[int], bool]] = {
     "attack_hammer": ("air_hammer", [2, 3, 4, 5, 6, 7, 8], [3, 2, 2], False),
     # Relançar (↑ + Forte no ar): corte que sobe.
     "attack_air_rise": ("air_rise", [1, 2, 3, 4, 6, 8], [1, 2, 3], False),
+    # --- Golpes que usavam animação emprestada (16 quadros, regra de fluidez) ---
+    # Giro (Z Z → Forte): arma torcendo o tronco, dá a volta inteira com a
+    # lâmina na altura do peito e sai do giro num segundo corte largo.
+    "attack_spin": ("heavy_spin", [2, 4, 6, 7, 8, 10, 11, 12, 13, 14, 15, 16], [3, 6, 3], True),
+    # Corte que sobe (↑ + Forte): agacha, sobe rasgando do chão até acima da
+    # cabeça e fica esticado no ar (o resto da volta é a pose de ar do jogo).
+    "attack_rise": ("heavy_rise", [2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13], [3, 3, 5], range(0, 5)),
+    # Estaca (↓ + Forte no ar): vira a lâmina para baixo no ar; a queda é a
+    # pose attack_down_air; do pouso em diante, cravado de joelho e levanta.
+    "attack_stake": ("air_stake", [1, 2, 3, 7, 8, 9, 10, 12, 14, 15, 16], [3, 1, 7], range(3, 11)),
+    # 1º corte no ar (Z no ar): arma atrás do ombro, corta de lado e volta à
+    # pose de ar, onde o 2º corte (e ele mesmo, depois do salto) começa.
+    "attack_air_1": ("air_1", [2, 4, 6, 7, 8, 9, 11, 13, 16], [2, 1, 6], False),
     # --- Peças de combo (docs/04_Sistemas/Habilidades no Combo.md) ---
     # 2ª leva, 16 quadros por golpe (pastas _f): mais desenhos intermediários e
     # um corte emendando no outro (o Italo achou a 1ª com cara de "slides").
@@ -86,7 +100,7 @@ def main() -> None:
         lowest = []
         for index, frame in enumerate(frames):
             image = Image.open(RAW / source / f"{frame:02d}.png").convert("RGBA")
-            if grounded:
+            if grounded is True or (not isinstance(grounded, bool) and index in grounded):
                 image = _grounded(image)
             image.save(folder / f"{index:02d}.png")
             rows = np.nonzero(np.array(image)[..., 3].max(axis=1) > 40)[0]

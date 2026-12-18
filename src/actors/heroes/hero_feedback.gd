@@ -9,8 +9,14 @@ extends RefCounted
 ## - o herói dos outros jogadores, que não roda a lógica, pode disparar
 ##   os mesmos efeitos a partir do que o servidor manda.
 
-## Pausa dramática (s reais) na entrada da suprema.
-const ULTIMATE_FREEZE := 0.32
+## Parada da suprema (s reais): o cenário apaga, todo mundo congela no
+## desenho e o clarão abre na lâmina antes de o golpe começar. Cabe dentro
+## da carga da suprema, então não alonga nem atrasa o golpe.
+const ULTIMATE_PAUSE := 0.42
+## Tranco de zoom durante a parada.
+const ULTIMATE_PUNCH := 1.3
+## Onde nasce o clarão da parada, a partir do peito (x para a frente).
+const ULTIMATE_STAR := Vector2(20.0, -22.0)
 
 ## Calado: a lógica roda, mas nenhum efeito sai.
 var muted: bool = false
@@ -119,18 +125,48 @@ func skill_cast(skill: SkillData) -> void:
 	if muted:
 		return
 	if skill.is_ultimate():
-		GameFeel.hitstop(ULTIMATE_FREEZE)
-		GameFeel.shake(0.5)
+		_ultimate_pause()
 	# Som nenhum aqui: cada efeito da habilidade toca o seu na hora em que
 	# aparece (ver SkillSounds), sincronizado com o golpe.
-	var element := _element() if skill.ablaze else &""
-	Vfx.cast(_hero.global_position, PyreFx.FLAME if skill.ablaze else _hero.hero_class.trail_color, skill.tier, element)
+	var fiery := _fiery(skill)
+	var element := _element() if fiery else &""
+	Vfx.cast(_hero.global_position, PyreFx.FLAME if fiery else _hero.hero_class.trail_color, skill.tier, element)
 	if skill.ablaze:
 		Vfx.embers(_hero.global_position + SideView.CHEST, 8, element)
 	if skill.dim > 0.0:
 		Vfx.dim(_hero, skill.dim, skill.total_duration())
 	if skill.zoom != 1.0:
 		GameFeel.focus(skill.zoom, skill.total_duration())
+
+
+## A habilidade é de fogo: a lâmina acende nela ou alguma batida carrega fogo
+## (a Pira da Vila). Sem isso a concentração dela saía sem a cor do elemento,
+## em riscos cinza.
+func _fiery(skill: SkillData) -> bool:
+	if skill.ablaze:
+		return true
+	for beat: AttackData in skill.beats:
+		if beat.charge == &"fire" or beat.charge == &"embers":
+			return true
+	return false
+
+
+## A parada da suprema. O clarão todo mundo vê; apagar a tela, congelar os
+## desenhos e o tranco de zoom só para quem soltou (numa sala cheia, a
+## suprema dos outros não pode parar a minha tela).
+func _ultimate_pause() -> void:
+	# O clarão nasce na lâmina erguida, à frente e acima do peito, para não
+	# tampar o corpo dele (a pose de carga não tem lâmina medida).
+	var side := -1.0 if _hero.facing.x < 0.0 else 1.0
+	var at := _hero.global_position + SideView.CHEST + Vector2(ULTIMATE_STAR.x * side, ULTIMATE_STAR.y)
+	var mine := _hero.local_control
+	Vfx.superpause(_hero, at, ULTIMATE_PAUSE, _element(), mine)
+	# O som da parada vem da 14ª leva; enquanto não chega, ela é muda.
+	if Sfx.has_sound(&"super_flash"):
+		Sfx.play(&"super_flash", -4.0)
+	if mine:
+		GameFeel.superpause(ULTIMATE_PAUSE, _hero)
+		GameFeel.punch(ULTIMATE_PUNCH, ULTIMATE_PAUSE)
 
 
 ## Emendar: o herói se desfez em cinza em [param from] e reapareceu em [param to].

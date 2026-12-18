@@ -8,7 +8,7 @@
 		98
 	],
 	"directions": 1,
-	"columns": 451,
+	"columns": 494,
 	"animations": {
 		"idle": {
 			"start": 0,
@@ -103,8 +103,19 @@
 				3
 			]
 		},
-		"attack_air_2": {
+		"attack_air_1": {
 			"start": 72,
+			"count": 9,
+			"fps": 8,
+			"loop": false,
+			"phases": [
+				2,
+				1,
+				6
+			]
+		},
+		"attack_air_2": {
+			"start": 81,
 			"count": 4,
 			"fps": 8,
 			"loop": false,
@@ -115,7 +126,7 @@
 			]
 		},
 		"attack_air_3": {
-			"start": 76,
+			"start": 85,
 			"count": 6,
 			"fps": 8,
 			"loop": false,
@@ -126,7 +137,7 @@
 			]
 		},
 		"attack_air_rise": {
-			"start": 82,
+			"start": 91,
 			"count": 6,
 			"fps": 8,
 			"loop": false,
@@ -137,7 +148,7 @@
 			]
 		},
 		"attack_dive": {
-			"start": 88,
+			"start": 97,
 			"count": 9,
 			"fps": 8,
 			"loop": false,
@@ -148,7 +159,7 @@
 			]
 		},
 		"attack_down": {
-			"start": 97,
+			"start": 106,
 			"count": 8,
 			"fps": 8,
 			"loop": false,
@@ -159,13 +170,13 @@
 			]
 		},
 		"attack_down_air": {
-			"start": 105,
+			"start": 114,
 			"count": 4,
 			"fps": 8,
 			"loop": false
 		},
 		"attack_hammer": {
-			"start": 109,
+			"start": 118,
 			"count": 7,
 			"fps": 8,
 			"loop": false,
@@ -176,7 +187,7 @@
 			]
 		},
 		"attack_launch": {
-			"start": 116,
+			"start": 125,
 			"count": 8,
 			"fps": 8,
 			"loop": false,
@@ -187,7 +198,7 @@
 			]
 		},
 		"attack_riposte": {
-			"start": 124,
+			"start": 133,
 			"count": 6,
 			"fps": 8,
 			"loop": false,
@@ -197,8 +208,19 @@
 				3
 			]
 		},
+		"attack_rise": {
+			"start": 139,
+			"count": 11,
+			"fps": 8,
+			"loop": false,
+			"phases": [
+				3,
+				3,
+				5
+			]
+		},
 		"attack_run": {
-			"start": 130,
+			"start": 150,
 			"count": 8,
 			"fps": 8,
 			"loop": false,
@@ -209,7 +231,7 @@
 			]
 		},
 		"attack_side": {
-			"start": 138,
+			"start": 158,
 			"count": 8,
 			"fps": 8,
 			"loop": false,
@@ -220,7 +242,7 @@
 			]
 		},
 		"attack_slam": {
-			"start": 146,
+			"start": 166,
 			"count": 8,
 			"fps": 8,
 			"loop": false,
@@ -230,8 +252,30 @@
 				4
 			]
 		},
+		"attack_spin": {
+			"start": 174,
+			"count": 12,
+			"fps": 8,
+			"loop": false,
+			"phases": [
+				3,
+				6,
+				3
+			]
+		},
+		"attack_stake": {
+			"start": 186,
+			"count": 11,
+			"fps": 8,
+			"loop": false,
+			"phases": [
+				3,
+				1,
+				7
+			]
+		},
 		"attack_sweep": {
-			"start": 154,
+			"start": 197,
 			"count": 7,
 			"fps": 8,
 			"loop": false,
@@ -242,7 +286,7 @@
 			]
 		},
 		"attack_thrust": {
-			"start": 161,
+			"start": 204,
 			"count": 8,
 			"fps": 8,
 			"loop": false,
@@ -253,7 +297,7 @@
 			]
 		},
 		"attack_up": {
-			"start": 169,
+			"start": 212,
 			"count": 8,
 			"fps": 8,
 			"loop": false,
@@ -264,115 +308,115 @@
 			]
 		},
 		"climb": {
-			"start": 177,
+			"start": 220,
 			"count": 8,
 			"fps": 10,
 			"loop": true
 		},
 		"climb_top": {
-			"start": 185,
+			"start": 228,
 			"count": 7,
 			"fps": 12,
 			"loop": false
 		},
 		"climb_top_down": {
-			"start": 192,
+			"start": 235,
 			"count": 7,
 			"fps": 12,
 			"loop": false
 		},
 		"dive_fall": {
-			"start": 199,
+			"start": 242,
 			"count": 4,
 			"fps": 12,
 			"loop": true
 		},
 		"dive_land": {
-			"start": 203,
+			"start": 246,
 			"count": 6,
 			"fps": 18,
 			"loop": false
 		},
 		"emote_guard": {
-			"start": 209,
+			"start": 252,
 			"count": 8,
 			"fps": 6,
 			"loop": true
 		},
 		"emote_guard_in": {
-			"start": 217,
+			"start": 260,
 			"count": 8,
 			"fps": 12,
 			"loop": false
 		},
 		"emote_inspect": {
-			"start": 225,
+			"start": 268,
 			"count": 14,
 			"fps": 6,
 			"loop": false
 		},
 		"emote_map": {
-			"start": 239,
+			"start": 282,
 			"count": 8,
 			"fps": 5,
 			"loop": true
 		},
 		"emote_map_in": {
-			"start": 247,
+			"start": 290,
 			"count": 11,
 			"fps": 10,
 			"loop": false
 		},
 		"emote_sit": {
-			"start": 258,
+			"start": 301,
 			"count": 8,
 			"fps": 5,
 			"loop": true
 		},
 		"emote_sit_in": {
-			"start": 266,
+			"start": 309,
 			"count": 8,
 			"fps": 10,
 			"loop": false
 		},
 		"fall": {
-			"start": 274,
+			"start": 317,
 			"count": 8,
 			"fps": 12,
 			"loop": true
 		},
 		"getup": {
-			"start": 282,
+			"start": 325,
 			"count": 8,
 			"fps": 8,
 			"loop": false
 		},
 		"hanged": {
-			"start": 290,
+			"start": 333,
 			"count": 8,
 			"fps": 8,
 			"loop": true
 		},
 		"hanged_cut": {
-			"start": 298,
+			"start": 341,
 			"count": 6,
 			"fps": 20,
 			"loop": false
 		},
 		"knockdown": {
-			"start": 304,
+			"start": 347,
 			"count": 3,
 			"fps": 12,
 			"loop": false
 		},
 		"knockdown_air": {
-			"start": 307,
+			"start": 350,
 			"count": 3,
 			"fps": 12,
 			"loop": false
 		},
 		"skill_ash_step": {
-			"start": 310,
+			"start": 353,
 			"count": 13,
 			"fps": 8,
 			"loop": false,
@@ -384,7 +428,7 @@
 			"beat": true
 		},
 		"skill_ash_step_air": {
-			"start": 323,
+			"start": 366,
 			"count": 10,
 			"fps": 8,
 			"loop": false,
@@ -396,7 +440,7 @@
 			"beat": true
 		},
 		"skill_awaken": {
-			"start": 333,
+			"start": 376,
 			"count": 4,
 			"fps": 8,
 			"loop": false,
@@ -407,7 +451,7 @@
 			]
 		},
 		"skill_backdraft": {
-			"start": 337,
+			"start": 380,
 			"count": 15,
 			"fps": 8,
 			"loop": false,
@@ -419,7 +463,7 @@
 			"beat": true
 		},
 		"skill_backdraft_air": {
-			"start": 352,
+			"start": 395,
 			"count": 13,
 			"fps": 8,
 			"loop": false,
@@ -431,7 +475,7 @@
 			"beat": true
 		},
 		"skill_charge": {
-			"start": 365,
+			"start": 408,
 			"count": 8,
 			"fps": 8,
 			"loop": false,
@@ -442,7 +486,7 @@
 			]
 		},
 		"skill_finale": {
-			"start": 373,
+			"start": 416,
 			"count": 7,
 			"fps": 8,
 			"loop": false,
@@ -453,7 +497,7 @@
 			]
 		},
 		"skill_graves_cut_a": {
-			"start": 380,
+			"start": 423,
 			"count": 6,
 			"fps": 8,
 			"loop": false,
@@ -465,7 +509,7 @@
 			"beat": true
 		},
 		"skill_graves_cut_air_a": {
-			"start": 386,
+			"start": 429,
 			"count": 5,
 			"fps": 8,
 			"loop": false,
@@ -477,7 +521,7 @@
 			"beat": true
 		},
 		"skill_graves_cut_air_b": {
-			"start": 391,
+			"start": 434,
 			"count": 5,
 			"fps": 8,
 			"loop": false,
@@ -489,7 +533,7 @@
 			"beat": true
 		},
 		"skill_graves_cut_b": {
-			"start": 396,
+			"start": 439,
 			"count": 6,
 			"fps": 8,
 			"loop": false,
@@ -501,7 +545,7 @@
 			"beat": true
 		},
 		"skill_graves_end": {
-			"start": 402,
+			"start": 445,
 			"count": 12,
 			"fps": 8,
 			"loop": false,
@@ -513,7 +557,7 @@
 			"beat": true
 		},
 		"skill_plunge": {
-			"start": 414,
+			"start": 457,
 			"count": 6,
 			"fps": 8,
 			"loop": false,
@@ -524,7 +568,7 @@
 			]
 		},
 		"skill_sheath": {
-			"start": 420,
+			"start": 463,
 			"count": 8,
 			"fps": 8,
 			"loop": false,
@@ -535,7 +579,7 @@
 			]
 		},
 		"skill_sink_2": {
-			"start": 428,
+			"start": 471,
 			"count": 3,
 			"fps": 8,
 			"loop": false,
@@ -546,7 +590,7 @@
 			]
 		},
 		"skill_sink_3": {
-			"start": 431,
+			"start": 474,
 			"count": 3,
 			"fps": 8,
 			"loop": false,
@@ -557,7 +601,7 @@
 			]
 		},
 		"skill_spin": {
-			"start": 434,
+			"start": 477,
 			"count": 8,
 			"fps": 8,
 			"loop": false,
@@ -568,7 +612,7 @@
 			]
 		},
 		"stoke": {
-			"start": 442,
+			"start": 485,
 			"count": 9,
 			"fps": 8,
 			"loop": false,
@@ -604,6 +648,12 @@
 			-44,
 			59,
 			52
+		],
+		"attack_air_1": [
+			-10,
+			-62,
+			82,
+			42
 		],
 		"attack_air_2": [
 			-10,
@@ -653,6 +703,12 @@
 			63,
 			66
 		],
+		"attack_rise": [
+			-10,
+			-75,
+			66,
+			75
+		],
 		"attack_run": [
 			-10,
 			-49,
@@ -670,6 +726,18 @@
 			-40,
 			68,
 			40
+		],
+		"attack_spin": [
+			-10,
+			-54,
+			78,
+			54
+		],
+		"attack_stake": [
+			-10,
+			-37,
+			38,
+			37
 		],
 		"attack_sweep": [
 			-10,

@@ -23,6 +23,10 @@ const AIR_2 := &"attack_air_2"
 const AIR_3 := &"attack_air_3"
 const HAMMER := &"attack_hammer"
 const AIR_RISE := &"attack_air_rise"
+const HEAVY_SPIN := &"attack_spin"
+const HEAVY_RISE := &"attack_rise"
+const STAKE := &"attack_stake"
+const AIR_1 := &"attack_air_1"
 const SPIN := &"skill_spin"
 const CHARGE := &"skill_charge"
 const SHEATH := &"skill_sheath"
@@ -204,7 +208,8 @@ static func _heavies() -> Dictionary[StringName, AttackData]:
 	launch.lunge_speed = 30.0
 	launch.jump_cancel = true
 	launch.hitstop = 0.10
-	var spin := SkillKit.shot(&"heavy_spin", SPIN, Vector3(0.08, 0.26, 0.30), [
+	# Giro: torce o tronco, dá a volta inteira e sai dela num corte largo.
+	var spin := SkillKit.shot(&"heavy_spin", HEAVY_SPIN, Vector3(0.08, 0.26, 0.30), [
 		SkillKit.around(8, 30.0, 60.0, false, &"", 0.02),
 		SkillKit.push(SkillKit.look(SkillKit.around(14, 36.0, 200.0, true, &"", 0.16), &"fire_moon"), 480.0, true),
 	], true)
@@ -217,7 +222,7 @@ static func _heavies() -> Dictionary[StringName, AttackData]:
 	slam.jump_cancel = true
 	slam.hitstop = 0.12
 	slam.shake = 0.45
-	var rise := SkillKit.shot(&"rise_cut", UP, Vector3(0.08, 0.10, 0.26), [
+	var rise := SkillKit.shot(&"rise_cut", HEAVY_RISE, Vector3(0.08, 0.10, 0.26), [
 		SkillKit.fell(SkillKit.look(SkillKit.front(13, 14.0, 26.0, 40.0, true), &"fire_rising"), 360.0),
 	], true)
 	rise.lunge_speed = 30.0
@@ -251,7 +256,7 @@ static func _heavies() -> Dictionary[StringName, AttackData]:
 	sweep.shake = 0.4
 	# Estaca (↓ + Forte no ar): cai reto com a lâmina para baixo; no pouso o
 	# chão estoura em volta e tira do chão até quem já estava caído.
-	var stake := SkillKit.shot(&"air_stake", DOWN, Vector3(0.10, 0.08, 0.36), [
+	var stake := SkillKit.shot(&"air_stake", STAKE, Vector3(0.10, 0.08, 0.36), [
 		SkillKit.otg(SkillKit.fell(SkillKit.look(SkillKit.around(16, 40.0, 120.0, true), &"fire_stake"), 310.0)),
 	], true)
 	stake.land_strike = true
@@ -280,10 +285,11 @@ static func _heavies() -> Dictionary[StringName, AttackData]:
 
 ## Z no ar: três cortes que seguram o inimigo e o herói no alto (cada acerto
 ## faz os dois pararem de cair e descerem devagar juntos). Acertou, Pular dá
-## um salto no ar (um por pulo) e a corrente recomeça. O 2º e o 3º saem do
-## mesmo clipe do PixelLab, então um emenda no outro sem pulo de pose.
+## um salto no ar (um por pulo) e a corrente recomeça. O 1º tem clipe próprio
+## (corte largo de cima pra baixo); o 2º e o 3º saem do mesmo clipe do
+## PixelLab, então um emenda no outro sem pulo de pose.
 static func _air_combo() -> Array[AttackData]:
-	var first := HeroData.attack(&"air_1", AIR, 7, Vector3(0.06, 0.07, 0.15), 20.0, 30.0, 0.07, 0.15)
+	var first := HeroData.attack(&"air_1", AIR_1, 7, Vector3(0.06, 0.07, 0.15), 20.0, 30.0, 0.07, 0.15)
 	var second := HeroData.attack(&"air_2", AIR_2, 8, Vector3(0.05, 0.07, 0.16), 20.0, 30.0, 0.07, 0.18)
 	var third := HeroData.attack(&"air_3", AIR_3, 10, Vector3(0.07, 0.08, 0.22), 20.0, 40.0, 0.09, 0.25)
 	for attack: AttackData in [first, second, third]:
@@ -389,8 +395,6 @@ static func _backdraft_form(level: int, in_air: bool) -> SkillData:
 		"O gancho sai para os dois lados e traz todo mundo, queimando, para a frente dele.",
 	][level - 1]
 	var skill := SkillKit.skill(&"backdraft", 1, "Contrafogo", text, [beat])
-	# Ícone emprestado da antiga Meia-Lua até ter o próprio.
-	skill.icon = &"half_moon"
 	return _piece(SkillKit.ignite(skill), SkillData.OPEN, true)
 
 
@@ -421,8 +425,6 @@ static func _ash_step_form(level: int, in_air: bool) -> SkillData:
 	var skill := SkillKit.skill(&"ash_step", 2, "Passo de Cinza", text, [beat])
 	skill.chase = true
 	skill.per_combo = 2 if level >= 3 else 1
-	# Ícone emprestado do antigo Corte de Passagem até ter o próprio.
-	skill.icon = &"passing_cut"
 	return _piece(SkillKit.ignite(skill), SkillData.EXTEND, true)
 
 

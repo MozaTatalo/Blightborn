@@ -29,6 +29,8 @@ extends Camera2D
 
 ## Rapidez com que o zoom chega ao valor pedido.
 const ZOOM_SPEED := 7.0
+## Quantas vezes mais depressa o zoom anda durante o tranco da parada.
+const PUNCH_QUICK := 4.0
 ## Rapidez com que a câmera troca de andar.
 const FLOOR_SPEED := 5.0
 
@@ -44,12 +46,16 @@ var _floor_y: float = 0.0
 ## Zoom pedido por uma habilidade e quanto tempo ele ainda dura.
 var _focus_zoom: float = 1.0
 var _focus_left: float = 0.0
+## Tranco de zoom da parada da suprema: curto, rápido, por cima do outro.
+var _punch_zoom: float = 1.0
+var _punch_left: float = 0.0
 
 
 func _ready() -> void:
 	process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
 	GameFeel.shake_requested.connect(add_trauma)
 	GameFeel.focus_requested.connect(focus)
+	GameFeel.punch_requested.connect(punch)
 	_last_msec = Time.get_ticks_msec()
 	if map:
 		if not map.is_node_ready():
@@ -74,7 +80,12 @@ func _physics_process(delta: float) -> void:
 		lead = signf(body.velocity.x) * look_ahead
 	_focus_left = maxf(_focus_left - delta, 0.0)
 	var wanted := _focus_zoom * test_zoom if _focus_left > 0.0 else test_zoom
-	zoom = Vector2.ONE * lerpf(zoom.x, wanted, 1.0 - exp(-ZOOM_SPEED * delta))
+	var quick := 1.0
+	if _punch_left > 0.0:
+		_punch_left = maxf(_punch_left - delta, 0.0)
+		wanted = maxf(wanted, _punch_zoom * test_zoom)
+		quick = PUNCH_QUICK
+	zoom = Vector2.ONE * lerpf(zoom.x, wanted, 1.0 - exp(-ZOOM_SPEED * quick * delta))
 	if absf(zoom.x - wanted) < 0.004:
 		zoom = Vector2.ONE * wanted
 	var weight := 1.0 - exp(-follow_speed * delta)
@@ -99,6 +110,13 @@ func _process(_delta: float) -> void:
 func focus(amount: float, seconds: float) -> void:
 	_focus_zoom = amount
 	_focus_left = seconds
+
+
+## Tranco: fecha depressa em [param amount] por [param seconds] e devolve
+## ao zoom que a habilidade pediu (ou ao normal).
+func punch(amount: float, seconds: float) -> void:
+	_punch_zoom = amount
+	_punch_left = seconds
 
 
 func add_trauma(amount: float) -> void:

@@ -41,6 +41,10 @@ const ROUTES: Dictionary = {
 		],
 		"expect": ["launcher", "air_stake"],
 	},
+	"rise": {
+		"steps": [{"press": &"heavy", "with": &"move_up", "wait": &"near"}],
+		"expect": ["rise_cut"],
+	},
 	"riposte": {
 		"steps": [{"press": &"attack", "wait": &"riposte"}],
 		"expect": ["riposte"],
