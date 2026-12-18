@@ -15,7 +15,8 @@ extends SceneTree
 ##              S reaparece e relança (Passo de Cinza), corrente de novo e D fecha (Sete Covas pela nota).
 ##
 ## Uso: godot --headless --fixed-fps 60 -s tools/tests/combo_routes.gd -- --route=stake
-## Com --trace imprime cada passo. --shots-from=N começa a gravar no quadro N (padrão 130).
+## Com --trace imprime cada passo. --shots-from=N começa a gravar no quadro N (padrão 130);
+## --shots-step=N grava um quadro a cada N (padrão 2; 1 = todos, para conferir animação).
 ## Com --shots=PASTA (fora do headless:
 ## xvfb-run -a godot --rendering-driver opengl3 ...) grava um quadro a cada 2.
 
@@ -107,6 +108,7 @@ var _attack_seen: Array[String] = []
 var _pressed_on: Resource
 var _shots: String = ""
 var _shots_from: int = 130
+var _shots_step: int = 2
 var _start_x: float = 0.0
 var _max_push: float = 0.0
 var _otg_lifted: bool = false
@@ -128,6 +130,8 @@ func _initialize() -> void:
 			DirAccess.make_dir_recursive_absolute(_shots)
 		elif arg.begins_with("--shots-from="):
 			_shots_from = int(arg.trim_prefix("--shots-from="))
+		elif arg.begins_with("--shots-step="):
+			_shots_step = maxi(int(arg.trim_prefix("--shots-step=")), 1)
 		elif arg.begins_with("--route="):
 			_route = arg.trim_prefix("--route=")
 	if not ROUTES.has(_route):
@@ -179,7 +183,7 @@ func _on_physics_frame() -> void:
 		print("%3d hero %-8s %-12s x=%6.1f y=%6.1f vy=%6.1f | husk %-9s x=%6.1f y=%6.1f load=%4.1f | hits=%d step=%d" % [
 			_frame, hero_state, attack_id, hero.global_position.x, hero.global_position.y, hero.velocity.y,
 			husk_state, husk.global_position.x, husk.global_position.y, husk.get("air_load"), _hits, _step])
-	if _shots != "" and _frame >= _shots_from and _frame % 2 == 0:
+	if _shots != "" and _frame >= _shots_from and _frame % _shots_step == 0:
 		root.get_viewport().get_texture().get_image().save_png("%s/%04d.png" % [_shots, _frame])
 	if _frame < 100:
 		return

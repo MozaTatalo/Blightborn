@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bid8dyrfv78rk"
-path="res://.godot/imported/smooth_backdraft.png-1a0e8ec18688735bb48abe80475452ed.ctex"
+uid="uid://c28nl8btql8dw"
+path="res://.godot/imported/smooth_tether.png-d311d083413b02f775506bcb78daa6b3.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/vfx/smooth/smooth_backdraft.png"
-dest_files=["res://.godot/imported/smooth_backdraft.png-1a0e8ec18688735bb48abe80475452ed.ctex"]
+source_file="res://assets/vfx/smooth/smooth_tether.png"
+dest_files=["res://.godot/imported/smooth_tether.png-d311d083413b02f775506bcb78daa6b3.ctex"]
 
 [params]
 

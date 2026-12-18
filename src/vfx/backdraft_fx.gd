@@ -1,22 +1,21 @@
 class_name BackdraftFx
 extends SkillFx
-## A · Contrafogo, o puxão: a meia-lua que acertou vira e volta trazendo o
-## alvo, e o ar corre de volta para a lâmina. Riscos de fogo esticados do
-## herói até o alvo (correm para o herói) e a meia-lua, virada, por trás de
-## quem é puxado. Acaba quando o alvo chega (ou o tempo do puxão passa).
+## A · Contrafogo, o puxão: o gancho pegou. A corrente de brasa estica de
+## uma vez da lâmina do herói até o alvo ([FireTether]) e a meia-lua, virada,
+## abraça por trás quem é puxado. Acaba quando o alvo chega (ou o tempo do
+## puxão passa).
 ##
-## Folhas lisas smooth_backdraft e smooth_wave (tools/art/gen_smooth_fx.py).
+## Folhas lisas smooth_tether e smooth_wave (tools/art/gen_smooth_fx.py).
 ## Desenhado atrás dos atores: fogo não tapa herói nem inimigo. Só efeito.
 
-const STREAKS := preload("res://assets/vfx/smooth/smooth_backdraft.png")
 const HOOK := preload("res://assets/vfx/smooth/smooth_wave.png")
-const STREAK_FRAMES := 6
 const HOOK_FRAMES := 6
 const FPS := 22.0
 ## Segundos para apagar depois que o alvo chega.
 const FADE := 0.1
-## Altura (px) da faixa de riscos e tamanho da meia-lua no jogo.
-const BAND := 48.0
+## Segundos para a corrente esticar depois que o gancho pega.
+const SNAP := 0.08
+## Tamanho da meia-lua (o gancho) no jogo.
 const HOOK_SIZE := Vector2(48.0, 76.0)
 ## Mais perto que isto (px) o alvo já chegou.
 const ARRIVED := 34.0
@@ -58,28 +57,23 @@ func _process(delta: float) -> void:
 func _track() -> bool:
 	if not is_instance_valid(puller) or not is_instance_valid(pulled) or not pulled.is_inside_tree():
 		return false
-	var way := signf(pulled.global_position.x - puller.global_position.x)
-	_from = puller.global_position + SideView.CHEST + Vector2(way * 12.0, 0.0)
+	_from = FireTether.hand(puller)
 	_to = pulled.global_position + SideView.CHEST
 	return true
 
 
 func _draw() -> void:
 	var fade := 1.0 - clampf((_time - hold) / FADE, 0.0, 1.0)
-	var rise := clampf(_time / 0.06, 0.0, 1.0)
-	var tint := Color(1, 1, 1, fade * rise)
+	var rise := clampf(_time / 0.05, 0.0, 1.0)
 	var along := _to - _from
-	var length := along.length()
-	var frame := int(_time * FPS)
-	if length > 12.0:
-		var cell := Vector2(STREAKS.get_width() / float(STREAK_FRAMES), STREAKS.get_height())
-		draw_set_transform(to_local(_from), along.angle(), Vector2.ONE)
-		draw_texture_rect_region(STREAKS, Rect2(0.0, -BAND * 0.5, length, BAND),
-			Rect2((frame % STREAK_FRAMES) * cell.x, 0, cell.x, cell.y), tint)
-	# A meia-lua voltando: barriga para o herói, logo atrás do alvo.
 	var way := -1.0 if along.x < 0.0 else 1.0
+	# A corrente estica de uma vez (o tranco) e fica tesa enquanto ele puxa.
+	var slack := 1.0 - clampf(_time / SNAP, 0.0, 1.0)
+	FireTether.draw(self, to_local(_from), to_local(_to), _time, slack, fade * rise)
+	# O gancho: a meia-lua virada, de barriga para o herói, abraçando o alvo por trás.
 	var hook := Vector2(HOOK.get_width() / float(HOOK_FRAMES), HOOK.get_height())
+	var frame := int(_time * FPS)
 	draw_set_transform(to_local(_to), 0.0, Vector2(-way, 1.0))
 	draw_texture_rect_region(HOOK, Rect2(-HOOK_SIZE.x + 6.0, -HOOK_SIZE.y * 0.5, HOOK_SIZE.x, HOOK_SIZE.y),
-		Rect2((frame % HOOK_FRAMES) * hook.x, 0, hook.x, hook.y), tint)
+		Rect2((frame % HOOK_FRAMES) * hook.x, 0, hook.x, hook.y), Color(1, 1, 1, fade * rise))
 	draw_set_transform(Vector2.ZERO)

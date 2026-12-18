@@ -4,12 +4,15 @@ extends SceneTree
 ##
 ## Uso (precisa de tela; no container: xvfb-run):
 ##   godot --rendering-driver opengl3 --resolution 1280x720 --fixed-fps 60 \
-##     -s tools/tests/vfx_shots.gd -- <ação> <pasta> [quadros=90] [a_cada=3] [perto] [bicho] [pontos]
+##     -s tools/tests/vfx_shots.gd -- <ação> <pasta> [quadros=90] [a_cada=3] [perto] [bicho] [pontos] [espera] [ar]
 ## [perto] > 0: põe o herói essa distância (px) à esquerda do boneco antes.
 ## [bicho] = husk: tira o boneco e põe uma Carcaça de verdade nesse lugar
 ## (para ver efeitos presos a um inimigo que é arrastado).
 ## [pontos] > 0: finge um combo com esses pontos antes de soltar (a nota do
 ## combo muda a Sete Covas: 6 = C, 14 = B, 24 = A, 34 = S).
+## [espera]: quadros até soltar a ação (padrão 40). Com [bicho] = husk use
+## uns 130: a Carcaça leva 1,25 s saindo do chão e não apanha antes disso.
+## [ar] = 1: pula antes e solta a ação no ar (a forma aérea da habilidade).
 ## Ex.: -- skill_2 /tmp/shots/meia_lua 90 3
 
 var _frame: int = -1
@@ -18,6 +21,8 @@ var _action: StringName
 var _near: float = 0.0
 var _creature: String = ""
 var _points: int = 0
+var _start: int = 40
+var _airborne: bool = false
 var _folder: String
 var _frames: int = 90
 var _every: int = 3
@@ -38,6 +43,10 @@ func _initialize() -> void:
 		_creature = args[5]
 	if args.size() > 6:
 		_points = int(args[6])
+	if args.size() > 7:
+		_start = int(args[7])
+	if args.size() > 8:
+		_airborne = int(args[8]) > 0
 	DirAccess.make_dir_recursive_absolute(_folder)
 	change_scene_to_file("res://src/world/training/training.tscn")
 	process_frame.connect(_on_frame)
@@ -50,9 +59,11 @@ func _on_frame() -> void:
 			return
 	_frame += 1
 	# Espera o herói assentar e então solta a ação.
-	const START := 40
+	var START := _start
 	if _frame == START - 10 and _near != 0.0:
 		_place_near_dummy()
+	if _airborne and (_frame == START - 14 or _frame == START - 6):
+		_press(_frame == START - 14, &"jump")
 	if _action == &"impacts":
 		if _frame == START or _frame == START + 45:
 			_impacts()
@@ -90,9 +101,9 @@ func _place_near_dummy() -> void:
 		stack.append_array(node.get_children())
 
 
-func _press(down: bool) -> void:
+func _press(down: bool, action: StringName = &"") -> void:
 	var event := InputEventAction.new()
-	event.action = _action
+	event.action = action if action != &"" else _action
 	event.pressed = down
 	Input.parse_input_event(event)
 

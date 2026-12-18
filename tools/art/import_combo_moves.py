@@ -47,18 +47,24 @@ ANIMATIONS: dict[str, tuple[str, list[int], list[int], bool]] = {
     # Relançar (↑ + Forte no ar): corte que sobe.
     "attack_air_rise": ("air_rise", [1, 2, 3, 4, 6, 8], [1, 2, 3], False),
     # --- Peças de combo (docs/04_Sistemas/Habilidades no Combo.md) ---
-    # A · Contrafogo: estoca soltando a meia-lua e rasga a lâmina de volta (o puxão).
-    "skill_backdraft": ("backdraft", [1, 2, 3, 4, 5, 6, 7], [1, 1, 5], True),
-    "skill_backdraft_air": ("backdraft_air", [2, 3, 4, 5, 6], [1, 2, 2], False),
-    # S · Passo de Cinza: reaparece agachado e rasga para cima saindo do chão.
-    "skill_ash_step": ("ash_step", [1, 2, 3, 4, 5, 6, 7], [1, 2, 4], True),
-    "skill_ash_step_air": ("ash_step_air", [3, 4, 5, 6, 7, 8], [1, 2, 3], False),
-    # D · Sete Covas: os cortes secos (um clipe, dois cortes) e a cravada.
-    "skill_graves_cut_a": ("graves_cuts", [1, 2, 3], [1, 1, 1], True),
-    "skill_graves_cut_b": ("graves_cuts", [5, 6, 7], [1, 1, 1], True),
-    "skill_graves_cut_air_a": ("graves_cuts_air_b", [1, 2, 5], [1, 1, 1], False),
-    "skill_graves_cut_air_b": ("graves_cuts_air_b", [3, 4, 6], [1, 1, 1], False),
-    "skill_graves_end": ("graves_end", [3, 4, 5, 6, 7, 8], [2, 1, 3], True),
+    # 2ª leva, 16 quadros por golpe (pastas _f): mais desenhos intermediários e
+    # um corte emendando no outro (o Italo achou a 1ª com cara de "slides").
+    # A · Contrafogo: arma por trás do ombro, lança a lâmina (o gancho vai),
+    # segura o braço esticado e arranca de volta com o corpo todo deitado.
+    "skill_backdraft": ("backdraft_f", [1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16], [3, 3, 9], True),
+    "skill_backdraft_air": ("backdraft_air_f", [1, 2, 4, 5, 6, 8, 10, 11, 12, 13, 14, 15, 16], [3, 3, 7], False),
+    # S · Passo de Cinza: desenrola do agachado, rasga um arco só até acima da
+    # cabeça saindo do chão, paira um instante e pousa.
+    "skill_ash_step": ("ash_step_f", [1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 14, 16], [2, 3, 8], True),
+    "skill_ash_step_air": ("ash_step_air_f", [1, 3, 4, 5, 6, 7, 9, 11, 13, 15], [2, 3, 5], False),
+    # D · Sete Covas: um oito contínuo. O corte A desce e acaba embaixo; o B
+    # começa embaixo, sobe e acaba armado em cima, onde o A começa.
+    "skill_graves_cut_a": ("graves_cuts_f", [13, 14, 15, 16, 1, 2], [2, 2, 2], True),
+    "skill_graves_cut_b": ("graves_cuts_f", [3, 8, 9, 10, 11, 12], [2, 2, 2], True),
+    "skill_graves_cut_air_a": ("graves_cuts_air_f", [2, 3, 4, 5, 6], [2, 2, 1], False),
+    "skill_graves_cut_air_b": ("graves_cuts_air_f", [8, 9, 10, 11, 12], [1, 2, 2], False),
+    # O fecho: vira a lâmina para baixo, ergue, crava de joelho e a capa assenta.
+    "skill_graves_end": ("graves_end_f", [1, 3, 5, 7, 8, 9, 10, 11, 12, 13, 14, 16], [4, 2, 6], True),
 }
 FEET = 97
 
@@ -86,6 +92,10 @@ def main() -> None:
             rows = np.nonzero(np.array(image)[..., 3].max(axis=1) > 40)[0]
             lowest.append(int(rows[-1]) if rows.size else -1)
         meta["animations"][name] = {"phases": phases}
+        # Habilidade: os quadros seguem as fases da batida (como os golpes),
+        # não o fps da folha. Sem isto o jogo mostra só os primeiros quadros.
+        if name.startswith("skill_"):
+            meta["animations"][name]["beat"] = True
         print(f"{name}: {len(frames)} quadros, linha mais baixa por quadro {lowest}")
     meta_path.write_text(json.dumps(meta, indent=2) + "\n")
 

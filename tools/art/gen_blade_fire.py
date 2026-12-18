@@ -39,7 +39,7 @@ ANIMATIONS = ("attack_1", "attack_2", "attack_3", "attack_run", "attack_air",
               "skill_graves_end")
 #: Quadros que ficam SEM labareda: o rastro reto do golpe viraria uma barra
 #: comprida de fogo atravessando o herói (o rastro continua lá, em aço).
-COLD = {"skill_backdraft": (2,), "skill_backdraft_air": (0, 1)}
+COLD: dict[str, tuple[int, ...]] = {}
 #: Rastro gordo: a quantos px da beirada o fogo esfria um degrau (o sombreado do rastro continua).
 FAT_COOL = (3, 7)
 #: Momentos da labareda por quadro do herói.

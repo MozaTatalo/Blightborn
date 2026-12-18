@@ -8,7 +8,7 @@ anterior termina. Os quadros brutos ficam em
 tools/art/pixellab_raw/combo_moves/<golpe>[_<take>]/NN.png (o 00 é a entrada).
 Depois: tools/art/import_combo_moves.py escolhe os quadros e monta a folha.
 
-Custo: 1 a 2 gerações por golpe (POST /v2/animate-pixminimax, 8 quadros).
+Custo: 1 a 2 gerações por golpe de 8 quadros, mais nos de 16 (POST /v2/animate-pixminimax).
 O token é posto pelo proxy do ambiente (não há chave aqui).
 """
 from __future__ import annotations
@@ -60,40 +60,53 @@ MOVES: dict[str, tuple[str, str | None, str, str, int]] = {
         "his whole body from back to front, sliding to a stop on his front foot. Then he straightens up into his "
         "guard stance.", 8),
     # --- Peças de combo (A Contrafogo, S Passo de Cinza, D Sete Covas) ---
-    # A · Contrafogo: corte largo que solta a meia-lua e o puxão de volta.
+    # 16 quadros cada: o Italo achou a 1ª leva (8 quadros, 3 por corte) com cara de
+    # "slides". Mais desenhos intermediários e um golpe emendando no outro.
+    # A · Contrafogo: lança a lâmina como quem lança um gancho na corrente e
+    # arranca de volta com o corpo todo (o gesto tem de LER como puxar).
     "backdraft": ("idle/00", "idle/00", GUARD,
-        "He whips the sword in one wide, flat horizontal slash at chest height, ending with the sword arm fully "
-        "extended forward. Then he plants his feet wide, grips the hilt with both hands and hauls the sword back hard "
-        "toward his rear hip, leaning his whole body backward as if pulling a heavy rope, cape snapping forward. "
-        "He ends in his guard stance.", 8),
+        "He winds up, swinging the sword back over his rear shoulder, then casts it forward in one big overhand "
+        "whip-crack as if throwing a hooked chain far ahead, front foot stepping in, sword arm fully extended forward "
+        "at chest height. He holds the reach for a beat. Then he grabs the hilt with both hands, sinks his weight onto "
+        "his back leg and yanks the sword hard back to his rear shoulder, leaning his whole body far backward with his "
+        "front foot lifting off the ground, as if hauling in a heavy rope, cape and scarf snapping forward. Finally he "
+        "drops back into his guard stance. Smooth, continuous motion.", 16),
     "backdraft_air": ("attack_air/07", None, AIRBORNE,
-        "Floating in mid-air with knees tucked, he whips the sword in one wide, flat horizontal slash at chest height, "
-        "ending with the sword arm fully extended forward. Then he grips the hilt with both hands and hauls the sword "
-        "back hard toward his rear shoulder, leaning backward as if pulling a heavy rope. He stays in the air at the "
-        "same height.", 8),
+        "Floating in mid-air with knees tucked, he winds up, swinging the sword back over his rear shoulder, then "
+        "casts it forward in one big overhand whip-crack as if throwing a hooked chain far ahead, sword arm fully "
+        "extended forward. He holds the reach for a beat. Then he grabs the hilt with both hands and yanks the sword "
+        "hard back to his rear shoulder, leaning his whole body far backward, legs kicking forward, as if hauling in "
+        "a heavy rope, cape and scarf snapping forward. He stays in the air at the same height. Smooth, continuous "
+        "motion.", 16),
     # S · Passo de Cinza: reaparece agachado, lâmina no quadril, e rasga para cima.
     "ash_step": ("skill_sheath/00", "idle/00", "crouching low with the sword held back at his rear hip, blade pointing behind him",
-        "From the deep crouch he explodes upward, twisting his torso, and rips the sword in a backhand rising slash "
-        "from his rear hip up across his body to high above his front shoulder, leaving the ground in a small leap "
-        "with his front knee raised, cape and scarf whipping around him. Then he lands and settles into his guard "
-        "stance.", 8),
+        "From the deep crouch he uncoils and explodes upward, twisting his torso, and rips the sword in one long, "
+        "unbroken backhand rising arc from his rear hip, low across the ground in front of him and up to high above "
+        "his head, leaving the ground in a small leap with his front knee raised. He hangs at the top for a moment "
+        "with the blade overhead, cape and scarf trailing behind the motion, then lands softly with bent knees and "
+        "settles into his guard stance. Smooth, flowing, continuous motion with follow-through.", 16),
     "ash_step_air": ("attack_air/07", None, AIRBORNE,
-        "In mid-air he curls tight with the sword pulled back at his rear hip, then uncoils and rips the sword in a "
-        "backhand rising slash from low behind him to high above his front shoulder, his body stretching upward with "
-        "one knee raised, cape and scarf whipping around him.", 8),
-    # D · Sete Covas: dois cortes secos (o clipe vira os cortes pares e ímpares) e a cravada.
-    "graves_cuts": ("idle/00", None, GUARD,
-        "Without moving his feet he delivers two lightning-fast cuts: first a tight diagonal slash from above his "
-        "right shoulder down to low in front of him, then immediately a tight diagonal backhand slash from low in "
-        "front back up to above his shoulder. His torso twists sharply with each cut, feet planted wide.", 8),
-    "graves_cuts_air": ("attack_air/07", None, AIRBORNE,
-        "In mid-air with knees tucked he slashes the sword diagonally downward in front of him, then immediately "
-        "slashes it diagonally back upward in front of him: two quick cuts, each leaving a white motion trail. "
-        "He keeps his knees tucked and stays in the air at the same height.", 8),
+        "In mid-air he curls tight with the sword pulled back at his rear hip, then uncoils and rips the sword in one "
+        "long, unbroken backhand rising arc from low behind him, under his feet and up to high above his head, his "
+        "body stretching upward with one knee raised. He hangs stretched out for a moment with the blade overhead, "
+        "cape and scarf trailing behind the motion. Smooth, flowing, continuous motion with follow-through.", 16),
+    # D · Sete Covas: um oito contínuo (desce e sobe) que volta à pose do começo:
+    # a 1ª metade vira os cortes pares, a 2ª os ímpares, e um emenda no outro.
+    "graves_cuts": ("graves_cuts/02", "graves_cuts/02", "standing with feet wide, sword raised high above his rear shoulder",
+        "A flowing figure-eight flurry without any pause: he slashes the sword diagonally down from above his rear "
+        "shoulder to low in front of him, torso twisting and front knee bending with the cut, then immediately flows "
+        "into a backhand rising slash from low in front back up to above his rear shoulder, straightening up, ending "
+        "in exactly the starting pose. Cape and scarf whip behind each cut. Smooth, continuous motion.", 16),
+    "graves_cuts_air": ("attack_air/07", "attack_air/07", AIRBORNE,
+        "In mid-air with knees tucked, a flowing figure-eight flurry without any pause: he whips the sword up and "
+        "slashes diagonally down in front of him, torso twisting with the cut, then immediately flows into a backhand "
+        "rising slash from low in front back up, ending in exactly the starting pose. Cape and scarf whip behind each "
+        "cut. He stays in the air at the same height. Smooth, continuous motion.", 16),
     "graves_end": ("idle/00", "skill_plunge/03", GUARD,
-        "He flips the sword so the blade points straight down, raises it high above his head with both hands, then "
-        "drops onto one knee and drives the blade straight down into the ground in front of him, holding the hilt "
-        "with both hands, head bowed, cape settling.", 8),
+        "He flips the sword so the blade points straight down and raises it high above his head with both hands, "
+        "rising onto his toes, holds it there for a beat, then drops onto one knee with his whole weight and drives "
+        "the blade straight down into the ground in front of him, holding the hilt with both hands, head bowed, "
+        "cape and scarf flying up and then settling slowly. Smooth, continuous motion with follow-through.", 16),
 }
 #: Golpes que só saem quando pedidos pelo nome (não entram no "gerar tudo").
 ON_REQUEST = ("air_3", "backdraft", "backdraft_air", "ash_step", "ash_step_air", "graves_cuts", "graves_cuts_air",

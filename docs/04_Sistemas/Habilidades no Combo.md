@@ -45,7 +45,7 @@ Abrir de longe, trazer o bicho, lançar, subir junto, sumir em cinza e reaparece
 
 | Tecla | Papel | Nome | O que faz | Nível 2 | Nível 3 |
 |---|---|---|---|---|---|
-| A | Abrir | **Contrafogo** | Meia-lua de fogo que atravessa a fila e volta puxando quem tocou para a frente dele, em pé e tonto. No ar, traz o alvo para a altura dele. Alvo pesado demais (Colosso, chefe): é o Aurélio que desliza até ele. | Quem é puxado chega queimando | Sai para os dois lados |
+| A | Abrir | **Contrafogo** | Lança um gancho de fogo preso a uma corrente de brasa; ele atravessa a fila e o Aurélio arranca de volta, trazendo quem o gancho tocou para a frente dele, em pé e tonto. No ar, traz o alvo para a altura dele. Alvo pesado demais (Colosso, chefe): é o Aurélio que desliza até ele. | Quem é puxado chega queimando | Sai para os dois lados |
 | S | Emendar | **Passo de Cinza** | Some em cinza, reaparece colado no último inimigo acertado e sobe um corte que relança. Os Fortes de "uma vez por combo" e o salto no ar voltam. Não pesa no limite do ar. | O corte tira do chão até quem está caído | Vale duas vezes por combo |
 | D | Fechar | **Sete Covas** | Cortes segurando o alvo, e o último crava no chão e estoura em volta (o alvo vira a bomba para quem está perto). Cortes, dano e alcance pela nota. No ar: corta no alto, desce cravando e estoura no pouso. | Estouro 30% maior | Libera a versão da nota S |
 | F | Suprema | **Pira da Vila** | A mesma de antes do kit novo, inteira e com a carga. Não entra no combo (`chains` falso). | (como hoje) | (como hoje) |
@@ -160,15 +160,27 @@ Interagem: custo da peça × mínimo das notas (quanto de mana um combo S devolv
 
 ## Visual e som
 
-Cada peça tem animação e efeito **próprios** desde 2026-12-18 (pedido do Italo depois de jogar o protótipo). Animações: 8 gerações no PixelLab (`tools/art/gen_combo_moves.py` → `import_combo_moves.py` → `pack_frames.py` → `gen_blade_fire.py`). Efeitos: folhas lisas em cinza de `tools/art/gen_smooth_fx.py`, pintadas pela rampa do elemento (ver [[Efeitos por Elemento]]).
+Cada peça tem animação e efeito **próprios** desde 2026-12-18 (pedido do Italo depois de jogar o protótipo). Animações: PixelLab com **16 desenhos por geração** (`tools/art/gen_combo_moves.py` → `import_combo_moves.py` → `pack_frames.py` → `gen_blade_fire.py`); a primeira leva tinha 8 e foi refeita no mesmo dia (ver **Fluidez** abaixo). Efeitos: folhas lisas em cinza de `tools/art/gen_smooth_fx.py`, pintadas pela rampa do elemento (ver [[Efeitos por Elemento]]).
 
 | Peça | Animação | Efeito |
 |---|---|---|
-| A · Contrafogo | `skill_backdraft` (estoca soltando a lua e arranca a lâmina para trás) e `skill_backdraft_air` | A lua voa em pé na altura do peito (`fire_backdraft`, folha `smooth_wave`); quem ela toca volta com riscos de fogo correndo para a lâmina e a lua virada por trás (`BackdraftFx`, folha `smooth_backdraft`) |
-| S · Passo de Cinza | `skill_ash_step` (agacha e sobe o corte) e `skill_ash_step_air` | Onde ele some fica o vulto se desfazendo em cinza (`AshGhostFx`) e um sopro (`smooth_ash_puff`); onde reaparece sobe uma presa curva de fogo (`fire_ash_fang`, `smooth_ash_fang`) |
-| D · Sete Covas | cortes `skill_graves_cut_a`/`_b` (no ar `_air_a`/`_air_b`) e o fecho `skill_graves_end` (ergue e crava de joelho) | No fecho o chão abre covas em leque, de dentro para fora, uma labareda por cova (`fire_graves`, `smooth_grave_fang`): de 3 a 7 covas, conforme o alcance do estouro |
+| A · Contrafogo | `skill_backdraft` (arma por cima do ombro, lança como quem joga uma corrente com gancho, segura o braço esticado, agarra com as duas mãos e arranca para trás com o corpo todo) e `skill_backdraft_air` (no ar a lâmina dá uma volta de laço antes de lançar) | O gancho é uma meia-lua pequena voando na ponta de uma **corrente de brasa** que sai da lâmina (`fire_backdraft`; `FireTether`, folha `smooth_tether`): solta e ondulando enquanto voa. Quando pega alguém, a corrente estica de uma vez da lâmina até o alvo e a meia-lua, virada, abraça o alvo por trás até ele chegar (`BackdraftFx`). No nível 3 o gancho das costas sai do peito |
+| S · Passo de Cinza | `skill_ash_step` (agacha com a lâmina atrás e sobe num arco só, do chão até acima da cabeça; paira, pousa e assenta) e `skill_ash_step_air` | Onde ele some fica o vulto se desfazendo em cinza (`AshGhostFx`) e um sopro (`smooth_ash_puff`); onde reaparece sobe uma presa curva de fogo (`fire_ash_fang`, `smooth_ash_fang`) |
+| D · Sete Covas | cortes `skill_graves_cut_a`/`_b` (no ar `_air_a`/`_air_b`): metades de um mesmo movimento em oito, o fim de um corte é o começo do outro; e o fecho `skill_graves_end` (gira a espada, ergue, crava e ajoelha com a capa assentando) | No fecho o chão abre covas em leque, de dentro para fora, uma labareda por cova (`fire_graves`, `smooth_grave_fang`): de 3 a 7 covas, conforme o alcance do estouro |
 
-Regras de desenho que valeram aqui: o rastro **reto** do Contrafogo não acende (viraria uma barra de fogo atravessando o herói; `gen_blade_fire.COLD`); rastro gordo de corte esfria para dentro em vez de virar uma chapa amarela lisa (`FAT_COOL`, vale também para os Fortes); fogo opaco sempre atrás dos atores.
+Regras de desenho que valeram aqui: rastro **reto** de lâmina não deve acender (vira uma barra de fogo atravessando o herói; `gen_blade_fire.COLD` lista os quadros que ficam frios, hoje nenhum); rastro gordo de corte esfria para dentro em vez de virar uma chapa amarela lisa (`FAT_COOL`, vale também para os Fortes); fogo opaco sempre atrás dos atores.
+
+### Fluidez (regra para todo herói)
+
+Pedido do Italo em 2026-12-18, depois de jogar a primeira leva: o Contrafogo "não dá a impressão de que vai puxar", o Passo de Cinza "não parece liso e fluido" e a Sete Covas "parece mais slides do que movimentos". E a regra: **"fluidez é a palavra", para todos os movimentos e golpes especiais, de todos os personagens que vierem.**
+
+O que estava errado e o que passa a valer:
+
+- **O jogo só mostrava o começo da animação.** Animação de habilidade rodava no fps da folha (8 por segundo), sem olhar o tempo do golpe: num corte de 0,13 s aparecia **um** desenho; no Contrafogo, 4 de 7. Agora a animação marcada com `"beat": true` no `meta.json` segue as fases da batida, igual aos golpes Z e X (`ActorSheet.follows_beat`, `HeroSpriteVisual._follows_beat`): todos os desenhos aparecem, cada fase estica ou encolhe os dela. Toda animação de habilidade nova entra marcada (o `import_combo_moves.py` marca sozinho as `skill_*`).
+- **16 desenhos por geração, não 8** (`animate-pixminimax` aceita de 4 a 40, de 4 em 4; custa a mesma geração). Dá para ter antecipação, o rastro em dois ou três desenhos e a volta do corpo.
+- **Um golpe emenda no outro**: golpes em sequência saem de uma geração só, em laço (primeiro e último quadro iguais), e são cortados em metades. Assim o fim de um corte é o começo do próximo.
+- **O gesto tem de contar o que o golpe faz.** Puxar tem de parecer puxar: antecipação, algo visível ligando quem puxa a quem é puxado (a corrente), e o corpo indo para trás na hora do tranco. Cortar reto e o alvo vir "sozinho" não lê.
+- Toda animação nova passa pela conferência quadro a quadro no jogo (`combo_routes.gd --shots=PASTA --shots-step=1` ou `vfx_shots.gd ... 1`, com `[ar]` para a forma aérea) antes de ser mostrada.
 
 Ainda **emprestado**: os sons das três peças (onda de fogo, corte de fogo, estouro das covas), os ícones do Contrafogo e do Passo de Cinza (Meia-Lua e Corte de Passagem), a entrada da Sete Covas (corrida e risco do cometa) e o mergulho final dela no ar.
 
@@ -202,9 +214,12 @@ Escolhas do Italo, com a recomendação:
 4. **Passo de Cinza duas vezes por combo no nível 3**. Recomendo testar jogando: é o que mais pode deixar o combo longo demais.
 5. **Brasa devolvida pelo Fecho** (0,5 na B, 1 na A e na S). Recomendo manter e medir: três combos bons já dão o F despertado.
 6. **Nota do combo fora do Pátio de Treino**: hoje só aparece na casa do D. Recomendo mostrar o contador pequeno em qualquer sala quando passar de 5 acertos.
-7. ~~Animações próprias no PixelLab para as três peças~~: feito em 2026-12-18 a pedido dele (8 gerações). Falta ele ver e dizer o que ajustar.
+7. ~~Animações próprias no PixelLab para as três peças~~: feito em 2026-12-18 a pedido dele e refeito no mesmo dia com 16 desenhos (ele achou a primeira leva dura). Falta ele ver a segunda.
 8. **Ícone próprio** do Contrafogo e do Passo de Cinza e **sons próprios** das três peças (hoje emprestados). Recomendo fazer junto, depois de ele aprovar as animações.
 9. **"Parada" de ultimate no F** (o tempo congela um instante, o fundo escurece e o herói faz a pose antes do golpe, como nos supers de jogo de luta). Recomendo: é o que faz uma ultimate à parte parecer um evento.
+10. **Nível 3 do Contrafogo** ("sai para os dois lados"): com corrente e gancho fica estranho lançar para as costas. Recomendo trocar por "o gancho pega mais um" ou "quem é puxado chega lançado no ar"; hoje segue os dois lados, com a corrente das costas saindo do peito.
+11. **Segurar a pose até o gancho pegar** (como a lança do Scorpion: lança, espera o tranco, arranca). Hoje o arranque sai no tempo fixo do golpe; de longe o alvo começa a vir quando o corpo já está voltando. Recomendo testar: é só desenho, não muda o tempo do combo.
+12. **Passar a mesma régua no F e nas animações antigas** (as do kit antigo e do F ainda rodam no fps da folha). Recomendo só quando ele pedir: o F foi aprovado como está.
 
 ## Questões em aberto
 

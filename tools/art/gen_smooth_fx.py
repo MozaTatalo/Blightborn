@@ -792,34 +792,6 @@ def wave():
     save("smooth_wave", frames, (w, cy), [70] * 6)
 
 
-def backdraft():
-    """A · Contrafogo, o puxão: o ar voltando para a lâmina. Riscos finos de
-    fogo que correm da direita (o alvo) para a esquerda (o herói), cabeça
-    quente na frente e cauda que apaga. 6 quadros que emendam; o jogo estica
-    a folha do herói até o alvo."""
-    w, h, cx, cy = 96, 40, 0, 20
-    rng = np.random.default_rng(21)
-    lanes = [(-14, 0.00, 0.50, 2.0), (-9, 0.55, 0.40, 1.5), (-4, 0.25, 0.66, 2.8), (2, 0.80, 0.46, 1.9),
-             (7, 0.40, 0.60, 2.4), (13, 0.10, 0.38, 1.6), (-1, 0.65, 0.34, 1.4), (-11, 0.33, 0.44, 1.7),
-             (10, 0.72, 0.50, 2.0), (4, 0.05, 0.36, 1.5)]
-    frames = []
-    for i in range(6):
-        x, y = grid(w, h, cx, cy)
-        value = np.zeros_like(x)
-        for lane, phase, length, thick in lanes:
-            head = ((phase - i / 6.0) % 1.0) * (w + length * w) - length * w * 0.5
-            u = (x - head) / (length * w)                 # 0 na cabeça, 1 no fim da cauda
-            wobble = 1.2 * np.sin(x * 0.11 + phase * 9.0 + i * 1.05)
-            d = (y - lane - wobble) / (thick * (1.0 - 0.6 * np.clip(u, 0, 1)) + 0.05)
-            line = np.exp(-d * d) * np.clip(1 - u, 0, 1) ** 1.4 * (u >= 0)
-            tip = np.exp(-(((x - head) / 3.0) ** 2 + ((y - lane - wobble) / (thick * 1.3)) ** 2)) * 1.2
-            value = np.maximum(value, np.maximum(line * 1.05, tip))
-        # Some perto das duas pontas (o jogo estica: sem borda dura).
-        value *= smoothstep(0.0, 10.0, x) * (1 - smoothstep(w - 12.0, w, x))
-        frames.append(finish(value, glow=0.5, soft=0.5, halo_px=4))
-    save("smooth_backdraft", frames, (cx, cy), [45] * 6, bottom=True)
-
-
 def ash_fang():
     """S · Passo de Cinza: o rasgo que sobe. Uma presa de fogo CURVA (garra)
     que nasce aos pés dele, abre a barriga para a frente e fecha a ponta lá
@@ -895,9 +867,44 @@ def grave_fang():
     save("smooth_grave_fang", frames, (cx, cy), [40, 45, 55, 65, 70, 75, 80, 85, 90, 95])
 
 
-#: Folhas que saem pelo nome (python gen_smooth_fx.py backdraft ash_fang ...),
+def tether():
+    """A · Contrafogo: a corrente de brasa que liga a lâmina ao gancho. Um
+    quadro só, que EMENDA na horizontal (o jogo repete a folha ao longo da
+    corrente e a faz correr): dois fios trançados, nós quentes onde cruzam
+    e línguas de fogo curtas em cima, deitadas para trás."""
+    w, h, cy = 96, 22, 13
+    # Desenha três azulejos lado a lado e fica com o do meio: a borda emenda.
+    x, y = grid(w * 3, h, w, cy)
+    turns = 4                                   # tranças por azulejo
+    k = 2 * np.pi * turns / w
+    value = np.zeros_like(x)
+    for sign in (1.0, -1.0):
+        d = (y - sign * 2.1 * np.sin(k * x)) / 1.35
+        value = np.maximum(value, np.exp(-d * d) * (0.72 + 0.2 * sign * np.cos(k * x)))
+    # Nós: onde os fios cruzam (sin = 0) fica um ponto mais quente.
+    knot = np.exp(-(np.sin(k * x) / 0.35) ** 2) * np.exp(-(y / 1.6) ** 2)
+    value = np.maximum(value, knot * 1.1)
+    # Línguas de fogo: só em cima, altura que varia em ondas que emendam.
+    tall = 3.5 + 8.0 * np.clip(0.5 + 0.3 * np.sin(2 * np.pi * 3 * x / w + 1.0) + 0.25 * np.sin(2 * np.pi * 7 * x / w + 2.3)
+                               + 0.15 * np.sin(2 * np.pi * 11 * x / w), 0, 1) ** 1.5
+    up = -y
+    lean = x + up * 0.9                         # deitada para trás
+    lick = np.clip(0.5 + 0.5 * np.sin(2 * np.pi * 9 * lean / w), 0, 1) ** 0.8
+    flame = np.clip(1 - up / (tall * (0.35 + 0.65 * lick)), 0, 1) ** 1.1 * (up > 0) * 0.9
+    value = np.maximum(value, flame)
+    image = finish(value, glow=0.4, soft=0.5, halo_px=3)
+    tile = image.crop((w * S, 0, w * 2 * S, h * S))
+    os.makedirs(OUT, exist_ok=True)
+    tile.save(os.path.join(OUT, "smooth_tether.png"))
+    with open(os.path.join(OUT, "smooth_tether.json"), "w") as handle:
+        json.dump({"frame": [w * S, h * S], "anchor": [0, cy * S], "scale": 1.0 / S, "durations": [100]}, handle)
+    print("smooth_tether", tile.size)
+
+
+#: Folhas que saem pelo nome (python gen_smooth_fx.py tether ash_fang ...),
 #: sem refazer as outras.
-BY_NAME = {"backdraft": backdraft, "ash_fang": ash_fang, "ash_puff": ash_puff, "grave_fang": grave_fang}
+BY_NAME = {"ash_fang": ash_fang, "ash_puff": ash_puff, "grave_fang": grave_fang,
+           "tether": tether}
 
 
 if __name__ == "__main__":

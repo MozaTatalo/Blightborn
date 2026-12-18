@@ -8,7 +8,7 @@
 		98
 	],
 	"directions": 1,
-	"columns": 409,
+	"columns": 451,
 	"animations": {
 		"idle": {
 			"start": 0,
@@ -373,28 +373,30 @@
 		},
 		"skill_ash_step": {
 			"start": 310,
-			"count": 7,
+			"count": 13,
 			"fps": 8,
 			"loop": false,
 			"phases": [
-				1,
 				2,
-				4
-			]
+				3,
+				8
+			],
+			"beat": true
 		},
 		"skill_ash_step_air": {
-			"start": 317,
-			"count": 6,
+			"start": 323,
+			"count": 10,
 			"fps": 8,
 			"loop": false,
 			"phases": [
-				1,
 				2,
-				3
-			]
+				3,
+				5
+			],
+			"beat": true
 		},
 		"skill_awaken": {
-			"start": 323,
+			"start": 333,
 			"count": 4,
 			"fps": 8,
 			"loop": false,
@@ -405,29 +407,31 @@
 			]
 		},
 		"skill_backdraft": {
-			"start": 327,
-			"count": 7,
+			"start": 337,
+			"count": 15,
 			"fps": 8,
 			"loop": false,
 			"phases": [
-				1,
-				1,
-				5
-			]
+				3,
+				3,
+				9
+			],
+			"beat": true
 		},
 		"skill_backdraft_air": {
-			"start": 334,
-			"count": 5,
+			"start": 352,
+			"count": 13,
 			"fps": 8,
 			"loop": false,
 			"phases": [
-				1,
-				2,
-				2
-			]
+				3,
+				3,
+				7
+			],
+			"beat": true
 		},
 		"skill_charge": {
-			"start": 339,
+			"start": 365,
 			"count": 8,
 			"fps": 8,
 			"loop": false,
@@ -438,7 +442,7 @@
 			]
 		},
 		"skill_finale": {
-			"start": 347,
+			"start": 373,
 			"count": 7,
 			"fps": 8,
 			"loop": false,
@@ -449,62 +453,67 @@
 			]
 		},
 		"skill_graves_cut_a": {
-			"start": 354,
-			"count": 3,
-			"fps": 8,
-			"loop": false,
-			"phases": [
-				1,
-				1,
-				1
-			]
-		},
-		"skill_graves_cut_air_a": {
-			"start": 357,
-			"count": 3,
-			"fps": 8,
-			"loop": false,
-			"phases": [
-				1,
-				1,
-				1
-			]
-		},
-		"skill_graves_cut_air_b": {
-			"start": 360,
-			"count": 3,
-			"fps": 8,
-			"loop": false,
-			"phases": [
-				1,
-				1,
-				1
-			]
-		},
-		"skill_graves_cut_b": {
-			"start": 363,
-			"count": 3,
-			"fps": 8,
-			"loop": false,
-			"phases": [
-				1,
-				1,
-				1
-			]
-		},
-		"skill_graves_end": {
-			"start": 366,
+			"start": 380,
 			"count": 6,
 			"fps": 8,
 			"loop": false,
 			"phases": [
 				2,
+				2,
+				2
+			],
+			"beat": true
+		},
+		"skill_graves_cut_air_a": {
+			"start": 386,
+			"count": 5,
+			"fps": 8,
+			"loop": false,
+			"phases": [
+				2,
+				2,
+				1
+			],
+			"beat": true
+		},
+		"skill_graves_cut_air_b": {
+			"start": 391,
+			"count": 5,
+			"fps": 8,
+			"loop": false,
+			"phases": [
 				1,
-				3
-			]
+				2,
+				2
+			],
+			"beat": true
+		},
+		"skill_graves_cut_b": {
+			"start": 396,
+			"count": 6,
+			"fps": 8,
+			"loop": false,
+			"phases": [
+				2,
+				2,
+				2
+			],
+			"beat": true
+		},
+		"skill_graves_end": {
+			"start": 402,
+			"count": 12,
+			"fps": 8,
+			"loop": false,
+			"phases": [
+				4,
+				2,
+				6
+			],
+			"beat": true
 		},
 		"skill_plunge": {
-			"start": 372,
+			"start": 414,
 			"count": 6,
 			"fps": 8,
 			"loop": false,
@@ -515,7 +524,7 @@
 			]
 		},
 		"skill_sheath": {
-			"start": 378,
+			"start": 420,
 			"count": 8,
 			"fps": 8,
 			"loop": false,
@@ -526,7 +535,7 @@
 			]
 		},
 		"skill_sink_2": {
-			"start": 386,
+			"start": 428,
 			"count": 3,
 			"fps": 8,
 			"loop": false,
@@ -537,7 +546,7 @@
 			]
 		},
 		"skill_sink_3": {
-			"start": 389,
+			"start": 431,
 			"count": 3,
 			"fps": 8,
 			"loop": false,
@@ -548,7 +557,7 @@
 			]
 		},
 		"skill_spin": {
-			"start": 392,
+			"start": 434,
 			"count": 8,
 			"fps": 8,
 			"loop": false,
@@ -559,7 +568,7 @@
 			]
 		},
 		"stoke": {
-			"start": 400,
+			"start": 442,
 			"count": 9,
 			"fps": 8,
 			"loop": false,
@@ -682,15 +691,15 @@
 		],
 		"skill_ash_step": [
 			-10,
-			-70,
-			62,
-			70
+			-86,
+			68,
+			86
 		],
 		"skill_ash_step_air": [
 			-10,
-			-71,
-			65,
-			89
+			-58,
+			64,
+			76
 		],
 		"skill_awaken": [
 			-10,
@@ -700,15 +709,15 @@
 		],
 		"skill_backdraft": [
 			-10,
-			-41,
-			71,
-			41
+			-52,
+			94,
+			52
 		],
 		"skill_backdraft_air": [
 			-10,
-			-54,
-			76,
-			36
+			-63,
+			88,
+			71
 		],
 		"skill_charge": [
 			-10,
@@ -730,27 +739,27 @@
 		],
 		"skill_graves_cut_air_a": [
 			-10,
-			8,
-			39,
-			9
+			-66,
+			65,
+			76
 		],
 		"skill_graves_cut_air_b": [
 			-10,
-			-72,
-			62,
-			66
+			-70,
+			66,
+			81
 		],
 		"skill_graves_cut_b": [
 			-10,
-			-62,
-			55,
-			62
+			-43,
+			38,
+			43
 		],
 		"skill_graves_end": [
 			-10,
-			-70,
-			47,
-			70
+			-68,
+			40,
+			68
 		],
 		"skill_plunge": [
 			-10,
