@@ -5,12 +5,13 @@ extends SceneTree
 ##
 ## Uso (precisa de tela; no container: xvfb-run):
 ##   godot --rendering-driver opengl3 --resolution 1280x720 --fixed-fps 60 \
-##     -s tools/tests/element_shots.gd -- <pasta> [elemento] [conjunto]
+##     -s tools/tests/element_shots.gd -- <pasta> [elemento] [conjunto] [a_cada]
 ## [elemento]: fire (padrão), off (desenho original), rot, frost, blood, holy,
 ## shadow. Ignorado se o
 ## jogo ainda não tem ElementPalette (captura do "antes").
 ## [conjunto]: a (golpes e habilidades) ou b (pira, despertado, queimando).
-## Salva <pasta>/f<quadro>.png em alguns instantes depois de soltar tudo.
+## Salva <pasta>/f<quadro>.png em alguns instantes depois de soltar tudo
+## ([a_cada] > 0: um quadro a cada tantos, do início ao fim, para montar GIF).
 
 const SETS := {
 	"a": [&"fire_slash", &"fire_cleave", &"fire_halfmoon", &"fire_x", &"fire_moon"],
@@ -26,6 +27,7 @@ var _folder: String
 var _kinds: Array = []
 var _frame: int = -1
 var _scene: Node2D
+var _shots: Array[int] = SHOTS
 
 
 func _initialize() -> void:
@@ -33,6 +35,10 @@ func _initialize() -> void:
 	_folder = args[0]
 	var element := StringName(args[1]) if args.size() > 1 else &"fire"
 	_kinds = SETS[args[2] if args.size() > 2 else "a"]
+	if args.size() > 3 and int(args[3]) > 0:
+		_shots = []
+		for at: int in range(0, 60, int(args[3])):
+			_shots.append(at)
 	DirAccess.make_dir_recursive_absolute(_folder)
 	if ResourceLoader.exists("res://src/vfx/element_palette.gd"):
 		var palette: Script = load("res://src/vfx/element_palette.gd")
@@ -114,7 +120,7 @@ func _on_frame() -> void:
 	if _frame == 10:
 		_fire()
 	var since := _frame - 10
-	if since in SHOTS:
+	if since in _shots:
 		root.get_texture().get_image().save_png("%s/f%02d.png" % [_folder, since])
-	if since > SHOTS[-1]:
+	if since > _shots[-1]:
 		quit()
