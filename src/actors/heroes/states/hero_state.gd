@@ -13,13 +13,84 @@ func _setup() -> void:
 ## Checa habilidade, esquiva, pulo e ataque (nessa prioridade). Retorna
 ## [code]true[/code] se pediu transição, para o estado chamador parar o próprio frame.
 func try_combat_actions() -> bool:
-	if try_signature() or try_skill() or try_dodge() or try_jump():
+	if try_signature() or try_skill() or try_dodge() or try_late_chain() or try_jump():
 		return true
 	if try_riposte() or try_heavy():
 		return true
 	if hero.input_buffer.consume(&"attack") and not hero.combo.is_empty():
 		return try_attack(0)
 	return false
+
+
+## Passos de física que o pulo do cancelamento espera: se o Z ou o Forte
+## chegar logo depois da seta ↑, vale o golpe para cima, não o pulo.
+const JUMP_CANCEL_DELAY := 5
+## Pulo de perseguição (cancelando um lançador no chão) e salto no ar
+## (cancelando um golpe aéreo), em fração do pulo normal.
+const CHASE_JUMP := 1.08
+const AIR_JUMP := 0.5
+## Marca em [member Hero.combo_spent] da corrente do Z no ar (uma por pulo;
+## o salto no ar libera de novo).
+const AIR_CHAIN := &"air_chain"
+
+
+## Emenda tardia: o golpe que acertou já terminou, mas dentro da folga
+## ([member Hero.chain_left]) o próximo aperto continua o combo de onde ele
+## estava: Z sai o golpe seguinte, Forte sai o da posição, pulo é o de
+## perseguição (ou o salto no ar) e, no ar, habilidade vira mergulho. Quem
+## aperta no ritmo certo cancela no acerto e nem chega aqui; isto é a folga
+## de quem aperta devagar.
+func try_late_chain() -> bool:
+	if hero.chain_left <= 0.0:
+		return false
+	var memo := hero.chain_memo
+	if bool(memo.get("air", false)) == hero.grounded:
+		hero.close_chain()
+		return false
+	if not hero.grounded and try_skill_dive():
+		hero.close_chain()
+		return true
+	if memo.get("jump", false) and try_chase_jump():
+		hero.close_chain()
+		return true
+	if hero.input_buffer.is_buffered(&"heavy"):
+		var key := heavy_route(memo.get("heavy", &""), int(memo.get("after", -1)))
+		hero.input_buffer.consume(&"heavy")
+		if key != &"":
+			hero.input_buffer.consume(&"attack")
+			hero.close_chain()
+			transition_to(&"Attack", {"heavy": key})
+			return true
+	var next: Dictionary = memo.get("next", {})
+	if next.is_empty() or not hero.input_buffer.is_buffered(&"attack"):
+		return false
+	hero.input_buffer.consume(&"attack")
+	hero.close_chain()
+	transition_to(&"Attack", next)
+	return true
+
+
+## Pulo pedido em cima de um golpe que acertou: no chão, pulo de perseguição
+## (sobe atrás de quem foi lançado); no ar, um salto (um por pulo) que libera
+## a corrente aérea de novo.
+func try_chase_jump() -> bool:
+	if hero.input_buffer.age(&"jump") < JUMP_CANCEL_DELAY:
+		return false
+	if not hero.grounded and hero.air_jump_spent:
+		return false
+	hero.input_buffer.consume(&"jump")
+	if hero.grounded:
+		hero.jump()
+		hero.velocity.y *= CHASE_JUMP
+	else:
+		hero.air_jump_spent = true
+		hero.velocity.y = -hero.jump_speed * AIR_JUMP
+		hero.combo_spent.erase(AIR_CHAIN)
+		hero.feedback.jumped()
+	hero.set_facing(hero.get_move_input())
+	# Pulo inteiro: soltar a seta não encurta (é perseguição, não pulo comum).
+	transition_to(&"Air", {"bounce": true})
+	return true
 
 
 ## Revide: Z dentro da janela aberta por uma esquiva perfeita

@@ -33,7 +33,7 @@ func physics_update(delta: float) -> void:
 	if hero.skill_dive >= 0:
 		_skill_dive(delta)
 		return
-	if try_skill() or try_dodge() or try_jump():
+	if try_skill() or try_dodge() or try_late_chain() or try_jump():
 		return
 	if try_heavy():
 		return

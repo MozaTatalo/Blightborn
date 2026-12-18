@@ -24,7 +24,11 @@ const BOUNCE_FACTOR := 0.5
 ## Ver docs/04_Sistemas/Combate Aereo.md. Números provisórios.
 const JUGGLE_GRAVITY := 0.55
 const JUGGLE_FOLLOW := 0.9
-const JUGGLE_PUSH := 12.0
+const JUGGLE_PUSH := 4.0
+## A cada golpe do malabarismo ele se ajeita até este tanto (px) para a altura
+## de quem bate: os dois ficam lado a lado e o golpe seguinte não passa por
+## cima nem por baixo, seja qual for o ritmo de quem aperta.
+const JUGGLE_ALIGN := 8.0
 
 var _phase: Phase = Phase.AIR
 var _time: float = 0.0
@@ -133,4 +137,7 @@ func juggle(pop: float, source: Node2D) -> void:
 		follow = (source as CharacterBody2D).velocity.x * JUGGLE_FOLLOW
 	enemy.velocity = Vector2(follow + side * JUGGLE_PUSH, -pop)
 	enemy.gravity_scale = JUGGLE_GRAVITY
+	if source != null:
+		var level := clampf(source.global_position.y - enemy.global_position.y, -JUGGLE_ALIGN, JUGGLE_ALIGN)
+		enemy.move_and_collide(Vector2(0.0, level))
 	_fly_speed = enemy.velocity.x

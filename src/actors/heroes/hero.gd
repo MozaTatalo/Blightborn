@@ -92,6 +92,8 @@ const EMOTE_ACTIONS: Array[StringName] = [&"emote_1", &"emote_2", &"emote_3", &"
 const AIR_COMBO_GRAVITY := 0.55
 ## Tempo (s) depois da esquiva perfeita em que o Z sai como revide.
 const RIPOSTE_WINDOW := 0.6
+## Folga (s) da emenda tardia ([member chain_left]).
+const CHAIN_GRACE := 0.25
 ## Velocidade (px/s) do mergulho que leva o herói ao chão para soltar a
 ## habilidade pedida no meio do combo aéreo.
 const SKILL_DIVE_SPEED := 760.0
@@ -222,6 +224,15 @@ var skill_dive: int = -1
 ## Golpes fortes e lançadores já usados neste combo: cada um sai uma vez até
 ## o herói voltar à guarda (parado ou andando no chão).
 var combo_spent: Array[StringName] = []
+## Emenda tardia: tempo (s) que ainda resta, depois de um golpe que ACERTOU
+## terminar, para o próximo aperto continuar o combo de onde ele estava (em
+## vez de recomeçar do primeiro golpe). É a folga de quem aperta devagar.
+var chain_left: float = 0.0
+## De onde o combo continua na emenda tardia (ver [method open_chain]).
+var chain_memo: Dictionary = {}
+## O pulo guardado veio da seta ↑ apertada no meio de um golpe: só vale para
+## cancelar o golpe no acerto, nunca como pulo depois que o golpe acaba.
+var up_jump_soft: bool = false
 ## Fração da gravidade agora: no combo aéreo, depois de acertar, ele cai
 ## devagar junto com quem está segurando no ar.
 var gravity_scale: float = 1.0
@@ -357,11 +368,20 @@ func tick(next: HeroInput, delta: float) -> void:
 	var up_busy := (state == &"Attack" and not jump_cancel_open) or state == &"Climb" or state == &"ClimbTop"
 	if pressed & HeroInput.UP and up_busy:
 		pressed &= ~HeroInput.JUMP
+	if pressed & HeroInput.JUMP:
+		up_jump_soft = false
 	for action: StringName in HeroInput.PRESS_ACTIONS:
 		if pressed & HeroInput.PRESS_ACTIONS[action]:
 			input_buffer.press(action)
 	if pressed & HeroInput.UP and not up_busy:
 		input_buffer.press(&"jump")
+		up_jump_soft = false
+	elif pressed & HeroInput.UP and state == &"Attack":
+		# ↑ apertada um pouco ANTES de o golpe acertar: fica guardada e vira o
+		# pulo do cancelamento quando ele acertar (se o Z ou o Forte vier
+		# junto, vale o golpe para cima). Se o golpe acabar sem isso, some.
+		input_buffer.press(&"jump")
+		up_jump_soft = true
 	directional_tap = 0
 	double_tap.tick()
 	if pressed & HeroInput.LEFT:
@@ -378,6 +398,9 @@ func tick(next: HeroInput, delta: float) -> void:
 			input_buffer.consume(&"jump")
 	_tick_timers(delta)
 	state_machine.physics_step(delta)
+	if up_jump_soft and state_machine.get_current_state_name() != &"Attack":
+		input_buffer.consume(&"jump")
+		up_jump_soft = false
 	_tick_strikes(delta)
 	_apply_lift()
 
@@ -408,8 +431,14 @@ func _tick_timers(delta: float) -> void:
 		_sprint_side = 0
 	_dodge_cooldown_left = maxf(_dodge_cooldown_left - delta, 0.0)
 	riposte_left = maxf(riposte_left - delta, 0.0)
-	# A queda lenta do combo aéreo só vale no meio dos golpes, no ar.
-	if grounded or state_machine.get_current_state_name() != &"Attack":
+	if chain_left > 0.0:
+		chain_left = maxf(chain_left - delta, 0.0)
+		# Pousou (ou saiu do chão) no meio da folga: o combo de lá não segue aqui.
+		if chain_left <= 0.0 or bool(chain_memo.get("air", false)) == grounded:
+			close_chain()
+	# A queda lenta do combo aéreo só vale no meio dos golpes (e na folga da
+	# emenda tardia), no ar.
+	if grounded or (state_machine.get_current_state_name() != &"Attack" and chain_left <= 0.0):
 		gravity_scale = 1.0
 	if state_machine.get_current_state_name() != &"Attack":
 		jump_cancel_open = false
@@ -861,9 +890,29 @@ func spend_in_combo(key: StringName) -> void:
 		combo_spent.append(key)
 
 
-## O combo acabou (o herói voltou à guarda): tudo pode sair de novo.
+## O combo acabou (o herói voltou à guarda): tudo pode sair de novo. Na
+## folga da emenda tardia o combo ainda não acabou.
 func reset_combo() -> void:
+	if chain_left > 0.0:
+		return
 	combo_spent.clear()
+
+
+## Abre a folga da emenda tardia: o golpe que acertou terminou e o próximo
+## aperto ainda continua dali. [param memo]: "next" (msg do próximo golpe do Z,
+## ou vazio), "heavy" e "after" (de onde o Forte emenda, ver
+## [method HeroState.heavy_route]), "jump" (o golpe aceitava pulo no acerto).
+func open_chain(memo: Dictionary) -> void:
+	chain_memo = memo
+	chain_memo["air"] = not grounded
+	chain_left = CHAIN_GRACE
+
+
+func close_chain() -> void:
+	chain_left = 0.0
+	chain_memo = {}
+	if grounded and state_machine.get_current_state_name() in [&"Idle", &"Move"]:
+		combo_spent.clear()
 
 
 ## O golpe é do Z (combo, direcionais, Z segurado): usa o Dano de Ataque.
@@ -922,6 +971,7 @@ func save_state() -> Dictionary:
 		"swing_connected": swing_connected, "jump_cancel_open": jump_cancel_open, "heavy_aim": heavy_aim,
 		"air_jump_spent": air_jump_spent, "riposte_left": riposte_left, "riposte_side": riposte_side,
 		"skill_dive": skill_dive, "combo_spent": combo_spent.duplicate(), "gravity_scale": gravity_scale,
+		"chain_left": chain_left, "chain_memo": chain_memo.duplicate(true), "up_jump_soft": up_jump_soft,
 		"perfect_dodge_awarded": perfect_dodge_awarded,
 		"lift": lift, "lift_speed": lift_speed,
 		"pending_strikes": _pending_strikes.duplicate(true),
@@ -967,6 +1017,9 @@ func load_state(state: Dictionary) -> void:
 	skill_dive = state.get("skill_dive", -1)
 	combo_spent.assign(state.get("combo_spent", []))
 	gravity_scale = state.get("gravity_scale", 1.0)
+	chain_left = state.get("chain_left", 0.0)
+	chain_memo = (state.get("chain_memo", {}) as Dictionary).duplicate(true)
+	up_jump_soft = state.get("up_jump_soft", false)
 	unstoppable = state["unstoppable"]
 	perfect_dodge_awarded = state["perfect_dodge_awarded"]
 	lift = state.get("lift", 0.0)
@@ -1037,7 +1090,9 @@ func _confirm_swing(attack: AttackData) -> void:
 	var first := not swing_connected
 	swing_connected = true
 	if first and not grounded and attack.hang > 0.0:
-		velocity.y = minf(velocity.y, -attack.hang)
+		# Fica na velocidade de quem apanhou (o embalo do pulo não passa por
+		# cima do alvo): os dois sobem um pouco e descem devagar, lado a lado.
+		velocity.y = -attack.hang
 		gravity_scale = AIR_COMBO_GRAVITY
 
 

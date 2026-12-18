@@ -27,7 +27,16 @@ Vem direto do MUGEN (`movecontact`).
 - Golpe que **acertou** emenda o próximo (Z, Forte ou pulo) **logo no começo da recuperação**.
 - Golpe que **errou** espera a recuperação inteira. Errar tem preço; acertar dá ritmo.
 - Cada golpe forte sai **uma vez por combo**. O combo zera quando o herói volta à guarda no chão (parado ou andando).
-- O pulo do cancelamento espera 3 passos (50 ms): se o Z ou o Forte chegar logo depois da seta ↑, vale o golpe para cima, não o pulo.
+- O pulo do cancelamento espera 5 passos (83 ms): se o Z ou o Forte chegar logo depois da seta ↑, vale o golpe para cima, não o pulo.
+
+### Folga para mão de gente (2026-12-18)
+
+O robô dos testes aperta no quadro exato do acerto; gente não. Medido com um robô que aperta em ritmo fixo com erro sorteado (`combo_routes.gd --mash=N --jitter=4`), a rota longa saía inteira em 3 de 30 tentativas com o pulo na seta ↑ e em 9 de 30 no Espaço. Com as regras abaixo sai em 29 de 30, em qualquer ritmo de 3 a 6 teclas por segundo.
+
+- **↑ adiantada**: a seta ↑ apertada no meio de um golpe, antes de ele acertar, fica guardada e vira o pulo do cancelamento quando o golpe acerta (antes ela se perdia). Se o golpe acabar sem acertar, o pulo guardado some: ↑ no meio do combo do chão continua não pulando sozinha.
+- **Emenda tardia** (`Hero.CHAIN_GRACE`, 0,25 s): golpe que acertou e terminou sem emenda deixa uma folga em que o próximo aperto ainda continua o combo de onde ele estava (Z sai o golpe seguinte, Forte sai o da posição, pulo é o de perseguição ou o salto no ar, habilidade no ar vira mergulho). Na folga, no ar, ele continua caindo devagar. Quem aperta no ritmo cancela no acerto e nem usa a folga.
+- **Lado a lado no ar**: ao acertar no ar o herói fica exatamente na velocidade de quem apanhou (o embalo do pulo não passa por cima do alvo) e quem apanha se ajeita até 8 px por golpe para a altura dele (`JUGGLE_ALIGN`). O empurrão de lado por golpe caiu de 12 para 4 px/s (`JUGGLE_PUSH`), para a Carcaça não fugir do alcance no fim de um combo longo.
+- **Salto no ar menor** (`AIR_JUMP` 0,78 → 0,5 do pulo): ele serve para recomeçar a corrente, não para ganhar altura; com o salto alto, quem demorava a bater passava por cima do alvo.
 
 ## Golpes do Forte
 
@@ -66,7 +75,7 @@ As habilidades continuam sendo de chão. Mas se um golpe **acertou no ar** e o j
 ## Rotas de combo (o robô dos testes faz estas)
 
 1. Z → Forte (lança) → Pular → Z Z Z no ar → Forte no ar (martelo) → pousa → Z → Forte (`air_combo.gd`).
-2. **Rota longa** (`combo_routes.gd --route=show`, 13 acertos, nota A): Z → Forte → Pular → Z Z Z → Pular (salto no ar) → Z Z → ↑ + Forte (relança) → Z Z → Forte (martelo) → pousa → Z Z → Forte (giro).
+2. **Rota longa** (`combo_routes.gd --route=show`, 13 a 15 acertos, nota A; GIF com as teclas: `tools/capture/combo_keys_gif.py`): Z → Forte → Pular → Z Z Z → Pular (salto no ar) → Z Z → ↑ + Forte (relança) → Z Z → Forte (martelo) → pousa → Z Z → Forte (giro).
 3. Lança → deixa cair → Pular → ↓ + Forte: a estaca tira do chão quem caiu (`--route=stake`).
 4. Lança → Pular → Z no ar → habilidade: mergulha e ela sai no pouso (`--route=skilldive`).
 5. Correndo + Forte (`--route=sweep`), Forte sozinho (`--route=thrust`), revide (`--route=riposte`).

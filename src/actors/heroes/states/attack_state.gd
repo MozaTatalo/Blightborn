@@ -52,16 +52,6 @@ const DIVE_LAND := &"dive_land"
 const DIVE_BOX := Rect2(-4.0, -16.0, 60.0, 36.0)
 ## Marcas de [member _used]: golpes direcionais já gastos neste combo.
 const USED: Dictionary[StringName, int] = {ClassData.SIDE: 1, ClassData.UP: 2, ClassData.DOWN: 4}
-## Passos de física que o pulo do cancelamento espera: se o Z ou o Forte
-## chegar logo depois da seta ↑, vale o golpe para cima, não o pulo.
-const JUMP_CANCEL_DELAY := 3
-## Pulo de perseguição (cancelando um lançador no chão) e salto no ar
-## (cancelando um golpe aéreo), em fração do pulo normal.
-const CHASE_JUMP := 1.08
-const AIR_JUMP := 0.78
-## Marca em [member Hero.combo_spent] da corrente do Z no ar (uma por pulo;
-## o salto no ar libera de novo).
-const AIR_CHAIN := &"air_chain"
 ## Fonte da invulnerabilidade do revide (antecipação e golpe; ver [Hurtbox]).
 const RIPOSTE_GUARD := &"riposte"
 
@@ -227,26 +217,9 @@ func _pogo_update(delta: float) -> void:
 		transition_to(rest_state())
 
 
-## Acertou e pediu pulo: no chão, pulo de perseguição (sobe atrás de quem foi
-## lançado); no ar, um salto (um por pulo) que libera a corrente aérea de novo.
+## Acertou e pediu pulo: ver [method HeroState.try_chase_jump].
 func _try_jump_cancel() -> bool:
-	if not _attack.jump_cancel or hero.input_buffer.age(&"jump") < JUMP_CANCEL_DELAY:
-		return false
-	if not hero.grounded and hero.air_jump_spent:
-		return false
-	hero.input_buffer.consume(&"jump")
-	if hero.grounded:
-		hero.jump()
-		hero.velocity.y *= CHASE_JUMP
-	else:
-		hero.air_jump_spent = true
-		hero.velocity.y = -hero.jump_speed * AIR_JUMP
-		hero.combo_spent.erase(AIR_CHAIN)
-		hero.feedback.jumped()
-	hero.set_facing(hero.get_move_input())
-	# Pulo inteiro: soltar a seta não encurta (é perseguição, não pulo comum).
-	transition_to(&"Air", {"bounce": true})
-	return true
+	return _attack.jump_cancel and try_chase_jump()
 
 
 ## Acertou: o próximo golpe pedido (Z ou Forte) sai já, sem esperar a
@@ -435,7 +408,7 @@ func _finish() -> void:
 		if not next.is_empty() and hero.input_buffer.consume(&"attack"):
 			transition_to(&"Attack", next)
 			return
-		transition_to(rest_state())
+		_rest()
 		return
 	# A investida termina na guarda: o toque seguinte abre o combo do começo.
 	# Depois de um fecho (cima ou baixo) o combo acabou.
@@ -443,6 +416,18 @@ func _finish() -> void:
 	if _heavy == &"" and absi(_directional) <= 1 and next_index < hero.combo.size() and hero.input_buffer.consume(&"attack"):
 		transition_to(&"Attack", {"combo_index": next_index, "used": _used})
 		return
+	_rest()
+
+
+## O golpe terminou sem emendar. Se ele acertou, fica a folga da emenda
+## tardia ([method Hero.open_chain]): quem apertar logo depois ainda continua
+## o combo daqui.
+func _rest() -> void:
+	if hero.swing_connected and not _plunging and not _pogo:
+		hero.open_chain({
+			"next": _next_attack(), "heavy": _heavy, "after": _heavy_after(),
+			"jump": _attack.jump_cancel,
+		})
 	transition_to(rest_state())
 
 
