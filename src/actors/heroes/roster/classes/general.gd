@@ -167,14 +167,17 @@ static func _directionals() -> Dictionary[StringName, AttackData]:
 ## cortes. Nível 3: os cortes deixam um X no ar que estoura logo depois.
 static func _passing_cut(level: int) -> SkillData:
 	# O avanço leva junto quem ele pega no caminho (os menores).
-	var dash := SkillKit.carry(SkillKit.front(14, 16.0, 16.0, 120.0), 0.20)
+	# Visual: a faixa de fogo do cometa presa ao herói durante o avanço
+	# (Vfx "fire_comet"; no pixel, o corte de antes).
+	var dash := SkillKit.carry(SkillKit.look(SkillKit.front(14, 16.0, 16.0, 120.0), &"fire_comet", 0.16), 0.20)
 	dash.sound = &"fire_dash"  # rajada de fogo rasgando o ar no avanço
 	var strikes: Array[SkillStrike] = [dash]
 	if level >= 2:
-		strikes.append(SkillKit.look(SkillKit.front(14, 16.0, 16.0, 120.0, false, &"", 0.09), &"rising"))
+		# 2º corte: a fenda abre em leque no corpo de quem foi levado (Vfx "fire_slit").
+		strikes.append(SkillKit.look(SkillKit.front(14, 16.0, 16.0, 120.0, false, &"", 0.09), &"fire_slit"))
 	if level >= 3:
-		# Os dois cortes deixam um X de fogo no ar que estoura junto com o
-		# último acerto (folha do PixelLab, ver Vfx "fire_x").
+		# Os dois cortes deixam um X de fogo que estoura junto com o último
+		# acerto (Vfx "fire_x"; no liso o X fecha em cima de quem foi cortado).
 		strikes.append(SkillKit.look(SkillKit.front(0, 4.0, 24.0, 0.0, false, &"", 0.02), &"fire_x", 0.50))
 		strikes.append(SkillKit.look(SkillKit.front(16, 12.0, 26.0, 160.0, true, &"", 0.50), &"none"))
 	var text: String = [

@@ -15,14 +15,40 @@ const ROPE_FIBER := Color(0.55, 0.40, 0.27)
 
 
 ## Faíscas de impacto, na direção do golpe: o clarão do PixelLab (hit_spark)
-## e umas poucas fagulhas soltas por cima.
-func sparks(at: Vector2, direction: Vector2, count: int = 6) -> void:
+## e umas poucas fagulhas soltas por cima. No estilo liso (ver
+## [ElementPalette]) é a estrela de acerto pela força ([param count]: até 5
+## leve, até 11 forte, mais = crítico), pintada pelo [param element] (vazio =
+## aço) e girada ao acaso.
+func sparks(at: Vector2, direction: Vector2, count: int = 6, element: StringName = &"") -> void:
+	if ElementPalette.is_smooth():
+		_hit_star(at, direction, count, element if element != &"" else &"steel")
+		return
 	sheet(&"hit_spark", at, _facing(direction))
 	var burst := _burst(at)
 	if burst == null:
 		return
 	burst.unshaded = true
 	burst.emit(maxi(count / 2, 1), SPARK, direction, 0.9, Vector2(60, 150), Vector2(20, 70), 260.0, Vector2(0.12, 0.25))
+
+
+func _hit_star(at: Vector2, direction: Vector2, count: int, element: StringName) -> void:
+	var layer := _layer(&"vfx_layer")
+	if layer == null:
+		return
+	var size := &"s" if count <= 5 else (&"m" if count <= 11 else &"l")
+	var flash := _fire_sheet(StringName("smooth_star_" + size), Vector2.ZERO)
+	flash.element = element
+	flash.angle = randf() * TAU
+	flash.light_energy = 0.0 if size == &"s" else 0.6
+	flash.light_color = ElementPalette.light(element, Color(1.0, 0.9, 0.75)) if element != &"steel" else Color(0.85, 0.9, 1.0)
+	_skill_fx(flash, at, _facing(direction), PyreFx.FLAME, 8.0, 0.0, size != &"s")
+	# Fagulhas soltas na direção do golpe, lisas, da mesma cor.
+	var burst := _burst(at)
+	if burst == null:
+		return
+	burst.unshaded = true
+	burst.soft(ElementPalette.material(element, false, &"smooth"))
+	burst.emit(maxi(count / 2, 2), Color(1, 1, 1), direction, 0.9, Vector2(70, 170), Vector2(20, 70), 260.0, Vector2(0.12, 0.28))
 
 
 ## Jorro de sangue; as gotas mancham o chão ao cair. Leva o respingo do
@@ -108,10 +134,12 @@ func ring(at: Vector2, color: Color, radius: float = 22.0) -> void:
 ## [param element] pinta o efeito pela cor do elemento (ver [ElementPalette]);
 ## vazio = o natural do efeito (os de fogo pintam como [code]fire[/code]).
 func skill(kind: StringName, at: Vector2, side: float, color: Color, radius: float, distance: float = 0.0,
-		heavy: bool = false, time: float = 0.0, element: StringName = &"") -> void:
+		heavy: bool = false, time: float = 0.0, element: StringName = &"", owner: Node2D = null) -> void:
 	_tone = element if element != &"" else (&"fire" if is_fire(kind) else &"")
+	_owner = owner
 	_skill(kind, at, side, color, radius, distance, heavy, time)
 	_tone = &""
+	_owner = null
 
 
 ## Efeito [param kind] é de fogo (do elemento do Aurélio)?
@@ -125,6 +153,8 @@ const FIRE_KINDS: Array[StringName] = [&"pyre", &"eruption", &"inferno", &"gold_
 ## Elemento do [method skill] em andamento: todo nó que ele cria leva essa
 ## pintura (ver [method _skill_fx]).
 var _tone: StringName = &""
+## Quem soltou o efeito que está sendo montado (ver [method skill]).
+var _owner: Node2D
 
 
 func _skill(kind: StringName, at: Vector2, side: float, color: Color, radius: float, distance: float,
@@ -142,6 +172,31 @@ func _skill(kind: StringName, at: Vector2, side: float, color: Color, radius: fl
 			crack.both_sides = false
 			nodes.append(cut)
 			nodes.append(crack)
+		&"fire_comet":
+			# I · Corte de Passagem, liso: a faixa de fogo presa ao herói no
+			# avanço ([param time] = duração do avanço). No pixel, o corte de antes.
+			if ElementPalette.is_smooth():
+				var comet := CometFx.new()
+				comet.owner_node = _owner
+				comet.follow = time if time > 0.0 else 0.16
+				comet.reach = maxf(distance + radius, 30.0)
+				nodes.append(comet)
+				time = 0.0
+			else:
+				_skill(&"fire_slash", at, side, color, radius, distance, heavy, 0.0)
+		&"fire_slit":
+			# I · 2º corte: a fenda abre em leque no corpo de quem está na
+			# frente; ninguém lá = um risco fino subindo.
+			if ElementPalette.is_smooth():
+				var hit := enemies_in(Rect2(at.x + (distance - radius) * side - radius, at.y + SideView.CHEST.y - 28.0,
+					radius * 4.0, 56.0), _layer(&"vfx_layer"))
+				for chest: Vector2 in hit:
+					slit_fan(chest, side, _tone, 0.02, -1.0)
+				if hit.is_empty():
+					var flick := _smooth_cut(false, radius * 0.7, distance, false)
+					nodes.append(flick)
+			else:
+				_skill(&"fire_rising", at, side, color, radius, distance, heavy, time)
 		&"fire_slash", &"fire_rising":
 			color = PyreFx.FLAME
 			if ElementPalette.is_smooth():
@@ -202,6 +257,9 @@ func _skill(kind: StringName, at: Vector2, side: float, color: Color, radius: fl
 			# O anel deixa o chão em volta queimando (e fuligem quando apaga).
 			var reach := radius + 10.0
 			fire_lick(at, side, FireLickFx.ground_line(-reach, reach, 10.0), 1.8, 0.35, true, 0.30)
+		&"fire_x" when ElementPalette.is_smooth() and _x_on_enemies(at, side, distance, time):
+			# Liso: o X fecha EM CIMA de quem o avanço cortou (ver _x_on_enemies).
+			time = 0.0
 		&"fire_x":
 			# I · Corte de Passagem (nível 3): o X de fogo que fica no ar e
 			# estoura. [param time] = quando estoura (o quadro 6 da folha).
@@ -303,12 +361,20 @@ func _skill(kind: StringName, at: Vector2, side: float, color: Color, radius: fl
 			blaze.duration = 1.3
 			nodes.append(blaze)
 			nodes.append(QuakeFx.new())
+	var last := 0.0
 	for node: SkillFx in nodes:
 		_skill_fx(node, at, side, color, radius, distance, heavy, time)
-		if node is PyreFx and ElementPalette.is_smooth() and node.is_inside_tree():
+		if is_instance_valid(node):
+			last = maxf(last, node.duration if not node is SheetFx else 0.6)
+		if (node is PyreFx or node is CometFx) and ElementPalette.is_smooth() and node.is_inside_tree():
 			# Parede de chamas lisa (miolo opaco) atrás dos atores, para não tapar
 			# herói e inimigo (regra do fogo: ver Padrao de Efeitos.md).
 			_behind_actors(node)
+	if _tone != &"" and is_fire(kind) and ElementPalette.is_smooth() and last > 0.0:
+		# A marca do fogo do Aurélio: cinza caindo quando o fogo apaga.
+		var wide := clampf(radius, 14.0, 160.0)
+		ash(at + Vector2(distance * side, SideView.CHEST.y - 6.0), int(wide / 8.0) + 3,
+			Vector2(wide, 30.0), last * 0.55, false, _tone)
 
 
 ## Fogo que fica queimando nos [param points] (relativos a [param at],
@@ -360,6 +426,62 @@ func _fire_sheet(id: StringName, origin: Vector2, speed: float = 1.0) -> SheetFx
 	return node
 
 
+## Peitos (posição global da área de acerto) dos inimigos dentro de
+## [param area] (coordenadas do mundo). [param from] dá o mundo da busca.
+func enemies_in(area: Rect2, from: Node) -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	var canvas := from as CanvasItem
+	if canvas == null or not canvas.is_inside_tree():
+		return out
+	var shape := RectangleShape2D.new()
+	shape.size = area.size
+	var query := PhysicsShapeQueryParameters2D.new()
+	query.shape = shape
+	query.transform = Transform2D(0.0, area.get_center())
+	query.collision_mask = StrikeArea.ENEMY_HURTBOX_MASK
+	query.collide_with_areas = true
+	query.collide_with_bodies = false
+	for hit: Dictionary in canvas.get_world_2d().direct_space_state.intersect_shape(query, 16):
+		var box := hit.get("collider") as Node2D
+		if box == null:
+			continue
+		var at := box.global_position
+		for part: Node in box.get_children():
+			if part is CollisionShape2D:
+				at = (part as CollisionShape2D).global_position
+				break
+		out.append(at)
+	return out
+
+
+## I · a fenda acesa no corpo que abre em leque de fogo, em [param at].
+## [param tilt]: +1 desce para a frente, -1 sobe (2º corte).
+func slit_fan(at: Vector2, side: float, element: StringName, delay: float = 0.0, tilt: float = 1.0) -> void:
+	if _layer(&"vfx_layer") == null:
+		return
+	var fan := _fire_sheet(&"smooth_slit_fan", Vector2.ZERO)
+	fan.element = element if element != &"" else &"fire"
+	fan.delay = delay
+	fan.flip_v = tilt < 0.0
+	fan.light_energy = 0.8
+	_skill_fx(fan, at, side, PyreFx.FLAME, 12.0, 0.0, false)
+
+
+## I nível 3, liso: o X que estoura nasce em cima de cada inimigo na frente
+## (até 3). Devolve false se não há ninguém (aí o X fica no ar, como antes).
+func _x_on_enemies(at: Vector2, side: float, distance: float, time: float) -> bool:
+	var area := Rect2(at.x + (side * (distance + 10.0)) - 40.0, at.y + SideView.CHEST.y - 30.0, 80.0, 60.0)
+	var hit := enemies_in(area, _layer(&"vfx_layer"))
+	if hit.is_empty():
+		return false
+	for index: int in mini(hit.size(), 3):
+		var cross := _fire_sheet(&"smooth_x", Vector2.ZERO, 0.426 / time if time > 0.0 else 1.0)
+		cross.light_energy = 1.2
+		cross.magnify = 0.8
+		_skill_fx(cross, hit[index], side, PyreFx.FLAME, 24.0, 0.0, true)
+	return true
+
+
 ## A folha lisa [param smooth] no estilo liso (ver [ElementPalette]), senão
 ## a de pixel art [param pixel]. As duas têm o mesmo ritmo de quadros.
 func _px_or_smooth(pixel: StringName, smooth: StringName) -> StringName:
@@ -400,6 +522,25 @@ func smooth_burst(at: Vector2, side: float, element: StringName, big: bool = fal
 ## Raio (px do jogo) da lua e do giro nas folhas lisas (gen_smooth_fx.py).
 const SMOOTH_CUT_RADIUS := 46.0
 const SMOOTH_SPIN_RADIUS := 50.0
+
+
+## Cinza caindo (ou subindo, [param rise]) numa área de meia-largura
+## [param spread].x e altura [param spread].y em volta de [param at], depois
+## de [param delay] s. A borda em brasa sai na cor de [param element]. Ver
+## [AshFx]. Só no estilo liso dos efeitos.
+func ash(at: Vector2, count: int, spread: Vector2, delay: float = 0.0, rise: bool = false,
+		element: StringName = &"fire") -> void:
+	var layer := _layer(&"vfx_layer")
+	if layer == null or not ElementPalette.is_smooth():
+		return
+	var node := AshFx.new()
+	node.count = count
+	node.spread = spread
+	node.delay = delay
+	node.rise = rise
+	node.ember = ElementPalette.spark(element, AshFx.EMBER)
+	layer.add_child(node)
+	node.global_position = at
 
 
 ## Fagulhas puxadas para o herói durante [param time] segundos de carga.

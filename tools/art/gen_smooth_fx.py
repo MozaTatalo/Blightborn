@@ -12,6 +12,9 @@ Formas (todas desenhadas por conta, nada copiado de outro jogo):
   smooth_spin      giro achatado em volta do herói (Meia-Lua)
   smooth_burst     estouro de impacto (clarão, raios e anel)
   smooth_flame_N   chamas que tremulam (4 tamanhos: Pira, chão, corpo)
+  smooth_star_s/m/l  faísca de acerto pela força do golpe
+  smooth_comet     faixa de fogo do avanço (I), esticada pelo jogo
+  smooth_slit_fan  fenda no corpo que abre em leque de fogo (I)
   smooth_x         X do Corte de Passagem que estoura
   smooth_ember_scar / smooth_grave_burst   risco e vela de cova (Sete Covas)
   smooth_wave      onda de fogo que voa
@@ -307,10 +310,103 @@ def main():
     save("smooth_burst", frames, (cx, cy), [30, 35, 40, 45, 50, 55, 60])
 
     flames()
+    stars()
+    comet()
+    slit_fan()
     passing_x()
     ember_scar()
     grave_burst()
     wave()
+
+
+def star(w, h, cx, cy, size, frame, frames, rays, ring, seed):
+    """Estrela de acerto: clarão no meio, raios finos que esticam e somem e,
+    nos golpes fortes, um anel de choque que abre."""
+    x, y = grid(w, h, cx, cy)
+    r = np.hypot(x, y)
+    a = np.arctan2(y, x)
+    t = frame / (frames - 1)
+    rng = np.random.default_rng(seed)
+    turn = rng.uniform(0, np.pi)
+    flash = np.exp(-(r / (size * (0.18 + 0.12 * t))) ** 2) * (1 - t) ** 1.4 * 1.5
+    ray = np.zeros_like(r)
+    for index in range(rays):
+        angle = turn + index * 2 * np.pi / rays + rng.uniform(-0.22, 0.22)
+        reach = size * rng.uniform(0.75, 1.2) * (0.8 + 0.2 * math.sqrt(t))
+        diff = np.angle(np.exp(1j * (a - angle)))
+        sharp = np.exp(-(diff * r / (0.55 + 0.05 * r)) ** 2) * 1.25
+        ray = np.maximum(ray, sharp * (1 - smoothstep(reach * 0.3, reach, r)))
+    ray *= (1 - t) ** 2.0
+    value = np.maximum(flash, ray)
+    if ring:
+        radius = size * (0.25 + 0.55 * t)
+        band = np.exp(-((r - radius) / (0.9 + 1.4 * (1 - t))) ** 2) * (1 - t) ** 0.8 * 0.85 * smoothstep(0.0, 0.25, t)
+        value = np.maximum(value, band)
+    return value
+
+
+def stars():
+    """Faísca de acerto pela força: pequena (golpe leve), média (forte) e
+    grande (crítico), com anel nas duas maiores. O jogo gira ao acaso."""
+    for name, size, rays, ring in [("s", 9, 5, False), ("m", 15, 7, True), ("l", 24, 9, True)]:
+        w = h = int(size * 2.7)
+        frames = [finish(star(w, h, w / 2, h / 2, size, i, 6, rays, ring, 3), glow=0.45, soft=0.5, halo_px=3)
+                  for i in range(6)]
+        save("smooth_star_" + name, frames, (w / 2, h / 2), [28, 32, 38, 44, 50, 56])
+
+
+def comet():
+    """I · Corte de Passagem: a faixa de fogo que o avanço deixa. A cabeça
+    fica na borda da direita (o jogo estica a folha do ponto de partida até
+    o herói); 4 quadros que emendam, as línguas tremulam para trás."""
+    w, h = 160, 30
+    cx, cy = 0.0, h / 2
+    frames = []
+    for i in range(4):
+        x, y = grid(w, h, cx, cy)
+        u = x / w
+        thick = 1.0 + 9.0 * np.clip(u, 0, 1) ** 1.7
+        lick = tongues(u * 1.4 + i * 0.09, i, count=7, seed=6) * np.clip(u, 0, 1) ** 0.8
+        nose = np.sqrt(np.clip((w - 1.5 - x) / 9.0, 0, 1))
+        top = np.where(y < 0, thick * (1.0 + 1.8 * lick), thick * (1.0 + 0.5 * lick)) * nose + 0.01
+        band = (1 - smoothstep(0, 1, np.abs(y) / top)) ** 1.2 * (0.25 + 0.75 * np.clip(u, 0, 1))
+        core = np.exp(-(y / (0.12 * thick + 0.12)) ** 2) * np.clip((u - 0.3) / 0.7, 0, 1) ** 1.5 * 0.95
+        head = np.exp(-(((x - (w - 9)) / 5) ** 2 + (y / 3.5) ** 2)) * 0.85
+        value = np.maximum.reduce([band * 0.62, core, head]) * smoothstep(0.0, 0.12, u)
+        frames.append(finish(value, glow=0.4, soft=0.6, halo_px=3))
+    save("smooth_comet", frames, (w, cy), [55] * 4)
+
+
+def slit_fan():
+    """I · a fenda que o avanço deixa no corpo do inimigo: uma linha branca
+    fina que, um instante depois, abre em leque de fogo para a frente (o lado
+    para onde o corte foi) e apaga em fumaça."""
+    w, h, cx, cy = 80, 80, 30, 40
+    frames = []
+    for i in range(10):
+        value = np.zeros((h * S, w * S), np.float32)
+        if i <= 3:
+            grow = [0.5, 1.0, 1.0, 1.0][i]
+            line = stroke(w, h, cx, cy, (-9 * grow, -14 * grow), (9 * grow, 14 * grow), 1.3 + (1.2 if i == 3 else 0),
+                          heat=[0.9, 1.0, 1.0, 1.25][i])
+            value = np.maximum(value, line)
+        if i >= 3:
+            k = i - 3
+            t = k / 6.0
+            for j, ang in enumerate(np.linspace(-0.9, 0.9, 5)):
+                reach = (10 + 24 * math.sqrt(t)) * (0.75 + 0.25 * math.cos(ang * 1.5)) * (1.0 if j % 2 == 0 else 0.8)
+                tip = (math.cos(ang) * reach, math.sin(ang) * reach - 6 * t)
+                value = np.maximum(value, stroke(w, h, cx, cy, (-2, 0), tip, 6.5 * (1 - 0.55 * t) + 1.0,
+                                                 heat=(1.1 - t) * (0.85 if j % 2 else 1.0), frame=i + j,
+                                                 flame_amount=1.3, seed=j))
+            if 1 <= k <= 3:
+                value = np.maximum(value, fireball(w, h, cx + 4, cy, [0, 9, 11, 10][k], [0, 1.0, 0.8, 0.55][k], k))
+            if k == 0:
+                value = np.maximum(value, burst(w, h, cx, cy, 1, 7, rays=6, seed=12) * 0.8)
+            if k >= 3:
+                value = np.maximum(value, smoke(w, h, cx + 12, cy - 6, k - 3, 4, count=4, spread=10, gray=0.2) * 0.8)
+        frames.append(finish(value, glow=0.45, soft=0.6, halo_px=4))
+    save("smooth_slit_fan", frames, (cx, cy), [45, 45, 60, 35, 40, 45, 55, 65, 75, 85])
 
 
 #: Chamas da Pira, do chão ardendo e do inimigo queimando: o mesmo tamanho

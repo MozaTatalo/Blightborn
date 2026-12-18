@@ -172,8 +172,8 @@ func _announce() -> void:
 	if fiery:
 		color = ElementPalette.spark(&"fire", PyreFx.FLAME)
 	Vfx.skill(kind, feet, side, color, strike.radius, strike.distance if strike.shape == SkillStrike.Shape.FRONT else 0.0,
-		strike.heavy, strike.fx_time)
-	if kind in [&"scar", &"fire_scar", &"none", &"fire_x", &"fire_grave"]:
+		strike.heavy, strike.fx_time, &"", attacker as Node2D)
+	if kind in [&"scar", &"fire_scar", &"none", &"fire_x", &"fire_grave", &"fire_comet", &"fire_slit"]:
 		return
 	# Os golpes grandes sacodem a tela mesmo sem acertar ninguém.
 	match kind:
@@ -209,14 +209,6 @@ func _is_wave() -> bool:
 
 
 func _on_hit_landed(hurtbox: Hurtbox) -> void:
-	# EXPERIMENTO liso: estouro de luz onde o golpe de fogo pegou.
-	if Vfx.is_fire(strike.visual()) and is_instance_valid(hurtbox):
-		var at := hurtbox.global_position
-		for part: Node in hurtbox.get_children():
-			if part is CollisionShape2D:
-				at = (part as CollisionShape2D).global_position
-				break
-		Vfx.smooth_burst(at, -1.0 if _direction.x < 0.0 else 1.0, &"fire", strike.heavy)
 	if strike.shape == SkillStrike.Shape.BOLT and not strike.pierce:
 		Vfx.shards(global_position + SideView.CHEST, color, 4)
 		queue_free()
