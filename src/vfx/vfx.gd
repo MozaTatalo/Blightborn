@@ -197,6 +197,27 @@ func _skill(kind: StringName, at: Vector2, side: float, color: Color, radius: fl
 					nodes.append(flick)
 			else:
 				_skill(&"fire_rising", at, side, color, radius, distance, heavy, time)
+		&"fire_nick_down", &"fire_nick_up":
+			# III · cada corte das Sete Covas (nível 2+). Liso: o desenho é o
+			# risco da constelação (fire_grave), sem lua por cima. Pixel: a lua.
+			if not ElementPalette.is_smooth():
+				_skill(&"fire_slash" if kind == &"fire_nick_down" else &"fire_rising", at, side, color, radius,
+					distance, heavy, time)
+		&"fire_iaido":
+			# III · o 7º corte (nível 2+). Liso: um risco longo e reto que
+			# atravessa a constelação; quem estoura são os riscos. Pixel: o
+			# corte pesado de antes.
+			if ElementPalette.is_smooth():
+				# Nasce na frente do peito do herói (não atravessa ele) e vai até o
+				# fim do alcance.
+				var grow := clampf(radius * 1.3 / 140.0, 0.4, 1.4)
+				var line := _fire_sheet(&"smooth_iaido", Vector2(10.0 + 70.0 * grow, SideView.CHEST.y - 2.0))
+				line.magnify = grow
+				line.angle = -0.06 * side
+				line.light_energy = 1.0
+				nodes.append(line)
+			else:
+				_skill(&"fire_cleave", at, side, color, radius, distance, heavy, time)
 		&"fire_slash", &"fire_rising":
 			color = PyreFx.FLAME
 			if ElementPalette.is_smooth():
@@ -268,6 +289,12 @@ func _skill(kind: StringName, at: Vector2, side: float, color: Color, radius: fl
 				0.426 / time if time > 0.0 else 1.0)
 			cross.light_energy = 1.2
 			nodes.append(cross)
+			time = 0.0
+		&"fire_grave" when ElementPalette.is_smooth():
+			# Liso: cada corte deixa um risco reto no ar EM VOLTA do inimigo
+			# (constelação, preso ao corpo dele) e todos estouram juntos no
+			# clic da bainha. Ver _grave_constellation.
+			_grave_constellation(at, side, distance, time if time > 0.0 else 0.6)
 			time = 0.0
 		&"fire_grave":
 			# III · Sete Covas: um risco em brasa fino e curto (folha do
@@ -430,27 +457,8 @@ func _fire_sheet(id: StringName, origin: Vector2, speed: float = 1.0) -> SheetFx
 ## [param area] (coordenadas do mundo). [param from] dá o mundo da busca.
 func enemies_in(area: Rect2, from: Node) -> Array[Vector2]:
 	var out: Array[Vector2] = []
-	var canvas := from as CanvasItem
-	if canvas == null or not canvas.is_inside_tree():
-		return out
-	var shape := RectangleShape2D.new()
-	shape.size = area.size
-	var query := PhysicsShapeQueryParameters2D.new()
-	query.shape = shape
-	query.transform = Transform2D(0.0, area.get_center())
-	query.collision_mask = StrikeArea.ENEMY_HURTBOX_MASK
-	query.collide_with_areas = true
-	query.collide_with_bodies = false
-	for hit: Dictionary in canvas.get_world_2d().direct_space_state.intersect_shape(query, 16):
-		var box := hit.get("collider") as Node2D
-		if box == null:
-			continue
-		var at := box.global_position
-		for part: Node in box.get_children():
-			if part is CollisionShape2D:
-				at = (part as CollisionShape2D).global_position
-				break
-		out.append(at)
+	for box: Node2D in enemy_boxes_in(area, from):
+		out.append(box.global_position)
 	return out
 
 
@@ -480,6 +488,108 @@ func _x_on_enemies(at: Vector2, side: float, distance: float, time: float) -> bo
 		cross.magnify = 0.8
 		_skill_fx(cross, hit[index], side, PyreFx.FLAME, 24.0, 0.0, true)
 	return true
+
+
+## III · Sete Covas, liso: onde cada um dos 6 riscos fica em volta do peito
+## do inimigo (olhando para a direita) e o giro dele. Os de fora (1, 3, 4)
+## viram vela de cova no estouro; os do meio só rasgam e apagam, para o
+## inimigo continuar legível.
+const GRAVE_STARS: Array[Vector3] = [
+	Vector3(-13.0, -13.0, -0.55), Vector3(14.0, -17.0, 0.7), Vector3(-1.0, 3.0, -1.25),
+	Vector3(17.0, 5.0, 0.15), Vector3(-17.0, 7.0, 1.0), Vector3(3.0, -25.0, -0.15),
+]
+const GRAVE_CANDLES: Array[int] = [1, 3, 4]
+
+
+func _grave_constellation(at: Vector2, side: float, distance: float, wait: float) -> void:
+	var index := posmod(roundi((distance - 16.0) / 11.0), GRAVE_STARS.size())
+	var star := GRAVE_STARS[index]
+	var target: Node2D = null
+	var chest := at + Vector2(side * 30.0, SideView.CHEST.y)
+	var boxes := enemy_boxes_in(Rect2(at.x + (side * 36.0) - 40.0, at.y + SideView.CHEST.y - 30.0, 80.0, 60.0),
+		_layer(&"vfx_layer"))
+	var best := INF
+	for box: Node2D in boxes:
+		var gap := absf(box.global_position.x - at.x)
+		if gap < best:
+			best = gap
+			target = box
+	if target != null:
+		chest = target.global_position
+	var spot := chest + Vector2(star.x * side, star.y)
+	var tone := _tone if _tone != &"" else &"fire"
+	var pieces: Array[SheetFx] = []
+	# Risca (rápido), fica aceso e, no estouro, incha e rasga.
+	var draw_in := _fire_sheet(&"smooth_cut_draw", Vector2.ZERO)
+	draw_in.angle = star.z * side
+	draw_in.light_energy = 0.4
+	pieces.append(draw_in)
+	var hold := _fire_sheet(&"smooth_cut_hold", Vector2.ZERO)
+	hold.angle = star.z * side
+	hold.delay = 0.085
+	hold.loop = true
+	hold.life = maxf(wait - 0.085, 0.05)
+	hold.light_energy = 0.35
+	pieces.append(hold)
+	var flare := _fire_sheet(&"smooth_cut_flare", Vector2.ZERO)
+	flare.angle = star.z * side
+	flare.delay = wait
+	flare.light_energy = 0.9
+	pieces.append(flare)
+	if index == GRAVE_STARS.size() - 1:
+		# O clic da bainha: um clarão no meio da constelação, junto com tudo.
+		var click := _fire_sheet(&"smooth_star_l", Vector2.ZERO)
+		click.delay = wait
+		click.angle = randf() * TAU
+		click.light_energy = 1.2
+		pieces.append(click)
+	var candle_at := index in GRAVE_CANDLES
+	if candle_at:
+		var candle := _fire_sheet(&"smooth_grave_burst", Vector2.ZERO)
+		candle.first_frame = 4
+		candle.delay = wait + 0.03
+		candle.magnify = 0.8
+		candle.light_energy = 0.8
+		pieces.append(candle)
+	for piece: SheetFx in pieces:
+		piece.element = tone
+		piece.pin = target
+		var place := chest if piece.sheet_id == &"smooth_star_l" else spot
+		piece.pin_offset = place - chest
+		_skill_fx(piece, place, side, PyreFx.FLAME, 12.0, 0.0, false)
+		if piece.sheet_id == &"smooth_grave_burst" and piece.is_inside_tree():
+			# A vela é fogo alto: atrás dos atores, para não tapar o inimigo.
+			_behind_actors(piece)
+	# Cinza do risco que apagou.
+	ash(spot, 2 if candle_at else 1, Vector2(6.0, 4.0), wait + 0.35, false, tone)
+
+
+## As caixas de acerto (o nó com a forma) dos inimigos dentro de
+## [param area] (coordenadas do mundo). Ver [method enemies_in].
+func enemy_boxes_in(area: Rect2, from: Node) -> Array[Node2D]:
+	var out: Array[Node2D] = []
+	var canvas := from as CanvasItem
+	if canvas == null or not canvas.is_inside_tree():
+		return out
+	var shape := RectangleShape2D.new()
+	shape.size = area.size
+	var query := PhysicsShapeQueryParameters2D.new()
+	query.shape = shape
+	query.transform = Transform2D(0.0, area.get_center())
+	query.collision_mask = StrikeArea.ENEMY_HURTBOX_MASK
+	query.collide_with_areas = true
+	query.collide_with_bodies = false
+	for hit: Dictionary in canvas.get_world_2d().direct_space_state.intersect_shape(query, 16):
+		var box := hit.get("collider") as Node2D
+		if box == null:
+			continue
+		var part_at: Node2D = box
+		for part: Node in box.get_children():
+			if part is CollisionShape2D:
+				part_at = part as Node2D
+				break
+		out.append(part_at)
+	return out
 
 
 ## A folha lisa [param smooth] no estilo liso (ver [ElementPalette]), senão

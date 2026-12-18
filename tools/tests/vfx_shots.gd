@@ -4,14 +4,17 @@ extends SceneTree
 ##
 ## Uso (precisa de tela; no container: xvfb-run):
 ##   godot --rendering-driver opengl3 --resolution 1280x720 --fixed-fps 60 \
-##     -s tools/tests/vfx_shots.gd -- <ação> <pasta> [quadros=90] [a_cada=3] [perto]
+##     -s tools/tests/vfx_shots.gd -- <ação> <pasta> [quadros=90] [a_cada=3] [perto] [bicho]
 ## [perto] > 0: põe o herói essa distância (px) à esquerda do boneco antes.
+## [bicho] = husk: tira o boneco e põe uma Carcaça de verdade nesse lugar
+## (para ver efeitos presos a um inimigo que é arrastado).
 ## Ex.: -- skill_2 /tmp/shots/meia_lua 90 3
 
 var _frame: int = -1
 var _hero: Node2D
 var _action: StringName
 var _near: float = 0.0
+var _creature: String = ""
 var _folder: String
 var _frames: int = 90
 var _every: int = 3
@@ -28,6 +31,8 @@ func _initialize() -> void:
 		_every = int(args[3])
 	if args.size() > 4:
 		_near = float(args[4])
+	if args.size() > 5:
+		_creature = args[5]
 	DirAccess.make_dir_recursive_absolute(_folder)
 	change_scene_to_file("res://src/world/training/training.tscn")
 	process_frame.connect(_on_frame)
@@ -65,7 +70,13 @@ func _place_near_dummy() -> void:
 	while not stack.is_empty():
 		var node: Node = stack.pop_back()
 		if node.get_script() != null and (node.get_script() as Script).get_global_name() == &"TrainingDummy":
-			_hero.global_position = Vector2((node as Node2D).global_position.x - _near, _hero.global_position.y)
+			var spot := (node as Node2D).global_position
+			_hero.global_position = Vector2(spot.x - _near, _hero.global_position.y)
+			if _creature == "husk":
+				var husk := (load("res://src/actors/enemies/husk/husk.tscn") as PackedScene).instantiate() as Node2D
+				node.get_parent().add_child(husk)
+				husk.global_position = spot
+				node.queue_free()
 			return
 		stack.append_array(node.get_children())
 

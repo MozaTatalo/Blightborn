@@ -66,6 +66,15 @@ Pedido do Italo (2026-12-18): os efeitos saem do pixel art e ficam lisos, como o
 - No liso a parede de chamas da Pira e a coluna da erupção ficam **atrás** dos atores (o miolo é opaco; herói e inimigo continuam legíveis).
 - Captura: `tools/tests/element_shots.gd -- <pasta> fire <a|b|c|d|e> [a_cada] <smooth|pixel>`.
 
+## Efeitos refeitos do zero (liso)
+
+Pedido do Italo (2026-12-18): não copiar as formas do PixelLab; refazer cada golpe. Conceitos no Claude Doc "VFX novos do Aurélio".
+
+- **Base**: faísca de acerto (`smooth_star_s/m/l`, giro sorteado, tamanho pela força, aço sem elemento), cinza caindo depois de todo fogo (`AshFx`), brasa na silhueta dos rastros da lâmina.
+- **I · Corte de Passagem**: faixa de fogo presa ao herói no avanço (`CometFx`), fenda que abre em leque no corpo (`smooth_slit_fan`), X em cima de cada inimigo cortado.
+- **III · Sete Covas** (nível 2+): cada corte é um risco reto que fica aceso **em volta do inimigo** e preso ao corpo dele (`SheetFx.pin`; `smooth_cut_draw` → `smooth_cut_hold` → `smooth_cut_flare`). O 7º corte é um risco longo e reto (`smooth_iaido`, look `fire_iaido`) e todos rasgam juntos; 3 dos 6 viram vela de cova atrás dos atores. Cortes do meio = look `fire_nick_down/up` (no liso sem lua; no pixel a lua de antes). Entrada correndo = faixa do I (`fire_comet`).
+- Captura com inimigo de verdade: `tools/tests/vfx_shots.gd -- skill_3 <pasta> 150 2 115 husk`.
+
 ## Próximos passos sugeridos
 
 - Biblioteca de formas em cinza no PixelLab (cortes, estouros, faíscas) que todo herói usa: um herói novo nasce com efeitos sem gastar geração.

@@ -173,11 +173,12 @@ func _announce() -> void:
 		color = ElementPalette.spark(&"fire", PyreFx.FLAME)
 	Vfx.skill(kind, feet, side, color, strike.radius, strike.distance if strike.shape == SkillStrike.Shape.FRONT else 0.0,
 		strike.heavy, strike.fx_time, &"", attacker as Node2D)
-	if kind in [&"scar", &"fire_scar", &"none", &"fire_x", &"fire_grave", &"fire_comet", &"fire_slit"]:
+	if kind in [&"scar", &"fire_scar", &"none", &"fire_x", &"fire_grave", &"fire_comet", &"fire_slit",
+			&"fire_nick_down", &"fire_nick_up"]:
 		return
 	# Os golpes grandes sacodem a tela mesmo sem acertar ninguém.
 	match kind:
-		&"cleave", &"fire_cleave", &"quake":
+		&"cleave", &"fire_cleave", &"quake", &"fire_iaido":
 			GameFeel.shake(0.45)
 		&"eruption":
 			GameFeel.shake(0.8)

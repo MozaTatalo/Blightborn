@@ -18,6 +18,9 @@ Formas (todas desenhadas por conta, nada copiado de outro jogo):
   smooth_x         X do Corte de Passagem que estoura
   smooth_ember_scar / smooth_grave_burst   risco e vela de cova (Sete Covas)
   smooth_wave      onda de fogo que voa
+  smooth_cut_draw / smooth_cut_hold / smooth_cut_flare   constelação de
+                   riscos da Sete Covas: risca, fica aceso, estoura
+  smooth_iaido     o 7º corte da Sete Covas, longo e reto
 
 Uso: python tools/art/gen_smooth_fx.py   (grava em assets/vfx/smooth/)
 """
@@ -317,6 +320,7 @@ def main():
     ember_scar()
     grave_burst()
     wave()
+    constellation()
 
 
 def star(w, h, cx, cy, size, frame, frames, rays, ring, seed):
@@ -484,6 +488,52 @@ def grave_burst():
             value = np.maximum(value, fire)
         frames.append(finish(value, glow=0.4, soft=0.6, halo_px=4))
     save("smooth_grave_burst", frames, (cx, cy), [71] * 11)
+
+
+def constellation():
+    """III · Sete Covas: cada corte deixa um risco reto no ar em volta do
+    inimigo (o jogo gira cada um). risca rápido (draw), fica aceso tremendo
+    (hold, em loop) e, no clic da bainha, incha e rasga (flare)."""
+    w, h, cx, cy = 52, 30, 26, 15
+    half = 16.0
+    frames = []
+    for i, head in enumerate([0.35, 0.75, 1.0]):
+        value = stroke(w, h, cx, cy, (-half, 0), (half, 0), 2.6, head=head, heat=1.3)
+        value = np.maximum(value, burst(w, h, cx - half + 2 * half * head, cy, 1, 7, rays=4, seed=21 + i) * 0.35)
+        frames.append(finish(value, glow=0.55, soft=0.5, halo_px=3))
+    save("smooth_cut_draw", frames, (cx, cy), [25, 25, 35])
+    frames = []
+    for i in range(6):
+        pulse = 1.02 + 0.1 * math.sin(2 * np.pi * i / 6)
+        value = stroke(w, h, cx, cy, (-half, 0), (half, 0), 2.2, heat=pulse, frame=i, flame_amount=0.5, seed=31)
+        frames.append(finish(value, glow=0.65, soft=0.5, halo_px=4))
+    save("smooth_cut_hold", frames, (cx, cy), [80] * 6)
+    w, h, cx, cy = 80, 44, 40, 22
+    frames = []
+    for k in range(6):
+        grow = [1.0, 1.15, 1.3, 1.38, 1.42, 1.45][k]
+        thick = [4.5, 7.0, 5.5, 3.5, 2.0, 1.0][k]
+        heat = [1.4, 1.3, 1.05, 0.75, 0.45, 0.22][k]
+        value = stroke(w, h, cx, cy, (-half * grow, 0), (half * grow, 0), thick, heat=heat, frame=k,
+                       flame_amount=0.9, seed=41)
+        if k <= 1:
+            value = np.maximum(value, burst(w, h, cx, cy, k + 1, 7, rays=6, seed=43) * 0.7)
+        frames.append(finish(value, glow=0.6, soft=0.5, halo_px=4))
+    save("smooth_cut_flare", frames, (cx, cy), [30, 35, 40, 50, 60, 70])
+    # O 7º corte (o da bainha): um risco só, longo e reto, que atravessa a
+    # constelação inteira num quadro e some pela cauda.
+    w, h, cx, cy = 156, 34, 78, 17
+    half = 70.0
+    frames = []
+    steps = [(0.45, 0.0, 1.45, 2.4), (1.0, 0.0, 1.5, 3.0), (1.0, 0.05, 1.3, 2.6), (1.0, 0.3, 1.1, 2.0),
+             (1.0, 0.55, 0.85, 1.5), (1.0, 0.78, 0.6, 1.1)]
+    for i, (head, tail, heat, thick) in enumerate(steps):
+        value = stroke(w, h, cx, cy, (-half, 0), (half, 0), thick, head=head, tail=tail, heat=heat, frame=i,
+                       flame_amount=0.5, seed=51)
+        if i == 1:
+            value = np.maximum(value, burst(w, h, cx + half - 6, cy, 1, 7, rays=5, seed=53) * 0.5)
+        frames.append(finish(value, glow=0.6, soft=0.5, halo_px=4))
+    save("smooth_iaido", frames, (cx, cy), [25, 40, 45, 50, 60, 70])
 
 
 def wave():
