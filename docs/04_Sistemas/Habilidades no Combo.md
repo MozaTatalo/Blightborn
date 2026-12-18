@@ -1,0 +1,217 @@
+---
+tags: [blightborn, sistema, combate]
+status: rascunho
+---
+
+# Habilidades no Combo
+
+> [!summary] Resumo
+> As habilidades A S D F deixam de ser quatro ataques soltos em tamanhos e viram **peças de combo**: A abre, S emenda, D fecha e F é a Suprema (a bomba). Saem no chão e no ar, cancelam golpe que acertou e valem uma vez por combo.
+> **Camada:** núcleo · **Prioridade:** cap. 1 · **Depende de:** [[Combate Aereo]], [[Classes e Habilidades]], [[Deslocamento de Inimigos]], [[Assinatura e Brasa]]
+
+**Estado:** protótipo no ramo `claude/project-thread-sxj7f1`, só no Aurélio, com animações e efeitos emprestados. Ligado por `General.COMBO_KIT` (`src/actors/heroes/roster/classes/general.gd`); falso devolve o kit antigo. Todos os números são provisórios.
+
+## Visão geral
+
+Pedido do Italo em 2026-12-18: as habilidades estavam "perdidas", presas à ideia de RPG, sem combar com nada. Ele quer que o jogo mantenha a essência de RPG (exploração, mapas, fases, coop) e que o **combate** vire jogo de luta estilo MUGEN. No card ele escolheu **3 peças de combo + Suprema**.
+
+O que o código mostrava: as quatro habilidades eram a mesma coisa em tamanhos (escada I a IV), todas encerravam o combo (não cancelavam nada e arremessavam o alvo), só saíam no chão, e o Forte já fazia o papel de duas delas (o arrastão é o Corte de Passagem, o giro é a Meia-Lua).
+
+A solução dá a cada casa **um papel fixo no combo**, igual para todo herói; o que muda de herói para herói é como ele cumpre o papel. Reforça o pilar 1 (combate técnico: a ordem e a hora de gastar cada peça é a decisão) e o pilar 3 (o kit conta quem é o herói). Ver [[Pilares de Design]].
+
+Como outros jogos fazem (pesquisa de 2026-12-18): DNF Duel (habilidade num botão, gasta mana, cancela do golpe normal), Granblue Versus Rising (habilidade num botão com recarga própria), Elsword (Ativa curta que emenda x Especial que fecha x Hiper que é a bomba), Grand Chase (barras 1 a 3 + a quarta), Dragon Ball FighterZ (o Vanish: some, reaparece no alvo e relança) e Guilty Gear (Roman Cancel devolve os recursos do combo).
+
+## Fantasia do jogador
+
+Abrir de longe, trazer o bicho, lançar, subir junto, sumir em cinza e reaparecer em cima dele quando ele já ia cair, e fechar com um golpe que é tão grande quanto o combo foi bom. A habilidade é a vírgula e o ponto final do combo, não um intervalo nele.
+
+## Regras
+
+### Regras centrais
+
+1. **Papéis** (`SkillData.role`): `OPEN` (A, abre), `EXTEND` (S, emenda), `FINISH` (D, fecha), `ULTIMATE` (F, Suprema). Os três primeiros são "peças de combo" (`SkillData.is_combo_piece`).
+2. **Escada de cancelamento:** Z → Forte → peça de combo → Suprema. Golpe que acertou cancela para a peça; peça que acertou cancela para a Suprema. Nunca o contrário.
+3. **Abrir e Emendar devolvem o controle** (`hands_back`): se acertaram, a recuperação pode ser cortada por Z, Forte, pulo ou outra habilidade. **Fechar** e a **Suprema** encerram: só a Suprema corta o Fecho.
+4. **Chão e ar:** toda peça tem forma de chão e de ar (`air_form`, `ground_form`). No ar o herói paira enquanto ela dura (`SkillState.HOVER_GRAVITY`).
+5. **No ar sem combo:** uma habilidade por pulo (`Hero.air_skill_spent`). Com o combo conectado (já acertou alguém, `ComboMeter.connected`) essa trava não vale. É o que impede "pular e soltar tudo".
+6. **Uma vez por combo** (`once_per_combo`, `per_combo`): no lugar da recarga em segundos. A casa volta quando o combo fecha (`ComboMeter.HOLD` s sem acertar).
+7. **Custo:** cada peça custa um quarto da mana (`General.PIECE_COST`); a Suprema, a barra toda (`SkillData.TIER_COST[3]`) e segue com a recarga dela.
+8. **Fechar rende pela nota do combo** (`by_grade`, `SkillData.for_grade`): a versão que sai depende da nota na hora do aperto.
+9. **Nível dá propriedade, não duração:** os 3 níveis de cada peça mudam o que ela faz (queimar, pegar caído, valer duas vezes), não o tempo de encenação.
+10. **Invulnerável durante a habilidade** continua valendo (decisão de 2026-12-04, ver [[Classes e Habilidades]]).
+11. A Suprema (F) segue só de chão: no ar, com golpe conectado, ele mergulha e ela sai no pouso (`HeroState.try_skill_dive`).
+
+### O kit do Aurélio (nomes provisórios)
+
+| Tecla | Papel | Nome | O que faz | Nível 2 | Nível 3 |
+|---|---|---|---|---|---|
+| A | Abrir | **Contrafogo** | Meia-lua de fogo que atravessa a fila e volta puxando quem tocou para a frente dele, em pé e tonto. No ar, traz o alvo para a altura dele. Alvo pesado demais (Colosso, chefe): é o Aurélio que desliza até ele. | Quem é puxado chega queimando | Sai para os dois lados |
+| S | Emendar | **Passo de Cinza** | Some em cinza, reaparece colado no último inimigo acertado e sobe um corte que relança. Os Fortes de "uma vez por combo" e o salto no ar voltam. Não pesa no limite do ar. | O corte tira do chão até quem está caído | Vale duas vezes por combo |
+| D | Fechar | **Sete Covas** | Cortes segurando o alvo, e o último crava no chão e estoura em volta (o alvo vira a bomba para quem está perto). Cortes, dano e alcance pela nota. No ar: corta no alto, desce cravando e estoura no pouso. | Estouro 30% maior | Libera a versão da nota S |
+| F | Suprema | **Pira da Vila** | A mesma de hoje. Mudou: uma peça que acertou cancela nela, e no meio do combo ela pula a carga inicial (`combo_skip`). | (como hoje) | (como hoje) |
+
+Saíram do kit: Corte de Passagem e Meia-Lua (o arrastão e o giro do Forte já fazem os dois). O código antigo fica guardado atrás de `COMBO_KIT`.
+
+### Estados e transições
+
+| Estado | Entra quando | Sai quando | Vai para |
+|---|---|---|---|
+| Combo fechado | 1,6 s sem acertar | Um golpe acerta | Combo aberto |
+| Combo aberto | Um golpe acerta | 1,6 s sem acertar | Combo fechado (casas e nota zeram) |
+| Skill (Abrir/Emendar) | Tecla aceita (chão, ar, ou cancelando golpe que acertou) | Acertou + tecla na recuperação, ou fim das batidas | Attack, Jump, outra Skill, ou Idle/Fall |
+| Skill (Fechar) | Idem | Fim das batidas, ou F se acertou | Idle, ou Skill (Suprema) |
+| Skill (Suprema) | Tecla aceita no chão | Fim das batidas | Idle |
+
+### Interações com outros sistemas
+
+- **[[Combate Aereo]]**: usa o "cancelar no acerto" e os Fortes de uma vez por combo (`Hero.combo_spent`); o Passo de Cinza zera essa lista.
+- **[[Deslocamento de Inimigos]]**: dois campos novos em `Displacement`: `level` (o arrastado vem para a altura de quem arrasta) e `stun` (solto no chão, fica tonto em pé). `PULL` passou a respeitar `follow_height`.
+- **[[Assinatura e Brasa]]**: o Fecho devolve Brasa (`ember_gain`).
+- **HUD**: casa riscada = já saiu neste combo; a casa do Fecho mostra a nota (`src/ui/hud/skill_bar.gd`). O contador do Pátio de Treino lê a nota do herói.
+- **Rede**: o combo (`ComboMeter`) é do herói e entra no `save_state/load_state` do replay do cliente. O teleporte do Passo de Cinza depende da posição do alvo, que o cliente só conhece interpolada: pode dar correção pequena no online. **Não testado em rede.**
+
+## Fórmulas
+
+**pontos do combo** = acertos + VARIETY × golpes_diferentes
+
+| Variável | Tipo | Faixa | Origem | O que é |
+|---|---|---|---|---|
+| acertos | int | 0 a ~60 | calculado (`ComboMeter.hits`) | Acertos desde que o combo abriu |
+| golpes_diferentes | int | 0 a ~20 | calculado (`ComboMeter.moves`) | Ids de golpe e de habilidade distintos no combo |
+| VARIETY | int | 2 | código (`ComboMeter.VARIETY`) | Pontos por golpe diferente |
+
+**Saída:** 0 a ~100. Sem teto no código; quem limita é o limite de golpes no ar por inimigo (20) e o alvo morrer.
+**Exemplo:** rota de teste (A, Z, Forte, pulo, Z Z Z, Forte, S, Z Z, D) chega em 9 acertos e 8 golpes diferentes na hora do D: 9 + 2 × 8 = 25, nota A (a Sete Covas sai com 5 cortes). Os acertos da própria Sete Covas levam o combo a 18 acertos e 12 golpes diferentes: 42, nota S.
+**Limites testados:** 0 acertos = 0 pontos (sem nota). Só Z repetido 34 vezes (3 golpes diferentes) = 40, nota S: bater igual também chega na S, só demora o triplo. VARIETY 0 = só conta acerto.
+
+**nota** = maior faixa cujo mínimo ≤ pontos
+
+| Nota | Mínimo de pontos | Origem |
+|---|---|---|
+| sem nota | 0 | |
+| C | 6 | `ComboMeter.GRADE_POINTS` |
+| B | 14 | |
+| A | 24 | |
+| S | 34 | |
+
+**dano da Sete Covas** = entrada + cortes × dano_do_corte + cravada + estouro
+
+| Nota | Cortes | Cravada | Estouro | Alcance do estouro (px) | Total no alvo | Brasa devolvida |
+|---|---|---|---|---|---|---|
+| sem nota | 2 | 26 | 8 | 34 | 62 | 0 |
+| C | 3 | 30 | 10 | 34 | 77 | 0 |
+| B | 4 | 36 | 16 | 52 | 98 | 0,5 |
+| A | 5 | 42 | 24 | 72 | 121 | 1 |
+| S | 6 | 50 | 36 | 100 | 160 | 1 |
+
+| Variável | Tipo | Faixa | Origem | O que é |
+|---|---|---|---|---|
+| entrada | int | 10 | código (`General._graves`) | O golpe que agarra |
+| dano_do_corte | int | 9 | código | Cada corte segurando o alvo |
+| cortes, cravada, estouro, alcance | int/float | tabela | código (`General._graves`) | Pela nota |
+
+**Saída:** 62 a 160 no alvo principal; quem está em volta leva só o estouro (8 a 36) e queima.
+**Exemplo:** nota A = 10 + 5 × 9 + 42 + 24 = 121.
+**Limites testados:** sem combo nenhum sai a de 62 (pior que três Z, de propósito: fechar sem combo é desperdício). Antes do nível 3 a nota S solta a versão A (121). Com as Brasas queimadas o dano ainda ganha os +10% por brasa da assinatura.
+
+## Casos-limite
+
+- **Se** A, S ou D é apertado no ar sem ter acertado ninguém no pulo e outra habilidade já saiu nesse pulo: a casa pisca vermelho e nada é gasto.
+- **Se** a peça já saiu neste combo: casa pisca vermelho, nada é gasto.
+- **Se** o Passo de Cinza sai sem alvo no combo (ou o alvo está a mais de `CHASE_REACH` 420 px, ou morreu): ele não teleporta; é só um passo curto com o corte que sobe.
+- **Se** há parede entre ele e o ponto de chegada do Passo de Cinza: tenta o outro lado do alvo; se também não dá, não teleporta.
+- **Se** o Contrafogo pega um alvo que não pode ser puxado (peso): o alvo fica, e o Aurélio desliza até ele na recuperação (`ZIP_SPEED` 520 px/s, no máximo `ZIP_TIMEOUT` 0,6 s).
+- **Se** o Contrafogo erra: recuperação inteira (0,30 s), sem cancelar. A casa conta como usada até o "combo" de 1,6 s fechar.
+- **Se** a nota muda no meio da Sete Covas: vale a versão do aperto.
+- **Se** a Sete Covas de ar não acha chão em `LAND_TIMEOUT` 0,8 s: o fecho sai onde ele estiver.
+- **Se** o alvo morre no meio do combo: o combo segue vivo (é do herói, não do alvo); o Passo de Cinza perde o alvo.
+- **Se** dois jogadores batem no mesmo alvo: cada um tem a própria nota e as próprias casas.
+- **Laço a vigiar:** combo bom → Fecho nota A/S → 1 Brasa → golpes +10% → combo melhor. O que segura: mana (um quarto por peça, só enche batendo) e o limite de golpes no ar. Ver Decisões pendentes.
+
+## Dependências
+
+| Sistema | Direção | Forte/fraca | O que passa |
+|---|---|---|---|
+| [[Combate Aereo]] | depende de | forte | Cancelar no acerto, Fortes por combo, corrente aérea, limite no ar |
+| [[Classes e Habilidades]] | substitui parte | forte | Escada I a IV e recarga por degrau deixam de valer para as peças |
+| [[Deslocamento de Inimigos]] | depende de | forte | PULL, CARRY, SLAM, LIFT; campos `level` e `stun` |
+| [[Assinatura e Brasa]] | alimenta | fraca | Brasa devolvida pelo Fecho |
+| [[Niveis e Arvore de Habilidades]] | alimenta | fraca | 3 níveis por peça (propriedades) |
+| HUD | alimenta | fraca | Casa riscada, nota no Fecho |
+
+## Parâmetros ajustáveis
+
+Todos são `const` no código hoje (nenhum em `.tres`).
+
+| Parâmetro | Valor atual | Faixa segura | Se alto demais | Se baixo demais | Onde |
+|---|---|---|---|---|---|
+| Tempo para o combo fechar | 1,6 s | 1,0 a 2,5 | Casa demora a voltar; nota não zera | Combo fecha no meio de um pulo | `ComboMeter.HOLD` |
+| Pontos por golpe diferente | 2 | 1 a 4 | Nota S com 8 golpes | Misturar não compensa | `ComboMeter.VARIETY` |
+| Mínimo das notas | 6 / 14 / 24 / 34 | S entre 28 e 45 | Ninguém vê a S | Toda Sete Covas é a S | `ComboMeter.GRADE_POINTS` |
+| Custo da peça | 25 de mana | 15 a 35 | Um combo completo seca a barra | Mana deixa de ser decisão | `General.PIECE_COST` |
+| Puxão do Contrafogo | 560 px/s, 0,6 s, tonto 0,7 s | tonto 0,4 a 1,0 | Abertura de graça de qualquer lugar | Não dá tempo de emendar o Z | `General._backdraft_form` |
+| Alcance do Contrafogo | 215 px | 150 a 260 | Puxa a sala inteira | Vira golpe de perto | idem |
+| Relançar do Passo de Cinza | 420 chão / 250 ar | ar 200 a 300 | Alvo passa por cima dele | Cai antes do Z | `General._ash_step_form` |
+| Alcance do teleporte | 420 px | 250 a 500 | Atravessa a sala | Não alcança o lançado | `SkillState.CHASE_REACH` |
+| Usos do Passo por combo | 1 (2 no nível 3) | 1 a 2 | Combo sem fim | — | `SkillData.per_combo` |
+| Gravidade pairando | 0,2 | 0,1 a 0,4 | Cai no meio da habilidade | Flutua | `SkillState.HOVER_GRAVITY` |
+
+Interagem: custo da peça × mínimo das notas (quanto de mana um combo S devolve batendo) e usos do Passo × limite de golpes no ar.
+
+## Visual e som
+
+Tudo **emprestado** nesta etapa (nenhuma geração no PixelLab):
+
+- Contrafogo: animação do 2º corte (no ar, o 3º da corrente); efeito da onda de fogo; som do avanço de fogo.
+- Passo de Cinza: sopro de cinza e brasas na saída e na chegada, rastro fantasma; animação do Forte que lança (no ar, a de subir junto).
+- Sete Covas: os riscos, a constelação e a erupção que já existiam; no ar, a corrente aérea e o mergulho.
+
+Para depois da aprovação do desenho: animação própria de cada peça (estimativa: menos de 20 gerações no PixelLab), ícone próprio do Contrafogo e do Passo de Cinza (hoje usam o da Meia-Lua e o do Corte de Passagem), efeito próprio do puxão (o ar voltando) pelo padrão de [[Padrao de Efeitos]].
+
+## Sensação (game feel)
+
+- Abrir e Emendar são curtas: Contrafogo 0,07 + 0,10 + 0,30 s; Passo de Cinza 0,05 + 0,10 + 0,20 s. Acertou, a recuperação corta.
+- O teleporte é instantâneo (sem quadro de viagem): some, reaparece, corta.
+- O Fecho é o único lugar onde a encenação cresce (nota S: escurece e segura a lâmina 0,45 s antes do último corte, só no chão).
+- Não mexe no tempo dos golpes Z e X nem na folga de emenda (o Italo pediu para manter).
+
+## Critérios de aceite
+
+- **DADO** a Carcaça a ~200 px, **QUANDO** aperta A, **ENTÃO** ela chega a menos de 30 px, tonta, e o Z conecta. `[auto]` `combo_skills.gd --case=open`
+- **DADO** o herói no ar, **QUANDO** aperta A, **ENTÃO** sai a forma de ar, ele paira (varia menos de 15 px) e o alvo sobe até ele. `[auto]` `--case=openair`
+- **DADO** um combo com Forte gasto e o alvo lançado, **QUANDO** aperta S, **ENTÃO** ele reaparece colado no alvo, o alvo é relançado e os Fortes voltam. `[auto]` `--case=extend`
+- **DADO** a nota 0 a 4, **QUANDO** aperta D, **ENTÃO** sai a versão da nota, o alvo termina cravado e as notas B, A e S devolvem Brasa. `[auto]` `--case=finish`, `--case=finishair`
+- **DADO** uma peça já usada no combo, **QUANDO** aperta de novo, **ENTÃO** é negada sem gastar mana e volta quando o combo fecha. `[auto]` `--case=once`
+- **DADO** o herói no ar sem ter acertado ninguém, **QUANDO** aperta A e depois S, **ENTÃO** só a primeira sai. `[auto]` `--case=airspam`
+- **DADO** a Sete Covas acertando, **QUANDO** aperta F, **ENTÃO** a Pira sai cancelando o Fecho e pula a carga. `[auto]` `--case=ultimate`
+- **DADO** o Pátio de Treino, **QUANDO** roda a rota A, Z, X, ↑, Z Z Z, X, S, Z Z, D, **ENTÃO** as três peças saem, o D sai na nota A e o combo termina na S. `[auto]` `combo_routes.gd --route=kit`
+- **DADO** um jogador no .exe, **QUANDO** tenta a rota na mão, **ENTÃO** consegue sem ler doc, e a casa riscada e a nota no D se entendem sozinhas. `[jogando]`
+- **DADO** duas pessoas online, **QUANDO** uma usa o Passo de Cinza num alvo que a outra está batendo, **ENTÃO** ele chega no alvo sem correção visível. `[jogando]` (não testado)
+
+## Decisões pendentes
+
+Escolhas do Italo, com a recomendação:
+
+1. **Tirar a recarga em segundos das peças** (fica só "uma vez por combo" + mana). Recomendo: sim, já está assim no protótipo.
+2. **Aposentar Corte de Passagem e Meia-Lua** como habilidades. Recomendo: sim; o Forte já faz os dois.
+3. **Nomes**: Contrafogo e Passo de Cinza são provisórios meus.
+4. **Passo de Cinza duas vezes por combo no nível 3**. Recomendo testar jogando: é o que mais pode deixar o combo longo demais.
+5. **Brasa devolvida pelo Fecho** (0,5 na B, 1 na A e na S). Recomendo manter e medir: três combos bons já dão o F despertado.
+6. **Nota do combo fora do Pátio de Treino**: hoje só aparece na casa do D. Recomendo mostrar o contador pequeno em qualquer sala quando passar de 5 acertos.
+7. **Animações próprias no PixelLab** para as três peças, depois de ele sentir o protótipo.
+
+## Questões em aberto
+
+- Passo de Cinza no online: quanto o teleporte corrige com atraso real?
+- Inimigos grandes (Colosso, chefes): o Contrafogo leva o herói até eles, mas Passo de Cinza e Sete Covas não lançam nem cravam. Falta a regra de firmeza de chefe (ver [[Combate Aereo]], "próximos").
+- Combo em dupla no coop: as peças de um jogador deveriam abrir janela para o outro?
+- A rota nova ainda não passou no robô de "mão de gente" (ele só existe no ramo da folga de tempo, que não foi para a main).
+
+## Relacionados
+
+- [[Sistemas - Indice]]
+- [[Combate Aereo]]
+- [[Classes e Habilidades]]
+- [[Deslocamento de Inimigos]]
+- [[Assinatura e Brasa]]
+- [[Gramatica de Combos e Identidade dos Herois]]

@@ -459,8 +459,10 @@ func _skill(kind: StringName, at: Vector2, side: float, color: Color, radius: fl
 	var last := 0.0
 	for node: SkillFx in nodes:
 		_skill_fx(node, at, side, color, radius, distance, heavy, time)
-		if is_instance_valid(node):
-			last = maxf(last, node.duration if not node is SheetFx else 0.6)
+		if not is_instance_valid(node):
+			# Sem camada de efeitos (sala saindo de cena): o nó já foi solto.
+			continue
+		last = maxf(last, node.duration if not node is SheetFx else 0.6)
 		if (node is PyreFx or node is CometFx) and ElementPalette.is_smooth() and node.is_inside_tree():
 			# Parede de chamas lisa (miolo opaco) atrás dos atores, para não tapar
 			# herói e inimigo (regra do fogo: ver Padrao de Efeitos.md).

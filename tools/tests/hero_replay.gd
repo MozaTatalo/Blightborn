@@ -41,6 +41,12 @@ func _on_physics_frame() -> void:
 			_hero = null
 			return
 		_hero.local_control = false
+		# A Carcaça de treino sai de perto: acerto não se refaz no replay (o
+		# golpe já acertou), então um golpe que pega nela dentro da janela
+		# diverge sem ser erro do herói. O Contrafogo (A) a puxaria para cá.
+		var sparring := current_scene.get_node_or_null(^"Entities/Sparring") as Node2D
+		if sparring != null:
+			sparring.global_position.x += 4000.0
 	_frame += 1
 	for step: Array in Trace.SCRIPT:
 		if step[0] == _frame:

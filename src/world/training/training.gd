@@ -69,6 +69,7 @@ func _spawn_sparring() -> void:
 		counter.name = "ComboCounter"
 		hud.add_child(counter)
 		counter.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		counter.hero = hero
 		counter.watch(sparring)
 
 

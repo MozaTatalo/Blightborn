@@ -36,6 +36,46 @@ var zoom: float = 1.0
 ## Habilidade de fogo: a lâmina acende e a concentração inicial é de brasa.
 var ablaze: bool = false
 
+## Papel no combo (ver docs/04_Sistemas/Habilidades no Combo.md): vazio é a
+## habilidade de sempre; [constant OPEN] abre, [constant EXTEND] emenda,
+## [constant FINISH] fecha e [constant ULTIMATE] é a suprema (a bomba).
+const OPEN := &"open"
+const EXTEND := &"extend"
+const FINISH := &"finish"
+const ULTIMATE := &"ultimate"
+var role: StringName = &""
+## Sai também no ar, com o herói pairando enquanto ela dura.
+var airborne: bool = false
+## A forma que ela toma quando sai no ar (mesmo id, mesmo papel, outras
+## batidas). Vazio = no ar sai esta mesma.
+var air_form: SkillData
+## Na forma de ar, a forma de chão de onde ela veio.
+var ground_form: SkillData
+## Sai uma vez por combo ([ComboMeter]), no lugar da recarga.
+var once_per_combo: bool = false
+## Quantas vezes por combo, quando [member once_per_combo] vale.
+var per_combo: int = 1
+## Custo em mana e recarga (s) próprios; negativo = os do degrau.
+var cost: float = -1.0
+var recharge: float = -1.0
+## Acertou: a recuperação da última batida pode ser cortada por golpe, pulo
+## ou outra habilidade (Abrir e Emendar devolvem o controle).
+var hands_back: bool = false
+## Emendar: antes da primeira batida o herói reaparece colado no último
+## inimigo que acertou, e os golpes de "uma vez por combo" voltam.
+var chase: bool = false
+## Fechar: as versões pela nota do combo, da sem nota (0) à S (4). Vazio =
+## sempre esta.
+var by_grade: Array[SkillData] = []
+## Fechar: fração de uma casa da assinatura (Brasa) devolvida se acertar.
+var ember_gain: float = 0.0
+## Batidas do começo que são puladas quando ela sai no meio de um combo
+## (a carga inicial da suprema).
+var combo_skip: int = 0
+## Ícone emprestado: nome do arquivo em assets/ui/skills (sem .png) enquanto
+## a habilidade não tem arte própria. Vazio = o do próprio id.
+var icon: StringName = &""
+
 
 func max_level() -> int:
 	return maxi(ranks.size(), 1)
@@ -52,11 +92,28 @@ func level_cost(from: int) -> int:
 
 
 func mana_cost() -> float:
-	return TIER_COST[tier - 1]
+	return cost if cost >= 0.0 else TIER_COST[tier - 1]
 
 
 func cooldown() -> float:
-	return TIER_COOLDOWN[tier - 1]
+	return recharge if recharge >= 0.0 else TIER_COOLDOWN[tier - 1]
+
+
+## Peça de combo (abrir, emendar ou fechar), e não a habilidade de sempre.
+func is_combo_piece() -> bool:
+	return role in [OPEN, EXTEND, FINISH]
+
+
+## A versão desta habilidade para a nota [param grade] do combo (0 a 4).
+func for_grade(grade: int) -> SkillData:
+	return by_grade[clampi(grade, 0, by_grade.size() - 1)] if not by_grade.is_empty() else self
+
+
+## A forma desta habilidade no chão ou no ar ([param in_air]).
+func form(in_air: bool) -> SkillData:
+	if in_air:
+		return air_form if air_form != null else self
+	return ground_form if ground_form != null else self
 
 
 func tier_name() -> String:

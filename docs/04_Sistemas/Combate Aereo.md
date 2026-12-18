@@ -48,6 +48,9 @@ No Forte **a lâmina acende**: o rastro desenhado no golpe vira fogo (folha `wan
 
 ## Habilidade no meio do combo aéreo
 
+> [!note] Protótipo de 2026-12-18
+> No ramo das peças de combo ([[Habilidades no Combo]]) o A, o S e o D do Aurélio já saem no ar; o mergulho abaixo passa a valer só para o F.
+
 As habilidades continuam sendo de chão. Mas se um golpe **acertou no ar** e o jogador aperta A, S, D ou F, o herói larga o combo, **mergulha reto** (760 px/s, lâmina para baixo) e a habilidade **sai no pouso**, pegando o inimigo que ainda está caindo. Só mergulha se a habilidade pode sair (recarga e mana). `HeroState.try_skill_dive`, `Hero.skill_dive`, `air_state.gd`.
 
 ## No ar

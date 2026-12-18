@@ -36,6 +36,14 @@ const SINK_3 := &"skill_sink_3"
 const PYRE_FINALE_REACH := 165.0
 ## Alcance do global do F despertado: a sala inteira.
 const AWAKENED_GLOBAL_REACH := 2000.0
+## Protótipo (2026-12-18): as habilidades como peças de combo. A abre
+## (Contrafogo), S emenda (Passo de Cinza), D fecha (Sete Covas pela nota do
+## combo) e F é a suprema (Pira da Vila). Falso = o kit de antes (Corte de
+## Passagem, Meia-Lua, Sete Covas, Pira). Ver
+## docs/04_Sistemas/Habilidades no Combo.md.
+const COMBO_KIT := true
+## Custo em mana de cada peça de combo: um quarto da barra.
+const PIECE_COST := 25.0
 
 
 static func build() -> ClassData:
@@ -67,12 +75,20 @@ static func build() -> ClassData:
 	c.directionals = _directionals()
 	c.heavies = _heavies()
 	c.air_combo = _air_combo()
-	c.skills = [
-		SkillKit.ranked([_passing_cut(1), _passing_cut(2), _passing_cut(3)]),
-		SkillKit.ranked([_half_moon(1), _half_moon(2), _half_moon(3)]),
-		SkillKit.ranked([_seven_graves(1), _seven_graves(2), _seven_graves(3)]),
-		SkillKit.ranked([_village_pyre(1), _village_pyre(2), _village_pyre(3)]),
-	]
+	if COMBO_KIT:
+		c.skills = [
+			SkillKit.ranked([_backdraft(1), _backdraft(2), _backdraft(3)]),
+			SkillKit.ranked([_ash_step(1), _ash_step(2), _ash_step(3)]),
+			SkillKit.ranked([_graves_by_grade(1), _graves_by_grade(2), _graves_by_grade(3)]),
+			_ultimate(SkillKit.ranked([_village_pyre(1), _village_pyre(2), _village_pyre(3)])),
+		]
+	else:
+		c.skills = [
+			SkillKit.ranked([_passing_cut(1), _passing_cut(2), _passing_cut(3)]),
+			SkillKit.ranked([_half_moon(1), _half_moon(2), _half_moon(3)]),
+			SkillKit.ranked([_seven_graves(1), _seven_graves(2), _seven_graves(3)]),
+			SkillKit.ranked([_village_pyre(1), _village_pyre(2), _village_pyre(3)]),
+		]
 	c.signature = _ember()
 	return c
 
@@ -88,7 +104,7 @@ static func _ember() -> SignatureData:
 	ember.command = "Atiçar"
 	ember.color = Color(1.0, 0.52, 0.16)
 	ember.tiers = [_stoke(1), _stoke(2), _stoke(3)]
-	ember.awakened = _awakened_pyre()
+	ember.awakened = _ultimate(_awakened_pyre()) if COMBO_KIT else _awakened_pyre()
 	return ember
 
 
@@ -294,6 +310,193 @@ static func _directionals() -> Dictionary[StringName, AttackData]:
 	var down_air := HeroData.attack(&"dive_strike", &"attack_dive", 12, Vector3(0.15, 1.2, 0.33), 0.0, 60.0, 0.05, 0.25)
 	down_air.pogo = 330.0
 	return {ClassData.SIDE: side, ClassData.UP: up, ClassData.DOWN: down, ClassData.DOWN_AIR: down_air}
+
+
+# --- Kit de combo (protótipo): abrir, emendar, fechar e a suprema -------------
+# As animações são emprestadas dos golpes que já existem; as próprias vêm
+# depois de o Italo aprovar o desenho. Todos os números são provisórios.
+# Cada uma tem três níveis, e o nível dá uma PROPRIEDADE (não alonga a
+# encenação): o combo não pode ficar mais lento por ela ter evoluído.
+
+## Marca uma habilidade como peça de combo: sai no chão e no ar, uma vez por
+## combo, por um quarto de mana e sem recarga.
+static func _piece(data: SkillData, role: StringName, hands_back: bool) -> SkillData:
+	data.role = role
+	data.airborne = true
+	data.once_per_combo = true
+	data.cost = PIECE_COST
+	data.recharge = 0.0
+	data.hands_back = hands_back
+	return data
+
+
+## Junta a forma de chão e a de ar de uma peça de combo.
+static func _two_forms(ground: SkillData, air: SkillData) -> SkillData:
+	ground.air_form = air
+	air.ground_form = ground
+	return ground
+
+
+## A suprema: topo da escada de cancelamento. No meio de um combo pula a
+## carga inicial (a 1ª batida), para pegar o inimigo antes de ele cair.
+static func _ultimate(data: SkillData) -> SkillData:
+	for version: SkillData in (data.ranks if not data.ranks.is_empty() else [data] as Array[SkillData]):
+		version.role = SkillData.ULTIMATE
+		version.combo_skip = 1
+	return data
+
+
+## A · Abrir · Contrafogo. Corta o ar e solta uma meia-lua de fogo que
+## atravessa a fila; o fogo puxa o ar de volta e traz quem ela tocou para a
+## frente dele, em pé e tonto. No ar, traz o inimigo para a altura dele.
+## Pesado demais para vir (Colosso, chefe): é o Aurélio que vai até ele.
+## Nível 2: quem é puxado chega queimando. Nível 3: a meia-lua sai para os
+## dois lados.
+static func _backdraft(level: int) -> SkillData:
+	return _two_forms(_backdraft_form(level, false), _backdraft_form(level, true))
+
+
+static func _backdraft_form(level: int, in_air: bool) -> SkillData:
+	var waves: Array[SkillStrike] = []
+	for turn: float in ([0.0, 180.0] if level >= 3 else [0.0]):
+		var wave := SkillKit.look(SkillKit.bolt(10, 215.0, turn, true, false, &"burn" if level >= 2 else &"",
+			0.0, 22.0, 580.0), &"wave")
+		wave.knockback = 0.0
+		wave.sound = &"fire_dash" if is_zero_approx(turn) else &""
+		var draw := Displacement.make(Displacement.Kind.PULL, 560.0, 0.6, Displacement.MEDIUM)
+		draw.gap = 26.0
+		draw.follow_height = in_air
+		draw.stun = 0.7
+		wave.displace = draw
+		waves.append(wave)
+	var beat := SkillKit.beat(AIR_3 if in_air else A2, Vector3(0.07, 0.10, 0.30), 0.0, waves)
+	var text: String = [
+		"Solta uma meia-lua de fogo que volta puxando quem ela tocou para a frente dele.",
+		"A meia-lua puxa quem ela tocou, e quem é puxado chega queimando.",
+		"A meia-lua sai para os dois lados e traz todo mundo, queimando, para a frente dele.",
+	][level - 1]
+	var skill := SkillKit.skill(&"backdraft", 1, "Contrafogo", text, [beat])
+	# Ícone emprestado da antiga Meia-Lua até ter o próprio.
+	skill.icon = &"half_moon"
+	return _piece(SkillKit.ignite(skill), SkillData.OPEN, true)
+
+
+## S · Emendar · Passo de Cinza. Ele se desfaz em cinza, reaparece colado no
+## último inimigo que acertou e já sobe um corte que relança (pega até quem
+## está caído). Os golpes de "uma vez por combo" voltam. Sem alvo no combo,
+## é só um passo curto com o corte que sobe. Não pesa no limite do ar.
+## Nível 2: o corte tira do chão até quem está caído. Nível 3: vale duas
+## vezes por combo.
+static func _ash_step(level: int) -> SkillData:
+	return _two_forms(_ash_step_form(level, false), _ash_step_form(level, true))
+
+
+static func _ash_step_form(level: int, in_air: bool) -> SkillData:
+	var cut := SkillKit.fell(SkillKit.look(SkillKit.front(14, 14.0, 28.0, 40.0, true), &"rising"),
+		250.0 if in_air else 420.0)
+	cut.otg = level >= 2
+	cut.air_free = true
+	var beat := SkillKit.beat(AIR_RISE if in_air else LAUNCH, Vector3(0.05, 0.10, 0.20), 70.0, [cut], true)
+	if in_air:
+		# No ar ele sobe um pouco, junto com quem relançou.
+		beat.rise = 70.0
+	var text: String = [
+		"Some em cinza, reaparece no último inimigo acertado e o relança. Os golpes fortes voltam.",
+		"Reaparece no último inimigo acertado e o relança, mesmo que ele esteja caído no chão.",
+		"Reaparece no último inimigo acertado e o relança. Vale duas vezes no mesmo combo.",
+	][level - 1]
+	var skill := SkillKit.skill(&"ash_step", 2, "Passo de Cinza", text, [beat])
+	skill.chase = true
+	skill.per_combo = 2 if level >= 3 else 1
+	# Ícone emprestado do antigo Corte de Passagem até ter o próprio.
+	skill.icon = &"passing_cut"
+	return _piece(SkillKit.ignite(skill), SkillData.EXTEND, true)
+
+
+## D · Fechar · Sete Covas. O número de cortes vem da nota do combo (sem
+## nota 2, C 3, B 4, A 5, S 6) e o último crava o alvo no chão e estoura em
+## volta: quem apanhou o combo vira a bomba para quem está perto. Da nota A
+## os cortes deixam riscos no ar; na S o cenário escurece e ele segura a
+## lâmina antes do sétimo. Nota B devolve meia Brasa; A e S, uma inteira.
+## Nível 2: o estouro em volta fica maior. Nível 3: libera a versão da nota
+## S (antes disso a nota S solta a da nota A).
+static func _graves_by_grade(level: int) -> SkillData:
+	var versions: Array[SkillData] = []
+	var wide := 1.3 if level >= 2 else 1.0
+	for grade: int in 5:
+		var shown := grade if level >= 3 else mini(grade, 3)
+		versions.append(_two_forms(_graves(shown, false, wide), _graves(shown, true, wide)))
+	for version: SkillData in versions:
+		version.by_grade = versions
+	return versions[0]
+
+
+static func _graves(grade: int, in_air: bool, wide: float = 1.0) -> SkillData:
+	const CUT := Vector3(0.04, 0.05, 0.04)
+	const DRAW := 0.08
+	var cuts: int = [2, 3, 4, 5, 6][grade]
+	var scars := grade >= 3
+	var hold := 0.45 if grade >= 4 else 0.0
+	var cut_time := CUT.x + CUT.y + CUT.z
+	# Tempo que o mergulho final do ar leva até o chão (folga para o arrasto).
+	var fall := 0.9 if in_air else 0.0
+	# No ar a entrada é um corte: a faixa de fogo do avanço é rente ao chão.
+	var entry := _hold(SkillKit.look(SkillKit.front(10, 16.0, 18.0, 60.0), &"slash" if in_air else &"fire_comet", 0.14),
+		0.14 + 0.08 + CUT.x + 0.04, in_air)
+	var beats: Array[AttackData] = [
+		SkillKit.beat(AIR if in_air else RUN, Vector3(0.06, 0.14, 0.06), 230.0, [entry]),
+	]
+	for index: int in cuts:
+		var grip := cut_time + 0.04
+		if index == cuts - 1:
+			grip += (DRAW if scars else 0.16) + (hold + POSE_TAIL if hold > 0.0 else 0.0) + fall
+		var look := (&"fire_nick_down" if index % 2 == 0 else &"fire_nick_up") if scars \
+			else (&"slash" if index % 2 == 0 else &"rising")
+		var strikes: Array[SkillStrike] = [_hold(SkillKit.look(SkillKit.front(9, 18.0, 18.0, 20.0), look), grip, in_air)]
+		if scars and not in_air:
+			var wait := (cuts - 1 - index) * cut_time + CUT.y + CUT.z + DRAW + ScarFx.BURST
+			if hold > 0.0:
+				wait += hold + POSE_TAIL
+			strikes.append(SkillKit.look(SkillKit.front(0, 16.0 + 11.0 * index, 26.0, 0.0), &"fire_grave", wait))
+		var animation := (AIR_2 if index % 2 == 0 else AIR_3) if in_air else (A1 if index % 2 == 0 else A2)
+		beats.append(SkillKit.beat(animation, CUT, 0.0 if in_air else 55.0, strikes))
+	if hold > 0.0 and not in_air:
+		beats.append(_pose(SHEATH, hold, &"blade"))
+	# O fecho: crava o alvo no chão e o chão estoura em volta dele.
+	var reach: float = [34.0, 34.0, 52.0, 72.0, 100.0][grade] * wide
+	var crush := SkillKit.slam(SkillKit.front([26, 30, 36, 42, 50][grade], 22.0, 30.0, 0.0, true), 700.0)
+	SkillKit.look(crush, &"fire_iaido" if scars and not in_air else &"cleave")
+	var burst := SkillKit.fell(SkillKit.look(SkillKit.front([8, 10, 16, 24, 36][grade], 24.0, reach, 260.0, true,
+		&"burn", 0.07), &"eruption" if grade >= 3 else &"fire_stake"))
+	var finish: Array[SkillStrike] = [crush, burst]
+	if in_air:
+		# No ar: os cortes acontecem no alto, ele desce cravando e o fecho
+		# sai no pouso.
+		beats.append(SkillKit.tune(SkillKit.beat(&"attack_down_air", Vector3(0.05, 0.10, 0.0), 0.0, []),
+			{&"rise": -660.0, &"land_strike": true}))
+		beats.append(SkillKit.beat(PLUNGE, Vector3(0.0, 0.08, 0.42), 0.0, finish, true))
+	else:
+		beats.append(SkillKit.beat(A3, Vector3(DRAW if scars else 0.14, 0.12, 0.42), 60.0, finish, true))
+	var text: String = [
+		"Dois cortes e um último que crava o alvo e estoura em volta. Rende mais quanto maior a nota do combo.",
+		"Três cortes e um último que crava o alvo e estoura em volta.",
+		"Quatro cortes; o último crava o alvo e o chão estoura em volta.",
+		"Cinco riscos que ficam no ar; o último crava o alvo e estoura todos.",
+		"Seis riscos no ar; ele segura a lâmina e o sétimo corte estoura todos de uma vez.",
+	][grade]
+	var skill := _set_ablaze(SkillKit.ignite(SkillKit.skill(&"seven_graves", 3, "Sete Covas", text, beats)))
+	skill.ember_gain = [0.0, 0.0, 0.5, 1.0, 1.0][grade]
+	_piece(skill, SkillData.FINISH, false)
+	return SkillKit.stage(skill, 0.45 if grade >= 4 and not in_air else 0.0)
+
+
+## Acerto que segura o alvo na frente do herói por [param time] s. No ar o
+## alvo vem para a altura dele e desce junto no mergulho final.
+static func _hold(strike: SkillStrike, time: float, in_air: bool) -> SkillStrike:
+	SkillKit.carry(strike, time, Displacement.MEDIUM, in_air)
+	strike.displace.level = in_air
+	strike.air_free = true
+	return strike
 
 
 # O elemento do Aurélio é o fogo: nas três primeiras a lâmina acende e os

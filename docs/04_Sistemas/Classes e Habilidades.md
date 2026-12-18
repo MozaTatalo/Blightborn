@@ -5,6 +5,9 @@ status: em-progresso
 
 # Classes e Habilidades
 
+> [!note] Protótipo de 2026-12-18
+> As habilidades do Aurélio estão sendo refeitas como peças de combo (A abre, S emenda, D fecha, F é a Suprema), sem a escada I a IV nem recarga por degrau nas três primeiras. Ver [[Habilidades no Combo]]. O que está abaixo descreve o kit de antes, que segue no código atrás de `General.COMBO_KIT`.
+
 ## Objetivo
 Dar a cada herói **quatro jeitos de lutar** sem criar um "melhor". A classe muda a arma, a velocidade, o tipo de dano, o alcance e as quatro habilidades; o herói (história, retrato, talentos) continua o mesmo. Reforça **Combate técnico** (cada arma pede uma leitura diferente da luta) e **Desvantagem constante** (toda classe paga por aquilo que tem de bom). Ver [[Pilares de Design]].
 

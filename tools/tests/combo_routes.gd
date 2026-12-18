@@ -9,11 +9,14 @@ extends SceneTree
 ## - sweep:     correndo + Forte = arrastão.
 ## - stake:     lança, deixa cair, pula e ↓ + Forte: a estaca tira do chão quem está caído (uma vez).
 ## - riposte:   janela do revide aberta + Z = revide, já lança.
-## - skilldive: lança, bate no ar e aperta A: mergulha e a habilidade sai no pouso.
+## - skilldive: lança, bate no ar e aperta F (a suprema, que é de chão): mergulha e ela sai no pouso.
 ## - show:      a rota longa (lança, corrente no ar, salto no ar, relança, corrente de novo, martelo, giro).
+## - kit:       as habilidades como peças de combo: A puxa (Contrafogo), Z, lança, corrente no ar, martelo,
+##              S reaparece e relança (Passo de Cinza), corrente de novo e D fecha (Sete Covas pela nota).
 ##
 ## Uso: godot --headless --fixed-fps 60 -s tools/tests/combo_routes.gd -- --route=stake
-## Com --trace imprime cada passo. Com --shots=PASTA (fora do headless:
+## Com --trace imprime cada passo. --shots-from=N começa a gravar no quadro N (padrão 130).
+## Com --shots=PASTA (fora do headless:
 ## xvfb-run -a godot --rendering-driver opengl3 ...) grava um quadro a cada 2.
 
 const FRAMES := 900
@@ -47,7 +50,7 @@ const ROUTES: Dictionary = {
 			{"press": &"heavy", "wait": &"hit"},
 			{"press": &"jump", "wait": &"hit"},
 			{"press": &"attack", "wait": &"close"},
-			{"press": &"skill_2", "wait": &"hit"},
+			{"press": &"skill_4", "wait": &"hit"},
 		],
 		"expect": ["launcher", "air_1"],
 	},
@@ -72,6 +75,24 @@ const ROUTES: Dictionary = {
 		],
 		"expect": ["launcher", "air_1", "air_2", "air_3", "air_1", "air_2", "air_rise", "air_1", "air_2", "air_hammer", "heavy_spin"],
 	},
+	"kit": {
+		"steps": [
+			{"press": &"skill_1", "wait": &"far"},
+			{"press": &"attack", "wait": &"pulled"},
+			{"press": &"heavy", "wait": &"hit"},
+			{"press": &"jump", "wait": &"hit"},
+			{"press": &"attack", "wait": &"close"},
+			{"press": &"attack", "wait": &"hit"},
+			{"press": &"attack", "wait": &"hit"},
+			{"press": &"heavy", "wait": &"hit"},
+			{"press": &"skill_2", "wait": &"hit"},
+			{"press": &"attack", "wait": &"skillhit"},
+			{"press": &"attack", "wait": &"hit"},
+			{"press": &"skill_3", "wait": &"hit"},
+		],
+		"expect": ["launcher", "air_1", "air_2", "air_3", "air_hammer", "air_1", "air_2"],
+		"skills": ["backdraft", "ash_step", "seven_graves"],
+	},
 }
 
 var _route: String = "show"
@@ -85,6 +106,7 @@ var _step_frame: int = 0
 var _attack_seen: Array[String] = []
 var _pressed_on: Resource
 var _shots: String = ""
+var _shots_from: int = 130
 var _start_x: float = 0.0
 var _max_push: float = 0.0
 var _otg_lifted: bool = false
@@ -92,6 +114,9 @@ var _skill_cast: bool = false
 var _skill_cast_grounded: bool = false
 var _dived: bool = false
 var _husk_was_down: bool = false
+var _skills_seen: Array[String] = []
+var _total_on_press: int = 0
+var _last_grade: String = ""
 
 
 func _initialize() -> void:
@@ -101,6 +126,8 @@ func _initialize() -> void:
 		elif arg.begins_with("--shots="):
 			_shots = arg.trim_prefix("--shots=")
 			DirAccess.make_dir_recursive_absolute(_shots)
+		elif arg.begins_with("--shots-from="):
+			_shots_from = int(arg.trim_prefix("--shots-from="))
 		elif arg.begins_with("--route="):
 			_route = arg.trim_prefix("--route=")
 	if not ROUTES.has(_route):
@@ -139,6 +166,12 @@ func _on_physics_frame() -> void:
 		_otg_lifted = true
 	if int(hero.get("skill_dive")) >= 0:
 		_dived = true
+	var skill_now: Variant = hero.get("current_skill")
+	if skill_now != null and (_skills_seen.is_empty() or _skills_seen.back() != String(skill_now.get("id"))):
+		_skills_seen.append(String(skill_now.get("id")))
+	var meter: RefCounted = hero.get("combo_meter")
+	if String(meter.call(&"letter")) != "":
+		_last_grade = String(meter.call(&"letter"))
 	if hero_state == &"Skill" and not _skill_cast:
 		_skill_cast = true
 		_skill_cast_grounded = hero.get("grounded")
@@ -146,7 +179,7 @@ func _on_physics_frame() -> void:
 		print("%3d hero %-8s %-12s x=%6.1f y=%6.1f vy=%6.1f | husk %-9s x=%6.1f y=%6.1f load=%4.1f | hits=%d step=%d" % [
 			_frame, hero_state, attack_id, hero.global_position.x, hero.global_position.y, hero.velocity.y,
 			husk_state, husk.global_position.x, husk.global_position.y, husk.get("air_load"), _hits, _step])
-	if _shots != "" and _frame >= 130 and _frame % 2 == 0:
+	if _shots != "" and _frame >= _shots_from and _frame % 2 == 0:
 		root.get_viewport().get_texture().get_image().save_png("%s/%04d.png" % [_shots, _frame])
 	if _frame < 100:
 		return
@@ -163,6 +196,18 @@ func _drive(hero: CharacterBody2D, husk: CharacterBody2D, hero_state: StringName
 	var ready := false
 	var dx := husk.global_position.x - hero.global_position.x
 	match step["wait"]:
+		&"far":
+			# De longe (o Contrafogo alcança uns 200 px).
+			if dx > 170.0:
+				Input.action_press(&"move_right")
+			else:
+				Input.action_release(&"move_right")
+				ready = true
+		&"pulled":
+			ready = husk.get("state_machine").get_current_state_name() == &"Stagger" and absf(dx) < 45.0 \
+				and hero_state in [&"Idle", &"Move", &"Skill"]
+		&"skillhit":
+			ready = hero_state == &"Skill" and int(hero.get("combo_meter").get("total")) > _total_on_press
 		&"near":
 			if dx > 30.0:
 				Input.action_press(&"move_right")
@@ -202,6 +247,7 @@ func _drive(hero: CharacterBody2D, husk: CharacterBody2D, hero_state: StringName
 			_report()
 		return
 	_pressed_on = hero.get("current_attack") if hero_state == &"Attack" else null
+	_total_on_press = int(hero.get("combo_meter").get("total"))
 	if step.has("with"):
 		Input.action_press(step["with"])
 		_release.append(step["with"])
@@ -226,6 +272,12 @@ func _report() -> void:
 	if at < ROUTES[_route]["expect"].size():
 		failures += 1
 		print("FALHA faltou o golpe %s" % ROUTES[_route]["expect"][at])
+	if ROUTES[_route].has("skills"):
+		print("habilidades que saíram: %s. nota do combo: %s" % [", ".join(_skills_seen), _last_grade])
+		for wanted: String in ROUTES[_route]["skills"]:
+			if wanted not in _skills_seen:
+				failures += 1
+				print("FALHA faltou a habilidade %s" % wanted)
 	match _route:
 		"thrust", "sweep":
 			if _hits < 1 or _max_push < 40.0:
