@@ -37,6 +37,9 @@ const GRADES: Array[Dictionary] = [
 
 ## O inimigo que está apanhando (o sparring do treino).
 var target: Enemy
+## O herói que bate: com ele, a nota mostrada é a do combo DELE
+## ([member Hero.combo_meter]), que é a que o Fecho (Sete Covas) lê.
+var hero: Hero
 
 var _hits: int = 0
 var _damage: int = 0
@@ -112,6 +115,8 @@ func points() -> int:
 ## A nota do combo em curso ([constant GRADES]), ou vazio se ainda não tem.
 func _grade() -> Dictionary:
 	var total := points()
+	if hero != null and hero.combo_meter.connected():
+		total = hero.combo_meter.points()
 	for grade: Dictionary in GRADES:
 		if total >= int(grade["points"]):
 			return grade

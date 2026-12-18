@@ -1,6 +1,7 @@
 extends SceneTree
-## Confere que A S D F só saem com os pés no chão (pedido do Italo,
-## 2026-12-09): apertar no alto do pulo não solta nada (nem gasta recarga) e
+## Confere que a suprema (F) só sai com os pés no chão (pedido do Italo,
+## 2026-12-09; desde o kit de combo de 2026-12-18 as peças A S D saem também
+## no ar, ver combo_skills.gd): apertar no alto do pulo não solta nada (nem gasta recarga) e
 ## a casa avisa; apertar logo antes de pousar solta a habilidade no pouso.
 ##
 ## Uso: godot --headless --fixed-fps 60 -s tools/tests/skill_ground_only.gd
@@ -55,9 +56,9 @@ func _on_physics_frame() -> void:
 				_jump()
 				_phase = 1
 		1:
-			# Subindo, bem longe do chão: aperta A.
+			# Subindo, bem longe do chão: aperta F.
 			if _start_y - hero.global_position.y > 8.0:
-				_hero.input_buffer.press(&"skill_1")
+				_hero.input_buffer.press(&"skill_4")
 				_wait = 0
 				_phase = 2
 		2:
@@ -67,16 +68,16 @@ func _on_physics_frame() -> void:
 				return
 			_wait += 1
 			if _wait == 2:
-				_check(_hero.skill_denied_left(0) > 0.0, "no ar: a casa avisa que foi negada")
+				_check(_hero.skill_denied_left(3) > 0.0, "no ar: a casa avisa que foi negada")
 			# Espera o aperto vencer no buffer (0,2 s) e o pouso.
 			if _wait >= 20 and _state() == "Idle":
-				_check(_hero.skill_cooldown_left(0) <= 0.0, "no ar: não gastou a recarga")
+				_check(_hero.skill_cooldown_left(3) <= 0.0, "no ar: não gastou a recarga")
 				_jump()
 				_phase = 3
 		3:
 			# Caindo, quase no chão: aperta de novo e tem de sair no pouso.
 			if _hero.velocity.y > 0.0 and _start_y - hero.global_position.y < 6.0 and not _hero.grounded:
-				_hero.input_buffer.press(&"skill_1")
+				_hero.input_buffer.press(&"skill_4")
 				_wait = 20
 				_phase = 4
 		4:

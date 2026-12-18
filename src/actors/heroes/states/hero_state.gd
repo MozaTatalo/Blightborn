@@ -175,18 +175,40 @@ func rest_state() -> StringName:
 
 
 ## Solta a habilidade pedida no buffer, se ela já recarregou e houver mana.
-## Só com os pés no chão ou numa plataforma (pedido do Italo, 2026-12-09):
-## no ar o aperto NÃO é consumido, fica no buffer (0,2 s) e sai no pouso se
-## ele tocar o chão a tempo; senão some, sem gastar mana nem recarga.
-func try_skill() -> bool:
+##
+## As habilidades de sempre só saem com os pés no chão ou numa plataforma
+## (pedido do Italo, 2026-12-09): no ar o aperto NÃO é consumido, fica no
+## buffer (0,2 s) e sai no pouso se ele tocar o chão a tempo; senão some, sem
+## gastar mana nem recarga.
+##
+## As peças de combo ([member SkillData.airborne]) saem também no ar: livres
+## com o combo valendo; sem ter acertado ninguém, uma por pulo. E cada uma
+## sai uma vez por combo ([member SkillData.once_per_combo]). Ver
+## docs/04_Sistemas/Habilidades no Combo.md.
+##
+## [param only]: só aceita habilidades deste papel (a suprema cancelando
+## outra habilidade); vazio = qualquer uma.
+func try_skill(only: StringName = &"") -> bool:
 	for index: int in Hero.SKILL_ACTIONS.size():
 		if not hero.input_buffer.is_buffered(Hero.SKILL_ACTIONS[index]):
 			continue
-		if not hero.grounded:
+		var skill := hero.skill_now(index)
+		if only != &"" and (skill == null or skill.role != only):
+			continue
+		var in_air := not hero.grounded
+		if in_air and (skill == null or not skill.airborne):
+			hero.deny_skill(index)
+			return false
+		if skill != null and in_air and hero.air_skill_spent and not hero.combo_meter.connected():
+			# Pular e soltar habilidade sem ter acertado nada: uma por pulo.
+			hero.input_buffer.consume(Hero.SKILL_ACTIONS[index])
+			hero.deny_skill(index)
+			return false
+		if hero.skill_spent(index):
+			hero.input_buffer.consume(Hero.SKILL_ACTIONS[index])
 			hero.deny_skill(index)
 			return false
 		hero.input_buffer.consume(Hero.SKILL_ACTIONS[index])
-		var skill := hero.skill_at(index)
 		# Com todas as cargas queimadas, a casa despertada solta a versão
 		# despertada (Aurélio: a Pira da Vila), que consome o bônus.
 		var awakened := skill != null and hero.signature.awakens(index)
@@ -197,15 +219,22 @@ func try_skill() -> bool:
 		hero.start_skill_cooldown(index)
 		if awakened:
 			hero.signature.consume_burn()
-		transition_to(&"Skill", {"skill": skill})
+		if in_air:
+			hero.air_skill_spent = true
+		var in_combo := hero.combo_meter.connected()
+		# Gasta a vez pelo id da casa (as versões por nota têm o mesmo id).
+		if skill.once_per_combo:
+			hero.combo_meter.spend_skill(skill.id)
+		transition_to(&"Skill", {"skill": skill, "in_combo": in_combo})
 		return true
 	return false
 
 
-## Habilidade pedida no meio do combo aéreo, com o golpe já conectado: o
-## herói larga o combo, mergulha reto até o chão e ela sai no pouso (as
-## habilidades continuam sendo de chão; ver [method try_skill]). Só começa se
-## a habilidade pode sair agora (recarga e mana), para não mergulhar à toa.
+## Habilidade de chão pedida no meio do combo aéreo, com o golpe já
+## conectado: o herói larga o combo, mergulha reto até o chão e ela sai no
+## pouso. Só começa se a habilidade pode sair agora (recarga e mana), para
+## não mergulhar à toa. As peças de combo não passam por aqui: saem no ar
+## mesmo ([method try_skill]).
 func try_skill_dive() -> bool:
 	if hero.grounded:
 		return false
@@ -213,6 +242,8 @@ func try_skill_dive() -> bool:
 		if not hero.input_buffer.is_buffered(Hero.SKILL_ACTIONS[index]):
 			continue
 		var skill := hero.skill_at(index)
+		if skill != null and skill.airborne:
+			continue
 		if skill == null or hero.skill_cooldown_left(index) > 0.0 or not hero.mana.can_afford(skill.mana_cost()):
 			return false
 		hero.input_buffer.consume(Hero.SKILL_ACTIONS[index])

@@ -32,6 +32,8 @@ func enter(msg: Dictionary = {}) -> void:
 		_offset = enemy.global_position - _source.global_position
 		# Sempre à frente de quem arrasta, nunca atravessado nele.
 		_offset.x = side * maxf(_offset.x * side, _move.gap)
+		if _move.level:
+			_offset.y = 0.0
 	if _move.kind == Displacement.Kind.HANG:
 		enemy.velocity = Vector2.ZERO
 	enemy.play_animation(&"stagger")
@@ -50,7 +52,7 @@ func physics_update(delta: float) -> void:
 			if not is_instance_valid(_source):
 				done = true
 			else:
-				done = _follow(_source.global_position + Vector2(_side() * _move.gap, 0.0), delta, false) or done
+				done = _follow(_source.global_position + Vector2(_side() * _move.gap, 0.0), delta, _move.follow_height) or done
 		Displacement.Kind.GATHER:
 			done = _follow(_point, delta, false) or done
 		Displacement.Kind.HANG:
@@ -81,7 +83,7 @@ func _follow(target: Vector2, delta: float, height: bool) -> bool:
 		enemy.move_and_slide()
 	else:
 		enemy.step(delta)
-	return absf(gap.x) <= ARRIVE
+	return absf(gap.x) <= ARRIVE and (not height or absf(gap.y) <= ARRIVE * 2.0)
 
 
 func _release() -> void:
@@ -89,5 +91,9 @@ func _release() -> void:
 	if not enemy.is_on_floor() and enemy.state_machine.has_state(&"Knockdown"):
 		# Solto no ar: cai de costas, sem empurrão novo.
 		transition_to(&"Knockdown", {"drop": true})
+	elif _move.stun > 0.0 and enemy.state_machine.has_state(&"Stagger"):
+		# Entregue e tonto: fica em pé, parado, apanhável.
+		enemy.last_hit_knockback = 0.0
+		transition_to(&"Stagger", {"time": _move.stun})
 	else:
 		transition_to(&"Chase")

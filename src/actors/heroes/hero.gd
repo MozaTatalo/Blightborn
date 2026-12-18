@@ -222,6 +222,20 @@ var skill_dive: int = -1
 ## Golpes fortes e lançadores já usados neste combo: cada um sai uma vez até
 ## o herói voltar à guarda (parado ou andando no chão).
 var combo_spent: Array[StringName] = []
+## O combo em curso (acertos, nota, último alvo): o que as habilidades de
+## combo leem. Ver [ComboMeter] e docs/04_Sistemas/Habilidades no Combo.md.
+var combo_meter := ComboMeter.new()
+## Habilidade em execução (o estado Skill liga e desliga), ou nada.
+var current_skill: SkillData
+## Já soltou uma habilidade neste pulo sem ter acertado ninguém (uma por
+## pulo; com o combo valendo, no ar ela sai livre). Volta ao pisar.
+var air_skill_spent: bool = false
+## Habilidade de combo em curso no ar: o herói paira (a gravidade do combo
+## aéreo vale também no estado Skill).
+var skill_hover: bool = false
+## Abrir num inimigo pesado demais para ser puxado: é o herói que vai até
+## ele (o estado Skill leva e zera).
+var pull_anchor: Node2D
 ## Fração da gravidade agora: no combo aéreo, depois de acertar, ele cai
 ## devagar junto com quem está segurando no ar.
 var gravity_scale: float = 1.0
@@ -403,13 +417,16 @@ func _tick_timers(delta: float) -> void:
 	if grounded:
 		dive_spent = false
 		air_jump_spent = false
+		air_skill_spent = false
+	combo_meter.tick(delta)
 	# A corrida dura enquanto a direção dos dois toques continuar apertada.
 	if _sprint_side != 0 and signf(get_move_input().x) != float(_sprint_side):
 		_sprint_side = 0
 	_dodge_cooldown_left = maxf(_dodge_cooldown_left - delta, 0.0)
 	riposte_left = maxf(riposte_left - delta, 0.0)
 	# A queda lenta do combo aéreo só vale no meio dos golpes, no ar.
-	if grounded or state_machine.get_current_state_name() != &"Attack":
+	var busy := state_machine.get_current_state_name()
+	if grounded or not (busy == &"Attack" or (busy == &"Skill" and skill_hover)):
 		gravity_scale = 1.0
 	if state_machine.get_current_state_name() != &"Attack":
 		jump_cancel_open = false
@@ -782,10 +799,27 @@ func skill_cooldown_left(index: int) -> float:
 	return _skill_cooldowns[index] if index < _skill_cooldowns.size() else 0.0
 
 
-## A habilidade da casa [param index] pode sair agora: recarregada e com mana.
+## A habilidade da casa [param index] pode sair agora: recarregada, com mana
+## e ainda não usada neste combo (as de uma vez por combo).
 func skill_ready(index: int) -> bool:
 	var skill := skill_at(index)
-	return skill != null and skill_cooldown_left(index) <= 0.0 and mana.can_afford(skill.mana_cost())
+	return skill != null and skill_cooldown_left(index) <= 0.0 and mana.can_afford(skill.mana_cost()) \
+		and not skill_spent(index)
+
+
+## A habilidade da casa [param index] já saiu neste combo (só as de uma vez
+## por combo; ver [member SkillData.once_per_combo]).
+func skill_spent(index: int) -> bool:
+	var skill := skill_at(index)
+	return skill != null and skill.once_per_combo and combo_meter.has_spent(skill.id, skill.per_combo)
+
+
+## A habilidade da casa [param index] como ela sairia agora: a versão da
+## nota do combo, no Fecho ([member SkillData.by_grade]), e a forma de chão
+## ou de ar ([member SkillData.air_form]).
+func skill_now(index: int) -> SkillData:
+	var skill := skill_at(index)
+	return skill.for_grade(combo_meter.grade()).form(not grounded) if skill != null else null
 
 
 ## Segundos de aviso na HUD de que a habilidade da casa [param index] foi
@@ -922,6 +956,8 @@ func save_state() -> Dictionary:
 		"swing_connected": swing_connected, "jump_cancel_open": jump_cancel_open, "heavy_aim": heavy_aim,
 		"air_jump_spent": air_jump_spent, "riposte_left": riposte_left, "riposte_side": riposte_side,
 		"skill_dive": skill_dive, "combo_spent": combo_spent.duplicate(), "gravity_scale": gravity_scale,
+		"combo_meter": combo_meter.save_state(), "current_skill": current_skill,
+		"air_skill_spent": air_skill_spent, "skill_hover": skill_hover,
 		"perfect_dodge_awarded": perfect_dodge_awarded,
 		"lift": lift, "lift_speed": lift_speed,
 		"pending_strikes": _pending_strikes.duplicate(true),
@@ -967,6 +1003,10 @@ func load_state(state: Dictionary) -> void:
 	skill_dive = state.get("skill_dive", -1)
 	combo_spent.assign(state.get("combo_spent", []))
 	gravity_scale = state.get("gravity_scale", 1.0)
+	combo_meter.load_state(state.get("combo_meter", {}))
+	current_skill = state.get("current_skill")
+	air_skill_spent = state.get("air_skill_spent", false)
+	skill_hover = state.get("skill_hover", false)
 	unstoppable = state["unstoppable"]
 	perfect_dodge_awarded = state["perfect_dodge_awarded"]
 	lift = state.get("lift", 0.0)
@@ -1015,6 +1055,7 @@ func _on_hit_landed(_hurtbox: Hurtbox) -> void:
 	if current_attack == null:
 		return
 	_confirm_swing(current_attack)
+	_count_combo_hit(_hurtbox)
 	feedback.hit_landed(current_attack.hitstop, current_attack.shake, current_attack.heavy, _hurtbox.get_parent())
 	# A mana vem do peso do golpe, não do dano final: subir de nível ou dar
 	# crítico não enche a barra mais rápido (só o Ganho de Mana faz isso).
@@ -1025,10 +1066,29 @@ func _on_hit_landed(_hurtbox: Hurtbox) -> void:
 func _on_strike_landed(_hurtbox: Hurtbox, area: StrikeArea, feeds_mana: bool) -> void:
 	if feeds_mana and current_attack != null and current_attack.strikes.has(area.strike):
 		_confirm_swing(current_attack)
+	if area.strike.damage > 0:
+		_count_combo_hit(_hurtbox)
+	# Puxão que não move o alvo (pesado demais): quem é puxado é o herói.
+	var move := area.strike.displace
+	var struck := _hurtbox.get_parent() as Enemy if _hurtbox != null else null
+	if move != null and move.kind == Displacement.Kind.PULL and struck != null and not move.moves(struck.heft) \
+			and current_skill != null and pull_anchor == null:
+		pull_anchor = struck
 	feedback.hit_landed(area.strike.hitstop, area.strike.shake, area.strike.heavy, _hurtbox.get_parent())
 	if feeds_mana:
 		_gain_swing_mana(area.strike.damage)
 		_heat_signature(current_attack)
+
+
+## Soma um acerto no combo em curso ([member combo_meter]). O golpe é a
+## habilidade em execução ou, fora dela, o golpe do momento.
+func _count_combo_hit(struck: Hurtbox) -> void:
+	var move := &""
+	if current_skill != null:
+		move = current_skill.id
+	elif current_attack != null:
+		move = current_attack.id
+	combo_meter.hit(move, struck.get_parent() as Node2D if struck != null else null)
 
 
 ## O golpe em curso acertou: abre o cancelamento e, no ar, segura o herói no

@@ -133,6 +133,18 @@ func skill_cast(skill: SkillData) -> void:
 		GameFeel.focus(skill.zoom, skill.total_duration())
 
 
+## Emendar: o herói se desfez em cinza em [param from] e reapareceu em [param to].
+func vanished(from: Vector2, to: Vector2) -> void:
+	if muted:
+		return
+	var element := _element()
+	Vfx.ash(from + SideView.CHEST, 14, Vector2(10.0, 22.0), 0.0, true, element)
+	Vfx.embers(from + SideView.CHEST, 6, element)
+	Vfx.embers(to + SideView.CHEST, 8, element)
+	Sfx.play(&"fire_dash", -8.0, 1.3)
+	_hero.afterimage_time = 0.12
+
+
 ## Uma batida de habilidade começou a carregar.
 func beat_charged(beat: AttackData) -> void:
 	if muted:

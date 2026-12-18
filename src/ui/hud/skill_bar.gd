@@ -6,7 +6,8 @@ extends Control
 ## PixelLab), a tecla numa plaquinha embaixo, o nível em tracinhos, se há mana
 ## para soltar e a recarga: o ícone só fica colorido quando a habilidade pode
 ## sair; sem mana ou recarregando fica em preto e branco, e na recarga os
-## segundos que faltam contam por cima. Ao soltar, o nome da habilidade aparece embaixo no meio da
+## segundos que faltam contam por cima. Peça de combo que já saiu neste combo
+## fica riscada até ele acabar, e a casa do Fecho mostra a nota do combo. Ao soltar, o nome da habilidade aparece embaixo no meio da
 ## tela; a suprema (IV) ganha uma entrada com o retrato do herói.
 ##
 ## A borda das casas é arte fina (assets/ui/hud/skill_strip_thin.png, de
@@ -46,6 +47,11 @@ var _font: Font
 var _pulse: Array[float] = [0.0, 0.0, 0.0, 0.0]
 ## Cor da casa quando a habilidade é negada (apertada no ar).
 const DENIED := Color(0.85, 0.16, 0.12)
+## Risco da casa que já saiu neste combo.
+const SPENT := Color(0.62, 0.58, 0.54)
+## Cor da nota do combo (C, B, A, S), as mesmas do contador do Pátio de Treino.
+const GRADE_TINT: Array[Color] = [Color(0.78, 0.76, 0.70), Color(0.62, 0.80, 0.96), Color(1.0, 0.80, 0.30),
+	Color(1.0, 0.42, 0.16)]
 var _shown: SkillData
 var _name_left: float = 0.0
 var _cut_in_left: float = 0.0
@@ -112,11 +118,26 @@ func _draw_over() -> void:
 		elif ready:
 			# Pronta: fio da cor da classe por dentro do ferro.
 			_over.draw_rect(rect, Color(accent, 0.55 + 0.45 * _pulse[index]), false, 1.0)
+		if hero.skill_spent(index):
+			# Já saiu neste combo: um risco na casa até o combo acabar.
+			_over.draw_line(rect.position + Vector2(2, rect.size.y - 2), rect.position + Vector2(rect.size.x - 2, 2),
+				Color(SPENT, 0.9), 1.5)
+		elif skill.role == SkillData.FINISH and hero.combo_meter.connected() and hero.combo_meter.grade() > 0:
+			_draw_grade(rect)
 		var denied := hero.skill_denied_left(index)
 		if denied > 0.0:
 			var blink := 1.0 if int(denied * 20.0) % 2 == 0 else 0.4
 			_over.draw_rect(rect, Color(DENIED, blink), false, 1.0)
 		_draw_key(rect, index, ready)
+
+
+## A nota do combo no canto do Fecho: é ela que diz quanto o Fecho rende.
+func _draw_grade(rect: Rect2) -> void:
+	var grade := hero.combo_meter.grade()
+	var tab := Rect2(rect.position + Vector2(rect.size.x - 1.5, -4.0), Vector2(8.0, 9.0))
+	_over.draw_rect(tab.grow(1.0), PLATE_RIM)
+	_over.draw_rect(tab, PLATE)
+	_text(_over, hero.combo_meter.letter(), tab.position + Vector2(0, 7.5), tab.size.x, 8, GRADE_TINT[grade - 1])
 
 
 ## Canto da tira na tela (preso a terços de pixel).
@@ -193,7 +214,7 @@ func _icon(skill: SkillData) -> Texture2D:
 	if _icons.has(skill.id):
 		return _icons[skill.id]
 	var found: Texture2D = null
-	var parts := String(skill.id).split("_")
+	var parts := String(skill.icon if skill.icon != &"" else skill.id).split("_")
 	for count: int in range(parts.size(), 0, -1):
 		var path := ICONS + "_".join(parts.slice(0, count)) + ".png"
 		if ResourceLoader.exists(path):

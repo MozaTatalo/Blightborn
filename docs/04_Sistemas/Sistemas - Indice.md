@@ -32,6 +32,7 @@ mais números provisórios e que travam o fechamento do cap. 1.
 | Classes e habilidades (pesos, mana, recargas) | Dano e defesa | [[Classes e Habilidades]] | 🟡 | 4 |
 | Assinatura e Brasa | Dano e defesa | [[Assinatura e Brasa]] | 🟡 | 5 |
 | Combate aéreo e botão Forte | Áreas de acerto, Deslocamento | [[Combate Aereo]] | 🟡 | — |
+| Habilidades como peças de combo (abrir, emendar, fechar, Suprema) | Combate aéreo, Classes e habilidades, Deslocamento | [[Habilidades no Combo]] | ✅ rascunho | — |
 | Deslocamento de inimigos | Áreas de acerto | [[Deslocamento de Inimigos]] | 🟡 | — |
 | IA e números dos inimigos | Dano e defesa | [[IA de Inimigos]], [[Bestiario - Indice]] | 🟡 | 3 |
 | Game feel e impacto | Dano e defesa | [[Game Feel e Impacto]] | 🟡 | — |
@@ -74,6 +75,7 @@ mais números provisórios e que travam o fechamento do cap. 1.
 - [[Arquitetura do Projeto]] — engine, configuração, pastas e princípios de código
 - [[Visao Lateral]] — câmera de lado, pulo, gravidade, plataformas e controles
 - [[Combate Aereo]] — botão Forte, cancelar no acerto, lançador, corrente no ar, martelo com quique e a Carcaça de treino
+- [[Habilidades no Combo]] — A abre, S emenda, D fecha pela nota do combo e F é a Suprema; chão e ar, uma vez por combo (protótipo no Aurélio)
 - [[Assinatura e Brasa]] — Z segurado + recurso próprio do herói (Brasa do Aurélio) e limite de golpes no ar
 - [[Maquina de Estados do Heroi]] — Idle, Move, Air, Attack (combo), Skill, Dodge, Hurt, Dead
 - [[Classes e Habilidades]] — classes, orçamento de equilíbrio, mana e as quatro habilidades

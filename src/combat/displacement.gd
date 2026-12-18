@@ -44,8 +44,14 @@ var time: float = 0.3
 var power: int = MEDIUM
 ## CARRY e PULL: distância mínima (px) do alvo à frente de quem bateu.
 var gap: float = 22.0
-## CARRY: o alvo acompanha também a altura de quem bateu (subidas e mergulhos).
+## CARRY e PULL: o alvo acompanha também a altura de quem bateu (subidas e mergulhos).
 var follow_height: bool = false
+## CARRY com [member follow_height]: o alvo vem para a mesma altura de
+## quem arrasta (os cortes de uma habilidade no ar têm de pegar nele).
+var level: bool = false
+## Solto no chão, o alvo fica atordoado em pé por este tempo (s) antes de
+## voltar a agir. 0 = volta a perseguir na hora.
+var stun: float = 0.0
 ## PUSH e LIFT: bate na parede e volta, em vez de parar nela.
 var bounce: bool = false
 ## SLAM, PUSH e LIFT: ao bater no chão, quica de volta para cima a esta
