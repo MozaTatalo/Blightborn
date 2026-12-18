@@ -85,7 +85,7 @@ func perfect_dodge() -> void:
 	if _hero.signature.is_active():
 		# A esquiva atiçou a assinatura: faísca de brasa no corpo.
 		Vfx.sparks(_hero.global_position + SideView.CHEST, Vector2.UP, 8)
-		Vfx.embers(_hero.global_position + SideView.CHEST, 6)
+		Vfx.embers(_hero.global_position + SideView.CHEST, 6, _element())
 
 
 func swung(heavy: bool) -> void:
@@ -123,9 +123,10 @@ func skill_cast(skill: SkillData) -> void:
 		GameFeel.shake(0.5)
 	# Som nenhum aqui: cada efeito da habilidade toca o seu na hora em que
 	# aparece (ver SkillSounds), sincronizado com o golpe.
-	Vfx.cast(_hero.global_position, PyreFx.FLAME if skill.ablaze else _hero.hero_class.trail_color, skill.tier)
+	var element := _element() if skill.ablaze else &""
+	Vfx.cast(_hero.global_position, PyreFx.FLAME if skill.ablaze else _hero.hero_class.trail_color, skill.tier, element)
 	if skill.ablaze:
-		Vfx.embers(_hero.global_position + SideView.CHEST, 8)
+		Vfx.embers(_hero.global_position + SideView.CHEST, 8, element)
 	if skill.dim > 0.0:
 		Vfx.dim(_hero, skill.dim, skill.total_duration())
 	if skill.zoom != 1.0:
@@ -140,12 +141,12 @@ func beat_charged(beat: AttackData) -> void:
 		&"blade":
 			Vfx.charge(_hero.global_position, _hero.hero_class.trail_color, beat.windup)
 		&"fire":
-			Vfx.charge(_hero.global_position, PyreFx.FLAME, beat.windup, 70.0)
+			Vfx.charge(_hero.global_position, PyreFx.FLAME, beat.windup, 70.0, _element())
 		&"embers":
 			# F despertado: fagulhas douradas (sem labareda no corpo) e as três
 			# brasas voltando para a lâmina.
-			Vfx.charge(_hero.global_position, PyreFx.GOLD_FLAME, beat.windup, 70.0)
-			Vfx.ember_orbit(_hero.global_position, -1.0 if _hero.facing.x < 0.0 else 1.0, beat.windup)
+			Vfx.charge(_hero.global_position, PyreFx.GOLD_FLAME, beat.windup, 70.0, _element(), true)
+			Vfx.ember_orbit(_hero.global_position, -1.0 if _hero.facing.x < 0.0 else 1.0, beat.windup, _element())
 
 
 func damaged(amount: int, knock_dir: Vector2) -> void:
@@ -204,6 +205,11 @@ func signature_changed(ready: bool) -> void:
 		return
 	_ember_sound_at = now
 	Sfx.play(&"ember_ready", 0.0)
+
+
+## Elemento do herói (pinta os efeitos dele; ver [ElementPalette]).
+func _element() -> StringName:
+	return _hero.data.element if _hero.data != null else &""
 
 
 ## Mais um degrau da escada de mão.

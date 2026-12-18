@@ -50,6 +50,8 @@ var _last_frame: int = -1
 ## Só existe para herói que tem a folha "<folha>_fire".
 var _blade_fire: Sprite2D
 var _blade_light: PointLight2D
+## Material da labareda sem pintura (teste "Original" do Esc).
+var _blade_plain: CanvasItemMaterial
 ## { frame, phases, animations: nome -> coluna, centers: [[x, y], ...] }.
 var _blade_info: Dictionary = {}
 var _blade_ember_timer: float = 0.0
@@ -183,9 +185,9 @@ func _setup_blade_fire() -> void:
 	_blade_fire.centered = false
 	_blade_fire.visible = false
 	# O fogo não espera a luz da cena: brilha no escuro.
-	var mat := CanvasItemMaterial.new()
-	mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
-	_blade_fire.material = mat
+	_blade_plain = CanvasItemMaterial.new()
+	_blade_plain.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	_blade_fire.material = _blade_plain
 	add_child(_blade_fire)
 	move_child(_blade_fire, body.get_index() + 1)
 	_blade_light = PointLight2D.new()
@@ -209,6 +211,12 @@ func _update_blade_fire(frame: int, delta: float) -> void:
 	_blade_light.energy = move_toward(_blade_light.energy, BLADE_LIGHT if lit else 0.0, delta * 9.0)
 	if not lit:
 		return
+	# A labareda é pintada pelo elemento do herói (ver ElementPalette).
+	var element := _element()
+	if element != &"":
+		var painted := ElementPalette.material(element)
+		_blade_fire.material = painted if painted != null else _blade_plain
+		_blade_light.color = ElementPalette.light(element, PyreFx.FLAME)
 	var size := sheet.frame_size
 	var column := int(starts[String(_animation)]) + frame
 	var phase := int(_time * BLADE_FIRE_FPS) % int(_blade_info.get("phases", 1))
@@ -226,7 +234,11 @@ func _update_blade_fire(frame: int, delta: float) -> void:
 	_blade_ember_timer -= delta
 	if _blade_ember_timer <= 0.0:
 		_blade_ember_timer = BLADE_EMBER_INTERVAL
-		Vfx.embers(global_position + at + Vector2(randf_range(-9.0, 9.0), randf_range(-5.0, 5.0)), 1)
+		Vfx.embers(global_position + at + Vector2(randf_range(-9.0, 9.0), randf_range(-5.0, 5.0)), 1, element)
+
+
+func _element() -> StringName:
+	return hero.data.element if hero.data != null else &""
 
 
 func _update_aura() -> void:

@@ -43,6 +43,7 @@ static func has_sheet(id: StringName) -> bool:
 
 func _init() -> void:
 	light_energy = 0.0
+	source = &"pixellab"
 
 
 func _process(delta: float) -> void:

@@ -76,14 +76,17 @@ static func _body_of(target: Node2D) -> Rect2:
 
 func _ready() -> void:
 	_seed = randi()
-	var mat := CanvasItemMaterial.new()
-	mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
-	material = mat
+	# Queimadura é fogo: pintada pela rampa do fogo (ver ElementPalette).
+	material = ElementPalette.material(&"fire")
+	if material == null:
+		var mat := CanvasItemMaterial.new()
+		mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+		material = mat
 	if not front:
 		_light = PointLight2D.new()
 		_light.range_item_cull_mask = SideView.LIGHT_ALL
 		_light.texture = SkillFx.glow_texture()
-		_light.color = PyreFx.FLAME
+		_light.color = ElementPalette.light(&"fire", PyreFx.FLAME)
 		_light.position = body.get_center()
 		_light.scale = Vector2.ONE * (body.size.y + 40.0) / 32.0
 		add_child(_light)
@@ -106,7 +109,7 @@ func _process(delta: float) -> void:
 		if _ember_wait <= 0.0:
 			_ember_wait = 0.12
 			var top := get_parent() as Node2D
-			Vfx.embers(top.global_position + Vector2(randf_range(body.position.x, body.end.x), body.position.y + 4.0), 1)
+			Vfx.embers(top.global_position + Vector2(randf_range(body.position.x, body.end.x), body.position.y + 4.0), 1, &"fire")
 	queue_redraw()
 
 

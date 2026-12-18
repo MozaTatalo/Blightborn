@@ -1,0 +1,60 @@
+---
+tags: [blightborn, sistemas]
+status: em-progresso
+---
+
+# Efeitos por Elemento
+
+Os efeitos de habilidade de um herói são desenhados uma vez e o jogo os **pinta com a cor do elemento** dele. É a técnica dos jogos de luta 2D (ver o estudo dos efeitos do Beyond JUS): o que vale no desenho é o brilho de cada pixel, e a cor sai de uma rampa. O Aurélio é fogo; um herói de gelo usaria os mesmos cortes, luas e chamas, pintados de azul, sem gerar nada novo no PixelLab.
+
+Relacionado: [[Padrao de Efeitos]] (como os desenhos entram no jogo).
+
+## Como funciona
+
+1. **Brilho → degrau.** Cada pixel do desenho tem um brilho. O brilho escolhe um dos 7 degraus da rampa do elemento, sem misturar dois degraus, então o pixel continua nítido (nada de borrão).
+2. **Duas camadas numa passada** (`src/vfx/element_ramp.gdshader`, mistura pré-multiplicada):
+   - por baixo, uma tinta escura escurece o fundo onde o efeito passa;
+   - por cima, a cor da rampa, mais uma soma de luz que cresce com o brilho: o miolo quente brilha mais de noite, a borda escura não.
+3. **Contorno de 1 px.** Pixel vazio colado no desenho vira contorno escuro. É o que faz o fogo continuar lendo em céu claro (de dia).
+4. **Cinza e pardo passam sem pintar** (fumaça, fuligem, poeira do giro, pedra do chão rachando).
+
+Cada família de desenho tem seus pontos de troca de degrau (`ElementPalette.CUTS`), para que cada tom original caia num degrau só:
+
+| Família | O que é | Tons de origem |
+|---|---|---|
+| `pixellab` | folhas do PixelLab VFX presas na rampa `fire` | #3a0804 … #fff6d8 (7) |
+| `drawn` | folhas do `tools/art/gen_fx.py`, fogo da lâmina, desenhos por código | #6b1a06 … #fff0a0 (6) + #3a0d05 |
+
+Fogo despertado (F com 3 brasas) usa a mesma rampa subindo **2 degraus**: fica branco-dourado como antes.
+
+## Rampas
+
+Do mais escuro ao mais claro (`ElementPalette.RAMPS`):
+
+| Elemento | Rampa |
+|---|---|
+| Fogo (Aurélio) | #3a0804 #8c140a #c8380e #ff731a #ffb347 #ffe073 #fff6d8 |
+| Praga | #0f1604 #29400a #4c7012 #7aa01c #a8cc34 #d4ec6e #f6fdca |
+| Gelo | #061430 #0d3062 #1b5ea0 #3c96d6 #76c6f0 #b6e8fb #f0fcff |
+| Sangue | #1e0203 #4c0709 #8c1014 #c62026 #ea4a4c #fa8e86 #ffe2da |
+| Sagrado | #3a2606 #7a540c #b8880e #e6b82a #f8dc5e #fff09e #fffce8 |
+| Sombra | #0e0618 #28103f #46206c #6c3c9e #9668ca #c6a2ee #f2e6ff |
+
+As rampas fora o fogo são **provisórias**: a lista de elementos é do Italo.
+
+## O que é pintado hoje
+
+Tudo que é do fogo do Aurélio: cortes em chamas, Meia-Lua, X do Corte de Passagem, Sete Covas, Pira (coluna, inferno, despertado), rastro ardendo no chão, onda de fogo, concentração e carga, brasas da Brasa, lâmina acesa, fagulhas e o inimigo queimando. O fogo do cenário (braseiros, tochas, farol) **não** é pintado.
+
+## Código
+
+- `src/vfx/element_palette.gd` (`ElementPalette`): rampas, materiais em cache, cor da luz e das fagulhas.
+- `HeroData.element` diz o elemento do herói (`wanderer.gd`: `&"fire"`).
+- `SkillFx.element` / `.hot` / `.source`: o efeito nasce pintado. `Vfx.skill(..., element)` pinta todo efeito de fogo (vazio = fogo).
+- Teste no Esc (só com servidor desta máquina): **Elemento dos efeitos** troca Fogo → Original (antes) → Praga → Gelo → Sangue → Sagrado → Sombra. Só na tela de quem testa; não vai para a rede.
+- Captura: `tools/tests/element_shots.gd -- <pasta> <elemento> <a|b>` (fundo de dia e de noite lado a lado).
+
+## Próximos passos sugeridos
+
+- Biblioteca de formas em cinza no PixelLab (cortes, estouros, faíscas) que todo herói usa: um herói novo nasce com efeitos sem gastar geração.
+- Faísca de impacto pintada pela cor de quem bate, com tamanho pela força do golpe.

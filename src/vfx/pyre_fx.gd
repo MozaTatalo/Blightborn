@@ -61,7 +61,7 @@ func _init() -> void:
 func _ready() -> void:
 	super()
 	# Chama é desenho opaco com contorno: soma de luz lavaria as cores.
-	(material as CanvasItemMaterial).blend_mode = CanvasItemMaterial.BLEND_MODE_MIX
+	opaque()
 	_plant(true)
 	_plant(false)
 

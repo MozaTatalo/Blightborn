@@ -62,13 +62,14 @@ func rope_snap(at: Vector2, side: float = 1.0, big: bool = false) -> void:
 	burst.emit(6 if big else 3, ROPE_FIBER, Vector2.UP, PI, Vector2(30, 90), Vector2(10, 40), 260.0, Vector2(0.3, 0.6))
 
 
-## Brasas subindo (fogo).
-func embers(at: Vector2, count: int = 1) -> void:
+## Brasas subindo (fogo). [param element]: brasas de um herói levam a cor
+## do elemento dele (ver [ElementPalette]); vazio = fogo do cenário.
+func embers(at: Vector2, count: int = 1, element: StringName = &"") -> void:
 	var burst := _burst(at)
 	if burst == null:
 		return
 	burst.unshaded = true
-	burst.emit(count, EMBER, Vector2.ZERO, PI, Vector2(2, 10), Vector2(18, 40), -8.0, Vector2(0.6, 1.3))
+	burst.emit(count, ElementPalette.spark(element, EMBER) if element != &"" else EMBER, Vector2.ZERO, PI, Vector2(2, 10), Vector2(18, 40), -8.0, Vector2(0.6, 1.3))
 
 
 ## Esporos da praga flutuando para cima (passagens e tumores).
@@ -99,8 +100,30 @@ func ring(at: Vector2, color: Color, radius: float = 22.0) -> void:
 ## [code]fire_slash[/code], [code]fire_rising[/code], [code]fire_cleave[/code],
 ## [code]fire_scar[/code] e [code]fire_trail[/code], ou [code]none[/code].
 ## [param side] é +1 (direita) ou -1. [param time] > 0 troca a duração.
+## [param element] pinta o efeito pela cor do elemento (ver [ElementPalette]);
+## vazio = o natural do efeito (os de fogo pintam como [code]fire[/code]).
 func skill(kind: StringName, at: Vector2, side: float, color: Color, radius: float, distance: float = 0.0,
-		heavy: bool = false, time: float = 0.0) -> void:
+		heavy: bool = false, time: float = 0.0, element: StringName = &"") -> void:
+	_tone = element if element != &"" else (&"fire" if is_fire(kind) else &"")
+	_skill(kind, at, side, color, radius, distance, heavy, time)
+	_tone = &""
+
+
+## Efeito [param kind] é de fogo (do elemento do Aurélio)?
+static func is_fire(kind: StringName) -> bool:
+	return String(kind).begins_with("fire_") or kind in FIRE_KINDS
+
+
+## Efeitos de fogo que não começam com "fire_".
+const FIRE_KINDS: Array[StringName] = [&"pyre", &"eruption", &"inferno", &"gold_pyre", &"gold_inferno"]
+
+## Elemento do [method skill] em andamento: todo nó que ele cria leva essa
+## pintura (ver [method _skill_fx]).
+var _tone: StringName = &""
+
+
+func _skill(kind: StringName, at: Vector2, side: float, color: Color, radius: float, distance: float,
+		heavy: bool, time: float) -> void:
 	var nodes: Array[SkillFx] = []
 	match kind:
 		&"slash", &"rising":
@@ -271,6 +294,7 @@ func fire_lick(at: Vector2, side: float, points: PackedVector2Array, time: float
 	if points.is_empty() or _layer(&"vfx_layer") == null:
 		return null
 	var node := FireLickFx.new()
+	node.element = _tone if _tone != &"" else &"fire"
 	node.points = points
 	node.big = big
 	node.scorch = scorch
@@ -312,14 +336,20 @@ func _fire_sheet(id: StringName, origin: Vector2, speed: float = 1.0) -> SheetFx
 
 
 ## Fagulhas puxadas para o herói durante [param time] segundos de carga.
-func charge(at: Vector2, color: Color, time: float, radius: float = 46.0) -> void:
-	_skill_fx(ChargeFx.new(), at, 1.0, color, radius, 0.0, false, time)
+func charge(at: Vector2, color: Color, time: float, radius: float = 46.0, element: StringName = &"",
+		hot: bool = false) -> void:
+	var node := ChargeFx.new()
+	node.element = element
+	node.hot = hot
+	_skill_fx(node, at, 1.0, color, radius, 0.0, false, time)
 
 
 ## As três brasas giram em volta do herói e voam para a lâmina erguida
 ## durante [param time] segundos (carga do F despertado).
-func ember_orbit(at: Vector2, side: float, time: float) -> void:
-	_skill_fx(EmberOrbitFx.new(), at, side, PyreFx.FLAME, 30.0, 0.0, false, time)
+func ember_orbit(at: Vector2, side: float, time: float, element: StringName = &"fire") -> void:
+	var node := EmberOrbitFx.new()
+	node.element = element
+	_skill_fx(node, at, side, PyreFx.FLAME, 30.0, 0.0, false, time)
 
 
 ## Escurece o cenário atrás de [param actor] por [param hold] segundos.
@@ -335,9 +365,10 @@ func dim(actor: Node2D, strength: float, hold: float) -> void:
 
 
 ## Concentração no começo de uma habilidade de degrau [param tier].
-func cast(at: Vector2, color: Color, tier: int) -> void:
+func cast(at: Vector2, color: Color, tier: int, element: StringName = &"") -> void:
 	var node := CastFx.new()
 	node.tier = tier
+	node.element = element
 	_skill_fx(node, at, 1.0, color, 12.0 + 3.0 * tier, 0.0, tier >= 3)
 
 
@@ -352,6 +383,11 @@ func _skill_fx(node: SkillFx, at: Vector2, side: float, color: Color, radius: fl
 	node.distance = distance
 	node.heavy = heavy
 	node.side = side
+	if node.element == &"" and not node is QuakeFx:
+		# O chão rachando é pedra e poeira, não o elemento.
+		node.element = _tone
+	if node is PyreFx and (node as PyreFx).gold:
+		node.hot = true
 	if time > 0.0:
 		node.duration = time
 	layer.add_child(node)

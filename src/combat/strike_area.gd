@@ -77,6 +77,9 @@ func _ready() -> void:
 		mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
 	material = mat
+	if strike != null and strike.fx == &"fire_wave" and not ElementPalette.is_off():
+		# Onda de fogo: pintada pela rampa do elemento (ver ElementPalette).
+		material = ElementPalette.material(&"fire")
 	hit_landed.connect(_on_hit_landed)
 
 
@@ -85,7 +88,7 @@ func _physics_process(delta: float) -> void:
 		var step := strike.speed * delta
 		global_position += _direction * step
 		if strike.fx == &"fire_wave" and int(_travelled / EMBER_STEP) != int((_travelled + step) / EMBER_STEP):
-			Vfx.embers(global_position + SideView.CHEST + Vector2(0.0, randf_range(-20.0, 20.0)), 2)
+			Vfx.embers(global_position + SideView.CHEST + Vector2(0.0, randf_range(-20.0, 20.0)), 2, &"fire")
 			# A onda de fogo vai deixando o chão por onde passa queimando.
 			if int(_travelled / EMBER_STEP) % 3 == 0:
 				Vfx.fire_lick(global_position, 1.0, PackedVector2Array([Vector2.ZERO]), 1.3, 0.3)
@@ -154,7 +157,7 @@ func _announce() -> void:
 	# Efeito em chamas não leva a cor da classe: estilhaços e luz são de fogo.
 	var fiery := String(kind).begins_with("fire_")
 	if fiery:
-		color = PyreFx.FLAME
+		color = ElementPalette.spark(&"fire", PyreFx.FLAME)
 	Vfx.skill(kind, feet, side, color, strike.radius, strike.distance if strike.shape == SkillStrike.Shape.FRONT else 0.0,
 		strike.heavy, strike.fx_time)
 	if kind in [&"scar", &"fire_scar", &"none", &"fire_x", &"fire_grave"]:
@@ -183,9 +186,9 @@ func _announce() -> void:
 	if strike.heavy:
 		Vfx.dust(feet + Vector2(side * strike.distance, 0.0), 6)
 	if Affliction.is_fire(strike.affliction):
-		Vfx.embers(burst_at, 10)
+		Vfx.embers(burst_at, 10, &"fire")
 	elif fiery:
-		Vfx.embers(burst_at, 5)
+		Vfx.embers(burst_at, 5, &"fire")
 
 
 func _is_wave() -> bool:

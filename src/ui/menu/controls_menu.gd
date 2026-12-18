@@ -19,6 +19,7 @@ const NEXT_ROW := &"__next_room"
 const WARP_ROW := &"__warp"
 const ZOOM_ROW := &"__zoom"
 const HUD_ROW := &"__hud"
+const ELEMENT_ROW := &"__element"
 ## Afastamentos da câmera de teste (1 = o de sempre).
 const ZOOMS: Array[float] = [1.0, 0.75, 0.5, 0.35]
 ## Partes da HUD que "Esconder HUD" apaga (menus, conversa e tela de morte ficam).
@@ -87,6 +88,9 @@ func _build() -> void:
 			"%d%%" % roundi(ZOOMS[_zoom_index] * 100.0))
 		add_row(HUD_ROW, "Esconder HUD", "Tira vida, habilidades e avisos da tela para ver o mapa limpo.",
 			"LIGADO" if hud_hidden else "DESLIGADO")
+		add_row(ELEMENT_ROW, "Elemento dos efeitos", "Pinta o fogo do herói com outro elemento, só para comparar (%s %s ou %s trocam)." % [
+			Controls.key(&"move_left"), Controls.key(&"move_right"), Controls.key(&"attack")],
+			"◂ %s ▸" % ElementPalette.override_name())
 		add_header("CONTROLES")
 	for entry: Dictionary in KeyBindings.ACTIONS:
 		var action: StringName = entry["action"]
@@ -134,7 +138,7 @@ func _choose(row: Dictionary) -> void:
 		close()
 		Net.warp(_warp_rooms()[_warp_index])
 		return
-	elif row["id"] == ZOOM_ROW:
+	elif row["id"] == ZOOM_ROW or row["id"] == ELEMENT_ROW:
 		_cycle(row["id"], 1)
 		return
 	elif row["id"] == HUD_ROW:
@@ -197,6 +201,9 @@ func _cycle(id: StringName, direction: int) -> void:
 		SideCamera.test_zoom = ZOOMS[_zoom_index]
 		_notice = "câmera em %d%%" % roundi(ZOOMS[_zoom_index] * 100.0)
 		Sfx.play(&"ui_move", -10.0)
+	elif id == ELEMENT_ROW:
+		_notice = "efeitos do herói em %s" % ElementPalette.cycle_override(direction)
+		Sfx.play(&"ui_move", -10.0)
 	refresh()
 
 
@@ -225,7 +232,7 @@ func _input(event: InputEvent) -> void:
 		if event.is_action_pressed(&"move_left", true) or event.is_action_pressed(&"move_right", true):
 			get_viewport().set_input_as_handled()
 			var id: Variant = rows[selected].get("id") if selected < rows.size() else null
-			if id == WARP_ROW or id == ZOOM_ROW:
+			if id == WARP_ROW or id == ZOOM_ROW or id == ELEMENT_ROW:
 				_cycle(id, -1 if event.is_action_pressed(&"move_left", true) else 1)
 				return
 			_slot = 1 - _slot
