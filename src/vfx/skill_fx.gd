@@ -33,6 +33,8 @@ var element: StringName = &""
 var hot: bool = false
 ## Família do desenho (ver [constant ElementPalette.CUTS]).
 var source: StringName = &"drawn"
+## Desenha no estilo liso (ver [method use_smooth]).
+var smooth: bool = false
 
 var _time: float = 0.0
 var _light: PointLight2D
@@ -103,6 +105,18 @@ func crescent(center: Vector2, arc_radius: float, from: float, to: float, width:
 			quad(last_out, outer, inner, last_in, tint)
 		last_out = outer
 		last_in = inner
+
+
+## Passa o efeito para o estilo liso, se ele estiver ligado e o efeito
+## tiver elemento (ver [ElementPalette]): material de rampa lisa e filtro
+## liso. Chamar no [code]_ready[/code] ANTES de [code]super()[/code].
+func use_smooth() -> bool:
+	if element == &"" or not ElementPalette.is_smooth():
+		return false
+	smooth = true
+	source = &"smooth"
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	return true
 
 
 ## Troca a soma de luz por tinta opaca: é o que os efeitos feitos de folhas

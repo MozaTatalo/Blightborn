@@ -14,6 +14,8 @@ const ENEMY_HURTBOX_MASK := 16
 ## Folha da onda de corte (tools/art/gen_fx.py).
 const WAVE: Texture2D = preload("res://assets/vfx/wave.png")
 const WAVE_FIRE: Texture2D = preload("res://assets/vfx/wave_fire.png")
+## A mesma onda no estilo liso (tools/art/gen_smooth_fx.py), 3x maior.
+const WAVE_SMOOTH: Texture2D = preload("res://assets/vfx/smooth/smooth_wave.png")
 const WAVE_FRAMES := 6
 ## Passo (px) entre as brasas que a onda de fogo deixa para trás.
 const EMBER_STEP := 14.0
@@ -24,6 +26,8 @@ var color: Color = Color.WHITE
 var _direction: Vector2 = Vector2.RIGHT
 var _travelled: float = 0.0
 var _life: float = AREA_LIFE
+## Onda de fogo no estilo liso dos efeitos (ver [ElementPalette]).
+var _smooth: bool = false
 
 
 ## Cria o acerto [param data] de [param from] (o herói), mirado em
@@ -79,7 +83,10 @@ func _ready() -> void:
 	material = mat
 	if strike != null and strike.fx == &"fire_wave" and not ElementPalette.is_off():
 		# Onda de fogo: pintada pela rampa do elemento (ver ElementPalette).
-		material = ElementPalette.material(&"fire")
+		_smooth = ElementPalette.is_smooth()
+		material = ElementPalette.material(&"fire", false, &"smooth" if _smooth else &"drawn")
+		if _smooth:
+			texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	hit_landed.connect(_on_hit_landed)
 
 
@@ -115,6 +122,12 @@ func _draw() -> void:
 		var frame := int(_travelled / strike.speed * 14.0) % WAVE_FRAMES
 		var nose := strike.radius + 3.0
 		var region := Rect2(frame * cell.x, 0, cell.x, cell.y)
+		if fire and _smooth:
+			# Liso: a folha é 3x maior; no jogo ocupa um terço dela.
+			sheet = WAVE_SMOOTH
+			region = Rect2(frame * sheet.get_width() / float(WAVE_FRAMES), 0,
+					sheet.get_width() / float(WAVE_FRAMES), sheet.get_height())
+			cell = region.size / 3.0
 		if _direction.x < 0.0:
 			var corner := (lift + Vector2(-nose, -cell.y * 0.5)).round()
 			draw_texture_rect_region(sheet, Rect2(corner + Vector2(cell.x, 0.0), Vector2(-cell.x, cell.y)), region, tint)

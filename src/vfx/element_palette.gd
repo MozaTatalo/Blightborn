@@ -59,7 +59,8 @@ static var _materials: Dictionary = {}
 
 ## Os efeitos do herói estão no estilo liso (experimento)?
 static func is_smooth() -> bool:
-	return style == &"smooth"
+	# "Original (antes)" mostra o pixel art de antes, sem pintar nada.
+	return style == &"smooth" and not is_off()
 
 
 ## O elemento que vale de fato para um efeito do elemento [param element].
@@ -88,12 +89,17 @@ static func material(element: StringName, hot: bool = false, source: StringName 
 	if _materials.has(key):
 		return _materials[key]
 	var mat := ShaderMaterial.new()
-	if source == &"smooth":
+	if source == &"smooth" or source == &"soft":
 		# Desenho liso em cinza (tools/art/gen_smooth_fx.py): rampa sem degraus.
+		# "soft": folha de pixel art colorida (lâmina acesa) borrada no shader.
 		mat.shader = preload("res://src/vfx/element_smooth.gdshader")
 		mat.set_shader_parameter(&"ramp", _ramp_texture(id))
 		mat.set_shader_parameter(&"steps", STEPS)
-		mat.set_shader_parameter(&"lift", 0.25 if hot else 0.0)
+		mat.set_shader_parameter(&"lift", 0.42 if hot else 0.0)
+		if source == &"soft":
+			mat.set_shader_parameter(&"soften", 0.9)
+			mat.set_shader_parameter(&"luma", true)
+			mat.set_shader_parameter(&"shade", 0.5)
 		_materials[key] = mat
 		return mat
 	mat.shader = preload("res://src/vfx/element_ramp.gdshader")
@@ -133,12 +139,12 @@ static func spark(element: StringName, fallback: Color) -> Color:
 
 ## TESTE: troca o estilo dos efeitos (liso ou pixel). Devolve o nome.
 static func toggle_style() -> String:
-	style = &"pixel" if is_smooth() else &"smooth"
+	style = &"pixel" if style == &"smooth" else &"smooth"
 	return style_name()
 
 
 static func style_name() -> String:
-	return "Liso (novo)" if is_smooth() else "Pixel (antes)"
+	return "Liso (novo)" if style == &"smooth" else "Pixel (antes)"
 
 
 ## TESTE: passa para o próximo elemento (Fogo → Praga → ... → Fogo; para trás

@@ -10,7 +10,9 @@ extends SceneTree
 ## [elemento]: fire (padrão), off (desenho original), rot, frost, blood, holy,
 ## shadow. Ignorado se o
 ## jogo ainda não tem ElementPalette (captura do "antes").
-## [conjunto]: a (golpes e habilidades) ou b (pira, despertado, queimando).
+## [conjunto]: a (golpes e habilidades), b (pira, despertado, queimando),
+## c (cortes lisos), d (X, Sete Covas, pira, queimando) ou e (concentração,
+## carga, brasas do despertado, risco, inferno).
 ## Salva <pasta>/f<quadro>.png em alguns instantes depois de soltar tudo
 ## ([a_cada] > 0: um quadro a cada tantos, do início ao fim, para montar GIF).
 
@@ -18,6 +20,8 @@ const SETS := {
 	"a": [&"fire_slash", &"fire_cleave", &"fire_halfmoon", &"fire_x", &"fire_moon"],
 	"b": [&"pyre", &"eruption", &"gold_pyre", &"fire_grave", &"burning"],
 	"c": [&"fire_slash", &"fire_rising", &"fire_cleave", &"fire_halfmoon", &"burst"],
+	"d": [&"fire_x", &"fire_grave", &"pyre", &"gold_pyre", &"burning"],
+	"e": [&"cast", &"charge", &"orbit", &"fire_scar", &"inferno"],
 }
 const SHOTS: Array[int] = [5, 10, 16, 24, 34]
 const DAY_SKY := Color(0.66, 0.72, 0.78)
@@ -112,10 +116,19 @@ func _fire() -> void:
 					load("res://src/vfx/burning_fx.gd").call(&"kindle", target, 3.0)
 				&"fire_x":
 					vfx.call(&"skill", kind, at, 1.0, Color.WHITE, 24.0, 20.0, false, 0.43)
+				&"cast":
+					vfx.call(&"cast", at, Color(1.0, 0.45, 0.10), 3, &"fire")
+					vfx.call(&"embers", at + Vector2(0, -30), 6, &"fire")
+				&"charge":
+					vfx.call(&"charge", at, Color(1.0, 0.45, 0.10), 0.6, 46.0, &"fire")
+				&"orbit":
+					vfx.call(&"ember_orbit", at, 1.0, 0.6, &"fire")
+				&"fire_scar":
+					vfx.call(&"skill", kind, at, 1.0, Color.WHITE, 20.0, 30.0, false, 0.4)
 				&"fire_grave":
-					for cut: int in 4:
+					for cut: int in 7:
 						vfx.call(&"skill", kind, at, 1.0, Color.WHITE, 26.0, 16.0 + 11.0 * cut, false, 0.25)
-				&"pyre", &"eruption", &"gold_pyre":
+				&"pyre", &"eruption", &"gold_pyre", &"inferno":
 					vfx.call(&"skill", kind, at + Vector2(30, 0), 1.0, Color.WHITE, 36.0, 0.0, true)
 				_:
 					vfx.call(&"skill", kind, at, 1.0, Color.WHITE, 34.0, 26.0, true)

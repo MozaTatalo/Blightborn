@@ -24,6 +24,7 @@ func _ready() -> void:
 	if fire:
 		light_energy = 0.9
 		light_color = PyreFx.FLAME
+		use_smooth()
 	super()
 	if fire:
 		opaque()
@@ -57,6 +58,9 @@ func _paint(_t: float) -> void:
 ## presas a ela; no estouro abre em losango de fogo e as labaredas crescem.
 func _paint_fire(center: Vector2, dir: Vector2, half: float, left: float) -> void:
 	var flames := 2 + int(half / 24.0)
+	if smooth:
+		_paint_smooth(center, dir, half, left, flames)
+		return
 	if left > BURST:
 		var grow := ease_out(_time / 0.06)
 		var from := (center - dir * half * grow).round()
@@ -82,3 +86,23 @@ func _paint_fire(center: Vector2, dir: Vector2, half: float, left: float) -> voi
 		var at := center + dir * half * lerpf(-0.7, 0.7, (index + 0.5) / flames)
 		var frame := int(_time * 12.0 + noise(index + 10) * FLAME_FRAMES) % FLAME_FRAMES
 		sprite(FLAME_MID if k < 0.7 else FLAME_SMALL, FLAME_FRAMES, frame, at + Vector2(0.0, 4.0), false, noise(index + 20) > 0.5)
+
+
+## Estilo liso (ver [ElementPalette]): risco de luz fofo em cinza (a rampa
+## pinta), labaredas lisas atrás; no estouro o risco incha e as chamas sobem.
+func _paint_smooth(center: Vector2, dir: Vector2, half: float, left: float, flames: int) -> void:
+	var k := 0.0 if left > BURST else 1.0 - left / BURST
+	var grow := ease_out(_time / 0.06) * (1.0 + 0.5 * k)
+	var from := center - dir * half * grow
+	var to := center + dir * half * grow
+	for index: int in flames:
+		var at := center + dir * half * grow * lerpf(-0.7, 0.7, (index + 0.5) / flames)
+		var frame := int(_time * 12.0 + noise(index + 10) * FLAME_FRAMES) % FLAME_FRAMES
+		var tall := lerpf(16.0, 34.0, sin(PI * minf(k * 1.4, 1.0))) * (1.0 - 0.6 * k * k)
+		FlameSheets.draw(self, 1, at + Vector2(0.0, 3.0), frame, noise(index + 20) > 0.5, Color.WHITE, true, false, tall)
+	var flicker := 0.85 + 0.15 * sin(_time * 40.0 + noise(3) * TAU)
+	var fade := 1.0 - k
+	var swell := 1.0 + 7.0 * sin(PI * minf(k * 1.4, 1.0))
+	FlameSheets.streak(self, from, to, 6.0 * swell, Color(0.45, 0.45, 0.45, 0.35 * fade))
+	FlameSheets.streak(self, from, to, 4.0 * swell, Color(0.8, 0.8, 0.8, flicker * fade))
+	FlameSheets.streak(self, from, to, 1.6 * swell, Color(1, 1, 1, fade))

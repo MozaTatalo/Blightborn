@@ -28,6 +28,8 @@ var unshaded: bool = false:
 var stain_color: Color = Color(0, 0, 0, 0)
 
 var _color: Color
+## Pontos fofos lisos em vez de pixel (ver [method soft]).
+var _soft: bool = false
 ## Distância (px) até o chão abaixo de onde a rajada nasceu; < 0 = sem chão.
 var _drop: float = 0.0
 var _gravity: float = 0.0
@@ -37,6 +39,16 @@ var _height: PackedFloat32Array = []
 var _rise: PackedFloat32Array = []
 var _life: PackedFloat32Array = []
 var _life_max: PackedFloat32Array = []
+
+
+## Passa para pontos fofos e lisos pintados por [param painted] (material
+## de rampa lisa de um elemento, ver [ElementPalette]). Chamar antes de emitir.
+func soft(painted: Material) -> void:
+	if painted == null:
+		return
+	_soft = true
+	material = painted
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 
 
 ## Solta [param count] partículas.
@@ -91,6 +103,14 @@ func _draw() -> void:
 	for i: int in _life.size():
 		var color := _color
 		color.a *= clampf(_life[i] / _life_max[i] * 2.0, 0.0, 1.0)
+		if _soft:
+			# A brasa esfria: o cinza baixa e a rampa leva do branco ao vermelho.
+			var left := clampf(_life[i] / _life_max[i], 0.0, 1.0)
+			var heat := lerpf(0.35, 1.0, left)
+			var spot := _ground[i] + Vector2(0.0, maxf(_drop, 0.0) - _height[i])
+			var trail := Vector2(-_velocity[i].x, _rise[i]) * 0.05
+			FlameSheets.streak(self, spot, spot + trail, 2.0 if i % 3 else 2.8, Color(heat, heat, heat, color.a))
+			continue
 		var pos := (_ground[i] + Vector2(0.0, maxf(_drop, 0.0) - _height[i])).round()
 		draw_rect(Rect2(pos, Vector2(1, 1) if i % 3 else Vector2(2, 2)), color)
 

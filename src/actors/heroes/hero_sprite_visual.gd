@@ -214,8 +214,11 @@ func _update_blade_fire(frame: int, delta: float) -> void:
 	# A labareda é pintada pelo elemento do herói (ver ElementPalette).
 	var element := _element()
 	if element != &"":
-		var painted := ElementPalette.material(element)
+		# Estilo liso: a mesma folha, borrada e pintada pela rampa lisa.
+		var smooth := ElementPalette.is_smooth()
+		var painted := ElementPalette.material(element, false, &"soft" if smooth else &"drawn")
 		_blade_fire.material = painted if painted != null else _blade_plain
+		_blade_fire.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if smooth else CanvasItem.TEXTURE_FILTER_PARENT_NODE
 		_blade_light.color = ElementPalette.light(element, PyreFx.FLAME)
 	var size := sheet.frame_size
 	var column := int(starts[String(_animation)]) + frame

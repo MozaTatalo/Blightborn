@@ -11,6 +11,10 @@ Formas (todas desenhadas por conta, nada copiado de outro jogo):
   smooth_rising    o mesmo corte subindo
   smooth_spin      giro achatado em volta do herói (Meia-Lua)
   smooth_burst     estouro de impacto (clarão, raios e anel)
+  smooth_flame_N   chamas que tremulam (4 tamanhos: Pira, chão, corpo)
+  smooth_x         X do Corte de Passagem que estoura
+  smooth_ember_scar / smooth_grave_burst   risco e vela de cova (Sete Covas)
+  smooth_wave      onda de fogo que voa
 
 Uso: python tools/art/gen_smooth_fx.py   (grava em assets/vfx/smooth/)
 """
@@ -42,10 +46,10 @@ def blur(arr, radius):
     return np.asarray(img.filter(ImageFilter.GaussianBlur(radius)), np.float32) / 255.0
 
 
-def finish(intensity, glow=0.35, soft=1.0):
+def finish(intensity, glow=0.35, soft=1.0, halo_px=6.0):
     """Amacia, junta um halo largo e devolve a imagem RGBA em cinza."""
     core = blur(intensity, soft * S * 0.5)
-    halo = blur(intensity, 6 * S) * glow
+    halo = blur(intensity, halo_px * S) * glow
     value = np.clip(core + halo * (1 - core), 0, 1)
     alpha = np.clip(value * 1.5, 0, 1)
     gray = np.clip(value, 0, 1)
@@ -138,8 +142,130 @@ def burst(w, h, cx, cy, frame, frames, rays=7, seed=3):
     return np.maximum.reduce([flash, ray, ring])
 
 
-def save(name, frames, anchor, durations):
+def _tongue(x, up, h, half, p, rng, height=1.0, shift=0.0, lean=0.0, cup=False):
+    """Uma língua de chama (base redonda no chão, ponta fina que serpenteia)."""
+    hh = h * height
+    v = up / hh
+    sway = np.zeros_like(v)
+    for k in range(1, 4):
+        sway += rng.uniform(0.12, 0.26) / k * np.sin(2 * np.pi * (k + 0.5) * v - k * p + rng.uniform(0, 6.3))
+    sway = shift + (sway + lean * v) * half * np.clip(v, 0, 1.2) ** 1.1
+    xs = x - sway
+    profile = half * smoothstep(-0.35, 0.1, v) * np.clip(1 - v, 0, 1) ** 0.75 + 0.01
+    edge = (profile - np.abs(xs)) / profile
+    cut = np.zeros_like(v)
+    for k in range(1, 4):
+        cut += (np.sin(xs / half * (2.5 + k) + rng.uniform(0, 6.3))
+                * np.sin(2 * np.pi * (1.5 * k) * v - 2 * k * p + rng.uniform(0, 6.3)) / k)
+    shape = smoothstep(0.0, 0.35, edge + 0.45 * cut * v - 0.2 * v)
+    inner = smoothstep(0.0, 0.9, edge)
+    hot = np.exp(-(xs / (half * 0.5)) ** 2) * np.clip(1 - v * 1.5, 0, 1) ** 1.6
+    value = shape * (0.30 + 0.42 * inner * np.clip(1 - v, 0, 1) ** 0.8) + hot * 0.32 * shape
+    if cup:
+        return value * smoothstep(-0.30, -0.02, v) * (v < 1.05)
+    return value * smoothstep(-0.02, 0.08, v + 0.04) * (v < 1.05)
+
+
+def flame(w, h, frame, frames, seed=1, base=None, tall=None, wide=None, cup=False):
+    """Labareda que tremula sem fim: base larga no pé do quadro e três
+    línguas (a do meio mais alta). O movimento é feito só de senos com
+    frequência inteira no tempo, então o quadro [frames] volta igual ao 0 (a
+    folha emenda). As ondas sobem: a chama parece subir parada no lugar."""
+    bx, by = base if base is not None else (w * 0.5, h)
+    x, y = grid(w, h, bx, by)
+    up = -y
+    h = tall if tall is not None else h
+    half = (wide if wide is not None else w) * 0.44
+    p = 2 * np.pi * frame / frames
+    rng = np.random.default_rng(seed)
+    value = _tongue(x, up, h, half, p, rng, 0.98, cup=cup)
+    value = np.maximum(value, _tongue(x, up, h, half * 0.62, p + 2.1, rng, 0.62, -half * 0.55, -0.5, cup))
+    value = np.maximum(value, _tongue(x, up, h, half * 0.58, p + 4.2, rng, 0.55, half * 0.55, 0.5, cup))
+    # Pedaços soltos que se desprendem da ponta e sobem.
+    for k in range(2):
+        phase = (frame / frames + k / 2.0) % 1.0
+        cx = (rng.uniform(-0.3, 0.3) + 0.2 * np.sin(2 * np.pi * phase)) * half
+        cy = (0.70 + 0.30 * phase) * h
+        size = half * (0.30 - 0.18 * phase)
+        blob = np.exp(-(((x - cx) / size) ** 2 + ((up - cy) / (size * 1.5)) ** 2)) * (1 - phase) * 0.55
+        value = np.maximum(value, blob)
+    return np.clip(value, 0, 1.1)
+
+
+def stroke(w, h, cx, cy, p0, p1, thick, head=1.0, tail=0.0, heat=1.0, frame=0, flame_amount=0.0, seed=0):
+    """Risco reto de p0 a p1 (px do jogo, relativos ao centro): miolo branco
+    fino, corpo que cai liso para as bordas, pontas finas. Línguas de fogo
+    sobem do lado de cima. head/tail: quanto do risco já apareceu/sumiu."""
+    x, y = grid(w, h, cx, cy)
+    p0 = np.array(p0, np.float32)
+    p1 = np.array(p1, np.float32)
+    along = p1 - p0
+    length = float(np.hypot(*along))
+    t = along / length
+    n = np.array([t[1], -t[0]])
+    if n[1] > 0:
+        n = -n                                  # normal para cima
+    rx, ry = x - p0[0], y - p0[1]
+    u = (rx * t[0] + ry * t[1]) / length
+    d = rx * n[0] + ry * n[1]                   # > 0 = em cima do risco
+    shape = np.clip(np.sin(np.pi * np.clip(u, 0, 1)), 0, 1) ** 0.6
+    lick = tongues(u, frame, count=5, seed=seed) * flame_amount * shape
+    width = thick * shape * np.where(d > 0, 1.0 + 2.2 * lick, 1.0) + 0.01
+    q = np.abs(d) / width
+    core = np.exp(-(d / (thick * 0.22 * shape + 0.05)) ** 2) * 1.1
+    body = (1 - smoothstep(0.0, 1.0, q)) ** 1.3 * (0.75 - 0.25 * (d > 0) * np.clip(q, 0, 1))
+    value = np.maximum(core, body) * ((u >= tail) & (u <= head))
+    value *= smoothstep(tail, tail + 0.15, u) * (1 - smoothstep(head - 0.1, head, u) * (head < 1))
+    return value * heat
+
+
+def fireball(w, h, cx, cy, radius, heat, frame, seed=9):
+    """Bola de fogo fofa (vários bolos juntos), quente no meio."""
+    x, y = grid(w, h, cx, cy)
+    rng = np.random.default_rng(seed)
+    value = np.zeros_like(x)
+    for k in range(7):
+        angle = rng.uniform(0, 2 * np.pi)
+        off = rng.uniform(0.25, 0.5) * radius if k else 0.0
+        size = radius * (rng.uniform(0.5, 0.7) if k else 0.8)
+        px, py = math.cos(angle) * off, math.sin(angle) * off - frame * 0.6
+        q = np.hypot(x - px, y - py) / size
+        value = np.maximum(value, (1 - smoothstep(0.5, 1.0, q)) * (0.6 + 0.4 * (1 - q).clip(0, 1)))
+    hot = np.exp(-(np.hypot(x, y) / (radius * 0.45)) ** 2) * 0.35
+    return (value + hot) * heat
+
+
+def smoke(w, h, cx, cy, frame, frames, count=6, spread=26.0, seed=11, gray=0.16):
+    """Fumaça escura: bolas fofas que sobem, crescem e somem."""
+    x, y = grid(w, h, cx, cy)
+    rng = np.random.default_rng(seed)
+    t = frame / max(frames - 1, 1)
+    value = np.zeros_like(x)
+    for _ in range(count):
+        ox, oy = rng.uniform(-1, 1, 2) * spread
+        size = rng.uniform(5, 9) * (1 + 0.8 * t)
+        px, py = ox * (0.6 + 0.6 * t), oy * 0.6 - 18 * t
+        blob = np.exp(-(((x - px) ** 2 + (y - py) ** 2) / (size * size)))
+        value = np.maximum(value, blob)
+    return value * gray * (1 - t) ** 0.8
+
+
+def fade_border(frame, px=3.0, bottom=True):
+    """Apaga o halo perto da borda do quadro: sem isso o brilho largo é
+    cortado reto e aparece uma caixa em volta do efeito."""
+    rgba = np.asarray(frame, np.float32)
+    h, w = rgba.shape[:2]
+    m = px * S
+    ys, xs = np.mgrid[0:h, 0:w].astype(np.float32)
+    edge = np.minimum.reduce([xs, w - 1 - xs, ys] + ([h - 1 - ys] if bottom else []))
+    mask = smoothstep(0.0, m, edge)
+    rgba[..., 3] *= mask
+    return Image.fromarray(rgba.clip(0, 255).astype(np.uint8), "RGBA")
+
+
+def save(name, frames, anchor, durations, bottom=True):
     os.makedirs(OUT, exist_ok=True)
+    frames = [fade_border(f, bottom=bottom) for f in frames]
     width, height = frames[0].size
     sheet = Image.new("RGBA", (width * len(frames), height))
     for index, frame in enumerate(frames):
@@ -179,6 +305,101 @@ def main():
     w, h, cx, cy = 72, 72, 36, 36
     frames = [finish(burst(w, h, cx, cy, i, 7), glow=0.5, soft=0.6) for i in range(7)]
     save("smooth_burst", frames, (cx, cy), [30, 35, 40, 45, 50, 55, 60])
+
+    flames()
+    passing_x()
+    ember_scar()
+    grave_burst()
+    wave()
+
+
+#: Chamas da Pira, do chão ardendo e do inimigo queimando: o mesmo tamanho
+#: (px do jogo) de cada folha de pixel art (fire_small, fire_mid, fire_tall,
+#: fire_pillar), base no pé do quadro, 8 quadros que emendam.
+FLAME_TIERS = [(16, 24, 2.0), (24, 44, 3.0), (36, 96, 4.0), (48, 200, 6.0)]
+
+
+def flames():
+    for tier, (w, h, halo) in enumerate(FLAME_TIERS):
+        frames = [finish(flame(w, h, i, 8, seed=2 + tier), glow=0.3, soft=0.6, halo_px=halo) for i in range(8)]
+        save("smooth_flame_%d" % tier, frames, (w / 2, h), [77] * 8, bottom=False)
+
+
+def passing_x():
+    """I · Corte de Passagem (nível 3): dois riscos em X que ficam no ar,
+    ardendo, e estouram no quadro 6 (o jogo marca o estouro por aí)."""
+    w, h, cx, cy = 156, 148, 78, 74
+    a = ((-30, -30), (30, 30))
+    b = ((-30, 30), (30, -30))
+    frames = []
+    for i in range(12):
+        value = np.zeros((h * S, w * S), np.float32)
+        if i < 6:
+            heat = [1.0, 1.0, 1.0, 0.95, 0.92, 0.9][i]
+            flick = 0.7 + 0.3 * (i % 2)
+            value = stroke(w, h, cx, cy, *a, 7, head=min(1.0, 0.55 + i * 0.6), heat=heat,
+                           frame=i, flame_amount=0.0 if i == 0 else flick, seed=1)
+            if i >= 1:
+                value = np.maximum(value, stroke(w, h, cx, cy, *b, 7, head=min(1.0, 0.6 + (i - 1) * 0.6),
+                                                 heat=heat, frame=i + 3, flame_amount=flick, seed=2))
+        else:
+            k = i - 6
+            if k == 0:
+                value = np.maximum(stroke(w, h, cx, cy, *a, 7, heat=0.9), stroke(w, h, cx, cy, *b, 7, heat=0.9))
+            ball = fireball(w, h, cx, cy, [16, 24, 29, 32, 34, 35][k], [1.1, 0.95, 0.75, 0.5, 0.3, 0.15][k], k)
+            rays = burst(w, h, cx, cy, k + 1, 7, rays=9, seed=5) * 1.5 if k < 2 else 0
+            soot = smoke(w, h, cx, cy - 4, k, 6, count=7, spread=22, gray=0.22)
+            value = np.maximum.reduce([value, ball, rays + 0 * ball, soot])
+        frames.append(finish(value, glow=0.45, soft=0.7, halo_px=5))
+    save("smooth_x", frames, (cx, cy), [71] * 12)
+
+
+def ember_scar():
+    """III · Sete Covas: o risco curto em brasa que fica no ar até estourar."""
+    w, h, cx, cy = 42, 42, 21, 21
+    frames = []
+    for i in range(6):
+        pulse = 0.85 + 0.15 * math.sin(2 * np.pi * i / 6)
+        value = stroke(w, h, cx, cy, (-14, 10), (14, -10), 2.6, heat=pulse, frame=i, flame_amount=0.6, seed=4)
+        frames.append(finish(value, glow=0.5, soft=0.5, halo_px=3))
+    save("smooth_ember_scar", frames, (cx, cy), [100] * 6)
+
+
+def grave_burst():
+    """III · o risco estoura e vira uma chama de vela de cova que apaga em
+    fagulhas. O jogo começa no quadro 3 (os 3 primeiros são o risco)."""
+    w, h, cx, cy = 76, 106, 38, 77
+    frames = []
+    for i in range(11):
+        heat = [0.8, 0.9, 1.0, 1.2, 1.0, 1.0, 0.95, 0.85, 0.6, 0.35, 0.15][i]
+        value = np.zeros((h * S, w * S), np.float32)
+        if i <= 3:
+            value = stroke(w, h, cx, cy, (-14, 10), (14, -10), 2.6 + (1.5 if i == 3 else 0), heat=heat,
+                           frame=i, flame_amount=0.6, seed=4)
+        if i >= 3:
+            k = i - 3
+            tall = [24, 52, 62, 58, 48, 36, 22, 12][k]
+            wide = [18, 22, 21, 19, 17, 14, 11, 8][k]
+            fire = flame(w, h, i, 8, seed=13, base=(cx, cy + 3), tall=tall, wide=wide, cup=True) * heat
+            if k == 0:
+                fire = np.maximum(fire, burst(w, h, cx, cy, 2, 7, rays=6, seed=8) * 0.7)
+            if k >= 5:
+                fire = np.maximum(fire, smoke(w, h, cx, cy - 22, k - 5, 4, count=3, spread=6, gray=0.18) * 0.8)
+            value = np.maximum(value, fire)
+        frames.append(finish(value, glow=0.4, soft=0.6, halo_px=4))
+    save("smooth_grave_burst", frames, (cx, cy), [71] * 11)
+
+
+def wave():
+    """Onda de fogo (corte que voa): lua em pé, barriga para a frente, o fogo
+    escorrendo para trás. 6 quadros que emendam; o jogo encosta a borda da
+    direita do quadro no nariz do golpe."""
+    w, h, cx, cy = 60, 80, 10, 40
+    frames = []
+    for i in range(6):
+        value = crescent(w, h, cx, cy, 34, 24 + 2 * math.sin(i), -1.2, 1.2, 1.0, -1.0, 1.0, i, 0.55)
+        frames.append(finish(value, glow=0.4, soft=0.7, halo_px=4))
+    save("smooth_wave", frames, (w, cy), [70] * 6)
 
 
 if __name__ == "__main__":

@@ -52,7 +52,19 @@ Tudo que é do fogo do Aurélio: cortes em chamas, Meia-Lua, X do Corte de Passa
 - `HeroData.element` diz o elemento do herói (`wanderer.gd`: `&"fire"`).
 - `SkillFx.element` / `.hot` / `.source`: o efeito nasce pintado. `Vfx.skill(..., element)` pinta todo efeito de fogo (vazio = fogo).
 - Teste no Esc (só com servidor desta máquina): **Elemento dos efeitos** troca Fogo → Original (antes) → Praga → Gelo → Sangue → Sagrado → Sombra. Só na tela de quem testa; não vai para a rede.
-- Captura: `tools/tests/element_shots.gd -- <pasta> <elemento> <a|b>` (fundo de dia e de noite lado a lado).
+- Captura: `tools/tests/element_shots.gd -- <pasta> <elemento> <a|b|c|d|e>` (fundo de dia e de noite lado a lado).
+
+## Estilo liso (alta resolução)
+
+Pedido do Italo (2026-12-18): os efeitos saem do pixel art e ficam lisos, como os dos jogos de luta 2D. **Todo o fogo do Aurélio** já tem versão lisa, e ela é o padrão (`ElementPalette.style = &"smooth"`; Esc → **Estilo dos efeitos** volta para o pixel; "Original (antes)" no elemento também volta para o pixel de antes).
+
+- Desenho em **cinza** a 3x do tamanho no jogo, gerado por código: `tools/art/gen_smooth_fx.py` → `assets/vfx/smooth/` (json com `scale` 1/3; `.import` com mipmaps). Nada copiado de outro jogo.
+- Pintura: `src/vfx/element_smooth.gdshader` (cinza → ponto da rampa, soma a luz na frente e escurece atrás; no miolo tapa o fundo todo para o céu não tingir o fogo). `lift` 0,42 = fogo despertado (dourado).
+- Folhas: `smooth_crescent`/`smooth_rising` (cortes), `smooth_spin` (Meia-Lua), `smooth_burst` (impacto), `smooth_x` (X que estoura no quadro 6, mesmo ritmo do pixel), `smooth_ember_scar` + `smooth_grave_burst` (Sete Covas), `smooth_wave` (onda de fogo), `smooth_flame_0..3` (chamas que emendam, mesmo tamanho no jogo de fire_small/mid/tall/pillar).
+- `FlameSheets` (`src/vfx/flame_sheets.gd`) desenha as chamas nos dois estilos; no liso a chama **estica** até a altura pedida (cresce e baixa sem pular de folha). Também tem o ponto fofo e o risco fofo (brasas, fumaça, fagulhas, riscos de luz).
+- `SkillFx.use_smooth()` liga o estilo num efeito com elemento (Pira, chão ardendo, risco, concentração, carga, brasas do despertado). `BurningFx`, `ParticleBurst.soft()` (brasas), a onda (`StrikeArea`) e a lâmina acesa (folha de pixel borrada no shader, `source = &"soft"`) também.
+- No liso a parede de chamas da Pira e a coluna da erupção ficam **atrás** dos atores (o miolo é opaco; herói e inimigo continuam legíveis).
+- Captura: `tools/tests/element_shots.gd -- <pasta> fire <a|b|c|d|e> [a_cada] <smooth|pixel>`.
 
 ## Próximos passos sugeridos
 

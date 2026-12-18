@@ -69,6 +69,11 @@ func embers(at: Vector2, count: int = 1, element: StringName = &"") -> void:
 	if burst == null:
 		return
 	burst.unshaded = true
+	if element != &"" and ElementPalette.is_smooth():
+		# Brasa lisa: ponto fofo em cinza que a rampa do elemento pinta.
+		burst.soft(ElementPalette.material(element, false, &"smooth"))
+		burst.emit(count, Color(0.95, 0.95, 0.95), Vector2.ZERO, PI, Vector2(2, 10), Vector2(18, 40), -8.0, Vector2(0.6, 1.3))
+		return
 	burst.emit(count, ElementPalette.spark(element, EMBER) if element != &"" else EMBER, Vector2.ZERO, PI, Vector2(2, 10), Vector2(18, 40), -8.0, Vector2(0.6, 1.3))
 
 
@@ -200,7 +205,8 @@ func _skill(kind: StringName, at: Vector2, side: float, color: Color, radius: fl
 		&"fire_x":
 			# I · Corte de Passagem (nível 3): o X de fogo que fica no ar e
 			# estoura. [param time] = quando estoura (o quadro 6 da folha).
-			var cross := _fire_sheet(&"aurelio_passing_x", Vector2(distance + 10.0, SideView.CHEST.y),
+			# Liso: smooth_x tem o mesmo ritmo (estoura no quadro 6).
+			var cross := _fire_sheet(_px_or_smooth(&"aurelio_passing_x", &"smooth_x"), Vector2(distance + 10.0, SideView.CHEST.y),
 				0.426 / time if time > 0.0 else 1.0)
 			cross.light_energy = 1.2
 			nodes.append(cross)
@@ -213,14 +219,14 @@ func _skill(kind: StringName, at: Vector2, side: float, color: Color, radius: fl
 			var wait := time if time > 0.0 else 0.6
 			var index := roundi((distance - 16.0) / 11.0)
 			var lift := Vector2(distance, SideView.CHEST.y - 8.0 + (randf() - 0.5) * 12.0)
-			var ember_line := _fire_sheet(&"aurelio_ember_scar", lift)
+			var ember_line := _fire_sheet(_px_or_smooth(&"aurelio_ember_scar", &"smooth_ember_scar"), lift)
 			ember_line.loop = true
 			ember_line.life = wait
 			ember_line.flip_v = index % 2 == 1
 			ember_line.light_energy = 0.5
 			nodes.append(ember_line)
 			if index % 2 == 1:
-				var candle := _fire_sheet(&"aurelio_grave_burst", lift)
+				var candle := _fire_sheet(_px_or_smooth(&"aurelio_grave_burst", &"smooth_grave_burst"), lift)
 				candle.first_frame = 3
 				candle.delay = wait
 				candle.light_energy = 0.9
@@ -240,6 +246,9 @@ func _skill(kind: StringName, at: Vector2, side: float, color: Color, radius: fl
 			var column := PyreFx.new()
 			column.tall = 3.2
 			_skill_fx(column, at, side, color, radius * 0.4, distance, heavy, time)
+			if ElementPalette.is_smooth():
+				# Liso, o miolo da chama é opaco: atrás, herói e inimigo ficam legíveis.
+				_behind_actors(column)
 			nodes.append(QuakeFx.new())
 		&"gold_pyre":
 			# F despertado, 1º tique: chamas curtas em volta, branco-douradas.
@@ -296,6 +305,10 @@ func _skill(kind: StringName, at: Vector2, side: float, color: Color, radius: fl
 			nodes.append(QuakeFx.new())
 	for node: SkillFx in nodes:
 		_skill_fx(node, at, side, color, radius, distance, heavy, time)
+		if node is PyreFx and ElementPalette.is_smooth() and node.is_inside_tree():
+			# Parede de chamas lisa (miolo opaco) atrás dos atores, para não tapar
+			# herói e inimigo (regra do fogo: ver Padrao de Efeitos.md).
+			_behind_actors(node)
 
 
 ## Fogo que fica queimando nos [param points] (relativos a [param at],
@@ -347,7 +360,13 @@ func _fire_sheet(id: StringName, origin: Vector2, speed: float = 1.0) -> SheetFx
 	return node
 
 
-## EXPERIMENTO liso (ver ElementPalette.style): a lua de corte em alta
+## A folha lisa [param smooth] no estilo liso (ver [ElementPalette]), senão
+## a de pixel art [param pixel]. As duas têm o mesmo ritmo de quadros.
+func _px_or_smooth(pixel: StringName, smooth: StringName) -> StringName:
+	return smooth if ElementPalette.is_smooth() else pixel
+
+
+## Estilo liso (ver ElementPalette.style): a lua de corte em alta
 ## resolução no lugar do [FlameSlashFx], com o mesmo centro e alcance.
 func _smooth_cut(downward: bool, radius: float, distance: float, cleave: bool) -> SheetFx:
 	var reach := radius + (20.0 if cleave else 12.0)
@@ -358,7 +377,7 @@ func _smooth_cut(downward: bool, radius: float, distance: float, cleave: bool) -
 	return cut
 
 
-## EXPERIMENTO liso: o giro achatado em volta do peito (Meia-Lua, Pira).
+## Estilo liso: o giro achatado em volta do peito (Meia-Lua, Pira).
 ## [param time] = duração do giro (s).
 func _smooth_spin(reach: float, time: float) -> SheetFx:
 	var turn := _fire_sheet(&"smooth_spin", SideView.CHEST + Vector2(0.0, 4.0), 0.48 / time)
@@ -367,7 +386,7 @@ func _smooth_spin(reach: float, time: float) -> SheetFx:
 	return turn
 
 
-## EXPERIMENTO liso: estouro no ponto onde um golpe de [param element] acertou.
+## Estilo liso: estouro no ponto onde um golpe de [param element] acertou.
 func smooth_burst(at: Vector2, side: float, element: StringName, big: bool = false) -> void:
 	if not ElementPalette.is_smooth() or _layer(&"vfx_layer") == null:
 		return
