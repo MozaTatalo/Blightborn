@@ -5,6 +5,8 @@ status: em-progresso
 
 # Padrão de Efeitos (PixelLab VFX)
 
+> Os efeitos de fogo do Aurélio são pintados pela cor do elemento no jogo: ver [[Efeitos por Elemento]].
+
 Todo efeito novo sai do PixelLab VFX (`POST /v2/vfx`) e entra no jogo pelo mesmo caminho, para nenhum destoar do traço do jogo.
 
 ## Regras de estética

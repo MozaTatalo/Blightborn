@@ -73,7 +73,7 @@ func _physics_process(delta: float) -> void:
 		_health.take_damage(int(KINDS[kind]["damage"]) * stacks, self)
 		var at := (get_parent() as Node2D).global_position + Vector2(0, -14)
 		if is_fire(kind):
-			Vfx.embers(at, 2)
+			Vfx.embers(at, 2, &"fire")
 		else:
 			Vfx.blood(at, Vector2.DOWN, 2)
 	if _ticks_left <= 0 or _health.is_dead:

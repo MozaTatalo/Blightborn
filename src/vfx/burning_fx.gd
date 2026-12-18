@@ -9,9 +9,10 @@ extends Node2D
 ## de queimadura que o servidor avisa. Folhas de chama da Pira
 ## (tools/art/gen_fx.py), sem esticar o pixel.
 
-const SMALL := preload("res://assets/vfx/fire_small.png")
-const MID := preload("res://assets/vfx/fire_mid.png")
-const FRAMES := 8
+## Chamas pequenas (degrau 0) e médias (1) de [FlameSheets], pixel ou lisas.
+const SMALL := 0
+const MID := 1
+const FRAMES := FlameSheets.FRAMES
 const FPS := 13.0
 const SMOKE := Color(0.13, 0.11, 0.10)
 ## Segundos para a chama baixar e apagar quando a queimadura acaba.
@@ -27,6 +28,8 @@ var _time: float = 0.0
 var _seed: int = 0
 var _ember_wait: float = 0.0
 var _light: PointLight2D
+## Estilo liso dos efeitos (ver [ElementPalette]).
+var _smooth: bool = false
 
 
 ## Acende (ou mantém aceso) o fogo em [param target] por [param seconds].
@@ -76,14 +79,20 @@ static func _body_of(target: Node2D) -> Rect2:
 
 func _ready() -> void:
 	_seed = randi()
-	var mat := CanvasItemMaterial.new()
-	mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
-	material = mat
+	# Queimadura é fogo: pintada pela rampa do fogo (ver ElementPalette).
+	_smooth = ElementPalette.is_smooth()
+	material = ElementPalette.material(&"fire", false, &"smooth" if _smooth else &"drawn")
+	if _smooth:
+		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	if material == null:
+		var mat := CanvasItemMaterial.new()
+		mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+		material = mat
 	if not front:
 		_light = PointLight2D.new()
 		_light.range_item_cull_mask = SideView.LIGHT_ALL
 		_light.texture = SkillFx.glow_texture()
-		_light.color = PyreFx.FLAME
+		_light.color = ElementPalette.light(&"fire", PyreFx.FLAME)
 		_light.position = body.get_center()
 		_light.scale = Vector2.ONE * (body.size.y + 40.0) / 32.0
 		add_child(_light)
@@ -106,7 +115,7 @@ func _process(delta: float) -> void:
 		if _ember_wait <= 0.0:
 			_ember_wait = 0.12
 			var top := get_parent() as Node2D
-			Vfx.embers(top.global_position + Vector2(randf_range(body.position.x, body.end.x), body.position.y + 4.0), 1)
+			Vfx.embers(top.global_position + Vector2(randf_range(body.position.x, body.end.x), body.position.y + 4.0), 1, &"fire")
 	queue_redraw()
 
 
@@ -136,6 +145,8 @@ func _back_flames(strength: float) -> void:
 		var flicker := 0.5 + 0.5 * sin(_time * (8.0 + 4.0 * _noise(index)) + index * 2.1)
 		var high := absf(u - 0.5) < 0.3
 		var sheet := MID if high and strength * (0.6 + 0.4 * flicker) > 0.55 else SMALL
+		if _smooth:
+			sheet = MID if high else SMALL
 		# A chama nasce na altura do quadril (alto) ou mais baixa nas bordas.
 		var base_y := body.position.y + body.size.y * (0.55 if high else 0.8)
 		base_y -= roundf(flicker * 3.0)
@@ -158,14 +169,16 @@ func _front_flames(strength: float) -> void:
 		_flame(SMALL, spots[index], index + 20, Color.WHITE)
 
 
-func _flame(sheet: Texture2D, base: Vector2, index: int, tint: Color) -> void:
-	var cell := Vector2(sheet.get_width() / float(FRAMES), sheet.get_height())
+func _flame(tier: int, base: Vector2, index: int, tint: Color) -> void:
 	var frame := int(_time * FPS + _noise(index) * FRAMES) % FRAMES
-	var corner := (base - Vector2(cell.x * 0.5, cell.y)).round()
-	var rect := Rect2(corner, cell)
-	if _noise(index + 5) > 0.5:
-		rect = Rect2(corner.x + cell.x, corner.y, -cell.x, cell.y)
-	draw_texture_rect_region(sheet, rect, Rect2(frame * cell.x, 0, cell.x, cell.y), tint)
+	var flip := _noise(index + 5) > 0.5
+	if _smooth:
+		# Liso: a chama cresce e baixa com o tremor, sem pular de folha.
+		var flicker := 0.5 + 0.5 * sin(_time * (8.0 + 4.0 * _noise(index)) + index * 2.1)
+		var height := FlameSheets.cell(tier).y * (0.7 + 0.3 * flicker) * clampf(_strength() * 1.4, 0.3, 1.0)
+		FlameSheets.draw(self, tier, base, frame, flip, tint, true, false, height)
+		return
+	FlameSheets.draw(self, tier, base, frame, flip, tint)
 
 
 ## Fumaça escura saindo de cima do corpo e subindo torta.
@@ -177,6 +190,9 @@ func _smoke(strength: float) -> void:
 		var y := body.position.y - 8.0 - 30.0 * life
 		var size := 2.0 + floorf(3.0 * life)
 		var alpha := 0.5 * (1.0 - life) * strength
+		if _smooth:
+			FlameSheets.dot(self, Vector2(x, y), size * 1.6, Color(SMOKE, alpha))
+			continue
 		draw_rect(Rect2(Vector2(x, y).round(), Vector2(size, size)), Color(SMOKE, alpha))
 
 

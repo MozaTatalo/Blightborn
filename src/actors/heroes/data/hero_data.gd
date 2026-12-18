@@ -12,6 +12,9 @@ var epithet: String
 
 ## Cor da luz que o herói carrega (lanterna, velas) e das brasas dela.
 var glow_color: Color = Color(1.0, 0.6, 0.2)
+## Elemento do herói (ver [ElementPalette]): pinta os efeitos das habilidades,
+## as brasas e o fogo da lâmina. Vazio = efeitos nas cores do próprio desenho.
+var element: StringName = &""
 
 ## As classes (uma ou mais; arma + jeito de lutar). Os números de combate moram
 ## nelas (ver [ClassData]); a primeira é a de origem do herói.

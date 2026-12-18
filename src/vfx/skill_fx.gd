@@ -26,6 +26,15 @@ var duration: float = 0.3
 ## Força da luz que o efeito joga na cena (0 = sem luz).
 var light_energy: float = 1.4
 var light_color: Color = Color(0, 0, 0, 0)
+## Elemento que pinta o efeito (ver [ElementPalette]): vazio = cores do
+## próprio desenho. Precisa ser escolhido antes de entrar na árvore.
+var element: StringName = &""
+## Com [member element]: fogo despertado (degraus mais claros da rampa).
+var hot: bool = false
+## Família do desenho (ver [constant ElementPalette.CUTS]).
+var source: StringName = &"drawn"
+## Desenha no estilo liso (ver [method use_smooth]).
+var smooth: bool = false
 
 var _time: float = 0.0
 var _light: PointLight2D
@@ -33,16 +42,22 @@ var _seed: int = 0
 
 
 func _ready() -> void:
-	var mat := CanvasItemMaterial.new()
-	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
-	mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
-	material = mat
+	var painted := ElementPalette.material(element, hot, source) if element != &"" else null
+	if painted != null:
+		material = painted
+	else:
+		var mat := CanvasItemMaterial.new()
+		mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+		material = mat
 	_seed = randi()
 	if light_energy > 0.0:
 		_light = PointLight2D.new()
 		_light.range_item_cull_mask = SideView.LIGHT_ALL
 		_light.texture = glow_texture()
 		_light.color = light_color if light_color.a > 0.0 else color
+		if element != &"":
+			_light.color = ElementPalette.light(element, _light.color)
 		_light.position = Vector2(distance * side, SideView.CHEST.y)
 		var reach := radius * 2.0 + 28.0
 		_light.scale = Vector2.ONE * reach / 32.0
@@ -92,10 +107,24 @@ func crescent(center: Vector2, arc_radius: float, from: float, to: float, width:
 		last_in = inner
 
 
+## Passa o efeito para o estilo liso, se ele estiver ligado e o efeito
+## tiver elemento (ver [ElementPalette]): material de rampa lisa e filtro
+## liso. Chamar no [code]_ready[/code] ANTES de [code]super()[/code].
+func use_smooth() -> bool:
+	if element == &"" or not ElementPalette.is_smooth():
+		return false
+	smooth = true
+	source = &"smooth"
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	return true
+
+
 ## Troca a soma de luz por tinta opaca: é o que os efeitos feitos de folhas
-## de pixel art usam (a soma lavaria o contorno e a paleta).
+## de pixel art usam (a soma lavaria o contorno e a paleta). Efeito pintado
+## por elemento já tem a mistura própria (ver [ElementPalette]).
 func opaque() -> void:
-	(material as CanvasItemMaterial).blend_mode = CanvasItemMaterial.BLEND_MODE_MIX
+	if material is CanvasItemMaterial:
+		(material as CanvasItemMaterial).blend_mode = CanvasItemMaterial.BLEND_MODE_MIX
 
 
 ## Desenha o quadro [param frame] de uma folha com [param frames] quadros lado

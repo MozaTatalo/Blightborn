@@ -14,21 +14,10 @@ const CORE := Color(1.0, 0.88, 0.45)
 const GOLD_FLAME := Color(1.0, 0.80, 0.35)
 const GOLD_CORE := Color(1.0, 0.98, 0.85)
 
-## Folhas da menor para a maior: 8 quadros lado a lado, base no pé da imagem.
-const SHEETS: Array[Texture2D] = [
-	preload("res://assets/vfx/fire_small.png"),
-	preload("res://assets/vfx/fire_mid.png"),
-	preload("res://assets/vfx/fire_tall.png"),
-	preload("res://assets/vfx/fire_pillar.png"),
-]
-## As mesmas folhas em branco-dourado (tools/art/gen_fire_gold.py): F despertado.
-const GOLD_SHEETS: Array[Texture2D] = [
-	preload("res://assets/vfx/fire_small_gold.png"),
-	preload("res://assets/vfx/fire_mid_gold.png"),
-	preload("res://assets/vfx/fire_tall_gold.png"),
-	preload("res://assets/vfx/fire_pillar_gold.png"),
-]
-const SHEET_FRAMES := 8
+## Folhas da menor para a maior (pixel ou lisas): ver [FlameSheets]. O
+## dourado do F despertado é a folha _gold no pixel e o [code]hot[/code] do
+## material no liso.
+const SHEET_FRAMES := FlameSheets.FRAMES
 const FPS := 12.0
 ## Altura pedida (px) a partir da qual cada folha entra.
 const TIER_FROM: Array[float] = [9.0, 30.0, 62.0, 130.0]
@@ -59,9 +48,10 @@ func _init() -> void:
 
 
 func _ready() -> void:
+	use_smooth()
 	super()
 	# Chama é desenho opaco com contorno: soma de luz lavaria as cores.
-	(material as CanvasItemMaterial).blend_mode = CanvasItemMaterial.BLEND_MODE_MIX
+	opaque()
 	_plant(true)
 	_plant(false)
 
@@ -101,18 +91,14 @@ func _flame(column: Array, t: float) -> void:
 	if local <= 0.0:
 		return
 	var envelope := ease_out(local / 0.16) * (1.0 - pow(clampf((local - 0.5) / 0.5, 0.0, 1.0), 1.6))
-	var tier := _tier(float(column[1]) * envelope)
+	var height := float(column[1]) * envelope
+	var tier := _tier(height)
 	if tier < 0:
 		return
-	var sheet := (GOLD_SHEETS if gold else SHEETS)[tier]
-	var size := Vector2(_width(tier), sheet.get_height())
 	var frame := int(_time * FPS + noise(index) * SHEET_FRAMES) % SHEET_FRAMES
-	var flip := noise(index + 5) > 0.5
-	var rect := Rect2(x - size.x * 0.5, -size.y, size.x, size.y)
-	if flip:
-		rect = Rect2(rect.position.x, rect.position.y, -size.x, size.y)
-	draw_texture_rect_region(sheet, rect, Rect2(frame * size.x, 0, size.x, size.y),
-			BACK_TINT if back else Color.WHITE)
+	# Liso: a chama cresce e baixa contínua (estica a folha do degrau).
+	FlameSheets.draw(self, tier, Vector2(x, 0.0), frame, noise(index + 5) > 0.5,
+			BACK_TINT if back else Color.WHITE, smooth, gold, height if smooth else 0.0)
 
 
 ## Brasas quadradas subindo em passos de pixel.
@@ -125,6 +111,12 @@ func _embers(t: float) -> void:
 			continue
 		var x := (noise(index + 310) * 2.0 - 1.0) * radius
 		var rise := (30.0 + 70.0 * noise(index + 320)) * tall * life
+		if smooth:
+			# Brasa lisa: ponto fofo que esfria (o cinza vira a cor da rampa).
+			var spot := Vector2(x + sin(life * 6.0 + index) * 3.0, -8.0 - rise)
+			var heat := lerpf(1.0, 0.4, life)
+			FlameSheets.streak(self, spot, spot + Vector2(0.0, 5.0), 2.4, Color(heat, heat, heat, 1.0 - life * 0.5))
+			continue
 		var at := Vector2(x + sin(life * 6.0 + index) * 3.0, -8.0 - rise).round()
 		var tone := CORE if life < 0.4 else (FLAME if life < 0.75 else DEEP)
 		if gold:
@@ -143,4 +135,4 @@ func _tier(height: float) -> int:
 
 
 func _width(tier: int) -> float:
-	return SHEETS[maxi(tier, 0)].get_width() / float(SHEET_FRAMES)
+	return FlameSheets.cell(maxi(tier, 0)).x

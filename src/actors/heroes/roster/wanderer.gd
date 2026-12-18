@@ -11,6 +11,7 @@ static func build() -> HeroData:
 	hero.display_name = "Aurélio"
 	hero.epithet = "enterrou a própria vila e seguiu andando"
 	hero.glow_color = Color(1.0, 0.58, 0.18)
+	hero.element = &"fire"
 	hero.classes = [GeneralClass.build()]
 	# Gestos das teclas 1 a 5. A quinta fica vaga: é a da história dele, ainda por escrever.
 	hero.emotes = [

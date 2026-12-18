@@ -14,6 +14,8 @@ const ENEMY_HURTBOX_MASK := 16
 ## Folha da onda de corte (tools/art/gen_fx.py).
 const WAVE: Texture2D = preload("res://assets/vfx/wave.png")
 const WAVE_FIRE: Texture2D = preload("res://assets/vfx/wave_fire.png")
+## A mesma onda no estilo liso (tools/art/gen_smooth_fx.py), 3x maior.
+const WAVE_SMOOTH: Texture2D = preload("res://assets/vfx/smooth/smooth_wave.png")
 const WAVE_FRAMES := 6
 ## Passo (px) entre as brasas que a onda de fogo deixa para trás.
 const EMBER_STEP := 14.0
@@ -24,6 +26,8 @@ var color: Color = Color.WHITE
 var _direction: Vector2 = Vector2.RIGHT
 var _travelled: float = 0.0
 var _life: float = AREA_LIFE
+## Onda de fogo no estilo liso dos efeitos (ver [ElementPalette]).
+var _smooth: bool = false
 
 
 ## Cria o acerto [param data] de [param from] (o herói), mirado em
@@ -77,6 +81,12 @@ func _ready() -> void:
 		mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
 	material = mat
+	if strike != null and strike.fx == &"fire_wave" and not ElementPalette.is_off():
+		# Onda de fogo: pintada pela rampa do elemento (ver ElementPalette).
+		_smooth = ElementPalette.is_smooth()
+		material = ElementPalette.material(&"fire", false, &"smooth" if _smooth else &"drawn")
+		if _smooth:
+			texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	hit_landed.connect(_on_hit_landed)
 
 
@@ -85,7 +95,7 @@ func _physics_process(delta: float) -> void:
 		var step := strike.speed * delta
 		global_position += _direction * step
 		if strike.fx == &"fire_wave" and int(_travelled / EMBER_STEP) != int((_travelled + step) / EMBER_STEP):
-			Vfx.embers(global_position + SideView.CHEST + Vector2(0.0, randf_range(-20.0, 20.0)), 2)
+			Vfx.embers(global_position + SideView.CHEST + Vector2(0.0, randf_range(-20.0, 20.0)), 2, &"fire")
 			# A onda de fogo vai deixando o chão por onde passa queimando.
 			if int(_travelled / EMBER_STEP) % 3 == 0:
 				Vfx.fire_lick(global_position, 1.0, PackedVector2Array([Vector2.ZERO]), 1.3, 0.3)
@@ -112,6 +122,12 @@ func _draw() -> void:
 		var frame := int(_travelled / strike.speed * 14.0) % WAVE_FRAMES
 		var nose := strike.radius + 3.0
 		var region := Rect2(frame * cell.x, 0, cell.x, cell.y)
+		if fire and _smooth:
+			# Liso: a folha é 3x maior; no jogo ocupa um terço dela.
+			sheet = WAVE_SMOOTH
+			region = Rect2(frame * sheet.get_width() / float(WAVE_FRAMES), 0,
+					sheet.get_width() / float(WAVE_FRAMES), sheet.get_height())
+			cell = region.size / 3.0
 		if _direction.x < 0.0:
 			var corner := (lift + Vector2(-nose, -cell.y * 0.5)).round()
 			draw_texture_rect_region(sheet, Rect2(corner + Vector2(cell.x, 0.0), Vector2(-cell.x, cell.y)), region, tint)
@@ -154,7 +170,7 @@ func _announce() -> void:
 	# Efeito em chamas não leva a cor da classe: estilhaços e luz são de fogo.
 	var fiery := String(kind).begins_with("fire_")
 	if fiery:
-		color = PyreFx.FLAME
+		color = ElementPalette.spark(&"fire", PyreFx.FLAME)
 	Vfx.skill(kind, feet, side, color, strike.radius, strike.distance if strike.shape == SkillStrike.Shape.FRONT else 0.0,
 		strike.heavy, strike.fx_time)
 	if kind in [&"scar", &"fire_scar", &"none", &"fire_x", &"fire_grave"]:
@@ -183,16 +199,24 @@ func _announce() -> void:
 	if strike.heavy:
 		Vfx.dust(feet + Vector2(side * strike.distance, 0.0), 6)
 	if Affliction.is_fire(strike.affliction):
-		Vfx.embers(burst_at, 10)
+		Vfx.embers(burst_at, 10, &"fire")
 	elif fiery:
-		Vfx.embers(burst_at, 5)
+		Vfx.embers(burst_at, 5, &"fire")
 
 
 func _is_wave() -> bool:
 	return strike.fx == &"wave" or strike.fx == &"fire_wave"
 
 
-func _on_hit_landed(_hurtbox: Hurtbox) -> void:
+func _on_hit_landed(hurtbox: Hurtbox) -> void:
+	# EXPERIMENTO liso: estouro de luz onde o golpe de fogo pegou.
+	if Vfx.is_fire(strike.visual()) and is_instance_valid(hurtbox):
+		var at := hurtbox.global_position
+		for part: Node in hurtbox.get_children():
+			if part is CollisionShape2D:
+				at = (part as CollisionShape2D).global_position
+				break
+		Vfx.smooth_burst(at, -1.0 if _direction.x < 0.0 else 1.0, &"fire", strike.heavy)
 	if strike.shape == SkillStrike.Shape.BOLT and not strike.pierce:
 		Vfx.shards(global_position + SideView.CHEST, color, 4)
 		queue_free()

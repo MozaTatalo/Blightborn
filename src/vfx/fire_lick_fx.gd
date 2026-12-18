@@ -10,9 +10,8 @@ extends SkillFx
 ## legíveis por cima. Usa as mesmas folhas de chama da Pira (fire_small e
 ## fire_mid, tools/art/gen_fx.py): o pixel nunca muda de tamanho.
 
-const SMALL := preload("res://assets/vfx/fire_small.png")
-const MID := preload("res://assets/vfx/fire_mid.png")
-const FRAMES := 8
+## Chamas pequenas (degrau 0) e médias (1) de [FlameSheets], pixel ou lisas.
+const FRAMES := FlameSheets.FRAMES
 const FPS := 13.0
 const SMOKE := Color(0.13, 0.11, 0.10)
 const SOOT := Color(0.09, 0.07, 0.06, 0.55)
@@ -37,6 +36,7 @@ func _init() -> void:
 
 func _ready() -> void:
 	duration += delay
+	use_smooth()
 	super()
 	opaque()
 	if scorch:
@@ -67,20 +67,29 @@ func _flame(index: int, t: float) -> void:
 	# Tremor: a chama sobe e desce de altura sozinha, cada uma no seu ritmo.
 	var flicker := 0.5 + 0.5 * sin(_time * (9.0 + 5.0 * noise(index + 42)) + index * 1.7)
 	var strength := minf(local / 0.12, 1.0) * (1.0 - smoothstep(0.55, 1.0, local))
-	var sheet := SMALL
+	var tier := 0
 	if big > 0.0 and noise(index + 43) < big and strength * (0.7 + 0.3 * flicker) > 0.6:
-		sheet = MID
+		tier = 1
 	if strength < 0.18:
 		# Brasa no fim: só um ponto aceso piscando.
 		if flicker > 0.4:
-			draw_rect(Rect2(at.round() + Vector2(-1, -2), Vector2(2, 2)), PyreFx.FLAME)
+			if smooth:
+				FlameSheets.dot(self, at + Vector2(0, -1), 2.0, Color(0.7, 0.7, 0.7))
+			else:
+				draw_rect(Rect2(at.round() + Vector2(-1, -2), Vector2(2, 2)), PyreFx.FLAME)
 		return
 	var frame := int(_time * FPS + noise(index + 44) * FRAMES) % FRAMES
 	var flip := noise(index + 45) > 0.5
 	var sway := Vector2(roundf(sin(_time * 5.0 + index) * 1.0), 0.0)
 	# Umas chamas mais escuras no meio das claras: profundidade, não parede.
 	var tint := Color.WHITE if strength > 0.45 and noise(index + 46) > 0.35 else PyreFx.BACK_TINT
-	sprite(sheet, FRAMES, frame, at + sway + Vector2(0, 2), false, flip, tint)
+	if smooth:
+		# Liso: a chama sobe e baixa contínua com a força, sem pular de folha.
+		var cell := FlameSheets.cell(tier)
+		var height := cell.y * (0.55 + 0.45 * strength) * (0.85 + 0.15 * flicker)
+		FlameSheets.draw(self, tier, at + Vector2(sin(_time * 5.0 + index), 2.0), frame, flip, tint, true, false, height)
+		return
+	FlameSheets.draw(self, tier, at + sway + Vector2(0, 2), frame, flip, tint)
 
 
 ## Fumaça escura subindo do ponto enquanto a chama morre (e um pouco depois).
@@ -96,6 +105,9 @@ func _smoke(index: int, t: float) -> void:
 	var drift := sin(life * 3.0 + index) * 4.0 + 6.0 * life * (noise(index + 62) - 0.3)
 	var size := 2.0 + floorf(3.0 * life)
 	var alpha := 0.55 * (1.0 - life)
+	if smooth:
+		FlameSheets.dot(self, at + Vector2(drift, -rise - 12.0), size * 1.6, Color(SMOKE, alpha))
+		return
 	var puff := (at + Vector2(drift, -rise - 12.0)).round()
 	draw_rect(Rect2(puff, Vector2(size, size)), Color(SMOKE, alpha))
 	draw_rect(Rect2(puff + Vector2(size * 0.5, -size * 0.6).round(), Vector2(size - 1.0, size - 1.0)), Color(SMOKE, alpha * 0.7))
