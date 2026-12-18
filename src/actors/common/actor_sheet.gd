@@ -74,6 +74,13 @@ func phases(animation: StringName) -> Array:
 	return _info(animation).get("phases", [])
 
 
+## Habilidade cujos quadros seguem as fases da batida ("beat" no JSON), como
+## os golpes comuns: cada fase estica ou encolhe os quadros dela. Sem isto a
+## animação roda no fps da folha, e uma batida curta mostra só o começo.
+func follows_beat(animation: StringName) -> bool:
+	return bool(_info(animation).get("beat", false))
+
+
 ## Quadros em que um pé toca o chão ("steps" no JSON): é neles que sai o
 ## som do passo. Vazio = a animação não marca os passos.
 func steps(animation: StringName) -> Array:

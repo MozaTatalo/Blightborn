@@ -21,7 +21,7 @@ const WHEEL_FRAMES := 8
 const CRESCENT_SMOOTH: Texture2D = preload("res://assets/vfx/smooth/smooth_wave.png")
 const CRESCENT_FRAMES := 6
 ## Tamanho (px) da meia-lua no jogo e o trecho final (px) em que ela apaga.
-const CRESCENT_SIZE := Vector2(54.0, 92.0)
+const CRESCENT_SIZE := Vector2(40.0, 68.0)
 const CRESCENT_FADE := 60.0
 ## Raio da roda no jogo (px) e o quanto ela anda a cada meia volta da folha.
 const WHEEL_RADIUS := 17.0
@@ -171,8 +171,9 @@ func _draw_wheel() -> void:
 	draw_set_transform(Vector2.ZERO)
 
 
-## Liso: a meia-lua do Contrafogo, de barriga para a frente, na altura do
-## peito. Nasce pequena, cresce no primeiro palmo e apaga no fim do caminho.
+## Liso: o gancho do Contrafogo (uma meia-lua de barriga para a frente, na
+## altura do peito) na ponta da corrente de brasa que sai da lâmina. Nasce
+## pequeno, cresce no primeiro palmo e apaga no fim do caminho.
 func _draw_crescent() -> void:
 	var cell := Vector2(CRESCENT_SMOOTH.get_width() / float(CRESCENT_FRAMES), CRESCENT_SMOOTH.get_height())
 	var frame := int(_travelled / strike.speed * 16.0) % CRESCENT_FRAMES
@@ -180,6 +181,18 @@ func _draw_crescent() -> void:
 	var fade := clampf((strike.reach - _travelled) / CRESCENT_FADE, 0.0, 1.0)
 	var mirror := -1.0 if _direction.x < 0.0 else 1.0
 	var size := CRESCENT_SIZE * grow
+	# A corrente de brasa: da lâmina de quem lançou até o gancho, solta e
+	# ondulando enquanto ele voa.
+	if is_instance_valid(attacker) and attacker is Node2D:
+		var head := SideView.CHEST + Vector2(mirror * (strike.radius - 10.0), 0.0)
+		var holder := attacker as Node2D
+		var hand := FireTether.hand(holder)
+		# O gancho que sai para as costas (nível 3) parte do peito: saindo da
+		# lâmina, a corrente atravessaria o corpo dele.
+		var facing: Variant = holder.get(&"facing")
+		if facing is Vector2 and (facing as Vector2).x * mirror < 0.0:
+			hand = holder.global_position + SideView.CHEST
+		FireTether.draw(self, to_local(hand), head, _travelled / strike.speed, 1.0, fade)
 	draw_set_transform(SideView.CHEST + Vector2(mirror * (strike.radius + 4.0), 0.0), 0.0, Vector2(mirror, 1.0))
 	# A barriga da lua fica na ponta da frente (borda direita do quadro).
 	draw_texture_rect_region(CRESCENT_SMOOTH, Rect2(-size.x, -size.y * 0.5, size.x, size.y),

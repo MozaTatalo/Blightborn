@@ -58,6 +58,8 @@ var _blade_plain: CanvasItemMaterial
 ## { frame, phases, animations: nome -> coluna, centers: [[x, y], ...] }.
 var _blade_info: Dictionary = {}
 var _blade_ember_timer: float = 0.0
+## Quadro (dentro da animação) que está na tela: ver [method blade_point].
+var _blade_frame: int = 0
 
 
 func _ready() -> void:
@@ -119,6 +121,25 @@ func _process(delta: float) -> void:
 	_ghosts = _ghosts.filter(func(ghost: Dictionary) -> bool: return float(ghost["life"]) > 0.0)
 	if _ember_layer:
 		_ember_layer.queue_redraw()
+
+
+## Onde está a lâmina agora (posição global; o meio dela no quadro que está
+## na tela). Sem lâmina medida neste quadro, o peito. Só para efeitos.
+func blade_point() -> Vector2:
+	var fallback := global_position + SideView.CHEST
+	if sheet == null:
+		return fallback
+	var starts: Dictionary = _blade_info.get("animations", {})
+	var centers: Array = _blade_info.get("centers", [])
+	if not starts.has(String(_animation)):
+		return fallback
+	var column := int(starts[String(_animation)]) + _blade_frame
+	if column < 0 or column >= centers.size() or float(centers[column][0]) < 0.0:
+		return fallback
+	var at := (Vector2(float(centers[column][0]), float(centers[column][1])) - sheet.pivot) * sheet.scale
+	if facing_left:
+		at.x = -at.x
+	return global_position + at
 
 
 ## O quadro que o herói mostra agora, para um efeito desenhar uma cópia
@@ -251,6 +272,7 @@ func _setup_blade_fire() -> void:
 ## Mostra o quadro de fogo que casa com o quadro do corpo enquanto uma
 ## habilidade de fogo toca; a labareda troca sozinha para o fogo tremer.
 func _update_blade_fire(frame: int, delta: float) -> void:
+	_blade_frame = frame
 	if _blade_fire == null:
 		return
 	var starts: Dictionary = _blade_info.get("animations", {})
@@ -325,8 +347,14 @@ func _is_attacking() -> bool:
 	return _attack != null and String(_animation).begins_with("attack")
 
 
+## Habilidade que pediu para seguir as fases da batida (ver
+## [method ActorSheet.follows_beat]): todo desenho dela aparece, no tempo certo.
+func _follows_beat() -> bool:
+	return _attack != null and _attack.animation == _animation and sheet.follows_beat(_animation)
+
+
 func _current_frame() -> int:
-	if _is_attacking():
+	if _is_attacking() or _follows_beat():
 		return _attack_frame()
 	match _animation:
 		&"dodge":

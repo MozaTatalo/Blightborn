@@ -358,11 +358,12 @@ static func _ultimate(data: SkillData) -> SkillData:
 	return data
 
 
-## A · Abrir · Contrafogo. Corta o ar e solta uma meia-lua de fogo que
-## atravessa a fila; o fogo puxa o ar de volta e traz quem ela tocou para a
-## frente dele, em pé e tonto. No ar, traz o inimigo para a altura dele.
+## A · Abrir · Contrafogo. Lança um gancho de fogo (uma meia-lua pequena)
+## preso à lâmina por uma corrente de brasa; ele atravessa a fila e o
+## Aurélio arranca de volta, trazendo quem o gancho tocou para a frente
+## dele, em pé e tonto. No ar, traz o inimigo para a altura dele.
 ## Pesado demais para vir (Colosso, chefe): é o Aurélio que vai até ele.
-## Nível 2: quem é puxado chega queimando. Nível 3: a meia-lua sai para os
+## Nível 2: quem é puxado chega queimando. Nível 3: o gancho sai para os
 ## dois lados.
 static func _backdraft(level: int) -> SkillData:
 	return _two_forms(_backdraft_form(level, false), _backdraft_form(level, true))
@@ -383,9 +384,9 @@ static func _backdraft_form(level: int, in_air: bool) -> SkillData:
 		waves.append(wave)
 	var beat := SkillKit.beat(BACKDRAFT_AIR if in_air else BACKDRAFT, Vector3(0.07, 0.10, 0.30), 0.0, waves)
 	var text: String = [
-		"Solta uma meia-lua de fogo que volta puxando quem ela tocou para a frente dele.",
-		"A meia-lua puxa quem ela tocou, e quem é puxado chega queimando.",
-		"A meia-lua sai para os dois lados e traz todo mundo, queimando, para a frente dele.",
+		"Lança um gancho de fogo na corrente de brasa e arranca de volta: quem ele tocou vem para a frente dele.",
+		"O gancho puxa quem ele tocou, e quem é puxado chega queimando.",
+		"O gancho sai para os dois lados e traz todo mundo, queimando, para a frente dele.",
 	][level - 1]
 	var skill := SkillKit.skill(&"backdraft", 1, "Contrafogo", text, [beat])
 	# Ícone emprestado da antiga Meia-Lua até ter o próprio.
