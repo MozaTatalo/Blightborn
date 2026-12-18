@@ -1071,9 +1071,10 @@ func _on_strike_landed(_hurtbox: Hurtbox, area: StrikeArea, feeds_mana: bool) ->
 	# Puxão que não move o alvo (pesado demais): quem é puxado é o herói.
 	var move := area.strike.displace
 	var struck := _hurtbox.get_parent() as Enemy if _hurtbox != null else null
-	if move != null and move.kind == Displacement.Kind.PULL and struck != null and not move.moves(struck.heft) \
-			and current_skill != null and pull_anchor == null:
-		pull_anchor = struck
+	if move != null and move.kind == Displacement.Kind.PULL and struck != null:
+		if not move.moves(struck.heft) and current_skill != null and pull_anchor == null:
+			pull_anchor = struck
+		feedback.pulled(struck, move.time if move.time > 0.0 else 0.6)
 	feedback.hit_landed(area.strike.hitstop, area.strike.shake, area.strike.heavy, _hurtbox.get_parent())
 	if feeds_mana:
 		_gain_swing_mana(area.strike.damage)

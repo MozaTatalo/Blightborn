@@ -10,7 +10,7 @@ extends SceneTree
 ## - finishair: D no ar: corta no alto, desce cravando e fecha no chão.
 ## - once:     a mesma habilidade não sai duas vezes no mesmo combo; fechado o combo, sai.
 ## - airspam:  sem acertar ninguém, só uma habilidade por pulo.
-## - ultimate: D que acertou cancela no F, e o F pula a carga inicial.
+## - ultimate: o F é ultimate à parte: não corta a Sete Covas e sai inteiro, com a carga.
 ##
 ## Uso: godot --headless --fixed-fps 60 -s tools/tests/combo_skills.gd -- --case=open
 
@@ -284,13 +284,23 @@ func _case_ultimate() -> void:
 	_press(&"skill_3")
 	_check(await _until(func() -> bool: return _state() == "Skill", 6), "D saiu")
 	await _until(func() -> bool: return int(_meter().get("total")) > total, 60)
-	var switched := false
-	for index: int in 60:
+	# Apertar F no meio da Sete Covas não corta: ela termina primeiro.
+	var cut := false
+	for index: int in 20:
 		_press(&"skill_4")
 		await _frames(1)
 		if _skill_id().begins_with("village_pyre"):
-			switched = true
+			cut = true
 			break
-	_check(switched, "o F cancelou a Sete Covas que acertou")
+	_check(not cut, "o F não cortou a Sete Covas no meio")
+	await _until(func() -> bool: return _state() != "Skill", 240)
+	var started := false
+	for index: int in 30:
+		_press(&"skill_4")
+		await _frames(1)
+		if _skill_id().begins_with("village_pyre"):
+			started = true
+			break
+	_check(started, "depois da Sete Covas o F sai")
 	var data: Dictionary = _hero.get("state_machine").current_state.call(&"save_state")
-	_check(int(data.get("beat_index", -1)) == 1, "o F pulou a carga inicial (batida %d)" % int(data.get("beat_index", -1)))
+	_check(int(data.get("beat_index", -1)) == 0, "o F sai inteiro, com a carga (batida %d)" % int(data.get("beat_index", -1)))

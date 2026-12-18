@@ -30,6 +30,17 @@ const PLUNGE := &"skill_plunge"
 const FINALE := &"skill_finale"
 const STOKE := &"stoke"
 const AWAKEN := &"skill_awaken"
+# Peças de combo, cada uma com a própria animação (PixelLab, 2026-12-18;
+# tools/art/gen_combo_moves.py + import_combo_moves.py).
+const BACKDRAFT := &"skill_backdraft"
+const BACKDRAFT_AIR := &"skill_backdraft_air"
+const ASH_STEP := &"skill_ash_step"
+const ASH_STEP_AIR := &"skill_ash_step_air"
+const GRAVE_CUT_A := &"skill_graves_cut_a"
+const GRAVE_CUT_B := &"skill_graves_cut_b"
+const GRAVE_CUT_AIR_A := &"skill_graves_cut_air_a"
+const GRAVE_CUT_AIR_B := &"skill_graves_cut_air_b"
+const GRAVE_END := &"skill_graves_end"
 const SINK_2 := &"skill_sink_2"
 const SINK_3 := &"skill_sink_3"
 ## Alcance do fogo final da Pira nível 3 (era 330; o Italo achou longe demais).
@@ -337,12 +348,13 @@ static func _two_forms(ground: SkillData, air: SkillData) -> SkillData:
 	return ground
 
 
-## A suprema: topo da escada de cancelamento. No meio de um combo pula a
-## carga inicial (a 1ª batida), para pegar o inimigo antes de ele cair.
+## A suprema. No Aurélio é uma ultimate à parte (Italo, 2026-12-18: no meio
+## do combo ela "ficou perdida"): sai inteira, com a carga, e nenhuma peça
+## cancela nela. Para um herói cuja suprema entre no combo: `chains = true`
+## e `combo_skip` = batidas de carga a pular.
 static func _ultimate(data: SkillData) -> SkillData:
 	for version: SkillData in (data.ranks if not data.ranks.is_empty() else [data] as Array[SkillData]):
 		version.role = SkillData.ULTIMATE
-		version.combo_skip = 1
 	return data
 
 
@@ -360,7 +372,7 @@ static func _backdraft_form(level: int, in_air: bool) -> SkillData:
 	var waves: Array[SkillStrike] = []
 	for turn: float in ([0.0, 180.0] if level >= 3 else [0.0]):
 		var wave := SkillKit.look(SkillKit.bolt(10, 215.0, turn, true, false, &"burn" if level >= 2 else &"",
-			0.0, 22.0, 580.0), &"wave")
+			0.0, 22.0, 580.0), &"fire_backdraft")
 		wave.knockback = 0.0
 		wave.sound = &"fire_dash" if is_zero_approx(turn) else &""
 		var draw := Displacement.make(Displacement.Kind.PULL, 560.0, 0.6, Displacement.MEDIUM)
@@ -369,7 +381,7 @@ static func _backdraft_form(level: int, in_air: bool) -> SkillData:
 		draw.stun = 0.7
 		wave.displace = draw
 		waves.append(wave)
-	var beat := SkillKit.beat(AIR_3 if in_air else A2, Vector3(0.07, 0.10, 0.30), 0.0, waves)
+	var beat := SkillKit.beat(BACKDRAFT_AIR if in_air else BACKDRAFT, Vector3(0.07, 0.10, 0.30), 0.0, waves)
 	var text: String = [
 		"Solta uma meia-lua de fogo que volta puxando quem ela tocou para a frente dele.",
 		"A meia-lua puxa quem ela tocou, e quem é puxado chega queimando.",
@@ -392,11 +404,11 @@ static func _ash_step(level: int) -> SkillData:
 
 
 static func _ash_step_form(level: int, in_air: bool) -> SkillData:
-	var cut := SkillKit.fell(SkillKit.look(SkillKit.front(14, 14.0, 28.0, 40.0, true), &"rising"),
+	var cut := SkillKit.fell(SkillKit.look(SkillKit.front(14, 14.0, 28.0, 40.0, true), &"fire_ash_fang"),
 		250.0 if in_air else 420.0)
 	cut.otg = level >= 2
 	cut.air_free = true
-	var beat := SkillKit.beat(AIR_RISE if in_air else LAUNCH, Vector3(0.05, 0.10, 0.20), 70.0, [cut], true)
+	var beat := SkillKit.beat(ASH_STEP_AIR if in_air else ASH_STEP, Vector3(0.05, 0.10, 0.20), 70.0, [cut], true)
 	if in_air:
 		# No ar ele sobe um pouco, junto com quem relançou.
 		beat.rise = 70.0
@@ -458,16 +470,18 @@ static func _graves(grade: int, in_air: bool, wide: float = 1.0) -> SkillData:
 			if hold > 0.0:
 				wait += hold + POSE_TAIL
 			strikes.append(SkillKit.look(SkillKit.front(0, 16.0 + 11.0 * index, 26.0, 0.0), &"fire_grave", wait))
-		var animation := (AIR_2 if index % 2 == 0 else AIR_3) if in_air else (A1 if index % 2 == 0 else A2)
+		var animation := (GRAVE_CUT_AIR_A if index % 2 == 0 else GRAVE_CUT_AIR_B) if in_air \
+			else (GRAVE_CUT_A if index % 2 == 0 else GRAVE_CUT_B)
 		beats.append(SkillKit.beat(animation, CUT, 0.0 if in_air else 55.0, strikes))
 	if hold > 0.0 and not in_air:
 		beats.append(_pose(SHEATH, hold, &"blade"))
-	# O fecho: crava o alvo no chão e o chão estoura em volta dele.
+	# O fecho: crava a lâmina no chão com o alvo embaixo e as covas abrem em
+	# fila em volta dele (uma por corte: na nota S são sete).
 	var reach: float = [34.0, 34.0, 52.0, 72.0, 100.0][grade] * wide
 	var crush := SkillKit.slam(SkillKit.front([26, 30, 36, 42, 50][grade], 22.0, 30.0, 0.0, true), 700.0)
-	SkillKit.look(crush, &"fire_iaido" if scars and not in_air else &"cleave")
+	SkillKit.look(crush, &"none")
 	var burst := SkillKit.fell(SkillKit.look(SkillKit.front([8, 10, 16, 24, 36][grade], 24.0, reach, 260.0, true,
-		&"burn", 0.07), &"eruption" if grade >= 3 else &"fire_stake"))
+		&"burn", 0.07), &"fire_graves"))
 	var finish: Array[SkillStrike] = [crush, burst]
 	if in_air:
 		# No ar: os cortes acontecem no alto, ele desce cravando e o fecho
@@ -476,7 +490,7 @@ static func _graves(grade: int, in_air: bool, wide: float = 1.0) -> SkillData:
 			{&"rise": -660.0, &"land_strike": true}))
 		beats.append(SkillKit.beat(PLUNGE, Vector3(0.0, 0.08, 0.42), 0.0, finish, true))
 	else:
-		beats.append(SkillKit.beat(A3, Vector3(DRAW if scars else 0.14, 0.12, 0.42), 60.0, finish, true))
+		beats.append(SkillKit.beat(GRAVE_END, Vector3(DRAW if scars else 0.14, 0.12, 0.42), 30.0, finish, true))
 	var text: String = [
 		"Dois cortes e um último que crava o alvo e estoura em volta. Rende mais quanto maior a nota do combo.",
 		"Três cortes e um último que crava o alvo e estoura em volta.",

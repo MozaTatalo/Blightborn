@@ -17,6 +17,12 @@ const WAVE_FIRE: Texture2D = preload("res://assets/vfx/wave_fire.png")
 ## Liso: a onda de fogo vira uma roda em pé que rola no chão (II nível 3).
 const WHEEL_SMOOTH: Texture2D = preload("res://assets/vfx/smooth/smooth_wheel_roll.png")
 const WHEEL_FRAMES := 8
+## Liso: a meia-lua do Contrafogo, em pé, voando na altura do peito.
+const CRESCENT_SMOOTH: Texture2D = preload("res://assets/vfx/smooth/smooth_wave.png")
+const CRESCENT_FRAMES := 6
+## Tamanho (px) da meia-lua no jogo e o trecho final (px) em que ela apaga.
+const CRESCENT_SIZE := Vector2(54.0, 92.0)
+const CRESCENT_FADE := 60.0
 ## Raio da roda no jogo (px) e o quanto ela anda a cada meia volta da folha.
 const WHEEL_RADIUS := 17.0
 const WAVE_FRAMES := 6
@@ -85,7 +91,7 @@ func _ready() -> void:
 		mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	mat.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
 	material = mat
-	if strike != null and strike.fx == &"fire_wave" and not ElementPalette.is_off():
+	if strike != null and _is_fire_wave() and not ElementPalette.is_off():
 		# Onda de fogo: pintada pela rampa do elemento (ver ElementPalette).
 		_smooth = ElementPalette.is_smooth()
 		material = ElementPalette.material(&"fire", false, &"smooth" if _smooth else &"drawn")
@@ -98,10 +104,11 @@ func _physics_process(delta: float) -> void:
 	if strike.shape == SkillStrike.Shape.BOLT:
 		var step := strike.speed * delta
 		global_position += _direction * step
-		if strike.fx == &"fire_wave" and int(_travelled / EMBER_STEP) != int((_travelled + step) / EMBER_STEP):
+		if _is_fire_wave() and int(_travelled / EMBER_STEP) != int((_travelled + step) / EMBER_STEP):
 			Vfx.embers(global_position + SideView.CHEST + Vector2(0.0, randf_range(-20.0, 20.0)), 2, &"fire")
-			# A onda de fogo vai deixando o chão por onde passa queimando.
-			if int(_travelled / EMBER_STEP) % 3 == 0:
+			# A onda de fogo vai deixando o chão por onde passa queimando (a
+			# meia-lua do Contrafogo voa alto: não queima o chão).
+			if strike.fx == &"fire_wave" and int(_travelled / EMBER_STEP) % 3 == 0:
 				Vfx.fire_lick(global_position, 1.0, PackedVector2Array([Vector2.ZERO]), 1.3, 0.3)
 		_travelled += step
 		if _travelled >= strike.reach:
@@ -124,7 +131,7 @@ func _draw() -> void:
 	var lift := SideView.CHEST
 	if _is_wave():
 		# Onda de corte: uma lua em pé, em pixel art, que voa de frente.
-		var fire := strike.fx == &"fire_wave"
+		var fire := _is_fire_wave()
 		var sheet := WAVE_FIRE if fire else WAVE
 		var tint := Color.WHITE if fire else color
 		var cell := Vector2(sheet.get_width() / float(WAVE_FRAMES), sheet.get_height())
@@ -132,7 +139,10 @@ func _draw() -> void:
 		var nose := strike.radius + 3.0
 		var region := Rect2(frame * cell.x, 0, cell.x, cell.y)
 		if fire and _smooth:
-			_draw_wheel()
+			if strike.fx == &"fire_backdraft":
+				_draw_crescent()
+			else:
+				_draw_wheel()
 			return
 		if _direction.x < 0.0:
 			var corner := (lift + Vector2(-nose, -cell.y * 0.5)).round()
@@ -158,6 +168,22 @@ func _draw_wheel() -> void:
 	var mirror := -1.0 if _direction.x < 0.0 else 1.0
 	draw_set_transform(Vector2(0.0, -WHEEL_RADIUS - 1.0), 0.0, Vector2(mirror / 3.0, 1.0 / 3.0))
 	draw_texture_rect_region(WHEEL_SMOOTH, Rect2(-anchor * 3.0, cell), region)
+	draw_set_transform(Vector2.ZERO)
+
+
+## Liso: a meia-lua do Contrafogo, de barriga para a frente, na altura do
+## peito. Nasce pequena, cresce no primeiro palmo e apaga no fim do caminho.
+func _draw_crescent() -> void:
+	var cell := Vector2(CRESCENT_SMOOTH.get_width() / float(CRESCENT_FRAMES), CRESCENT_SMOOTH.get_height())
+	var frame := int(_travelled / strike.speed * 16.0) % CRESCENT_FRAMES
+	var grow := lerpf(0.55, 1.0, clampf(_travelled / 40.0, 0.0, 1.0))
+	var fade := clampf((strike.reach - _travelled) / CRESCENT_FADE, 0.0, 1.0)
+	var mirror := -1.0 if _direction.x < 0.0 else 1.0
+	var size := CRESCENT_SIZE * grow
+	draw_set_transform(SideView.CHEST + Vector2(mirror * (strike.radius + 4.0), 0.0), 0.0, Vector2(mirror, 1.0))
+	# A barriga da lua fica na ponta da frente (borda direita do quadro).
+	draw_texture_rect_region(CRESCENT_SMOOTH, Rect2(-size.x, -size.y * 0.5, size.x, size.y),
+		Rect2(frame * cell.x, 0.0, cell.x, cell.y), Color(1, 1, 1, fade))
 	draw_set_transform(Vector2.ZERO)
 
 
@@ -200,6 +226,9 @@ func _announce() -> void:
 	match kind:
 		&"cleave", &"fire_cleave", &"quake", &"fire_iaido":
 			GameFeel.shake(0.45)
+		&"fire_graves":
+			GameFeel.shake(0.7)
+			GameFeel.hitstop(0.08)
 		&"eruption":
 			GameFeel.shake(0.8)
 			GameFeel.hitstop(0.10)
@@ -226,7 +255,12 @@ func _announce() -> void:
 
 
 func _is_wave() -> bool:
-	return strike.fx == &"wave" or strike.fx == &"fire_wave"
+	return strike.fx == &"wave" or _is_fire_wave()
+
+
+## Onda de fogo: a roda que rola (fire_wave) ou a meia-lua do Contrafogo.
+func _is_fire_wave() -> bool:
+	return strike.fx == &"fire_wave" or strike.fx == &"fire_backdraft"
 
 
 func _on_hit_landed(hurtbox: Hurtbox) -> void:

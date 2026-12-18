@@ -59,7 +59,45 @@ MOVES: dict[str, tuple[str, str | None, str, str, int]] = {
         "He dashes forward low with the sword dragged behind him, then swings a wide horizontal sweeping slash across "
         "his whole body from back to front, sliding to a stop on his front foot. Then he straightens up into his "
         "guard stance.", 8),
+    # --- Peças de combo (A Contrafogo, S Passo de Cinza, D Sete Covas) ---
+    # A · Contrafogo: corte largo que solta a meia-lua e o puxão de volta.
+    "backdraft": ("idle/00", "idle/00", GUARD,
+        "He whips the sword in one wide, flat horizontal slash at chest height, ending with the sword arm fully "
+        "extended forward. Then he plants his feet wide, grips the hilt with both hands and hauls the sword back hard "
+        "toward his rear hip, leaning his whole body backward as if pulling a heavy rope, cape snapping forward. "
+        "He ends in his guard stance.", 8),
+    "backdraft_air": ("attack_air/07", None, AIRBORNE,
+        "Floating in mid-air with knees tucked, he whips the sword in one wide, flat horizontal slash at chest height, "
+        "ending with the sword arm fully extended forward. Then he grips the hilt with both hands and hauls the sword "
+        "back hard toward his rear shoulder, leaning backward as if pulling a heavy rope. He stays in the air at the "
+        "same height.", 8),
+    # S · Passo de Cinza: reaparece agachado, lâmina no quadril, e rasga para cima.
+    "ash_step": ("skill_sheath/00", "idle/00", "crouching low with the sword held back at his rear hip, blade pointing behind him",
+        "From the deep crouch he explodes upward, twisting his torso, and rips the sword in a backhand rising slash "
+        "from his rear hip up across his body to high above his front shoulder, leaving the ground in a small leap "
+        "with his front knee raised, cape and scarf whipping around him. Then he lands and settles into his guard "
+        "stance.", 8),
+    "ash_step_air": ("attack_air/07", None, AIRBORNE,
+        "In mid-air he curls tight with the sword pulled back at his rear hip, then uncoils and rips the sword in a "
+        "backhand rising slash from low behind him to high above his front shoulder, his body stretching upward with "
+        "one knee raised, cape and scarf whipping around him.", 8),
+    # D · Sete Covas: dois cortes secos (o clipe vira os cortes pares e ímpares) e a cravada.
+    "graves_cuts": ("idle/00", None, GUARD,
+        "Without moving his feet he delivers two lightning-fast cuts: first a tight diagonal slash from above his "
+        "right shoulder down to low in front of him, then immediately a tight diagonal backhand slash from low in "
+        "front back up to above his shoulder. His torso twists sharply with each cut, feet planted wide.", 8),
+    "graves_cuts_air": ("attack_air/07", None, AIRBORNE,
+        "In mid-air with knees tucked he slashes the sword diagonally downward in front of him, then immediately "
+        "slashes it diagonally back upward in front of him: two quick cuts, each leaving a white motion trail. "
+        "He keeps his knees tucked and stays in the air at the same height.", 8),
+    "graves_end": ("idle/00", "skill_plunge/03", GUARD,
+        "He flips the sword so the blade points straight down, raises it high above his head with both hands, then "
+        "drops onto one knee and drives the blade straight down into the ground in front of him, holding the hilt "
+        "with both hands, head bowed, cape settling.", 8),
 }
+#: Golpes que só saem quando pedidos pelo nome (não entram no "gerar tudo").
+ON_REQUEST = ("air_3", "backdraft", "backdraft_air", "ash_step", "ash_step_air", "graves_cuts", "graves_cuts_air",
+    "graves_end")
 
 
 def _image(path: Path) -> dict:
@@ -69,7 +107,7 @@ def _image(path: Path) -> dict:
 def _call(method: str, path: str, body: dict | None = None) -> dict:
     request = urllib.request.Request(API + path, method=method,
         data=json.dumps(body).encode() if body is not None else None,
-        headers={"Authorization": "Bearer dummy", "Content-Type": "application/json", "User-Agent": "blightborn-art"})
+        headers={"Authorization": "Bearer dummy", "Content-Type": "application/json", "User-Agent": "art-tools"})
     with urllib.request.urlopen(request, timeout=120) as reply:
         return json.loads(reply.read())
 
@@ -129,4 +167,4 @@ if __name__ == "__main__":
         at = arguments.index("--take")
         chosen_take = arguments[at + 1]
         del arguments[at:at + 2]
-    main(arguments or [name for name in MOVES if name != "air_3"], chosen_take)
+    main(arguments or [name for name in MOVES if name not in ON_REQUEST], chosen_take)

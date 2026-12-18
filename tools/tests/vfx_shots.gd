@@ -4,10 +4,12 @@ extends SceneTree
 ##
 ## Uso (precisa de tela; no container: xvfb-run):
 ##   godot --rendering-driver opengl3 --resolution 1280x720 --fixed-fps 60 \
-##     -s tools/tests/vfx_shots.gd -- <ação> <pasta> [quadros=90] [a_cada=3] [perto] [bicho]
+##     -s tools/tests/vfx_shots.gd -- <ação> <pasta> [quadros=90] [a_cada=3] [perto] [bicho] [pontos]
 ## [perto] > 0: põe o herói essa distância (px) à esquerda do boneco antes.
 ## [bicho] = husk: tira o boneco e põe uma Carcaça de verdade nesse lugar
 ## (para ver efeitos presos a um inimigo que é arrastado).
+## [pontos] > 0: finge um combo com esses pontos antes de soltar (a nota do
+## combo muda a Sete Covas: 6 = C, 14 = B, 24 = A, 34 = S).
 ## Ex.: -- skill_2 /tmp/shots/meia_lua 90 3
 
 var _frame: int = -1
@@ -15,6 +17,7 @@ var _hero: Node2D
 var _action: StringName
 var _near: float = 0.0
 var _creature: String = ""
+var _points: int = 0
 var _folder: String
 var _frames: int = 90
 var _every: int = 3
@@ -33,6 +36,8 @@ func _initialize() -> void:
 		_near = float(args[4])
 	if args.size() > 5:
 		_creature = args[5]
+	if args.size() > 6:
+		_points = int(args[6])
 	DirAccess.make_dir_recursive_absolute(_folder)
 	change_scene_to_file("res://src/world/training/training.tscn")
 	process_frame.connect(_on_frame)
@@ -52,6 +57,10 @@ func _on_frame() -> void:
 		if _frame == START or _frame == START + 45:
 			_impacts()
 	elif _frame == START:
+		if _points > 0:
+			var meter: Object = _hero.get(&"combo_meter")
+			meter.set(&"hits", _points)
+			meter.set(&"since", 0.0)
 		_press(true)
 	elif _frame == START + 2:
 		_press(false)
