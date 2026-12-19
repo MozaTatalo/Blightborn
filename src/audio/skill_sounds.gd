@@ -23,11 +23,14 @@ const SOUNDS: Dictionary[StringName, Array] = {
 	&"fire_x": [&"fire_x_burst", -2.0, 1.0, true],
 	&"wave": [&"fire_wave2", -2.0, 1.0, false],
 	&"fire_wave": [&"fire_wave2", -2.0, 0.95, false],
-	&"fire_backdraft": [&"fire_wave2", -2.0, 1.15, false],
+	# Contrafogo: a corrente de brasa saindo da lâmina (o tranco toca em
+	# HeroFeedback.pulled, quando o gancho pega alguém).
+	&"fire_backdraft": [&"chain_cast", -3.0, 1.0, false],
 	&"fire_grave": [&"grave_burst2", -1.0, 1.0, true],
-	# Peças de combo (sons emprestados até terem os próprios).
+	# Sete Covas: o estouro que o Italo já aprovou, mais grave.
 	&"fire_graves": [&"grave_burst2", 1.0, 0.85, false],
-	&"fire_ash_fang": [&"fire_slash", -3.0, 1.2, false],
+	# Passo de Cinza: o corte de fogo que sobe (sumir toca em HeroFeedback.vanished).
+	&"fire_ash_fang": [&"ash_rise", -3.0, 1.0, false],
 	# Sons forçados por [member SkillStrike.sound] (sem efeito próprio).
 	&"fire_dash": [&"fire_dash", -3.0, 0.92, false],
 }
