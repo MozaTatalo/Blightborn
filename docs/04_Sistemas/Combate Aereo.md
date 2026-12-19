@@ -95,8 +95,12 @@ Feitas no PixelLab (`tools/art/gen_combo_moves.py`, 1 geração cada, 8 quadros;
 | Corrente aérea 2 e 3 | `attack_air_2`, `attack_air_3` (o mesmo clipe, então um emenda no outro) | 1, 1, 2 e 2, 1, 3 |
 | Martelo | `attack_hammer` | 3, 2, 2 |
 | Relançar | `attack_air_rise` | 1, 2, 3 |
+| Giro | `attack_spin` (uma volta inteira: arma, varre de costas, a capa roda, segundo corte, guarda) | 3, 6, 3 |
+| Corte que sobe | `attack_rise` (agacha, arco do chão até acima da cabeça, sai do chão esticado) | 3, 3, 5 |
+| Estaca | `attack_stake` (lâmina para baixo no ar, cai, crava de joelho, arranca e volta) | 3, 1, 7 |
+| Corrente aérea 1 | `attack_air_1` (corte largo de cima para baixo, o rastro passa para trás) | 2, 1, 6 |
 
-**Encaixe**: cada golpe de chão parte da guarda e volta para ela; cada golpe do ar parte da pose em que o `attack_air` termina. Seguem emprestados: giro (`skill_spin`), corte que sobe (`attack_up`), estaca (`attack_down_air` + `attack_down`) e o 1º corte no ar (`attack_air`). Depois de mexer na folha: `pack_frames.py heroes/wanderer` e `gen_blade_fire.py wanderer` (a folha de fogo agora vem em faixas de 48 colunas, `wrap` no JSON).
+**Encaixe**: cada golpe de chão parte da guarda e volta para ela; cada golpe do ar parte da pose em que o `attack_air` termina. Giro, corte que sobe, estaca e 1º corte no ar eram emprestados (`skill_spin` a 8 desenhos por segundo, `attack_up`, `attack_down`, `attack_air`) e ganharam clipe próprio de 16 desenhos em 2026-12-18 (4 gerações), pela regra de fluidez de [[Habilidades no Combo]]. Na estaca e no corte que sobe só alguns quadros pisam no chão: o `import_combo_moves.py` aceita a lista de quadros que são de chão (recorta o que passa da linha do piso só neles). Não há mais golpe forte emprestado. Depois de mexer na folha: `pack_frames.py heroes/wanderer` e `gen_blade_fire.py wanderer` (a folha de fogo agora vem em faixas de 48 colunas, `wrap` no JSON).
 
 ## Código
 

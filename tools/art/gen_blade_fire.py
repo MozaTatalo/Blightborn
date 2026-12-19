@@ -36,7 +36,7 @@ ANIMATIONS = ("attack_1", "attack_2", "attack_3", "attack_run", "attack_air",
               # Peças de combo (Contrafogo, Passo de Cinza, Sete Covas).
               "skill_backdraft", "skill_backdraft_air", "skill_ash_step", "skill_ash_step_air",
               "skill_graves_cut_a", "skill_graves_cut_b", "skill_graves_cut_air_a", "skill_graves_cut_air_b",
-              "skill_graves_end")
+              "skill_graves_end", "attack_spin", "attack_rise", "attack_stake")
 #: Quadros que ficam SEM labareda: o rastro reto do golpe viraria uma barra
 #: comprida de fogo atravessando o herói (o rastro continua lá, em aço).
 COLD: dict[str, tuple[int, ...]] = {}

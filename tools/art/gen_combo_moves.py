@@ -107,10 +107,43 @@ MOVES: dict[str, tuple[str, str | None, str, str, int]] = {
         "rising onto his toes, holds it there for a beat, then drops onto one knee with his whole weight and drives "
         "the blade straight down into the ground in front of him, holding the hilt with both hands, head bowed, "
         "cape and scarf flying up and then settling slowly. Smooth, continuous motion with follow-through.", 16),
+    # --- Golpes que ainda usavam animação emprestada (16 quadros, regra de fluidez) ---
+    # Giro (Z Z → Forte): ele vira de costas no meio; por isso não leva o FACING.
+    "heavy_spin": ("idle/00", "idle/00", GUARD,
+        "He coils, twisting his torso back with the sword drawn behind his rear hip, then whirls one full 360-degree "
+        "spin on his front foot, the sword sweeping all the way around him at chest height in one big horizontal "
+        "circle, cape and scarf whirling around his body. He comes out of the turn with a second, wider horizontal "
+        "slash forward with full follow-through, then settles back into his guard stance. He starts and ends facing "
+        "right in side profile. The sword keeps the same length. Smooth, continuous motion.", 16),
+    # Corte que sobe (↑ + Forte): sai do chão com a lâmina e acaba na pose do ar,
+    # para o Z no ar emendar.
+    "heavy_rise": ("idle/00", "attack_air/07", GUARD,
+        "He drops low with the sword tip sweeping down behind him, then springs straight up off the ground, ripping "
+        "the sword upward in one long rising uppercut arc from the ground in front of him to high above his head, "
+        "body stretched and spiralling upward, cape and scarf trailing below him. At the top he tucks his knees and "
+        "brings the sword out in front of him, floating in mid-air. Smooth, continuous motion with follow-through.", 16),
+    # Estaca (↓ + Forte no ar): a 1ª parte é o preparo no ar, a 2ª é o pouso
+    # (a queda no meio usa a pose attack_down_air que já existe).
+    "air_stake": ("attack_air/07", "idle/00", AIRBORNE,
+        "In mid-air he flips the sword so the blade points straight down, gripping the hilt with both hands, and "
+        "raises it high above his head with his back arched. Then he drops straight down and lands hard on one knee, "
+        "driving the blade vertically into the ground in front of him, head bowed, cape and scarf flying up. He holds "
+        "for a beat, then wrenches the sword out of the ground and rises into his guard stance. Smooth, continuous "
+        "motion.", 16),
+    # 1º corte no ar (Z no ar): começa e acaba na pose do ar, então emenda no
+    # 2º corte e em si mesmo depois do salto no ar.
+    "air_1": ("attack_air/07", "attack_air/07", AIRBORNE,
+        "Floating in mid-air with knees tucked, he twists his shoulders back, drawing the sword behind his rear "
+        "shoulder, then whips it in one fast forehand horizontal slash across to the front at chest height, torso "
+        "uncoiling with the cut, cape and scarf snapping. He follows through past his front side and brings the sword "
+        "back out in front of him, ending in exactly the starting pose. He stays in the air at the same height. "
+        "Smooth, continuous motion.", 16),
 }
+#: Golpes em que ele gira o corpo: não levam a frase de "sempre de perfil".
+TURNS = ("heavy_spin",)
 #: Golpes que só saem quando pedidos pelo nome (não entram no "gerar tudo").
 ON_REQUEST = ("air_3", "backdraft", "backdraft_air", "ash_step", "ash_step_air", "graves_cuts", "graves_cuts_air",
-    "graves_end")
+    "graves_end", "heavy_spin", "heavy_rise", "air_stake", "air_1")
 
 
 def _image(path: Path) -> dict:
@@ -137,7 +170,8 @@ def _frame(reference: str, take: str) -> Path:
 def submit(name: str, take: str) -> str:
     first, last, pose, motion, count = MOVES[name]
     body = {
-        "first_frame": _image(_frame(first, take)), "description": motion + FACING, "frame_count": count,
+        "first_frame": _image(_frame(first, take)), "description": motion + ("" if name in TURNS else FACING),
+        "frame_count": count,
         "direction": "east", "view": "side", "subject_description": SUBJECT, "initial_pose": pose,
         "no_background": True,
     }

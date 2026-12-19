@@ -182,7 +182,22 @@ O que estava errado e o que passa a valer:
 - **O gesto tem de contar o que o golpe faz.** Puxar tem de parecer puxar: antecipação, algo visível ligando quem puxa a quem é puxado (a corrente), e o corpo indo para trás na hora do tranco. Cortar reto e o alvo vir "sozinho" não lê.
 - Toda animação nova passa pela conferência quadro a quadro no jogo (`combo_routes.gd --shots=PASTA --shots-step=1` ou `vfx_shots.gd ... 1`, com `[ar]` para a forma aérea) antes de ser mostrada.
 
-Ainda **emprestado**: os sons das três peças (onda de fogo, corte de fogo, estouro das covas), os ícones do Contrafogo e do Passo de Cinza (Meia-Lua e Corte de Passagem), a entrada da Sete Covas (corrida e risco do cometa) e o mergulho final dela no ar.
+Ainda **emprestado**: a entrada da Sete Covas (corrida e risco do cometa) e o mergulho final dela no ar. Os sons do Contrafogo e do Passo de Cinza estão pedidos (14ª leva, `art_src/audio/sons14.json`: `chain_cast`, `chain_yank`, `ash_vanish`, `ash_rise`) e só entram como definitivos depois de o Italo ouvir as opções; a Sete Covas fica com os sons que ele já aprovou.
+
+### Ícones
+
+Contrafogo e Passo de Cinza têm ícone próprio desde 2026-12-18 (`assets/ui/skills/backdraft.png` e `ash_step.png`): gancho de ferro numa corrente de brasa em volta, e uma chama que sobe torcida da cinza com a lâmina atrás. Saíram do PixelLab (`generate-image-v2` a 32 px com o símbolo da Meia-Lua como estilo; 64 variações por pedido, 10 gerações cada) e passam pelo fundo padrão de `tools/art/skill_icons.py`. As variações que ficaram em segundo lugar estão em `tools/art/pixellab_raw/skill_icons/`.
+
+### Parada da Suprema
+
+Pedido do Italo em 2026-12-18 ("parada de tela no F, estilo super de jogo de luta"). Quando a Suprema é aceita:
+
+- o cenário apaga quase todo (`Vfx.superpause` → `StageDim` a 0,9, entra em 0,04 s e volta em 0,2 s);
+- todo mundo **congela no desenho**, menos quem soltou (`GameFeel.superpause(segundos, estrela)`); é só visual, a simulação não para, então vale igual sozinho e online;
+- um clarão em cruz com um anel que fecha abre na lâmina erguida (`smooth_super_spark`, pintado pelo elemento do herói);
+- a câmera dá um tranco de zoom (`GameFeel.punch`, `SideCamera.punch`).
+
+Dura `HeroFeedback.ULTIMATE_PAUSE` (0,42 s) e cabe **dentro** da carga que a Pira da Vila já tinha (0,60 s; 0,90 s no nível 3): não alonga nem atrasa o golpe. O clarão todo mundo na sala vê; apagar a tela, congelar e o tranco de zoom só acontecem na tela de quem soltou (a Suprema dos outros não pode parar a minha tela). A faixa com o retrato e o nome da habilidade já existia e segue igual. Som: `super_flash` (14ª leva, a escolher). De quebra, a concentração da Suprema saía em riscos cinza, sem a cor do elemento (ela não acende a lâmina, então o efeito ficava sem rampa); agora toda habilidade que carrega fogo pinta a concentração (`HeroFeedback._fiery`).
 
 ## Sensação (game feel)
 
@@ -215,11 +230,12 @@ Escolhas do Italo, com a recomendação:
 5. **Brasa devolvida pelo Fecho** (0,5 na B, 1 na A e na S). Recomendo manter e medir: três combos bons já dão o F despertado.
 6. **Nota do combo fora do Pátio de Treino**: hoje só aparece na casa do D. Recomendo mostrar o contador pequeno em qualquer sala quando passar de 5 acertos.
 7. ~~Animações próprias no PixelLab para as três peças~~: feito em 2026-12-18 a pedido dele e refeito no mesmo dia com 16 desenhos (ele achou a primeira leva dura). Falta ele ver a segunda.
-8. **Ícone próprio** do Contrafogo e do Passo de Cinza e **sons próprios** das três peças (hoje emprestados). Recomendo fazer junto, depois de ele aprovar as animações.
-9. **"Parada" de ultimate no F** (o tempo congela um instante, o fundo escurece e o herói faz a pose antes do golpe, como nos supers de jogo de luta). Recomendo: é o que faz uma ultimate à parte parecer um evento.
+8. ~~Ícone próprio do Contrafogo e do Passo de Cinza~~: feito em 2026-12-18. **Sons próprios**: pedidos na 14ª leva; falta ele escolher as versões.
+9. ~~"Parada" de ultimate no F~~: feita em 2026-12-18 a pedido dele (ver **Parada da Suprema**). Falta ele ver jogando; os números (0,42 s, zoom 1,3, tela a 0,9) são proposta.
 10. **Nível 3 do Contrafogo** ("sai para os dois lados"): com corrente e gancho fica estranho lançar para as costas. Recomendo trocar por "o gancho pega mais um" ou "quem é puxado chega lançado no ar"; hoje segue os dois lados, com a corrente das costas saindo do peito.
 11. **Segurar a pose até o gancho pegar** (como a lança do Scorpion: lança, espera o tranco, arranca). Hoje o arranque sai no tempo fixo do golpe; de longe o alvo começa a vir quando o corpo já está voltando. Recomendo testar: é só desenho, não muda o tempo do combo.
-12. **Passar a mesma régua no F e nas animações antigas** (as do kit antigo e do F ainda rodam no fps da folha). Recomendo só quando ele pedir: o F foi aprovado como está.
+12. **Passar a mesma régua no F e nas animações antigas** (as do kit antigo e do F ainda rodam no fps da folha). Recomendo só quando ele pedir: o F foi aprovado como está. Os quatro golpes fortes que eram emprestados (giro, corte que sobe, estaca, 1º corte no ar) ganharam animação própria em 2026-12-18, ver [[Combate Aereo]].
+13. **Faixa do nome por cima da parada**: hoje a faixa "Pira da Vila" entra junto com a tela apagada. Jogos de luta costumam mostrar o retrato grande atravessando a tela nesse instante. Recomendo testar um retrato grande do Aurélio quando o Italo tiver o retrato definitivo.
 
 ## Questões em aberto
 

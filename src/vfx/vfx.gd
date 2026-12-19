@@ -6,6 +6,8 @@ extends Node
 ## grupo "ground_decals" (no chão). Sem esses nós na cena, nada quebra.
 
 const BLOOD := Color(0.42, 0.04, 0.05)
+## Duração (s) da folha smooth_super_spark na velocidade 1 (gen_smooth_fx.super_spark).
+const SUPER_SPARK_TIME := 0.41
 const ROT_BLOOD := Color(0.20, 0.24, 0.08)
 const SPARK := Color(1.0, 0.86, 0.55)
 const DUST := Color(0.42, 0.38, 0.34, 0.7)
@@ -817,6 +819,21 @@ func _eruption(at: Vector2, side: float, grow: float, gold: bool) -> void:
 	ash(at + Vector2(0.0, -150.0 * grow), 14, Vector2(34.0 * grow, 20.0), 0.8, false, _tone if _tone != &"" else &"fire")
 
 
+## Parada da suprema, a parte que se vê (o "super flash" dos jogos de luta):
+## com [param blackout] o cenário apaga de uma vez por [param seconds], e um
+## clarão em cruz abre e fecha em [param at] (a arma de quem solta), com um
+## anel fechando sobre ele. O congelamento é do [method GameFeel.superpause].
+func superpause(caster: Node2D, at: Vector2, seconds: float, element: StringName, blackout: bool) -> void:
+	if blackout:
+		dim(caster, 0.9, seconds, 0.04, 0.2)
+	var spark := _fire_sheet(&"smooth_super_spark", Vector2.ZERO, SUPER_SPARK_TIME / maxf(seconds, 0.05))
+	spark.element = element if element != &"" else &"fire"
+	spark.hot = true
+	spark.magnify = 1.7
+	spark.light_energy = 2.6
+	_skill_fx(spark, at, 1.0, PyreFx.FLAME, 40.0, 0.0, true)
+
+
 ## Superflash das habilidades grandes (IV nível 3 e o global do F): o
 ## cenário apaga por um instante e um clarão sai da espada erguida.
 func superflash(at: Vector2, side: float, gold: bool) -> void:
@@ -941,13 +958,16 @@ func ember_orbit(at: Vector2, side: float, time: float, element: StringName = &"
 
 
 ## Escurece o cenário atrás de [param actor] por [param hold] segundos.
-func dim(actor: Node2D, strength: float, hold: float) -> void:
+func dim(actor: Node2D, strength: float, hold: float, fade_in: float = StageDim.FADE_IN,
+		fade_out: float = StageDim.FADE_OUT) -> void:
 	var actors := actor.get_parent()
 	if actors == null or actors.get_parent() == null:
 		return
 	var node := StageDim.new()
 	node.strength = strength
 	node.hold = hold
+	node.fade_in = fade_in
+	node.fade_out = fade_out
 	actors.get_parent().add_child(node)
 	actors.get_parent().move_child(node, actors.get_index())
 

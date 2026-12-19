@@ -901,10 +901,41 @@ def tether():
     print("smooth_tether", tile.size)
 
 
+def super_spark():
+    """Clarão da parada da suprema (o "super flash" dos jogos de luta): um
+    risco deitado e fino que abre de uma vez, uma cruz mais curta em pé, o
+    miolo branco e um anel que FECHA sobre a lâmina (a força vindo). Abre em
+    2 quadros, segura e fecha: 9 quadros, ~0,4 s."""
+    w, h, cx, cy = 232, 124, 116, 62
+    count = 9
+    frames = []
+    for index in range(count):
+        t = index / (count - 1)
+        x, y = grid(w, h, cx, cy)
+        r = np.hypot(x, y)
+        grow = smoothstep(0.0, 0.2, t + 0.04)
+        fall = 1 - smoothstep(0.55, 1.0, t)
+        power = grow * fall
+        # Pontas afinam até sumir (nada de barra reta de ponta a ponta).
+        long = max(104.0 * grow * (0.3 + 0.7 * fall), 1.0)
+        taper = np.clip(1 - np.abs(x) / long, 0, 1) ** 1.6
+        lying = np.exp(-(y / (0.5 + 2.6 * power * taper)) ** 2) * taper * power * 1.35
+        tall = max(40.0 * grow * (0.3 + 0.7 * fall), 1.0)
+        taper = np.clip(1 - np.abs(y) / tall, 0, 1) ** 1.6
+        standing = np.exp(-(x / (0.5 + 1.8 * power * taper)) ** 2) * taper * power * 1.1
+        # Miolo pequeno: o clarão fica NA lâmina e não tapa o corpo de quem solta.
+        core = np.exp(-(r / (2.0 + 3.6 * power)) ** 2) * (0.35 + 1.25 * power)
+        radius = 50.0 * (1 - smoothstep(0.0, 0.62, t)) + 3.0
+        ring = np.exp(-((r - radius) / (1.1 + 1.6 * (1 - t))) ** 2) * 0.75 * (1 - smoothstep(0.45, 0.7, t))
+        value = np.maximum.reduce([lying, standing, core, ring])
+        frames.append(finish(value, glow=0.28, soft=0.5, halo_px=2.5))
+    save("smooth_super_spark", frames, (cx, cy), [30, 30, 40, 55, 60, 60, 50, 45, 40], bottom=True)
+
+
 #: Folhas que saem pelo nome (python gen_smooth_fx.py tether ash_fang ...),
 #: sem refazer as outras.
 BY_NAME = {"ash_fang": ash_fang, "ash_puff": ash_puff, "grave_fang": grave_fang,
-           "tether": tether}
+           "tether": tether, "super_spark": super_spark}
 
 
 if __name__ == "__main__":

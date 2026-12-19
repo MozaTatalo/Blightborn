@@ -1,0 +1,44 @@
+[
+ {
+  "id": "chain_cast",
+  "prompt": "a burning iron chain whipped forward through the air, one fast whip-crack whoosh with rattling chain links and a roaring trail of fire behind it, aggressive fantasy game attack, single sound effect",
+  "negative": "music, melody, speech, voice, scream, growl, breathing, wet, squelch, water, footsteps, low quality, distortion, repetition, explosion, boom, gunshot, sword clang",
+  "seconds": 1.0,
+  "variations": 8
+ },
+ {
+  "id": "chain_yank",
+  "prompt": "a heavy iron chain snapping taut with one sharp metallic clank, then a fast dragging rush of flames being hauled back, short and punchy, fantasy game grappling hook pull, single sound effect",
+  "negative": "music, melody, speech, voice, scream, growl, breathing, wet, squelch, water, footsteps, low quality, distortion, repetition, explosion, boom, gunshot, long rattle",
+  "seconds": 0.9,
+  "variations": 8
+ },
+ {
+  "id": "ash_vanish",
+  "prompt": "a body bursting into a cloud of dry ash and vanishing, soft airy puff with fine sand and tiny embers hissing away, quick and dry, fantasy game teleport, single sound effect",
+  "negative": "music, melody, speech, voice, scream, growl, breathing, wet, squelch, water, footsteps, low quality, distortion, repetition, explosion, boom, metal, clang, heavy impact, wind loop",
+  "seconds": 0.8,
+  "variations": 8
+ },
+ {
+  "id": "ash_rise",
+  "prompt": "a sword slashing upward wreathed in flame, one sharp fast rising whoosh of fire igniting along the blade, bright and aggressive, short, fantasy game attack, single sound effect",
+  "negative": "music, melody, speech, voice, scream, growl, breathing, wet, squelch, water, footsteps, low quality, distortion, repetition, explosion, boom, gunshot, crackling campfire loop, metal clang",
+  "seconds": 0.8,
+  "variations": 8
+ },
+ {
+  "id": "super_flash",
+  "prompt": "fighting game super move activation flash, a quick deep reversed swell rising into one bright sharp shining metallic shing with a short shimmering tail, dramatic and clean, single sound effect",
+  "negative": "music, melody, speech, voice, scream, growl, breathing, wet, squelch, water, footsteps, low quality, distortion, repetition, explosion, gunshot, long drone, laser, sci-fi beep",
+  "seconds": 1.0,
+  "variations": 8
+ },
+ {
+  "id": "super_inhale",
+  "prompt": "the air being sucked inward before a huge fire attack, deep dark swell of flames rushing in toward one point and building tension, then cut to sudden silence, ominous, fantasy game ultimate charge, single sound effect",
+  "negative": "music, melody, speech, voice, scream, growl, breathing, wet, squelch, water, footsteps, low quality, distortion, repetition, explosion, gunshot, laser, sci-fi beep, crackling campfire loop",
+  "seconds": 1.2,
+  "variations": 8
+ }
+]
