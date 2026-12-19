@@ -381,7 +381,6 @@ static func _backdraft_form(level: int, in_air: bool) -> SkillData:
 		var wave := SkillKit.look(SkillKit.bolt(10, 215.0, turn, true, false, &"burn" if level >= 2 else &"",
 			0.0, 22.0, 580.0), &"fire_backdraft")
 		wave.knockback = 0.0
-		wave.sound = &"fire_dash" if is_zero_approx(turn) else &""
 		var draw := Displacement.make(Displacement.Kind.PULL, 560.0, 0.6, Displacement.MEDIUM)
 		draw.gap = 26.0
 		draw.follow_height = in_air

@@ -182,7 +182,18 @@ O que estava errado e o que passa a valer:
 - **O gesto tem de contar o que o golpe faz.** Puxar tem de parecer puxar: antecipação, algo visível ligando quem puxa a quem é puxado (a corrente), e o corpo indo para trás na hora do tranco. Cortar reto e o alvo vir "sozinho" não lê.
 - Toda animação nova passa pela conferência quadro a quadro no jogo (`combo_routes.gd --shots=PASTA --shots-step=1` ou `vfx_shots.gd ... 1`, com `[ar]` para a forma aérea) antes de ser mostrada.
 
-Ainda **emprestado**: a entrada da Sete Covas (corrida e risco do cometa) e o mergulho final dela no ar. Os sons do Contrafogo e do Passo de Cinza estão pedidos (14ª leva, `art_src/audio/sons14.json`: `chain_cast`, `chain_yank`, `ash_vanish`, `ash_rise`) e só entram como definitivos depois de o Italo ouvir as opções; a Sete Covas fica com os sons que ele já aprovou.
+Ainda **emprestado**: a entrada da Sete Covas (corrida e risco do cometa) e o mergulho final dela no ar. Os sons do Contrafogo, do Passo de Cinza e da parada da Suprema vieram na 14ª leva (`art_src/audio/sons14.json`). O Italo ouviu as opções na página dos sons e escolheu os números em 2026-12-19 (`Sfx.CHOSEN`). A Sete Covas fica com os sons que ele já tinha aprovado.
+
+| Onde | Som | Quem toca | Versão escolhida |
+|---|---|---|---|
+| Contrafogo: lançar o gancho | `chain_cast` | o efeito `fire_backdraft` (`SkillSounds`) | nº 2 |
+| Contrafogo: o tranco | `chain_yank` | `HeroFeedback.pulled`, uma vez por lançamento | nº 6 |
+| Passo de Cinza: sumir | `ash_vanish` | `HeroFeedback.vanished` | nº 2 (de 6: duas saíram mudas do modelo e foram descartadas) |
+| Passo de Cinza: corte que sobe | `ash_rise` | o efeito `fire_ash_fang` | nº 7 |
+| Parada da Suprema: clarão | `super_flash` | `HeroFeedback._ultimate_pause` | nº 4 |
+| Parada da Suprema: o ar sendo puxado | `super_inhale` | `HeroFeedback._ultimate_pause`, junto do clarão e mais baixo | nº 2 |
+
+Ele mandou número para os dois sons da parada; li como "os dois juntos" (o ar puxado por baixo, o clarão por cima). Se a ideia era só um, é tirar uma linha.
 
 ### Ícones
 
@@ -197,7 +208,7 @@ Pedido do Italo em 2026-12-18 ("parada de tela no F, estilo super de jogo de lut
 - um clarão em cruz com um anel que fecha abre na lâmina erguida (`smooth_super_spark`, pintado pelo elemento do herói);
 - a câmera dá um tranco de zoom (`GameFeel.punch`, `SideCamera.punch`).
 
-Dura `HeroFeedback.ULTIMATE_PAUSE` (0,42 s) e cabe **dentro** da carga que a Pira da Vila já tinha (0,60 s; 0,90 s no nível 3): não alonga nem atrasa o golpe. O clarão todo mundo na sala vê; apagar a tela, congelar e o tranco de zoom só acontecem na tela de quem soltou (a Suprema dos outros não pode parar a minha tela). A faixa com o retrato e o nome da habilidade já existia e segue igual. Som: `super_flash` (14ª leva, a escolher). De quebra, a concentração da Suprema saía em riscos cinza, sem a cor do elemento (ela não acende a lâmina, então o efeito ficava sem rampa); agora toda habilidade que carrega fogo pinta a concentração (`HeroFeedback._fiery`).
+Dura `HeroFeedback.ULTIMATE_PAUSE` (0,42 s) e cabe **dentro** da carga que a Pira da Vila já tinha (0,60 s; 0,90 s no nível 3): não alonga nem atrasa o golpe. O clarão todo mundo na sala vê; apagar a tela, congelar e o tranco de zoom só acontecem na tela de quem soltou (a Suprema dos outros não pode parar a minha tela). A faixa com o retrato e o nome da habilidade já existia e segue igual. Som: `super_inhale` + `super_flash` (ver a tabela de sons acima). De quebra, a concentração da Suprema saía em riscos cinza, sem a cor do elemento (ela não acende a lâmina, então o efeito ficava sem rampa); agora toda habilidade que carrega fogo pinta a concentração (`HeroFeedback._fiery`).
 
 ## Sensação (game feel)
 
@@ -230,7 +241,7 @@ Escolhas do Italo, com a recomendação:
 5. **Brasa devolvida pelo Fecho** (0,5 na B, 1 na A e na S). Recomendo manter e medir: três combos bons já dão o F despertado.
 6. **Nota do combo fora do Pátio de Treino**: hoje só aparece na casa do D. Recomendo mostrar o contador pequeno em qualquer sala quando passar de 5 acertos.
 7. ~~Animações próprias no PixelLab para as três peças~~: feito em 2026-12-18 a pedido dele e refeito no mesmo dia com 16 desenhos (ele achou a primeira leva dura). Falta ele ver a segunda.
-8. ~~Ícone próprio do Contrafogo e do Passo de Cinza~~: feito em 2026-12-18. **Sons próprios**: pedidos na 14ª leva; falta ele escolher as versões.
+8. ~~Ícone próprio do Contrafogo e do Passo de Cinza~~: feito em 2026-12-18. ~~Sons próprios~~: escolhidos por ele em 2026-12-19.
 9. ~~"Parada" de ultimate no F~~: feita em 2026-12-18 a pedido dele (ver **Parada da Suprema**). Falta ele ver jogando; os números (0,42 s, zoom 1,3, tela a 0,9) são proposta.
 10. **Nível 3 do Contrafogo** ("sai para os dois lados"): com corrente e gancho fica estranho lançar para as costas. Recomendo trocar por "o gancho pega mais um" ou "quem é puxado chega lançado no ar"; hoje segue os dois lados, com a corrente das costas saindo do peito.
 11. **Segurar a pose até o gancho pegar** (como a lança do Scorpion: lança, espera o tranco, arranca). Hoje o arranque sai no tempo fixo do golpe; de longe o alvo começa a vir quando o corpo já está voltando. Recomendo testar: é só desenho, não muda o tempo do combo.

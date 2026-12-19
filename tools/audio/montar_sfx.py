@@ -32,7 +32,10 @@ RAPIDO = {"dodge_soft"}
 ## Amostras que o Italo não quis (2026-12-08: espada batendo no chão).
 FORA = {"ground_slam", "fire_burst"}
 ## Versões ruins a descartar: {"id": [n, ...]}.
-DESCARTAR: dict[str, list[int]] = {"hit_meat": [5]}  # 5: chiado agudo, sem corpo
+DESCARTAR: dict[str, list[int]] = {
+	"hit_meat": [5],  # 5: chiado agudo, sem corpo
+	"ash_vanish": [3, 6],  # saíram mudas do modelo (pico abaixo de -48 dB): tratadas viram só chiado
+}
 
 
 def brutos() -> dict[str, list[str]]:

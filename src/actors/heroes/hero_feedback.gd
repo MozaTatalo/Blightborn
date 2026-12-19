@@ -17,6 +17,8 @@ const ULTIMATE_PAUSE := 0.42
 const ULTIMATE_PUNCH := 1.3
 ## Onde nasce o clarão da parada, a partir do peito (x para a frente).
 const ULTIMATE_STAR := Vector2(20.0, -22.0)
+## O gancho do Contrafogo pode pegar vários de uma vez: o tranco soa uma vez.
+const YANK_SOUND_GAP_MS := 250
 
 ## Calado: a lógica roda, mas nenhum efeito sai.
 var muted: bool = false
@@ -24,6 +26,7 @@ var muted: bool = false
 var _hero: Hero
 var _ember_ready: bool = false
 var _ember_sound_at: int = -100000
+var _yank_sound_at: int = -100000
 
 
 func _init(hero: Hero) -> void:
@@ -161,9 +164,10 @@ func _ultimate_pause() -> void:
 	var at := _hero.global_position + SideView.CHEST + Vector2(ULTIMATE_STAR.x * side, ULTIMATE_STAR.y)
 	var mine := _hero.local_control
 	Vfx.superpause(_hero, at, ULTIMATE_PAUSE, _element(), mine)
-	# O som da parada vem da 14ª leva; enquanto não chega, ela é muda.
-	if Sfx.has_sound(&"super_flash"):
-		Sfx.play(&"super_flash", -4.0)
+	# O Italo escolheu os dois sons da parada: o ar sendo puxado por baixo e
+	# o clarão por cima.
+	Sfx.play(&"super_inhale", -7.0)
+	Sfx.play(&"super_flash", -4.0)
 	if mine:
 		GameFeel.superpause(ULTIMATE_PAUSE, _hero)
 		GameFeel.punch(ULTIMATE_PUNCH, ULTIMATE_PAUSE)
@@ -184,7 +188,7 @@ func vanished(from: Vector2, to: Vector2) -> void:
 	# Onde ele chega: cinza abrindo e brasas.
 	Vfx.ash_puff(to + SideView.CHEST, 0.8)
 	Vfx.embers(to + SideView.CHEST, 8, element)
-	Sfx.play(&"fire_dash", -8.0, 1.3)
+	Sfx.play(&"ash_vanish", -6.0)
 
 
 ## Abrir: o puxão do Contrafogo pegou [param target] (até [param time] s).
@@ -192,6 +196,16 @@ func pulled(target: Node2D, time: float) -> void:
 	if muted:
 		return
 	Vfx.backdraft(_hero, target, time, _element())
+	_yank_sound()
+
+
+## O tranco do gancho: uma vez por lançamento, mesmo que ele pegue vários.
+func _yank_sound() -> void:
+	var now := Time.get_ticks_msec()
+	if now - _yank_sound_at < YANK_SOUND_GAP_MS:
+		return
+	_yank_sound_at = now
+	Sfx.play(&"chain_yank", -3.0)
 
 
 ## Uma batida de habilidade começou a carregar.

@@ -23,6 +23,8 @@ Todos os sons do jogo são gerados com o **Stable Audio Open 1.0** (Stability AI
 ## Decisões
 - Sem som de lâmina batendo no chão (Italo, 2026-12-08): o mergulho toca só a queda.
 - Voz humana (gemido, grito) fica de fora: o modelo é fraco nisso.
+- 14ª leva (2026-12-19): `chain_cast` 2, `chain_yank` 6, `ash_vanish` 2, `ash_rise` 7, `super_flash` 4 e `super_inhale` 2, números escolhidos pelo Italo; tabela em [[Habilidades no Combo]]. Pedido de som "macio" ("soft airy puff") leva o modelo a quase silêncio: duas das oito versões do `ash_vanish` saíram mudas e estão em `DESCARTAR`.
+- Não gerar sons no PC enquanto o Italo joga: a geração divide a placa de vídeo, derruba o FPS dele e fica dezenas de vezes mais lenta. Perguntar antes e rodar uma geração só.
 
 ## Ainda sem uso
 `stoke`, `fire_loop`, `pickup_ash`, `gate_close`, `husk_pounce`, `husk_hurt`.
