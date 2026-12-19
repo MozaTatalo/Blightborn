@@ -30,9 +30,9 @@ const CHOSEN: Dictionary[StringName, int] = {
 	&"fire_x_burst": 2, &"blade_wave": 2, &"dodge_dark": 1, &"dodge": 2, &"dodge_soft": 6, &"getup_dark": 8,
 	&"fire_swirl2": 4, &"fire_wave2": 1, &"grave_burst2": 2, &"fire_slash": 2, &"ignite_sizzle": 5, &"burn_loop": 1,
 	&"body_fall": 5, &"spit_hit": 3, &"body_fall_dry": 2, &"claw_swing_heavy": 5, &"burrow_sink": 6, &"summon_flame": 7, &"exhume_dig": 4, &"exhume_pull": 6, &"burrow_emerge2": 5, &"burrow_emerge3": 8, &"body_fall_bone": 6, &"body_fall_armor": 2, &"body_fall_big": 4,
-	# 14ª leva (Contrafogo, Passo de Cinza, parada da Suprema): PROVISÓRIAS,
-	# escolhidas pela medida do som (ataque e duração), sem ouvir. O Italo escolhe.
-	&"chain_cast": 6, &"chain_yank": 3, &"ash_vanish": 4, &"ash_rise": 1, &"super_flash": 6, &"super_inhale": 1,
+	# 14ª leva (Contrafogo, Passo de Cinza, parada da Suprema): números que o
+	# Italo escolheu ouvindo (2026-12-19).
+	&"chain_cast": 2, &"chain_yank": 6, &"ash_vanish": 2, &"ash_rise": 7, &"super_flash": 4, &"super_inhale": 2,
 }
 
 ## Nomes antigos (quem chama) -> som novo. Um mesmo nome pode servir a vários lugares.

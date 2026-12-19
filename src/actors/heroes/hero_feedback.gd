@@ -164,6 +164,9 @@ func _ultimate_pause() -> void:
 	var at := _hero.global_position + SideView.CHEST + Vector2(ULTIMATE_STAR.x * side, ULTIMATE_STAR.y)
 	var mine := _hero.local_control
 	Vfx.superpause(_hero, at, ULTIMATE_PAUSE, _element(), mine)
+	# O Italo escolheu os dois sons da parada: o ar sendo puxado por baixo e
+	# o clarão por cima.
+	Sfx.play(&"super_inhale", -7.0)
 	Sfx.play(&"super_flash", -4.0)
 	if mine:
 		GameFeel.superpause(ULTIMATE_PAUSE, _hero)
